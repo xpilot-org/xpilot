@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 1.5 1993/04/16 12:22:38 bjoerns Exp $
+/* $Id: Imakefile,v 1.6 1993/04/18 18:56:14 bjoerns Exp $
  *
  *      This file is part of the XPilot project, written by
  *
@@ -10,7 +10,7 @@
 
 #
 # Imakefile - XPilot
-# $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/old-src/Imakefile,v 1.5 1993/04/16 12:22:38 bjoerns Exp $
+# $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/old-src/Imakefile,v 1.6 1993/04/18 18:56:14 bjoerns Exp $
 #
 
 /*
@@ -57,9 +57,15 @@ CDEBUGFLAGS = -g -z +w1			/* HPUX cc debug flags */
 #CDEBUGFLAGS = -O			/* General optimize flag */
 
 /*
- * Miscellaneous...
+ * For sound support (requires rplay 3.0), you must uncomment the
+ * following lines.
  */
 /* #define USE_SOUND			/* Uncomment for rplay sound support */
+/* RPLAYLIB = -L/usr/local/lib -lrplay	/* Where's your rplaylib (sound sup) */
+
+/*
+ * Miscellaneous...
+ */
 USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
 /* STRCASECMP_OBJ = strcasecmp.o	/* Uncomment if you lack strcasecmp()*/
 /* CCOPTIONS = -I/usr/local/include	/* You might need this one */
@@ -70,7 +76,6 @@ USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
 ############### DO NOT TOUCH ANYTHING BELOW THIS LINE #####################
 
 #if defined(USE_SOUND)
-  RPLAYLIB = -L/usr/local/lib -lrplay
   RPLAYOBJS = sound.o
   DEFINES = $(DEFS) -DSOUND
 #else
