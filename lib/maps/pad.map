@@ -1,7 +1,12 @@
-100x100
-0
-Padded Room
-Dave Lemke
+# Map converted by mapmapper
+# @(#)$Id: pad.map,v 1.2 1993/03/28 16:50:04 bjoerns Exp $ Version 1.0
+mapWidth:            100
+mapHeight:           100
+mapName:             Padded Room
+mapAuthor:           Dave Lemke
+teamPlay:            no
+timing:              no
+mapData: \multiline: EndOfMapdata
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 x++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++x
 x+                                                                                                +x
@@ -15,7 +20,7 @@ x+                                                                              
 x+                                                                                                +x
 x+                                                                                                +x
 x+                                                                                                +x
-x+               *               *                *               *             *                 +x
+x+               _               _                _               _             _                 +x
 x+                                                                                                +x
 x+                                                                                                +x
 x+                                                                                                +x
@@ -32,7 +37,7 @@ x+                                                                              
 x+                                                                                                +x
 x+                                                                                                +x
 x+                               r                                r                               +x
-x+               *              dFf               -              dFf            *                 +x
+x+               _              d#f               -              d#f            _                 +x
 x+                               c                                c                               +x
 x+                                                                                                +x
 x+                                                                                                +x
@@ -50,9 +55,9 @@ x+                                                                              
 x+                                                                                                +x
 x+                                                                                                +x
 x+                                               rrr                                              +x
-x+                                              dFFFf                                             +x
-x+               *               -              dF-Ff             -             *                 +x
-x+                                              dFFFf                                             +x
+x+                                              d###f                                             +x
+x+               _               -              d#-#f             -             _                 +x
+x+                                              d###f                                             +x
 x+                                               ccc                                              +x
 x+                                                                                                +x
 x+                                                                                                +x
@@ -69,7 +74,7 @@ x+                                                                              
 x+                                                                                                +x
 x+                                                                                                +x
 x+                               r                                r                               +x
-x+               *              dFf               -              dFf            *                 +x
+x+               _              d#f               -              d#f            _                 +x
 x+                               c                                c                               +x
 x+                                                                                                +x
 x+                                                                                                +x
@@ -87,7 +92,7 @@ x+                                                                              
 x+                                                                                                +x
 x+                                                                                                +x
 x+                                                                                                +x
-x+               *               *                *               *             *                 +x
+x+               _               _                _               _             _                 +x
 x+                                                                                                +x
 x+                                                                                                +x
 x+                                                                                                +x
@@ -102,3 +107,4 @@ x+                                                                              
 x+                                                                                                +x
 x++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++x
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+EndOfMapdata

@@ -1,7 +1,14 @@
-141x141
-5
-13
-Ronny H. Arild
+# Map converted by mapmapper
+# @(#)$Id: 13.map,v 1.2 1993/03/28 16:48:58 bjoerns Exp $ Version 1.0
+mapWidth:            141
+mapHeight:           141
+mapName:             13
+mapAuthor:           Ronny H. Arild
+teamPlay:            no
+timing:              no
+limitedLives:        yes
+worldLives:          3
+mapData: \multiline: EndOfMapdata
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 x                   xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx                    x
@@ -21,7 +28,7 @@ x                   xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx
 x                   xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx                    x
-x *                 xxxxxxxxxxxxxxxxxxxx *                  xxxxxxxxxxxxxxxxxxxx                  * xxxxxxxxxxxxxxxxxxxx                  * x
+x _                 xxxxxxxxxxxxxxxxxxxx _                  xxxxxxxxxxxxxxxxxxxx                  _ xxxxxxxxxxxxxxxxxxxx                  _ x
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
@@ -32,7 +39,7 @@ xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
-xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxF      FxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxF      Fxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
+xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx#      #xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx#      #xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
@@ -48,20 +55,20 @@ x                   xxxxxxxxxxxxxxxxxxxx                                        
 x                   xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                    x
-x                   xxxxxxxxxxFxxxxxxxxx                                                            xxxxxxxxxFxxxxxxxxxx                    x
+x                   xxxxxxxxxx#xxxxxxxxx                                                            xxxxxxxxx#xxxxxxxxxx                    x
 x                                                                                                                                           x
 x                                                                                                                                           x
 x                                                                                                                                           x
 x                                                                                                                                           x
 x                                                                                                                                           x
 x                                                                                                                                           x
-x                   xxxxxxxxxxFxxxxxxxxx                                                            xxxxxxxxxFxxxxxxxxxx                    x
+x                   xxxxxxxxxx#xxxxxxxxx                                                            xxxxxxxxx#xxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                    x
-x *                 xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                  * x
+x _                 xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                  _ x
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
@@ -69,9 +76,9 @@ xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx                                        
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx                            rrr                             xxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
-xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx                           dFFFf                            xxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
-xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx                           dFxFf                            xxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
-xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx                           dFFFf                            xxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
+xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx                           d###f                            xxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
+xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx                           d#x#f                            xxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
+xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx                           d###f                            xxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx                            ccc                             xxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
@@ -88,20 +95,20 @@ x                   xxxxxxxxxxxxxxxxxxxx                                        
 x                   xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                    x
-x                   xxxxxxxxxxFxxxxxxxxx                                                            xxxxxxxxxFxxxxxxxxxx                    x
+x                   xxxxxxxxxx#xxxxxxxxx                                                            xxxxxxxxx#xxxxxxxxxx                    x
 x                                                                                                                                           x
 x                                                                                                                                           x
 x                                                                                                                                           x
 x                                                                                                                                           x
 x                                                                                                                                           x
 x                                                                                                                                           x
-x                   xxxxxxxxxxFxxxxxxxxx                                                            xxxxxxxxxFxxxxxxxxxx                    x
+x                   xxxxxxxxxx#xxxxxxxxx                                                            xxxxxxxxx#xxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                    x
-x *                 xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                  * x
+x _                 xxxxxxxxxxxxxxxxxxxx                                                            xxxxxxxxxxxxxxxxxxxx                  _ x
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
@@ -112,7 +119,7 @@ xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
-xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxF      FxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxF      Fxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
+xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx#      #xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx#      #xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
 xxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      xxxxxxxx
@@ -141,5 +148,6 @@ x                   xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx
 x                   xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx                    x
 x                   xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx                    xxxxxxxxxxxxxxxxxxxx                    x
-x *                 xxxxxxxxxxxxxxxxxxxx *                  xxxxxxxxxxxxxxxxxxxx                  * xxxxxxxxxxxxxxxxxxxx                  * x
+x _                 xxxxxxxxxxxxxxxxxxxx _                  xxxxxxxxxxxxxxxxxxxx                  _ xxxxxxxxxxxxxxxxxxxx                  _ x
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+EndOfMapdata

@@ -1,9 +1,14 @@
-180x200
-0
-Fuzz
-Ronny H. Arild
+# Map converted by mapmapper
+# @(#)$Id: fuzz.map,v 1.2 1993/03/28 16:49:31 bjoerns Exp $ Version 1.0
+mapWidth:            180
+mapHeight:           200
+mapName:             Fuzz
+mapAuthor:           Ronny H. Arild
+teamPlay:            no
+timing:              no
+mapData: \multiline: EndOfMapdata
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-x                 aFFs     qxs                                                                                                                       axw    aFFs                   x
+x                 a##s     qxs                                                                                                                       axw    a##s                   x
 x                  as     qxs                                                                                                                         axw    as                    x
 x                        qxs                                                                                                                           axw                         x
 x                       qxs                                                                                                                             axw                        x
@@ -25,7 +30,7 @@ x        qxs                qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 x       qxs                qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxw                axw        x
 x      qxs                qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxw                axw       x
 x     qxs                qxxxxxxxs axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs axxxxxxxxxxxxw                axw      x
-x    qxs                qxxxxxxxx   xxxxxxxxxxsaxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxFxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs   axxs     xxxxxs  axxxxw                axw     x
+x    qxs                qxxxxxxxx   xxxxxxxxxxsaxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx#xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs   axxs     xxxxxs  axxxxw                axw     x
 x   qxs                qxxxxxxxxs   axs axxxxs  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs  axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxsaxxxs              axxxs    xxxxxw                axw    x
 x  qxs                qxxxxxxxxs         xxxx   axxxxxxxxxxxxxxxxxxxxxs axxxxsaxxxxxxs    xxxxxxxxxxxxxs axxxs  axxxxxxxs   xx                as      axxxxxw                axw   x
 x qxs                qxxxxxxxxx          xxxs     axxxxxxxxxxxsaxxxxs          as         axxxs   axs            xxxxxxs    as                          axxxxw                axw  x
@@ -56,10 +61,10 @@ x                  xxxx                                                         
 x                  xxxxw                                                                    xx                                                         xxxxxxxxx                   x
 x                  xxxxx                                                                    axw qxw                                                    xxxxxxxxx                   x
 x                  xxxxxw                                                      qxw           xxxxxx                                                   qxxxxxxxxx                   x
-x                  xxxxxxs                                                     xxx     qw * qxxxxxx                                                   xxxxxxxxxx                   x
+x                  xxxxxxs                                                     xxx     qw _ qxxxxxx                                                   xxxxxxxxxx                   x
 x                  xxxxxx                                                      xxxw    xxxxxxxxxxxxw                                                 qxxxxxxxxxx                   x
 x                  xxxxxs                                                      xxxxw  qxxxxxxxxxxxxx                                                 xxxxxxxxxxx                   x
-x                  xxxs                                                        axxxxFxxxxxxxxxxxxxxx                                                 axxxxxxxxxx                   x
+x                  xxxs                                                        axxxx#xxxxxxxxxxxxxxx                                                 axxxxxxxxxx                   x
 x                  xxx                                                          xxxxxxxxxxxxxxxxxxxx                                                  xxxxxxxxxx                   x
 x                  xxxw                                                         xxxxxxxxxxxxxxxxxxxs                                                  xxxxxxxxxx                   x
 x                  xxxs                                                        qxxxxxxxxxxxxxxxxxxx                                                   xxxxxxxxxx                   x
@@ -69,7 +74,7 @@ x                  xxw                                                         x
 x                  xxx                                                         axxxxxxxxxxxxxxxxxxxx                                                     xxxxxxx                   x
 x                  axs                                                          xxxxxxxxxxxxxxxxxxxs                                                    qxxxxxxx                   x
 x                                                                               xxxxxxxxxxxxxxxxxxs                                                   qxxxxxxxxx                   x
-x                                                                               axxxxxxxxFxxxxxxxx                                                   qxxxxxxxxxx                   x
+x                                                                               axxxxxxxx#xxxxxxxx                                                   qxxxxxxxxxx                   x
 x                  qxw                                                              axxxs  axxxxxx                                                 qxxxxxxxxxxxx                   x
 x                  xxx                                                                      axxxxx                                                qxxxxxxxxxxxxx                   x
 x                  xxxw                                                                        axs                                               qxxxxxxxxxxxxxx                   x
@@ -91,17 +96,17 @@ x                  xxxxxxxxw                                       xxxxxxxxxxxxx
 x                  xxxxxxxxx                                       xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxw  qxxxxxw                   qxxxxxxxxxxxxxxxxxxxx                   x
 x                  xxxxxxxxxw                                      axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   xxxxxxxxxxxxxxxxxxxxx                   x
 x                  xxxxxxxxxxxxw                                    xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   xxxxxxxxxxxxxxxxxxxxx                   x
-x                  xxxxxxxxxxxxxxw                                  Fxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs                   xxxxxxxxxxxxxxxxxxxxx                   x
-x                  xxxxxxxxxxxxxxx                                 qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs             qxxw *qxxxxxxxxxxxxxxxxxxxxx                   x
+x                  xxxxxxxxxxxxxxw                                  #xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs                   xxxxxxxxxxxxxxxxxxxxx                   x
+x                  xxxxxxxxxxxxxxx                                 qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs             qxxw _qxxxxxxxxxxxxxxxxxxxxx                   x
 x                  xxxxxxxxxxxxxxxw                              qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs              xxxxxxxxxxxxxxxxxxxxxxxxxxxx                   x
 x                  xxxxxxxxxxxxxxxx                             qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs                qxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   x
 x                  xxxxxxxxxxxxxxxx        qxw                  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                qxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   x
-x                  xxxxxxxxxxxxxxxxw*  qxxxxxx        qxw      qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs  as                xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   x
+x                  xxxxxxxxxxxxxxxxw_  qxxxxxx        qxw      qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs  as                xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   x
 x                  xxxxxxxxxxxxxxxxxxxxxxxxxxxw   qxxxxxxxw  qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs                     axxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   x
 x                  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxwqxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs                       axxxxxxxxxxxxxxxxxxxxxxxxxxxx                   x
 x                  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs                           axxxxxxxxxxxxxxxxxxxxxxxxxxx                   x
 x                  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                             axxxxxxxxxxxxxxxxxxxxxxxxxx                   x
-x                  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs                             qxxxxxxxxxxxFxxxxxxxxxxxxxx                   x
+x                  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs                             qxxxxxxxxxxx#xxxxxxxxxxxxxx                   x
 x                  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                            qxxxxxxxxxxxxs axxxxxxxxxxxxx                   x
 x                  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                            xxxxxxxxxxxs    axxxxxxxxxxxx                   x
 x                  xxxxxxxxxxxxxxxxxsaxxxxxxxxsaxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxw                          qxxxxxxxxxxx      axxxxxxxxxxx                   x
@@ -123,7 +128,7 @@ x                  xxxxs                                         axxxxxxxxxxxxxs
 x                  xxs                                            axxxxxxxsaxs                                                                                                     x
 x                  xx                                              xxxxxxs                                                                                                         x
 x                  xx                                              as as                                                                                                           x
-x                  xF                                                                                                                                                              x
+x                  x#                                                                                                                                                              x
 x                  xx                                                                                                                                                              x
 x                  xxw                                                                                                                                                             x
 x                  xxx                                                                                                                                    qxw                      x
@@ -139,7 +144,7 @@ x                  xxxxxxxw                  axxxxxxxxxxxxxxxxxxxxxxxs          
 x                  xxxxxxxxxwr qxw            xxxxxxxxxxxxxxxxxxxxxxx                                                                                   xxxxxxxx                   x
 x                  xxxxxxxxxxxxxxxxw         qxxxxxxxxxxxxxxxxxxxxxxx                                qw  qxxxw                                          xxxxxxxx                   x
 x                  xxxxxxxxxxxxxxxxxxxw      xxxxxxxxxxxxxxxxxxxxxxxx                               qxxxxxxxxx                                         qxxxxxxxx                   x
-x                  xxxxxxxxxxxxxxxxxxxxxxw *qxxxxxxxxxxxxxxxxxxxxxxxx                              qxxxxxxxxxs                       qxxxw           qxxxxxxxxxx                   x
+x                  xxxxxxxxxxxxxxxxxxxxxxw _qxxxxxxxxxxxxxxxxxxxxxxxx                              qxxxxxxxxxs                       qxxxw           qxxxxxxxxxx                   x
 x                  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                             qxxxxxxxxxx                        xxxxx           xxxxxxxxxxx                   x
 x                  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxsaxxxxxxxxxxxxxxxxxxs                             axxxxxxxxxx                        xxxxx          qxxxxxxxxxxx                   x
 x                  xxxxxxxxxxxxxxxxxxxxs  axxs     as c axxxxxxxxxs                                xxxxxxxxxx                        xxxxx          axxxxxxxxxxx                   x
@@ -150,7 +155,7 @@ x                  xxxxxxxxxxxxxxxxx                      axxxxxxxxxxx          
 x                  xxxxxxxxxxxxxxxxs                       xxxxxxxxxxx                             qxxxxxxxxxxxxx                    axxxxxxx        xxxxxxxxxxx                   x
 x                  xxxxxxxxxxxxxxs                         xxxxxxxxxxs                            qxxxxxxxxxxxxxx                    qxxxxxxs        axxxxxxxxxx                   x
 x                  xxxxxxxxxxxxxx                          xxxxxxxxxx                           qxxxxxxxxxxxxxxxs                    xxxxxxx          xxxxxxxxxx                   x
-x                  xxxxxxxxxxxxxx                          xxxFFxxxxx             qxxxxxw       xxxxxxxxxxxxxxxx                     xxxxxxx          xxxxxxxxxx                   x
+x                  xxxxxxxxxxxxxx                          xxx##xxxxx             qxxxxxw       xxxxxxxxxxxxxxxx                     xxxxxxx          xxxxxxxxxx                   x
 x                  xxxxxxxxxxxxxs                          axs  axxxs          qxxxxxxxxxxxw r qxxxxxxxxxxxxxxxx                     xxxxxxx          xxxxxxxxxx                   x
 x                  xxxxxxxxxxxxx                                              qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                     xxxxxxxw        qxxxxxxxxxx                   x
 x                  xxxxxxxxxxxxs                                              xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs                     axxxxxxx       qxxxxxxxxxxx                   x
@@ -172,14 +177,14 @@ x                  xxxxxxxxxxxw                      qxxxxxx                   x
 x                  xxxxxxxxxxxx                      axxxxxs                   axxxxxxxxxx                                  xxxxxxx                  xxxxxxxxxxx                   x
 x                  xxxxxxxxxxxx                       xxxxs                     axxxxxxxxx                                  axxxxxxw                 axxxxxxxxxx                   x
 xw                 xxxxxxxxxxxs     qxxw              xxxx                      qxxxxxxxxx                                    axxxxx                  xxxxxxxxxx                  qx
-xxw                axxxxxxxxxxw *qxxxxxxxw            axxxw                     xxxxxxxxxxw*                                   xxxxx                  xxxxxxxxxs                 qxx
+xxw                axxxxxxxxxxw _qxxxxxxxw            axxxw                     xxxxxxxxxxw_                                   xxxxx                  xxxxxxxxxs                 qxx
 xaxw                axxxxxxxxxxxxxxxxxxxxxxxw          xxxxxxxw                 xxxxxxxxxxxxxw                                 xxxxs                  xxxxxxxxs                 qxsx
 x axw                axxxxxxxxxxxxxxxxxxxxxxx          axxxxxxxw                axxxxxxxxxxxxxxxxxw            qxw             xxxx                  qxxxxxxxs                 qxs x
-x  axw                axxxxxxxxxxxxxxxxxxxxxxw          axxxxxxs                 xxxxxxxxxxxxxxxxxx            xxx          * qxxxx                qxxxxxxxxs                 qxs  x
+x  axw                axxxxxxxxxxxxxxxxxxxxxxw          axxxxxxs                 xxxxxxxxxxxxxxxxxx            xxx          _ qxxxx                qxxxxxxxxs                 qxs  x
 x   axw                axxxxxxxxxxxxxxxxxxxxxxxw         xxxxxw   qxxw    qxw    xxxxxxxxxxxxxxxxxxw          qxxxw        qxxxxxxs     qxxxw      xxxxxxxxs                 qxs   x
 x    axw                axxxxxxxxxxxxxxxxxxxxxxx        qxxxxxxxxxxxxxxw qxxx    xxxxxxxxxxxxxxxxxxx   qxxxxxxxxxxx    qxxxxxxxxxx      xxxxs     qxxxxxxxs                 qxs    x
-x     axw                axxxxxxxxxxxxxxxxxxxxxF      qxxxxxxxxxxxxxxxxxxxxxxw* qxxxxxxxxxxxxxxxxxxx   xxxxxxxxxxxxw  qxxxxxxxxxxxw  * xxxs   qxxxxxxxxxxs                 qxs     x
-x      axw                axxxxxxxxxxxxxxxxxxxxxw     xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxwrqxxxxxxxxxxxxxxFxxxxxxxxxxxxxxxxxxxxwqxxxxxxxxxxxxs                 qxs      x
+x     axw                axxxxxxxxxxxxxxxxxxxxx#      qxxxxxxxxxxxxxxxxxxxxxxw_ qxxxxxxxxxxxxxxxxxxx   xxxxxxxxxxxxw  qxxxxxxxxxxxw  _ xxxs   qxxxxxxxxxxs                 qxs     x
+x      axw                axxxxxxxxxxxxxxxxxxxxxw     xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxwrqxxxxxxxxxxxxxx#xxxxxxxxxxxxxxxxxxxxwqxxxxxxxxxxxxs                 qxs      x
 x       axw                axxxxxxxxxxxxxxxxxxxxxw   qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs                 qxs       x
 x        axw                axxxxxxxxxxxxxxxxxxxxs   axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs                 qxs        x
 x         axw                                                                                                                                                          qxs         x
@@ -200,5 +205,6 @@ x                       axw                                                     
 xw                       axw                                                                                                                            qxs                       qx
 xxw                       axw                                                                                                                          qxs                       qxx
 xxxw                qw     axw                                                                                                                        qxs    qw                 qxxx
-xxxxw              qFFw     axw                                                                                                                      qxs    qFFw               qxxxx
+xxxxw              q##w     axw                                                                                                                      qxs    q##w               qxxxx
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+EndOfMapdata

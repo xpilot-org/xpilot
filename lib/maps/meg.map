@@ -1,7 +1,12 @@
-154x188
-0
-It's me!
-Bjørn Stabell
+# Map converted by mapmapper
+# @(#)$Id: meg.map,v 1.2 1993/03/28 16:49:58 bjoerns Exp $ Version 1.0
+mapWidth:            154
+mapHeight:           188
+mapName:             It's me!
+mapAuthor:           Bjørn Stabell
+teamPlay:            no
+timing:              no
+mapData: \multiline: EndOfMapdata
                    x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x             x
                           x x x x x xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx x x x x                            x
                  x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x           x
@@ -31,7 +36,7 @@ Bjørn Stabell
  x x x x x x x x x x x x x x xxxxxxxxxxx x x                                                             x x x x x x x x x x x x x x x x x x x x x x x x x
     x x x xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                                                               xxxxxxxxxxxxxxxxxxxxxxxxxxxxx x x x x x x x x xx
  x x x x x x x x x x x x x xxxxxxxxxxxxx x                                                                 x x x x x x x x x x x x x x x x x x x x x x x x
-  x x x xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx *                                                                xxxxxxxxxxxxxxxxxxxxxxxxxxx x x x x x x x x xx
+  x x x xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx _                                                                xxxxxxxxxxxxxxxxxxxxxxxxxxx x x x x x x x x xx
  x x x x x x x x x x x x x xxxxxxxxxxx x x x                                                                 x x x x x x xxx x x x x x x x x x x x x x x x
 x x x x xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                                                                     xxxxxxxxxxxxxxxxxxxxxxxxx x x x x x x x x xx
  x x x x x x x x x x x xxxxxxxxxxxxx x x x x                                                                   x x x x x x x x x x x x x x x x x x x x x x
@@ -56,15 +61,15 @@ x x xxxxxxxxxxxxxxxxxxxxxxx                                                     
 x x xxxxxxxxxxxxxxxxxxxxxx                                                                                           xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx x xx
  x x x x x x x x x x x x x x x x                                                                                     x xxxxxxxxxxxxxxxxxxx x x x x x x x x
 x xxxxxxxxxxxxxxxxxxxxxxx                                                                                            xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx x xx
- x x x x x x x x x x x x x x             F                                                                           x xxxxxxxxxxxxxxxxxxx x x x x x x x x
+ x x x x x x x x x x x x x x             #                                                                           x xxxxxxxxxxxxxxxxxxx x x x x x x x x
 x xxxxxxxxxxxxxxxxxxxxxxx                                                                                            xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx x xx
  x x x x x x x x x x x x x x                                                                                         x xxxxxxxxxxxxxxxxx x x x x x x x x x
 x x xxxxxxxxxxxxxxxxxxx                                                                                               xxxxxxxxxxxxxxxxxxxxxxxxxxxxx x x xx
  x x x x x x x x x x x x x x xf                                                                                        xxxxxxxxxxxxxxxxx x x x x x x x x x
 x x xxxxxxxxxxxxxxxxxxx   x                                                                                           xxxxxxxxxxxxxxxxxxxxxxxxxxxxx x x xx
- x x x x x x x x x x x x x x                                     F                                                     xxxxxxxxxxxxxxx x x x x x x x x x x
+ x x x x x x x x x x x x x x                                     #                                                     xxxxxxxxxxxxxxx x x x x x x x x x x
 x x xxxxxxxxxxxxxxxxxxxxx x                                                                                            xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx x xx
- x x x x x x x x x x x x x x                                   F                                                       x xxxxxxxxxxxxxxx x x x x x x x x x
+ x x x x x x x x x x x x x x                                   #                                                       x xxxxxxxxxxxxxxx x x x x x x x x x
 x x xxxxxxxxxxxxxxxxxxxxx x                                                                                             xxxxxxxxxxxxxxxxxxxxxxxxxxxxx x xx
  x x x x x x x x x x x x x x                                                                                           x xxxxxxxxxxxxxxx x x x x x x x x x
 x x xxxxxxxxxxxxxxxxxxxxx                                                                                               xxxxxxxxxxxxxxxxxxxxxxxxxxxxx x xx
@@ -79,7 +84,7 @@ x x x x xxxxxxxxxxxxxxxxxxxxx                                               +   
  x x x x x x x x x x x x x x x                                 x x x x x x x x x x x x x                                   x xxx x x x x x x x x x x x x x
 x x x x xxxxxxxxxxxxxxxxxxxxx                                   +                     +                                     xxxxxxxxxxxxxxxxxxxxx x x x xx
  x x x x x x x x x x x x x x x x             x x   x x x x x x x x x x x x x x x x x x x x x                                 x x x x x x x x x x x x x x x
-x x x x x xxxxxxxxxxxxxxxxxxxxx                  *                        x x                                                xxxxxxxxxxxxxxxxxxxx x x x xx
+x x x x x xxxxxxxxxxxxxxxxxxxxx                  _                        x x                                                xxxxxxxxxxxxxxxxxxxx x x x xx
  x x x x x x x x x x x x x x x x x         x x x x x x x x x x x x x x x x x x x x x x x x                                   x x x x x x x x x x x x x x x
 x x x x x x xxxxxxxxxxxxxxxxxxxxx             x x       x x x x x x x x x x x x                                              xxxxxxxxxxxxxxxxxxxx x x x xx
  x x x x x x x x x x x x x x x x x         x x x x x x x x x x x x x x x x x x x x x x x                                     x x x x x x x x x x x x x x x
@@ -91,8 +96,8 @@ x x x x x x xxx xxxxxxxxxxxxxxxxxxxxx         x x x xxxxxxxxxxxxx x x x x x     
  x x x x x x x x x x x x x x x x xxx x x     x x x x x x x x x x x x x x x x x                                               x x x x x x x x x x x x x x x
 x x x x x x x x x x xxxxxxxxxxxxxxxxxxxx      x xxxxxxxxxxxxxxxxx x x x x                                                     xxxxxxxxxxxxxxx x x x x x xx
  x x x x x x x x x x x x x x x x xxxxx x x   x x x x x x x x x x x x x x x x x                                               x x x x x x x x x x x x x x x
-  x x x x x x x x x xxxxxxxxxxxxxxxxxxxxxxx     xxxxxxxxxxxxx x x x x                                   *                    xxxxxxxxxxxxxxxx x x x x x xx
- x x x x x x x x x x x x x x x x x xxxxxxx Frx x x x x x x x x x x x x x x x x                        dx xf                  x x x x x x x x x x x x x x x
+  x x x x x x x x x xxxxxxxxxxxxxxxxxxxxxxx     xxxxxxxxxxxxx x x x x                                   _                    xxxxxxxxxxxxxxxx x x x x x xx
+ x x x x x x x x x x x x x x x x x xxxxxxx #rx x x x x x x x x x x x x x x x x                        dx xf                  x x x x x x x x x x x x x x x
       x x x x x x x xxxxxxxxxxxxxxxxxxxxxxx c   x x x x x x               +ff                                               xxxxxxxxxxxxxxx x x x x x x xx
  x x x x x x x x x x x x x x x x x x xxxxxxx   x x x x x x           x x x x x                       x x+x x              <x x x x x x x x x x x x x x x x
         x x x x x x x xxxxxxxxxxxxxxxxxxxxxx                            x x                                                 xxxxxxxxxxxxx x x x       x xx
@@ -118,7 +123,7 @@ x x x x x x x x x x xxxxxxxxxxxxxxxxxxxx      x xxxxxxxxxxxxxxxxx x x x x       
                       x x x x x x xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx x x x x xxxxx x                                                                        x
    x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x                                                                       x
                           x x x x x xxxxxxxxxxxxxxxxx x xxxxx x x     x x x                                                                              x
-   x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x F F x x x                                                                   x x       x
+   x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x # # x x x                                                                   x x       x
                             x x x x xxxxxxxxxxxxxxxxxxx x x x x x       x x                                                                              x
      x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x                                                                   x x x x x x
                               x x x x x x xxxxxxxxxxxxx x x x      c  x x x                                                                       x x x xx
@@ -129,8 +134,8 @@ x x x x x x x x x x xxxxxxxxxxxxxxxxxxxx      x xxxxxxxxxxxxxxxxx x x x x       
            x x x x x x x x x x x x x x x x x x x x x x x x               x x xcx x x x                                                         x x x x x x
                                         x x x xxxxxxxxxxxxx                                                                                     x x x x xx
                  x x x x x x x x x x x x x x x x x x x x x x                                                                                 x x x x x x x
-                                        x x x xxxxxxxxxxxxx                            *                                                      x x xxx xxxx
-                     x x x x x x x x x x x x x x x x x x x x x x x                     F                                                     x x x x x x x
+                                        x x x xxxxxxxxxxxxx                            _                                                      x x xxx xxxx
+                     x x x x x x x x x x x x x x x x x x x x x x x                     #                                                     x x x x x x x
                                           x x x xxxxxxxxxxxxx                                                                                 x x xxxxxxxx
                        x x x x x x x x x x x x x x x x x x x x x x         x x x                                                           x x x x x x x x
                                           x x x x xxxxxxxxxxxxx                                                                             x x x xxxxxxxx
@@ -154,12 +159,12 @@ x x x x x x x x x x xxxxxxxxxxxxxxxxxxxx      x xxxxxxxxxxxxxxxxx x x x x       
                                               xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                                     x x x x x x               xx
                                            x x x x x x x xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx x                                   x x x x x x x x x x x x x x x
                                             xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                                   x x x x x         x x x x xxxx
-                                           x x xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx   F                             x x x x x x x x x x x x x x xxx
+                                           x x xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx   #                             x x x x x x x x x x x x x x xxx
                                            xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                               x x x x x x x x x x x x xxx xxxx
                                            x xxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxx x x x x                     x x x x x x x x x x x x x x x x xxx
                                           xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                           x x x x x x x x x x x x x xxxxxxxx
                                          x x xxxxxxxxxxxxx x x x x x x x x x x x x xxx xxxxx x x x x x             x x x x x x x x x x x x x x x x x x xxx
-                                          xxxxxxxxxxxxxxxxxxx x xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx x x          *      x x x xxxxx x x x x x x xxxxxxxxxxxxxx
+                                          xxxxxxxxxxxxxxxxxxx x xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx x x          _      x x x xxxxx x x x x x x xxxxxxxxxxxxxx
                                          x xxxxx x x x x x x x x x x x xxxxx x x x x x x xxxxx x x x x x x x x x x x x x x x x x x x x x x x x x x x x xxx
                                           xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx x x x x x x x x xxxxx x x x x x x x x x xxxxxxxxxx
                                          x x x x x x xxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxx x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x
@@ -190,3 +195,4 @@ x x x x x x x x x x xxxxxxxxxxxxxxxxxxxx      x xxxxxxxxxxxxxxxxx x x x x       
                                     xxx xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx x x x x x x xxxxx x   x x xxx xxxxxxxxxxxxxxxx
                                      x x x x x x x x x x x x x x x x x x x x x x x xxx xxxxxxxxxxxxx x x x x x x x x x x x x x x x x x x x x x x x x x x x
                                     xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx x xxxxxxxxxxxxxxxxxxxxxxxxxx
+EndOfMapdata

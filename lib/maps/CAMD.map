@@ -1,19 +1,24 @@
-150x150
-0
-The Computer Aided Map Designer's first real test...
-Tom Grydeland
+# Map converted by mapmapper
+# @(#)$Id: CAMD.map,v 1.2 1993/03/28 16:49:01 bjoerns Exp $ Version 1.0
+mapWidth:            150
+mapHeight:           150
+mapName:             The Computer Aided Map Designer's first real test...
+mapAuthor:           Tom Grydeland
+teamPlay:            no
+timing:              no
+mapData: \multiline: EndOfMapdata
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs        axxxxcxxxxxxxxxxxxxxxxxxxxxs                                                                qx
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs                       a s                                                                                     xx
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxc                                                                                                                   qxx
 xxxxxxxxxxxxxxxxxxxxxxxxxxxs                                                                                                                       xxx
-xxxxxxxxxxsc axxxxxxxxxxs                                                                                                                          Fxx
+xxxxxxxxxxsc axxxxxxxxxxs                                                                                                                          #xx
 xxxxxxxxxs     axxxxxxf                                                                                                       x                  qxxsx
 xxxxxxxxs        axxs                                                                                                        dxw                qxxs x
-xxxxxxxs           F                                                                                                          xxw              qxxx  x
+xxxxxxxs           #                                                                                                          xxw              qxxx  x
 xxxxxxx          qxx                                                                                                          axxxw           qxxxs  x
 xxxxxxx          xxs                                                                                                           axxxxxw       qxxxx   x
-xxxxxxs          xx                                                                                                               axxxxxw  *qxxxxs   x
+xxxxxxs          xx                                                                                                               axxxxxw  _qxxxxs   x
 xxxxxx          qxs                                                                                                                 axxxxxxxxxxs     x
 xxxxxs          xx                                                                                                                    axxxxxxxs      x
 xxxxx           xs                                                                                                                      axxxxs       x
@@ -21,15 +26,15 @@ xxxxx          qx                                                               
 xxxxs          xx                                                                                        qx                               ax         x
 xxxs           xs                                                                                       qxx                                          x
 xxx            x                                                                                      qxxxxw                                         x
-xxx           *xf                                                                                   qxxxxxxxw                                        x
+xxx           _xf                                                                                   qxxxxxxxw                                        x
 xxs           as                                                                                 qxxxxxxxxxxxw                                       x
-xx                                                                                           qxxxxxxxxxxxxxxxFxxw                                    x
+xx                                                                                           qxxxxxxxxxxxxxxx#xxw                                    x
 xx                                                                                      qxxxxxxxxxxxxxxxxxxxxxxxxxw                                  x
 xx                                                                                qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxw                               x
 xs                                                                          qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxw                           x
 x                                                                     qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxw                        x
 x                                                                  qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxw                     x
-x                                                               qxxxxxxxxxxxxxxxxxxxxxxxxxxxFxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxw                    x
+x                                                               qxxxxxxxxxxxxxxxxxxxxxxxxxxx#xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxw                    x
 x                                                             qxxxxxxxxxxxxxxxxxxxxxxxxs                       axxxxxxxxxxxxxxxxxw                   x
 x                                                         qxxxxxxxxxxxxxxxs                                      axxxxxxxxxxxxxxxx                   x
 x                                                       qxxxxxxxxxs   c                                            axxxxxxxxxxxxxx                   x
@@ -58,15 +63,15 @@ x                               qxxxxxxxxxs                                     
 x                            qxxxxxxxxxxs                                                                                 xxxxxxx                    x
 x                         qxxxxxxxxxxxxs                                                                                 qxxxxxxs                    x
 x                      qxxxxxxxxxxxxxs                                                                                   xxxxxxs                     x
-x                    qxxxxxxxxxxxxF                                                                                     qxxxxxx                      x
+x                    qxxxxxxxxxxxx#                                                                                     qxxxxxx                      x
 x                   qxxxxxxxxxxxxs                                                                                     qxxxxxs                       x
 x                  qxxxxxxxxxxxs                                                                                       xxxxxs                        x
-x                  xxxxxxxxxxxs                                                                                       Fxxxxs                         x
+x                  xxxxxxxxxxxs                                                                                       #xxxxs                         x
 x                 qxxxxxxxxxxs                                                                                       xxxxxs                          x
 x                 xxxxxxxxxxx                                                                                       qxxxxs                           x
 x                 xxxxxxxxxxs                                                                                       xxxxs                            x
 x                 xxxxxxxxxs                                                                               xxw     qxxxs                             x
-x                 xxxxxxxxx                                                                                xxxw*  qxxxs                              x
+x                 xxxxxxxxx                                                                                xxxw_  qxxxs                              x
 x                 xxxxxxxxx                                                                                axxxxxxxxxs                               x
 x                qxxxxxxxxx                                                                                 axxxxxxxs                                x
 x                xxxxxxxxxxf                                                                                                                         x
@@ -99,7 +104,7 @@ x     axxxxxxx      xxxxxxxx                                                    
 x        axxxx      xxxxxxxx                                                                                             qxxxxxxxx                   x
 x         xxxx      xxxxxxxx                                                                                             xxxxxxxxx                   x
 x         axxx     qxxxxxxxx                                                                                       r     xxxxxxxxs                   x
-x         qxxx     xxxxxxxxx                                                                                      dFf    xxxxxxs                     x
+x         qxxx     xxxxxxxxx                                                                                      d#f    xxxxxxs                     x
 x         xxxs     xxxxxxxxx                                                                                       c     xxxxxx                      x
 x         xxs      xxxxxxxxx                                                                                             xxxxxx                      x
 x        qxs      qxxxxxxxxs                                                                                             xxxxxx                      x
@@ -109,12 +114,12 @@ x              qxxxxxxxs                                                        
 x             qxxxxxxxs                                                                                                qxxxxxf                       x
 x         w  qxxxxxxxs                                                                                               qxxxxxs                         x
 x         awqxxxxxxs                                                                                              qxxxxxxxx                          x
-x          xxxxxxxs                                                                                            qxxxxxxxxF                            x
-x          Fxxxxs                                                                                           qxxxxxxxxxxs                             x
+x          xxxxxxxs                                                                                            qxxxxxxxx#                            x
+x          #xxxxs                                                                                           qxxxxxxxxxxs                             x
 x          xxxxs                                                                                       qxxxxxxxxxxxxs                                x
 x         qxxxs                                                                                      qxxxxxxxxxxs                                    x
 x   qxw  qxxxs                                                                                     qxxxxxxxxxxxs                                     x
-x   axx*qxxxs                                                                                      xxxxxxxxxxxs                                      x
+x   axx_qxxxs                                                                                      xxxxxxxxxxxs                                      x
 x    axxxxxs                                                                                      qxxxxxxxxxxs                                       x
 x                                                                                                 xxxxxxxxxxx                                        x
 x                                                                                                 xxxxxxxxxxs                                        x
@@ -131,24 +136,25 @@ x                                                                               
 x                                                                                                          axxxxxxw                                  x
 x                                                                                                           axxxxxx                                  x
 x                                                                                                            axxxxxw                                 x
-x                                                                                                             xxxxxF                                 x
-x                                                                          *                                  axxxxs                                 x
+x                                                                                                             xxxxx#                                 x
+x                                                                          _                                  axxxxs                                 x
 x                                                                                                              xxxx                                  x
 x                                                                                                              xxxs                                  x
 x                                                                                                              axs                                   x
 x                                                                          +                                   dx                          r         x
-x                                                                                                               x*                        dxwq       x
+x                                                                                                               x_                        dxwq       x
 x                                                                                                               xs                        qxxs       x
 x                                                                                                               s                        qxxs        x
 x                                                                                                                                       xxxs         x
 x                                                                                                                                       xxs          x
-x                                                                                                                                       xxw*         x
+x                                                                                                                                       xxw_         x
 x                                                                                                                                       xxxx         x
 x                                                                                                                                      qxxxs         x
-x                                                                                                                                     qxxxF          x
+x                                                                                                                                     qxxx#          x
 x                                                                     dw  qf                                                          xxxxs          x
 x                                                                      x  x                                                          qxxxxw          x
 x                                                                 xw  qx  x  qx                                                     qxxxxxx          x
 x                                                                 xxw xx  x qxx                                                    qxxxxxxx          x
-x                                                                qxxxrxF qxrxxxw                                                  qxxxxxxxxw         x
+x                                                                qxxxrx# qxrxxxw                                                  qxxxxxxxxw         x
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+EndOfMapdata
