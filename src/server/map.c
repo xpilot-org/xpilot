@@ -1,4 +1,4 @@
-/* $Id: map.c,v 5.7 2001/05/26 22:29:57 bertg Exp $
+/* $Id: map.c,v 5.8 2001/05/27 09:29:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -212,7 +212,27 @@ static void Alloc_map(void)
 }
 
 
-static void Map_error(int line_num)
+static void Map_extra_error(int line_num)
+{
+#ifndef SILENT
+    static int prev_line_num, error_count;
+    const int max_error = 5;
+
+    if (line_num > prev_line_num) {
+	prev_line_num = line_num;
+	if (++error_count <= max_error) {
+	    xpprintf("Map file contains extranous characters on line %d\n",
+		     line_num);
+	}
+	else if (error_count - max_error == 1) {
+	    xpprintf("And so on...\n");
+	}
+    }
+#endif
+}
+
+
+static void Map_missing_error(int line_num)
 {
 #ifndef SILENT
     static int prev_line_num, error_count;
@@ -238,7 +258,8 @@ bool Grok_map(void)
 
     Init_map();
 
-    if (mapWidth > MAX_MAP_SIZE || mapHeight > MAX_MAP_SIZE) {
+    if (mapWidth <= 0 || mapWidth > MAX_MAP_SIZE ||
+	mapHeight <= 0 || mapHeight > MAX_MAP_SIZE) {
 	errno = 0;
 	error("mapWidth or mapHeight exceeds map size limit %d", MAX_MAP_SIZE);
 	free(mapData);
@@ -302,7 +323,7 @@ bool Grok_map(void)
 	    if (c == '\0' || c == EOF) {
 		if (x < World.x) {
 		    /* not enough map data on this line */
-		    Map_error(World.y - y);
+		    Map_missing_error(World.y - y);
 		    c = ' ';
 		} else {
 		    c = '\n';
@@ -310,7 +331,7 @@ bool Grok_map(void)
 	    } else {
 		if (c == '\n' && x < World.x) {
 		    /* not enough map data on this line */
-		    Map_error(World.y - y);
+		    Map_missing_error(World.y - y);
 		    c = ' ';
 		} else {
 		    s++;
@@ -320,9 +341,10 @@ bool Grok_map(void)
 	if (x >= World.x || c == '\n') {
 	    y--; x = -1;
 	    if (c != '\n') {			/* Get rest of line */
-		error("Map file contains extranous characters");
-		while (c != '\n' && c != EOF)	/* from file. */
-		    fputc(c = *s++, stderr);
+		Map_extra_error(World.y - y);
+		while (c != '\n' && c != EOF) {
+		    c = *s++;
+		}
 	    }
 	    continue;
 	}
