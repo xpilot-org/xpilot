@@ -20,6 +20,8 @@ or lock-ups on maps where are a large number of targets or cannons
 can be destroyed.  It should also reduce the number of very big
 server frame update packets.
 
+Robots no longer try to go after players which aren't in playing mode.
+
 ===============================================================================
 
 This is a summary of changes of release 4.5.3 compared to release 4.5.2.
@@ -1775,6 +1777,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.78 2002/05/22 11:26:58 bertg Exp $
+==== $Id: ChangeLog,v 5.79 2002/05/24 22:37:11 bertg Exp $
 ===============================================================================
 
