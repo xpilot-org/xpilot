@@ -1,4 +1,4 @@
-$Id: BUGS,v 1.4 1993/04/22 17:11:30 bjoerns Exp $
+$Id: BUGS,v 3.0 1993/05/21 18:26:10 bjoerns Exp $
 
 Default visual is used, not proper one.  (I.e. someone with TrueColor as
 default visual cannot play the game, even if the X server supports
