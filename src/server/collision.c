@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.39 2001/09/10 06:39:51 bertg Exp $
+/* $Id: collision.c,v 5.40 2001/09/15 15:33:45 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1534,73 +1534,82 @@ static void AsteroidCollision(void)
 static void BallCollision(void)
 {
     int         i, j, obj_count;
+    int		ignored_object_types;
     object    **obj_list;
     object     *obj;
     ballobject *ball;
 
-    for (i=0; i < NumObjs; i++) {
-	ball  = (ballobject*) Obj[i];
+    /*
+     * These object types ignored;
+     * some are handled by other code,
+     * some don't interact.
+     */
+    ignored_object_types = OBJ_PLAYER | OBJ_ASTEROID | OBJ_MINE | OBJ_ITEM;
+    if (!ballSparkCollisions) {
+	ignored_object_types |= OBJ_SPARK;
+    }
+
+    for (i = 0; i < NumObjs; i++) {
+	ball = BALL_IND(i);
+
 	/* ignore if: */
 	if (ball->type != OBJ_BALL ||	/* not a ball */
 	    ball->life <= 0 ||		/* dying ball */
-	    (ball->treasure != -1 && World.treasures[ball->treasure].have))
+	    (ball->treasure != -1 && World.treasures[ball->treasure].have)) {
 					/* safe in a treasure */
 	    continue;
+	}
 
 	Cell_get_objects(OBJ_X_IN_BLOCKS(ball), OBJ_Y_IN_BLOCKS(ball),
 			 4, 300,
 			 &obj_list, &obj_count);
-	for (j=0; j < obj_count; j++) {
+
+	for (j = 0; j < obj_count; j++) {
 	    obj = obj_list[j];
+
+	    if (BIT(obj->type, ignored_object_types))
+		continue;
 
 	    if (obj->life <= 0)
 		continue;
 
-	    /* These object types ignored; some handled by other code, some
-	     * don't interact. */
-	    {
-		int ignore = OBJ_PLAYER | OBJ_ASTEROID | OBJ_MINE | OBJ_ITEM;
-		if (!ballSparkCollisions)
-		    ignore |= OBJ_SPARK;
-		if (BIT(obj->type, ignore))
-		    continue;
-	    }
-	    
-	    /* have we already done this pair? */
-	    if (obj <= (object*) ball)
+	    /* have we already done this ball pair? */
+	    if (obj->type == OBJ_BALL && obj <= OBJ_PTR(ball)) {
 		continue;
+	    }
 
 	    if (!in_range_acd(ball->prevpos.x, ball->prevpos.y,
 			      ball->pos.x, ball->pos.y,
 			      obj->prevpos.x, obj->prevpos.y,
 			      obj->pos.x, obj->pos.y,
-			      ball->pl_radius + obj->pl_radius))
+			      ball->pl_radius + obj->pl_radius)) {
 		continue;
+	    }
 
 	    /* bang! */
 
 	    switch (obj->type) {
+	    case OBJ_BALL:
 		/* Balls bounce off other balls that aren't safe in
 		 * the treasure: */
-	    case OBJ_BALL:
-	    {
-		ballobject *b2 = (ballobject*) obj;
-		if (b2->treasure != -1 && World.treasures[b2->treasure].have)
-		    break;
-	    }
-	    
-	    /* if the collision was too violent, destroy ball and object */
-	    if ((sqr(ball->vel.x - obj->vel.x) +
-		 sqr(ball->vel.y - obj->vel.y)) >
-		sqr(maxObjectWallBounceSpeed)) {
-		ball->life = 0;
-		obj->life  = 0;
-	    } else {
-		/* they bounce */
-		Obj_repel((object*)ball, obj,
-			  ball->pl_radius + obj->pl_radius);
-	    }
-	    break;
+		{
+		    ballobject *b2 = BALL_PTR(obj);
+		    if (b2->treasure != -1 && World.treasures[b2->treasure].have)
+			break;
+		}
+		
+		/* if the collision was too violent, destroy ball and object */
+		if ((sqr(ball->vel.x - obj->vel.x) +
+		     sqr(ball->vel.y - obj->vel.y)) >
+		    sqr(maxObjectWallBounceSpeed)) {
+		    ball->life = 0;
+		    obj->life  = 0;
+		} else {
+		    /* they bounce */
+		    Obj_repel((object*)ball, obj,
+			      ball->pl_radius + obj->pl_radius);
+		}
+		break;
 
 	    /* balls absorb and destroy all other objects: */
 	    case OBJ_SPARK:
@@ -1611,7 +1620,7 @@ static void BallCollision(void)
 	    case OBJ_CANNON_SHOT:
 	    case OBJ_DEBRIS:
 	    case OBJ_WRECKAGE:
-		Delta_mv((object*)ball, obj);
+		Delta_mv(OBJ_PTR(ball), obj);
 		obj->life = 0;
 		break;
 	    }
