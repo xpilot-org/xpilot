@@ -1,5 +1,5 @@
 # XPilot.nsi - the script to NSIS, the NullSoft Install System.
-# $Id: XPilot.nsi,v 5.2 2001/05/20 01:49:04 dik Exp $
+# $Id: XPilot.nsi,v 5.3 2001/05/24 04:11:09 dik Exp $
 #              Copyright 2001 Jarno van der Kolk <jarno@j-a-r-n-o.nl>
 #              Released under GNU General Public License Version 2 
 # The NullSoft Install System can be found here http://www.nullsoft.com/free/nsis/
@@ -37,10 +37,12 @@ CreateDirectory "$INSTDIR\doc"
 CreateDirectory "$INSTDIR\lib"
 CreateDirectory "$INSTDIR\lib\maps"
 CreateDirectory "$INSTDIR\lib\textures"
-#IfFileExists "$INSTDIR\XPilot.shp" 1 0
+IfFileExists "$INSTDIR\XPilot.shp" noshp
 File "XPilot.shp"
-#IfFileExists "$INSTDIR\XPilot.ini" 1 0
+noshp:
+IfFileExists "$INSTDIR\XPilot.ini" noini
 File "XPilot.ini"
+noini:
 File "License.txt"
 File "README.txt"
 File "XPilot.exe"
