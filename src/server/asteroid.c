@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 1.8 2001/05/16 16:57:52 bertg Exp $
+/* $Id: asteroid.c,v 1.9 2001/05/17 14:29:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -80,7 +80,7 @@ list_t Asteroid_get_list(void)
 }
 
 
-static bool Asteroid_add_to_list(object *ast)
+static bool Asteroid_add_to_list(wireobject *ast)
 {
     list_iter_t		list_pos;
     bool		result = false;
@@ -100,7 +100,7 @@ static bool Asteroid_add_to_list(object *ast)
 }
 
 
-static bool Asteroid_remove_from_list(object *ast)
+static bool Asteroid_remove_from_list(wireobject *ast)
 {
     list_iter_t		list_pos;
     bool		result = false;
@@ -128,7 +128,7 @@ static bool Asteroid_remove_from_list(object *ast)
  */
 void Break_asteroid(int ind)
 {
-    object	*asteroid = Obj[ind];
+    wireobject	*asteroid = WIRE_IND(ind);
     DFLOAT	mass, mass3;
     DFLOAT	speed, speed1, speed2, split_speed;
     DFLOAT	velx1, vely1, velx2, vely2, velx3, vely3;
@@ -230,7 +230,7 @@ static void Make_asteroid(DFLOAT x, DFLOAT y,
 			  DFLOAT speed,
 			  DFLOAT split_speed)
 {
-    object	*asteroid;
+    wireobject	*asteroid;
     DFLOAT	radius;
 
     if (NumObjs >= MAX_TOTAL_SHOTS) {
@@ -251,14 +251,14 @@ static void Make_asteroid(DFLOAT x, DFLOAT y,
 	return;
     }
 
-    asteroid = Obj[NumObjs];
+    asteroid = WIRE_IND(NumObjs);
     asteroid->color = WHITE;
     asteroid->id = -1;
     asteroid->team = TEAM_NOT_SET;
     asteroid->type = OBJ_ASTEROID;
 
     /* Position */
-    Object_position_init_pixels(asteroid, x, y);
+    Object_position_init_pixels(OBJ_PTR(asteroid), x, y);
 
     asteroid->dir = dir;
     asteroid->vel.x = tcos(dir) * speed;
@@ -355,7 +355,7 @@ void Asteroid_update(void)
     int		num;
     list_t	list;
     list_iter_t	iter;
-    object	*asteroid;
+    wireobject	*asteroid;
 
     /* place new asteroid if room left */
     if (World.asteroids.chance > 0) {
@@ -383,7 +383,7 @@ void Asteroid_update(void)
 	for (iter = List_begin(list);
 	     iter != List_end(list);
 	     LI_FORWARD(iter)) {
-	    asteroid = LI_DATA(iter);
+	    asteroid = (wireobject *) LI_DATA(iter);
 	    if (asteroid->life > 0) {
 		asteroid->life = 0;
 		if (asteroid->size == 1) {

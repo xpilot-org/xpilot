@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.6 2001/05/17 13:44:06 bertg Exp $
+/* $Id: robotdef.c,v 5.7 2001/05/17 14:29:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2088,13 +2088,13 @@ static void Robot_default_play_check_objects(int ind,
 	}
 	if (BIT(shot->type, OBJ_ASTEROID)) {
 	    int delta_dir = 0;
-	    if (*mine_dist > (shot->size == 1 ? 2 : 4) * BLOCK_SZ
+	    if (*mine_dist > (WIRE_PTR(shot)->size == 1 ? 2 : 4) * BLOCK_SZ
 		&& *mine_dist < 8 * BLOCK_SZ
 		&& (delta_dir = (pl->dir
 				 - Wrap_findDir(shot->pos.x - pl->pos.x,
 						shot->pos.y - pl->pos.y))
-		    < shot->size * (RES / 10)
-		    || delta_dir > RES - shot->size * (RES / 10))) {
+		    < WIRE_PTR(shot)->size * (RES / 10)
+		    || delta_dir > RES - WIRE_PTR(shot)->size * (RES / 10))) {
 		SET_BIT(pl->used, HAS_SHOT);
 	    }
 	}

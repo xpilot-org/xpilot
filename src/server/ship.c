@@ -1,4 +1,4 @@
-/* $Id: ship.c,v 5.6 2001/05/17 12:33:56 bertg Exp $
+/* $Id: ship.c,v 5.7 2001/05/17 14:29:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -540,7 +540,7 @@ void Make_wreckage(
     /* min,max life     */ int    min_life,     int    max_life
 )
 {
-    object		*wreckage;
+    wireobject		*wreckage;
     int			i, life, size;
     modifiers		mods;
     DFLOAT		mass, sum_mass = 0.0;
@@ -583,14 +583,14 @@ void Make_wreckage(
 	DFLOAT		speed;
 	int		dir, radius;
 
-	wreckage = Obj[NumObjs];
+	wreckage = WIRE_IND(NumObjs);
 	wreckage->color = color;
 	wreckage->id = id;
 	wreckage->team = team;
 	wreckage->type = OBJ_WRECKAGE;
 
 	/* Position */
-	Object_position_init_pixels(wreckage, x, y);
+	Object_position_init_pixels(OBJ_PTR(wreckage), x, y);
 
 	/* Direction */
 	dir = MOD2(min_dir + (int)(rfrac() * MOD2(max_dir - min_dir, RES)), RES);

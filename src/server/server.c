@@ -1,4 +1,4 @@
-/* $Id: server.c,v 5.5 2001/05/08 11:35:29 bertg Exp $
+/* $Id: server.c,v 5.6 2001/05/17 14:29:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -560,7 +560,7 @@ void Server_info(char *str, unsigned max_size)
 	sprintf(lblstr, "%c%c %-19s%03d%6d",
 		(pl == best) ? '*' : pl->mychar,
 		(pl->team == TEAM_NOT_SET) ? ' ' : pl->team+'0',
-		name, pl->life, (int)pl->score);
+		name, (int)pl->life, (int)pl->score);
 	sprintf(msg, "%2d... %-36s%s@%s\n",
 		i+1, lblstr, pl->realname,
 		IS_HUMAN_PTR(pl)

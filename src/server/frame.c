@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.10 2001/05/17 12:33:56 bertg Exp $
+/* $Id: frame.c,v 5.11 2001/05/17 14:29:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -613,14 +613,17 @@ static void Frame_shots(int conn, int ind)
 
 	case OBJ_WRECKAGE:
 	    if (spark_rand != 0 || wreckageCollisionMayKill) {
-		Send_wreckage(conn, x, y,
-			      (u_byte)shot->info, shot->size, shot->rotation);
+		wireobject *wreck = WIRE_PTR(shot);
+		Send_wreckage(conn, x, y, (u_byte)wreck->info,
+			      wreck->size, wreck->rotation);
 	    }
 	    break;
 
-	case OBJ_ASTEROID:
-	    Send_asteroid(conn, x, y,
-			  (u_byte)shot->info, shot->size, shot->rotation);
+	case OBJ_ASTEROID: {
+		wireobject *ast = WIRE_PTR(shot);
+		Send_asteroid(conn, x, y,
+			      (u_byte)ast->info, ast->size, ast->rotation);
+	    }
 	    break;
 
 	case OBJ_SHOT:
@@ -950,7 +953,7 @@ static void Frame_radar(int conn, int ind)
 	    } else if (BIT(shot->type, OBJ_BALL)) {
 		s = 2;
 	    } else if (BIT(shot->type, OBJ_ASTEROID)) {
-		s = shot->size + 1;
+		s = WIRE_PTR(shot)->size + 1;
 	    } else {
 		if (!missilesOnRadar && !shownuke)
 		    continue;

@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.6 2001/05/17 13:44:06 bertg Exp $
+/* $Id: object.h,v 5.7 2001/05/17 14:29:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -171,48 +171,77 @@ struct _objposition {
 #define OBJ_X_IN_BLOCKS(obj)	((obj)->pos.bx)
 #define OBJ_Y_IN_BLOCKS(obj)	((obj)->pos.by)
 
+#define OBJECT_BASE	\
+    int			id;		/* For shots => id of player */	\
+    u_byte		color;		/* Color of object */		\
+    u_byte		dir;		/* Direction of acceleration */	\
+    unsigned short	team;		/* Team of player or cannon */	\
+    objposition		pos;		/* World coordinates */		\
+    ipos		prevpos;	/* previous position */		\
+    vector		vel;		/* speed in x,y */		\
+    vector		acc;		/* acceleration in x,y */	\
+    DFLOAT		max_speed;	/* speed limitation */		\
+    DFLOAT		mass;		/* mass in unigrams */		\
+    int			type;		/* one bit of OBJ_XXX */	\
+    long		info;		/* Miscellaneous info */	\
+    long		life;		/* No of ticks left to live */	\
+    int			count;		/* Misc timings */		\
+    long		status;		/* gravity, etc. */		\
+    modifiers		mods;		/* Modifiers to this object */	\
+/* up to here all object types are the same as all player types. */
+
+#define OBJECT_EXTEND	\
+    DFLOAT		turnspeed;	/* for missiles only */		\
+    long		fuselife;	/* fuse duration ticks */	\
+    object		*cell_list;	/* cell lookup list */		\
+    int 		owner;		/* Who's object is this ? */	\
+    int			treasure;	/* treasure for ball */		\
+    int			new_info;	/* smart re-lock id */		\
+    DFLOAT		length;		/* distance ball to player */	\
+    DFLOAT		ecm_range;	/* Range from last ecm center */\
+    int			spread_left;	/* how much spread time left */	\
+    int			pl_range;	/* distance for collision */	\
+    int			pl_radius;	/* distance for hit */		\
+/* up to here all object types are the same. */
+
+
+/*
+ * Generic object
+ */
 typedef struct _object object;
 struct _object {
-    int			id;		/* For shots => id of player */
-    u_byte		color;		/* Color of object */
-    u_byte		dir;		/* Direction of acceleration */
-    unsigned short	team;		/* Team of player or cannon */
-    objposition		pos;		/* World coordinates */
-    ipos		prevpos;	/* Object's previous position... */
-    vector		vel;
-    vector		acc;
-    DFLOAT		max_speed;
-    DFLOAT		mass;
-    int			type;
-    long		info;		/* Miscellaneous info */
-    long		life;		/* No of ticks left to live */
-    int			count;		/* Misc timings */
-    long		status;
-    modifiers		mods;		/* Modifiers to this object */
 
-    /* up to here all object types (including players!) should be the same. */
+    OBJECT_BASE
 
-    DFLOAT		turnspeed;	/* for missiles only */
-    long		fuselife;	/* Ticks left when considered fused */
+    OBJECT_EXTEND
 
-    object		*cell_list;	/* linked list for cell lookup */
+#ifdef __cplusplus
+			_object() {}
+#endif
 
-    int 		owner;		/* Who's object is this ? */
-					/* (spare for id)*/
-    int			treasure;	/* Which treasure does ball belong */
-    int			new_info;	/* smart re-lock id after confusion */
-    DFLOAT		length;		/* Distance between ball and player */
-    DFLOAT		ecm_range;	/* Range from last ecm center */
-    int			spread_left;	/* how much spread time left */
-    int			pl_range;	/* distance to player for collision. */
-    int			pl_radius;	/* distance to player for hit. */
+#define OBJ_PTR(ptr)	((object *)(ptr))
+};
+
+
+/*
+ * Object with a wireframe representation.
+ */
+typedef struct _wireobject wireobject;
+struct _wireobject {
+
+    OBJECT_BASE
+
+    OBJECT_EXTEND
 
     u_byte		size;		/* Size of object (wreckage) */
     u_byte		rotation;	/* Rotation direction */
 
 #ifdef __cplusplus
-			_object() {}
+			_wireobject() {}
 #endif
+
+#define WIRE_IND(ind)	((wireobject *)Obj[(ind)])
+#define WIRE_PTR(obj)	((wireobject *)(obj))
 };
 
 
@@ -289,22 +318,8 @@ struct robot_data;
  */
 typedef struct player player;
 struct player {
-    int		id;			/* Unique id of object */
-    u_byte	color;			/* Color of object */
-    u_byte	dir;			/* Direction of acceleration */
-    unsigned short	team;		/* What team is the player on? */
-    objposition	pos;			/* World coordinates */
-    ipos	prevpos;		/* Previous position... */
-    vector	vel;			/* Velocity of object */
-    vector	acc;			/* Acceleration constant */
-    DFLOAT	max_speed;		/* Maximum speed of object */
-    DFLOAT	mass;			/* Mass of object (incl. cargo) */
-    int		type;			/* Type of object */
-    long	info;			/* Miscellaneous info */
-    int		life;			/* Zero is dead. One is alive */
-    int		count;			/* Miscellaneous timings */
-    long	status;			/** Status, currently **/
-    modifiers	mods;			/* Modifiers in effect */
+
+    OBJECT_BASE
 
     /* up to here the player type should be the same as an object. */
 

@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.15 2001/05/17 12:33:56 bertg Exp $
+/* $Id: collision.c,v 5.16 2001/05/17 14:29:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1669,14 +1669,14 @@ static void AsteroidCollision(void)
 		}
 	    } else {
 		if (BIT(obj->type, OBJ_ASTEROID)) {
-		    obj->life -= ASTEROID_HIT(obj->size);
+		    obj->life -= ASTEROID_HIT(WIRE_PTR(obj)->size);
 		    Delta_mv_elastic(ast, obj);
 		} else {
 		    obj->life = 0;
 		    Delta_mv(ast, obj);
 		}
 	    }
-	    ast->life -= ASTEROID_HIT(ast->size);
+	    ast->life -= ASTEROID_HIT(WIRE_PTR(ast)->size);
 	    if (ast->life < 0)
 		ast->life = 0;
 	    if (ast->life == 0
