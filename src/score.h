@@ -1,4 +1,4 @@
-/* $Id: score.h,v 3.5 1993/08/24 12:17:28 bjoerns Exp $
+/* $Id: score.h,v 3.6 1993/08/25 15:34:20 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,7 +21,7 @@
 #define ED_SHOT_HIT		(-25.0*FUEL_SCALE_FACT)
 #define ED_SMART_SHOT_HIT	(-120.0*FUEL_SCALE_FACT)
 #define ED_PL_CRASH		(-100.0*FUEL_SCALE_FACT)
-#define ED_LASER		(-80.0*FUEL_SCALE_FACT)
+#define ED_LASER		(-2.0*FUEL_SCALE_FACT)
 #define ED_LASER_HIT		(-120.0*FUEL_SCALE_FACT)
 
 #define PTS_PR_PL_KILL	    	13	/* Points if you kill a player */

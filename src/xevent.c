@@ -1,4 +1,4 @@
-/* $Id: xevent.c,v 3.13 1993/08/16 17:03:45 kenrsc Exp $
+/* $Id: xevent.c,v 3.14 1993/08/25 15:34:21 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -78,7 +78,8 @@ void Key_event(XEvent *event)
 	if (event->type == KeyPress) { /* --- KEYPRESS --- */
 	    switch (key) {
 	    case KEY_ID_MODE:
-		TOGGLE_BIT(instruments, SHOW_SHIP_NAME);
+		showRealName = !showRealName;
+		scoresChanged = 1;
 		continue;	/* server doesn't need to know */
 
 	    case KEY_REFUEL:

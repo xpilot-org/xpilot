@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.37 1993/08/24 12:17:17 bjoerns Exp $
+/* $Id: paint.c,v 3.38 1993/08/25 15:34:17 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -2754,13 +2754,17 @@ int Handle_vbase(int x, int y, int xi, int yi, int type)
 void Paint_score_start(void)
 {
     static bool	first = true;
-    static char	headingStr[MSG_LEN];
+    char	headingStr[MSG_LEN];
     static int thisLine;
 
     if (first) {
 	thisLine = BORDER + scoreListFont->ascent;
 	first = false;
+    }
 
+    if (showRealName) {
+	strcpy(headingStr, "NICK=USER@HOST");
+    } else {
 	if (BIT(Setup->mode, TEAM_PLAY))
 	    strcpy(headingStr, " TM ");
 	else
@@ -2791,8 +2795,7 @@ void Paint_score_start(void)
 
 void Paint_score_entry(int entry_num,
 		       other_t* other,
-		       bool best,
-		       char* name)
+		       bool best)
 {
     static char	teamStr[3], lifeStr[6], label[MSG_LEN];
     static int lineSpacing = -1, firstLine;
@@ -2817,14 +2820,27 @@ void Paint_score_entry(int entry_num,
     /*
      * Setup the status line
      */
-    if (BIT(Setup->mode, TEAM_PLAY))
-	teamStr[0] = other->team + '0';
+    if (showRealName) {
+	sprintf(label, "%s=%s@%s", other->name, other->real, other->host);
+    } else {
+	other_t*	war = Other_by_id(other->war_id);
 
-    if (BIT(Setup->mode, LIMITED_LIVES))
-	sprintf(lifeStr, " %3d", other->life);
+	if (BIT(Setup->mode, TEAM_PLAY))
+	    teamStr[0] = other->team + '0';
 
-    sprintf(label, "%c %s% 05d%s  %s",
-	    other->mychar, teamStr, other->score, lifeStr, name);
+	if (BIT(Setup->mode, LIMITED_LIVES))
+	    sprintf(lifeStr, " %3d", other->life);
+
+	if (war) {
+	    sprintf(label, "%c %s% 05d%s  %s (%s)",
+		    other->mychar, teamStr, other->score, lifeStr,
+		    other->name, war->name);
+	} else {
+	    sprintf(label, "%c %s% 05d%s  %s",
+		    other->mychar, teamStr, other->score, lifeStr,
+		    other->name);
+	}
+    }
 
     /*
      * Draw the line

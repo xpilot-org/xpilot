@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.26 1993/08/24 12:16:57 bjoerns Exp $
+/* $Id: default.c,v 3.27 1993/08/25 15:34:14 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,7 +37,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.26 1993/08/24 12:16:57 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.27 1993/08/25 15:34:14 bjoerns Exp $";
 #endif
 
 #ifndef PATH_MAX
@@ -99,7 +99,7 @@ static struct _keyResources
     { "keySelfDestruct",		"q",
 	KEY_SELF_DESTRUCT,		"Toggle self destruct" },
     { "keyIdMode",			"i",
-	KEY_ID_MODE,			"Toggle ID mode" },
+	KEY_ID_MODE,			"Toggle ID mode (show realname)" },
     { "keyPause",			"p Pause",
 	KEY_PAUSE,			"Toggle pause mode" },
     { "keySwapSettings",		"Escape",

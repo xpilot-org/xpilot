@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.25 1993/08/24 12:16:48 bjoerns Exp $
+/* $Id: client.h,v 3.26 1993/08/25 15:34:11 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -155,6 +155,7 @@ extern int	packet_drop;		/* dropped packets per second */
 extern char	*packet_measure;	/* packet measurement in a second */
 extern long	packet_loop;		/* start of measurement */
 
+extern bool	showRealName;		/* Show realname instead of nickname */
 extern char	name[MAX_CHARS];	/* Nick-name of player */
 extern char	realname[MAX_CHARS];	/* Real name of player */
 extern char	servername[MAX_CHARS];	/* Name of server connecting to */

@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.28 1993/08/24 12:16:47 bjoerns Exp $
+/* $Id: client.c,v 3.29 1993/08/25 15:34:09 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -93,6 +93,7 @@ int	packet_drop;		/* dropped packets per second */
 char	*packet_measure;	/* packet measurement in a second */
 long	packet_loop;		/* start of measurement */
 
+bool	showRealName = false;	/* Show realname instead of nick name */
 char	name[MAX_CHARS];	/* Nick-name of player */
 char	realname[MAX_CHARS];	/* Real name of player */
 char	servername[MAX_CHARS];	/* Name of server connecting to */
@@ -733,8 +734,7 @@ void Client_score_table(void)
 			**order;
     int			i, j, k, best = -1;
     float		ratio, best_ratio;
-    char		*name,
-			buf[MSG_LEN];
+    char		buf[256], *name;
 
     if (scoresChanged == 0) {
 	return;
@@ -773,17 +773,7 @@ void Client_score_table(void)
     for (i = 0; i < num_others; i++) {
 	other = order[i];
 	j = other - Others;
-	if (other->war_id != -1
-	    && (war = Other_by_id(other->war_id)) != NULL) {
-	    sprintf(buf, "%s (%s)", other->name, war->name);
-	    name = buf;
-	    if (strlen(name) >= 19) {
-		strcpy(&name[17], ")");
-	    }
-	} else {
-	    name = other->name;
-	}
-	Paint_score_entry(i, other, j == best, name);
+	Paint_score_entry(i, other, j == best);
     }
     free(order);
     scoresChanged = 0;

@@ -1,4 +1,4 @@
-/* $Id: const.h,v 3.12 1993/08/24 12:16:56 bjoerns Exp $
+/* $Id: const.h,v 3.13 1993/08/25 15:34:12 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -226,9 +226,11 @@
 #define HEAT_WIDE_TIMEOUT       (8*FPS)
 #define HEAT_WIDE_ERROR         16
 
-#define MAX_LASERS		8
-#define MIN_LASER_LEN		100
-#define MAX_LASER_LEN		350
+#define MAX_LASERS		4
+#define MIN_LASER_LEN		300
+/* was 100 */
+#define MAX_LASER_LEN		550
+/* was 350 */
 #define EXTRA_LASER_LEN		((MAX_LASER_LEN-MIN_LASER_LEN)/(MAX_LASERS-1))
 #define LASER_LENGTH(lasers)	(MIN_LASER_LEN + ((lasers)-1)*EXTRA_LASER_LEN)
 #define LASER_COST(lasers)	(ED_LASER*LASER_LENGTH(lasers)/MAX_LASER_LEN)
