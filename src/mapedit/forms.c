@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: forms.c,v 5.1 2001/05/19 23:08:37 millerjl Exp $
+ * $Id: forms.c,v 5.2 2001/05/20 14:10:39 millerjl Exp $
  */
 
 #include                 "main.h"
@@ -101,25 +101,24 @@ void BuildMapwinForm(void)
 void BuildPrefsForm(void)
 {
    int                   w,h,t,i;
-   char                  *tmpstr=NULL;
 
    T_FormButton(prefwin,"close_prefs",10,PREFSEL_HEIGHT-10-PREF_BTN_HEIGHT,
         PREF_BTN_WIDTH,PREF_BTN_HEIGHT,"Close",FormCloseHandler);
 
    /* preference fields */
-   w = (PREFSEL_WIDTH-40)/4;
+   w = (PREFSEL_WIDTH-20);
    h = PREF_BTN_HEIGHT+2;
    t = (PREF_BTN_HEIGHT-20)/2;
 
    T_FormButton(prefwin,"MapInfo",10,10,w-1,h-1,"Map Info",OpenMapInfoPopup);
-   T_FormButton(prefwin,"Robots",10+w,10,w-1,h-1,"Robots, Bounce...",OpenRobotsPopup);
-   T_FormButton(prefwin,"Visibility",10+w*2,10,w-1,h-1,"Visibility, Teams...",OpenVisibilityPopup);
-   T_FormButton(prefwin,"Cannons",10+w*3,10,w-1,h-1,"Cannons, Mines, Missiles...",OpenCannonsPopup);
-   T_FormButton(prefwin,"Rounds",10,10+h,w-1,h-1,"Rounds, Connection...",OpenRoundsPopup);
-   T_FormButton(prefwin,"InitItems",10+w,10+h,w-1,h-1,"Initial Items",OpenInitItemsPopup);
-   T_FormButton(prefwin,"MaxItems",10+w*2,10+h,w-1,h-1,"Max. Items",OpenMaxItemsPopup);
-   T_FormButton(prefwin,"Probs",10+w*3,10+h,w-1,h-1,"Probabilities",OpenProbsPopup);
-   T_FormButton(prefwin,"Scoring",10,10+h*2,w-1,h-1,"Scoring",OpenScoringPopup);
+   T_FormButton(prefwin,"Robots",10,10+h,w-1,h-1,"Robots, Bounce...",OpenRobotsPopup);
+   T_FormButton(prefwin,"Visibility",10,10+h*2,w-1,h-1,"Visibility, Teams...",OpenVisibilityPopup);
+   T_FormButton(prefwin,"Cannons",10,10+h*3,w-1,h-1,"Cannons, Mines, Missiles...",OpenCannonsPopup);
+   T_FormButton(prefwin,"Rounds",10,10+h*4,w-1,h-1,"Rounds, Connection...",OpenRoundsPopup);
+   T_FormButton(prefwin,"InitItems",10,10+h*5,w-1,h-1,"Initial Items",OpenInitItemsPopup);
+   T_FormButton(prefwin,"MaxItems",10,10+h*6,w-1,h-1,"Max. Items",OpenMaxItemsPopup);
+   T_FormButton(prefwin,"Probs",10,10+h*7,w-1,h-1,"Probabilities",OpenProbsPopup);
+   T_FormButton(prefwin,"Scoring",10,10+h*8,w-1,h-1,"Scoring",OpenScoringPopup);
 
    mapinfo = T_PopupCreate(PREF_X, PREF_Y, PREF_WIDTH, PREF_HEIGHT,
         "Map Info");
@@ -153,7 +152,7 @@ void BuildPrefsSheet(int num)
 {
    int                   w,h,t,i;
    char                  *tmpstr=NULL;
-   Window *temp;
+   Window *temp=NULL;
 
    switch (num){
    case 0: temp = &mapinfo;
