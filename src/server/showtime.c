@@ -1,4 +1,4 @@
-/* $Id: showtime.c,v 5.1 2001/11/27 20:18:34 bertg Exp $
+/* $Id: showtime.c,v 5.2 2002/01/13 14:58:05 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -22,6 +22,7 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
+#include <stdlib.h>
 #include <stdio.h>
 #include <time.h>
 
