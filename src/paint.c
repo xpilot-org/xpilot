@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.30 1993/06/28 20:54:03 bjoerns Exp $
+/* $Id: paint.c,v 3.31 1993/08/02 12:41:30 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -58,6 +58,8 @@ char	messageFontName[FONT_LEN];
 char	scoreListFontName[FONT_LEN];
 char	buttonFontName[FONT_LEN];
 char	textFontName[FONT_LEN];
+char	color_names[4][MAX_COLOR_LEN];
+char	*color_defaults[4];
 
 Display	*dpy;			/* Display of player (pointer) */
 short	about_page;		/* Which page is the player on? */
@@ -209,8 +211,8 @@ static int		 num_debris[DEBRIS_TYPES],
 
 #define HANDLE(P,N,M,T)							\
     if (N >= M && ((M <= 0)						\
-	? (P = malloc((M = 1) * sizeof(*P)))				\
-	: (P = realloc(P, (M += M) * sizeof(*P)))) == NULL) {		\
+	? (P = (void *) malloc((M = 1) * sizeof(*P)))			\
+	: (P = (void *) realloc(P, (M += M) * sizeof(*P)))) == NULL) {	\
 	error("No memory");						\
 	N = M = 0;							\
 	return -1;							\
@@ -660,41 +662,44 @@ static void Paint_shots(void)
 
 static void Paint_ships(void)
 {
-    int			i, x, y, dir, x0, y0, x1, y1;
+    int			i, x, y, dir, x0, y0, x1, y1, size;
     unsigned long	mask;
     other_t		*other;
     static int		pauseCharWidth = -1;
 
-    if (pauseCharWidth < 0)
-	pauseCharWidth = XTextWidth(gameFont, "P", 1);
+    if (num_paused > 0) {
+	const int half_pause_size = 3*BLOCK_SZ/7;
 
-    for (i = 0; i < num_paused; i++) {
-	const int SIZE = 3*BLOCK_SZ/7;
-	x = paused_ptr[i].x;
-	y = paused_ptr[i].y;
-	if (wrap(&x, &y)) {
-	    SET_FG(colors[BLUE].pixel);
-	    XFillRectangle(dpy, p_draw, gc,
-			   X(x - SIZE),
-			   Y(y + SIZE),
-			   2*SIZE+1, 2*SIZE+1);
-	    if (paused_ptr[i].count <= 0 || loops % 10 >= 5) {
-		SET_FG(colors[WHITE].pixel);
-		Rectangle_add(WHITE,
-			      X(x - (SIZE + 1)),
-			      Y(y + (SIZE + 1)),
-			      2*(SIZE+1), 2*(SIZE+1));
-		XDrawString(dpy, p_draw, gc,
-			    X(x - pauseCharWidth/2),
-			    Y(y - gameFont->ascent/2),
-			    "P", 1);
-	    }
+	if (pauseCharWidth < 0) {
+	    pauseCharWidth = XTextWidth(gameFont, "P", 1);
 	}
-	RELEASE(paused_ptr, num_paused, max_paused);
+
+	for (i = 0; i < num_paused; i++) {
+	    x = paused_ptr[i].x;
+	    y = paused_ptr[i].y;
+	    if (wrap(&x, &y)) {
+		SET_FG(colors[BLUE].pixel);
+		XFillRectangle(dpy, p_draw, gc,
+			       X(x - half_pause_size),
+			       Y(y + half_pause_size),
+			       2*half_pause_size+1, 2*half_pause_size+1);
+		if (paused_ptr[i].count <= 0 || loops % 10 >= 5) {
+		    SET_FG(colors[WHITE].pixel);
+		    Rectangle_add(WHITE,
+				  X(x - (half_pause_size + 1)),
+				  Y(y + (half_pause_size + 1)),
+				  2*(half_pause_size+1), 2*(half_pause_size+1));
+		    XDrawString(dpy, p_draw, gc,
+				X(x - pauseCharWidth/2),
+				Y(y - gameFont->ascent/2),
+				"P", 1);
+		}
+	    }
+	    RELEASE(paused_ptr, num_paused, max_paused);
+	}
     }
 
     if (num_ecm > 0) {
-	int size;
 	for (i = 0; i < num_ecm; i++) {
 	    if ((size = ecm_ptr[i].size) > 0) {
 		x = ecm_ptr[i].x;
@@ -876,8 +881,7 @@ static void Paint_meters(void)
     if (BIT(instruments, SHOW_POWER_METER) || control_count)
      	Paint_meter(10, 40, "Power", power, MAX_PLAYER_POWER);
     if (BIT(instruments, SHOW_TURNSPEED_METER) || control_count)
-	Paint_meter(10, 60, "Turnspeed",
-		   turnspeed, MAX_PLAYER_TURNSPEED);
+	Paint_meter(10, 60, "Turnspeed", turnspeed, MAX_PLAYER_TURNSPEED);
     if (control_count > 0)
 	control_count--;
     if (BIT(instruments, SHOW_PACKET_SIZE_METER))
@@ -894,8 +898,6 @@ static void Paint_meters(void)
     if (shutdown_count >= 0)
 	Paint_meter((FULL-300)/2 -32, 4*FULL/5,
 		   "SHUTDOWN", shutdown_count, shutdown_delay);
-    
-    /*	Paint_meter(10, 30, "Shots", shots,shot_max);  */
 }
 
 
@@ -1810,7 +1812,7 @@ void Paint_world_radar(void)
     float		xs, ys;
     int			npoint = 0, nsegment = 0, start, end;
     const int		max = 256;
-    u_byte	visible[256];
+    u_byte		visible[256];
     XSegment		segments[256];
     XPoint		points[256];
 

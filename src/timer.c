@@ -1,4 +1,4 @@
-/* $Id: timer.c,v 3.5 1993/06/28 20:54:26 bjoerns Exp $
+/* $Id: timer.c,v 3.6 1993/08/02 12:41:46 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,8 +14,11 @@
 #include <sys/time.h>
 #include <signal.h>
 #include <stdlib.h>
+
 #ifdef _SONYNEWS_SOURCE
-/* Sony NEWS doesn't have sigset family */
+/*
+ * Sony NEWS doesn't have the sigset family.
+ */
 typedef unsigned int    sigset_t;
 #define sigemptyset(set)        (*(set) = 0)
 #define sigfillset(set)         (*(set) = ~(sigset_t)0, 0)
@@ -27,7 +30,7 @@ typedef unsigned int    sigset_t;
 #define SIG_UNBLOCK     2
 #define SIG_SETMASK     3
 
-static int __sigtemp;           /* For the use of sigprocmask */
+static int __sigtemp;           /* For use with sigprocmask */
 
 #define sigprocmask(how,set,oset) \
 	((__sigtemp = (((how) == SIG_BLOCK) ? \
@@ -36,7 +39,9 @@ static int __sigtemp;           /* For the use of sigprocmask */
 	*(set) : sigblock(0))))), ((oset) ? \
 	(*(oset) = sigsetmask(__sigtemp)) : sigsetmask(__sigtemp)), 0)
 
-/* Sony NEWS doesn't have sigaction(), use sigvec() instead */
+/*
+ * Sony NEWS doesn't have sigaction(), using sigvec() instead.
+ */
 #define sigaction sigvec
 #define sa_handler sv_handler
 #define sa_mask sv_mask
@@ -229,7 +234,6 @@ void Loop_delay(void)
     else if (++timers_used + 2 < timer_count) {
 	/*
 	 * The host, network or X servers can't keep up with our rate.
-	 * This also happens if a new player is logging in.
 	 * Adjust, but allow an overload if it is of short duration.
 	 */
 	timers_used = timer_count - 2;

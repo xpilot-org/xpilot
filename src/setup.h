@@ -1,4 +1,4 @@
-/* $Id: setup.h,v 3.4 1993/06/28 20:54:21 bjoerns Exp $
+/* $Id: setup.h,v 3.5 1993/08/02 12:41:39 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -64,14 +64,6 @@
 #define SETUP_TARGET		70	/* + team number */
 #define SETUP_CHECK		80	/* + check point number */
 
-#ifndef NETSERVER_C
-# ifdef FPS
-#  error /* FPS needs a different definition in the client */
-# else
-#  define FPS		(Setup->frames_per_second)
-# endif
-#endif
-
 /*
  * Structure defining the server configuration, including the map layout.
  */
@@ -89,6 +81,17 @@ typedef struct {
     unsigned char	map_data[4];		/* compressed map data */
     /* plus more mapdata here (HACK) */
 } setup_t;
+
+#ifndef NETSERVER_C
+# ifdef FPS
+#  error	/* FPS needs a different definition in the client */
+# else
+#  define FPS		(Setup->frames_per_second)
+# endif
+
+extern setup_t *Setup;
+
+#endif
 
 #endif
 

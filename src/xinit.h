@@ -1,4 +1,4 @@
-/* $Id: xinit.h,v 3.7 1993/06/28 20:54:34 bjoerns Exp $
+/* $Id: xinit.h,v 3.8 1993/08/02 12:41:52 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -24,6 +24,7 @@ extern Atom		ProtocolAtom, KillAtom;
 /*
  * Prototypes for xinit.c
  */
+extern int Parse_colors(Colormap cmap);
 extern int Init_window(void);
 extern int Alloc_msgs(int number);
 extern void Free_msgs(void);

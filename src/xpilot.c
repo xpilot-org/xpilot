@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 3.7 1993/06/28 20:54:36 bjoerns Exp $
+/* $Id: xpilot.c,v 3.8 1993/08/02 12:41:53 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -33,11 +33,12 @@
 #include "pack.h"
 #include "bit.h"
 #include "version.h"
+#include "net.h"
 
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 3.7 1993/06/28 20:54:36 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 3.8 1993/08/02 12:41:53 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -47,9 +48,8 @@ static int		socket_c,		/* Contact socket */
     			contact_port,
     			server_port,
     			login_port;
-static pack_t		req;
-static core_pack_t	*core = &req.core;
-static char		name[MAX_NAME_LEN],
+static char		nick_name[MAX_NAME_LEN],
+			real_name[MAX_NAME_LEN],
     			base_addr[MAX_LINE],
     			server_host[MAX_LINE],
     			hostname[MAX_LINE],
@@ -58,11 +58,19 @@ static char		name[MAX_NAME_LEN],
 static bool		auto_connect = false,
     			list_servers = false,
     			auto_shutdown = false;
-static u_short		team = TEAM_NOT_SET;
+static int		team = TEAM_NOT_SET;
+static sockbuf_t	sbuf,			/* contact buffer */
+			ibuf;			/* info buffer */
 
 char			**Argv;
 int			Argc;
 
+
+static void Pack_write_core(sockbuf_t *buf, int port)
+{
+    Sockbuf_clear(buf);
+    Packet_printf(buf, "%lu%s%hu", MAGIC, real_name, port);
+}
 
 /*
  * NOTE (base_addr) that this routine only handles the first net address.  If
@@ -98,14 +106,14 @@ void initaddr(void)
 
 
 
-void printfile(char *name)
+void printfile(char *filename)
 {
     FILE *fp;
     char c;
 
 
-    if ((fp=fopen(name, "r")) == NULL) {
-/*	error(name);	*/
+    if ((fp=fopen(filename, "r")) == NULL) {
+/*	error(filename);	*/
 	return;
     }
 
@@ -119,56 +127,85 @@ void printfile(char *name)
 
 bool Get_contact_message(void)
 {
+    int			len;
+    unsigned		magic;
     bool		readable = false;
-    contact_pack_t	pack;
 
+    while (readable == false && SocketReadable(socket_c) > 0) {
 
-    if (SocketReadable(socket_c)) {
-	if (DgramReceiveAny(socket_c, (char *)&pack, sizeof(pack)) == -1) {
+	Sockbuf_clear(&sbuf);
+	len = DgramReceiveAny(sbuf.sock, sbuf.buf, sbuf.size);
+	if (len <= 0) {
+	    if (len == 0) {
+		continue;
+	    }
 	    error("DgramReceiveAny, contact message");
 	    exit(-1);
 	}
-	readable = true;
+	sbuf.len = len;
 
 	/*
 	 * Now get server's host and port.
 	 */
 	strcpy(server_host, DgramLastaddr());
-	server_port = pack.port = ntohl(pack.port);
-	pack.magic = ntohl(pack.magic);
+	server_port = DgramLastport();
 
-	if (pack.magic != MAGIC) {
-	    error("Bad magic on contact message (0x%lx).", pack.magic);
-	    return (false);
+	if (Packet_scanf(&sbuf, "%u", &magic) <= 0) {
+	    errno = 0;
+	    error("Incomplete contact reply message (%d)", len);
+	}
+	else if ((magic & 0xFFFF) != (MAGIC & 0xFFFF)) {
+	    errno = 0;
+	    error("Bad magic on contact message (0x%x).", magic);
+	}
+	else if (magic != MAGIC) {
+	    errno = 0;
+	    error("Incompatible version with server on %s (%04x,%04x).",
+		DgramLastname(), MAGIC >> 16, magic >> 16);
+	} else {
+	    /*
+	     * Found one which we can talk to.
+	     */
+	    readable = true;
 	}
     }
-    
+
     return (readable);
 }
 
 
 
-int Get_reply_message(reply_pack_t *p)
+int Get_reply_message(void)
 {
-    int len;
+    int			len;
+    unsigned		magic;
 
 
-    if (SocketReadable(socket_i)) {
-	if ((len=DgramReceiveAny(socket_i, (char *)p,
-				 sizeof(reply_pack_t))) == -1) {
+    if (SocketReadable(ibuf.sock)) {
+	Sockbuf_clear(&ibuf);
+	if ((len = DgramReceiveAny(ibuf.sock, ibuf.buf, ibuf.size)) == -1) {
 	    error("DgramReceiveAny, reply message");
 	    exit(-1);
-	} else {
-	    /*
-	     * Watch out for big/little-endian problems.
-	     */
-	    p->magic = ntohl(p->magic);
-	    p->port = ntohl(p->port);
+	}
 
-	    if (p->magic != MAGIC) {
-		error("Wrong MAGIC in pack (0x%lx).", p->magic);
-		return (0);
-	    }
+	ibuf.len = len;
+	if (Packet_scanf(&ibuf, "%u", &magic) <= 0) {
+	    errno = 0;
+	    error("Incomplete reply packet (%d)", len);
+	    return (0);
+	}
+
+	if ((magic & 0xFFFF) != (MAGIC & 0xFFFF)) {
+	    errno = 0;
+	    error("Wrong MAGIC in reply pack (0x%x).", magic);
+	    return (0);
+	}
+
+	if (magic != MAGIC) {
+	    errno = 0;
+	    error("Incompatible version with server on %s (%04x,%04x).",
+		DgramLastname(), MAGIC >> 16, magic >> 16);
+	    return (0);
 	}
     } else
 	return (0);
@@ -186,163 +223,127 @@ int Get_reply_message(reply_pack_t *p)
  */
 bool Connect_to_server(void)
 {
-    int			len, size;
-    bool		contact, xhost_is_done;
-    char		c, str[MAX_LINE];
-    reply_pack_t	reply;
-    struct hostent	*he;
+    int			delay;
+    char		c, status, reply_to, str[MAX_LINE];
+    unsigned short	port;
 
 
-    core->port = htonl(GetPortNum(socket_i));
-
- again:
-    xhost_is_done = false;
-
-    /*
-     * Now, what do you want from the server?
-     */
-    if (!auto_connect) {
-	if ((he = gethostbyaddr((char *)&sl_dgram_lastaddr.sin_addr,
-				sizeof(struct in_addr), AF_INET)) == NULL) {
-	    error("gethostbyname() couldn't lookup server's name");
-	    exit (-1);
-	}
-
-	printf("*** Server on %s. Enter command> ", he->h_name);
-
-	gets(str);
-	c = str[0];
-	CAP_LETTER(c);
-    } else {
-	if (list_servers)
-	    c = 'S';
-	else if (auto_shutdown)
-	    c = 'D';
-	else
-	    c = 'J';
-    }
-
-    contact = true;
-    switch (c) {
+    for (;;) {
 
 	/*
-	 * Owner only commands:
+	 * Now, what do you want from the server?
 	 */
-    case 'K':	{
-	kick_player_pack_t	*p = &req.command;
+	if (!auto_connect) {
+	    printf("*** Server on %s. Enter command> ", DgramLastname());
 
-	p->type = KICK_PLAYER_pack;
-	printf("Enter name of victim: ");
-	fflush(stdout);
-	gets(p->arg_str);
-	size = sizeof(*p);
-    }
-	break;
-
-    case 'M':	{			/* Send a message to server. */
-	message_pack_t	*p = &req.command;
-
-	p->type = MESSAGE_pack;
-	printf("Enter message: ");
-	fflush(stdout);
-	gets(p->arg_str);
-	size = p->arg_str + strlen(p->arg_str) + 1 - (char *) p;
-    }
-	break;
-
-	/*
-	 * Public commands:
-	 */
-    case 'N':				/* Next server. */
-	return (false);
-	break;
-
-    case 'S':	{			/* Report status. */
-	report_status_pack_t	*p = &req.command;
-
-	p->type = REPORT_STATUS_pack;
-	size = sizeof(core_pack_t);
-    }
-	break;
-
-    case 'D':	{
-	shutdown_pack_t		*p = &req.command;
-
-	p->type = SHUTDOWN_pack;
-	if (!auto_shutdown) {
-	    printf("Enter delay: ");
-	    gets(p->arg_str);
-	    /*
-	     * No argument = cancel shutdown = arg_int=0
-	     */
-	    if (sscanf(p->arg_str, "%d", &p->arg_int) <= 0) {
-		p->arg_int = 0;
-	    } else
-		if (p->arg_int <= 0)
-		    p->arg_int = 1;
-
-	    printf("Enter reason: ");
-	    gets(p->arg_str);
+	    gets(str);
+	    c = str[0];
+	    CAP_LETTER(c);
 	} else {
-	    strcpy(p->arg_str, shutdown_reason);
-	    p->arg_int = 600;
+	    if (list_servers)
+		c = 'S';
+	    else if (auto_shutdown)
+		c = 'D';
+	    else
+		c = 'J';
 	}
-	p->arg_int = htonl(p->arg_int);		/* Big/little endian */
-	size = p->arg_str + strlen(p->arg_str) + 1 - (char *) p;
-    }
-	break;
 
-    case 'Q':
-	exit (0);
-	break;
+	Pack_write_core(&ibuf, GetPortNum(socket_i));
 
-    case 'L':	{
-	lock_game_pack_t	*p = &req.command;
+	switch (c) {
 
-	p->type = LOCK_GAME_pack;
-	size = sizeof(core_pack_t);
-    }
-	break;
+	    /*
+	     * Owner only commands:
+	     */
+	case 'K':
+	    printf("Enter name of victim: ");
+	    fflush(stdout);
+	    gets(str);
+	    str[MAX_NAME_LEN - 1] = '\0';
+	    Packet_printf(&ibuf, "%c%s", KICK_PLAYER_pack, str);
+	    break;
 
-    case '\0':
-    case 'J':	{			/* Trying to enter game. */
-	enter_game_pack_t	*p = &req.enter;
+	case 'M':				/* Send a message to server. */
+	    printf("Enter message: ");
+	    fflush(stdout);
+	    gets(str);
+	    str[MAX_CHARS - 1] = '\0';
+	    Packet_printf(&ibuf, "%c%s", MESSAGE_pack, str);
+	    break;
 
-	p->type = ENTER_GAME_pack;
-	strcpy(p->nick, name);
-	strcpy(p->display, display);
-	p->team = htons(team);
-	size = sizeof(*p);
-    }
-	break;
+	    /*
+	     * Public commands:
+	     */
+	case 'N':				/* Next server. */
+	    return (false);
+	    break;
 
-    case '?':
-    case 'H':				/* Help. */
-    default:
-        printf("CLIENT VERSION...: %s\n", TITLE);
-        printf("Supported commands are:\n"
-               "H/?  -   Help - this text.\n"
-               "N    -   Next server, skip this one.\n"
-               "S    -   list Status.\n"
-               "Q    -   Quit.\n"
-               "K    -   Kick a player.               (only owner)\n"
-               "M    -   send a Message.              (only owner)\n"
-               "L    -   Lock/unLock server access.   (only owner)\n"
-               "D(*) -   shutDown/cancel shutDown.    (only owner)\n"
-               "J or just Return enters the game.\n"
-               "* If you don't specify any delay, you will signal that\n"
-	       "  the server should stop an ongoing shutdown.\n");
-        goto again;
-        break;
-    }
+	case 'S':				/* Report status. */
+	    Packet_printf(&ibuf, "%c", REPORT_STATUS_pack);
+	    break;
 
- retry:
-    /*
-     * Do you want to contact the server, or carry on?
-     */
-    if (contact) {
-	if (DgramSend(socket_i, server_host, server_port,
-		      (char *)&req, size) == -1) {
+	case 'D':				/* Shutdown */
+	    if (!auto_shutdown) {
+		printf("Enter delay in seconds or return for cancel: ");
+		gets(str);
+		/*
+		 * No argument = cancel shutdown = arg_int=0
+		 */
+		if (sscanf(str, "%d", &delay) <= 0) {
+		    delay = 0;
+		} else
+		    if (delay <= 0)
+			delay = 1;
+
+		printf("Enter reason: ");
+		gets(str);
+	    } else {
+		strcpy(str, shutdown_reason);
+		delay = 600;
+	    }
+	    str[MAX_CHARS - 1] = '\0';
+	    Packet_printf(&ibuf, "%c%d%s", SHUTDOWN_pack, delay, str);
+	    break;
+
+	case 'Q':
+	    exit (0);
+	    break;
+
+	case 'L':				/* Lock the game. */
+	    Packet_printf(&ibuf, "%c", LOCK_GAME_pack);
+	    break;
+
+	case '\0':
+	case 'J':				/* Trying to enter game. */
+	    Packet_printf(&ibuf, "%c%s%s%d", ENTER_GAME_pack,
+			  nick_name, display, team);
+	    break;
+
+	case '?':
+	case 'H':				/* Help. */
+	default:
+	    printf("CLIENT VERSION...: %s\n", TITLE);
+	    printf("Supported commands are:\n"
+		   "H/?  -   Help - this text.\n"
+		   "N    -   Next server, skip this one.\n"
+		   "S    -   list Status.\n"
+		   "Q    -   Quit.\n"
+		   "K    -   Kick a player.               (only owner)\n"
+		   "M    -   send a Message.              (only owner)\n"
+		   "L    -   Lock/unLock server access.   (only owner)\n"
+		   "D(*) -   shutDown/cancel shutDown.    (only owner)\n"
+		   "J or just Return enters the game.\n"
+		   "* If you don't specify any delay, you will signal that\n"
+		   "  the server should stop an ongoing shutdown.\n");
+
+	    /*
+	     * Next command.
+	     */
+	    continue;
+	}
+
+	if (DgramSend(ibuf.sock, server_host, server_port,
+		      ibuf.buf, ibuf.len) == -1) {
 	    error("Couldn't send request to server (DgramSend)");
 	    exit(-1);
 	}
@@ -350,51 +351,69 @@ bool Connect_to_server(void)
 	/*
 	 * Get reply message.  If we failed, return false (next server).
 	 */
-	if ((len = Get_reply_message(&reply)) < sizeof(core_pack_t)) {
-	    error("No answer from server (packet length %d)", len);
+	if (Get_reply_message() <= 0) {
+	    errno = 0;
+	    error("No answer from server");
 	    return (false);
 	}
-
-	/*
-	 * Did the reply include a string?
-	 */
-	if (len > sizeof(core_pack_t) && (!auto_connect || list_servers)) {
-	    if (list_servers)
-		printf("SERVER HOST......: %s\n", server_host);
-	    printf("%s", reply.str);
+	if (Packet_scanf(&ibuf, "%c%c", &reply_to, &status) <= 0) {
+	    errno = 0;
+	    error("Incomplete reply from server");
+	    return (false);
 	}
 
 	/*
 	 * Now try and interpret the result.
 	 */
 	errno = 0;
-	switch (reply.status) {
+	switch (status) {
 
 	case SUCCESS:
 	    /*
 	     * Oh glorious success.
 	     */
-	    switch (req.core.type) {
-	    case SHUTDOWN_pack:
-		if (ntohl(req.command.arg_int) == 0)
-		    puts("*** Shutdown stopped.");
-		else
-		    puts("*** Shutdown initiated.");
-		break;
-	    case ENTER_GAME_pack:
-		if (len > sizeof(core_pack_t)) {
-		    if (sscanf(reply.str, "%d", &login_port) != 1) {
-			printf("*** Can't convert login port from string %s\n",
-			    reply.str);
-			login_port = -1;
-		    } else {
-			printf("*** Login allowed\n");
+	    switch (reply_to) {
+	    case REPORT_STATUS_pack:
+		/*
+		 * Did the reply include a string?
+		 */
+		if (ibuf.len > ibuf.ptr - ibuf.buf
+		    && (!auto_connect || list_servers)) {
+		    if (list_servers)
+			printf("SERVER HOST......: %s\n", server_host);
+		    if (*ibuf.ptr != '\0') {
+			if (ibuf.len < ibuf.size) {
+			    ibuf.buf[ibuf.len] = '\0';
+			} else {
+			    ibuf.buf[ibuf.size - 1] = '\0';
+			}
+			printf("%s", ibuf.ptr);
+			if (ibuf.ptr[strlen(ibuf.ptr) - 1] != '\n') {
+			    printf("\n");
+			}
 		    }
-		} else {
-		    printf("*** But login reply length\n");
-		    login_port = -1;
 		}
 		break;
+
+	    case SHUTDOWN_pack:
+		if (delay == 0) {
+		    puts("*** Shutdown stopped.");
+		} else {
+		    puts("*** Shutdown initiated.");
+		}
+		break;
+
+	    case ENTER_GAME_pack:
+		if (Packet_scanf(&ibuf, "%hu", &port) <= 0) {
+		    errno = 0;
+		    error("Incomplete login reply from server");
+		    login_port = -1;
+		} else {
+		    login_port = port;
+		    printf("*** Login allowed\n");
+		}
+		break;
+
 	    default:
 		puts("*** Operation successful.");
 		break;
@@ -408,7 +427,7 @@ bool Connect_to_server(void)
 	    error("Sorry, game full");
 	    break;
 	case E_TEAM_FULL:
-	    error("Sorry, team full");
+	    error("Sorry, team %d is full", team);
 	    break;
 	case E_TEAM_NOT_SET:
 	    error("Sorry, team play selected "
@@ -436,7 +455,7 @@ bool Connect_to_server(void)
 	    error("We have an incompatible version says the server");
 	    break;
 	default:
-	    error("Wrong status '%d'", reply.status);
+	    error("Wrong status '%d'", status);
 	    break;
 	}
 
@@ -452,20 +471,19 @@ bool Connect_to_server(void)
 	 * server) if we are auto_connecting or get next command if we aren't
 	 * auto_connecting (interactive).
 	 */
-	if (core->type == ENTER_GAME_pack) {
-	    if (core->status == SUCCESS && login_port > 0) {
+	if (reply_to == ENTER_GAME_pack) {
+	    if (status == SUCCESS && login_port > 0) {
 		return (true);
 	    } else {
 		if (auto_connect)
 		    return (false);
 	    }
 	}
-    }
 
-    /*
-     * Get next command.
-     */
-    goto again;
+	/*
+	 * Get next command.
+	 */
+    }
 }
 
 
@@ -475,8 +493,8 @@ bool Connect_to_server(void)
  */
 int main(int argc, char *argv[])
 {
-    char		machine[MAX_LINE], *disp;
-    int			i, tmpteam;
+    char		*disp;
+    int			i;
     struct passwd	*pwent;
     bool		connected = false;
 #ifdef	LIMIT_ACCESS
@@ -490,9 +508,9 @@ int main(int argc, char *argv[])
     /*
      * --- Miscellaneous initialization ---
      */
+    init_error(argv[0]);
     contact_port = SERVER_PORT;
     initaddr();
-    init_error(argv[0]);
 
     if ((socket_i = CreateDgramSocket(0)) == -1) {
 	error("Could not create info socket");
@@ -505,10 +523,29 @@ int main(int argc, char *argv[])
 	exit(-1);
     }
 
-    machine[0] = name[0] = '\0';
-    if (!(disp = getenv("DISPLAY")))
-    {
+    if (Sockbuf_init(&ibuf, socket_i, CLIENT_RECV_SIZE,
+		     SOCKBUF_READ | SOCKBUF_WRITE | SOCKBUF_DGRAM) == -1) {
+	error("No memory for info buffer");
+	SocketClose(socket_c);
+	SocketClose(socket_i);
+	exit(-1);
+    }
+
+    if (Sockbuf_init(&sbuf, socket_c, CLIENT_RECV_SIZE,
+		     SOCKBUF_READ | SOCKBUF_WRITE | SOCKBUF_DGRAM) == -1) {
+	error("No memory for contact buffer");
+	SocketClose(socket_c);
+	SocketClose(socket_i);
+	exit(-1);
+    }
+
+    if (!(disp = getenv("DISPLAY"))) {
 	fprintf(stderr, "DISPLAY environment variable not set\n");
+	exit(-1);
+    }
+    if (strlen(disp) >= sizeof(display) - 2) {
+	fprintf(stderr, "DISPLAY environment variable longer than %d bytes\n",
+	    sizeof(display) - 3);
 	exit(-1);
     }
     strcpy(display, disp);
@@ -516,13 +553,14 @@ int main(int argc, char *argv[])
     /*
      * --- Setup core of pack ---
      */
-    core->magic = htonl(MAGIC);
-    core->type = CONTACT_pack;
-    pwent = getpwuid(geteuid());
-    strcpy(core->realname, pwent->pw_name);
-    name[0] = '\0';
-    core->port = htonl(GetPortNum(socket_c));
-    core->status = SUCCESS;
+    if ((pwent = getpwuid(geteuid())) == NULL) {
+	error("Can't get user info for user id %d", geteuid());
+	exit(1);
+    }
+    strncpy(real_name, pwent->pw_name, sizeof(real_name) - 1);
+    nick_name[0] = '\0';
+    Pack_write_core(&sbuf, GetPortNum(socket_c));
+    Packet_printf(&sbuf, "%c", CONTACT_pack);
 
 
     /*
@@ -550,21 +588,18 @@ int main(int argc, char *argv[])
 	    puts(TITLE);
 	    exit(0);
 	}
-	if (strcmp(argv[i], "-name") == 0) {
-	    strncpy(name, argv[++i], MAX_NAME_LEN-1);
-	    CAP_LETTER(name[0]);
+	if (strcmp(argv[i], "-name") == 0 && i < argc - 1) {
+	    strncpy(nick_name, argv[++i], MAX_NAME_LEN-1);
+	    CAP_LETTER(nick_name[0]);
 	    continue;
 	}
 	if (strcmp(argv[i], "-join") == 0) {
 	    auto_connect = true;
 	    continue;
 	}
-	if (strcmp(argv[i], "-team") == 0) {
+	if (strcmp(argv[i], "-team") == 0 && i < argc - 1) {
 	    team = atoi(argv[++i]);
-	    if (team > 9) {
-		error("Invalid team number %d", team);
-		team = TEAM_NOT_SET;
-	    } else if (team < 0) {
+	    if (team > 9 || team < 0) {
 		error("Invalid team number %d", team);
 		team = TEAM_NOT_SET;
 	    }
@@ -575,8 +610,14 @@ int main(int argc, char *argv[])
 	    auto_connect = true;
 	    continue;
 	}
-	if (strcmp(argv[i], "-display") == 0) {
-	    strcpy(display, argv[++i]);
+	if (strcmp(argv[i], "-display") == 0 && i < argc - 1) {
+	    i++;
+	    if (strlen(argv[i]) >= sizeof(display) - 2) {
+		fprintf(stderr, "display argument is longer than %d bytes\n",
+		    sizeof(display) - 3);
+		exit(-1);
+	    }
+	    strcpy(display, argv[i]);
 	    continue;
 	}
 	if (strcmp(argv[i], "-shutdown") == 0) {
@@ -588,7 +629,7 @@ int main(int argc, char *argv[])
 		strcpy(shutdown_reason, "Unknown reason.");
 	    continue;
 	}
-	if (strcmp(argv[i], "-port") == 0) {
+	if (strcmp(argv[i], "-port") == 0 && i < argc - 1) {
 	    contact_port = atoi(argv[++i]);
 	    if (contact_port <= 0) {
 		error("Invalid port number %d", contact_port);
@@ -611,16 +652,33 @@ int main(int argc, char *argv[])
 	|| strstr(display, "unix:0") != NULL
 	|| strstr(display, "local:0") != NULL
 	|| strcmp(display, ":0.0") == 0
-	|| strcmp(display, ":0") == 0)
+	|| strcmp(display, ":0") == 0) {
 	sprintf(display, "%s:0", hostname);
+    }
 #endif
-    tmpteam = team;
-    if (Client_defaults(display, core->realname, name, &tmpteam) == -1) {
+    if (strchr(display, ':') == NULL) {
+	if (strlen(display) >= sizeof(display) - 2) {
+	    fprintf(stderr, "display name is longer than %d bytes\n",
+		sizeof(display) - 3);
+	    exit(-1);
+	}
+	strcat(display, ":0");
+    }
+    if (Client_defaults(display, real_name, nick_name, &team) == -1) {
 	/* Can't open display */
 	return(1);
     }
-    team = tmpteam;
+    if ((team > 9 || team < 0) && team != TEAM_NOT_SET) {
+	error("Invalid team number %d", team);
+	team = TEAM_NOT_SET;
+    }
 
+    if (nick_name[0] < 'A' || nick_name[0] > 'Z') {
+	errno = 0;
+	error("Your player name \"%s\" should start with an uppercase letter",
+	    nick_name);
+	return(0);
+    }
 
     /*
      * --- Message of the Day ---
@@ -643,22 +701,25 @@ int main(int argc, char *argv[])
      * --- Try to contact server ---
      */
     if (server_host[0] != '\0') {	/* Server specified on command line? */
-	DgramSend(socket_c, server_host, contact_port,
-		  (char *)&req, sizeof(contact_pack_t));
+	if (DgramSend(sbuf.sock, server_host, contact_port,
+		      sbuf.buf, sbuf.len) == -1) {
+	    error("Can't send contact request");
+	    exit(1);
+	}
 
 	if (Get_contact_message())
 	    connected = Connect_to_server();
 
-    } else {				/* Search after servers... */
+    } else {				/* Search for servers... */
 #ifdef LINUX
-	printf("On Linux you need to specify which host to connect to\n");
+	printf("If you have LINUX defined during compilation than\n"
+	       "you need to specify which host to connect to.\n");
 #else
 	int Query_all(int sockfd, int port, char *msg, int msglen);
 
 	SetTimeout(10, 0);
-	if (Query_all(socket_c, contact_port,
-		  (char *)&req, sizeof(contact_pack_t)) == -1) {
-	    error("Couldn't send query packets");
+	if (Query_all(sbuf.sock, contact_port, sbuf.buf, sbuf.len) == -1) {
+	    error("Couldn't send contact requests");
 	    exit(1);
 	}
 	D( printf("\n"); );
@@ -667,16 +728,19 @@ int main(int argc, char *argv[])
 	 * Wait for answer.
 	 */
 	while (Get_contact_message()) {
-	    if (connected = Connect_to_server())
+	    if ((connected = Connect_to_server()) != 0) {
 		break;
+	    }
 	}
 #endif
     }
 
     close(socket_c);
     close(socket_i);
+    Sockbuf_cleanup(&sbuf);
+    Sockbuf_cleanup(&ibuf);
     if (connected) {
-	Join(server_host, login_port, core->realname, name, display);
+	Join(server_host, login_port, real_name, nick_name, display);
     }
 
     exit(connected==true ? 0 : -1);

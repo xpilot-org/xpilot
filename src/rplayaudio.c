@@ -1,4 +1,4 @@
-/* $Id: rplayaudio.c,v 3.3 1993/06/28 20:54:13 bjoerns Exp $
+/* $Id: rplayaudio.c,v 3.4 1993/08/02 12:41:35 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -48,10 +48,16 @@ int audioDeviceInit(char *display)
 void audioDevicePlay(char *filename, int type, int volume, void **private)
 {
     RPLAY **p = (RPLAY **)private;
+    char *name;
 
     if (!*p) {
+	if ((name = strrchr(filename, '/')) != NULL) {
+	    name++;
+	} else {
+	    name = filename;
+	}
 	*p = rplay_create(RPLAY_PLAY);
-	rplay_set(*p, RPLAY_INSERT, 0, RPLAY_SOUND, strdup(filename), NULL);
+	rplay_set(*p, RPLAY_INSERT, 0, RPLAY_SOUND, strdup(name), NULL);
     }
 
     rplay_set(*p, RPLAY_CHANGE, 0, RPLAY_VOLUME, volume, NULL);

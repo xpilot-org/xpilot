@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 3.4 1993/08/01 20:12:32 bjoerns Exp $
+/* $Id: Imakefile,v 3.5 1993/08/02 12:41:02 bjoerns Exp $
  *
  *      This file is part of the XPilot project, written by
  *
@@ -92,6 +92,7 @@ RPLAYAUDIOLIB = -L/usr/local/lib -lrplay
 USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
 /* STRCASECMP_OBJ = strcasecmp.o	/* Uncomment if you lack strcasecmp()*/
 /* CCOPTIONS = -I/usr/local/include	/* You might need this one */
+/* CCOPTIONS = -ansi -prototype		/* For SGI machines */
 
 
 

@@ -1,4 +1,4 @@
-/* $Id: global.h,v 3.10 1993/06/28 20:53:39 bjoerns Exp $
+/* $Id: global.h,v 3.11 1993/08/02 12:41:14 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -12,7 +12,7 @@
 #ifndef	GLOBAL_H
 #define	GLOBAL_H
 
-#if defined(hpux)
+#if defined(__hpux)
 #   pragma HP_ALIGN NATURAL
 #endif
 
@@ -20,7 +20,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include <errno.h>
-#include <setjmp.h>
 #include "config.h"
 #include "types.h"
 #include "rules.h"
@@ -56,7 +55,6 @@ extern int		robotLeaveScore, robotLeaveRatio;
 extern World_map	World;
 extern server		Server;
 extern int		RadarHeight;
-extern jmp_buf		SavedEnv;
 extern float		ShotsMass, ShipPower, ShipMass, ShotsSpeed, Gravity;
 extern int		ShotsMax, ShotsLife;
 extern bool		ShotsGravity;

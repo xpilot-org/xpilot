@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.16 1993/06/28 20:53:33 bjoerns Exp $
+/* $Id: default.c,v 3.17 1993/08/02 12:41:10 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,13 +19,14 @@
 #include "object.h"
 #include "client.h"
 #include "paint.h"
+#include "draw.h"
 #include "pack.h"
 #include "bit.h"
 #include "netclient.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.16 1993/06/28 20:53:33 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.17 1993/08/02 12:41:10 bjoerns Exp $";
 #endif
 
 /*
@@ -37,6 +38,13 @@ static char sourceid[] =
 #define BUTTON_FONT		"-*-*-bold-o-*-*-14-*-*-*-*-*-iso8859-1"
 #define TEXT_FONT		"-*-*-bold-i-*-*-14-*-*-*-p-*-iso8859-1"
 
+/*
+ * Default colors.
+ */
+#define COLOR_BLACK		"#000000"
+#define COLOR_WHITE		"#FFFFFF"
+#define COLOR_BLUE		"#4E7CFF"
+#define COLOR_RED		"#FF3A27"
 
 static struct _keyResources
 {
@@ -83,9 +91,9 @@ static struct _keyResources
 
 static int ON(char *optval)
 {
-    return (strcasecmp(optval, "true") == 0
-	    || strcasecmp(optval, "on") == 0
-	    || strcasecmp(optval, "yes") == 0);
+    return (strncasecmp(optval, "true", 4) == 0
+	    || strncasecmp(optval, "on", 2) == 0
+	    || strncasecmp(optval, "yes", 3) == 0);
 }
 
 
@@ -233,6 +241,26 @@ void Get_defaults(void)
     if (str == NULL || (map_point_distance = atoi(str)) <= 0) {
 	map_point_distance = 8;
     }
+    color_defaults[BLACK] = COLOR_BLACK;
+    color_defaults[WHITE] = COLOR_WHITE;
+    color_defaults[BLUE] = COLOR_BLUE;
+    color_defaults[RED] = COLOR_RED;
+    if ((str = XGetDefault(dpy, "xpilot", "black")) == NULL) {
+	str = color_defaults[BLACK];
+    }
+    strncpy(color_names[BLACK], str, MAX_COLOR_LEN - 1);
+    if ((str = XGetDefault(dpy, "xpilot", "white")) == NULL) {
+	str = color_defaults[WHITE];
+    }
+    strncpy(color_names[WHITE], str, MAX_COLOR_LEN - 1);
+    if ((str = XGetDefault(dpy, "xpilot", "blue")) == NULL) {
+	str = color_defaults[BLUE];
+    }
+    strncpy(color_names[BLUE], str, MAX_COLOR_LEN - 1);
+    if ((str = XGetDefault(dpy, "xpilot", "red")) == NULL) {
+	str = color_defaults[RED];
+    }
+    strncpy(color_names[RED], str, MAX_COLOR_LEN - 1);
 
     /*
      * HUD (Head Up Display) related parameters

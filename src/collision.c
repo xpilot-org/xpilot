@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 3.15 1993/06/30 14:44:03 kenrsc Exp $
+/* $Id: collision.c,v 3.16 1993/08/02 12:41:07 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.15 1993/06/30 14:44:03 kenrsc Exp $";
+    "@(#)$Id: collision.c,v 3.16 1993/08/02 12:41:07 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)			\
@@ -168,7 +168,7 @@ static void PlayerCollision(int max_objs)
     /* Player - player, checkpoint, treasure, object and wall */
     for (i=0; i<NumPlayers; i++) {
 	pl = Players[i];
-	if (BIT(pl->status, PLAYING|GAME_OVER) != PLAYING)
+	if (BIT(pl->status, PLAYING|GAME_OVER|KILLED) != PLAYING)
 	    continue;
 
 	if (pl->pos.x < 0 || pl->pos.y < 0
@@ -187,7 +187,8 @@ static void PlayerCollision(int max_objs)
 	/* Player - player */
 	if (BIT(World.rules->mode, CRASH_WITH_PLAYER)) {
 	    for (j=i+1; j<NumPlayers; j++)
-		if (BIT(Players[j]->status, PLAYING|GAME_OVER) == PLAYING
+		if (BIT(Players[j]->status, PLAYING|GAME_OVER|KILLED)
+		    == PLAYING
 		    && in_range((object *)pl, (object *)Players[j],
 				2*SHIP_SZ-6)) {
 		    sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_PLAYER_SOUND);

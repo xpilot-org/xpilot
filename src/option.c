@@ -1,4 +1,4 @@
-/* $Id: option.c,v 3.3 1993/06/28 20:53:58 bjoerns Exp $
+/* $Id: option.c,v 3.4 1993/08/02 12:41:25 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -502,7 +502,7 @@ void parseOptions(void)
 
 		    case valBool:
 			{
-			    int        *ptr = desc->variable;
+			    bool	*ptr = desc->variable;
 
 			    if (!strcasecmp(tmp->value, "yes")
 				|| !strcasecmp(tmp->value, "on")

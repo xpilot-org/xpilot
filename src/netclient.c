@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.21 1993/06/29 20:57:14 bjoerns Exp $
+/* $Id: netclient.c,v 3.22 1993/08/02 12:41:20 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -359,7 +359,7 @@ int Net_setup(void)
  * is from the right UDP connection, it already has 
  * this info from the ENTER_GAME_pack.
  */
-int Net_verify(char *real, char *nick, char *dpy)
+int Net_verify(char *real, char *nick, char *disp)
 {
     int		n,
 		rfds,
@@ -377,7 +377,7 @@ int Net_verify(char *real, char *nick, char *dpy)
 		return -1;
 	    }
 	    Sockbuf_clear(&wbuf);
-	    n = Packet_printf(&wbuf, "%c%s%s%s", PKT_VERIFY, real, nick, dpy);
+	    n = Packet_printf(&wbuf, "%c%s%s%s", PKT_VERIFY, real, nick, disp);
 	    if (n <= 0
 		|| Sockbuf_flush(&wbuf) <= 0) {
 		error("Can't send verify packet");
@@ -492,41 +492,33 @@ int Net_init(char *server, int port)
 	error("No memory (%u)", size);
 	return -1;
     }
-    size = CLIENT_RECV_SIZE;
     for (i = 0; i < receive_window_size; i++) {
 	Frames[i].loops = 0;
-	if ((Frames[i].sbuf.buf = (char *) malloc(size)) == NULL) {
-	    error("No memory (%u)", size);
+	if (Sockbuf_init(&Frames[i].sbuf, sock, CLIENT_RECV_SIZE,
+			 SOCKBUF_READ | SOCKBUF_DGRAM) == -1) {
+	    error("No memory for read buffer (%u)", CLIENT_RECV_SIZE);
 	    return -1;
 	}
-	Frames[i].sbuf.sock = sock;
-	Frames[i].sbuf.ptr = Frames[i].sbuf.buf;
-	Frames[i].sbuf.len = 0;
-	Frames[i].sbuf.size = size;
-	Frames[i].sbuf.state = SOCKBUF_READ | SOCKBUF_DGRAM;
     }
-    cbuf.size = CLIENT_RECV_SIZE;
-    wbuf.size = CLIENT_SEND_SIZE;
-    if ((cbuf.buf = (char *) malloc(cbuf.size)) == NULL
-	|| (wbuf.buf = (char *) malloc(wbuf.size)) == NULL) {
-	error("No memory for socket buffers");
+
+    /* reliable data buffer, not a valid socket filedescriptor needed */
+    if (Sockbuf_init(&cbuf, -1, CLIENT_RECV_SIZE,
+		     SOCKBUF_WRITE | SOCKBUF_READ | SOCKBUF_LOCK) == -1) {
+	error("No memory for control buffer (%u)", CLIENT_RECV_SIZE);
+	return -1;
+    }
+
+    /* write buffer */
+    if (Sockbuf_init(&wbuf, sock, CLIENT_SEND_SIZE,
+		     SOCKBUF_WRITE | SOCKBUF_DGRAM) == -1) {
+	error("No memory for write buffer (%u)", CLIENT_SEND_SIZE);
 	return -1;
     }
 
     /* read buffer */
     rbuf = Frames[0].sbuf;
 
-    /* write buffer */
-    wbuf.sock = sock;
-    wbuf.ptr = wbuf.buf;
-    wbuf.len = 0;
-    wbuf.state = SOCKBUF_WRITE | SOCKBUF_DGRAM;
-
-    /* reliable data */
-    cbuf.sock = sock;
-    cbuf.ptr = cbuf.buf;
-    cbuf.len = 0;
-    cbuf.state = SOCKBUF_WRITE | SOCKBUF_READ | SOCKBUF_LOCK;
+    /* reliable data byte stream offset */
     reliable_offset = 0;
 
     return 0;
@@ -551,24 +543,16 @@ void Net_cleanup(void)
     if (Frames != NULL) {
 	for (i = 0; i < receive_window_size; i++) {
 	    if (Frames[i].sbuf.buf != NULL) {
-		free(Frames[i].sbuf.buf);
+		Sockbuf_cleanup(&Frames[i].sbuf);
 	    } else {
 		break;
 	    }
 	}
-	memset(Frames, 0, sizeof(Frames[0]) * receive_window_size);
 	free(Frames);
 	Frames = NULL;
     }
-    if (cbuf.buf != NULL) {
-	free(cbuf.buf);
-    }
-    if (wbuf.buf != NULL) {
-	free(wbuf.buf);
-    }
-    memset(&rbuf, 0, sizeof rbuf);
-    memset(&wbuf, 0, sizeof wbuf);
-    memset(&cbuf, 0, sizeof cbuf);
+    Sockbuf_cleanup(&cbuf);
+    Sockbuf_cleanup(&wbuf);
     if (sock > 2) {
 	ch = PKT_QUIT;
 	write(sock, &ch, 1);
@@ -1167,7 +1151,7 @@ int Receive_message(void)
     u_byte	ch;
     char	msg[MSG_LEN];
 
-    if ((n = Packet_scanf(&cbuf, "%c%s", &ch, msg)) <= 0) {
+    if ((n = Packet_scanf(&cbuf, "%c%S", &ch, msg)) <= 0) {
 	return n;
     }
     if ((n = Handle_message(msg)) == -1) {

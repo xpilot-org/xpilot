@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.19 1993/06/28 20:53:54 bjoerns Exp $
+/* $Id: netserver.c,v 3.20 1993/08/02 12:41:23 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -83,7 +83,7 @@
 #include <errno.h>
 #include <sys/types.h>
 #include <sys/param.h>
-#if defined(hpux)
+#if defined(__hpux)
 #include <time.h>
 #else
 #include <sys/time.h>
@@ -500,15 +500,9 @@ void Destroy_connection(int ind, char *file, int line)
     if (connp->dpy != NULL) {
 	free(connp->dpy);
     }
-    if (connp->r.buf != NULL) {
-	free(connp->r.buf);
-    }
-    if (connp->w.buf != NULL) {
-	free(connp->w.buf);
-    }
-    if (connp->c.buf != NULL) {
-	free(connp->c.buf);
-    }
+    Sockbuf_cleanup(&connp->w);
+    Sockbuf_cleanup(&connp->r);
+    Sockbuf_cleanup(&connp->c);
     memset(connp, 0, sizeof(*connp));
     ch = PKT_QUIT;
     write(sock, &ch, 1);
@@ -647,26 +641,14 @@ int Setup_connection(char *real, char *nick, char *dpy, int team, char *host)
 
     connp->my_port = my_port;
 
-    connp->w.sock = sock;
-    connp->w.size = SERVER_SEND_SIZE;
-    connp->w.buf = malloc(connp->w.size);
-    connp->w.ptr = connp->w.buf;
-    connp->w.len = 0;
-    connp->w.state = SOCKBUF_WRITE | SOCKBUF_DGRAM;
+    Sockbuf_init(&connp->w, sock, SERVER_SEND_SIZE,
+		 SOCKBUF_WRITE | SOCKBUF_DGRAM);
 
-    connp->r.sock = sock;
-    connp->r.size = SERVER_RECV_SIZE;
-    connp->r.buf = malloc(connp->r.size);
-    connp->r.ptr = connp->r.buf;
-    connp->r.len = 0;
-    connp->r.state = SOCKBUF_READ | SOCKBUF_DGRAM;
+    Sockbuf_init(&connp->r, sock, SERVER_RECV_SIZE,
+		 SOCKBUF_READ | SOCKBUF_DGRAM);
 
-    connp->c.sock = sock;
-    connp->c.size = MAX_SOCKBUF_SIZE;
-    connp->c.buf = malloc(connp->c.size);
-    connp->c.ptr = connp->c.buf;
-    connp->c.len = 0;
-    connp->c.state = SOCKBUF_WRITE | SOCKBUF_READ | SOCKBUF_LOCK;
+    Sockbuf_init(&connp->c, -1, MAX_SOCKBUF_SIZE,
+		 SOCKBUF_WRITE | SOCKBUF_READ | SOCKBUF_LOCK);
 
     connp->real = strdup(real);
     connp->nick = strdup(nick);
@@ -690,6 +672,7 @@ int Setup_connection(char *real, char *nick, char *dpy, int team, char *host)
     strncpy(connp->host, host, sizeof(connp->host) - 1);
     if (connp->w.buf == NULL
 	|| connp->r.buf == NULL
+	|| connp->c.buf == NULL
 	|| connp->real == NULL
 	|| connp->nick == NULL
 	|| connp->dpy == NULL) {
@@ -764,11 +747,10 @@ static int Handle_listening(int ind)
 	return -1;
     }
     if (strcmp(real, connp->real) != 0
-	|| strcmp(nick, connp->nick) != 0
-	|| strcmp(dpy, connp->dpy) != 0) {
+	|| strcmp(nick, connp->nick) != 0) {
 	errno = 0;
-	error("Client verified incorrectly (%s,%s,%s)(%s,%s,%s)",
-	    real, nick, dpy, connp->real, connp->nick, connp->dpy);
+	error("Client verified incorrectly (%s,%s)(%s,%s)",
+	    real, nick, connp->real, connp->nick);
 	Send_reply(ind, PKT_VERIFY, PKT_FAILURE);
 	Send_reliable(ind);
 	Destroy_connection(ind, __FILE__, __LINE__);
@@ -1681,7 +1663,7 @@ int Send_message(int ind, char *msg)
      * Perhaps later...
      * Moving spark and explosions to the client is much more important.
      */
-    return Packet_printf(&connp->c, "%c%s", PKT_MESSAGE, msg);
+    return Packet_printf(&connp->c, "%c%S", PKT_MESSAGE, msg);
 }
 
 int Send_start_of_frame(int ind)

@@ -14,11 +14,14 @@
  *
  * This software is provided "as is" without any express or implied warranty.
  *
- * RCS:      $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/src/socklib.h,v 3.0 1993/05/21 18:36:41 bjoerns Exp $
+ * RCS:      $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/src/socklib.h,v 3.1 1993/08/02 12:41:43 bjoerns Exp $
  * Log:      $Log: socklib.h,v $
- * Log:      Revision 3.0  1993/05/21 18:36:41  bjoerns
- * Log:      New client server release.
+ * Log:      Revision 3.1  1993/08/02 12:41:43  bjoerns
+ * Log:      Patchlevel 1.
  * Log:
+ * Revision 3.0  1993/05/21  18:36:41  bjoerns
+ * New client server release.
+ *
  * Revision 1.2  1993/05/18  16:49:31  kenrsc
  * Berts few changes !
  *
@@ -54,7 +57,7 @@
 #ifndef _SOCKLIB_INCLUDED
 #define _SOCKLIB_INCLUDED
 
-#if(hpux)
+#if(__hpux)
 #pragma HP_ALIGN NATURAL
 #endif
 
@@ -103,6 +106,7 @@ extern int	DgramReceiveAny(int, char *, int);
 extern int	DgramReceive(int, char *, char *, int);
 extern int	DgramSendRec(int, char *, int, char *, int, char *, int);
 extern char	*DgramLastaddr(void);
+extern char	*DgramLastname(void);
 extern int	DgramLastport(void);
 #else /* __STDC__ */
 extern void	SetTimeout();
@@ -128,6 +132,7 @@ extern int	DgramReceiveAny();
 extern int	DgramReceive();
 extern int	DgramSendRec();
 extern char	*DgramLastaddr();
+extern char	*DgramLastname();
 extern int	DgramLastport();
 #endif /* __STDC__ */
 #endif /* _SOCKLIB_LIBSOURCE */

@@ -1,4 +1,4 @@
-/* $Id: const.h,v 3.8 1993/06/28 20:53:29 bjoerns Exp $
+/* $Id: const.h,v 3.9 1993/08/02 12:41:09 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,10 +20,14 @@
  * MAXFLOAT and INT_MAX instead.
  */
 #ifndef	FLT_MAX
-#   if defined(__sun__)
-#       include <values.h>	/* MAXFLOAT for suns */
+#   if defined(__sgi)
+#       include <float.h>	/* FLT_MAX for SGI Personal Iris */
+#   else
+#	if defined(__sun__)
+#           include <values.h>	/* MAXFLOAT for suns */
+#	endif
+#	define  FLT_MAX	MAXFLOAT
 #   endif
-#   define  FLT_MAX	MAXFLOAT
 #endif
 #ifndef	RAND_MAX
 #   define  RAND_MAX	INT_MAX

@@ -1,4 +1,4 @@
-/* $Id: paint.h,v 3.11 1993/06/28 20:54:05 bjoerns Exp $
+/* $Id: paint.h,v 3.12 1993/08/02 12:41:33 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -74,6 +74,8 @@ extern Display	*dpy;			/* Display of player (pointer) */
 extern short	about_page;		/* Which page is the player on? */
 extern u_short	team;			/* What team is the player on? */
 
+#define MAX_COLOR_LEN		32
+
 /* Display type */
 #define	DT_NONE			0
 #define	DT_HAVE_COLOR		1
@@ -92,6 +94,8 @@ extern Window	quit_b, about_b, help_b,
 extern XColor	colors[4];		/* Colors */
 extern Colormap	colormap;		/* Private colormap */
 extern bool	gotFocus;
+extern char	color_names[4][MAX_COLOR_LEN];	/* User defined colors */
+extern char	*color_defaults[4];		/* Default colors definitions */
 
 extern keydefs_t	keyDefs[MAX_KEY_DEFS];
 extern other_t*		self;		/* Player info */

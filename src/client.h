@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.18 1993/06/28 20:53:22 bjoerns Exp $
+/* $Id: client.h,v 3.19 1993/08/02 12:41:05 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -183,9 +183,10 @@ void Client_cleanup(void);
 int Client_start(void);
 int Client_power(void);
 int Client_fd(void);
-int Client_input(void);
+int Client_input(int);
 void Client_flush(void);
 void Client_sync(void);
+int xevent(int);
 
 #endif
 

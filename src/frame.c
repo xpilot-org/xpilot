@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 3.10 1993/06/28 20:53:37 bjoerns Exp $
+/* $Id: frame.c,v 3.11 1993/08/02 12:41:13 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,7 +23,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 3.10 1993/06/28 20:53:37 bjoerns Exp $";
+    "@(#)$Id: frame.c,v 3.11 1993/08/02 12:41:13 bjoerns Exp $";
 #endif
 
 #define BLOCK_FULL	((FULL + (BLOCK_SZ - 1)) / BLOCK_SZ)
@@ -579,11 +579,24 @@ void Set_message(char *message)
 {
     player		*pl;
     int			i;
+    char		*msg,
+			tmp[MSG_LEN];
 
+    if ((i = strlen(message)) >= MSG_LEN) {
+#ifndef SILENT
+	errno = 0;
+	error("Max message len exceed (%d,%s)", i, message);
+#endif
+	strncpy(tmp, message, MSG_LEN - 1);
+	tmp[MSG_LEN - 1] = '\0';
+	msg = tmp;
+    } else {
+	msg = message;
+    }
     for (i = 0; i < NumPlayers; i++) {
 	pl = Players[i];
 	if (pl->conn != NOT_CONNECTED) {
-	    Send_message(pl->conn, message);
+	    Send_message(pl->conn, msg);
 	}
     }
 }

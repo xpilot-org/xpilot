@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.21 1993/06/29 00:00:44 bjoerns Exp $
+/* $Id: xinit.c,v 3.22 1993/08/02 12:41:50 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -34,7 +34,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.21 1993/06/29 00:00:44 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.22 1993/08/02 12:41:50 bjoerns Exp $";
 #endif
 
 extern message_t	*Msg[];
@@ -148,6 +148,28 @@ XFontStruct* Set_font(Display* dpy, GC gc, char* fontName)
 
 
 /*
+ * Parse the user configurable color definitions.
+ */
+int Parse_colors(Colormap cmap)
+{
+    int			i;
+
+    for (i = 0; i < 4; i++) {
+	if (XParseColor(dpy, cmap, color_names[i], &colors[i]) == 0) {
+	    printf("Can't parse color %d \"%s\"\n",
+		   i, color_names[i]);
+	    if (XParseColor(dpy, cmap, color_defaults[i], &colors[i]) == 0) {
+		printf("Can't parse default color %d \"%s\"\n",
+		       i, color_defaults[i]);
+		return -1;
+	    }
+	}
+    }
+    return 0;
+}
+
+
+/*
  * The following function initializes a player window.
  * It returns 0 if the initialization was successful, 
  * or -1 if it couldn't initialize the double buffering routine.
@@ -167,23 +189,11 @@ int Init_window(void)
 	SET_BIT(dpy_type, DT_HAVE_PLANES | DT_HAVE_COLOR);
 
 
-    /*
-     * Initializes colors.
-     */
-    colors[BLACK].red	= 0; 
-    colors[BLACK].green	= 0; 
-    colors[BLACK].blue	= 0; 
-    colors[WHITE].red	= 65535;
-    colors[WHITE].green	= 65535;
-    colors[WHITE].blue	= 65535;
-    colors[BLUE].red	= 20000;
-    colors[BLUE].green	= 32000;
-    colors[BLUE].blue	= 65535;
-    colors[RED].red	= 65535;
-    colors[RED].green	= 15000;
-    colors[RED].blue	= 10000;
-    colormap		= NULL;
+    colormap = 0;
 
+    if (Parse_colors(DefaultColormap(dpy, DefaultScreen(dpy))) == -1) {
+	return -1;
+    }
 
     /*
      * Initializes the double buffering routine.
@@ -695,11 +705,11 @@ void Expose_about_window(void)
 
 static void createAboutWindow(void)
 {
-    const int	windowWidth = ABOUT_WINDOW_WIDTH,
-    		buttonWindowHeight = 2*BTN_BORDER
-		    + buttonFont->ascent + buttonFont->descent,
-		windowHeight = ABOUT_WINDOW_HEIGHT;
-    int		textWidth;
+    const int			windowWidth = ABOUT_WINDOW_WIDTH,
+    				buttonWindowHeight = 2*BTN_BORDER
+				    + buttonFont->ascent + buttonFont->descent,
+				windowHeight = ABOUT_WINDOW_HEIGHT;
+    int				textWidth;
     XSetWindowAttributes	setAttr;
 
 
@@ -757,13 +767,14 @@ static void createAboutWindow(void)
 
 static void createHelpWindow(void)
 {
-    const int buttonWindowHeight
-	= 2*BTN_BORDER + buttonFont->ascent + buttonFont->descent;
-    int windowWidth=0, windowHeight=0, maxKeyNameLen=0, maxKeyDescLen=0;
+    const int			buttonWindowHeight = 2*BTN_BORDER
+				    + buttonFont->ascent + buttonFont->descent;
+    int				windowWidth = 0,
+				windowHeight = 0,
+				maxKeyNameLen = 0,
+				maxKeyDescLen = 0;
     XSetWindowAttributes	setAttr;
-
-
-    char* Get_keyhelpstring(key_t);
+    extern char* Get_keyhelpstring(keys_t);
 
     if (keyHelpList == NULL) {
 	int	sizeList = 1, sizeDesc = 1, i = 0;
@@ -834,7 +845,7 @@ static void createHelpWindow(void)
 			      0, 0,
 			      windowWidth, windowHeight,
 			      2, colors[WHITE].pixel,
-			      colors[BLUE].pixel);
+			      colors[windowColor].pixel);
     XStoreName(dpy, help_w, "XPilot - key reference");
     XSetIconName(dpy, help_w, "XPilot/keys");
 
@@ -984,7 +995,7 @@ void Quit(void)
 	}
 	if (colormap) {
 	    XFreeColormap(dpy, colormap);
-	    colormap = NULL;
+	    colormap = 0;
 	}
 	XCloseDisplay(dpy);
 	dpy = NULL;

@@ -1,4 +1,4 @@
-/* $Id: packet.h,v 3.6 1993/06/28 20:54:01 bjoerns Exp $
+/* $Id: packet.h,v 3.7 1993/08/02 12:41:27 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -13,11 +13,6 @@
 #define PACKET_H
 
 #include "const.h"
-
-/*
- * Currently biggest packet size.
- */
-#define	MAX_PACKET_SIZE		(80+2*16+1+4+4)
 
 #define KEYBOARD_SIZE		5
 
@@ -78,22 +73,6 @@
 #define PKT_FAILURE		101
 #define PKT_SUCCESS		102
 #define PKT_DEBRIS		128		/* + color + x + y */
-
-#if !defined(STDVA)
-#   if defined(__STDC__) && !defined(__sun__)
-#	define STDVA	1		/* has ANSI stdarg stuff */
-#   else
-#	define STDVA	0		/* nope, still the K&R way */
-#   endif
-#endif
-
-#if STDVA
-    int Packet_printf(sockbuf_t *, char *fmt, ...);
-    int Packet_scanf(sockbuf_t *, char *fmt, ...);
-#else
-    int Packet_printf();
-    int Packet_scanf();
-#endif
 
 #endif
 

@@ -1,4 +1,4 @@
-/* $Id: net.c,v 3.5 1993/06/28 20:53:48 bjoerns Exp $
+/* $Id: net.c,v 3.6 1993/08/02 12:41:17 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,7 +14,7 @@
 #include <stdio.h>
 #include <errno.h>
 #include <sys/types.h>
-#if defined(hpux)
+#if defined(__hpux)
 #include <time.h>
 #else
 #include <sys/time.h>
@@ -39,6 +39,7 @@ int Sockbuf_init(sockbuf_t *sbuf, int sock, int size, int state)
     sbuf->sock = sock;
     sbuf->state = state;
     sbuf->len = 0;
+    sbuf->size = size;
     sbuf->ptr = sbuf->buf;
     sbuf->state = state;
     return 0;
@@ -226,7 +227,8 @@ int Sockbuf_write(sockbuf_t *sbuf, char *buf, int len)
     if (sbuf->size - sbuf->len < len) {
 	if (BIT(sbuf->state, SOCKBUF_LOCK | SOCKBUF_DGRAM) != 0) {
 	    errno = 0;
-	    error("No write to locked socket buffer (%d)", sbuf->state);
+	    error("No write to locked socket buffer (%d,%d,%d,%d)",
+		sbuf->state, sbuf->size, sbuf->len, len);
 	    return -1;
 	}
 	if (Sockbuf_flush(sbuf) == -1) {
@@ -356,7 +358,8 @@ int Packet_printf(va_alist)
 			cval,
 			ival,
 			count,
-			failure = 0;
+			failure = 0,
+			max_str_size;
     unsigned		uval;
     short		sval;
     unsigned short	usval;
@@ -365,7 +368,8 @@ int Packet_printf(va_alist)
     float		fval;
     char		*str,
 			*end,
-			*buf;
+			*buf,
+			*stop;
     va_list		ap;
 #if !STDVA
     char		*fmt;
@@ -495,15 +499,22 @@ int Packet_printf(va_alist)
 		memcpy(buf, &fval, 4);
 		buf += 4;
 		break;
-	    case 's':
+	    case 'S':	/* Big strings */
+	    case 's':	/* Small strings */
+		max_str_size = (fmt[i] == 'S') ? MSG_LEN : MAX_CHARS;
 		str = va_arg(ap, char *);
+		if (buf + max_str_size >= end) {
+		    stop = end;
+		} else {
+		    stop = buf + max_str_size;
+		}
 		/* Send the nul byte too */
 		do {
-		    if (buf >= end) {
+		    if (buf >= stop) {
 			break;
 		    }
 		} while ((*buf++ = *str++) != '\0');
-		if (buf >= end) {
+		if (buf >= stop) {
 		    failure = PRINTF_SIZE;
 		}
 		break;
@@ -516,6 +527,7 @@ int Packet_printf(va_alist)
 	}
     }
     if (failure != 0) {
+	count = -1;
 	if (failure == PRINTF_SIZE) {
 #ifndef SILENT
 	    static int before;
@@ -537,10 +549,12 @@ int Packet_printf(va_alist)
 	count = buf - (sbuf->buf + sbuf->len);
 	if (count > MAX_PACKET_SIZE) {
 #ifndef SILENT
-	    printf("Max packet size exceeded (\"%s\",%d)\n", fmt, count);
+	    printf("Max packet size exceeded while printing (\"%s\",%d)\n",
+		fmt, count);
 #endif
 	    /* We don't want to send packets that are too big */
-	    failure = PRINTF_SIZE;
+	    /* failure = PRINTF_SIZE; */
+	    count = -1;
 	} else {
 	    sbuf->len += count;
 	}
@@ -548,7 +562,7 @@ int Packet_printf(va_alist)
 
     va_end(ap);
 
-    return (failure) ? -1 : count;
+    return count;
 }
 
 #if STDVA
@@ -563,7 +577,8 @@ int Packet_scanf(va_alist)
 			k,
 			*iptr,
 			count = 0,
-			failure = 0;
+			failure = 0,
+			max_str_size;
     unsigned		*uptr;
     short		*sptr;
     unsigned short	*usptr;
@@ -738,7 +753,9 @@ int Packet_scanf(va_alist)
 		memcpy(fptr, sbuf->ptr, 4);
 		j += 4;
 		break;
-	    case 's':
+	    case 'S':	/* Big strings */
+	    case 's':	/* Small strings */
+		max_str_size = (fmt[i] == 'S') ? MSG_LEN : MAX_CHARS;
 		str = va_arg(ap, char *);
 		k = 0;
 		for (;;) {
@@ -759,11 +776,22 @@ int Packet_scanf(va_alist)
 		    if ((str[k++] = sbuf->ptr[j++]) == '\0') {
 			break;
 		    }
-		    else if (k >= MSG_LEN) {
-			failure = 2;
+		    else if (k >= max_str_size) {
+			/*
+			 * What to do now is unclear to me.
+			 * The server should drop the packet, but
+			 * the client has more difficulty with that
+			 * if this is the reliable data buffer.
+			 */
+#ifndef SILENT
 			errno = 0;
-			error("Maximum input string size exceeded (%s)",
-			    fmt);
+			error("Max input string size exceeded while scanning");
+#endif
+			if (BIT(sbuf->state, SOCKBUF_LOCK) != 0) {
+			    failure = 2;
+			} else {
+			    failure = 3;
+			}
 			break;
 		    }
 		}
@@ -780,8 +808,10 @@ int Packet_scanf(va_alist)
 	}
     }
     if (j > MAX_PACKET_SIZE) {
+#ifndef SILENT
 	errno = 0;
-	error("Max packet size exceeded (%s)", fmt);
+	error("Max packet size exceeded while scanning (\"%s\",%d)", fmt, j);
+#endif
 	if (failure == 0) {
 	    failure = 3;
 	}

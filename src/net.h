@@ -1,4 +1,4 @@
-/* $Id: net.h,v 3.5 1993/06/28 20:53:49 bjoerns Exp $
+/* $Id: net.h,v 3.6 1993/08/02 12:41:18 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -52,6 +52,11 @@
 #define MAX_SOCKBUF_RETRIES	2
 
 /*
+ * Currently biggest packet size.
+ */
+#define	MAX_PACKET_SIZE		(1 + MSG_LEN)
+
+/*
  * A buffer to reduce the number of system calls made and to reduce
  * the number of network packets.
  */
@@ -72,6 +77,22 @@ int Sockbuf_flush(sockbuf_t *sbuf);
 int Sockbuf_write(sockbuf_t *sbuf, char *buf, int len);
 int Sockbuf_read(sockbuf_t *sbuf);
 int Sockbuf_copy(sockbuf_t *dest, sockbuf_t *src, int len);
+
+#if !defined(STDVA)
+#   if defined(__STDC__) && !defined(__sun__)
+#	define STDVA	1		/* has ANSI stdarg stuff */
+#   else
+#	define STDVA	0		/* nope, still the K&R way */
+#   endif
+#endif
+
+#if STDVA
+    int Packet_printf(sockbuf_t *, char *fmt, ...);
+    int Packet_scanf(sockbuf_t *, char *fmt, ...);
+#else
+    int Packet_printf();
+    int Packet_scanf();
+#endif
 
 #endif
 

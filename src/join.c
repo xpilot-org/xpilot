@@ -1,4 +1,4 @@
-/* $Id: join.c,v 3.7 1993/06/28 20:53:42 bjoerns Exp $
+/* $Id: join.c,v 3.8 1993/08/02 12:41:16 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -49,7 +49,10 @@ void Input_loop(void)
 	error("Bad server input");
 	return;
     }
-    if (Client_input() == -1) {
+    if (Client_input(1) == -1) {
+	return;
+    }
+    if (Net_flush() == -1) {
 	return;
     }
     if ((clientfd = Client_fd()) == -1) {
@@ -65,13 +68,6 @@ void Input_loop(void)
     rfds |= (1 << netfd);
     max = (clientfd > netfd) ? clientfd : netfd;
     for (tfds = rfds; ; rfds = tfds) {
-	if (Net_flush() == -1) {
-	    error("Bad net flush before select");
-	    return;
-	}
-	if (Client_input() == -1) {
-	    return;
-	}
 	if (scoresChanged != 0 && ++scoresChanged > SCORE_UPDATE_DELAY
 	    || result > 1) {
 	    tv.tv_sec = 0;
@@ -99,7 +95,7 @@ void Input_loop(void)
 	    }
 	}
 	if ((rfds & (1 << clientfd)) != 0) {
-	    if (Client_input() == -1) {
+	    if (Client_input(1) == -1) {
 		return;
 	    }
 	    if (Net_flush() == -1) {
@@ -127,7 +123,7 @@ void Input_loop(void)
 		 * keyboard events and then we wait until the X server
 		 * has finished the drawing of our current frame.
 		 */
-		if (Client_input() == -1) {
+		if (Client_input(0) == -1) {
 		    return;
 		}
 		if (Net_flush() == -1) {
@@ -135,6 +131,9 @@ void Input_loop(void)
 		    return;
 		}
 		Client_sync();
+		if (Client_input(0) == -1) {
+		    return;
+		}
 	    }
 	}
     }

@@ -25,12 +25,15 @@
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 3.4 1993/06/28 20:54:22 bjoerns Exp $
+ * RCS:      $Id: socklib.c,v 3.5 1993/08/02 12:41:41 bjoerns Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 3.4  1993/06/28 20:54:22  bjoerns
- * Log:      Added an Imakefile and renamed Makefile to Makefile.std.
- * Log:      Made Bert's last name 8-bit.
+ * Log:      Revision 3.5  1993/08/02 12:41:41  bjoerns
+ * Log:      Patchlevel 1.
  * Log:
+ * Revision 3.4  1993/06/28  20:54:22  bjoerns
+ * Added an Imakefile and renamed Makefile to Makefile.std.
+ * Made Bert's last name 8-bit.
+ *
  * Revision 3.3  1993/06/28  11:43:36  bjoerns
  * Applied PL8 which was handled completely by Bert Gÿsbers.
  *
@@ -260,7 +263,7 @@ static char sourceid[] =
 #include <sys/types.h>
 #include <sys/param.h>
 #include <sys/ioctl.h>
-#if(hpux)
+#if(__hpux)
 #include <time.h>
 #else
 #include <sys/time.h>
@@ -1729,7 +1732,61 @@ DgramLastaddr()
 #endif /* __STDC__ */
 {
     return (inet_ntoa(sl_dgram_lastaddr.sin_addr));
-} /* Dgram_Lastaddr */
+} /* DgramLastaddr */
+
+
+/*
+ *******************************************************************************
+ *
+ *	DgramLastname()
+ *
+ *******************************************************************************
+ * Description
+ *	Does a name lookup for the last host address from the
+ *	global variable sl_dgram_lastaddr.  If this nameserver
+ *	query fails then it resorts to DgramLastaddr().
+ *
+ * Input Parameters
+ *	None
+ *
+ * Output Parameters
+ *	None
+ *
+ * Return Value
+ *	Pointer to string containing the hostname. Warning, the string
+ *	resides in static memory area.
+ *
+ * Globals Referenced
+ *	sl_dgram_lastaddr
+ *
+ * External Calls
+ *	inet_ntoa
+ *	gethostbyaddr
+ *
+ * Called By
+ *	User applications.
+ *
+ * Originally coded by Bert Gijsbers
+ */
+char *
+#ifdef __STDC__
+DgramLastname(void)
+#else
+DgramLastname()
+#endif /* __STDC__ */
+{
+    struct hostent	*he;
+    char		*str;
+
+    he = gethostbyaddr((char *)&sl_dgram_lastaddr.sin_addr,
+		       sizeof(struct in_addr), AF_INET);
+    if (he == NULL) {
+	str = inet_ntoa(sl_dgram_lastaddr.sin_addr);
+    } else {
+	str = he->h_name;
+    }
+    return str;
+} /* DgramLastname */
 
 
 /*
@@ -1769,7 +1826,7 @@ DgramLastport()
 #endif /* __STDC__ */
 {
     return (ntohs((int)sl_dgram_lastaddr.sin_port));
-} /* Dgram_Lastaddr */
+} /* DgramLastport */
 
 
 #if defined(__sun__)

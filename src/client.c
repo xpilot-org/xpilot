@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.22 1993/06/28 20:53:21 bjoerns Exp $
+/* $Id: client.c,v 3.23 1993/08/02 12:41:04 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 #include <stdlib.h>
 #include <sys/types.h>
 #include <stdio.h>
-#if defined(hpux)
+#if defined(__hpux)
 #include <time.h>
 #else
 #include <sys/time.h>
@@ -36,7 +36,6 @@
 
 int			scoresChanged = 0;
 int			RadarHeight = 0;
-setup_t			*Setup = 0;
 
 ipos	pos;
 ipos	vel;
@@ -376,6 +375,7 @@ static int Map_init(void)
     fuels = NULL;
     bases = NULL;
     cannons = NULL;
+    targets = NULL;
     memset(types, 0, sizeof types);
     types[SETUP_FUEL] = 1;
     types[SETUP_CANNON_UP] = 2;
@@ -397,21 +397,38 @@ static int Map_init(void)
 	case 4: num_bases++; break;
 	}
     }
-    bases = (homebase_t *) malloc(num_bases * sizeof(homebase_t));
-    fuels = (fuelstation_t *) malloc(num_fuels * sizeof(fuelstation_t));
-    targets = (target_t *) malloc(num_targets * sizeof(target_t));
-    cannons = (cannontime_t *) malloc(num_cannons * sizeof(cannontime_t));
-    if (bases == NULL
-	|| fuels == NULL
-	|| targets == NULL
-	|| cannons == NULL) {
-	error("No memory for Map init");
-	return -1;
+    if (num_bases != 0) {
+	bases = (homebase_t *) malloc(num_bases * sizeof(homebase_t));
+	if (bases == NULL) {
+	    error("No memory for Map bases (%d)", num_bases);
+	    return -1;
+	}
+	num_bases = 0;
     }
-    num_fuels = 0;
-    num_bases = 0;
-    num_cannons = 0;
-    num_targets = 0;
+    if (num_fuels != 0) {
+	fuels = (fuelstation_t *) malloc(num_fuels * sizeof(fuelstation_t));
+	if (fuels == NULL) {
+	    error("No memory for Map fuels (%d)", num_fuels);
+	    return -1;
+	}
+	num_fuels = 0;
+    }
+    if (num_targets != 0) {
+	targets = (target_t *) malloc(num_targets * sizeof(target_t));
+	if (targets == NULL) {
+	    error("No memory for Map targets (%d)", num_targets);
+	    return -1;
+	}
+	num_targets = 0;
+    }
+    if (num_cannons != 0) {
+	cannons = (cannontime_t *) malloc(num_cannons * sizeof(cannontime_t));
+	if (cannons == NULL) {
+	    error("No memory for Map cannons (%d)", num_cannons);
+	    return -1;
+	}
+	num_cannons = 0;
+    }
     for (i = 0; i < MAX_CHECKPOINT; i++) {
 	types[SETUP_CHECK + i] = 5;
     }
@@ -671,7 +688,12 @@ void Client_score_table(void)
     char		*name,
 			buf[MSG_LEN];
 
-    if (scoresChanged == 0 || num_others < 1) {
+    if (scoresChanged == 0) {
+	return;
+    }
+    if (num_others < 1) {
+	Paint_score_start();
+	scoresChanged = 0;
 	return;
     }
     if ((order = (other_t **)malloc(num_others * sizeof(other_t *))) == NULL) {
@@ -801,9 +823,9 @@ int Client_fd(void)
     return ConnectionNumber(dpy);
 }
 
-int Client_input(void)
+int Client_input(int new_input)
 {
-    return xevent();
+    return xevent(new_input);
 }
 
 void Client_flush(void)

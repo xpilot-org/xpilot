@@ -1,4 +1,4 @@
-/* $Id: xevent.c,v 3.9 1993/06/28 20:54:31 bjoerns Exp $
+/* $Id: xevent.c,v 3.10 1993/08/02 12:41:48 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -114,7 +114,7 @@ void Key_event(XEvent *event)
     Net_key_change();
 }
 
-int xevent(void)
+int xevent(int new_input)
 {
     int			i, n;
     XEvent		event;
@@ -124,7 +124,7 @@ int xevent(void)
     audioEvents();
 #endif /* SOUND */
 
-    n = XEventsQueued(dpy, QueuedAfterFlush);
+    n = XEventsQueued(dpy, (new_input) ? QueuedAfterReading : QueuedAlready);
     for (i = 0; i < n; i++) {
 	XNextEvent(dpy, &event);
 

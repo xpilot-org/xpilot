@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 3.4 1993/06/28 20:54:10 bjoerns Exp $
+/* $Id: proto.h,v 3.5 1993/08/02 12:41:34 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,7 +14,6 @@
 
 #include "types.h"
 #include "object.h"
-#include "pack.h"
 
 
 /*
@@ -119,12 +118,11 @@ extern void UpdateItemChances(int num_players);
 extern int main(int argc, char *argv[]);
 extern void Main_Loop(void);
 extern void End_game(void);
-extern void Dump_pack(core_pack_t *p);
 extern bool Check_new_players(void);
 extern bool Owner(char *name);
 extern void Handle_signal(int sig_no);
 extern void Log_game(char *heading);
-extern void Server_info(char *);
+extern void Server_info(char *, unsigned);
 
 /*
  * Prototypes for syslimit.c
@@ -142,7 +140,7 @@ extern void Update_objects(void);
 extern void initaddr(void);
 extern void printfile(char *name);
 extern bool Get_contact_message(void);
-extern int Get_reply_message(reply_pack_t *p);
+extern bool Get_reply_message(void);
 extern bool Connect_to_server(void);
 
 /*
