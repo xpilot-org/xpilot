@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.27 1993/08/24 12:17:09 bjoerns Exp $
+/* $Id: netserver.c,v 3.28 1993/08/27 18:50:07 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -1562,11 +1562,6 @@ int Send_debris(int ind, int type, unsigned char *p, int n)
 
 int Send_shot(int ind, int x, int y, int color)
 {
-    if (color < 0 || color >= NUM_COLORS) {
-	errno = 0;
-	error("Bad shot color %d", color);
-	return -1;
-    }
     return Packet_printf(&Conn[ind].w, "%c%hd%hd", PKT_SHOT + color, x, y);
 }
 

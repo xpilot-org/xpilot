@@ -1,4 +1,4 @@
-/* $Id: option.c,v 3.5 1993/08/02 12:51:05 bjoerns Exp $
+/* $Id: option.c,v 3.6 1993/08/27 18:50:10 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -9,6 +9,7 @@
  *	Copylefts are explained in the LICENSE file.
  */
 
+#include <unistd.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
@@ -16,6 +17,10 @@
 #include "robot.h"
 #include "map.h"
 #include "defaults.h"
+
+#ifndef PATH_MAX
+#define PATH_MAX	1024
+#endif
 
 #define	NHASH	29
 
@@ -414,53 +419,103 @@ static int parseOldMapFile(FILE *ifile)
 }
 
 
+#if defined(COMPRESSED_MAPS)
+static FILE *openCompressedDefaultsFile(void)
+{
+    char	buf[PATH_MAX + sizeof(ZCAT_FORMAT)];
+
+    if (access(FileName, 4) == 0) {
+	sprintf(buf, ZCAT_FORMAT, FileName);
+	return popen(buf, "r");
+    }
+    return NULL;
+}
+#endif
+
+
+static FILE *openDefaultsFile(char *filename)
+{
+    int		len = strlen(filename);
+    bool	hasmap = false;
+    FILE	*ifile;
+
+    if ((FileName = (char *)malloc(PATH_MAX)) == NULL) {
+	return NULL;
+    }
+    strcpy(FileName, filename);
+#if defined(COMPRESSED_MAPS)
+    if (len > strlen(ZCAT_EXT)
+	&& strcmp(FileName + len - strlen(ZCAT_EXT), ZCAT_EXT) == 0) {
+	if ((ifile = openCompressedDefaultsFile()) != NULL) {
+	    return ifile;
+	}
+	sprintf(FileName, "%s/%s", MAPDIR, filename);
+	if ((ifile = openCompressedDefaultsFile()) != NULL) {
+	    return ifile;
+	}
+	return NULL;
+    }
+#endif
+    if (len > 4 && strcmp(FileName + len - 4, ".map") == 0) {
+	hasmap = true;
+    }
+    if ((ifile = fopen(FileName, "r")) != NULL) {
+	return ifile;
+    }
+    if (hasmap == false) {
+	strcat(FileName, ".map");
+	if ((ifile = fopen(FileName, "r")) != NULL) {
+	    return ifile;
+	}
+    }
+#if defined(COMPRESSED_MAPS)
+    strcat(FileName, ZCAT_EXT);
+    if ((ifile = openCompressedDefaultsFile()) != NULL) {
+	return ifile;
+    }
+#endif
+    sprintf(FileName, "%s/%s", MAPDIR, filename);
+    if ((ifile = fopen(FileName, "r")) != NULL) {
+	return ifile;
+    }
+    if (hasmap == false) {
+	strcat(FileName, ".map");
+	if ((ifile = fopen(FileName, "r")) != NULL) {
+	    return ifile;
+	}
+    }
+#if defined(COMPRESSED_MAPS)
+    strcat(FileName, ZCAT_EXT);
+    if ((ifile = openCompressedDefaultsFile()) != NULL) {
+	return ifile;
+    }
+#endif
+    return NULL;
+}
+
 
 /*
  * Parse a file containing defaults (and possibly a map).
  */
 bool parseDefaultsFile(char *filename)
 {
-    FILE       *ifile = NULL;
+    FILE       *ifile;
     int         ich;
-    char       *ifname = NULL;
 
-    FileName = filename;
     LineNumber = 1;
-
-    ifile = fopen(filename, "r");			/* "FILE" */
-
-    if (ifile == NULL) {
-	ifname = malloc(strlen(filename) + strlen(MAPDIR) + 5);
-	FileName = ifname;
-	strcpy(ifname, filename);
-	strcat(ifname, ".map");				/* "FILE.map" */
-	ifile = fopen(ifname, "r");
-
-	if (ifile == NULL) {
-	    sprintf(ifname, "%s%s", MAPDIR, filename);	/* "MAPDIR/FILE" */
-	    FileName = ifname;
-	    ifile = fopen(ifname, "r");
-
-	    if (ifile == NULL) {
-		strcat(ifname, ".map");			/* "MAPDIR/FILE.map" */
-		FileName = ifname;
-		ifile = fopen(ifname, "r");
-
-		if (ifile == NULL) {
-		    free(ifname);
-		    return 0;
-		}
-	    }
-	}
+    if ((ifile = openDefaultsFile(filename)) == NULL) {
+	free(FileName);
+	return false;
     }
+
     ich = getc(ifile);
     if (ich != EOF)
 	ungetc(ich, ifile);
     if (isdigit(ich)) {
 	errno = 0;
 	error("%s is in old (v1.x) format, please convert it with mapmapper",
-	      ifname);
-	free(ifname);
+	      FileName);
+	free(FileName);
 	fclose(ifile);
 	return 0;
     } else {
@@ -468,8 +523,9 @@ bool parseDefaultsFile(char *filename)
 	    parseLine(ifile);
     }
 
-    if (ifname) free(ifname);
-    if (ifile) fclose(ifile);
+    free(FileName);
+    fclose(ifile);
+
     return 1;
 }
 

@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.28 1993/08/24 12:17:37 bjoerns Exp $
+/* $Id: xinit.c,v 3.29 1993/08/27 18:50:24 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,8 +37,10 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.28 1993/08/24 12:17:37 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.29 1993/08/27 18:50:24 bjoerns Exp $";
 #endif
+
+#define MAX_VISUAL_CLASS	6
 
 extern message_t	*Msg[];
 extern int		RadarHeight;
@@ -157,18 +159,6 @@ char dashes[NUM_DASHES] = { 8, 4 };
 
 #define CTRL(c)			((c) & 0x1F)
 
-/*
- * Default colors.
- */
-#define COLOR_BLACK		"#000000"
-#define COLOR_WHITE		"#FFFFFF"
-#define COLOR_BLUE		"#4E7CFF"
-#define COLOR_RED		"#FF3A27"
-#define GRAY_BLACK		"#000000"
-#define GRAY_WHITE		"#FFFFFF"
-#define GRAY_BLUE		"#AAAAAA"
-#define GRAY_RED		"#BBBBBB"
-
 static void createAboutWindow(void);
 static void createKeysWindow(void);
 static void createTalkWindow(void);
@@ -177,6 +167,41 @@ static int About_callback(int, void *, char **);
 static int Keys_callback(int, void *, char **);
 static int Config_callback(int, void *, char **);
 static int Score_callback(int, void *, char **);
+
+/*
+ * Visual names.
+ */
+static struct visual_class_name {
+    int		visual_class;
+    char	*visual_name;
+} visual_class_names[MAX_VISUAL_CLASS] = {
+    { StaticGray,	"StaticGray"  },
+    { GrayScale,	"GrayScale"   },
+    { StaticColor,	"StaticColor" },
+    { PseudoColor,	"PseudoColor" },
+    { TrueColor,	"TrueColor"   },
+    { DirectColor,	"DirectColor" }
+};
+
+/*
+ * Default colors.
+ */
+char		color_names[MAX_COLORS][MAX_COLOR_LEN];
+static char	*color_defaults[MAX_COLORS] = {
+    "#000000", "#FFFFFF", "#4E7CFF", "#FF3A27",
+/*    "#FFCC22", "#FF8822", "#9922FF", "#FF2222",*/
+    "#660000", "#AA2200", "#FFFFFF", "#FF7700",
+/*    last       second     unkown     first 
+    cyan -> purpur -> orange*/
+    "", "", "", "",
+    "", "", "", ""
+};
+static char	*gray_defaults[MAX_COLORS] = {
+    "#000000", "#FFFFFF", "#AAAAAA", "#CCCCCC",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", ""
+};
 
 
 /*
@@ -204,16 +229,41 @@ XFontStruct* Set_font(Display* dpy, GC gc, char* fontName)
 int Parse_colors(Colormap cmap)
 {
     int			i;
+    char		**def;
 
-    for (i = 0; i < 4; i++) {
-	if (XParseColor(dpy, cmap, color_names[i], &colors[i]) == 0) {
-	    printf("Can't parse color %d \"%s\"\n",
-		   i, color_names[i]);
-	    if (XParseColor(dpy, cmap, color_defaults[i], &colors[i]) == 0) {
-		printf("Can't parse default color %d \"%s\"\n",
-		       i, color_defaults[i]);
-		return -1;
+    /*
+     * Get the color definitions.
+     */
+    if (mono == true) {
+	colors[0].red = colors[0].green = colors[0].blue = 0;
+	colors[0].flags = DoRed | DoGreen | DoBlue;
+	colors[1].red = colors[1].green = colors[1].blue = 0xFFFF;
+	colors[1].flags = DoRed | DoGreen | DoBlue;
+	colors[3] = colors[2] = colors[1];
+	return 0;
+    }
+    if (visual->class == StaticGray || visual->class == GrayScale) {
+	def = &gray_defaults[0];
+    } else {
+	def = &color_defaults[0];
+    }
+    for (i = 0; i < maxColors; i++) {
+	if (color_names[i][0] != '\0') {
+	    if (XParseColor(dpy, cmap, color_names[i], &colors[i])) {
+		continue;
 	    }
+	    printf("Can't parse color %d \"%s\"\n", i, color_names[i]);
+	}
+	if (def[i] != NULL && def[i][0] != '\0') {
+	    if (XParseColor(dpy, cmap, def[i], &colors[i])) {
+		continue;
+	    }
+	    printf("Can't parse default color %d \"%s\"\n", i, def[i]);
+	}
+	if (i < NUM_COLORS) {
+	    return -1;
+	} else {
+	    colors[i] = colors[i % NUM_COLORS];
 	}
     }
     return 0;
@@ -221,59 +271,64 @@ int Parse_colors(Colormap cmap)
 
 
 /*
- * Create a private colormap and if color switching is on then
- * also copy the first few colors from the default colormp
- * into it to prevent ugly color effects on the rest of the screen.
+ * If we have a private colormap and color switching is on then
+ * copy the first few colors from the default colormap into it
+ * to prevent ugly color effects on the rest of the screen.
  */
-static void Get_colormap(void)
+static void Fill_colormap(void)
 {
-    int			i;
-    const int		log_num_colors = 2,
-			color_switch_entries = (1 << 2*log_num_colors),
-			max_color = MIN(16,
-			    MIN(DisplayCells(dpy, DefaultScreen(dpy)),
-				visual->map_entries - color_switch_entries));
-    unsigned long	pixels[16];
-    XColor		acolor[16];
+    int			i,
+			cells_needed,
+			max_fill;
+    unsigned long	pixels[256];
+    XColor		acolor[256];
 
-    printf("Creating a private colormap\n");
-    colormap = XCreateColormap(dpy, DefaultRootWindow(dpy),
-			       visual, AllocNone);
-    if (visual->class == StaticGray ||
-	visual->class == StaticColor ||
-	visual->class == TrueColor) {
+    if (colormap == 0 || colorSwitch != true) {
 	return;
     }
-    if (max_color <= 0) {
+    cells_needed = (maxColors == 16) ? 256
+	: (maxColors == 8) ? 64
+	: 16;
+    max_fill = MAX(256, visual->map_entries) - cells_needed - 2;
+    if (max_fill <= 0) {
 	return;
     }
-    if (colorSwitch == false || mono == true) {
-	return;
-    }
-    if (XAllocColorCells(dpy, colormap, False, NULL, 0, pixels, max_color)
+    if (XAllocColorCells(dpy, colormap, False, NULL, 0, pixels, max_fill)
 	== False) {
 	errno = 0;
 	error("Can't pre-alloc color cells");
 	return;
     }
-    for (i = 0; i < max_color; i++) {
+    for (i = 0; i < max_fill; i++) {
 	acolor[i].pixel = pixels[i];
     }
     XQueryColors(dpy, DefaultColormap(dpy, DefaultScreen(dpy)),
-		 acolor, max_color);
-    XStoreColors(dpy, colormap, acolor, max_color);
+		 acolor, max_fill);
+    XStoreColors(dpy, colormap, acolor, max_fill);
+}
+
+
+/*
+ * Create a private colormap.
+ */
+static void Get_colormap(void)
+{
+    printf("Creating a private colormap\n");
+    colormap = XCreateColormap(dpy, DefaultRootWindow(dpy),
+			       visual, AllocNone);
 }
 
 
 static char *Visual_class_name(int visual_class)
 {
-    return  (visual_class == StaticGray)  ? "StaticGray"  :
-	    (visual_class == GrayScale)   ? "GrayScale"   :
-	    (visual_class == StaticColor) ? "StaticColor" :
-	    (visual_class == PseudoColor) ? "PseudoColor" :
-	    (visual_class == TrueColor)   ? "TrueColor"   :
-	    (visual_class == DirectColor) ? "DirectColor" :
-	    "UnknownVisual";
+    int			i;
+
+    for (i = 0; i < MAX_VISUAL_CLASS; i++) {
+	if (visual_class_names[i].visual_class == visual_class) {
+	    return visual_class_names[i].visual_name;
+	}
+    }
+    return "UnknownVisual";
 }
 
 
@@ -326,28 +381,13 @@ static void Get_visual_info(void)
     visual_id = -1;
     visual_class = -1;
     if (visualName[0] != '\0') {
-	if (strncasecmp(visualName, "StaticGray", 10) == 0) {
-	    visual_class = StaticGray;
+	for (i = 0; i < MAX_VISUAL_CLASS; i++) {
+	    if (strncasecmp(visualName, visual_class_names[i].visual_name,
+			    strlen(visual_class_names[i].visual_name)) == 0) {
+		visual_class = visual_class_names[i].visual_class;
+	    }
 	}
-	else if (strncasecmp(visualName, "GrayScale", 9) == 0) {
-	    visual_class = GrayScale;
-	}
-	else if (strncasecmp(visualName, "StaticColor", 11) == 0) {
-	    visual_class = StaticColor;
-	}
-	else if (strncasecmp(visualName, "PseudoColor", 11) == 0) {
-	    visual_class = PseudoColor;
-	}
-	else if (strncasecmp(visualName, "TrueColor", 9) == 0) {
-	    visual_class = TrueColor;
-	}
-	else if (strncasecmp(visualName, "DirectColor", 11) == 0) {
-	    visual_class = DirectColor;
-	}
-	else if (strncmp(visualName, "0x", 2) == 0
-	    && sscanf(visualName + 2, "%x", &visual_id) == 1) {
-	}
-	else {
+	if (visual_class == -1) {
 	    errno = 0;
 	    error("Unknown visual class named \"%s\", using default\n",
 		visualName);
@@ -417,7 +457,8 @@ static void Get_visual_info(void)
  */
 int Init_window(void)
 {
-    int				i, p, values;
+    int				i, p, values,
+				num_planes;
     XGCValues			xgc;
     char			msg[256];
     int				button_form,
@@ -431,45 +472,45 @@ int Init_window(void)
     Get_visual_info();
 
     /*
-     * Get the color definitions.
-     */
-    if (visual->class == StaticGray || visual->class == GrayScale) {
-	color_defaults[BLACK] = GRAY_BLACK;
-	color_defaults[WHITE] = GRAY_WHITE;
-	color_defaults[BLUE] = GRAY_BLUE;
-	color_defaults[RED] = GRAY_RED;
-    } else {
-	color_defaults[BLACK] = COLOR_BLACK;
-	color_defaults[WHITE] = COLOR_WHITE;
-	color_defaults[BLUE] = COLOR_BLUE;
-	color_defaults[RED] = COLOR_RED;
-    }
-    for (i = 0; i < NUM_COLORS; i++) {
-	if (color_names[i][0] == '\0') {
-	    strncpy(color_names[i], color_defaults[i], sizeof(color_names[0]));
-	}
-    }
-    if (Parse_colors(DefaultColormap(dpy, DefaultScreen(dpy))) == -1) {
-	return -1;
-    }
-
-    /*
      * Get misc. display info.
      */
-    if (visual->map_entries < NUM_COLORS) {
-	mono = true;
-	colorSwitch = false;
-    }
-    if (visual->map_entries < (1 << 2*2)) {
-	colorSwitch = false;
-    }
     if (visual->class == StaticGray ||
 	visual->class == StaticColor ||
 	visual->class == TrueColor) {
 	colorSwitch = false;
     }
+    if (colorSwitch == true) {
+	maxColors = (maxColors >= 16 && visual->map_entries >= 256) ? 16
+	    : (maxColors >= 8 && visual->map_entries >= 64) ? 8
+	    : 4;
+	if (visual->map_entries < 16) {
+	    colorSwitch = false;
+	}
+    } else {
+	maxColors = (maxColors >= 16 && visual->map_entries >= 16) ? 16
+	    : (maxColors >= 8 && visual->map_entries >= 8) ? 8
+	    : 4;
+    }
+    if (visual->map_entries < 4) {
+	mono = true;
+    }
     if (mono == true) {
+	/* Color switching doesn't work properly for mono, dunno why. */
 	colorSwitch = false;
+	maxColors = 4;
+    }
+    num_planes = (mono == true) ? 1
+	: (maxColors == 16) ? 4
+	: (maxColors == 8) ? 3
+	: 2;
+
+    if (Parse_colors(DefaultColormap(dpy, DefaultScreen(dpy))) == -1) {
+	printf("Color parsing failed\n");
+	return -1;
+    }
+
+    if (colormap != 0) {
+	Fill_colormap();
     }
 
     /*
@@ -481,23 +522,23 @@ int Init_window(void)
 				 : DefaultColormap(dpy,
 						   DefaultScreen(dpy)),
 			     (colorSwitch) ? COLOR_SWITCH : PIXMAP_COPY,
-			     (mono) ? 1 : 2,
+			     num_planes,
 			     colors);
 
-    if (dbuf_state == NULL && colormap == 0 && mono == false) {
+    if (dbuf_state == NULL && colormap == 0) {
 
-	error("Short of colors, creating private colormap");
 	/*
 	 * Create a private colormap if we can't allocate enough colors.
 	 */
 	Get_colormap();
+	Fill_colormap();
 
 	/*
 	 * Try to initialize the double buffering again.
 	 */
 	dbuf_state = start_dbuff(dpy, colormap,
 				 (colorSwitch) ? COLOR_SWITCH : PIXMAP_COPY,
-				 (mono) ? 1 : 2,
+				 num_planes,
 				 colors);
     }
 
@@ -507,6 +548,10 @@ int Init_window(void)
 	error("Can't setup colors with visual %s and %d colormap entries",
 	    Visual_class_name(visual->class), visual->map_entries);
 	return -1;
+    }
+
+    for (i = maxColors; i < MAX_COLORS; i++) {
+	colors[i] = colors[i % maxColors];
     }
 
 
@@ -625,9 +670,9 @@ int Init_window(void)
 	for (i=0; i<32; i++)
 	    if (!((1<<i)&dbuf_state->masks[p]))
 		if (dpl_1[p])
-		    dpl_2[p] = 1<<i;
+		    dpl_2[p] |= 1<<i;
 		else
-		    dpl_1[p] = 1<<i;
+		    dpl_1[p] |= 1<<i;
     }
 
 

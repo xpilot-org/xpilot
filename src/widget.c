@@ -318,7 +318,9 @@ static void Widget_draw_input(widget_t *widget, char *str)
 
 static void Widget_draw_arrow(widget_t *widget)
 {
-    int			left,
+    int			bg,
+			fg,
+			left,
 			right,
 			top,
 			bottom;
@@ -334,13 +336,18 @@ static void Widget_draw_arrow(widget_t *widget)
     if (widget->type == WIDGET_BUTTON_ARROW_RIGHT) {
 	int tmp = left; left = right; right = tmp;
     }
-    XSetForeground(dpy, buttonGC,
-		   colors[(arroww->pressed) ? RED : BLACK].pixel);
+    if (arroww->pressed == true && arroww->inside == true) {
+	fg = BLACK;
+	bg = RED;
+    } else {
+	fg = RED;
+	bg = BLACK;
+    }
+    XSetForeground(dpy, buttonGC, colors[bg].pixel);
     XFillRectangle(dpy, widget->window, buttonGC,
 		   0, 0,
 		   widget->width, widget->height);
-    XSetForeground(dpy, buttonGC,
-		   colors[(arroww->pressed) ? BLACK : RED].pixel);
+    XSetForeground(dpy, buttonGC, colors[fg].pixel);
     pts[0].x = left;
     pts[0].y = widget->height / 2;
     pts[1].x = right;
@@ -444,6 +451,7 @@ static void Widget_button(XEvent *event, int widget_desc, bool pressed)
 				sub_widget_desc;
     float			fval,
 				delta,
+				fmin,
 				offset,
 				newoffset;
     char			buf[16];
@@ -565,6 +573,8 @@ static void Widget_button(XEvent *event, int widget_desc, bool pressed)
 	    switch (sub_widget->type) {
 	    case WIDGET_INPUT_INT:
 		intw = (widget_int_t *) sub_widget->sub;
+		ival = *intw->val;
+		LIMIT(ival, intw->min, intw->max);
 		if (widget->type == WIDGET_BUTTON_ARROW_RIGHT) {
 		    ival = (int)(*intw->val * 1.05 + 0.5);
 		    if (ival == *intw->val) {
@@ -590,9 +600,26 @@ static void Widget_button(XEvent *event, int widget_desc, bool pressed)
 		break;
 	    case WIDGET_INPUT_FLOAT:
 		floatw = (widget_float_t *) sub_widget->sub;
+		fval = *floatw->val;
+		LIMIT(fval, floatw->min, floatw->max);
 		delta = floatw->max - floatw->min;
-		offset = *floatw->val - floatw->min;
-		if (widget->type == WIDGET_BUTTON_ARROW_RIGHT) {
+		if (fval >= 0) {
+		    if (floatw->min < 0) {
+			fmin = 0;
+		    } else {
+			fmin = floatw->min;
+		    }
+		    offset = fval - fmin;
+		} else {
+		    if (floatw->max > 0) {
+			fmin = 0;
+		    } else {
+			fmin = floatw->max;
+		    }
+		    offset = -fval + fmin;
+		}
+		if ((widget->type == WIDGET_BUTTON_ARROW_RIGHT)
+		    == (fval >= 0)) {
 		    newoffset = (float)(offset * 1.05);
 		    if (newoffset - offset < delta / 100.0) {
 			newoffset = offset + delta / 100.0;
@@ -602,8 +629,15 @@ static void Widget_button(XEvent *event, int widget_desc, bool pressed)
 		    if (newoffset - offset > -delta / 100.0) {
 			newoffset = offset - delta / 100.0;
 		    }
+		    if (newoffset < 0 && offset > 0) {
+			newoffset = 0;
+		    }
 		}
-		fval = floatw->min + newoffset;
+		if (fval >= 0) {
+		    fval = fmin + newoffset;
+		} else {
+		    fval = fmin - newoffset;
+		}
 		LIMIT(fval, floatw->min, floatw->max);
 		if (fval != *floatw->val) {
 		    *floatw->val = fval;

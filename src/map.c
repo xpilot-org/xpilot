@@ -1,4 +1,4 @@
-/* $Id: map.c,v 3.9 1993/08/02 12:55:04 bjoerns Exp $
+/* $Id: map.c,v 3.10 1993/08/27 18:50:02 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,7 +23,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 3.9 1993/08/02 12:55:04 bjoerns Exp $";
+    "@(#)$Id: map.c,v 3.10 1993/08/27 18:50:02 bjoerns Exp $";
 #endif
 
 
@@ -229,120 +229,124 @@ void Grok_map(void)
     Set_world_rules();
 
     if (!mapData) {
+	errno = 0;
 	error("Generating random map");
 	Generate_random_map();
-    } else {
-	s = mapData;
-	while (y >= 0) {
-		
-	    x++;
-	    done_line = false;
+	if (!mapData) {
+	    return;
+	}
+    }
 
-	    if (extraBorder && (x == 0 || x == World.x - 1
-		|| y == 0 || y == World.y - 1)) {
-		if (x >= World.x) {
-		    x = -1;
-		    y--;
-		    continue;
-		} else {
-		    /* make extra border of solid rock */
-		    c = 'x';
-		}
-	    }
-	    else {
-		c = *s;
-		if (c == '\0' || c == EOF) {
-		    if (x < World.x) {
-			/* not enough map data on this line */
-			Map_error(World.y - y);
-			c = ' ';
-		    } else {
-			c = '\n';
-		    }
-		} else {
-		    if (c == '\n' && x < World.x) {
-			/* not enough map data on this line */
-			Map_error(World.y - y);
-			c = ' ';
-		    } else {
-			s++;
-		    }
-		}
-	    }
-	    if (x >= World.x || c == '\n') {
-		y--; x = -1;
-		done_line = true;
-		if (c != '\n') {			/* Get rest of line */
-		    error("Map file contains extranous characters");
-		    while (c != '\n' && c != EOF)	/* from file. */
-			fputc(c = *s++, stderr);
-		}
-	    }
-	    if (done_line)
+    s = mapData;
+    while (y >= 0) {
+	    
+	x++;
+	done_line = false;
+
+	if (extraBorder && (x == 0 || x == World.x - 1
+	    || y == 0 || y == World.y - 1)) {
+	    if (x >= World.x) {
+		x = -1;
+		y--;
 		continue;
-
-	    switch (World.block[x][y] = c) {
-	    case 'r':
-	    case 'd':
-	    case 'f':
-	    case 'c':
-		World.NumCannons++;
-		break;
-	    case '*':
-		if (BIT(World.rules->mode, TEAM_PLAY))
-		    World.NumTreasures++;
-		else
-		    World.block[x][y] = ' ';
-		break;
-	    case '#': 
-		World.NumFuels++;
-		break;
-	    case '!':
-		if (BIT(World.rules->mode, TEAM_PLAY))
-		    World.NumTargets++;
-		else
-		    World.block[x][y] = ' ';
-		break;
-	    case '_':
-	    case '0':
-	    case '1':
-	    case '2':
-	    case '3':
-	    case '4':
-	    case '5':
-	    case '6':
-	    case '7':
-	    case '8':
-	    case '9':
-		World.NumBases++;
-		break;
-	    case '+':
-	    case '-':
-	    case '>':
-	    case '<':
-		World.NumGravs++;
-		break;
-	    case '@':
-	    case '(':
-	    case ')':
-		World.NumWormholes++;
-		break;
-            case 'A': case 'B': case 'C': case 'D': case 'E': case 'F':
-            case 'G': case 'H': case 'I': case 'J': case 'K': case 'L':
-            case 'M': case 'N': case 'O': case 'P': case 'Q': case 'R':
-            case 'S': case 'T': case 'U': case 'V': case 'W': case 'X':
-            case 'Y': case 'Z':
-		if (BIT(World.rules->mode, TIMING))
-		    World.NumChecks++;
-		break;
-	    default:
-		break;
+	    } else {
+		/* make extra border of solid rock */
+		c = 'x';
 	    }
 	}
+	else {
+	    c = *s;
+	    if (c == '\0' || c == EOF) {
+		if (x < World.x) {
+		    /* not enough map data on this line */
+		    Map_error(World.y - y);
+		    c = ' ';
+		} else {
+		    c = '\n';
+		}
+	    } else {
+		if (c == '\n' && x < World.x) {
+		    /* not enough map data on this line */
+		    Map_error(World.y - y);
+		    c = ' ';
+		} else {
+		    s++;
+		}
+	    }
+	}
+	if (x >= World.x || c == '\n') {
+	    y--; x = -1;
+	    done_line = true;
+	    if (c != '\n') {			/* Get rest of line */
+		error("Map file contains extranous characters");
+		while (c != '\n' && c != EOF)	/* from file. */
+		    fputc(c = *s++, stderr);
+	    }
+	}
+	if (done_line)
+	    continue;
 
-	free (mapData);
-	mapData = NULL;
+	switch (World.block[x][y] = c) {
+	case 'r':
+	case 'd':
+	case 'f':
+	case 'c':
+	    World.NumCannons++;
+	    break;
+	case '*':
+	    if (BIT(World.rules->mode, TEAM_PLAY))
+		World.NumTreasures++;
+	    else
+		World.block[x][y] = ' ';
+	    break;
+	case '#': 
+	    World.NumFuels++;
+	    break;
+	case '!':
+	    if (BIT(World.rules->mode, TEAM_PLAY))
+		World.NumTargets++;
+	    else
+		World.block[x][y] = ' ';
+	    break;
+	case '_':
+	case '0':
+	case '1':
+	case '2':
+	case '3':
+	case '4':
+	case '5':
+	case '6':
+	case '7':
+	case '8':
+	case '9':
+	    World.NumBases++;
+	    break;
+	case '+':
+	case '-':
+	case '>':
+	case '<':
+	    World.NumGravs++;
+	    break;
+	case '@':
+	case '(':
+	case ')':
+	    World.NumWormholes++;
+	    break;
+	case 'A': case 'B': case 'C': case 'D': case 'E': case 'F':
+	case 'G': case 'H': case 'I': case 'J': case 'K': case 'L':
+	case 'M': case 'N': case 'O': case 'P': case 'Q': case 'R':
+	case 'S': case 'T': case 'U': case 'V': case 'W': case 'X':
+	case 'Y': case 'Z':
+	    if (BIT(World.rules->mode, TIMING))
+		World.NumChecks++;
+	    break;
+	default:
+	    break;
+	}
     }
+
+    free (mapData);
+    mapData = NULL;
 
     /*
      * Get space for special objects.
@@ -690,122 +694,81 @@ void Grok_map(void)
  */
 void Generate_random_map(void)
 {
-    int x, y, i = 0;
+    int			x,
+			y,
+			i,
+			size,
+			num_bases = 30,
+			num_fuels = (World.x * World.y) / (1000 + rand()%1000),
+			num_cannons = (World.x * World.y) / (100 + rand()%100),
+			num_blocks = (World.x * World.y) / (25 + rand()%25),
+			num_gravs = (World.x * World.y) / (2500 + rand()%2500),
+			num_worms = (World.x * World.y) / (2500 + rand()%2500);
     
-
-    Init_map();
-    Alloc_map();
-
-#ifndef	SILENT
-    puts("Creating random map.");
-#endif
 
     strcpy(World.name, "Random Land");
     strcpy(World.author, "The Computer");
 
-    for (x=0; x<World.x; x++) {
-        u_byte *line=World.block[x];
-
-        for (y=World.y-1; y >= 0 ; y--) {
-	    if ((y==World.y-1) || (y==0) || (x==0) || (x==World.x-1))
-		line[y] = 'x';
-	    else if (((rand()%20)==0) && ((x==1)||(x==World.x-2))) {
-		if (x==1)
-		    line[y] = 's';
-		else
-		    line[y] = 'a';
-	    } else
-		switch (rand()%11137) {
-		case 0:
-		case 1:
-		    line[y] = '#';
-                    World.NumFuels++;
-		    break;
-		case 10:
-		case 11:
-		    line[y] = 'x';
-		    break;
-		case 20:
-		    line[y] = 's';
-		    break;
-		case 30:
-		    line[y] = 'a';
-		    break;
-		case 40:
-		    if (rand()%2)
-			line[y] = 'w';
-		    else
-			line[y] = 'q';
-		    break;
-		case 50:
-	            line[y] = '-';
-                    World.NumGravs++;
-		    break;
-                case 51:
-	            line[y] = '-';
-                    World.NumGravs++;
-		    break;
-                case 52:
-	            line[y] = '<';
-                    World.NumGravs++;
-		    break;
-                case 53:
-	            line[y] = '>';
-                    World.NumGravs++;
-		    break;
-                case 60:
-	            line[y] = '(';
-                    World.NumWormholes++;
-		    break;
-                case 61:
-	            line[y] = ')';
-                    World.NumWormholes++;
-		    break;
-                case 62:
-	            line[y] = '@';
-                    World.NumWormholes++;
-		    break;
-                case 80:
-                    line[y] = 'r';
-                    World.NumCannons++;
-                    break;
-                case 81:
-                    line[y] = 'd';
-                    World.NumCannons++;
-                    break;
-                case 82:
-                    line[y] = 'f';
-                    World.NumCannons++;
-                    break;
-                case 83:
-                    line[y] = 'c';
-                    World.NumCannons++;
-                    break;
-		default:
-		    line[y] = ' ';
-		    break;
-		}
-	}
+    size = (World.x + 1) * World.y + 1;
+    if ((mapData = (char *)malloc(size)) == NULL) {
+	error("Can't allocate map");
+	return;
     }
+    memset(mapData, ' ', size);
 
-    for (x=1; x<World.x-1; x++) {
-        u_byte *line = World.block[x];
-
-        for (y=1; y<World.y-1; y++) {
-	    i = line[y-1];
-	    if ((i == 'x' || i == 's' || i == 'a' || i == '#')
-		&& (rand()%27) == 0) {
-
-		line[y] = '_';
-	    }
+    while (--num_blocks >= 0) {
+	switch (rand()%5) {
+	case 0: i = 'a'; break;
+	case 1: i = 'w'; break;
+	case 2: i = 'q'; break;
+	case 3: i = 's'; break;
+	default: i = 'x'; break;
 	}
+	mapData[(rand() % World.x) + (rand() % World.y) * (World.x + 1)] = i;
     }
-    
+    while (--num_cannons >= 0) {
+	switch (rand()%4) {
+	case 0: i = 'd'; break;
+	case 1: i = 'f'; break;
+	case 2: i = 'r'; break;
+	default: i = 'c'; break;
+	}
+	mapData[(rand() % World.x) + (rand() % World.y) * (World.x + 1)] = i;
+    }
+    while (--num_gravs >= 0) {
+	switch (rand()%4) {
+	case 0: i = '+'; break;
+	case 1: i = '-'; break;
+	case 2: i = '<'; break;
+	default: i = '>'; break;
+	}
+	mapData[(rand() % World.x) + (rand() % World.y) * (World.x + 1)] = i;
+    }
+    while (--num_fuels >= 0) {
+	mapData[(rand() % World.x) + (rand() % World.y) * (World.x + 1)] = '#';
+    }
+    while (--num_worms >= 0) {
+	switch (rand()%3) {
+	case 0: i = '('; break;
+	case 1: i = ')'; break;
+	default: i = '@'; break;
+	}
+	mapData[(rand() % World.x) + (rand() % World.y) * (World.x + 1)] = i;
+    }
+    while (--num_bases >= 0) {
+	i = '0' + num_bases % 10;
+	mapData[(rand() % World.x) + (rand() % World.y) * (World.x + 1)] = i;
+    }
     for (i='A'; i<='Z'; i++) {
         x = rand() % (World.x-2) + 1;
         y = rand() % (World.y-2) + 1;
-        World.block[x][y] = i;
+        mapData[x + y * (World.x + 1)] = i;
     }
+    for (y = 0; y < World.y; y++) {
+	mapData[(y + 1) * (World.x + 1) - 1] = '\n';
+    }
+
+    mapData[size - 1] = '\0';
 }
 
 

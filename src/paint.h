@@ -1,4 +1,4 @@
-/* $Id: paint.h,v 3.16 1993/08/24 12:17:19 bjoerns Exp $
+/* $Id: paint.h,v 3.17 1993/08/27 18:50:17 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -56,6 +56,8 @@ void Paint_item(u_byte type, Drawable d, GC gc, int x, int y);
 void Paint_sliding_radar(void);
 void Paint_world_radar(void);
 
+#define MAX_COLORS		16	/* Max. color switched colors ever */
+
 /*
  * Global objects.
  */
@@ -89,12 +91,11 @@ extern Pixmap	itemBitmaps[];
 extern long	dpl_1[2], dpl_2[2];	/* Used by radar hack */
 extern Window	about_w, about_close_b, about_next_b, about_prev_b,
 		keys_w, keys_close_b, talk_w;
-extern XColor	colors[4];		/* Colors */
+extern XColor	colors[MAX_COLORS];		/* Colors */
 extern Colormap	colormap;		/* Private colormap */
+extern int	maxColors;		/* Max. number of colors to use */
 extern bool	gotFocus;
 extern bool	talk_mapped;
-extern char	color_names[4][MAX_COLOR_LEN];	/* User defined colors */
-extern char	*color_defaults[4];		/* Default colors definitions */
 
 extern int		maxKeyDefs;
 extern keydefs_t	*keyDefs;

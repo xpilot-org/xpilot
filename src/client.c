@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.29 1993/08/25 15:34:09 bjoerns Exp $
+/* $Id: client.c,v 3.30 1993/08/27 18:49:44 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -66,6 +66,8 @@ short	shutdown_delay;
 short	shutdown_count;
 
 int	map_point_distance;	/* spacing of navigation points */
+int	map_point_size;		/* size of navigation points */
+int	spark_size;		/* size of debris and spark */
 long	control_count;		/* Display control for how long? */
 
 long	fuelSum;			/* Sum of fuel in all tanks */
@@ -558,12 +560,7 @@ int Handle_player(int id, int team, int mychar, char *player_name,
 {
     other_t		*other;
 
-    if ((other = Other_by_id(id)) != NULL) {
-	errno = 0;
-	error("Player \"%s\" in team %d changed to \"%s\" in team %d",
-	    other->name, other->team, player_name, team);
-    }
-    else {
+    if ((other = Other_by_id(id)) == NULL) {
 	if (num_others >= max_others) {
 	    max_others += 5;
 	    if (num_others == 0) {
@@ -647,21 +644,11 @@ int Handle_seek(int programmer_id, int robot_id, int sought_id)
 			*sought;
     char		msg[MSG_LEN];
 
-    if ((programmer = Other_by_id(programmer_id)) == NULL) {
+    if ((programmer = Other_by_id(programmer_id)) == NULL
+	|| (robot = Other_by_id(robot_id)) == NULL
+	|| (sought = Other_by_id(sought_id)) == NULL) {
 	errno = 0;
-	error("Can't find seek programmer (%d,%d,%d)",
-	      programmer_id, robot_id, sought_id);
-	return 0;
-    }
-    if ((robot = Other_by_id(robot_id)) == NULL) {
-	errno = 0;
-	error("Can't find seeking robot (%d,%d,%d)",
-	      programmer_id, robot_id, sought_id);
-	return 0;
-    }
-    if ((sought = Other_by_id(sought_id)) == NULL) {
-	errno = 0;
-	error("Can't find sought player (%d,%d,%d)",
+	error("Bad player seek (%d,%d,%d)",
 	      programmer_id, robot_id, sought_id);
 	return 0;
     }

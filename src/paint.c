@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.38 1993/08/25 15:34:17 bjoerns Exp $
+/* $Id: paint.c,v 3.39 1993/08/27 18:50:14 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -26,11 +26,11 @@
 #include "error.h"
 #include "draw.h"
 #include "item.h"
+#include "paint.h"
 #include "xinit.h"
 #include "setup.h"
 #include "rules.h"
 #include "bit.h"
-#include "paint.h"
 #include "net.h"
 #include "netclient.h"
 
@@ -63,8 +63,6 @@ char	messageFontName[FONT_LEN];
 char	scoreListFontName[FONT_LEN];
 char	buttonFontName[FONT_LEN];
 char	textFontName[FONT_LEN];
-char	color_names[4][MAX_COLOR_LEN];
-char	*color_defaults[4];
 
 Display	*dpy;			/* Display of player (pointer) */
 short	about_page;		/* Which page is the player on? */
@@ -94,8 +92,9 @@ Window	about_next_b;		/* About window's next button */
 Window	about_prev_b;		/* About window's previous button */
 Window	keys_close_b;		/* Help window's close button */
 Window	talk_w;			/* Talk window */
-XColor	colors[4];		/* Colors */
+XColor	colors[MAX_COLORS];	/* Colors */
 Colormap	colormap;	/* Private colormap */
+int	maxColors;		/* Max. number of colors to use */
 bool	gotFocus;
 bool	radar_exposed;
 bool	players_exposed;
@@ -254,12 +253,12 @@ static XPoint		diamond[] = {
     { DSIZE, DSIZE }
 };
 
-static XRectangle	*rect_ptr[NUM_COLORS];
-static int		num_rect[NUM_COLORS], max_rect[NUM_COLORS];
-static XArc		*arc_ptr[NUM_COLORS];
-static int		num_arc[NUM_COLORS], max_arc[NUM_COLORS];
-static XSegment		*seg_ptr[NUM_COLORS];
-static int		num_seg[NUM_COLORS], max_seg[NUM_COLORS];
+static XRectangle	*rect_ptr[MAX_COLORS];
+static int		num_rect[MAX_COLORS], max_rect[MAX_COLORS];
+static XArc		*arc_ptr[MAX_COLORS];
+static int		num_arc[MAX_COLORS], max_arc[MAX_COLORS];
+static XSegment		*seg_ptr[MAX_COLORS];
+static int		num_seg[MAX_COLORS], max_seg[MAX_COLORS];
 
 static Pixel		current_foreground;
 
@@ -280,7 +279,7 @@ static void Rectangle_start(void)
 {
     int i;
 
-    for (i = 0; i < NUM_COLORS; i++) {
+    for (i = 0; i < maxColors; i++) {
 	num_rect[i] = 0;
     }
 }
@@ -289,7 +288,7 @@ static void Rectangle_end(void)
 {
     int i;
 
-    for (i = 0; i < NUM_COLORS; i++) {
+    for (i = 0; i < maxColors; i++) {
 	if (num_rect[i] > 0) {
 	    SET_FG(colors[i].pixel);
 	    XDrawRectangles(dpy, p_draw, gc,
@@ -303,11 +302,6 @@ static int Rectangle_add(int color, int x, int y, int width, int height)
 {
     XRectangle		t;
 
-    if (color < 0 || color >= NUM_COLORS) {
-	errno = 0;
-	error("Bad rectangle color %d", color);
-	return -1;
-    }
     t.x = x;
     t.y = y;
     t.width = width;
@@ -320,7 +314,7 @@ static void Arc_start(void)
 {
     int i;
 
-    for (i = 0; i < NUM_COLORS; i++) {
+    for (i = 0; i < maxColors; i++) {
 	num_arc[i] = 0;
     }
 }
@@ -329,7 +323,7 @@ static void Arc_end(void)
 {
     int i;
 
-    for (i = 0; i < NUM_COLORS; i++) {
+    for (i = 0; i < maxColors; i++) {
 	if (num_arc[i] > 0) {
 	    SET_FG(colors[i].pixel);
 	    XDrawArcs(dpy, p_draw, gc,
@@ -346,11 +340,6 @@ static int Arc_add(int color,
 {
     XArc t;
 
-    if (color < 0 || color >= NUM_COLORS) {
-	errno = 0;
-	error("Bad arc color %d", color);
-	return -1;
-    }
     t.x = x;
     t.y = y;
     t.width = width;
@@ -365,7 +354,7 @@ static void Segment_start(void)
 {
     int i;
 
-    for (i = 0; i < NUM_COLORS; i++) {
+    for (i = 0; i < maxColors; i++) {
 	num_seg[i] = 0;
     }
 }
@@ -374,7 +363,7 @@ static void Segment_end(void)
 {
     int i;
 
-    for (i = 0; i < NUM_COLORS; i++) {
+    for (i = 0; i < maxColors; i++) {
 	if (num_seg[i] > 0) {
 	    SET_FG(colors[i].pixel);
 	    XDrawSegments(dpy, p_draw, gc,
@@ -388,11 +377,6 @@ static int Segment_add(int color, int x1, int y1, int x2, int y2)
 {
     XSegment t;
 
-    if (color < 0 || color >= NUM_COLORS) {
-	errno = 0;
-	error("Bad segment color %d", color);
-	return -1;
-    }
     t.x1 = x1;
     t.y1 = y1;
     t.x2 = x2;
@@ -632,18 +616,24 @@ static void Paint_shots(void)
 	RELEASE(mine_ptr, num_mine, max_mine);
     }
 
-    size = (mono) ? 1 : 2;
     for (i = 0; i < DEBRIS_TYPES; i++) {
 	if (num_debris[i] > 0) {
 	    x = ((i % 3) << 8);
 	    y = (((i / 3) % 3) << 8);
-	    color = i / 9;
+	    color = (i / 9);
+	    if (color != BLUE) {
+		if (maxColors > 4) {
+		    color += 4;
+		} else {
+		    color = RED;
+		}
+	    }
 	    y = FULL - 1 - y;
 	    for (j = 0; j < num_debris[i]; j++) {
 		Rectangle_add(color,
 			      x + debris_ptr[i][j].x,
 			      y - debris_ptr[i][j].y,
-			      size, size);
+			      spark_size, spark_size);
 	    }
 	    RELEASE(debris_ptr[i], num_debris[i], max_debris[i]);
 	}
@@ -1600,22 +1590,18 @@ static void Paint_world(void)
 	    xdot = 0;
 	if (xi >= Setup->x)
 	    xi -= Setup->x;
+	x = (xb + rxb) * BLOCK_SZ;
 
 	for (ryb = sy; ryb <= WS_PR_SC; ryb++) {
 	    yi = ryb + yb;
-
 	    if (yi == Setup->y) {
 		if (!BIT(Setup->mode, WRAP_PLAY))
 		    break;
 		ydot = 1;
-	    }
-	    else
+	    } else
 		ydot = 0;
-
 	    if (yi >= Setup->y)
 		yi -= Setup->y;
-
-	    x = (xb + rxb) * BLOCK_SZ;
 	    y = (yb + ryb) * BLOCK_SZ;
 
 	    switch (type = Setup->map_data[xi * Setup->y + yi]) {
@@ -1917,30 +1903,16 @@ static void Paint_world(void)
 		/*FALLTHROUGH*/
 
 	    case SETUP_SPACE: {
-                int bg_point_dist = map_point_distance;
-
-		if (xdot || ydot
-		    || (bg_point_dist != 0
-			&& (xi%bg_point_dist) == 0
-			&& (yi%bg_point_dist) == 0)) {
+		if (map_point_size > 0
+		    && (xdot || ydot
+			|| (map_point_distance > 0
+			    && (xi%map_point_distance) == 0
+			    && (yi%map_point_distance) == 0))) {
 		    Rectangle_add(BLUE,
-				  X((xb+rxb) * BLOCK_SZ + BLOCK_SZ / 2),
-				  Y((yb+ryb) * BLOCK_SZ + BLOCK_SZ / 2),
-				  1, 1);
+				  X(x + BLOCK_SZ / 2),
+				  Y(y + BLOCK_SZ / 2),
+				  map_point_size, map_point_size);
 		}
-
-#if 0	/* def DRAW_GRAV_VECTORS */
-		SET_FG(colors[RED].pixel);
-		XDrawLine(dpy, p_draw, gc,
-			  X(x+BLOCK_SZ/2),
-			  Y(y+BLOCK_SZ/2),
-			  X(x+BLOCK_SZ/2 + 50*World.gravity[xi][yi].x),
-			  Y(y+BLOCK_SZ/2 + 50*World.gravity[xi][yi].y));
-		SET_FG(colors[WHITE].pixel);
-		XDrawPoint(dpy, p_draw, gc,
-			   X(x+BLOCK_SZ/2),
-			   Y(y+BLOCK_SZ/2));
-#endif
 		break;
             }
 

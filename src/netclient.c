@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.27 1993/08/24 12:17:06 bjoerns Exp $
+/* $Id: netclient.c,v 3.28 1993/08/27 18:50:04 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -1428,11 +1428,6 @@ int Receive_shot(void)
 	return n;
     }
     color = ch - PKT_SHOT;
-    if (color < 0 || color >= NUM_COLORS) {
-	errno = 0;
-	error("Bad shot color %d (%d)", color, ch);
-	return -1;
-    }
     if ((n = Handle_shot(x, y, color)) == -1) {
 	return -1;
     }

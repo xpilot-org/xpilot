@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.27 1993/08/25 15:34:14 bjoerns Exp $
+/* $Id: default.c,v 3.28 1993/08/27 18:49:55 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,7 +37,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.27 1993/08/25 15:34:14 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.28 1993/08/27 18:49:55 bjoerns Exp $";
 #endif
 
 #ifndef PATH_MAX
@@ -226,6 +226,8 @@ static XrmOptionDescRec opts[] = {
     	XrmoptionNoArg,				"True" },
     { "-colorSwitch",			".colorSwitch",
     	XrmoptionSepArg,			NULL },
+    { "-maxColors",			".maxColors",
+    	XrmoptionSepArg,			NULL },
     { "-black",				".black",
     	XrmoptionSepArg,			NULL },
     { "-white",				".white",
@@ -234,8 +236,38 @@ static XrmOptionDescRec opts[] = {
     	XrmoptionSepArg,			NULL },
     { "-red",				".red",
     	XrmoptionSepArg,			NULL },
-    { "-xrm",				NULL,
-    	XrmoptionResArg,			NULL },
+    { "-color0",			".color0",
+    	XrmoptionSepArg,			NULL },
+    { "-color1",			".color1",
+    	XrmoptionSepArg,			NULL },
+    { "-color2",			".color2",
+    	XrmoptionSepArg,			NULL },
+    { "-color3",			".color3",
+    	XrmoptionSepArg,			NULL },
+    { "-color4",			".color4",
+    	XrmoptionSepArg,			NULL },
+    { "-color5",			".color5",
+    	XrmoptionSepArg,			NULL },
+    { "-color6",			".color6",
+    	XrmoptionSepArg,			NULL },
+    { "-color7",			".color7",
+    	XrmoptionSepArg,			NULL },
+    { "-color8",			".color8",
+    	XrmoptionSepArg,			NULL },
+    { "-color9",			".color9",
+    	XrmoptionSepArg,			NULL },
+    { "-color10",			".color10",
+    	XrmoptionSepArg,			NULL },
+    { "-color11",			".color11",
+    	XrmoptionSepArg,			NULL },
+    { "-color12",			".color12",
+    	XrmoptionSepArg,			NULL },
+    { "-color13",			".color13",
+    	XrmoptionSepArg,			NULL },
+    { "-color14",			".color14",
+    	XrmoptionSepArg,			NULL },
+    { "-color15",			".color15",
+    	XrmoptionSepArg,			NULL },
     { "-keyTurnLeft",			".keyTurnLeft",
 	XrmoptionSepArg,			NULL },
     { "-keyTurnRight",			".keyTurnRight",
@@ -580,7 +612,8 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 	if (argvp[i][0] == '-') {
 	    errno = 0;
 	    error("Unknown option '%s'", argvp[i]);
-	    Usage();
+	    error("Type: %s -help to see a list of options", argvp[0]);
+	    exit(1);
 	}
     }
 
@@ -666,6 +699,12 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 
     Get_int_resource(rDB, myName, myClass, "backgroundPointDist", 8,
 		     &map_point_distance);
+    Get_int_resource(rDB, myName, myClass, "backgroundPointSize",
+		     DEF_MAP_POINT_SIZE, &map_point_size);
+    LIMIT(map_point_size, MIN_MAP_POINT_SIZE, MAX_MAP_POINT_SIZE);
+    Get_int_resource(rDB, myName, myClass, "sparkSize",
+		     DEF_SPARK_SIZE, &spark_size);
+    LIMIT(spark_size, MIN_SPARK_SIZE, MAX_SPARK_SIZE);
 
     Get_resource(rDB, myName, myClass, "visual", "",
 		 visualName, sizeof visualName);
@@ -673,6 +712,8 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
     mono = (i != 0) ? true : false;
     Get_bool_resource(rDB, myName, myClass, "colorSwitch", "True", &i);
     colorSwitch = (i != 0) ? true : false;
+    Get_int_resource(rDB, myName, myClass, "maxColors", 4,
+		     &maxColors);
     Get_string_resource(rDB, myName, myClass, "black", "",
 			color_names[BLACK], sizeof(color_names[BLACK]));
     Get_string_resource(rDB, myName, myClass, "white", "",
@@ -681,6 +722,13 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 			color_names[BLUE], sizeof(color_names[BLUE]));
     Get_string_resource(rDB, myName, myClass, "red", "",
 			color_names[RED], sizeof(color_names[RED]));
+    for (i = 0; i < MAX_COLORS; i++) {
+	char buf[8], def[MAX_COLOR_LEN];
+	sprintf(buf, "color%d", i);
+	strcpy(def, (i < NUM_COLORS) ? color_names[i] : "");
+	Get_string_resource(rDB, myName, myClass, buf, def,
+			    color_names[i], sizeof(color_names[i]));
+    }
 
     instruments = 0;
     Get_bool_resource(rDB, myName, myClass, "showShipName", "True", &i);

@@ -1,4 +1,4 @@
-/* $Id: xevent.c,v 3.14 1993/08/25 15:34:21 bjoerns Exp $
+/* $Id: xevent.c,v 3.15 1993/08/27 18:50:21 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,9 +18,9 @@
 #endif
 #include <errno.h>
 #include "client.h"
+#include "paint.h"
 #include "xinit.h"
 #include "draw.h"
-#include "paint.h"
 #include "keys.h"
 #include "bit.h"
 #include "setup.h"

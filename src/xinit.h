@@ -1,4 +1,4 @@
-/* $Id: xinit.h,v 3.11 1993/08/24 12:17:40 bjoerns Exp $
+/* $Id: xinit.h,v 3.12 1993/08/27 18:50:27 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -29,6 +29,7 @@ extern Visual		*visual;
 extern int		dispDepth;
 extern bool		mono;
 extern bool		colorSwitch;
+extern char		color_names[MAX_COLORS][MAX_COLOR_LEN];
 
 /*
  * Prototypes for xinit.c

@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 3.17 1993/08/24 12:16:50 bjoerns Exp $
+/* $Id: cmdline.c,v 3.18 1993/08/27 18:49:48 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 3.17 1993/08/24 12:16:50 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 3.18 1993/08/27 18:49:48 bjoerns Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -148,7 +148,7 @@ static optionDesc options[] = {
   { "contactPort", "port", "Contact port number",
 	"15345", &contactPort, valInt },
   { "mapData", "mapData", "The map's topology",
-	"", &mapData, valString },
+	NULL, &mapData, valString },
   { "allowPlayerCrashes", "crash", 
 	"Should crashes between players be allowed?",
 	"yes", &crashWithPlayer, valBool },

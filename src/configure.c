@@ -55,6 +55,8 @@ static int Config_create_fuelGauge(int widget_desc, int *height);
 static int Config_create_outlineWorld(int widget_desc, int *height);
 static int Config_create_slidingRadar(int widget_desc, int *height);
 static int Config_create_backgroundPointDist(int widget_desc, int *height);
+static int Config_create_backgroundPointSize(int widget_desc, int *height);
+static int Config_create_sparkSize(int widget_desc, int *height);
 #ifdef SOUND
 static int Config_create_maxVolume(int widget_desc, int *height);
 #endif
@@ -133,6 +135,8 @@ static int		(*config_creator[])(int widget_desc, int *height) = {
     Config_create_outlineWorld,
     Config_create_slidingRadar,
     Config_create_backgroundPointDist,
+    Config_create_backgroundPointSize,
+    Config_create_sparkSize,
 #ifdef SOUND
     Config_create_maxVolume,
 #endif
@@ -468,14 +472,14 @@ static int Config_create_verticalHUDLine(int widget_desc, int *height)
 static int Config_create_speedFactHUD(int widget_desc, int *height)
 {
     return Config_create_float(widget_desc, height,
-			       "speedFactHUD", &hud_move_fact, 0.0, 10.0,
+			       "speedFactHUD", &hud_move_fact, -10.0, 10.0,
 			       NULL, NULL);
 }
 
 static int Config_create_speedFactPTR(int widget_desc, int *height)
 {
     return Config_create_float(widget_desc, height,
-			       "speedFactPTR", &ptr_move_fact, 0.0, 10.0,
+			       "speedFactPTR", &ptr_move_fact, -10.0, 10.0,
 			       NULL, NULL);
 }
 
@@ -520,6 +524,9 @@ static int Config_create_outlineWorld(int widget_desc, int *height)
 
 static int Config_create_slidingRadar(int widget_desc, int *height)
 {
+    if (Client_wrap_mode() == 0) {
+	return 1;
+    }
     return Config_create_bool(widget_desc, height, "slidingRadar",
 			      BIT(instruments, SHOW_SLIDING_RADAR)
 				  ? true : false,
@@ -531,6 +538,22 @@ static int Config_create_backgroundPointDist(int widget_desc, int *height)
 {
     return Config_create_int(widget_desc, height,
 			     "backgroundPointDist", &map_point_distance, 0, 10,
+			     NULL, NULL);
+}
+
+static int Config_create_backgroundPointSize(int widget_desc, int *height)
+{
+    return Config_create_int(widget_desc, height,
+			     "backgroundPointSize", &map_point_size,
+			     MIN_MAP_POINT_SIZE, MAX_MAP_POINT_SIZE,
+			     NULL, NULL);
+}
+
+static int Config_create_sparkSize(int widget_desc, int *height)
+{
+    return Config_create_int(widget_desc, height,
+			     "sparkSize", &spark_size,
+			     MIN_SPARK_SIZE, MAX_SPARK_SIZE,
 			     NULL, NULL);
 }
 
@@ -869,6 +892,8 @@ static int Config_save(int widget_desc, void *button_str, char **strptr)
     Config_save_bool(fp, "slidingRadar", BIT(instruments, SHOW_SLIDING_RADAR));
     Config_save_bool(fp, "outlineWorld", BIT(instruments, SHOW_OUTLINE_WORLD));
     Config_save_int(fp, "backgroundPointDist", map_point_distance);
+    Config_save_int(fp, "backgroundPointSize", map_point_size);
+    Config_save_int(fp, "sparkSize", spark_size);
     Config_save_int(fp, "receiveWindowSize", receive_window_size);
 #if SOUND
     Config_save_int(fp, "maxVolume", maxVolume);

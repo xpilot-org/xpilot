@@ -1,4 +1,4 @@
-/* $Id: join.c,v 3.10 1993/08/02 12:55:02 bjoerns Exp $
+/* $Id: join.c,v 3.11 1993/08/27 18:50:00 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -83,10 +83,10 @@ void Input_loop(void)
 	    tv.tv_usec = 0;
 	}
 	if ((n = select(max + 1, &rfds, NULL, NULL, &tv)) == -1) {
-	    error("Select failed");
 	    if (errno == EINTR) {
 		continue;
 	    }
+	    error("Select failed");
 	    return;
 	}
 	if (n == 0) {

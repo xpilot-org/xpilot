@@ -1,4 +1,4 @@
-/* $Id: pack.h,v 3.13 1993/08/24 12:17:14 bjoerns Exp $
+/* $Id: pack.h,v 3.14 1993/08/27 18:50:11 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -31,7 +31,7 @@
  * Bits 19-16 are free to mean beta release or so.
  * These high bits only need to be changed when a new
  * client can't talk to an old server or vise versa.
- * Please don't change it more often then strictly necessary.
+ * Please don't change it more often than strictly necessary.
  *
  * Reasons why it changed in the past:
  * 3.0.1: rewrite of contact pack protocol, because of

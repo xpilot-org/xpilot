@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 3.13 1993/08/24 12:17:01 bjoerns Exp $
+/* $Id: frame.c,v 3.14 1993/08/27 18:49:58 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,7 +23,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 3.13 1993/08/24 12:17:01 bjoerns Exp $";
+    "@(#)$Id: frame.c,v 3.14 1993/08/27 18:49:58 bjoerns Exp $";
 #endif
 
 #define BLOCK_FULL	((FULL + (BLOCK_SZ - 1)) / BLOCK_SZ)
@@ -333,25 +333,35 @@ static void Frame_shots(int conn, int ind)
 	}
 	x = (int) (shot->pos.x + 0.5);
 	y = (int) (shot->pos.y + 0.5);
-	if (BIT(shot->type, OBJ_SPARK|OBJ_DEBRIS|OBJ_SHOT)
-	    && shot->id != -1
-	    && shot->id != pl->id
-	    && TEAM(ind, GetInd[shot->id])) {
-	    color = BLUE;
-	} else {
-	    if ((color = shot->color) == BLACK) {
-		color = WHITE;
-	    }
+	if ((color = shot->color) == BLACK) {
+	    printf("black %d,%d\n", shot->type, shot->id);
+	    color = WHITE;
 	}
 	switch (shot->type) {
 	case OBJ_SPARK:
 	case OBJ_DEBRIS:
 	case OBJ_CANNON_DEBRIS:
+	    if (shot->id != -1
+		&& shot->id != pl->id
+		&& TEAM(ind, GetInd[shot->id])) {
+		color = BLUE;
+	    }
+	    else if (pl->version >= 0x3041 && color != BLUE) {
+		if ((color = (shot->life >> 2)) >= 4 || color == BLUE) {
+		    color = RED;
+		}
+	    }
 	    debris_store(shot->pos.x - pl->world.x,
 			 shot->pos.y - pl->world.y,
 			 color);
 	    break;
 	case OBJ_SHOT:
+	    if (shot->id != -1
+		&& shot->id != pl->id
+		&& TEAM(ind, GetInd[shot->id])) {
+		color = BLUE;
+	    }
+	    /*FALLTHROUGH*/
 	case OBJ_CANNON_SHOT:
 	    Send_shot(conn, x, y, color);
 	    break;

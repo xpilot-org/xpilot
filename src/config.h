@@ -1,4 +1,4 @@
-/* $Id: config.h,v 3.7 1993/06/28 20:53:28 bjoerns Exp $
+/* $Id: config.h,v 3.8 1993/08/27 18:49:50 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -71,9 +71,14 @@
  * If COMPRESSED_MAPS is defined, the server will attempt to uncompress
  * maps on the fly (but only if neccessary). ZCAT_FORMAT should produce
  * a command that will unpack the given .Z file to stdout (for use in popen).
+ * ZCAT_EXT should define the proper compressed file extension.
  */
 
-#undef COMPRESSED_MAPS
+#define COMPRESSED_MAPS
+
+#ifndef ZCAT_EXT
+#    define ZCAT_EXT	".gz"
+#endif
 
 #ifndef ZCAT_FORMAT
 #    define ZCAT_FORMAT "gzip -d -c < %s"

@@ -1,4 +1,4 @@
-/* $Id: dbuff.c,v 3.4 1993/08/16 17:03:18 kenrsc Exp $
+/* $Id: dbuff.c,v 3.5 1993/08/27 18:49:53 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: dbuff.c,v 3.4 1993/08/16 17:03:18 kenrsc Exp $";
+    "@(#)$Id: dbuff.c,v 3.5 1993/08/27 18:49:53 bjoerns Exp $";
 #endif
 
 
@@ -101,7 +101,7 @@ dbuff_state_t *start_dbuff(Display *display, Colormap cmap,
 	}
     }
     else if (planes > 1) {
-	for (i = 0; i < NUM_COLORS; i++) {
+	for (i = 0; i < (1 << planes); i++) {
 	    if (XAllocColor(display, cmap, &colors[i]) == False) {
 		while (--i >= 0) {
 		    XFreeColors(display, cmap, &colors[i].pixel, 1, 0);

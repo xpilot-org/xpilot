@@ -1,4 +1,4 @@
-/* $Id: draw.h,v 3.6 1993/06/28 20:53:35 bjoerns Exp $
+/* $Id: draw.h,v 3.7 1993/08/27 18:49:57 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,6 +14,11 @@
 
 #include "types.h"
 
+/*
+ * The server will not use more than 4 different colors.
+ * However, the client is free to use more.
+ * To that extent the client also uses a MAX_COLORS definition.
+ */
 #define NUM_COLORS	    4
 
 #define BLACK		    0

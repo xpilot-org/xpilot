@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.26 1993/08/25 15:34:11 bjoerns Exp $
+/* $Id: client.h,v 3.27 1993/08/27 18:49:46 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -36,6 +36,13 @@
 #define PACKET_DRAW		2
 
 #define MAX_SCORE_OBJECTS	10
+
+#define MAX_SPARK_SIZE		2
+#define MIN_SPARK_SIZE		1
+#define DEF_SPARK_SIZE		2
+#define MAX_MAP_POINT_SIZE	2
+#define MIN_MAP_POINT_SIZE	0
+#define DEF_MAP_POINT_SIZE	1
 
 typedef struct {
     float	ratio;
@@ -128,6 +135,8 @@ extern short	shutdown_count;
 
 extern int	RadarHeight;
 extern int	map_point_distance;	/* spacing of navigation points */
+extern int	map_point_size;		/* size of navigation points */
+extern int	spark_size;		/* size of sparks and debris */
 extern long	control_count;		/* Display control for how long? */
 
 extern long	fuelSum;		/* Sum of fuel in all tanks */
