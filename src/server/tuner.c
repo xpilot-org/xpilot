@@ -1,4 +1,4 @@
-/* $Id: tuner.c,v 1.3 2001/07/08 10:17:30 bertg Exp $
+/* $Id: tuner.c,v 1.4 2001/07/08 10:30:00 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -177,12 +177,27 @@ void tuner_worldlives(void)
 void tuner_cannonsmartness(void)
 {
     LIMIT(cannonSmartness, 0, 3);
-/*
-	if(cannonSmartness < 0)
-		cannonSmartness = 0;
-	if(cannonSmartness > 3)
-		cannonSmartness = 3;
-*/
+}
+
+void tuner_teamcannons(void)
+{
+    int i;
+    int team;
+
+    if (teamCannons) {
+	for (i = 0; i < World.NumCannons; i++) {
+	    team = Find_closest_team(World.cannon[i].blk_pos.x,
+				     World.cannon[i].blk_pos.y);
+	    if (team == TEAM_NOT_SET) {
+		error("Couldn't find a matching team for the cannon.");
+	    }
+	    World.cannon[i].team = team;
+	}
+    }
+    else {
+	for (i = 0; i < World.NumCannons; i++)
+	    World.cannon[i].team = TEAM_NOT_SET;
+    }
 }
 
 void tuner_cannonsuseitems(void)
