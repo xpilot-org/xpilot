@@ -1,4 +1,4 @@
-/* $Id: ship.c,v 5.3 2001/05/08 11:35:29 bertg Exp $
+/* $Id: ship.c,v 5.4 2001/05/14 19:32:02 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -572,8 +572,7 @@ void Make_wreckage(
 	    mass = total_mass - sum_mass;
 	wreckage->mass = mass;
 	sum_mass += mass;
-	if ( mass < min_mass ) {
-	    NumObjs--;
+	if (mass < min_mass) {
 	    break;
 	}
 
