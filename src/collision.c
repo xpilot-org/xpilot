@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 3.1 1993/05/28 18:03:28 bjoerns Exp $
+/* $Id: collision.c,v 3.2 1993/05/31 20:58:50 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.1 1993/05/28 18:03:28 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 3.2 1993/05/31 20:58:50 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	\
@@ -60,13 +60,13 @@ void Check_collision(void)
 
     for (i=0; i<NumObjs; i++) {
 	obj = Obj[i];
-	obj->intpos.x = obj->pos.x;
-	obj->intpos.y = obj->pos.y;
+	obj->intpos.x = (int)(obj->pos.x + 0.5);
+	obj->intpos.y = (int)(obj->pos.y + 0.5);
     }
     for (i=0; i<NumPlayers; i++) {
 	pl = Players[i];
-	pl->intpos.x = pl->pos.x;
-	pl->intpos.y = pl->pos.y;
+	pl->intpos.x = (int)(pl->pos.x + 0.5);
+	pl->intpos.y = (int)(pl->pos.y + 0.5);
     }
     ObjectCollision();
     PlayerCollision(max_objs);
@@ -624,9 +624,16 @@ static void PlayerObjectCollision(int i, int max_objs)
 	    Set_message(msg);
 	    break;
         case OBJ_NUKE:
-          sprintf(msg, "%s had a full on nuclear wind in the face courtesy %s",
-		    pl->name,
-		    Players[killer=GetInd[Obj[j]->id]]->name);
+	    sprintf(msg, "%s had a full on nuclear wind in the face",
+		pl->name);
+	    if (Obj[j]->id == -1) {
+		killer = GetInd[Obj[j]->id];
+		sprintf(msg + strlen(msg), "courtesy %s",
+		    Players[killer]->name);
+	    } else {
+		killer = i;
+	    }
+	    strcat(msg, ".");
 	    Set_message(msg);
 	    break;
 	default:
@@ -692,19 +699,24 @@ static void PlayerObjectCollision(int i, int max_objs)
 	    case OBJ_SHOT:
 	    case OBJ_SMART_SHOT:
 	    case OBJ_HEAT_SHOT:
-		sprintf(msg, "%s was shot down by %s.", pl->name,
-			Players[killer=obj->id == -1
-				? i :GetInd[obj->id]]->name);
 		SET_BIT(pl->status, KILLED);
-
-		if (killer == i) {
-		    sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_SHOT_THEMSELF_SOUND);
-		    strcat(msg, " How strange!");
+		if (obj->id == -1) {
+		    sprintf(msg, "%s was shot down from behind.", pl->name);
 		    SCORE(i, PTS_PR_PL_SHOT);
+		    killer = i;
 		} else {
-		    sc = Rate(Players[killer]->score, pl->score);
-		    SCORE(killer, sc);
-		    SCORE(i, -sc);
+		    sprintf(msg, "%s was shot down by %s.", pl->name,
+			    Players[killer=GetInd[obj->id]]->name);
+		    if (killer == i) {
+			sound_play_sensors(pl->pos.x, pl->pos.y,
+			    PLAYER_SHOT_THEMSELF_SOUND);
+			strcat(msg, "  How strange!");
+			SCORE(i, PTS_PR_PL_SHOT);
+		    } else {
+			sc = Rate(Players[killer]->score, pl->score);
+			SCORE(killer, sc);
+			SCORE(i, -sc);
+		    }
 		}
 		Set_message(msg);
 

@@ -1,4 +1,4 @@
-/* $Id: object.h,v 3.1 1993/05/28 18:03:49 bjoerns Exp $
+/* $Id: object.h,v 3.2 1993/05/31 20:59:05 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -44,6 +44,7 @@
 #define OBJ_AFTER_BURNER	(1UL<<26)
 #define OBJ_CONNECTOR		(1UL<<27)
 #define OBJ_TRANSPORTER         (1UL<<28)
+#define OBJ_FIRE		(1UL<<29)
 #define OBJ_CANNON_DEBRIS	(1UL<<30)	/* Cannon objects */
 #define OBJ_CANNON_SHOT		(1UL<<31)
 
@@ -185,6 +186,7 @@ typedef struct {
     int		shot_life;		/* Number of ticks shot will live */
     float	shot_speed;		/* Speed of shots fired by player */
     float	shot_mass;		/* Mass of shots fired by player */
+    long	shot_time;		/* Time of last shot fired by player */
     int		fs;			/* Connected to fuel station fs */
     int		check;			/* Next check point to pass */
     int		time;			/* The time aa player has used */

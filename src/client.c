@@ -662,6 +662,10 @@ int Client_setup(void)
 
     RadarHeight = (256.0/Setup->x) * Setup->y + 0.5;
 
+    if (BIT(Setup->mode, WRAP_PLAY) == 0) {
+	CLR_BIT(client.instruments, SHOW_SLIDING_RADAR);
+    }
+
     if (Init_window(&client) == -1) {
 	return -1;
     }

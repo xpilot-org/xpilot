@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.1 1993/05/28 18:04:07 bjoerns Exp $
+/* $Id: xinit.c,v 3.2 1993/05/31 20:59:22 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -27,7 +27,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.1 1993/05/28 18:04:07 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.2 1993/05/31 20:59:22 bjoerns Exp $";
 #endif
 
 /*
@@ -262,8 +262,15 @@ int Init_window(client_t *pl)
 	pl->p_draw  = XCreatePixmap(pl->disp, pl->draw, 768, 768, 1);
     }
     else {
-	pl->p_radar = pl->radar;
-	pl->s_radar = pl->radar;
+	if (BIT(pl->instruments, SHOW_SLIDING_RADAR) != 0) {
+	    pl->s_radar = XCreatePixmap(pl->disp, pl->radar,
+					256, RadarHeight,
+					DefaultDepth(pl->disp,
+					DefaultScreen(pl->disp)));
+	} else {
+	    pl->s_radar = pl->radar;
+	}
+	pl->p_radar = pl->s_radar;
 	pl->p_draw = pl->draw;
     }
 

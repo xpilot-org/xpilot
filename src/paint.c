@@ -27,6 +27,7 @@
 #include "rules.h"
 #include "bit.h"
 #include "paint.h"
+#include "net.h"
 #include "netclient.h"
 
 #define X(co)  ((int) ((co) - pl->world.x))
@@ -596,7 +597,10 @@ static void Paint_meters(client_t *pl)
 		   pl->turnspeed, MAX_PLAYER_TURNSPEED);
     if (pl->control_count > 0)
 	pl->control_count--;
-    
+    if (BIT(pl->instruments, SHOW_PACKET_SIZE_METER))
+	Paint_meter(pl, 10, 80, "Packet",
+		   (pl->packet_size >= 4096) ? 4096 : pl->packet_size, 4096);
+
     if (pl->destruct > 0)
 	Paint_meter(pl, (FULL-300)/2 -32, 3*FULL/4,
 		   "Self destructing", pl->destruct, 150);
@@ -784,7 +788,7 @@ static void Paint_HUD()
 	p += strlen(p);
     }
     if (pl->ecms > 0) {
-	sprintf(p, "E%02d", pl->ecms);
+	sprintf(p, "E%02d  ", pl->ecms);
 	p += strlen(p);
     }
     if (pl->transporters > 0) {
@@ -1204,6 +1208,16 @@ static void Paint_world(client_t *pl)
 #define ARC(_x, _y, _w)						\
     Arc_add(RED,						\
 	    X(x) + (_x),					\
+	    Y(y + BLOCK_SZ) + (_y),				\
+	    INSIDE_WS - (_w), INSIDE_WS - (_w), 0, 64 * 360)
+
+		    SET_FG(colors[RED].pixel);
+		    ARC(0, 0, 0);
+		    ARC(_O[0], _O[1], _O[2]);
+		    ARC(_O[0] * 2, _O[1] * 2, _O[2] * 2);
+		    break;
+		}
+
 	    case SETUP_CANNON_UP:
                 int bg_point_dist = pl->map_point_distance;
 	    case SETUP_CANNON_RIGHT:
@@ -1371,6 +1385,11 @@ static void Paint_world(client_t *pl)
 			b1 = xi*BLOCK_SZ + (2.0-f)*BLOCK_SZ/2;
 			b2 = yi*BLOCK_SZ + (2.0-f)*BLOCK_SZ/2;
 			
+			if (wrap(pl, &a1, &a2) == 0
+			    || wrap(pl, &b1, &b2) == 0) {
+			    break;
+			}
+				  - XTextWidth(gameFont, s, 1)/2),
 			if (pl->team == type - SETUP_TARGET) {
 			    SET_FG(pl->colors[RED].pixel);
 
@@ -1425,15 +1444,6 @@ static void Paint_world(client_t *pl)
 		}
 			    X(x),Y(y),
 			    X(x + BLOCK_SZ),Y(y));
-	    case SETUP_CANNON_UP:
-	    case SETUP_CANNON_DOWN:
-	    case SETUP_CANNON_RIGHT:
-	    case SETUP_CANNON_LEFT:
-		if (Cannon_dead_time_by_pos(xi, yi) <= 0) {
-		    Handle_vcannon(x, y, type);
-		}
-		break;
-
 		Arc_add(color,
 			X(x),
 			Y(y + BLOCK_SZ),
@@ -1447,10 +1457,10 @@ void Paint_world_radar(client_t *pl)
     int			xi, yi, xm, ym;
 		break;
 
-    if (pl->s_radar == pl->radar) 
+    if (pl->s_radar == pl->p_radar) 
 	XSetPlaneMask(pl->disp, pl->gcr, 
 		      AllPlanes&(~(pl->dpl_1[0]|pl->dpl_1[1])));
-    else {
+    if (pl->s_radar != pl->radar) {
     int			npoint = 0, nsegment = 0, start, end;
 	XSetForeground(pl->disp, pl->gcr, pl->colors[BLACK].pixel);
 	XFillRectangle(pl->disp, pl->s_radar, pl->gcr, 0, 0, 256, RadarHeight);
@@ -1503,7 +1513,7 @@ void Paint_world_radar(client_t *pl)
 			npoint++;
 			if (npoint >= max || yi == RadarHeight - 1) {
 	}
-    if (pl->s_radar == pl->radar)
+    if (pl->s_radar == pl->p_radar)
 	XSetPlaneMask(pl->disp, pl->gcr, 
 		      AllPlanes&(~(pl->dpl_2[0]|pl->dpl_2[1])));
 		      segments, nsegment);
@@ -1565,9 +1575,41 @@ void Paint_frame()
 	Rectangle_end();
 	Arc_end();
     dbuff_switch(pl, pl->dbuf_state);
-    if (pl->p_radar != pl->radar)
-	XCopyArea(pl->disp, pl->p_radar, pl->radar, pl->gc,
-		  0, 0, 256, RadarHeight, 0, 0);
+    if (pl->p_radar != pl->radar) {
+	if (BIT(pl->instruments, SHOW_SLIDING_RADAR) == 0) {
+	    XCopyArea(pl->disp, pl->p_radar, pl->radar, pl->gc,
+	Paint_score_objects();
+    }
+
+    /*
+     * Now switch planes and clear the screen.
+	    xp = (float) (pl->pos.x * 256) / (Setup->x * BLOCK_SZ);
+	    yp = (float) (pl->pos.y * RadarHeight) / (Setup->y * BLOCK_SZ);
+    if (p_radar != radar) {
+	if (BIT(instruments, SHOW_SLIDING_RADAR) == 0) {
+	    XCopyArea(dpy, p_radar, radar, gc,
+		      0, 0, 256, RadarHeight, 0, 0);
+	} else {
+	    int i, x, y, w, h;
+	    float xp, yp, xo, yo;
+
+	    xp = (float) (pos.x * 256) / (Setup->x * BLOCK_SZ);
+	    yp = (float) (pos.y * RadarHeight) / (Setup->y * BLOCK_SZ);
+	    xo = (float) 256 / 2;
+	    yo = (float) RadarHeight / 2;
+	    if (xo <= xp) {
+		x = (int) (xp - xo + 0.5);
+	    } else {
+	    XCopyArea(pl->disp, pl->p_radar, pl->radar, pl->gc,
+	    }
+	    XCopyArea(pl->disp, pl->p_radar, pl->radar, pl->gc,
+		y = (int) (yp - yo + 0.5);
+	    XCopyArea(pl->disp, pl->p_radar, pl->radar, pl->gc,
+		y = (int) (RadarHeight + yp - yo + 0.5);
+	    XCopyArea(pl->disp, pl->p_radar, pl->radar, pl->gc,
+	    y = RadarHeight - y - 1;
+	    w = 256 - x;
+	    h = RadarHeight - y;
     if (pl->p_draw != pl->draw)
 	XCopyArea(pl->disp, pl->p_draw, pl->draw, pl->gc,
 	    XCopyArea(dpy, p_radar, radar, gc,
@@ -1628,7 +1670,7 @@ int Handle_self(int x, int y, int vx, int vy, int dir,
     int check, int cloaks, int sensors, int mines,
     int missiles, int ecms, int transporters, int extra_shots, int rear_shots,
     int after_burners, int num_tanks, int current_tank,
-    int fuel_sum, int fuel_max)
+    int fuel_sum, int fuel_max, int packet_size)
 
     client_t		*pl = &client;
 
@@ -1658,6 +1700,11 @@ int Handle_self(int x, int y, int vx, int vy, int dir,
     pl->fuel.sum = fuel_sum;
     pl->fuel.max = fuel_max;
     pl->self_visible = 0;
+    if (packet_size + 16 < pl->packet_size) {
+	pl->packet_size -= 16;
+    numTanks = newNumTanks;
+	pl->packet_size = packet_size;
+    if (newFuelSum > fuelSum && selfVisible != 0) {
 	fuelCount = FUEL_NOTIFY;
     pl->world.x = pl->pos.x - CENTER;
     pl->world.y = pl->pos.y - CENTER;

@@ -1540,13 +1540,14 @@ static int Receive_keyboard(int ind)
 	pl->key_changed = 1;
 	Handle_keyboard(GetInd[connp->id]);
     } else {
+#ifndef SILENT
 	static long keydrop;
 	if (loops - keydrop > 2*FPS) {
 	    keydrop = loops;
-	    errno = 0;
-	    error("Key drop (%d,%d,%d)",
+	    printf("Key drop (%d,%d,%d)\n",
 		ind, change, connp->last_key_change);
 	}
+#endif
     }
     connp->r.ptr += sizeof(pl->last_keyv);
 

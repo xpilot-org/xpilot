@@ -1,4 +1,4 @@
-/* $Id: update.c,v 3.2 1993/05/28 18:04:05 bjoerns Exp $
+/* $Id: update.c,v 3.3 1993/05/31 20:59:20 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 3.2 1993/05/28 18:04:05 bjoerns Exp $";
+    "@(#)$Id: update.c,v 3.3 1993/05/31 20:59:20 bjoerns Exp $";
 #endif
 
 
@@ -123,6 +123,21 @@ void Update_objects(void)
      * Update robots.
      */
     Update_robots();
+
+    /*
+     * Autorepeat fire, must unfortunately be done here, not in
+     * the player loop below, because of collisions between the shots
+     * and the auto-firing player that would otherwise occur.
+     */
+    if (fireRepeatRate > 0) {
+	for (i = 0; i < NumPlayers; i++) {
+	    pl = Players[i];
+	    if (BIT(pl->used, OBJ_FIRE)
+		&& loops - pl->shot_time >= fireRepeatRate) {
+		Fire_normal_shots(i);
+	    }
+	}
+    }
 
     /*
      * Special items.

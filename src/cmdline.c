@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 3.2 1993/05/28 18:09:25 bjoerns Exp $
+/* $Id: cmdline.c,v 3.3 1993/05/31 20:58:47 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 3.2 1993/05/28 18:09:25 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 3.3 1993/05/31 20:58:47 bjoerns Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -32,6 +32,7 @@ int		WantedNumRobots;	/* How many robots should enter */
 int		ShotsMax;		/* Max shots pr. player */
 bool		ShotsGravity;		/* Shots affected by gravity */
 bool		LooseMass;		/* Loose mass when firering */
+int		fireRepeatRate;		/* Frames per autorepeat fire (0=off) */
 
 bool		RawMode;		/* Let robots live even if there */
 					/* are no players logged in */
@@ -98,6 +99,9 @@ static optionDesc options[] = {
 	&ShotsSpeed, valReal },
   { "shotLife", "shotlife", "Life of bullets in ticks",
 	"90", &ShotsLife, valInt },
+  { "fireRepeatRate", "fireRepeat",
+	"Number of frames per automatic fire (0=off)",
+	"3", &fireRepeatRate, valInt },
   { "maxRobots", "robots", "How many robots do you want?", 
 	"4", &WantedNumRobots, valInt },
   { "maxPlayerShots", "shots", "Maximum bullets present at one time",

@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.0 1993/05/21 18:35:06 bjoerns Exp $
+/* $Id: default.c,v 3.1 1993/05/31 20:58:52 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,7 +21,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.0 1993/05/21 18:35:06 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.1 1993/05/31 20:58:52 bjoerns Exp $";
 #endif
 
 
@@ -277,6 +277,24 @@ void Get_defaults(client_t *pl)
 	    SET_BIT(pl->instruments, SHOW_POWER_METER);
 	} else {
 	    CLR_BIT(pl->instruments, SHOW_POWER_METER);
+	}
+    }
+    str = XGetDefault(pl->disp, "xpilot", "packetSizeMeter");
+    if (str) {
+	if (ON(str)) {
+	    SET_BIT(pl->instruments, SHOW_PACKET_SIZE_METER);
+	} else {
+	    CLR_BIT(pl->instruments, SHOW_PACKET_SIZE_METER);
+	}
+    }
+
+    /* Radar type */
+    str = XGetDefault(pl->disp, "xpilot", "slidingRadar");
+    if (str) {
+	if (ON(str)) {
+	    SET_BIT(pl->instruments, SHOW_SLIDING_RADAR);
+	} else {
+	    CLR_BIT(pl->instruments, SHOW_SLIDING_RADAR);
 	}
     }
 

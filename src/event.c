@@ -1,4 +1,4 @@
-/* $Id: event.c,v 3.2 1993/05/28 18:03:33 bjoerns Exp $
+/* $Id: event.c,v 3.3 1993/05/31 20:58:53 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 3.2 1993/05/28 18:03:33 bjoerns Exp $";
+    "@(#)$Id: event.c,v 3.3 1993/05/31 20:58:53 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -132,6 +132,30 @@ int Handle_keyboard(int ind)
 		    } while (i == ind);
 		break;
 
+	    case KEY_TOGGLE_COMPASS:
+		if (!BIT(pl->have, OBJ_COMPASS))
+		    break;
+		TOGGLE_BIT(pl->used, OBJ_COMPASS);
+		if (BIT(pl->used, OBJ_COMPASS) == 0) {
+		    break;
+		}
+		/*
+		 * Verify if the lock has ever been initialised at all
+		 * and if the lock is still valid.
+		 */
+		if (pl->lock.tagged == LOCK_PLAYER
+		    && NumPlayers > 1
+		    && (k = pl->lock.pl_id) > 0
+		    && k < Id
+		    && (i = GetInd[k]) > 0
+		    && i < NumPlayers
+		    && Players[i]->id == k
+		    && i != ind
+		    && TEAM(ind, i) == 0) {
+		    break;
+		}
+		/*FALLTHROUGH*/
+
 	    case KEY_LOCK_CLOSE:
 		dist = FLT_MAX;
 		pl->lock.tagged = LOCK_NONE;
@@ -208,18 +232,10 @@ int Handle_keyboard(int ind)
 		break;
 
 	    case KEY_FIRE_SHOT:
-		Fire_shot(ind, OBJ_SHOT, pl->dir);
-		for (i=0; i<pl->extra_shots; i++) {
-		    Fire_shot(ind, OBJ_SHOT,
-			      MOD2(pl->dir + (1+i)*SHOTS_ANGLE, RES));
-		    Fire_shot(ind, OBJ_SHOT,
-			      MOD2(pl->dir - (1+i)*SHOTS_ANGLE, RES));
-		}
-		for (i=0; i<pl->rear_shots; i++) {
-		    Fire_shot(ind, OBJ_SHOT,
-			      MOD2(pl->dir + RES/2
-				   + (pl->rear_shots-1 - 2*i) * SHOTS_ANGLE/2,
-				   RES));
+		if (BIT(pl->used, OBJ_SHIELD|OBJ_FIRE) == 0
+		    && BIT(pl->have, OBJ_FIRE) != 0) {
+		    Fire_normal_shots(ind);
+		    SET_BIT(pl->used, OBJ_FIRE);
 		}
 		break;
 
@@ -309,17 +325,6 @@ int Handle_keyboard(int ind)
 		
 	    case KEY_TOGGLE_VELOCITY:
 		TOGGLE_BIT(pl->status, VELOCITY_GAUGE);
-		break;
-
-	    case KEY_TOGGLE_COMPASS:
-		if (!BIT(pl->have, OBJ_COMPASS))
-		    break;
-		TOGGLE_BIT(pl->used, OBJ_COMPASS);
-		if (BIT(pl->used, OBJ_COMPASS))
-		    if (NumPlayers > 1) {
-			pl->lock.tagged = LOCK_PLAYER;
-		    } else
-			pl->lock.tagged = LOCK_NONE;
 		break;
 
 	    case KEY_SWAP_SETTINGS:
@@ -422,6 +427,10 @@ int Handle_keyboard(int ind)
 
 	    case KEY_SHIELD:
 		CLR_BIT(pl->used, OBJ_SHIELD);
+		break;
+
+	    case KEY_FIRE_SHOT:
+		CLR_BIT(pl->used, OBJ_FIRE);
 		break;
 
 	    case KEY_THRUST:

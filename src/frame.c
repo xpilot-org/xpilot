@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 3.2 1993/05/29 01:42:48 bjoerns Exp $
+/* $Id: frame.c,v 3.3 1993/05/31 20:58:56 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 3.2 1993/05/29 01:42:48 bjoerns Exp $";
+    "@(#)$Id: frame.c,v 3.3 1993/05/31 20:58:56 bjoerns Exp $";
 #endif
 
 #define BLOCK_FULL	((FULL + (BLOCK_SZ - 1)) / BLOCK_SZ)
@@ -172,14 +172,14 @@ static void Frame_map(int conn, int ind)
 	if (bv.world.x < 0) {
 	    bv.wrappedWorld |= 1;
 	    bv.world.x += World.x;
-	} else if (bv.world.x + BLOCK_FULL >= World.x) {
+	} else if (bv.world.x + BLOCK_FULL > World.x) {
 	    bv.realWorld.x -= World.x;
 	    bv.wrappedWorld |= 1;
 	}
 	if (bv.world.y < 0) {
 	    bv.wrappedWorld |= 2;
 	    bv.world.y += World.y;
-	} else if (bv.world.y + BLOCK_FULL >= World.y) {
+	} else if (bv.world.y + BLOCK_FULL > World.y) {
 	    bv.realWorld.y -= World.y;
 	    bv.wrappedWorld |= 2;
 	}

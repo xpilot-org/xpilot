@@ -1,4 +1,4 @@
-/* $Id: play.c,v 3.1 1993/05/28 18:03:53 bjoerns Exp $
+/* $Id: play.c,v 3.2 1993/05/31 20:59:12 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,7 +20,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 3.1 1993/05/28 18:03:53 bjoerns Exp $";
+    "@(#)$Id: play.c,v 3.2 1993/05/31 20:59:12 bjoerns Exp $";
 #endif
 
 
@@ -141,6 +141,15 @@ void Delta_mv(object *ship, object *obj)
     dvy = obj->vel.y - ship->vel.y;*/
     ship_theta = findDir(ship->vel.x, ship->vel.y);
     obj_theta = findDir(obj->vel.x, obj->vel.y);
+    if (obj_theta == 0 && obj->vel.x == 0.0) {
+	if (ship_theta == 0 && ship->vel.x == 0.0) {
+	    return;
+	}
+	obj_theta = MOD2(ship_theta + RES/2, RES);
+    }
+    else if (ship_theta == 0 && ship->vel.x == 0.0) {
+	ship_theta = MOD2(obj_theta + RES/2, RES);
+    }
 
     dm = obj->mass/ship->mass;
     ship->vel.x += tcos(obj_theta) * dvx * dm;
@@ -630,6 +639,26 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
     Recoil((object *)pl, shot);
 
     NumObjs++; pl->shots++;
+}
+
+
+void Fire_normal_shots(int ind)
+{
+    player		*pl = Players[ind];
+    int			i;
+
+    pl->shot_time = loops;
+    Fire_shot(ind, OBJ_SHOT, pl->dir);
+    for (i = 0; i < pl->extra_shots; i++) {
+	Fire_shot(ind, OBJ_SHOT, MOD2(pl->dir + (1 + i) * SHOTS_ANGLE, RES));
+	Fire_shot(ind, OBJ_SHOT, MOD2(pl->dir - (1 + i) * SHOTS_ANGLE, RES));
+    }
+    for (i = 0; i < pl->rear_shots; i++) {
+	Fire_shot(ind, OBJ_SHOT,
+		  MOD2(pl->dir + RES/2
+		       + (pl->rear_shots - 1 - 2 * i) * SHOTS_ANGLE/2,
+		       RES));
+    }
 }
 
 
@@ -1493,6 +1522,14 @@ void Tank_handle_detach(player *pl)
 	pl->fuel.current--;
 
     pl->fuel.count = FUEL_NOTIFY;
+
+    for (i = 0; i < NumPlayers - 1; i++) {
+	if (Players[i]->conn != NOT_CONNECTED) {
+	    Send_player(Players[i]->conn, dummy->id, dummy->team, dummy->mychar,
+		dummy->name);
+	    Send_score(Players[i]->conn, dummy->id, dummy->score, dummy->life);
+	}
+    }
 }
 
 

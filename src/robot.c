@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 3.1 1993/05/28 18:03:58 bjoerns Exp $
+/* $Id: robot.c,v 3.2 1993/05/31 20:59:16 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -800,7 +800,7 @@ static bool Check_robot_target(int ind,
 	if (pl->mines && item_dist < 8 * BLOCK_SZ) {
 	    Place_moving_mine(ind, pl->vel.x, pl->vel.y);
 	    pl->mines--;
-	    new_mode = rand() & 1 ? RM_EVADE_RIGHT : RM_EVADE_LEFT;
+	    new_mode = (rand() & 1) ? RM_EVADE_RIGHT : RM_EVADE_LEFT;
 	}
     } else if (new_mode == RM_CANNON_KILL && item_dist <= 0) {
 
@@ -878,7 +878,7 @@ static bool Check_robot_target(int ind,
 	    Fire_shot(ind, OBJ_NUKE, pl->dir);
 	  else
 	    Fire_shot(ind,
-		      rand() & 1 ? OBJ_SMART_SHOT : OBJ_HEAT_SHOT,
+		      (rand() & 1) ? OBJ_SMART_SHOT : OBJ_HEAT_SHOT,
 		      pl->dir);
 
 	} else if ((pl->robot_count % 2) == 0
@@ -888,23 +888,13 @@ static bool Check_robot_target(int ind,
 			   % (110 - Robots[pl->robot_ind].attack))
 		       < 15+attack_level)) {
 
-	    if (pl->missiles > 0 && rand() & 63 == 0)
+	    if (pl->missiles > 0 && (rand() & 63) == 0)
 	      if((pl->missiles > NUKE_MIN_SMART/2) && (rand() & 1))
 		Fire_shot(ind, OBJ_NUKE, pl->dir);
 	      else
-	      Fire_shot(ind, OBJ_HEAT_SHOT, pl->dir);
-	    Fire_shot(ind, OBJ_SHOT, pl->dir);
-	    for (i = 0; i < pl->extra_shots; i++) {
-		Fire_shot(ind, OBJ_SHOT,
-			  MOD2(pl->dir + (1 + i) * SHOTS_ANGLE, RES));
-		Fire_shot(ind, OBJ_SHOT,
-			  MOD2(pl->dir - (1 + i) * SHOTS_ANGLE, RES));
-	    }
-	    for (i = 0; i < pl->rear_shots; i++) {
-		Fire_shot(ind, OBJ_SHOT,
-			  MOD2(pl->dir + RES / 2 +
-			(pl->rear_shots - 1 - 2 * i) * SHOTS_ANGLE / 2, RES));
-	    }
+		Fire_shot(ind, OBJ_SMART_SHOT, pl->dir);
+	    else
+	      Fire_normal_shots(ind);
 	}
 	if (pl->fuel.sum < pl->fuel.l2 && pl->mines > 0
 	    && (pl->robot_count % 30) == 0) {
@@ -915,19 +905,7 @@ static bool Check_robot_target(int ind,
     }
     if (new_mode == RM_CANNON_KILL && !slowing) {
 	if ((pl->robot_count % 2) == 0 && item_dist < VISIBILITY_DISTANCE) {
-
-	    Fire_shot(ind, OBJ_SHOT, pl->dir);
-	    for (i = 0; i < pl->extra_shots; i++) {
-		Fire_shot(ind, OBJ_SHOT,
-			  MOD2(pl->dir + (1 + i) * SHOTS_ANGLE, RES));
-		Fire_shot(ind, OBJ_SHOT,
-			  MOD2(pl->dir - (1 + i) * SHOTS_ANGLE, RES));
-	    }
-	    for (i = 0; i < pl->rear_shots; i++) {
-		Fire_shot(ind, OBJ_SHOT,
-			  MOD2(pl->dir + RES / 2 +
-			(pl->rear_shots - 1 - 2 * i) * SHOTS_ANGLE / 2, RES));
-	    }
+	    Fire_normal_shots(ind);
 	}
     }
     pl->robot_mode = new_mode;

@@ -795,7 +795,7 @@ int Receive_self(void)
 	check, cloaks, sensors, mines,
 	missiles, ecms, transporters, extra_shots, rear_shots,
 	after_burners, num_tanks, current_tank,
-	fuel_sum, fuel_max);
+	fuel_sum, fuel_max, rbuf.len);
     if (n == -1) {
 	return -1;
     }

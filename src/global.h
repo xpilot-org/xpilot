@@ -1,4 +1,4 @@
-/* $Id: global.h,v 3.1 1993/05/28 18:03:36 bjoerns Exp $
+/* $Id: global.h,v 3.2 1993/05/31 20:58:58 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -57,6 +57,7 @@ extern jmp_buf		SavedEnv;
 extern float		ShotsMass, ShipPower, ShipMass, ShotsSpeed, Gravity;
 extern int		ShotsMax, ShotsLife;
 extern bool		ShotsGravity;
+extern int		fireRepeatRate;
 extern long		DEF_BITS, KILL_BITS, DEF_HAVE, DEF_USED, USED_KILL;
 extern long		GetInd[];
 extern float		tbl_sin[];

@@ -10,7 +10,7 @@ int Handle_self(int x, int y, int vx, int vy, int dir,
     int check, int cloaks, int sensors, int mines,
     int missiles, int ecms, int transporters, int extra_shots, int rear_shots,
     int after_burners, int num_tanks, int current_tank,
-    int fuel_sum, int fuel_max);
+    int fuel_sum, int fuel_max, int packet_size);
 int Handle_damaged(int damaged);
 int Handle_destruct(int count);
 int Handle_shutdown(int count, int delay);

@@ -14,6 +14,8 @@
 #define SHOW_TURNSPEED_METER	(1<<5)
 #define SHOW_POWER_METER	(1<<6)
 #define SHOW_SHIP_NAME		(1<<7)
+#define SHOW_PACKET_SIZE_METER	(1<<8)
+#define SHOW_SLIDING_RADAR	(1<<9)
 
 typedef struct {
     float	ratio;
@@ -109,6 +111,7 @@ typedef struct {
     float	hud_move_fact;		/* scale the hud-movement (speed) */
     float	ptr_move_fact;		/* scale thes peed pointer length */
     long	instruments;		/* Instruments on screen (bitmask) */
+    int		packet_size;		/* Current frame update packet size */
     
     char	lblstr[MAX_CHARS];	/* Label string for player */
     char	name[MAX_CHARS];	/* Nick-name of player */
