@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 3.2 1993/06/28 21:03:56 bjoerns Exp $
+/* $Id: Imakefile,v 3.3 1993/06/29 16:05:51 bjoerns Exp $
  *
  *      This file is part of the XPilot project, written by
  *
@@ -107,13 +107,16 @@ USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
   AUDIOSRC = ncdaudio.c
   AUDIOOBJ = ncdaudio.o
   DEFINES = $(DEFS) -DSOUND
-#elif defined(RPLAY_SOUND)
+#endif
+#if defined(RPLAY_SOUND)
   AUDIOINC = $(RPLAYAUDIOINC)
   AUDIOLIB = $(RPLAYAUDIOLIB)
   AUDIOSRC = rplayaudio.c
   AUDIOOBJ = rplayaudio.o
   DEFINES = $(DEFS) -DSOUND
-#else
+#endif
+
+#if !defined(NCD_SOUND) && !defined(RPLAY_SOUND)
   AUDIOINC =
   AUDIOLIB =
   AUDIOSRC =
@@ -121,7 +124,7 @@ USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
   DEFINES = $(DEFS)
 #endif
 
-LOCAL_INCLUDES = $(AUDIOINC)
+EXTRA_INCLUDES = $(AUDIOINC)
 
 /*
  * Now DEFINES and LOCAL_INCLUDES should've been set up properly.
