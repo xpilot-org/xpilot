@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.26 1993/06/24 20:36:48 kenrsc Exp $
+/* $Id: paint.c,v 3.27 1993/06/24 21:16:54 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -654,25 +654,30 @@ static void Paint_ships()
     int			i, x, y, dir, x0, y0, x1, y1;
     unsigned long	mask;
     other_t		*other;
+    static int		pauseCharWidth = -1;
+
+    if (pauseCharWidth < 0)
+	pauseCharWidth = XTextWidth(gameFont, "P", 1);
 
     for (i = 0; i < num_paused; i++) {
+	const int SIZE = 3*BLOCK_SZ/7;
 	x = paused_ptr[i].x;
 	y = paused_ptr[i].y;
 	if (wrap(&x, &y)) {
 	    SET_FG(colors[BLUE].pixel);
 	    XFillRectangle(dpy, p_draw, gc,
-			   X(x - 10),
-			   Y(y + 13),
-			   20, 26);
+			   X(x - SIZE),
+			   Y(y + SIZE),
+			   2*SIZE+1, 2*SIZE+1);
 	    if (paused_ptr[i].count <= 0 || loops % 10 >= 5) {
 		SET_FG(colors[WHITE].pixel);
 		Rectangle_add(WHITE,
-			      X(x - 10),
-			      Y(y + 13),
-			      20, 26);
+			      X(x - (SIZE + 1)),
+			      Y(y + (SIZE + 1)),
+			      2*(SIZE+1), 2*(SIZE+1));
 		XDrawString(dpy, p_draw, gc,
-			    X(x - 2),
-			    Y(y - 4),
+			    X(x - pauseCharWidth/2),
+			    Y(y - gameFont->ascent/2),
 			    "P", 1);
 	    }
 	}
