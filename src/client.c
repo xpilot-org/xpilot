@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.6 1993/06/14 08:40:42 bjoerns Exp $
+/* $Id: client.c,v 3.7 1993/06/15 22:00:35 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -570,7 +570,6 @@ void Client_score_table()
     int			i, j, k, best = -1;
     float		ratio, best_ratio;
     char		*name,
-			label[MSG_LEN],
 			buf[MSG_LEN];
 
     if (scoresChanged == 0 || num_others < 1) {
@@ -612,11 +611,7 @@ void Client_score_table()
 	} else {
 	    name = other->name;
 	}
-	sprintf(label, "%c%c %-19s%03d%6d",
-		(j == best) ? '*' : other->mychar,
-		!BIT(Setup->mode, TEAM_PLAY) ? ' ' : other->team+'0',
-		name, other->life, other->score);
-	Paint_score_entry(&client, i, label);
+	Paint_score_entry(&client, i, other, j == best, name);
     }
     free(order);
     scoresChanged = 0;

@@ -1,4 +1,4 @@
-/* $Id: xinit.h,v 3.0 1993/05/21 18:37:03 bjoerns Exp $
+/* $Id: xinit.h,v 3.1 1993/06/15 22:00:47 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -25,7 +25,7 @@ extern Atom		ProtocolAtom, KillAtom;
 extern int Init_window(client_t *pl);
 extern int Alloc_msgs(int number);
 extern void Free_msgs(void);
-extern void DrawShadowText(client_t *pl, Display *disp, Window w, GC gc, int x,
+extern void DrawShadowText(client_t *pl, Window w, GC gc, int x,
 			   int start_y, char *str, Pixel fg, Pixel bg);
 extern void Expose_info_window(client_t *pl);
 extern void Expose_help_window(client_t *pl);

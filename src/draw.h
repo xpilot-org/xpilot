@@ -1,4 +1,4 @@
-/* $Id: draw.h,v 3.2 1993/06/14 08:40:45 bjoerns Exp $
+/* $Id: draw.h,v 3.3 1993/06/15 22:00:42 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -63,14 +63,14 @@ typedef struct {			/* Defines wire-obj, i.e. ship */
      DefaultVisual(d, DefaultScreen(d))->class == GrayScale)
 
 #define FRAC(py)	    ((int)((py) * 1024.0/768.0))
-#define ShadowDrawString(pl, d, w, gc, x, y, str, fg, bg)	\
-{								\
-	if (BIT(pl->disp_type, DT_HAVE_COLOR)) {		\
-	    XSetForeground(d, gc, bg);				\
-	    XDrawString(d, w, gc, x+1, y+1, str, strlen(str));	\
-	}							\
-	XSetForeground(d, gc, fg);				\
-	XDrawString(d, w, gc, x-1, y-1, str, strlen(str));	\
+#define ShadowDrawString(pl, w, gc, x, y, str, fg, bg)			\
+{									\
+	if (BIT(pl->disp_type, DT_HAVE_COLOR)) {			\
+	    XSetForeground(pl->disp, gc, bg);				\
+	    XDrawString(pl->disp, w, gc, x+1, y+1, str, strlen(str));	\
+	}								\
+	XSetForeground(pl->disp, gc, fg);				\
+	XDrawString(pl->disp, w, gc, x-1, y-1, str, strlen(str));	\
 }
 
 #endif

@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.7 1993/06/14 08:54:48 bjoerns Exp $
+/* $Id: xinit.c,v 3.8 1993/06/15 22:00:46 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -28,7 +28,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.7 1993/06/14 08:54:48 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.8 1993/06/15 22:00:46 bjoerns Exp $";
 #endif
 
 /*
@@ -54,6 +54,27 @@ char dashes[NUM_DASHES] = { 8, 4 };
 
 static void createAboutWindow(client_t *pl);
 static void createHelpWindow(client_t *pl);
+
+
+/*
+ * Set specified font for that GC.
+ * Return font that is used for this GC, even if setting a new
+ * font failed (return default font in that case).
+ */
+XFontStruct* Set_font(Display* dpy, GC gc, char* fontName)
+{
+    XFontStruct*	font;
+
+    if ((font = XLoadQueryFont(dpy, fontName)) == NULL) {
+	XGCValues values;
+	XGetGCValues(dpy, gc, GCFont, &values);
+	font = XQueryFont(dpy, values.font);
+	error("Couldn't find font '%s'", fontName);
+    } else
+	XSetFont(dpy, gc, font->fid);
+
+    return font;
+}
 
 
 /*
@@ -140,6 +161,7 @@ int Init_window(client_t *pl)
      * Creates and initializes the graphic contexts.
      */
     pl->gc = XCreateGC(pl->disp, pl->top, 0, &xgc);
+    pl->gcm = XCreateGC(pl->disp, pl->top, 0, &xgc);
     pl->gcr = XCreateGC(pl->disp, pl->top, 0, &xgc);
     pl->gcb = XCreateGC(pl->disp, pl->top, 0, &xgc);
     pl->gcp = XCreateGC(pl->disp, pl->top, 0, &xgc);
@@ -152,54 +174,22 @@ int Init_window(client_t *pl)
     /*
      * Set fonts
      */
-    pl->font = NULL;
-    if ((font = XLoadQueryFont(pl->disp,
-/*		"-*-data 70-*-r-*--13-*-*-*-m-80-iso8859-1")) == NULL) {*/
-		"-*-times-*-*-*-*-18-*-*-*-*-*-iso8859-1"))==NULL) {
-	error("Couldn't find Data70 font, please install it.");
-	if ((font = XLoadQueryFont(pl->disp,
-			"-*-*-*-r-*-*-13-*-*-*-m-80-iso8859-1")) == NULL) {
-	    XGCValues values;
-	    XGetGCValues(pl->disp, pl->gc, GCFont, &values);
-	    font = XQueryFont(pl->disp, values.font);
-	}
-    }
-    pl->font = font;
-    XSetFont(pl->disp, pl->gc, font->fid);		/* Game area */
-
-    if (((font = XLoadQueryFont(pl->disp,
-		"-*-*-bold-r-*-*-13-*-*-*-c-80-iso8859-1")) == NULL)
-	|| ((font = XLoadQueryFont(pl->disp,
-		"-*-*-bold-r-*-*-13-*-*-*-m-80-iso8859-1")) == NULL)) {
-	error("Could not load font.  Will use default font.");
-    } else
-	XSetFont(pl->disp, pl->gcp, font->fid);		/* Player list area */
-
-    if ((font = XLoadQueryFont(pl->disp,
-	      "-*-*-bold-o-*-*-14-*-*-*-*-90-iso8859-1")) == NULL) {
-	error("Could not load font.  Will use default font.");
-	pl->buttonFont = NULL;
-    } else {
-	XSetFont(pl->disp, pl->gcb, font->fid);		/* Buttons */
-	pl->buttonFont = font;
-    }
-
-    if ((font = XLoadQueryFont(pl->disp,
-	      "-*-*-bold-i-*-*-17-*-*-*-p-86-iso8859-1")) == NULL) {
-	error("Could not load font.  Will use default font.");
-	pl->txtLineSpacing = 30;
-	pl->txtFont = NULL;
-    } else {
-	XSetFont(pl->disp, pl->gctxt, font->fid);	/* Info windows */
-	pl->txtLineSpacing = font->ascent + font->descent + 1;
-	pl->txtFont = font;
-    }
+    pl->gameFont = Set_font(pl->disp, pl->gc, pl->gameFontName);
+    pl->messageFont = Set_font(pl->disp, pl->gcm, pl->messageFontName);
+    pl->scoreListFont = Set_font(pl->disp, pl->gcp, pl->scoreListFontName);
+    pl->buttonFont = Set_font(pl->disp, pl->gcb, pl->buttonFontName);
+    pl->textFont = Set_font(pl->disp, pl->gctxt, pl->textFontName);
+    pl->txtLineSpacing = pl->textFont->ascent + pl->textFont->descent + 3;
 
     XSetState(pl->disp, pl->gcr,
 	      WhitePixel(pl->disp, DefaultScreen(pl->disp)),
 	      BlackPixel(pl->disp, DefaultScreen(pl->disp)),
 	      GXcopy, AllPlanes);
     XSetState(pl->disp, pl->gc,
+	      WhitePixel(pl->disp, DefaultScreen(pl->disp)),
+	      BlackPixel(pl->disp, DefaultScreen(pl->disp)),
+	      GXcopy, AllPlanes);
+    XSetState(pl->disp, pl->gcm,
 	      WhitePixel(pl->disp, DefaultScreen(pl->disp)),
 	      BlackPixel(pl->disp, DefaultScreen(pl->disp)),
 	      GXcopy, AllPlanes);
@@ -303,12 +293,12 @@ int Init_window(client_t *pl)
 	XWMHints	xwmh;
 	XSizeHints	xsh;
 
-	xwmh.flags		= InputHint|StateHint|IconPixmapHint; 
-	xwmh.input		= True;
-	xwmh.initial_state	= NormalState;
-	xwmh.icon_pixmap	= XCreateBitmapFromData(pl->disp, pl->top,
-							(char *) icon_bits,
-							icon_width, icon_height);
+	xwmh.flags	   = InputHint|StateHint|IconPixmapHint; 
+	xwmh.input	   = True;
+	xwmh.initial_state = NormalState;
+	xwmh.icon_pixmap   = XCreateBitmapFromData(pl->disp, pl->top,
+						   (char *)icon_bits,
+						   icon_width, icon_height);
 
 	xsh.flags = (PPosition|PSize|PMinSize|PMaxSize|PBaseSize);
 	xsh.width = xsh.base_width = xsh.min_width = xsh.max_width = 1026;
@@ -450,7 +440,7 @@ void Free_msgs(void)
 }
 
 
-void DrawShadowText(client_t *pl, Display *disp, Window w, GC gc, int x,
+void DrawShadowText(client_t *pl, Window w, GC gc, int x,
 		    int start_y, char *str, Pixel fg, Pixel bg)
 {
     char line[256];
@@ -465,7 +455,7 @@ void DrawShadowText(client_t *pl, Display *disp, Window w, GC gc, int x,
 	    line[i] = *str;
 	line[i] = '\0';
 
-	ShadowDrawString(pl, disp, w, gc, x, y, line, fg, bg);
+	ShadowDrawString(pl, w, gc, x, y, line, fg, bg);
 
 	y += pl->txtLineSpacing;
     } while (*(++str) != '\0');
@@ -480,7 +470,7 @@ void Expose_about_window(client_t *pl)
 
     switch (pl->about_page) {
     case 0:
-	DrawShadowText(pl, pl->disp, pl->about_w, pl->gctxt,
+	DrawShadowText(pl, pl->about_w, pl->gctxt,
 	BORDER, BORDER + pl->txtLineSpacing,
 	"ABOUT XPILOT\n"
 	"\n"
@@ -499,7 +489,7 @@ void Expose_about_window(client_t *pl)
 	pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
 	break;
     case 1:
-	DrawShadowText(pl, pl->disp, pl->about_w, pl->gctxt,
+	DrawShadowText(pl, pl->about_w, pl->gctxt,
 	BORDER, BORDER + pl->txtLineSpacing,
 	"GAME OBJECTIVE\n"
 	"\n"
@@ -639,11 +629,11 @@ void Expose_help_window(client_t *pl)
 {
     XClearWindow(pl->disp, pl->help_w);
 
-    DrawShadowText(pl, pl->disp, pl->help_w, pl->gctxt,
+    DrawShadowText(pl, pl->help_w, pl->gctxt,
 		   BORDER, BORDER + pl->txtLineSpacing,
 		   keyHelpList,
 		   pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
-    DrawShadowText(pl, pl->disp, pl->help_w, pl->gctxt,
+    DrawShadowText(pl, pl->help_w, pl->gctxt,
 		   200, BORDER + pl->txtLineSpacing,
 		   keyHelpDesc,
 		   pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
@@ -660,33 +650,33 @@ void Expose_button_window(client_t *pl, int color, Window w)
 	XClearWindow(pl->disp, w);
 
     if (w == pl->quit_b)
-	ShadowDrawString(pl, pl->disp, w, pl->gcb, 24, 16, "QUIT", 
+	ShadowDrawString(pl, w, pl->gcb, 24, 16, "QUIT", 
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
     if (w == pl->about_b)
-	ShadowDrawString(pl, pl->disp, w, pl->gcb, 24, 16, "ABOUT", 
+	ShadowDrawString(pl, w, pl->gcb, 24, 16, "ABOUT", 
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
 
     if (w == pl->about_close_b)
-	ShadowDrawString(pl, pl->disp, w, pl->gcb,
+	ShadowDrawString(pl, w, pl->gcb,
 			 BTN_BORDER, pl->buttonFont->ascent + BTN_BORDER,
 			 "CLOSE",
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
     if (w == pl->about_next_b)
-	ShadowDrawString(pl, pl->disp, w, pl->gcb,
+	ShadowDrawString(pl, w, pl->gcb,
 			 BTN_BORDER, pl->buttonFont->ascent + BTN_BORDER,
 			 "NEXT",
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
     if (w == pl->about_prev_b)
-	ShadowDrawString(pl, pl->disp, w, pl->gcb,
+	ShadowDrawString(pl, w, pl->gcb,
 			 BTN_BORDER, pl->buttonFont->ascent + BTN_BORDER,
 			 "PREV",
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
 
     if (w == pl->help_b)
-	ShadowDrawString(pl, pl->disp, w, pl->gcb, 24, 16, "KEYS", 
+	ShadowDrawString(pl, w, pl->gcb, 24, 16, "KEYS", 
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
     if (w == pl->help_close_b)
-	ShadowDrawString(pl, pl->disp, w, pl->gcb,
+	ShadowDrawString(pl, w, pl->gcb,
 			 BTN_BORDER, pl->buttonFont->ascent + BTN_BORDER,
 			 "CLOSE",
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
@@ -765,20 +755,4 @@ int FatalError(Display *disp)
      */
 
     exit(0);
-}
-
-
-void Paint_score_start(client_t *pl)
-{
-    XClearWindow(pl->disp, pl->players);
-}
-
-
-void Paint_score_entry(client_t *pl, int entry_num, char *label_str)
-{
-    ShadowDrawString(pl, pl->disp, pl->players, pl->gcp,
-		     1, 20 + (20 * entry_num),
-		     label_str,
-		     pl->colors[WHITE].pixel,
-		     pl->colors[BLACK].pixel);
 }

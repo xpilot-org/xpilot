@@ -1,4 +1,4 @@
-/* $Id: const.h,v 3.3 1993/06/12 20:35:03 bjoerns Exp $
+/* $Id: const.h,v 3.4 1993/06/15 22:00:38 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -104,6 +104,8 @@
 #define MAX_SCROLL_LEN		4096
 #define MAX_CHARS		80
 #define MSG_LEN			256
+
+#define FONT_LEN		256
 
 #define	MAX_KEY_DEFS		100
 

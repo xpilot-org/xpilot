@@ -1,8 +1,8 @@
-/* $Id: defaults.h,v 3.0 1993/05/21 18:35:10 bjoerns Exp $
+/* $Id: defaults.h,v 3.1 1993/06/15 22:00:40 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
- *	    Bjxrn Stabell (bjoerns@staff.cs.uit.no)
+ *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
  *
  *	Copylefts are explained in the LICENSE file.

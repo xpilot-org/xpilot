@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.3 1993/06/14 07:25:51 bjoerns Exp $
+/* $Id: default.c,v 3.4 1993/06/15 22:00:39 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,8 +21,17 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.3 1993/06/14 07:25:51 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.4 1993/06/15 22:00:39 bjoerns Exp $";
 #endif
+
+/*
+ * Default fonts
+ */
+#define GAME_FONT		"-*-times-*-*-*-*-18-*-*-*-*-*-iso8859-1"
+#define MESSAGE_FONT		"-*-times-*-*-*-*-14-*-*-*-*-*-iso8859-1"
+#define SCORE_LIST_FONT		"-*-fixed-*-*-*-*-*-*-*-*-c-80-iso8859-1"
+#define BUTTON_FONT		"-*-*-bold-o-*-*-14-*-*-*-*-90-iso8859-1"
+#define TEXT_FONT		"-*-*-bold-i-*-*-17-*-*-*-p-86-iso8859-1"
 
 
 static struct _keyResources
@@ -316,7 +325,33 @@ void Get_defaults(client_t *pl)
 	}
     }
 
-    /* key bindings */
+    /* Fonts */
+    if (str = XGetDefault(pl->disp, "xpilot", "gameFont"))
+	strcpy(pl->gameFontName, str);
+    else
+	strcpy(pl->gameFontName, GAME_FONT);
+
+    if (str = XGetDefault(pl->disp, "xpilot", "messageFont"))
+	strcpy(pl->messageFontName, str);
+    else
+	strcpy(pl->messageFontName, MESSAGE_FONT);
+
+    if (str = XGetDefault(pl->disp, "xpilot", "scoreListfont"))
+	strcpy(pl->scoreListFontName, str);
+    else
+	strcpy(pl->scoreListFontName, SCORE_LIST_FONT);
+
+    if (str = XGetDefault(pl->disp, "xpilot", "buttonFont"))
+	strcpy(pl->buttonFontName, str);
+    else
+	strcpy(pl->buttonFontName, BUTTON_FONT);
+
+    if (str = XGetDefault(pl->disp, "xpilot", "textFont"))
+	strcpy(pl->textFontName, str);
+    else
+	strcpy(pl->textFontName, TEXT_FONT);
+
+    /* Key bindings */
     for (i = 0; i < NELEM(keyResources); i++)
 	if (str = XGetDefault(pl->disp, "xpilot", keyResources[i].resource)) {
 	    KeySym ks;

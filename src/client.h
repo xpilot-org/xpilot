@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.6 1993/06/14 08:40:44 bjoerns Exp $
+/* $Id: client.h,v 3.7 1993/06/15 22:00:37 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -138,10 +138,19 @@ typedef struct {
 #define	DT_HAVE_PLANES		2
 #define	DT_IS_DISPLAY		4
 
-    XFontStruct* font;			/* The font used in the game area */
-    XFontStruct* txtFont;
+    XFontStruct* gameFont;		/* The fonts used in the game */
+    XFontStruct* messageFont;
+    XFontStruct* scoreListFont;
     XFontStruct* buttonFont;
+    XFontStruct* textFont;
+    char	gameFontName[FONT_LEN];	/* The fonts used in the game */
+    char	messageFontName[FONT_LEN];
+    char	scoreListFontName[FONT_LEN];
+    char	buttonFontName[FONT_LEN];
+    char	textFontName[FONT_LEN];
+
     GC		gc;			/* GC for the game area */
+    GC		gcm;			/* GC for messages in the game area */
     GC		gcr;			/* GC for the radar */
     GC		gcb;			/* GC for the buttons */
     GC		gcp;			/* GC for the player list */
