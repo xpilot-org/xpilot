@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: main.h,v 5.6 2002/01/26 00:16:53 millerjl Exp $
+ * $Id: main.h,v 5.7 2002/01/27 23:43:49 millerjl Exp $
  */
 
 #include                 <X11/Xlib.h>
@@ -142,6 +142,7 @@ typedef struct {
    int          teamFuel;
    char         cannonSmartness[3];
    int          cannonsUseItems;
+   int          cannonsDefend;
    int          cannonFlak;
    char         cannonDeadTime[20];
    int          keepShots;
@@ -363,7 +364,7 @@ typedef struct {
 } prefs_t;
 
 extern int               numprefs;
-extern prefs_t           prefs[257];
+extern prefs_t           prefs[258];
 
 
 

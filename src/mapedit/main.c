@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: main.c,v 5.6 2002/01/26 00:16:53 millerjl Exp $
+ * $Id: main.c,v 5.7 2002/01/27 23:43:49 millerjl Exp $
  */
 
 #include                 "main.h"
@@ -52,8 +52,8 @@ int                      prefssheet;
 map_data_t               clipdata;
 xpmap_t                    map;
 
-int                      num_default_settings=256;
-charlie                  default_settings[256] = {
+int                      num_default_settings=257;
+charlie                  default_settings[257] = {
 	{ "gravity","-0.14" },
 	{ "shipmass","20.0" },
 	{ "ballmass", "50.0" },
@@ -127,6 +127,7 @@ charlie                  default_settings[256] = {
 	{ "teamfuel","no" },
 	{ "cannonsmartness","1" },
 	{ "cannonsuseitems","no" },
+	{ "cannonsdefend","yes" },
 	{ "cannonflak","yes" },
 	{ "cannondeadtime","72" },
 	{ "keepshots","no" },
@@ -313,8 +314,8 @@ charlie                  default_settings[256] = {
 };
 
 /* JLM Reorganized for new options */
-int                      numprefs = 257;
-prefs_t                  prefs[257] = {
+int                      numprefs = 258;
+prefs_t                  prefs[258] = {
 { "mapwidth"     ,"", "Width:"     ,3,MAPWIDTH, map.width_str,0,0,0,0,0 },
 { "mapheight"    ,"", "Height:"    ,3,MAPHEIGHT,map.height_str,0,1,0,0,0 },
 { "mapname"      ,"", "Name:"          ,255,STRING,map.mapName,0,2,0,0,0 },
@@ -424,9 +425,10 @@ prefs_t                  prefs[257] = {
 { "cloakedshield","","Cloaked Shield?",6,YESNO,0,&map.cloakedShield,14,2,2,0},
 
 { "cannonsuseitems","cannonspickupitems","Cannons Use Items?",0,YESNO,0,&map.cannonsUseItems,0,0,3,0},
-{ "cannonsmartness","","CannonSmartness:",19,POSINT,map.cannonSmartness,0,1,0,3,0},
-{ "cannondeadtime","","CannonDeadTime:",19,POSINT,map.cannonDeadTime,0,2,0,3,0},
-{ "cannonflak","cannonaaa","Cannon Flak?",0,YESNO,0,&map.cannonFlak,3,0,3,0},
+{ "cannonsdefend","","Cannons Defend?",0,YESNO,0,&map.cannonsDefend,1,0,3,0},
+{ "cannonsmartness","","CannonSmartness:",19,POSINT,map.cannonSmartness,0,2,0,3,0},
+{ "cannondeadtime","","CannonDeadTime:",19,POSINT,map.cannonDeadTime,0,3,0,3,0},
+{ "cannonflak","cannonaaa","Cannon Flak?",0,YESNO,0,&map.cannonFlak,4,0,3,0},
 { "identifymines","","Identify Mines?",0,YESNO,0,&map.identifyMines,5,0,3,0},
 { "maxminesperpack","","Mines/Pac",19,POSINT, map.maxMinesPerPack,0,6,0,3,0},
 { "minelife","","Mine Life",19,POSFLOAT,map.mineLife,0,7,0,3,0},
