@@ -5,6 +5,19 @@
 
 This is a summary of changes of release 4.5.0 compared to release 4.4.2.
 
+Austin Donnelly submitted a patch which adds an option to automatically
+kick players who have been paused too long:
+    So, I've introduced a new option: maxPauseTime.  If a player pauses
+    longer than maxPauseTime seconds, they are automatically kicked with a
+    message telling them they paused for too long.
+    By default, maxPauseTime is 1 hour.  So bona-fide pausers should have
+    nothing to worry about.  Especially if you're paused but viewing a
+    game, each time you switch to view a different player that counts as
+    activity, and the 1 hour timer is reset.  So this should only catch
+    players who have left their terminal for over an hour leaving
+    themselves playing.  The auto-pause feature should kick in after 1
+    minute, then an hour later they will be kicked.
+
 Guido Koopman submitted a patch which changes the way fuel drain from
 shot hits is calculated:
     Revived the old idea (originally from Bob Glickstein) to vary fuel
@@ -1556,6 +1569,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.42 2001/11/12 22:11:13 gkoopman Exp $
+==== $Id: ChangeLog,v 5.43 2001/11/21 21:54:06 gkoopman Exp $
 ===============================================================================
 
