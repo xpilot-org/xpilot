@@ -1,4 +1,4 @@
-/* $Id: object.h,v 3.11 1993/08/02 12:55:18 bjoerns Exp $
+/* $Id: object.h,v 3.12 1993/08/07 02:23:43 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -213,7 +213,7 @@ typedef struct {
     char	mychar;			/* Special char for player */
     char	name[MAX_CHARS];	/* Nick-name of player */
     char	realname[MAX_CHARS];	/* Real name of player */
-    char	dispname[MAX_CHARS];	/* Display name of player */
+    char	hostname[MAX_CHARS];	/* Display name of player */
     u_short	team;			/* What team is the player on? */
     u_short	pseudo_team;		/* Which team is used for my tanks */
 					/* (detaching!) */

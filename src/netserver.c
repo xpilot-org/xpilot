@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.22 1993/08/02 12:55:14 bjoerns Exp $
+/* $Id: netserver.c,v 3.23 1993/08/07 02:23:41 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -845,7 +845,7 @@ static int Handle_login(int ind)
     pl = Players[NumPlayers];
     strcpy(pl->name, connp->nick);
     strcpy(pl->realname, connp->real);
-    strcpy(pl->dispname, connp->host);
+    strcpy(pl->hostname, connp->host);
     if (connp->team != TEAM_NOT_SET) {
 	pl->team = connp->team;
     }
@@ -1791,6 +1791,10 @@ static int Receive_quit(int ind)
     error("Got quit packet from %s=%s@%s|%s",
 	connp->nick, connp->real, connp->host, connp->dpy);
     Destroy_connection(ind, __FILE__, __LINE__);
+
+    /* Tell the meta server */
+    Send_meta_server();
+
     return -1;
 }
 
@@ -1838,6 +1842,9 @@ static int Receive_play(int ind)
 	return -1;
     }
 
+    /* Tell the meta server */
+    Send_meta_server();
+   
     return 2;
 }
 

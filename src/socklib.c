@@ -25,20 +25,27 @@
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 3.8 1993/08/06 21:21:00 bjoerns Exp $
+ * RCS:      $Id: socklib.c,v 3.9 1993/08/07 02:23:45 kenrsc Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 3.8  1993/08/06 21:21:00  bjoerns
- * Log:      1) Some tweaks to the new client option code like a -xrm option.
- * Log:      2) Correction for maximum string size Get_resource.
- * Log:      3) Fix for the /usr/X11/lib/app-defaults resource path.
- * Log:      4) Fix for NULL pointer dereference if neither XUSERFILESEARCHPATH
- * Log:      or XAPPLRESDIR were defined in the environment.
- * Log:      Thanks to welch@xcf.Berkeley.EDU (Sean N. Welch).
- * Log:      5) Limit the receiveWindowSize.
- * Log:      6) Destroying the resource database after use (memory reuse).
- * Log:      7) Fix for definition of the BLUE_... bits in paint.c.
- * Log:      8) Fix for the first empty score entry in paint.c.
+ * Log:      Revision 3.9  1993/08/07 02:23:45  kenrsc
+ * Log:      Made the extra fields reported to the meta server.
+ * Log:      Made the readable address available to the meta server and the server.
+ * Log:      Made the server report to the meta server when player numbers changes.
+ * Log:      Changed the field called dispname to hostname since it is not a dispname
+ * Log:      but a host name :)
  * Log:
+ * Revision 3.8  1993/08/06  21:21:00  bjoerns
+ * 1) Some tweaks to the new client option code like a -xrm option.
+ * 2) Correction for maximum string size Get_resource.
+ * 3) Fix for the /usr/X11/lib/app-defaults resource path.
+ * 4) Fix for NULL pointer dereference if neither XUSERFILESEARCHPATH
+ * or XAPPLRESDIR were defined in the environment.
+ * Thanks to welch@xcf.Berkeley.EDU (Sean N. Welch).
+ * 5) Limit the receiveWindowSize.
+ * 6) Destroying the resource database after use (memory reuse).
+ * 7) Fix for definition of the BLUE_... bits in paint.c.
+ * 8) Fix for the first empty score entry in paint.c.
+ *
  * Revision 3.7  1993/08/02  12:55:37  bjoerns
  * Patchlevel 3.
  *
@@ -1759,7 +1766,16 @@ DgramLastaddr(void)
 DgramLastaddr()
 #endif /* __STDC__ */
 {
-    return (inet_ntoa(sl_dgram_lastaddr.sin_addr));
+    struct hostent 	*host;
+
+    host = gethostbyaddr((char *) &sl_dgram_lastaddr.sin_addr,
+				 sizeof(struct in_addr),
+				 sl_dgram_lastaddr.sin_family);
+    if (host == NULL) {
+	return (inet_ntoa(sl_dgram_lastaddr.sin_addr));
+    } else
+	return host->h_name;
+
 } /* DgramLastaddr */
 
 

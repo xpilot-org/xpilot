@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.18 1993/08/02 12:55:35 bjoerns Exp $
+/* $Id: server.c,v 3.19 1993/08/07 02:23:44 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -43,7 +43,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.18 1993/08/02 12:55:35 bjoerns Exp $";
+    "@(#)$Id: server.c,v 3.19 1993/08/07 02:23:44 kenrsc Exp $";
 #endif
 
 
@@ -187,25 +187,37 @@ int main(int argc, char *argv[])
 
 void Send_meta_server(void)
 {
-    char string[MAX_STR_LEN];
-    char status[MAX_STR_LEN];	
-
-    Server_info(status, sizeof(status));	
+    char 	string[MAX_STR_LEN];
+    int		i;
 
     sprintf(string,
 	    "add server %s\n"
 	    "add users %d\n"
 	    "add version %s\n"
 	    "add map %s\n"
+	    "add sizeMap %3dx%3d\n"
+	    "add author %s\n"
+	    "add bases %d\n"
+	    "add fps %d\n"
 	    "add port %d\n"
-	    "add status ",
+	    "add mode %s\n"
+	    "add players ",
 	    Server.host, NumPlayers - NumRobots, 
-	    VERSION, World.name, contactPort);
-    if (strlen(string) + strlen(status) >= sizeof(string)) {
-	/* Prevent string overflow */
-	strcpy(&status[sizeof(string) - (strlen(string) + 2)], "\n");
+	    VERSION, World.name, World.x, World.y, World.author, 
+	    World.NumBases, FPS, contactPort,
+	    (lock && Shutdown == -1) ? "locked" :
+	    (!lock && Shutdown != -1) ? "shutting down" :
+	    (lock && Shutdown != -1) ? "locked and shutting down" : "ok");
+
+    for(i=0; i < NumPlayers && Players[i]->robot_mode == RM_NOT_ROBOT ; i++) {
+	strcat(string, Players[i]->name);	
+	strcat(string,"=");
+	strcat(string,Players[i]->realname);
+	strcat(string,"@");
+	strcat(string,Players[i]->hostname);
+	if (i != NumPlayers-1)
+	    strcat(string,",");
     }
-    strcat(string, status);
 
     DgramSend(Socket, META_HOST, META_PORT, string, strlen(string)+1);
 }
@@ -373,7 +385,6 @@ bool Check_new_players(void)
 			nick_name[MAX_CHARS],
 			str[MAX_CHARS];
 
-
     switch (Check_new_connections())
     {
     case -1:
@@ -411,9 +422,9 @@ bool Check_new_players(void)
      * Get hostname.
      */
     in_host = DgramLastaddr();
-
+    
     /*
-     * Determine if we can talk with this hand-shake program.
+     * Determine if we can talk with this client.
      */
     if (Packet_scanf(&ibuf, "%u", &magic) <= 0
 	|| (magic & 0xFFFF) != (MAGIC & 0xFFFF)) {
@@ -538,6 +549,7 @@ bool Check_new_players(void)
 	if (status == SUCCESS) {
 	    for (i=0; i<NumPlayers; i++) {
 		if (strcasecmp(Players[i]->name, nick_name) == 0) {
+		    printf("%s %s\n",Players[i]->name, nick_name);
 		    status = E_IN_USE;
 		    break;
 		}
@@ -814,7 +826,7 @@ void Server_info(char *str, unsigned max_size)
 	sprintf(msg, "%2d... %-36s%s@%s\n",
 		i+1, lblstr, pl->realname,
 		pl->robot_mode == RM_NOT_ROBOT
-		? pl->dispname
+		? pl->hostname
 		: "robots.org");
 	if (strlen(msg) + strlen(str) >= max_size)
 	    break;
