@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.7 2001/05/20 11:00:00 bertg Exp $
+/* $Id: walls.c,v 5.8 2001/05/20 15:16:39 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2205,7 +2205,7 @@ void Move_player(int ind)
     int			crash;
     int			bounce;
     int			moves_made = 0;
-    int			cor_rad;
+    int			cor_res;
     clpos		pos;
     clvec		todo;
     clvec		done;
@@ -2243,12 +2243,11 @@ void Move_player(int ind)
 	break;
     }
 
+    cor_res = MOD2(coriolis * RES / 360, RES);
     oldvx = pl->vel.x;
     oldvy = pl->vel.y;
-
-    cor_rad = MOD2(coriolis * RES / 360, RES);
-    pl->vel.x = (1.0f - fric) * (oldvx * tcos(cor_rad) + oldvy * tsin(cor_rad));
-    pl->vel.y = (1.0f - fric) * (oldvy * tcos(cor_rad) - oldvx * tsin(cor_rad));
+    pl->vel.x = (1.0f - fric) * (oldvx * tcos(cor_res) + oldvy * tsin(cor_res));
+    pl->vel.y = (1.0f - fric) * (oldvy * tcos(cor_res) - oldvx * tsin(cor_res));
 
     Player_position_remember(pl);
 
