@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.11 2001/05/19 16:45:46 bertg Exp $
+/* $Id: update.c,v 5.12 2001/05/19 21:31:25 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -47,10 +47,8 @@
 #define TURN_FUEL(acc)          (0.005*FUEL_SCALE_FACT*ABS(acc))
 #define TURN_SPARKS(tf)         (5+((tf)>>((FUEL_SCALE_BITS)-6)))
 
-extern unsigned SPACE_BLOCKS;
 
 char update_version[] = VERSION;
-
 
 
 #define update_object_speed(o_)						\

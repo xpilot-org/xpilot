@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.21 2001/05/18 13:51:32 bertg Exp $
+/* $Id: collision.c,v 5.22 2001/05/19 21:31:25 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -240,7 +240,6 @@ int in_range_acd(int p1x, int p1y, int p2x, int p2y,
 /*
  * Globals
  */
-extern long KILLING_SHOTS;
 static char msg[MSG_LEN];
 
 static object ***Cells;

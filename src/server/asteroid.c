@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 5.1 2001/05/19 10:11:58 bertg Exp $
+/* $Id: asteroid.c,v 5.2 2001/05/19 21:31:25 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -53,9 +53,6 @@
 
 
 char asteroid_version[] = VERSION;
-
-
-extern unsigned SPACE_BLOCKS;
 
 
 /* list containing pointers to all asteroids */

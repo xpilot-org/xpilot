@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.9 2001/05/18 21:42:41 bertg Exp $
+/* $Id: robotdef.c,v 5.10 2001/05/19 21:31:25 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -81,13 +81,8 @@
 /*
  * Map objects a robot can fly through without damage.
  */
-extern unsigned SPACE_BLOCKS;
 #define EMPTY_SPACE(s)	BIT(1 << (s), SPACE_BLOCKS)
 
-/*
- * Bitmask of object types the robot puts up shield for.
- */
-extern long KILLING_SHOTS;
 
 /*
  * Prototypes for methods of the default robot type.

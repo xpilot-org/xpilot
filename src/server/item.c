@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.5 2001/05/17 16:32:29 bertg Exp $
+/* $Id: item.c,v 5.6 2001/05/19 21:31:25 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -53,9 +53,7 @@ char item_version[] = VERSION;
 
 
 
-#define CONFUSED_TIME			3
-
-extern unsigned SPACE_BLOCKS;
+#define CONFUSED_TIME	3
 
 
 static void Item_update_flags(player *pl)
