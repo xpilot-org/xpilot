@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.11 2001/05/25 00:22:50 bertg Exp $
+/* $Id: netserver.c,v 5.12 2001/05/27 16:58:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2946,7 +2946,7 @@ int Get_motd(char *buf, int offset, int maxlen, int *size_ptr)
 
 	motd_loops = main_loops;
 
-	if ((fd = open(Conf_servermotdfile(), O_RDONLY)) == -1) {
+	if ((fd = open(motdFileName, O_RDONLY)) == -1) {
 	    motd_size = 0;
 	    return -1;
 	}
