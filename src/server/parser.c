@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 5.11 2001/06/24 20:00:54 bertg Exp $
+/* $Id: parser.c,v 5.12 2001/06/24 20:15:16 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -70,12 +70,13 @@ static void Parse_help(char *progname)
 	   "is visible or not.  Default flags are \"any\" if not otherwise\n"
 	   "specified by one or more of these keywords:\n"
 	   "\n");
-    printf("command     May be specified on the command-line.\n"
-	   "defaults    May be specified in the defaults file.\n"
-	   "any         May be specified in the map file, defaults file,\n"
-	   "            or on the command line.\n"
-	   "invisible   Is not displayed when a list of options is requested\n"
-	   "            from the server by an operator.\n"
+    printf("command       May be specified on the command-line.\n"
+	   "passwordfile  May be specified in the password file.\n"
+	   "defaults      May be specified in the defaults file.\n"
+	   "any           May be specified in the map file, defaults file,\n"
+	   "              or on the command line.\n"
+	   "invisible     Is not displayed when a list of options is\n"
+	   "              requested from the server by an operator.\n"
 	   "\n");
     printf("The possible options include:\n"
 	   "\n");
@@ -106,6 +107,9 @@ static void Parse_help(char *progname)
 	all_flags = (OPT_ORIGIN_ANY | OPT_VISIBLE);
 	if ((flags & all_flags) != all_flags && flags != 0) {
 	    strlcpy(msg, "[ Flags: command, ", sizeof(msg));
+	    if ((flags & OPT_PASSWORD) != 0) {
+		strlcat(msg, "passwordfile, ", sizeof(msg));
+	    }
 	    if ((flags & (OPT_DEFAULTS | OPT_MAP)) == OPT_DEFAULTS) {
 		strlcat(msg, "defaults, ", sizeof(msg));
 	    }
