@@ -1,4 +1,4 @@
-/* $Id: cell.c,v 1.6 2001/05/21 21:32:27 bertg Exp $
+/* $Id: cell.c,v 1.7 2001/05/21 22:00:31 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -188,7 +188,7 @@ void Cell_add_object(object *obj)
     cell_node		*prev, *next;
 
     bx = OBJ_X_IN_BLOCKS(obj);
-    by = OBJ_X_IN_BLOCKS(obj);
+    by = OBJ_Y_IN_BLOCKS(obj);
 
     obj_node_ptr = &(obj->cell);
     next = obj_node_ptr->next;
