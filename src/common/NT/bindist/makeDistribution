@@ -1,5 +1,5 @@
 #!/bin/bash
-# $Id: makeDistribution,v 5.11 2002/06/15 21:28:02 dik Exp $
+# $Id: makeDistribution,v 5.12 2002/07/12 20:47:10 dik Exp $
 # makeDistribution - a script to move things to a directory to make the build script
 #                    and then call makensis to build a Windows binary distribution for
 #                    XPilot, a multiplayer gravity war game.  
@@ -323,6 +323,9 @@ cp -p README.talkmacros	$XDIR/doc/README.talkmacros.txt
 cp -p TODO				$XDIR/doc/Todo.txt
 echo "[InternetShortCut]"	>$XDIR/doc/The\ XPilot\ Page.url
 echo "URL=http://www.xpilot.org/" >>$XDIR/doc/The\ XPilot\ Page.url
+echo "[InternetShortCut]"	>$XDIR/doc/Newbie\ Guide.url
+echo "URL=http://www.j-a-r-n-o.nl/newbie" >>$XDIR/doc/Newbie\ Guide.url
+
 
 cd $BASE/lib
 cp -p defaults			$XDIR/lib/defaults.txt

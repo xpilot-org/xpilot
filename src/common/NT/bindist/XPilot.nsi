@@ -1,5 +1,5 @@
 # XPilot.nsi - the script to NSIS, the NullSoft Install System.
-# $Id: XPilot.nsi,v 5.9 2002/06/14 02:12:44 dik Exp $
+# $Id: XPilot.nsi,v 5.10 2002/07/12 20:47:10 dik Exp $
 #              Copyright 2001 Jarno van der Kolk <jarno@j-a-r-n-o.nl>
 #              Released under GNU General Public License Version 2 
 # The NullSoft Install System can be found here http://www.nullsoft.com/free/nsis/
@@ -68,6 +68,7 @@ File "doc\README.talkmacros.txt"
 File "doc\ServerOpts.txt"
 File "doc\Todo.txt"
 File "doc\The XPilot Page.url"
+File "doc\Newbie Guide.url"
 SetOutPath "$INSTDIR\lib"
 File "lib\defaults.txt"
 File "lib\robots.txt"
@@ -203,6 +204,7 @@ CreateShortCut "$SMPROGRAMS\XPilot\doc\License.lnk" "$INSTDIR\License.txt" ""
 CreateShortCut "$SMPROGRAMS\XPilot\doc\ChangeLog.lnk" "$INSTDIR\doc\ChangeLog.txt" ""
 CreateShortCut "$SMPROGRAMS\XPilot\doc\Server Settings.lnk" "$INSTDIR\doc\ServerOpts.txt" ""
 CreateShortCut "$SMPROGRAMS\XPilot\doc\The XPilot Page.lnk" "$INSTDIR\doc\The XPilot Page.url" ""
+CreateShortCut "$SMPROGRAMS\XPilot\doc\Newbie Guide.lnk" "$INSTDIR\doc\Newbie Guide.url" ""
 
 IfFileExists $INSTDIR\XPShipEditor 0 skipShipEditor
 CreateShortCut "$SMPROGRAMS\XPilot\XPShipEditor.lnk" "$INSTDIR\XPShipEditor\XPShipEditor.exe" "" "$INSTDIR\XPShipEditor\XPShipEditor.exe" 0
