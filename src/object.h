@@ -1,12 +1,24 @@
-/* $Id: object.h,v 3.15 1993/08/29 20:20:59 bjoerns Exp $
+/* $Id: object.h,v 3.36 1994/03/30 19:44:52 bert Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
 #ifndef	OBJECT_H
@@ -16,14 +28,16 @@
 #include "types.h"
 #include "bit.h"
 #include "keys.h"
+#include "rules.h"
+#include "draw.h"
 
 
 #define OBJ_PLAYER		(1UL<<0)	/* Types of objects */
 #define OBJ_DEBRIS		(1UL<<1)
 #define OBJ_SPARK		(1UL<<2)
-#define OBJ_NUKE		(1UL<<3)
-#define OBJ_CANNON_DEBRIS	(1UL<<4)	/* Cannon objects */
-#define OBJ_CANNON_SHOT		(1UL<<5)
+#define OBJ_EMERGENCY_THRUST	(1UL<<3)	/* Was OBJ_NUKE */
+#define OBJ_AUTOPILOT		(1UL<<4)	/* Was OBJ_CANNON_DEBRIS */
+#define OBJ_TRACTOR_BEAM	(1UL<<5)	/* Was OBJ_CANNON_SHOT */
 #define OBJ_LASER		(1UL<<6)
 #define OBJ_BALL		(1UL<<7)
 #define OBJ_SHOT		(1UL<<8)	/* Misc. objects */
@@ -32,9 +46,9 @@
 #define OBJ_CLOAKING_DEVICE	(1UL<<11)
 #define OBJ_ENERGY_PACK		(1UL<<12)
 #define OBJ_WIDEANGLE_SHOT	(1UL<<13)
-#define OBJ_TRAINER		(1UL<<14)
-#define OBJ_SHIELD		(1UL<<15)
-#define OBJ_REFUEL		(1UL<<16)
+#define OBJ_SHIELD		(1UL<<14)
+#define OBJ_REFUEL		(1UL<<15)
+#define OBJ_REPAIR		(1UL<<16)
 #define OBJ_COMPASS		(1UL<<17)
 #define OBJ_BACK_SHOT		(1UL<<18)
 #define OBJ_MINE		(1UL<<19)
@@ -48,60 +62,98 @@
 #define OBJ_CONNECTOR		(1UL<<27)
 #define OBJ_TRANSPORTER         (1UL<<28)
 #define OBJ_FIRE		(1UL<<29)
+#define OBJ_PULSE		(1UL<<30)
+
+#define OBJ_ALL_ITEMS	\
+	OBJ_AFTERBURNER|\
+	OBJ_AUTOPILOT|\
+	OBJ_BACK_SHOT|\
+	OBJ_CLOAKING_DEVICE|\
+	OBJ_ECM|\
+	OBJ_EMERGENCY_THRUST|\
+	OBJ_ENERGY_PACK|\
+	OBJ_LASER|\
+	OBJ_MINE_PACK|\
+	OBJ_ROCKET_PACK|\
+	OBJ_SENSOR_PACK|\
+	OBJ_TANK|\
+	OBJ_TRACTOR_BEAM|\
+	OBJ_TRANSPORTER|\
+	OBJ_WIDEANGLE_SHOT
 
 /*
- * Possible player status bits
+ * Weapons modifiers.
  */
-#define PLAYING			(1L<<0)		/* Not returning to base */
-#define WAITING_SHOTS		(1L<<1)
-#define KILLED			(1L<<2)
-#define THRUSTING		(1L<<3)
-#define SELF_DESTRUCT		(1L<<4)
-#define GRAVITY			(1L<<5)
-#define SHOT_GRAVITY		(1L<<6)
-#define LOOSE_MASS		(1L<<9)
-#define PAUSE			(1L<<10)
-#define GAME_OVER		(1L<<11)
-#define INACTIVE		(1L<<12)    /* Accept keyboard input etc... */
-#define FUEL_GAUGE		(1L<<13)
-#define VELOCITY_GAUGE		(1L<<14)
-#define POWER_GAUGE		(1L<<15)
-#define WARPING			(1L<<16)
-#define WARPED			(1L<<17)
-#define CONFUSED		(1L<<18)
+typedef struct {
+    unsigned int	nuclear	:2;	/* N  modifier */
+    unsigned int	warhead	:2;	/* CI modifier */
+    unsigned int	velocity:2;	/* V# modifier */
+    unsigned int	mini	:2;	/* X# modifier */
+    unsigned int	spread	:2;	/* Z# modifier */
+    unsigned int	power	:2;	/* B# modifier */
+    unsigned int	laser	:2;	/* LS LB modifier */
+    unsigned int	spare	:2;	/* spare */
+} modifiers;
 
-#define LOCK_NONE		1
-#define LOCK_PLAYER		2
+#define CLEAR_MODS(mods)	memset(&(mods), 0, sizeof(modifiers))
+
+#define MODS_NUCLEAR_MAX	2	/* - N FN */
+#define NUCLEAR			(1L<<0)
+#define FULLNUCLEAR		(1L<<1)
+
+#define MODS_WARHEAD_MAX	3	/* - C I CI */
+#define CLUSTER			(1L<<0)
+#define IMPLOSION		(1L<<1)
+
+#define MODS_VELOCITY_MAX	3	/* - V1 V2 V3 */
+#define MODS_MINI_MAX		3	/* - X2 X3 X4 */
+#define MODS_SPREAD_MAX		3	/* - Z1 Z2 Z3 */
+#define MODS_POWER_MAX		3	/* - B1 B2 B3 */
+
+#define MODS_LASER_MAX		2	/* - LS LB */
+#define STUN			(1L<<0)
+#define BLIND			(1L<<1)
+
+#define LOCK_NONE		0x00	/* Locked on player */
+#define LOCK_PLAYER		0x01	/* Locked on player */
+#define LOCK_VISIBLE		0x02	/* Lock information was on HUD */
+					/* computed just before frame shown */
+					/* and client input checked */
 
 #define NOT_CONNECTED		(-1)
 
-typedef struct {
+typedef struct _object object;
+struct _object {
     byte	color;			/* Color of object */		
     int		id;			/* For shots => id of player */
-    int		placed;			/* The object has just been placed */
-    int		wrapped;		/* The object is on the screen edge */
     position	prevpos;		/* Object's previous position... */
     position	pos;			/* World coordinates */
-    ipos	intpos;
     vector	vel;
     vector	acc;
     int		dir;
     float	max_speed;
-    float	velocity;
-    float	turnspeed;
     float	mass;
     int		type;
     long	info;			/* Miscellaneous info */
     int		life;			/* No of ticks left to live */
     int		count;			/* Misc timings */
     long	status;
+    modifiers	mods;			/* Modifiers to this object */
+
+    float	turnspeed;		/* for missiles only */
+
+    object	*cell_list;		/* linked list for cell lookup */
 
     int 	owner;			/* Who's object is this ? */
                                         /* (spare for id)*/
     int		treasure;		/* Which treasure does ball belong */
     int		new_info;
     float	length;			/* Distance between ball and player */
-} object;
+    float	ecm_range;		/* Range from last ecm center */
+    int		spread_left;		/* how much spread time left */
+    int		pl_range;		/* distance to player for collision. */
+    int		pl_radius;		/* distance to player for hit. */
+};
 
 
 /*
@@ -118,40 +170,71 @@ typedef struct {
     long	l3;			/* Fuel notify level */
 } pl_fuel_t;
 
+struct _visibility {
+    int		canSee;
+    long	lastChange;
+};
+
+#define MAX_PLAYER_ECMS	16		/* Maximum simultaneous per player */
+typedef struct _ecm_info ecm_info;
+struct _ecm_info {
+    int		count;
+    int 	size[MAX_PLAYER_ECMS];
+    position 	pos[MAX_PLAYER_ECMS];
+};
+
+/*
+ * Structure holding the info for one pulse of a laser.
+ */
+typedef struct {
+    position	pos;
+    int		dir;
+    int		len;
+    int		life;
+    modifiers	mods;
+} pulse_t;
+
+/*
+ * Transporter info, this is per-player
+ */
+typedef struct _trans_info trans_info;
+struct _trans_info {
+    int 	count,
+    		pl_id;
+};
+
 /* IMPORTANT
  *
  * This is the player structure, the first part MUST be similar to object_t,
  * this makes it possible to use the same basic operations on both of them
  * (mainly used in update.c).
  */
-typedef struct {
+typedef struct player player;
+struct player {
     byte	color;			/* Color of object */		
     int		id;			/* Unique id of object */
-    int		placed;			/* the object has just been placed */
-    int		wrapped;		/* object crossed the world's edge */
     position	prevpos;		/* Previous position... */
     position	pos;			/* World coordinates */
-    ipos	intpos;
     vector	vel;			/* Velocity of object */
     vector	acc;			/* Acceleration constant */
     int		dir;			/* Direction of acceleration */
     float	max_speed;		/* Maximum speed of object */
-    float	velocity;		/* Absolute speed */
-    float	turnspeed;		/* How fast player acc-turns */
     float	mass;			/* Mass of object (incl. cargo) */
     int		type;			/* Type of object */
     long	info;			/* Miscellaneous info */
     int		life;			/* Zero is dead. One is alive */
     int		count;			/* Miscellaneous timings */
     long	status;			/** Status, currently **/
+    modifiers	mods;			/* Modifiers in effect */
+
+    float	turnspeed;		/* How fast player acc-turns */
+    float	velocity;		/* Absolute speed */
 
     long	used;			/** Items you use **/
     long	have;			/** Items you have **/
 
     int		shield_time;		/* Shields if no playerShielding */
     pl_fuel_t	fuel;			/* ship tanks and the stored fuel */
-    int		afterburners;		/* number of after burners, powerfull*/
-					/* and efficient engine		     */
     float	emptymass;		/* Mass of empty ship */
     float	float_dir;		/* Direction, in float var */
     float	turnresistance;		/* How much is lost in % */
@@ -164,6 +247,8 @@ typedef struct {
     long	score;			/* Current score of player */
     long	prev_score;		/* Last score that has been updated */
     int		prev_life;		/* Last life that has been updated */
+    char	*shape_str;		/* ship shape description in text */
+    wireobj	*ship;			/* wire model of ship shape */
     float	power;			/* Force of thrust */
     float	power_s;		/* Saved power fiks */
     float	turnspeed_s;		/* Saved turnspeed */
@@ -172,6 +257,8 @@ typedef struct {
     float	turnresistance_s;	/* Saved (see above) */
     float	sensor_range;		/* Range of sensors (radar) */
     int		shots;			/* Number of active shots by player */
+
+    int		afterburners;		/* Number of afterburners */
     int		extra_shots;		/* Number of extra shots / 2 */
     int		back_shots;		/* Number of rear shots */
     int		mines;			/* Number of mines. */
@@ -179,14 +266,30 @@ typedef struct {
     int		sensors;		/* Number of sensors */
     int		missiles;		/* Number of missiles. */
     int		lasers;			/* Number of laser items. */
-    int		laser_length;		/* Length of laser. */
+    int		num_pulses;		/* Number of laser pulses in the air. */
+    int		max_pulses;		/* Max. number of laser pulses. */
+    pulse_t	*pulses;		/* Info on laser pulses. */
     int		ecms;			/* Number of ecms. */
-    int		transporters;		/* number of transporters */
+    int		transporters;		/* Number of transporters */
+    int		autopilots;		/* Number of autopilots */
+    int		emergency_thrusts;	/* Number of emergency thrusts */
+    int		tractor_beams;		/* Number of tractor beams */
+
+    int		emergency_thrust_left;	/* how much emergency thrust left */
+    int		emergency_thrust_max;	/* maximum time left */
+    float	auto_power_s;		/* autopilot saves of current */
+    float	auto_turnacc_s;		/* power, turnacc, turnspeed and */
+    float	auto_turnspeed_s;	/* turnresistance settings. Restored */
+    float	auto_turnresistance_s;	/* when autopilot turned off */
+    modifiers	modbank[NUM_MODBANKS];	/* useful modifier settings */
+    int		tractor_pressor;	/* non-zero if tractor is pressor */
+    player	*tractor;		/* target of tractor beam */
     int		shot_max;		/* Maximum number of shots active */
     int		shot_life;		/* Number of ticks shot will live */
     float	shot_speed;		/* Speed of shots fired by player */
     float	shot_mass;		/* Mass of shots fired by player */
     long	shot_time;		/* Time of last shot fired by player */
+    int		repair_target;		/* Repairing this target */
     int		fs;			/* Connected to fuel station fs */
     int		check;			/* Next check point to pass */
     int		time;			/* The time a player has used */
@@ -217,28 +320,22 @@ typedef struct {
     /*
      * Robot variables
      */
-    u_byte	robot_mode;		/* For players->RM_NOT_ROBOT */
+    int		robot_mode;		/* For players->RM_NOT_ROBOT */
     long	robot_count;		/* Misc timings, minimizes rand()use */
     int		robot_ind;		/* Index in the robot array */
     int		robot_lock;
     int		robot_lock_id;
 
-    struct _visibility {
-	int	canSee;
-	long	lastChange;
-    } *visibility;
+
+
+
+    struct _visibility *visibility;
 
     int updateVisibility, forceVisible, damaged;
     int wormDrawCount, wormHoleHit, wormHoleDest;
 
-    struct {
-	int size;
-	position pos;
-    } ecmInfo;
-
-    struct {
-	int count, pl_id;
-    } transInfo;
+    ecm_info	ecmInfo;		/* list of active ecms */
+    trans_info  transInfo;		/* list of active transporters */
 
     int	rplay_fd;			/* rplay UDP socket fd */
 
@@ -250,6 +347,6 @@ typedef struct {
     int key_changed;
 
     void *audio;			/* audio private data */
-} player;
+};
 
 #endif

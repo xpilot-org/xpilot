@@ -14,9 +14,20 @@ itemWideangleProb:      2.70371e-09
 itemRearshotProb:       2.94386e-09
 itemAfterburnerProb:    2.74620e-09
 itemTransporterProb:    1.60596e-09
+itemLaserProb:	        1.60596e-09
+itemEmergencyThrustProb:1.60596e-09
+itemTractorBeamProb:    2.74620e-09
+itemAutoPilotProb:      1.60596e-09
 
-# No moving items please
-movingItemProb:		0.0
+# A few items appear moving.  It is fun to chase them
+# when they are bouncing.
+movingItemProb:		0.2
 
 # We like stronger gravity
 gravity:		-0.35
+
+# Nukes and clusters are rather heavy.
+allowNukes:             no
+allowClusters:          no
+allowModifiers:         yes
+

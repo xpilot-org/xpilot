@@ -1,12 +1,24 @@
-/* $Id: xinit.h,v 3.14 1993/08/30 19:45:57 bjoerns Exp $
+/* $Id: xinit.h,v 3.25 1994/03/09 13:00:17 bert Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
 #ifndef	XINIT_H
@@ -21,12 +33,17 @@
 
 #define MAX_VISUAL_NAME	12
 
-#define MIN_TOP_WIDTH	(1024 + 2)
+#define MIN_TOP_WIDTH	(640 + 2)
 #define MAX_TOP_WIDTH	(1280 + 2)
-#define DEF_TOP_WIDTH	MIN_TOP_WIDTH
-#define MIN_TOP_HEIGHT	768
+#define DEF_TOP_WIDTH	(1024 + 2)
+#define MIN_TOP_HEIGHT	480
 #define MAX_TOP_HEIGHT	1024
-#define DEF_TOP_HEIGHT	MIN_TOP_HEIGHT
+#define DEF_TOP_HEIGHT	768
+
+#define HavePlanes(d) (DisplayPlanes(d, DefaultScreen(d)) > 2)
+#define HaveColor(d)							\
+    (DefaultVisual(d, DefaultScreen(d))->class == PseudoColor		\
+     || DefaultVisual(d, DefaultScreen(d))->class == GrayScale)
 
 extern Atom		ProtocolAtom, KillAtom;
 extern int		buttonColor, windowColor, borderColor;
@@ -39,6 +56,8 @@ extern bool		colorSwitch;
 extern char		color_names[MAX_COLORS][MAX_COLOR_LEN];
 extern int		top_width, top_height;
 extern int		draw_width, draw_height;
+extern char		*geometry;
+extern bool		autoServerMotdPopup;
 
 /*
  * Prototypes for xinit.c
@@ -66,6 +85,10 @@ extern int DrawShadowText(Display*, Window w, GC gc,
 			  char *str, Pixel fg, Pixel bg);
 extern void ShadowDrawString(Display*, Window w, GC gc, int x,
 			   int start_y, char *str, Pixel fg, Pixel bg);
+void About(Window w);
+void Expose_about_window(void);
+int Handle_motd(long off, char *buf, int len, long filesize);
+int Startup_server_motd(void);
 
 #endif
 

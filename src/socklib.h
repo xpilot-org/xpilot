@@ -14,11 +14,32 @@
  *
  * This software is provided "as is" without any express or implied warranty.
  *
- * RCS:      $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/src/socklib.h,v 3.3 1993/08/19 07:35:26 kenrsc Exp $
+ * RCS:      $Header: /home/bert/xpilot/tromsoe/cvsroot/xpilot/src/socklib.h,v 3.9 1994/03/23 08:45:00 bert Exp $
  * Log:      $Log: socklib.h,v $
- * Log:      Revision 3.3  1993/08/19 07:35:26  kenrsc
- * Log:      Added patch from bert (3f4changes)
- * Log:
+ * Revision 3.9  1994/03/23  08:45:00  bert
+ * Fixed GetLocalHostName by adding a size parameter.
+ *
+ * Revision 3.8  1994/01/27  22:28:16  bert
+ * Added a new call GetLocalHostName() to get the fully qualified local hostname.
+ *
+ * Revision 3.7  1994/01/23  14:16:03  bert
+ * Added a SetSocketBroadcast() function.
+ *
+ * Revision 3.6  1994/01/20  21:19:48  bert
+ * Changes to get the prototypes when compiling with C++.
+ * Small change for C++ functionprototypes and the select system call.
+ *
+ * Revision 3.5  1993/10/24  22:33:59  bert
+ * Added prototypes for the new DgramReply() routine.
+ *
+ * Revision 3.4  1993/10/21  11:11:05  bert
+ * VMS patch from Curt Hjorring.
+ * Removed Optimize_map() from the server.
+ * Made toggleShield a new client option.
+ *
+ * Revision 3.3  1993/08/19  07:35:26  kenrsc
+ * Added patch from bert (3f4changes)
+ *
  * Revision 3.2  1993/08/02  12:51:20  bjoerns
  * Patchlevel 2.
  *
@@ -76,7 +97,14 @@
 #define SL_ERECEIVE		10	/* Receive error */
 
 #ifndef _SOCKLIB_LIBSOURCE
+#ifdef VMS
+#include <in.h>			/* for sockaddr_in */
+#ifndef MAXHOSTNAMELEN
+#define MAXHOSTNAMELEN		64
+#endif
+#else
 #include <netinet/in.h>			/* for sockaddr_in */
+#endif
 extern int
     sl_errno,
     sl_timeout_s,
@@ -85,6 +113,13 @@ extern int
     sl_broadcast_enabled;
 extern struct sockaddr_in
     sl_dgram_lastaddr;
+
+#ifdef __cplusplus
+#ifndef __STDC__
+#define __STDC__	1
+#endif
+#endif
+
 #ifdef __STDC__
 extern void	SetTimeout(int, int);
 extern int	CreateServerSocket(int);
@@ -97,6 +132,7 @@ extern int	SetSocketReceiveBufferSize(int, int);
 extern int	SetSocketSendBufferSize(int, int);
 extern int	SetSocketNoDelay(int, int);
 extern int	SetSocketNonBlocking(int, int);
+extern int	SetSocketBroadcast(int, int);
 extern int	GetSocketError(int);
 extern int	SocketReadable(int);
 extern int	SocketRead(int, char *, int);
@@ -107,10 +143,12 @@ extern int	DgramConnect(int, char *, int);
 extern int	DgramSend(int, char *, int, char *, int);
 extern int	DgramReceiveAny(int, char *, int);
 extern int	DgramReceive(int, char *, char *, int);
+extern int	DgramReply(int, char *, int);
 extern int	DgramSendRec(int, char *, int, char *, int, char *, int);
 extern char	*DgramLastaddr(void);
 extern char	*DgramLastname(void);
 extern int	DgramLastport(void);
+extern void	GetLocalHostName(char *, unsigned);
 #else /* __STDC__ */
 extern void	SetTimeout();
 extern int	CreateServerSocket();
@@ -123,6 +161,7 @@ extern int	SetSocketReceiveBufferSize();
 extern int	SetSocketSendBufferSize();
 extern int	SetSocketNoDelay();
 extern int	SetSocketNonBlocking();
+extern int	SetSocketBroadcast();
 extern int	GetSocketError();
 extern int	SocketReadable();
 extern int	SocketRead();
@@ -133,10 +172,17 @@ extern int	DgramConnect();
 extern int	DgramSend();
 extern int	DgramReceiveAny();
 extern int	DgramReceive();
+extern int	DgramReply();
 extern int	DgramSendRec();
 extern char	*DgramLastaddr();
 extern char	*DgramLastname();
 extern int	DgramLastport();
+extern void	GetLocalHostName();
 #endif /* __STDC__ */
+
+#ifdef __cplusplus
+int select(size_t n, fd_set *r, fd_set *w, fd_set *e, const struct timeval *t);
+#endif
+
 #endif /* _SOCKLIB_LIBSOURCE */
 #endif /* _SOCKLIB_INCLUDED */

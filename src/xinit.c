@@ -1,12 +1,24 @@
-/* $Id: xinit.c,v 3.35 1993/09/02 11:27:20 kenrsc Exp $
+/* $Id: xinit.c,v 3.61 1994/02/17 11:02:17 bert Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
 #include <X11/Xproto.h>
@@ -24,20 +36,27 @@
 #include <errno.h>
 
 #include "version.h"
+#include "const.h"
 #include "rules.h"
+#include "draw.h"
 #include "icon.h"
 #include "client.h"
 #include "paint.h"
-#include "draw.h"
 #include "xinit.h"
 #include "bit.h"
 #include "setup.h"
 #include "widget.h"
 #include "configure.h"
+#include "error.h"
+#include "netclient.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.35 1993/09/02 11:27:20 kenrsc Exp $";
+    "@(#)$Id: xinit.c,v 3.61 1994/02/17 11:02:17 bert Exp $";
+#endif
+
+#if defined(__cplusplus)
+#define class c_class
 #endif
 
 #define MAX_VISUAL_CLASS	6
@@ -51,18 +70,19 @@ extern int		RadarHeight;
 int	ButtonHeight;
 Atom	ProtocolAtom, KillAtom;
 bool	talk_mapped;
-int	buttonColor, windowColor, borderColor;
+int	buttonColor, windowColor, borderColor, hudColor;
 int	quitting = false;
 char	visualName[MAX_VISUAL_NAME];
 Visual	*visual;
 int	dispDepth;
 bool	mono;
 bool	colorSwitch;
-int	top_width, top_height;
+int	top_width, top_height, top_x, top_y, top_posmask;
 int	draw_width, draw_height;
+char	*geometry;
+bool	autoServerMotdPopup;
 
 
-static XFontStruct	*font;
 static message_t	*MsgBlock;
 static char		*keyHelpList = NULL, *keyHelpDesc = NULL;
 static int		KeyDescOffset;
@@ -73,6 +93,7 @@ static char		talk_str[MAX_CHARS];
 static struct {
     bool		visible;
     short		offset;
+    short		point;
 } talk_cursor;
 
 
@@ -93,6 +114,10 @@ static struct {
 #include "items/itemAfterburner.xbm"
 #include "items/itemTransporter.xbm"
 #include "items/itemLaser.xbm"
+#include "items/itemEmergencyThrust.xbm"
+#include "items/itemTractorBeam.xbm"
+#include "items/itemAutopilot.xbm"
+
 /* NB!  Is dependent on the order of the items in item.h */
 static struct {
     char*	data;
@@ -136,13 +161,23 @@ static struct {
 	    "limited range laser beam, costs a lot of fuel, "
 	    "having more laser items increases the range of the laser, "
 	    "they can be irrepairably damaged by ECMs" },
+    {	itemEmergencyThrust_bits,
+	    "Emergency Thrust; "
+	    "gives emergency thrust capabilities for a limited period" },
+    {   itemTractorBeam_bits,
+	    "Tractor Beam; "
+	    "gives mutual attractive force to currently locked on ship, "
+	    "this means the heavier your ship, the less likely you will move "
+	    "when being tractored or using a tractor" },
+    {	itemAutopilot_bits,
+	    "Autopilot; "
+	    "when on, the ship will turn and thrust against the "
+            "direction of travel" },
 };
 Pixmap	itemBitmaps[NUM_ITEMS];		/* Bitmaps for the items */
     
-
-#ifndef NO_ROTATING_DASHES
 char dashes[NUM_DASHES] = { 8, 4 };
-#endif
+char cdashes[NUM_CDASHES] = { 3, 9 };
 
 /* How far away objects should be placed from each other etc... */
 #define BORDER	10
@@ -156,8 +191,8 @@ char dashes[NUM_DASHES] = { 8, 4 };
 #define TALK_INSIDE_BORDER	3
 #define TALK_WINDOW_HEIGHT	(TALK_TEXT_HEIGHT + 2 * TALK_INSIDE_BORDER)
 #define TALK_WINDOW_X		(50 - TALK_OUTSIDE_BORDER)
-#define TALK_WINDOW_Y		(draw_width*3/4 - TALK_WINDOW_HEIGHT/2)
-#define TALK_WINDOW_WIDTH	(draw_height \
+#define TALK_WINDOW_Y		(draw_height*3/4 - TALK_WINDOW_HEIGHT/2)
+#define TALK_WINDOW_WIDTH	(draw_width \
 				    - 2*(TALK_WINDOW_X + TALK_OUTSIDE_BORDER))
 
 #define CTRL(c)			((c) & 0x1F)
@@ -170,6 +205,8 @@ static int About_callback(int, void *, char **);
 static int Keys_callback(int, void *, char **);
 static int Config_callback(int, void *, char **);
 static int Score_callback(int, void *, char **);
+static int Player_callback(int, void *, char **);
+static int Motd_callback(int, void *, char **);
 
 /*
  * Visual names.
@@ -209,12 +246,13 @@ static char	*gray_defaults[MAX_COLORS] = {
  * Return font that is used for this GC, even if setting a new
  * font failed (return default font in that case).
  */
-XFontStruct* Set_font(Display* dpy, GC gc, char* fontName)
+XFontStruct* Set_font(Display* dpy, GC gc, char* fontName, char *resName)
 {
     XFontStruct*	font;
 
     if ((font = XLoadQueryFont(dpy, fontName)) == NULL) {
-	error("Couldn't find font '%s', using default font", fontName);
+	error("Couldn't find font '%s' for %s, using default font",
+	      fontName, resName);
 	font = XQueryFont(dpy, XGContextFromGC(gc));
     } else
 	XSetFont(dpy, gc, font->fid);
@@ -319,6 +357,9 @@ static void Get_colormap(void)
 }
 
 
+/*
+ * Convert a visual class to its name.
+ */
 static char *Visual_class_name(int visual_class)
 {
     int			i;
@@ -332,6 +373,9 @@ static char *Visual_class_name(int visual_class)
 }
 
 
+/*
+ * List the available visuals for the default screen.
+ */
 void List_visuals(void)
 {
     int				i,
@@ -362,6 +406,9 @@ void List_visuals(void)
 }
 
 
+/*
+ * Support all available visuals.
+ */
 static void Get_visual_info(void)
 {
     int				i,
@@ -375,24 +422,32 @@ static void Get_visual_info(void)
 				*best_vinfo;
     long			mask;
 
-    /*
-     * Attempt to support different visuals.
-     */
     visual_id = -1;
     visual_class = -1;
     if (visualName[0] != '\0') {
-	for (i = 0; i < MAX_VISUAL_CLASS; i++) {
-	    if (strncasecmp(visualName, visual_class_names[i].visual_name,
-			    strlen(visual_class_names[i].visual_name)) == 0) {
-		visual_class = visual_class_names[i].visual_class;
+	if (strncmp(visualName, "0x", 2) == 0) {
+	    if (sscanf(visualName, "%x", &visual_id) < 1) {
+		errno = 0;
+		error("Bad visual id \"%s\", using default\n", visualName);
+		visual_id = -1;
+	    }
+	} else {
+	    for (i = 0; i < MAX_VISUAL_CLASS; i++) {
+		if (strncasecmp(visualName, visual_class_names[i].visual_name,
+				strlen(visual_class_names[i].visual_name))
+				== 0) {
+		    visual_class = visual_class_names[i].visual_class;
+		    break;
+		}
+	    }
+	    if (visual_class == -1) {
+		errno = 0;
+		error("Unknown visual class named \"%s\", using default\n",
+		    visualName);
 	    }
 	}
-	if (visual_class == -1) {
-	    errno = 0;
-	    error("Unknown visual class named \"%s\", using default\n",
-		visualName);
-	}
-    } else {
+    }
+    if (visual_class < 0 && visual_id < 0) {
     	visual = DefaultVisual(dpy, DefaultScreen(dpy));
     	if (visual->class == TrueColor || visual->class == DirectColor) {
 	    visual_class = PseudoColor;
@@ -458,7 +513,11 @@ static void Get_visual_info(void)
 int Init_window(void)
 {
     int				i, p, values,
-				num_planes;
+				num_planes,
+				top_flags,
+				top_x, top_y,
+				x, y;
+    unsigned			w, h;
     XGCValues			xgc;
     char			msg[256];
     int				button_form,
@@ -495,7 +554,7 @@ int Init_window(void)
 	mono = true;
     }
     if (mono == true) {
-	/* Color switching doesn't work properly for mono, dunno why. */
+	/* Color switching doesn't work for mono, needs at least 4 planes. */
 	colorSwitch = false;
 	maxColors = 4;
     }
@@ -503,6 +562,22 @@ int Init_window(void)
 	: (maxColors == 16) ? 4
 	: (maxColors == 8) ? 3
 	: 2;
+
+    if (shieldDrawMode == -1) {
+	shieldDrawMode = 0;
+	/*
+	 * Default is solid for NCD X11 servers.  My NCD mono 19 inch
+	 * terminal, vendor release 2002 suffers from terrible slowness
+	 * when drawing dashed arcs with thick lines.
+	 */
+	if (strcmp (ServerVendor (dpy),
+		    "DECWINDOWS (Compatibility String) "
+		    "Network Computing Devices Inc.") == 0
+	    && ProtocolVersion (dpy) == 11)
+	    shieldDrawMode = 1;
+    }
+    shieldDrawMode = shieldDrawMode ? LineSolid : LineOnOffDash;
+    radarPlayerRectFN = (mono ? XDrawRectangle : XFillRectangle);
 
     if (Parse_colors(DefaultColormap(dpy, DefaultScreen(dpy))) == -1) {
 	printf("Color parsing failed\n");
@@ -560,6 +635,60 @@ int Init_window(void)
     talk_created = false;
     talk_mapped = false;
     talk_str[0] = '\0';
+    talk_cursor.point = 0;
+
+
+    /*
+     * Get toplevel geometry.
+     */
+    top_flags = 0;
+    if (geometry != NULL && geometry[0] != '\0') {
+	mask = XParseGeometry(geometry, &x, &y, &w, &h);
+    } else {
+	mask = 0;
+    }
+    if ((mask & WidthValue) != 0) {
+	top_width = w;
+	top_flags |= USSize;
+    } else {
+	top_width = DEF_TOP_WIDTH;
+	top_flags |= PSize;
+    }
+    LIMIT(top_width, MIN_TOP_WIDTH, MAX_TOP_WIDTH);
+    if ((mask & HeightValue) != 0) {
+	top_height = h;
+	top_flags |= USSize;
+    } else {
+	top_height = DEF_TOP_HEIGHT;
+	top_flags |= PSize;
+    }
+    LIMIT(top_height, MIN_TOP_HEIGHT, MAX_TOP_HEIGHT);
+    if ((mask & XValue) != 0) {
+	if ((mask & XNegative) != 0) {
+	    top_x = DisplayWidth(dpy, DefaultScreen(dpy)) - top_width + x;
+	} else {
+	    top_x = x;
+	}
+	top_flags |= USPosition;
+    } else {
+	top_x = (DisplayWidth(dpy, DefaultScreen(dpy)) - top_width) /2;
+	top_flags |= PPosition;
+    }
+    if ((mask & YValue) != 0) {
+	if ((mask & YNegative) != 0) {
+	    top_y = DisplayHeight(dpy, DefaultScreen(dpy)) - top_height + y;
+	} else {
+	    top_y = y;
+	}
+	top_flags |= USPosition;
+    } else {
+	top_y = (DisplayHeight(dpy, DefaultScreen(dpy)) - top_height) /2;
+	top_flags |= PPosition;
+    }
+    if (geometry != NULL) {
+	free(geometry);
+	geometry = NULL;
+    }
 
 
     /*
@@ -570,22 +699,13 @@ int Init_window(void)
     mask |= CWBackPixel;
     sattr.border_pixel = colors[WHITE].pixel;
     mask |= CWBorderPixel;
-    sattr.colormap = (colormap != 0)
-	? colormap
-	: DefaultColormap(dpy, DefaultScreen(dpy));
-    mask |= CWColormap;
-    if (version < 0x3041) {
-	top_width = DEF_TOP_WIDTH;
-	top_height = DEF_TOP_HEIGHT;
-    } else {
-	top_width = DisplayWidth(dpy, DefaultScreen(dpy));
-	top_height = DisplayHeight(dpy, DefaultScreen(dpy));
-	LIMIT(top_width, MIN_TOP_WIDTH, MAX_TOP_WIDTH);
-	LIMIT(top_height, MIN_TOP_HEIGHT, MAX_TOP_HEIGHT);
+    if (colormap != 0) {
+	sattr.colormap = colormap;
+	mask |= CWColormap;
     }
     top = XCreateWindow(dpy,
 			DefaultRootWindow(dpy),
-			0, 0,
+			top_x, top_y,
 			top_width, top_height,
 			0, dispDepth,
 			InputOutput, visual,
@@ -623,6 +743,12 @@ int Init_window(void)
 	= XCreateGC(dpy, top, values, &xgc);
     textGC
 	= XCreateGC(dpy, top, values, &xgc);
+    talkGC
+	= XCreateGC(dpy, top, values, &xgc);
+    keyListGC
+	= XCreateGC(dpy, top, values, &xgc);
+    motdGC
+	= XCreateGC(dpy, top, values, &xgc);
     gc
 	= XCreateGC(dpy, top, values, &xgc);
     XSetBackground(dpy, gc, colors[BLACK].pixel);
@@ -633,15 +759,21 @@ int Init_window(void)
      * Set fonts
      */
     gameFont
-	= Set_font(dpy, gc, gameFontName);
+	= Set_font(dpy, gc, gameFontName, "gameFont");
     messageFont
-	= Set_font(dpy, messageGC, messageFontName);
+	= Set_font(dpy, messageGC, messageFontName, "messageFont");
     scoreListFont
-	= Set_font(dpy, scoreListGC, scoreListFontName);
+	= Set_font(dpy, scoreListGC, scoreListFontName, "scoreListFont");
     buttonFont
-	= Set_font(dpy, buttonGC, buttonFontName);
+	= Set_font(dpy, buttonGC, buttonFontName, "buttonFont");
     textFont
-	= Set_font(dpy, textGC, textFontName);
+	= Set_font(dpy, textGC, textFontName, "textFont");
+    talkFont
+	= Set_font(dpy, talkGC, talkFontName, "talkFont");
+    keyListFont
+	= Set_font(dpy, keyListGC, keyListFontName, "keyListFont");
+    motdFont
+	= Set_font(dpy, motdGC, motdFontName, "motdFont");
 
     XSetState(dpy, gc,
 	      WhitePixel(dpy, DefaultScreen(dpy)),
@@ -692,10 +824,12 @@ int Init_window(void)
 	buttonColor = BLACK;
 	windowColor = BLACK;
 	borderColor = WHITE;
+	hudColor    = WHITE;
     } else {
 	windowColor = BLUE;
 	buttonColor = RED;
 	borderColor = WHITE;
+	hudColor    = 2;
     }
 
     draw_width = top_width - (256 + 2);
@@ -738,6 +872,10 @@ int Init_window(void)
 			      "CONFIG", Config_callback, NULL);
     Widget_add_pulldown_entry(menu_button,
 			      "SCORE", Score_callback, NULL);
+    Widget_add_pulldown_entry(menu_button,
+			      "PLAYER", Player_callback, NULL);
+    Widget_add_pulldown_entry(menu_button,
+			      "MOTD", Motd_callback, NULL);
     Widget_map_sub(button_form);
 
     /* Create score list window */
@@ -749,7 +887,7 @@ int Init_window(void)
 			      colors[windowColor].pixel);
 
     /*
-     * Selecting events the we can handle.
+     * Selecting the events we can handle.
      */
     XSelectInput(dpy, top,
 		 KeyPressMask | KeyReleaseMask
@@ -776,17 +914,19 @@ int Init_window(void)
 						   (char *)icon_bits,
 						   icon_width, icon_height);
 
-	xsh.flags = (PPosition|PSize|PMinSize|PMaxSize|PBaseSize|PResizeInc);
+	xsh.flags = (top_flags|PMinSize|PMaxSize|PBaseSize|PResizeInc);
 	xsh.width = top_width;
-	xsh.base_width = xsh.min_width = MIN_TOP_WIDTH;
-	xsh.max_width = (version >= 0x3041) ? MAX_TOP_WIDTH : MIN_TOP_WIDTH;
+	xsh.base_width =
+	xsh.min_width = MIN_TOP_WIDTH;
+	xsh.max_width = MAX_TOP_WIDTH;
 	xsh.width_inc = 1;
 	xsh.height = top_height;
-	xsh.base_height = xsh.min_height = MIN_TOP_HEIGHT;
-	xsh.max_height = (version >= 0x3041) ? MAX_TOP_HEIGHT : MIN_TOP_HEIGHT;
+	xsh.base_height =
+	xsh.min_height = MIN_TOP_HEIGHT;
+	xsh.max_height = MAX_TOP_HEIGHT;
 	xsh.height_inc = 1;
-	xsh.x = (DisplayWidth(dpy, DefaultScreen(dpy)) - xsh.width) /2;
-	xsh.y = (DisplayHeight(dpy, DefaultScreen(dpy)) - xsh.height) /2;
+	xsh.x = top_x;
+	xsh.y = top_y;
 
 	xclh.res_name = NULL;	/* NULL: Automatically uses Argv[0], */
 	xclh.res_class = "XPilot"; /* stripped of directory prefixes. */
@@ -800,8 +940,11 @@ int Init_window(void)
 	/*
 	 * Now initialize icon and window title name.
 	 */
-	sprintf(msg,
-		"Successful connection to server at \"%s\".", servername);
+	if (titleFlip)
+	    sprintf(msg, "Successful connection to server at \"%s\".",
+		    servername);
+	else
+	    sprintf(msg, "%s -- Server at \"%s\".", TITLE, servername);
 	XStoreName(dpy, top, msg);
 
 	sprintf(msg, "%s:%s", name, servername);
@@ -843,11 +986,7 @@ int Init_window(void)
     XMapWindow(dpy, top);
 
 
-#if defined(__apollo)
-    XFlush(dpy);
-#else
     XSync(dpy, False);
-#endif
 
     return 0;
 }
@@ -956,16 +1095,27 @@ int DrawShadowText(Display* dpy, Window w, GC gc,
 }
 
 
-#define NUM_ABOUT_PAGES	3
+#define NUM_ABOUT_PAGES		4
+
+/*
+ * This variable tells us what item comes last on page 0.  If -1 it hasn't
+ * been initialized yet (page 0 needs exposing to do this).  If it is
+ * NUM_ITEMS-1 then there is no need to split to page and the NEXT and PREV
+ * keys will automatically skip that page.
+ */
+static int itemsplit = -1;
 
 void Expose_about_window(void)
 {
+    int	i, y, old_y, box_start, box_end, first, last;
+
     XClearWindow(dpy, about_w);
 
     switch (about_page) {
-    case 0: {
-	int	i, y, old_y, box_start, box_end;
-	y = DrawShadowText(dpy, about_w, textGC,
+    case 0:
+    case 1:
+	if (about_page == 0) {
+	    y = DrawShadowText(dpy, about_w, textGC,
 			   BORDER, BORDER,
 			   "BONUS ITEMS\n"
 			   "\n"
@@ -976,10 +1126,21 @@ void Expose_about_window(void)
 			   "new equipment.  If a fighter explodes, some of "
 			   "its equipment might be found among the debris.",
 			   colors[WHITE].pixel, colors[BLACK].pixel);
+	    first = 0;
+	    last = (itemsplit == -1) ? (NUM_ITEMS-1) : itemsplit;
+	} else {
+	    y = DrawShadowText(dpy, about_w, textGC,
+			   BORDER, BORDER,
+			   "BONUS ITEMS CONTINUED\n",
+			   colors[WHITE].pixel, colors[BLACK].pixel);
+	    first = itemsplit+1;
+	    last = (NUM_ITEMS-1);
+	}
+
 	y += BORDER;
 	box_start = y;
 	y += BORDER / 2;
-	for (i=0; i<NUM_ITEMS; i++) {
+	for (i = first; i <= last; i++) {
 
 	    y += BORDER / 2;
 
@@ -993,7 +1154,7 @@ void Expose_about_window(void)
 		y = old_y + 2 * ITEM_TRIANGLE_SIZE;
 	    }
 	    box_end = y + BORDER / 2;
-	    if (i == NUM_ITEMS - 1) {
+	    if (i == last) {
 		box_end += BORDER / 2;
 	    }
 
@@ -1007,13 +1168,38 @@ void Expose_about_window(void)
 		       old_y + ITEM_TRIANGLE_SIZE);
 	    XSetForeground(dpy, textGC, colors[WHITE].pixel);
 
+	    /*
+	     * Check for items overlapping button window, if so then
+	     * remove this item, set itemsplit to previous item and
+	     * stop adding more items.
+	     */
+	    if (about_page == 0 && itemsplit == -1
+		&& box_end >= (ABOUT_WINDOW_HEIGHT - BORDER * 2 - 4
+			       - (2*BTN_BORDER + buttonFont->ascent
+				  + buttonFont->descent))) {
+		itemsplit = i-1;
+		XSetForeground(dpy, textGC, colors[windowColor].pixel);
+		XFillRectangle(dpy, about_w, textGC,
+			       BORDER, box_start,
+			       ABOUT_WINDOW_WIDTH, box_end - box_start);
+		XSetForeground(dpy, textGC, colors[WHITE].pixel);
+		break;
+	    }
+
 	    y = box_end;
 	    box_start = box_end;
+		
 	}
-    }
+	/*
+	 * No page split, obviously font is small enough or not enough
+	 * items.
+	 */
+	if (about_page == 0 && itemsplit == -1) {
+	    itemsplit = NUM_ITEMS-1;
+	}
 	break;
 	    
-    case 1:
+    case 2:
 	DrawShadowText(dpy, about_w, textGC,
 	BORDER, BORDER,
 	"GAME OBJECTIVE\n"
@@ -1036,12 +1222,12 @@ void Expose_about_window(void)
 	colors[WHITE].pixel, colors[BLACK].pixel);
 	break;
 
-    case 2:
+    case 3:
 	DrawShadowText(dpy, about_w, textGC,
 	BORDER, BORDER,
 	"ABOUT XPILOT\n"
 	"\n"
-	"XPilot is still not a finished product, so please apology for "
+	"XPilot is still not a finished product, so apologies for "
 	"any bugs etc.  However, if you find any, we would greatly "
 	"appreciate that you reported to us.\n"
 	"\n"
@@ -1082,10 +1268,10 @@ static void createAboutWindow(void)
     mask |= CWBackPixel;
     sattr.border_pixel = colors[borderColor].pixel;
     mask |= CWBorderPixel;
-    sattr.colormap = (colormap != 0)
-	? colormap
-	: DefaultColormap(dpy, DefaultScreen(dpy));
-    mask |= CWColormap;
+    if (colormap != 0) {
+	sattr.colormap = colormap;
+	mask |= CWColormap;
+    }
     sattr.backing_store = Always;
     mask |= CWBackingStore;
 
@@ -1163,9 +1349,9 @@ static void createKeysWindow(void)
 	/*
 	 * Make sure the strings are empty and null terminated.
 	 */
-	keyHelpList = malloc(1);
+	keyHelpList = (char *)malloc(1);
 	keyHelpList[0] = '\0';
-	keyHelpDesc = malloc(1);
+	keyHelpDesc = (char *)malloc(1);
 	keyHelpDesc[0] = '\0';
 
 	/*
@@ -1181,32 +1367,32 @@ static void createKeysWindow(void)
 	     */
 	    str = XKeysymToString(keyDefs[i].keysym);
 	    sizeList += strlen(str) + 1;
-	    keyHelpList = realloc(keyHelpList, sizeList);
+	    keyHelpList = (char *)realloc(keyHelpList, sizeList);
 	    strcat(keyHelpList, str);
 	    keyHelpList[sizeList-2] = '\n';
 	    keyHelpList[sizeList-1] = '\0';
 
 	    /* Store longest keysym name */
-	    len = XTextWidth(textFont, str, strlen(str));
+	    len = XTextWidth(keyListFont, str, strlen(str));
 	    if (len > maxKeyNameLen)
 		maxKeyNameLen = len;
 
 	    /*
 	     * Description of action invoked for this key
 	     */
-	    str = Get_keyhelpstring(keyDefs[i].key);
+	    if (!(str = Get_keyhelpstring(keyDefs[i].key))) continue;
 	    sizeDesc += strlen(str) + 1;
-	    keyHelpDesc = realloc(keyHelpDesc, sizeDesc);
+	    keyHelpDesc = (char *)realloc(keyHelpDesc, sizeDesc);
 	    strcat(keyHelpDesc, str);
 	    keyHelpDesc[sizeDesc-2] = '\n';
 	    keyHelpDesc[sizeDesc-1] = '\0';
 
 	    /* Store longest desc */
-	    len = XTextWidth(textFont, str, strlen(str));
+	    len = XTextWidth(keyListFont, str, strlen(str));
 	    if (len > maxKeyDescLen)
 		maxKeyDescLen = len;
 
-	    windowHeight += textFont->ascent + textFont->descent + 1;
+	    windowHeight += keyListFont->ascent + keyListFont->descent + 1;
 	}
     }
 
@@ -1226,10 +1412,10 @@ static void createKeysWindow(void)
     mask |= CWBackPixel;
     sattr.border_pixel = colors[borderColor].pixel;
     mask |= CWBorderPixel;
-    sattr.colormap = (colormap != 0)
-	? colormap
-	: DefaultColormap(dpy, DefaultScreen(dpy));
-    mask |= CWColormap;
+    if (colormap != 0) {
+	sattr.colormap = colormap;
+	mask |= CWColormap;
+    }
     sattr.backing_store = Always;
     mask |= CWBackingStore;
 
@@ -1271,10 +1457,10 @@ void Expose_keys_window(void)
 {
     XClearWindow(dpy, keys_w);
 
-    DrawShadowText(dpy, keys_w, textGC,
+    DrawShadowText(dpy, keys_w, keyListGC,
 		   BORDER, BORDER, keyHelpList,
 		   colors[WHITE].pixel, colors[BLACK].pixel);
-    DrawShadowText(dpy, keys_w, textGC,
+    DrawShadowText(dpy, keys_w, keyListGC,
 		   KeyDescOffset, BORDER, keyHelpDesc,
 		   colors[WHITE].pixel, colors[BLACK].pixel);
 }
@@ -1334,12 +1520,16 @@ void About(Window w)
 	XUnmapWindow(dpy, about_w);
     } else if (w == about_next_b) {
 	about_page++;
-	if (about_page == NUM_ABOUT_PAGES)
+	if (about_page == 1 && itemsplit >= NUM_ITEMS-1)
+	    about_page++;
+	if (about_page >= NUM_ABOUT_PAGES)
 	    about_page = 0;
 	Expose_about_window();
     } else if (w == about_prev_b) {
 	about_page--;
-	if (about_page == -1)
+	if (about_page == 1 && itemsplit >= NUM_ITEMS-1)
+	    about_page--;
+	if (about_page <= -1)
 	    about_page = NUM_ABOUT_PAGES-1;
 	Expose_about_window();
     }
@@ -1390,6 +1580,21 @@ static int Config_callback(int widget_desc, void *data, char **str)
 static int Score_callback(int widget_desc, void *data, char **str)
 {
     Config(false);
+    if (showRealName != false) {
+	showRealName = false;
+	scoresChanged = 1;
+    }
+    return 0;
+}
+
+
+static int Player_callback(int widget_desc, void *data, char **str)
+{
+    Config(false);
+    if (showRealName != true) {
+	showRealName = true;
+	scoresChanged = 1;
+    }
     return 0;
 }
 
@@ -1423,18 +1628,24 @@ void Talk_cursor(bool visible)
 	return;
     }
     if (visible == false) {
-	XSetForeground(dpy, textGC, colors[BLACK].pixel);
-	XDrawString(dpy, talk_w, textGC,
+	XSetForeground(dpy, talkGC, colors[BLACK].pixel);
+	XDrawString(dpy, talk_w, talkGC,
 		    talk_cursor.offset + TALK_INSIDE_BORDER,
-		    textFont->ascent + TALK_INSIDE_BORDER,
+		    talkFont->ascent + TALK_INSIDE_BORDER,
 		    "_", 1);
-	XSetForeground(dpy, textGC, colors[WHITE].pixel);
+	XSetForeground(dpy, talkGC, colors[WHITE].pixel);
+	if (talk_cursor.point < strlen(talk_str)) {
+	    XDrawString(dpy, talk_w, talkGC,
+			talk_cursor.offset + TALK_INSIDE_BORDER,
+			talkFont->ascent + TALK_INSIDE_BORDER,
+			&talk_str[talk_cursor.point], 1);
+	}
 	talk_cursor.visible = false;
     } else {
-	talk_cursor.offset = XTextWidth(textFont, talk_str, strlen(talk_str));
-	XDrawString(dpy, talk_w, textGC,
+	talk_cursor.offset = XTextWidth(talkFont, talk_str, talk_cursor.point);
+	XDrawString(dpy, talk_w, talkGC,
 		    talk_cursor.offset + TALK_INSIDE_BORDER,
-		    textFont->ascent + TALK_INSIDE_BORDER,
+		    talkFont->ascent + TALK_INSIDE_BORDER,
 		    "_", 1);
 	talk_cursor.visible = true;
     }
@@ -1450,6 +1661,11 @@ void Talk_map_window(bool map)
 	}
 	XMapWindow(dpy, talk_w);
 	talk_mapped = true;
+
+	XWarpPointer(dpy, None, talk_w,
+		     0, 0, 0, 0,
+		     TALK_WINDOW_WIDTH - 2,
+		     TALK_WINDOW_HEIGHT - 2);
     }
     else if (talk_created == true) {
 	XUnmapWindow(dpy, talk_w);
@@ -1463,16 +1679,17 @@ void Talk_event(XEvent *event)
 {
     char		ch;
     bool		cursor_visible = talk_cursor.visible;
-    int			i, count, oldlen, newlen, oldwidth, newwidth;
+    int			count, oldlen, newlen, onewidth, oldwidth;
     KeySym		keysym;
     XComposeStatus	compose;
+    char		new_str[MAX_CHARS];
 
     switch (event->type) {
 
     case Expose:
 	XClearWindow(dpy, talk_w);
-	XDrawString(dpy, talk_w, textGC,
-		    TALK_INSIDE_BORDER, textFont->ascent + TALK_INSIDE_BORDER,
+	XDrawString(dpy, talk_w, talkGC,
+		    TALK_INSIDE_BORDER, talkFont->ascent + TALK_INSIDE_BORDER,
 		    talk_str, strlen(talk_str));
 	if (cursor_visible == true) {
 	    talk_cursor.visible = false;
@@ -1481,76 +1698,236 @@ void Talk_event(XEvent *event)
 	break;
 
     case KeyRelease:
+	/*
+	 * Nothing to do.
+	 * We may want to make some kind of key repeat ourselves.
+	 * Some day...
+	 */
 	break;
 
     case KeyPress:
+	onewidth = XTextWidth(talkFont, talk_str, 1);
 	count = XLookupString(&event->xkey, &ch, 1, &keysym, &compose);
-	if (count == NoSymbol || ch == '\0') {
-	    /**/
+	if (count == NoSymbol) {
+	    break;
 	}
-	else if (ch == '\r' || ch == '\n') {
+
+	switch (ch) {
+	case '\0':
+	    /*
+	     * ?  Ignore.
+	     */
+	    break;
+
+	case '\r':
+	case '\n':
+	    /*
+	     * Return.  Send the talk message to the server if there is text.
+	     */
 	    if (talk_str[0] != '\0') {
-		if (version < 0x3030) {
-		    Add_message("<<Talking is not supported by this server>>");
-		} else {
-		    Net_talk(talk_str);
-		}
+		Net_talk(talk_str);
+		talk_cursor.point = 0;
 		talk_str[0] = '\0';
 	    }
 	    Talk_map_window(false);
-	}
-	else if (ch == '\033') {
+	    break;
+
+	case '\033':
+	    /*
+	     * Escape.  Cancel talking.
+	     */
 	    talk_str[0] = '\0';
+	    talk_cursor.point = 0;
 	    Talk_map_window(false);
-	}
-	else if (ch == '\b' || ch == '\177'
-		 || ch == CTRL('W') || ch == CTRL('U')) {
+	    break;
+
+	case CTRL('A'):
+	    /*
+	     * Put cursor at start of line.
+	     */
 	    Talk_cursor(false);
+	    talk_cursor.point = 0;
+	    Talk_cursor(true);
+	    break;
+
+	case CTRL('E'):
+	    /*
+	     * Put cursor at end of line.
+	     */
+	    Talk_cursor(false);
+	    talk_cursor.point = strlen(talk_str);
+	    Talk_cursor(true);
+	    break;
+
+	case CTRL('B'):
+	    /*
+	     * Put cursor one character back.
+	     */
+	    if (talk_cursor.point > 0) {
+		Talk_cursor(false);
+		talk_cursor.point--;
+		Talk_cursor(true);
+	    }
+	    break;
+
+	case CTRL('F'):
+	    /*
+	     * Put cursor one character forward.
+	     */
+	    if (talk_cursor.point < strlen(talk_str)) {
+		Talk_cursor(false);
+		talk_cursor.point++;
+		Talk_cursor(true);
+	    }
+	    break;
+
+	case '\b':
+	case '\177':
+	case CTRL('D'):
+	case CTRL('W'):
+	case CTRL('U'):
+	case CTRL('K'):
+	    /*
+	     * Erase characters.
+	     */
+	    Talk_cursor(false);
+
+	    strcpy(new_str, talk_str);
 	    oldlen = strlen(talk_str);
 	    newlen = oldlen;
+
+	    /*
+	     * Calculate text changes first without drawing.
+	     */
 	    if (ch == CTRL('W')) {
-		for (i = oldlen; i > 0 && talk_str[i - 1] == ' '; i--) {
+		/*
+		 * Word erase.
+		 * Erase whitespace first and then one word.
+		 */
+		while (newlen > 0 && talk_str[newlen - 1] == ' ') {
 		    newlen--;
 		}
-		for (; i > 0 && talk_str[i - 1] != ' '; i--) {
+		while (newlen > 0 && talk_str[newlen - 1] != ' ') {
 		    newlen--;
 		}
 	    }
 	    else if (ch == CTRL('U')) {
+		/*
+		 * Erase everything.
+		 */
 		newlen = 0;
 	    }
-	    else if (oldlen > 0) {
-		newlen = oldlen - 1;
+	    else if (ch == CTRL('K')) {
+		/*
+		 * Clear rest of the line.
+		 */
+		newlen = talk_cursor.point;
 	    }
-	    newwidth = XTextWidth(textFont, talk_str, newlen);
-	    XSetForeground(dpy, textGC, colors[BLACK].pixel);
-	    XDrawString(dpy, talk_w, textGC,
-			newwidth + TALK_INSIDE_BORDER,
-			textFont->ascent + TALK_INSIDE_BORDER,
-			&talk_str[newlen], oldlen - newlen);
-	    XSetForeground(dpy, textGC, colors[WHITE].pixel);
-	    talk_str[newlen] = '\0';
+	    else if (oldlen > 0) {
+		/*
+		 * Erase one character.
+		 */
+		newlen--;
+		if (ch != CTRL('D') || talk_cursor.point >= newlen) {
+		    if (talk_cursor.point > 0) {
+			talk_cursor.point--;
+		    }
+		}
+		strcpy(&new_str[talk_cursor.point],
+		       &talk_str[talk_cursor.point + 1]);
+	    }
+
+	    new_str[newlen] = '\0';
+	    if (talk_cursor.point > newlen) {
+		talk_cursor.point = newlen;
+	    }
+
+	    /*
+	     * Now reflect the text changes onto the screen.
+	     */
+	    if (newlen < oldlen) {
+		XSetForeground(dpy, talkGC, colors[BLACK].pixel);
+		XDrawString(dpy, talk_w, talkGC,
+			    talk_cursor.point * onewidth + TALK_INSIDE_BORDER,
+			    talkFont->ascent + TALK_INSIDE_BORDER,
+			    &talk_str[talk_cursor.point],
+			    oldlen - talk_cursor.point);
+		XSetForeground(dpy, talkGC, colors[WHITE].pixel);
+	    }
+	    if (talk_cursor.point < newlen) {
+		XDrawString(dpy, talk_w, talkGC,
+			    talk_cursor.point * onewidth + TALK_INSIDE_BORDER,
+			    talkFont->ascent + TALK_INSIDE_BORDER,
+			    &new_str[talk_cursor.point],
+			    newlen - talk_cursor.point);
+	    }
 	    Talk_cursor(cursor_visible);
-	}
-	else if ((ch & 0x7F) != ch || isprint(ch)) {
+
+	    strcpy(talk_str, new_str);
+
+	    break;
+
+	default:
+	    if ((ch & 0x7F) == ch && !isprint(ch)) {
+		/*
+		 * Unknown special character.
+		 */
+		break;
+	    }
+
 	    oldlen = strlen(talk_str);
-	    oldwidth = XTextWidth(textFont, talk_str, oldlen);
+	    oldwidth = XTextWidth(talkFont, talk_str, oldlen);
 	    if (oldlen >= MAX_CHARS - 2
 		|| oldwidth >= TALK_WINDOW_WIDTH - 2*TALK_INSIDE_BORDER - 5) {
+		/*
+		 * No more space for new text.
+		 */
 		XBell(dpy, 100);
+		break;
 	    }
-	    else {
-		oldwidth = XTextWidth(textFont, talk_str, oldlen);
-		talk_str[oldlen] = ch;
-		talk_str[oldlen + 1] = '\0';
-		Talk_cursor(false);
-		XDrawString(dpy, talk_w, textGC,
-			    oldwidth + TALK_INSIDE_BORDER,
-			    textFont->ascent + TALK_INSIDE_BORDER,
-			    &talk_str[oldlen], 1);
-		Talk_cursor(cursor_visible);
+
+	    /*
+	     * Enter new text.
+	     */
+	    strcpy(new_str, talk_str);
+	    strcpy(&new_str[talk_cursor.point + 1],
+		   &talk_str[talk_cursor.point]);
+	    new_str[talk_cursor.point] = ch;
+	    newlen = oldlen + 1;
+
+	    /*
+	     * Reflect text changes onto screen.
+	     */
+	    Talk_cursor(false);
+	    if (talk_cursor.point < oldlen) {
+		/*
+		 * Erase old text from cursor to end of line.
+		 */
+		XSetForeground(dpy, talkGC, colors[BLACK].pixel);
+		XDrawString(dpy, talk_w, talkGC,
+			    talk_cursor.point * onewidth + TALK_INSIDE_BORDER,
+			    talkFont->ascent + TALK_INSIDE_BORDER,
+			    &talk_str[talk_cursor.point],
+			    oldlen - talk_cursor.point);
+		XSetForeground(dpy, talkGC, colors[WHITE].pixel);
 	    }
+	    XDrawString(dpy, talk_w, talkGC,
+			talk_cursor.point * onewidth + TALK_INSIDE_BORDER,
+			talkFont->ascent + TALK_INSIDE_BORDER,
+			&new_str[talk_cursor.point],
+			newlen - talk_cursor.point);
+	    talk_cursor.point++;
+	    Talk_cursor(cursor_visible);
+
+	    strcpy(talk_str, new_str);
+
+	    break;
 	}
+	XFlush(dpy);	/* needed in case we don't get frames to draw soon. */
+
+	/*
+	 * End of KeyPress.
+	 */
 	break;
 
     default:
@@ -1621,4 +1998,100 @@ int FatalError(Display *dpy)
      * It's already a fatal I/O error, nothing to cleanup.
      */
     exit(0);
+    return(0);
+}
+
+
+#define MAX_MOTD_SIZE	(30*1024)
+
+static char		*motd_buf;
+static int		motd_size;
+static int		motd_viewer = NO_WIDGET;
+static int		motd_auto_popup;
+
+static int Motd_callback(int widget_desc, void *data, char **str)
+{
+    if (motd_buf == NULL) {
+	motd_auto_popup = 0;
+	Net_ask_for_motd(0, MAX_MOTD_SIZE);
+	Net_flush();
+    }
+    else if (motd_viewer != NO_WIDGET) {
+	Widget_map(motd_viewer);
+    }
+    return 0;
+}
+
+
+int Handle_motd(long off, char *buf, int len, long filesize)
+{
+    int			i;
+    static char		no_motd_msg[] = "\nServer has no MOTD\n\n";
+
+    if (!motd_buf) {
+	motd_size = MIN(filesize, MAX_MOTD_SIZE);
+	i = MAX(motd_size, sizeof no_motd_msg) + 1;
+	if (!(motd_buf = (char *) malloc(i))) {
+	    error("No memory for MOTD");
+	    return -1;
+	}
+	memset(motd_buf, ' ', motd_size);
+	for (i = 39; i < motd_size; i += 40) {
+	    motd_buf[i] = '\n';
+	}
+    }
+    else if (filesize < motd_size) {
+	motd_size = filesize;
+	motd_buf[motd_size] = '\0';
+    }
+    if (off < motd_size && len > 0) {
+	if (off + len > motd_size) {
+	    len = motd_size - off;
+	}
+	memcpy(motd_buf + off, buf, len);
+    }
+    else if (len == 0 && off > 0) {
+	return 0;
+    }
+    if (motd_size == 0) {
+	if (motd_auto_popup) {
+	    if (motd_buf != NULL) {
+		free(motd_buf);
+		motd_buf = NULL;
+	    }
+	    return 0;
+	}
+	strcpy(motd_buf, no_motd_msg);
+	motd_size = strlen(motd_buf);
+    }
+    if (motd_viewer == NO_WIDGET) {
+	char title[100];
+	sprintf(title, "XPilot motd from %s", servername);
+	motd_viewer =
+	    Widget_create_viewer(motd_buf,
+				 (off || len) ? (off + len) : strlen(motd_buf),
+				 2*DisplayWidth(dpy, DefaultScreen(dpy))/3,
+				 4*DisplayHeight(dpy, DefaultScreen(dpy))/5,
+				 2,
+				 title, "XPilot:motd",
+				 motdFont);
+	if (motd_viewer == NO_WIDGET) {
+	    errno = 0;
+	    error("Can't create MOTD viewer");
+	}
+    }
+    else if (len > 0) {
+	Widget_update_viewer(motd_viewer, motd_buf, off + len);
+    }
+
+    return 0;
+}
+
+int Startup_server_motd(void)
+{
+    if (autoServerMotdPopup) {
+	motd_auto_popup = 1;
+	return Net_ask_for_motd(0, MAX_MOTD_SIZE);
+    }
+    return 0;
 }

@@ -1,12 +1,24 @@
-/* $Id: syslimit.c,v 3.2 1993/06/28 20:54:25 bjoerns Exp $
+/* $Id: syslimit.c,v 3.6 1994/02/07 13:20:48 bjoerns Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
 #include <stdio.h>		/* Could be moved below the #ifdef, but then */
@@ -14,6 +26,7 @@
 				/* each time LIMIT_ACCESS isn't defined. */
 #ifdef	LIMIT_ACCESS
 
+#include <stdlib.h>
 #include <time.h>
 #include "types.h"
 
@@ -27,7 +40,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: syslimit.c,v 3.2 1993/06/28 20:54:25 bjoerns Exp $";
+    "@(#)$Id: syslimit.c,v 3.6 1994/02/07 13:20:48 bjoerns Exp $";
 #endif
 
 

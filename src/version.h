@@ -1,12 +1,24 @@
-/* $Id: version.h,v 3.20 1993/08/31 14:48:51 bjoerns Exp $
+/* $Id: version.h,v 3.42 1994/03/31 15:25:09 bert Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
 #ifndef	VERSION_H
@@ -23,9 +35,9 @@
  * the word "beta" or "alpha".
  */
 #define VERSION_MAJOR		"3"
-#define VERSION_MINOR		"0"
-#define VERSION_PATCHLEVEL	"4"
-#define VERSION_STATUS		"beta"
+#define VERSION_MINOR		"1"
+#define VERSION_PATCHLEVEL	"0"
+#define VERSION_STATUS		""
 
 /*
  * Don't change these
@@ -33,13 +45,14 @@
 #define VERSION		\
 	VERSION_MAJOR "." VERSION_MINOR "." VERSION_PATCHLEVEL VERSION_STATUS
 #define TITLE		"XPilot " VERSION
+#define AUTHORS		"Bjørn Stabell, Ken Ronny Schouten & Bert Gÿsbers"
 
 #if defined(__hpux)
-#   pragma COPYRIGHT_DATE	"1991-93"
-#   pragma COPYRIGHT	"Bjørn Stabell, Ken Ronny Schouten & Bert Gÿsbers"
-#   pragma VERSIONID	TITLE
+#   pragma COPYRIGHT_DATE	"1991-94"
+#   pragma COPYRIGHT		AUTHORS
+#   pragma VERSIONID		TITLE
 #endif
 
 #define COPYRIGHT	\
-	"© 1991-93 by Bjørn Stabell, Ken Ronny Schouten & Bert Gÿsbers" 
+	"© 1991-94 by Bjørn Stabell, Ken Ronny Schouten & Bert Gÿsbers" 
 #endif

@@ -13,7 +13,7 @@
 COPYRIGHT & DISCLAIMER STUFF:
 \\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-Copyright (C) 1991-93 by
+Copyright (C) 1991-94 by
 
 	Bjoern Stabell (bjoerns@staff.cs.uit.no),
 	Ken Ronny Schouten (kenrsc@stud.cs.uit.no) and
@@ -36,24 +36,41 @@ or less up to date.
 
 
 
+VMS:
+\\\\
+
+*   VMS users should examine the VMS subdirectory and read the README.VMS
+    which is in there.
+
+
 REQUIREMENTS:
 \\\\\\\\\\\\\
 
 XPilot require the following resources:
 
-    - An ANSI compiler  (gcc with gcc-includes installed should work just fine)
+    - An ANSI compiler  (gcc with gcc-includes installed should work just fine,
+                         though many default compilers (like sun's) are NOT
+                         ANSI so check and double check that the compiler
+                         you plan to use is ANSI.  About 95% of all the
+                         problems reported is because users are not using
+                         an ANSI compiler!)
     - X11               (only R4 and R5 tested)
 
 Also note that XPilot generates heavy netload and isn't gentle with the X
 server, so a fast machine in a fast network is the ideal situation.
 
 
-
 INSTALLATION:
 \\\\\\\\\\\\\
 
-*   In the src directory, edit the config.h and Imakefile files to suit
-    your environment.  If you don't have Imake, you can use Makefile.std
+*   Change current directory to the src directory.
+
+*   Edit the config.h and Imakefile files to suit your environment.
+    You must define where you will put the XPilot lib directory and
+    possibly the XPilot maps directory too if it will not be in the
+    lib directory.  Also, there are likely to be some compiler
+    flags which you may need to enable.
+    If you don't have Imake, you can use Makefile.std
     (just rename it to Makefile and type 'make' for more info).
 
 *   If you have Imake, issue the following command:
@@ -71,8 +88,8 @@ INSTALLATION:
 
         make
 
-    If you get lots of parse errors, then verify that you're using an
-    ANSI compiler.
+    If you get lots of errors, verify that you're using an ANSI compiler.
+    (USING AN ANSI COMPILER IS ABSOLUTELY VITAL!!!!!!!!!)
 
     If you're compiling with gcc and get conflicting types for `abort'
     and `exit', check that your include files has prototypes and if not,
@@ -113,13 +130,18 @@ INSTALLATION:
 MISCELLANEOUS INFORMATION:
 \\\\\\\\\\\\\\\\\\\\\\\\\\
 
-Please refer to the manuals in the man6 directory for further reading.  If
-you're completely stuck, found a bug or just want to chat :), e-mail us at:
+See the manuals in the man6 directory for further reading.  If you're
+completely stuck, found a bug or just want to chat :), e-mail us at:
 
         xpilot@cs.uit.no
 
 Remember to include the version of XPilot, your platform, the symptoms
 and a fix (if you have one) when reporting bugs.
 
+Check out the contrib directory and the contrib/xpmtp subdirectory for
+some extra nifty programs.  Don't forget to get xmapedit from ftp.cs.uit.no.
+
 There is a mailing list for XPilot - please send an email to
 xpilot-request@cs.uit.no with subject `info' if you want to know more.
+
+There is a newsgroup for XPilot: alt.games.xpilot.

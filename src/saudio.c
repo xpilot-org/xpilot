@@ -1,21 +1,35 @@
-/* $Id: saudio.c,v 3.4 1993/08/19 07:35:22 kenrsc Exp $
+/* $Id: saudio.c,v 3.11 1994/02/07 13:20:40 bjoerns Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
  *
- *	This piece of code was provided by Greg Renda (greg@ncd.com).
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
+/* This piece of code was provided by Greg Renda (greg@ncd.com). */
 
+#define SERVER
+#include <stdlib.h>
 #include "global.h"
+#include "netserver.h"
 
 #define SOUND_RANGE_FACTOR	0.5		/* factor to increase sound
 						 * range by */
-#define SOUND_DEFAULT_RANGE	CENTER		/* from draw.h (384) */
+#define SOUND_DEFAULT_RANGE	(BLOCK_SZ*15)
 #define SOUND_MAX_VOLUME	100
 #define SOUND_MIN_VOLUME	10
 

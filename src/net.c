@@ -1,26 +1,48 @@
-/* $Id: net.c,v 3.9 1993/08/16 17:03:23 kenrsc Exp $
+/* $Id: net.c,v 3.20 1994/03/21 09:03:42 bert Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
+#ifdef VMS
+#include <unixio.h>
+#include <unixlib.h>
+#else
 #include <unistd.h>
+#endif
 #include <stdlib.h>
 #include <stdio.h>
 #include <errno.h>
 #include <sys/types.h>
-#if defined(__hpux)
+#if defined(__hpux) || defined(VMS)
 #include <time.h>
 #else
 #include <sys/time.h>
 #endif
+#ifdef VMS
+#include <socket.h>
+#include <in.h>
+#else
 #include <sys/socket.h>
 #include <netinet/in.h>
+#endif
 #include <netdb.h>
 
 #include "version.h"
@@ -33,7 +55,7 @@ int last_packet_of_frame;
 
 int Sockbuf_init(sockbuf_t *sbuf, int sock, int size, int state)
 {
-    if ((sbuf->buf = sbuf->ptr = malloc(size)) == NULL) {
+    if ((sbuf->buf = sbuf->ptr = (char *) malloc(size)) == NULL) {
 	return -1;
     }
     sbuf->sock = sock;
@@ -102,7 +124,7 @@ int Sockbuf_advance(sockbuf_t *sbuf, int len)
 	sbuf->len = 0;
 	sbuf->ptr = sbuf->buf;
     } else {
-#if defined(__hpux) || defined(__apollo) || defined(SVR4) || defined(_SEQUENT_)
+#if defined(__hpux) || defined(VMS) || defined(__apollo) || defined(SVR4) || defined(_SEQUENT_) || defined(SYSV)
 	memmove(sbuf->buf, sbuf->buf + len, sbuf->len - len);
 #else
 	bcopy(sbuf->buf + len, sbuf->buf, sbuf->len - len);
@@ -192,7 +214,11 @@ int Sockbuf_flush(sockbuf_t *sbuf)
 		Sockbuf_clear(sbuf);
 		return -1;
 	    }
-	    error("send (%d)", i);
+	    { static int send_err;
+		if ((send_err++ & 0x3F) == 0) {
+		    error("send (%d)", i);
+		}
+	    }
 	    if (GetSocketError(sbuf->sock) == -1) {
 		error("GetSocketError send");
 		return -1;
@@ -303,7 +329,11 @@ int Sockbuf_read(sockbuf_t *sbuf)
 		error("Can't recv on socket");
 		return -1;
 	    }
-	    error("recv (%d)", i);
+	    { static int recv_err;
+		if ((recv_err++ & 0x3F) == 0) {
+		    error("recv (%d)", i);
+		}
+	    }
 	    if (GetSocketError(sbuf->sock) == -1) {
 		error("GetSocketError recv");
 		return -1;
@@ -535,9 +565,9 @@ int Packet_printf(va_alist)
     if (failure != 0) {
 	count = -1;
 	if (failure == PRINTF_SIZE) {
-#ifndef SILENT
+#if 0
 	    static int before;
-	    if (before++ == 0) {
+	    if ((before++ & 0x0F) == 0) {
 		printf("Write socket buffer not big enough (%d,%d,\"%s\")\n",
 		    sbuf->size, sbuf->len, fmt);
 	    }
@@ -592,8 +622,7 @@ int Packet_scanf(va_alist)
     unsigned long	*ulptr;
     float		*fptr;
     char		*cptr,
-			*str,
-			*buf;
+			*str;
     va_list		ap;
 #if !STDVA
     char		*fmt;
@@ -791,7 +820,8 @@ int Packet_scanf(va_alist)
 			 */
 #ifndef SILENT
 			errno = 0;
-			error("Max input string size exceeded while scanning");
+			error("String overflow while scanning (%d,%d)",
+			      k, max_str_size);
 #endif
 			if (BIT(sbuf->state, SOCKBUF_LOCK) != 0) {
 			    failure = 2;

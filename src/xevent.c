@@ -1,14 +1,27 @@
-/* $Id: xevent.c,v 3.16 1993/08/29 20:21:18 bjoerns Exp $
+/* $Id: xevent.c,v 3.30 1994/02/07 13:20:59 bjoerns Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
+#include <stdlib.h>
 #include <X11/Xproto.h>
 #include <X11/Xlib.h>
 #include <X11/Xos.h>
@@ -22,12 +35,13 @@
 #include "xinit.h"
 #include "draw.h"
 #include "keys.h"
+#include "packet.h"
 #include "bit.h"
 #include "setup.h"
 #include "netclient.h"
 #include "widget.h"
+#include "error.h"
 
-extern int		scoresChanged;
 extern setup_t		*Setup;
 
 static BITV_DECL(keyv, NUM_KEYS);
@@ -56,6 +70,12 @@ static keys_t Lookup_key(KeySym ks, bool reset)
 
 int Key_init(void)
 {
+    if (sizeof(keyv) != KEYBOARD_SIZE) {
+	error ("%s, %d: keyv size %d, KEYBOARD_SIZE is %d",
+	       __FILE__, __LINE__,
+	       sizeof(keyv), KEYBOARD_SIZE);
+	exit(1);
+    }
     memset(keyv, 0, sizeof keyv);
     return 0;
 }
@@ -65,11 +85,11 @@ int Key_update(void)
     return Send_keyboard(keyv);
 }
 
-void Key_event(XEvent *event)
+static void Key_event(XEvent *event)
 {
     KeySym  	ks;
     keys_t	key;
-    bool	first_iteration = True, change = false;
+    bool	first_iteration = true, change = false;
 
     ks = XLookupKeysym(&event->xkey, 0);
 
@@ -78,11 +98,25 @@ void Key_event(XEvent *event)
 	if (event->type == KeyPress) { /* --- KEYPRESS --- */
 	    switch (key) {
 	    case KEY_ID_MODE:
-		showRealName = !showRealName;
-		scoresChanged = 1;
+		showRealName = showRealName ? false : true;
+		scoresChanged++;
 		continue;	/* server doesn't need to know */
 
+	    case KEY_SHIELD:
+		if (toggle_shield) {
+		    shields = !shields;
+		    if (shields) {
+			BITV_SET(keyv, key);
+		    } else {
+			BITV_CLR(keyv, key);
+		    }
+		    change = true;
+		    continue;
+		}
+		break;
+
 	    case KEY_REFUEL:
+	    case KEY_REPAIR:
 	    case KEY_TANK_NEXT:
 	    case KEY_TANK_PREV:
 		fuelCount = FUEL_NOTIFY;
@@ -100,6 +134,14 @@ void Key_event(XEvent *event)
 		Talk_map_window((talk_mapped == false) ? true : false);
 		continue;	/* server doesn't need to know */
 
+	    case KEY_TOGGLE_OWNED_ITEMS:
+		TOGGLE_BIT(instruments, SHOW_ITEMS);
+		continue;	/* server doesn't need to know */
+
+	    case KEY_TOGGLE_MESSAGES:
+		TOGGLE_BIT(instruments, SHOW_MESSAGES);
+		continue;	/* server doesn't need to know */
+
 	    default:
 		break;
 	    }
@@ -110,9 +152,18 @@ void Key_event(XEvent *event)
 	    switch (key) {
 	    case KEY_ID_MODE:
 	    case KEY_TALK:
+	    case KEY_TOGGLE_OWNED_ITEMS:
+	    case KEY_TOGGLE_MESSAGES:
 		continue;	/* server doesn't need to know */
 
+	    case KEY_SHIELD:
+		if (toggle_shield) {
+		    continue;
+		}
+		break;
+
 	    case KEY_REFUEL:
+	    case KEY_REPAIR:
 		fuelCount = FUEL_NOTIFY;
 		break;
 
@@ -128,12 +179,31 @@ void Key_event(XEvent *event)
     }
 }
 
+void Reset_shields(void)
+{
+    if (toggle_shield) {
+	BITV_SET(keyv, KEY_SHIELD);
+	Net_key_change();
+	shields = 1;
+    }
+}
+
+void Set_toggle_shield(int onoff)
+{
+    toggle_shield = onoff;
+    if (toggle_shield) {
+	shields = (BITV_ISSET(keyv, KEY_SHIELD) != 0);
+    }
+}
+
 int xevent(int new_input)
 {
     int			i, n, type;
     XEvent		event;
     XClientMessageEvent	*cmev;
     XConfigureEvent	*conf;
+    static int		talk_key_repeat_count;
+    static XEvent	talk_key_repeat_event;
 
 #ifdef SOUND
     audioEvents();
@@ -165,13 +235,24 @@ int xevent(int new_input)
 	    break;
 
 	case KeyPress:
+	    talk_key_repeat_count = 0;
 	case KeyRelease:
 	    if (event.xkey.window == top) {
 		Key_event(&event);
 	    }
 	    else if (event.xkey.window == talk_w) {
+		if (event.type == KeyPress) {
+		    talk_key_repeat_count = 1;
+		    talk_key_repeat_event = event;
+		}
+		else if (talk_key_repeat_count > 0
+		    && event.xkey.keycode
+			== talk_key_repeat_event.xkey.keycode) {
+		    talk_key_repeat_count = 0;
+		}
 		Talk_event(&event);
 	    }
+	    /* else : here we can add widget.c key uses. */
 	    break;
 
 	case ButtonPress:
@@ -179,6 +260,10 @@ int xevent(int new_input)
 		break;
 	    }
 	    Expose_button_window(BLACK, event.xbutton.window);
+	    break;
+
+	case MotionNotify:
+	    Widget_event(&event);
 	    break;
 
 	case ButtonRelease:
@@ -204,25 +289,38 @@ int xevent(int new_input)
 	    break;
 
 	case Expose:
-	    if (event.xexpose.count > 0)	/* We don't want any */
-		break;				/* subarea exposures */
-
 	    if (event.xexpose.window == players) {
-		players_exposed = true;
-		scoresChanged++;
+		if (event.xexpose.count == 0) {
+		    players_exposed = true;
+		    scoresChanged++;
+		}
 	    }
-	    else if (event.xexpose.window == about_w)
-		Expose_about_window();
-	    else if (event.xexpose.window == keys_w)
-		Expose_keys_window();
+	    else if (event.xexpose.window == about_w) {
+		if (event.xexpose.count == 0) {
+		    Expose_about_window();
+		}
+	    }
+	    else if (event.xexpose.window == keys_w) {
+		if (event.xexpose.count == 0) {
+		    Expose_keys_window();
+		}
+	    }
 	    else  if (event.xexpose.window == radar) {
-		radar_exposed = true;
-		Paint_world_radar();
+		if (event.xexpose.count == 0) {
+		    radar_exposed = true;
+		    Paint_world_radar();
+		}
 	    }
-	    else if (event.xexpose.window == talk_w)
-		Talk_event(&event);
-	    else if (Widget_event(&event) == 0)
-		Expose_button_window(RED, event.xexpose.window);
+	    else if (event.xexpose.window == talk_w) {
+		if (event.xexpose.count == 0) {
+		    Talk_event(&event);
+		}
+	    }
+	    else if (Widget_event(&event) == 0) {
+		if (event.xexpose.count == 0) {
+		    Expose_button_window(RED, event.xexpose.window);
+		}
+	    }
 	    break;
 
 	case EnterNotify:
@@ -249,11 +347,22 @@ int xevent(int new_input)
 
 	case ConfigureNotify:
 	    conf = &event.xconfigure;
-	    Resize(conf->window, conf->width, conf->height);
+	    if (conf->window == top) {
+		Resize(conf->window, conf->width, conf->height);
+	    }
+	    else {
+		Widget_event(&event);
+	    }
 	    break;
 
 	default:
 	    break;
+	}
+    }
+    if (talk_key_repeat_count > 0) {
+	if (talk_key_repeat_count++ >= FPS
+	    && talk_key_repeat_count % ((FPS + 3) / 4) == 0) {
+	    Talk_event(&talk_key_repeat_event);
 	}
     }
 

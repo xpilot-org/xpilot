@@ -1,14 +1,27 @@
-/* $Id: default.c,v 3.31 1993/09/02 13:23:23 bjoerns Exp $
+/* $Id: default.c,v 3.65 1994/03/30 16:54:17 bert Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
+#include "types.h"
 #include <X11/Xos.h>
 #include <X11/keysym.h>
 #ifdef	__apollo
@@ -16,17 +29,23 @@
 #endif
 #include <X11/Intrinsic.h>
 #include <sys/types.h>
-#include <sys/param.h>
+#ifdef VMS
+#include "strcasecmp.h"
+#include <unixio.h>
+#include <unixlib.h>
+#else
 #include <unistd.h>
+#include <sys/param.h>
+#endif
 #include <string.h>
 #include <ctype.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <errno.h>
+
 #include "version.h"
 #include "config.h"
 #include "const.h"
-#include "object.h"
 #include "client.h"
 #include "paint.h"
 #include "draw.h"
@@ -34,14 +53,15 @@
 #include "bit.h"
 #include "netclient.h"
 #include "xinit.h"
+#include "error.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.31 1993/09/02 13:23:23 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.65 1994/03/30 16:54:17 bert Exp $";
 #endif
 
-#ifndef PATH_MAX
-#define PATH_MAX	1024
+#ifndef MAXPATHLEN
+#define MAXPATHLEN	1024
 #endif
 
 /*
@@ -52,6 +72,9 @@ static char sourceid[] =
 #define SCORE_LIST_FONT		"-*-fixed-bold-*-*-*-15-*-*-*-c-*-iso8859-1"
 #define BUTTON_FONT		"-*-*-bold-o-*-*-14-*-*-*-*-*-iso8859-1"
 #define TEXT_FONT		"-*-*-bold-i-*-*-14-*-*-*-p-*-iso8859-1"
+#define TALK_FONT		"-*-fixed-bold-*-*-*-15-*-*-*-c-*-iso8859-1"
+#define KEY_LIST_FONT		"-*-fixed-medium-r-*-*-10-*-*-*-c-*-iso8859-1"
+#define MOTD_FONT		"-*-courier-bold-r-*--14-*-*-*-*-*-iso8859-1"
 
 static struct _keyResources
 {
@@ -66,7 +89,7 @@ static struct _keyResources
 	KEY_TURN_RIGHT,			"Turn right (clockwise)" },
     { "keyThrust",			"Shift_R Shift_L",
 	KEY_THRUST,			"Thrust" },
-    { "keyShield",			"space Meta_R",
+    { "keyShield",			"space Caps_Lock",
 	KEY_SHIELD,			"Raise shield" },
     { "keyFireShot",			"Return Linefeed",
 	KEY_FIRE_SHOT,			"Fire shot" },
@@ -76,30 +99,32 @@ static struct _keyResources
 	KEY_FIRE_TORPEDO,		"Fire unguided torpedo" },
     { "keyFireHeat",			"semicolon",
 	KEY_FIRE_HEAT,			"Fire heat seaking missile" },
-    { "keyFireNuke",			"n",
-	KEY_FIRE_NUKE,			"Fire nuclear missile" },
     { "keyFireLaser",			"slash",
 	KEY_FIRE_LASER,			"Activate laser beam" },
     { "keyDropMine",			"Tab",
 	KEY_DROP_MINE,			"Drop a mine (bomb)" },
     { "keyDetachMine",			"bracketright",
 	KEY_DETACH_MINE,		"Detach a mine" },
-    { "keyLockClose",			"Select Up Down",
+    { "keyLockClose",			"Select Up",
 	KEY_LOCK_CLOSE,			"Lock on closest player" },
+    { "keyLockNextClose",		"Down",
+	KEY_LOCK_NEXT_CLOSE,		"Lock on next closest player" },
     { "keyLockNext",			"Next Right",
 	KEY_LOCK_NEXT,			"Lock on next player" },
     { "keyLockPrev",			"Prior Left",
 	KEY_LOCK_PREV,			"Lock on previous player" },
-    { "keyRefuel",			"f Control_L Control_R Caps_Lock",
+    { "keyRefuel",			"f Control_L Control_R",
 	KEY_REFUEL,			"Refuel" },
+    { "keyRepair",			"f",
+	KEY_REPAIR,			"Repair target" },
     { "keyCloak",			"Delete BackSpace",
 	KEY_CLOAK,			"Toggle cloakdevice" },
     { "keyEcm",				"bracketleft",
 	KEY_ECM,			"Use ECM" },
     { "keySelfDestruct",		"q",
 	KEY_SELF_DESTRUCT,		"Toggle self destruct" },
-    { "keyIdMode",			"i",
-	KEY_ID_MODE,			"Toggle ID mode (show realname)" },
+    { "keyIdMode",			"u",
+	KEY_ID_MODE,			"Toggle User mode (show realname)" },
     { "keyPause",			"p Pause",
 	KEY_PAUSE,			"Toggle pause mode" },
     { "keySwapSettings",		"Escape",
@@ -116,22 +141,58 @@ static struct _keyResources
 	KEY_TANK_PREV,			"Shift to previous tank" },
     { "keyTankDetach",			"r",
 	KEY_TANK_DETACH,		"Detach tank" },
-    { "keyIncreasePower",		"KP_Multiply KP_F1",
+    { "keyIncreasePower",		"KP_Multiply",
 	KEY_INCREASE_POWER,		"Increase power" },
-    { "keyDecreasePower",		"KP_Divide KP_F2",
+    { "keyDecreasePower",		"KP_Divide",
 	KEY_DECREASE_POWER,		"Decrease power" },
-    { "keyIncreaseTurnspeed",		"KP_Add KP_F3",
+    { "keyIncreaseTurnspeed",		"KP_Add",
 	KEY_INCREASE_TURNSPEED,		"Increase turnspeed" },
-    { "keyDecreaseTurnspeed",		"KP_Subtract KP_F4",
+    { "keyDecreaseTurnspeed",		"KP_Subtract",
 	KEY_DECREASE_TURNSPEED,		"Decrease turnspeed" },
     { "keyTransporter",			"t",
 	KEY_TRANSPORTER,		"Use transporter" },
     { "keyTalk",			"m",
 	KEY_TALK,			"Enable/disable talk window" },
+    { "keyToggleNuclear",		"n",
+	KEY_TOGGLE_NUCLEAR,		"Toggle nuclear weapon mode" },
+    { "keyToggleCluster",		"c",
+	KEY_TOGGLE_CLUSTER,		"Toggle cluster weapon mode" },
+    { "keyToggleImplosion",		"i",
+	KEY_TOGGLE_IMPLOSION,		"Toggle implosion weapon mode" },
     { "keyToggleVelocity",		"v",
-	KEY_TOGGLE_VELOCITY,		"N/A" },
-    { "keyToggleCompass",		"c",
-	KEY_TOGGLE_COMPASS,		"N/A" }
+	KEY_TOGGLE_VELOCITY,		"Toggle explosion velocity mode" },
+    { "keyToggleMini",			"x",
+	KEY_TOGGLE_MINI,		"Toggle mini weapon mode" },
+    { "keyToggleSpread",		"z",
+	KEY_TOGGLE_SPREAD,		"Toggle spread weapon mode" },
+    { "keyTogglePower",			"b",
+	KEY_TOGGLE_POWER,		"Toggle power weapon mode" },
+    { "keyToggleCompass",		"y",
+	KEY_TOGGLE_COMPASS,		"Toggle HUD/radar compass lock" },
+    { "keyToggleAutoPilot",		"h",
+	KEY_TOGGLE_AUTOPILOT,		"Toggle automatic pilot mode" },
+    { "keyToggleLaser",			"l",
+	KEY_TOGGLE_LASER,		"Toggle laser modifier" },
+    { "keyEmergencyThrust",		"j",
+	KEY_EMERGENCY_THRUST,		"Pull emergency thrust handle" },
+    { "keyTractorBeam",			"comma",
+	KEY_TRACTOR_BEAM,		"Use tractor beam in attract mode" },
+    { "keyPressorBeam",			"period",
+	KEY_PRESSOR_BEAM,		"Use tractor beam in repulse mode" },
+    { "keyClearModifiers",		"k",
+	KEY_CLEAR_MODIFIERS,		"Clear current modifiers" },
+    { "keyLoadModifiers1",		"1",
+	KEY_LOAD_MODIFIERS_1,		"Load modifiers in bank 1" },
+    { "keyLoadModifiers2",		"2",
+	KEY_LOAD_MODIFIERS_2,		"Load modifiers in bank 2" },
+    { "keyLoadModifiers3",		"3",
+	KEY_LOAD_MODIFIERS_3,		"Load modifiers in bank 3" },
+    { "keyLoadModifiers4",		"4",
+	KEY_LOAD_MODIFIERS_4,		"Load modifiers in bank 4" },
+    { "keyToggleOwnedItems",		"o",
+	KEY_TOGGLE_OWNED_ITEMS,		"Toggle list of owned items on HUD" },
+    { "keyToggleMessages",		"0",
+	KEY_TOGGLE_MESSAGES,		"Toggle showing of messages" },
 };
 
 
@@ -144,11 +205,17 @@ static XrmOptionDescRec opts[] = {
     	XrmoptionSepArg,			NULL },
     { "-join",				".join",
 	XrmoptionNoArg,				"True" },
+    { "-noLocalMotd",			".noLocalMotd",
+	XrmoptionNoArg,				"True" },
+    { "-autoServerMotdPopup",		".autoServerMotdPopup",
+    	XrmoptionSepArg,			NULL },
     { "-list",				".list",
 	XrmoptionNoArg,				"True" },
     { "-team",				".team",
 	XrmoptionSepArg,			NULL },
     { "-display",			".display",
+    	XrmoptionSepArg,			NULL },
+    { "-geometry",			".geometry",
     	XrmoptionSepArg,			NULL },
     { "-shutdown",			".shutdown",
     	XrmoptionSepArg,			NULL },
@@ -162,6 +229,8 @@ static XrmOptionDescRec opts[] = {
     { "-audioServer",			".audioServer",
     	XrmoptionSepArg,			NULL },
 #endif
+    { "-shipShape",			".shipShape",
+    	XrmoptionSepArg,			NULL },
     { "-power",				".power",
     	XrmoptionSepArg,			NULL },
     { "-turnspeed",			".turnspeed",
@@ -170,9 +239,9 @@ static XrmOptionDescRec opts[] = {
     	XrmoptionSepArg,			NULL },
     { "-altPower",			".altPower",
     	XrmoptionSepArg,			NULL },
-    { "-altTurnspeed",			".altTurnspeed",
+    { "-altTurnSpeed",			".altTurnSpeed",
     	XrmoptionSepArg,			NULL },
-    { "-altTurnresistance",		".altTurnresistance",
+    { "-altTurnResistance",		".altTurnResistance",
     	XrmoptionSepArg,			NULL },
     { "-fuelNotify",			".fuelNotify",
     	XrmoptionSepArg,			NULL },
@@ -208,6 +277,10 @@ static XrmOptionDescRec opts[] = {
     	XrmoptionSepArg,			NULL },
     { "-outlineWorld",			".outlineWorld",
     	XrmoptionSepArg,			NULL },
+    { "-markingLights",			".markingLights",
+    	XrmoptionSepArg,			NULL },
+    { "-clock",				".clock",
+    	XrmoptionSepArg,			NULL },
     { "-gameFont",			".gameFont",
     	XrmoptionSepArg,			NULL },
     { "-scoreListFont",			".scoreListFont",
@@ -216,6 +289,12 @@ static XrmOptionDescRec opts[] = {
     	XrmoptionSepArg,			NULL },
     { "-textFont",			".textFont",
     	XrmoptionSepArg,			NULL },
+    { "-talkFont",			".talkFont",
+	XrmoptionSepArg,			NULL },
+    { "-keyListFont",			".keyListFont",
+	XrmoptionSepArg,			NULL },
+    { "-motdFont",			".motdFont",
+	XrmoptionSepArg,			NULL },
     { "-backGroundPointDist",		".backGroundPointDist",
 	XrmoptionSepArg,			NULL },
     { "-receiveWindowSize",		".receiveWindowSize",
@@ -268,6 +347,14 @@ static XrmOptionDescRec opts[] = {
     	XrmoptionSepArg,			NULL },
     { "-color15",			".color15",
     	XrmoptionSepArg,			NULL },
+    { "-modifierBank1",			".modifierBank1",
+    	XrmoptionSepArg,			NULL },
+    { "-modifierBank2",			".modifierBank2",
+    	XrmoptionSepArg,			NULL },
+    { "-modifierBank3",			".modifierBank3",
+    	XrmoptionSepArg,			NULL },
+    { "-modifierBank4",			".modifierBank4",
+    	XrmoptionSepArg,			NULL },
     { "-keyTurnLeft",			".keyTurnLeft",
 	XrmoptionSepArg,			NULL },
     { "-keyTurnRight",			".keyTurnRight",
@@ -284,8 +371,6 @@ static XrmOptionDescRec opts[] = {
 	XrmoptionSepArg,			NULL },
     { "-keyFireHeat",			".keyFireHeat",
 	XrmoptionSepArg,			NULL },
-    { "-keyFireNuke",			".keyFireNuke",
-	XrmoptionSepArg,			NULL },
     { "-keyFireLaser",			".keyFireLaser",
 	XrmoptionSepArg,			NULL },
     { "-keyDropMine",			".keyDropMine",
@@ -293,6 +378,8 @@ static XrmOptionDescRec opts[] = {
     { "-keyDetachMine",			".keyDetachMine",
 	XrmoptionSepArg,			NULL },
     { "-keyLockClose",			".keyLockClose",
+	XrmoptionSepArg,			NULL },
+    { "-keyLockNextClose",		".keyLockNextClose",
 	XrmoptionSepArg,			NULL },
     { "-keyLockNext",			".keyLockNext",
 	XrmoptionSepArg,			NULL },
@@ -336,9 +423,45 @@ static XrmOptionDescRec opts[] = {
 	XrmoptionSepArg,			NULL },
     { "-keyTalk",			".keyTalk",
 	XrmoptionSepArg,			NULL },
+    { "-keyToggleNuclear",		".keyToggleNuclear",
+	XrmoptionSepArg,			NULL },
+    { "-keyToggleCluster",		".keyToggleCluster",
+	XrmoptionSepArg,			NULL },
     { "-keyToggleVelocity",		".keyToggleVelocity",
 	XrmoptionSepArg,			NULL },
+    { "-keyToggleMini",			".keyToggleMini",
+	XrmoptionSepArg,			NULL },
+    { "-keyToggleSpread",		".keyToggleSpread",
+	XrmoptionSepArg,			NULL },
+    { "-keyTogglePower",		".keyTogglePower",
+	XrmoptionSepArg,			NULL },
     { "-keyToggleCompass",		".keyToggleCompass",
+	XrmoptionSepArg,			NULL },
+    { "-keyToggleAutoPilot",		".keyToggleAutoPilot",
+	XrmoptionSepArg,			NULL },
+    { "-keyToggleLaser",		".keyToggleLaser",
+	XrmoptionSepArg,			NULL },
+    { "-keyEmergencyThrust",		".keyEmergencyThrust",
+	XrmoptionSepArg,			NULL },
+    { "-keyTractorBeam",		".keyTractorBeam",
+	XrmoptionSepArg,			NULL },
+    { "-keyPressorBeam",		".keyPressorBeam",
+	XrmoptionSepArg,			NULL },
+    { "-keyClearModifiers",		".keyClearModifiers",
+	XrmoptionSepArg,			NULL },
+    { "-keyLoadModifiers1",		".keyLoadModifiers1",
+	XrmoptionSepArg,			NULL },
+    { "-keyLoadModifiers2",		".keyLoadModifiers2",
+	XrmoptionSepArg,			NULL },
+    { "-keyLoadModifiers3",		".keyLoadModifiers3",
+	XrmoptionSepArg,			NULL },
+    { "-keyLoadModifiers4",		".keyLoadModifiers4",
+	XrmoptionSepArg,			NULL },
+    { "-keyToggleOwnedItems",		".keyToggleOwnedItems",
+	XrmoptionSepArg,			NULL },
+    { "-keyToggleMessages",		".keyToggleMessages",
+	XrmoptionSepArg,			NULL },
+    { "-toggleShield",			".toggleShield",
 	XrmoptionSepArg,			NULL }
 };
 
@@ -354,7 +477,7 @@ static int ON(char *optval)
 char* Get_keyhelpstring(keys_t key)
 {
     int i;
-    char* str = "Oops";
+    char* str = NULL;
 
     for (i = 0; i < NELEM(keyResources); i++)
 	if (keyResources[i].key == key) {
@@ -369,7 +492,7 @@ char* Get_keyhelpstring(keys_t key)
 char* Get_keyResourceString(keys_t key)
 {
     int i;
-    char* str = "Oops";
+    char* str = NULL;
 
     for (i = 0; i < NELEM(keyResources); i++)
 	if (keyResources[i].key == key) {
@@ -448,8 +571,9 @@ static int Get_string_resource(XrmDatabase db, char *myName, char *myClass,
 			       unsigned size)
 {
     char		*src, *dst;
+    int			val;
 
-    Get_resource(db, myName, myClass, resource, fallback, result, size);
+    val = Get_resource(db, myName, myClass, resource, fallback, result, size);
     src = dst = result;
     while ((*src & 0x7f) == *src && isgraph(*src) == 0 && *src != '\0') {
 	src++;
@@ -458,6 +582,8 @@ static int Get_string_resource(XrmDatabase db, char *myName, char *myClass,
 	*dst++ = *src++;
     }
     *dst = '\0';
+
+    return val;
 }
 
 
@@ -499,7 +625,7 @@ static void Get_int_resource(XrmDatabase db, char *myName, char *myClass,
 
 
 static void Get_file_defaults(XrmDatabase *rDBptr,
-			       char *myName, char *myClass)
+			      char *myName, char *myClass)
 {
     int			len;
     char		*ptr,
@@ -511,6 +637,15 @@ static void Get_file_defaults(XrmDatabase *rDBptr,
     sprintf(path, "%s%s", LIBDIR, myClass);
     *rDBptr = XrmGetFileDatabase(path);
 
+#ifdef VMS
+    /*
+     * None of the paths generated will be valid VMS file names.
+     */
+    tmpDB = XrmGetFileDatabase("SYS$LOGIN:decw$xdefaults.dat");
+    XrmMergeDatabases(tmpDB, rDBptr);
+    tmpDB = XrmGetFileDatabase("DECW$USER_DEFAULTS:xpilot.dat");
+    XrmMergeDatabases(tmpDB, rDBptr);
+#else
     if (lang != NULL) {
 	sprintf(path, "/usr/lib/X11/%s/app-defaults/%s", lang, myClass);
 	if (access(path, 0) == -1) {
@@ -541,12 +676,12 @@ static void Get_file_defaults(XrmDatabase *rDBptr,
     }
     else if (home != NULL) {
 	if (lang != NULL) {
-	    sprintf(path, "%s/%s/%s", home, lang, myClass);
+	    sprintf(path, "%s/app-defaults/%s/%s", home, lang, myClass);
 	    if (access(path, 0) == -1) {
-		sprintf(path, "%s/%s", home, myClass);
+		sprintf(path, "%s/app-defaults/%s", home, myClass);
 	    }
 	} else {
-	    sprintf(path, "%s/%s", home, myClass);
+	    sprintf(path, "%s/app-defaults/%s", home, myClass);
 	}
 	tmpDB = XrmGetFileDatabase(path);
 	XrmMergeDatabases(tmpDB, rDBptr);
@@ -580,11 +715,12 @@ static void Get_file_defaults(XrmDatabase *rDBptr,
 	tmpDB = XrmGetFileDatabase(path);
 	XrmMergeDatabases(tmpDB, rDBptr);
     }
+#endif
 }
 
 
-void Parse_options(int *argcp, char **argvp, char *realName, char *host,
-		   int *port, int *my_team, int *list, int *join,
+void Parse_options(int *argcp, char **argvp, char *realName,
+		   int *port, int *my_team, int *list, int *join, int *noLocalMotd,
 		   char *nickName, char *dispName, char *shut_msg)
 {
     int			i,
@@ -597,7 +733,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 			*str,
 			*myName = "xpilot",
 			*myClass = "XPilot",
-			resValue[MAX_CHARS];
+			resValue[MSG_LEN];
     XrmDatabase		argDB, rDB;
 
     XrmInitialize();
@@ -611,7 +747,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
     for (i = 1; i < *argcp; i++) {
 	if (argvp[i][0] == '-') {
 	    errno = 0;
-	    error("Unknown option '%s'", argvp[i]);
+	    error("Unknown or incomplete option '%s'", argvp[i]);
 	    error("Type: %s -help to see a list of options", argvp[0]);
 	    exit(1);
 	}
@@ -634,11 +770,19 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
     if (Get_string_resource(argDB, myName, myClass, "display", NULL, dispName,
 			    MAX_DISP_LEN) == 0
 	|| dispName[0] == '\0') {
+#ifdef VMS
+	if ((ptr = getenv("DECW$DISPLAY")) != NULL) {
+#else
 	if ((ptr = getenv("DISPLAY")) != NULL) {
+#endif
 	    strncpy(dispName, ptr, MAX_DISP_LEN);
 	    dispName[MAX_DISP_LEN - 1] = '\0';
 	} else {
+#ifdef VMS
+	    strcpy(dispName, "::0.0");
+#else
 	    strcpy(dispName, ":0.0");
+#endif
 	}
     }
     if ((dpy = XOpenDisplay(dispName)) == NULL) {
@@ -656,8 +800,12 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 
     XrmMergeDatabases(argDB, &rDB);
 
-    Get_string_resource(rDB, myName, myClass, "name", realName, nickName,
-			MAX_NAME_LEN);
+    Get_string_resource(rDB, myName, myClass, "geometry", "", resValue,
+			sizeof resValue);
+    geometry = strdup(resValue);
+
+    Get_resource(rDB, myName, myClass, "name", realName, nickName,
+		 MAX_NAME_LEN);
     CAP_LETTER(nickName[0]);
     if (nickName[0] < 'A' || nickName[0] > 'Z') {
 	errno = 0;
@@ -673,22 +821,36 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 	*my_team = TEAM_NOT_SET;
     }
     team = *my_team;
+
     Get_int_resource(rDB, myName, myClass, "port", SERVER_PORT, port);
     Get_bool_resource(rDB, myName, myClass, "list", "False", list);
     Get_bool_resource(rDB, myName, myClass, "join", "False", join);
+    Get_bool_resource(rDB, myName, myClass, "noLocalMotd", "False",
+		      noLocalMotd);
+    Get_bool_resource(rDB, myName, myClass, "autoServerMotdPopup", "True", &i);
+    autoServerMotdPopup = (i != 0) ? true : false;
+
+    Get_resource(rDB, myName, myClass, "shipShape", "", resValue,
+		 sizeof resValue);
+    shipShape = strdup(resValue);
+    Validate_shape_str(shipShape);
 
     Get_float_resource(rDB, myName, myClass, "power", 45.0, &power);
     Get_float_resource(rDB, myName, myClass, "turnSpeed", 35.0, &turnspeed);
     Get_float_resource(rDB, myName, myClass, "turnResistance", 0.12,
 		       &turnresistance);
     Get_float_resource(rDB, myName, myClass, "altPower", 35.0, &power_s);
-    Get_float_resource(rDB, myName, myClass, "altTurnspeed", 25.0,
+    Get_float_resource(rDB, myName, myClass, "altTurnSpeed", 25.0,
 		       &turnspeed_s);
     Get_float_resource(rDB, myName, myClass, "altTurnResistance", 0.12,
 		       &turnresistance_s);
     Get_float_resource(rDB, myName, myClass, "sparkProb", 0.50,
 		       &spark_prob);
     spark_rand = (int)(spark_prob * MAX_SPARK_RAND + 0.5f);
+    Get_int_resource(rDB, myName, myClass, "charsPerSecond", 50,
+		     &charsPerSecond);
+    Get_bool_resource(rDB, myName, myClass, "markingLights", "True", &i);
+    markingLights = (i == false) ? false : true;
 
     Get_int_resource(rDB, myName, myClass, "backgroundPointDist", 8,
 		     &map_point_distance);
@@ -698,6 +860,33 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
     Get_int_resource(rDB, myName, myClass, "sparkSize",
 		     DEF_SPARK_SIZE, &spark_size);
     LIMIT(spark_size, MIN_SPARK_SIZE, MAX_SPARK_SIZE);
+    Get_int_resource(rDB, myName, myClass, "shotSize",
+		     DEF_SHOT_SIZE, &shot_size);
+    LIMIT(shot_size, MIN_SHOT_SIZE, MAX_SHOT_SIZE);
+    Get_int_resource(rDB, myName, myClass, "teamShotSize",
+		     DEF_TEAMSHOT_SIZE, &teamshot_size);
+    LIMIT(teamshot_size, MIN_TEAMSHOT_SIZE, MAX_TEAMSHOT_SIZE);
+    Get_bool_resource(rDB, myName, myClass, "titleFlip", "True",
+		      &titleFlip);
+    /*
+     * This is a special value; default or not defined means choose depending
+     * on the display, otherwise its a boolean value.
+     */
+    Get_string_resource(rDB, myName, myClass, "shieldDrawSolid", "Default",
+		      resValue, sizeof resValue);
+    if (strncasecmp(resValue, "default", 7) == 0)
+	shieldDrawMode = -1;
+    else
+	shieldDrawMode = ON(resValue);
+
+    Get_resource(rDB, myName, myClass, "modifierBank1", "",
+		 modBankStr[0], sizeof modBankStr[0]);
+    Get_resource(rDB, myName, myClass, "modifierBank2", "",
+		 modBankStr[1], sizeof modBankStr[1]);
+    Get_resource(rDB, myName, myClass, "modifierBank3", "",
+		 modBankStr[2], sizeof modBankStr[2]);
+    Get_resource(rDB, myName, myClass, "modifierBank4", "",
+		 modBankStr[3], sizeof modBankStr[3]);
 
     Get_resource(rDB, myName, myClass, "visual", "",
 		 visualName, sizeof visualName);
@@ -705,16 +894,16 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
     mono = (i != 0) ? true : false;
     Get_bool_resource(rDB, myName, myClass, "colorSwitch", "True", &i);
     colorSwitch = (i != 0) ? true : false;
-    Get_int_resource(rDB, myName, myClass, "maxColors", 8,
+    Get_int_resource(rDB, myName, myClass, "maxColors", 4,
 		     &maxColors);
     Get_string_resource(rDB, myName, myClass, "black", "",
-			color_names[BLACK], sizeof(color_names[BLACK]));
+			color_names[0], sizeof(color_names[0]));
     Get_string_resource(rDB, myName, myClass, "white", "",
-			color_names[WHITE], sizeof(color_names[WHITE]));
+			color_names[1], sizeof(color_names[1]));
     Get_string_resource(rDB, myName, myClass, "blue", "",
-			color_names[BLUE], sizeof(color_names[BLUE]));
+			color_names[2], sizeof(color_names[2]));
     Get_string_resource(rDB, myName, myClass, "red", "",
-			color_names[RED], sizeof(color_names[RED]));
+			color_names[3], sizeof(color_names[3]));
     for (i = 0; i < MAX_COLORS; i++) {
 	char buf[8], def[MAX_COLOR_LEN];
 	sprintf(buf, "color%d", i);
@@ -727,6 +916,14 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
     Get_bool_resource(rDB, myName, myClass, "showShipName", "True", &i);
     if (i) {
 	SET_BIT(instruments, SHOW_SHIP_NAME);
+    }
+    Get_bool_resource(rDB, myName, myClass, "showMineName", "True", &i);
+    if (i) {
+	SET_BIT(instruments, SHOW_MINE_NAME);
+    }
+    Get_bool_resource(rDB, myName, myClass, "showMessages", "True", &i);
+    if (i) {
+	SET_BIT(instruments, SHOW_MESSAGES);
     }
     Get_bool_resource(rDB, myName, myClass, "showHUD", "True", &i);
     if (i) {
@@ -776,6 +973,17 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
     if (i) {
 	SET_BIT(instruments, SHOW_OUTLINE_WORLD);
     }
+    Get_bool_resource(rDB, myName, myClass, "showItems", "True", &i);
+    if (i) {
+	SET_BIT(instruments, SHOW_ITEMS);
+    }
+    Get_bool_resource(rDB, myName, myClass, "clock", "False", &i);
+    if (i) {
+	SET_BIT(instruments, SHOW_CLOCK);
+    }
+    Get_float_resource(rDB, myName, myClass, "showItemsTime", 
+		       DEF_SHOW_ITEMS_TIME, &showItemsTime);
+    LIMIT(showItemsTime, MIN_SHOW_ITEMS_TIME, MAX_SHOW_ITEMS_TIME);
 
     Get_float_resource(rDB, myName, myClass, "speedFactHUD", 0.0,
 		       &hud_move_fact);
@@ -795,6 +1003,12 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 		 buttonFontName, sizeof buttonFontName);
     Get_resource(rDB, myName, myClass, "textFont", TEXT_FONT,
 		 textFontName, sizeof textFontName);
+    Get_resource(rDB, myName, myClass, "talkFont", TALK_FONT,
+		 talkFontName, sizeof talkFontName);
+    Get_resource(rDB, myName, myClass, "keyListFont", KEY_LIST_FONT,
+		 keyListFontName, sizeof keyListFontName);
+    Get_resource(rDB, myName, myClass, "motdFont", MOTD_FONT,
+		 motdFontName, sizeof motdFontName);
 
     Get_int_resource(rDB, myName, myClass, "receiveWindowSize",
 		     DEF_RECEIVE_WINDOW_SIZE, &receive_window_size);
@@ -811,6 +1025,8 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 		 sizeof audioServer);
 #endif
 
+    Get_bool_resource(rDB, myName, myClass, "toggleShield", "False",
+		      &toggle_shield);
 
     /*
      * Key bindings

@@ -1,19 +1,39 @@
-/* $Id: server.c,v 3.25 1993/09/02 13:23:29 bjoerns Exp $
+/* $Id: server.c,v 3.75 1994/03/30 17:06:47 bert Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
+#define SERVER
+#include "types.h"
+#ifdef VMS
+#include <unixio.h>
+#include <unixlib.h>
+#else
 #include <unistd.h>
+#endif
+#include <stdlib.h>
 #include <stdio.h>
 #include <signal.h>
 #include <time.h>
-#ifndef __hpux
+#if !defined(__hpux) && !defined(VMS)
 #include <sys/time.h>
 #endif
 #ifdef _SEQUENT_
@@ -22,10 +42,18 @@
 					(struct process_stats *)NULL, \
 					(struct process_stats *)NULL)
 #endif
+#ifdef VMS
+#include "username.h"
+#include <socket.h>
+#include <in.h>
+#include <inet.h>
+#else
 #include <pwd.h>
-#include <sys/types.h>
+#include <sys/param.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
+#include <arpa/inet.h>
+#endif
 #include <netdb.h>
 
 #include "config.h"
@@ -40,11 +68,14 @@
 #include "bit.h"
 #include "net.h"
 #include "netserver.h"
+#ifdef SUNCMW
+#include "cmw.h"
+#endif /* SUNCMW */
 
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.25 1993/09/02 13:23:29 bjoerns Exp $";
+    "@(#)$Id: server.c,v 3.75 1994/03/30 17:06:47 bert Exp $";
 #endif
 
 
@@ -54,13 +85,12 @@ static char sourceid[] =
 int			NumPlayers = 0;
 int			NumPseudoPlayers = 0;
 int			NumObjs = 0;
-int			Num_alive = 0;
 player			**Players;
 object			*Obj[MAX_TOTAL_SHOTS];
 long			Id = 1;		    /* Unique ID for each object */
 long			GetInd[MAX_ID];
 server			Server;
-int			Shutdown = -1, ShutdownDelay = 1000;
+int			ShutdownServer = -1, ShutdownDelay = 1000;
 int 			framesPerSecond = 18;
 
 int			Argc;
@@ -69,34 +99,51 @@ char			**Argv;
 static int		Socket;
 static sockbuf_t	ibuf;
 static char		msg[MSG_LEN];
+static char		meta_address[16];
+static char		meta_address_two[16];
 static bool		Log = true;
 static bool		NoPlayersEnteredYet = true;
 static bool		lock = false;
 static void		Wait_for_new_players(void);
 time_t			gameOverTime = 0;
-
+time_t			serverTime = 0;
 extern int		login_in_progress;
 
 void Send_meta_server(void);
+
+static void catch_alarm(int signum)
+{
+    /* nothing */
+}
 
 int main(int argc, char *argv[])
 {
     struct hostent *hinfo;
     struct passwd *pwent;
 
-#ifdef __apollo
-    signal(SIGFPE, SIG_IGN);
-#endif
+
+    /*
+     * Make output always linebuffered.  By default pipes
+     * and remote shells cause stdout to be fully buffered.
+     */
+    setvbuf(stdout, NULL, _IOLBF, BUFSIZ);
+    setvbuf(stderr, NULL, _IOLBF, BUFSIZ);
+
+    /*
+     * --- Output copyright notice ---
+     */
+    printf("  Copyright " COPYRIGHT ".\n"
+	   "  " TITLE " comes with ABSOLUTELY NO WARRANTY; "
+	      "for details see the\n"
+	   "  provided LICENSE file.\n\n");
+
     Argc = argc; Argv = argv;
+#ifdef SUNCMW
+    cmw_priv_init();
+#endif /* SUNCMW */
     init_error(argv[0]);
-    srand(time((time_t *)0));		/* Take seed from timer. */
+    srand(time((time_t *)0) * getpid());
     Parser(argc, argv);
-    if (FPS <= 0) {
-	errno = 0;
-	error("Can't run with %d frames per second, should be positive\n",
-	    FPS);
-	End_game();
-    }
     Make_table();			/* Make trigonometric tables */
     Compute_gravity();
     Find_base_direction();
@@ -104,33 +151,66 @@ int main(int argc, char *argv[])
     /* Allocate memory for players, shots and messages */
     Alloc_players(World.NumBases + MAX_PSEUDO_PLAYERS);
     Alloc_shots(MAX_TOTAL_SHOTS);
+    Alloc_cells();
 
-    Make_ships();
+    Move_init();
 
     if (BIT(World.rules->mode, TEAM_PLAY)) {
 	int i;
 	for(i=0; i < World.NumTreasures; i++)
-	    Make_ball(-1,
-		      World.treasures[i].pos.x * BLOCK_SZ+(BLOCK_SZ/2),
-		      World.treasures[i].pos.y * BLOCK_SZ+10,
-		      false, i);
+	    if (World.treasures[i].team != TEAM_NOT_SET)
+		Make_treasure_ball(i);
     }
 
     /*
      * Get server's official name.
      */
-    gethostname(Server.host, 80);
-    if ((hinfo = gethostbyname(Server.host)) == NULL) {
-	error("gethostbyname %s", Server.host);
-    } else {
-	strcpy(Server.host, hinfo->h_name);
+    GetLocalHostName(Server.host, sizeof Server.host);
+
+    /*
+     * Get meta server's address.
+     */
+    if (reportToMetaServer) {
+	signal(SIGALRM, catch_alarm);
+
+	alarm(5);
+	hinfo = gethostbyname(META_HOST);
+	alarm(0);
+	if (hinfo == NULL) {
+	    strncpy(meta_address, META_IP, sizeof meta_address);
+	} else {
+	    strncpy(meta_address,
+		    inet_ntoa(*((struct in_addr *)(hinfo->h_addr))),
+		    sizeof meta_address);
+	}
+	meta_address[sizeof meta_address - 1] = '\0';
+
+	alarm(5);
+	hinfo = gethostbyname(META_HOST_TWO);
+	alarm(0);
+	signal(SIGALRM, SIG_IGN);
+	if (hinfo == NULL) {
+	    /* This should be changed since we now send to meta host 1.
+	     * But there is no harm that there is sent two packets to the 
+	     * same meta server. */
+	    strncpy(meta_address_two, META_IP, sizeof meta_address_two);
+	} else {
+	    strncpy(meta_address_two,
+		    inet_ntoa(*((struct in_addr *)(hinfo->h_addr))),
+		    sizeof meta_address_two);
+	}
+	meta_address_two[sizeof meta_address_two - 1] = '\0';
     }
 
     /*
      * Get owners login name.
      */
+#ifdef VMS
+    getusername(Server.name);
+#else
     pwent = getpwuid(geteuid());
     strcpy(Server.name, pwent->pw_name);
+#endif
 
     /*
      * Log, if enabled.
@@ -163,6 +243,23 @@ int main(int argc, char *argv[])
 	End_game();
     }
 
+    if (signal(SIGHUP, Handle_signal) == SIG_IGN) {
+	signal(SIGHUP, SIG_IGN);
+    }
+    signal(SIGTERM, Handle_signal);
+    signal(SIGINT, Handle_signal);
+    signal(SIGUSR1, Handle_signal);
+    signal(SIGPIPE, SIG_IGN);
+#ifdef IGNORE_FPE
+    signal(SIGFPE, SIG_IGN);
+#endif
+
+    /*
+     * Set the time the server started 
+     */
+
+    serverTime = time(NULL);
+
     /* 
      * Report to Meta server
      */
@@ -175,19 +272,18 @@ int main(int argc, char *argv[])
      */
     if (!RawMode) {
 	signal(SIGALRM, Handle_signal);	/* Get first client, then proceed. */
-	alarm(5*60);			/* Signal me in 5 minutes. */
+	if (!NoQuit) {
+	    alarm(5*60);		/* Signal me in 5 minutes. */
+	}
 	Wait_for_new_players();
 	alarm(0);
 	signal(SIGALRM, SIG_IGN);
 	SetTimeout(0, 0);
     }
-    signal(SIGHUP, Handle_signal);
-    signal(SIGTERM, Handle_signal);
-    signal(SIGINT, Handle_signal);
  
     if (gameDuration > 0.0) {
-      printf("Server will stop in %g minutes.\n", gameDuration);
-      gameOverTime = (time_t)(gameDuration * 60) + time((time_t *)NULL);
+	printf("Server will stop in %g minutes.\n", gameDuration);
+	gameOverTime = (time_t)(gameDuration * 60) + time((time_t *)NULL);
     }
     
     Main_Loop();			    /* Entering main loop. */
@@ -197,9 +293,19 @@ int main(int argc, char *argv[])
 
 void Send_meta_server(void)
 {
+#ifdef SOUND
+#define SOUND_SUPPORT_STR	"yes"
+#else
+#define SOUND_SUPPORT_STR	"no"
+#endif
+
     char 	string[MAX_STR_LEN];
     char 	status[MAX_STR_LEN];
     int		i;
+    bool	first = true;
+
+    if (!reportToMetaServer)
+	return;
 
     Server_info(status, sizeof(status));
 
@@ -214,24 +320,30 @@ void Send_meta_server(void)
 	    "add fps %d\n"
 	    "add port %d\n"
 	    "add mode %s\n"
-	    "add players ",
+	    "add stime %ld\n"
+	    "add sound " SOUND_SUPPORT_STR "\n",
 	    Server.host, NumPlayers - NumRobots, 
 	    VERSION, World.name, World.x, World.y, World.author, 
 	    World.NumBases, FPS, contactPort,
-	    (lock && Shutdown == -1) ? "locked" :
-	    (!lock && Shutdown != -1) ? "shutting down" :
-	    (lock && Shutdown != -1) ? "locked and shutting down" : "ok");
+	    (lock && ShutdownServer == -1) ? "locked"
+		: (!lock && ShutdownServer != -1) ? "shutting down"
+		: (lock && ShutdownServer != -1) ? "locked and shutting down"
+		: "ok",
+	    time(NULL) - serverTime);
 
-    for(i=0; i < NumPlayers && Players[i]->robot_mode == RM_NOT_ROBOT ; i++) {
-	strcat(string, Players[i]->name);	
-	strcat(string,"=");
-	strcat(string,Players[i]->realname);
-	strcat(string,"@");
-	strcat(string,Players[i]->hostname);
-	if (i != NumPlayers-1)
-	    strcat(string,",");
+
+    for(i=0; i < NumPlayers; i++) {
+	if (Players[i]->robot_mode == RM_NOT_ROBOT) {
+	    sprintf(string + strlen(string),
+		    "%s%s=%s@%s",
+		    (first) ? "add players " : ",",
+		    Players[i]->name,
+		    Players[i]->realname,
+		    Players[i]->hostname);
+	    first = false;
+	}
     }
-
+    
     strcat(string,"\nadd status ");
     if (strlen(string) + strlen(status) >= sizeof(string)) {
 	/* Prevent string overflow */
@@ -239,7 +351,17 @@ void Send_meta_server(void)
     }
     strcat(string, status);
 
-    DgramSend(Socket, META_HOST, META_PORT, string, strlen(string)+1);
+    i = strlen(string)+1;
+    if (DgramSend(Socket, meta_address, META_PORT, string, i) != i) {
+	GetSocketError(Socket);
+	DgramSend(Socket, meta_address, META_PORT, string, i);
+    }
+    if (meta_address_two[0] != '\0'
+	&& strcmp(meta_address, meta_address_two)
+	&& DgramSend(Socket, meta_address_two, META_PORT, string, i) != i) {
+	GetSocketError(Socket);
+	DgramSend(Socket, meta_address_two, META_PORT, string, i);
+    }
 }
 
 /*
@@ -248,11 +370,9 @@ void Send_meta_server(void)
 void Main_Loop(void)
 {
     extern void		Loop_delay(void);
-    register int	i, x;
-    int			main_loops = 0, lastLoops;
-    time_t		currentTime, lastPlayerCheckTime = 0;
+    int			main_loops = 0;
+    time_t		currentTime;
     time_t		lastMetaCheckTime = 0;
-    bool		playerQuit;
 
 #ifndef SILENT
     printf("Server runs at %d frames per second\n", framesPerSecond);
@@ -275,31 +395,24 @@ void Main_Loop(void)
 	    Send_meta_server();
 	}
 
-	if (NumPlayers == NumRobots
-	    || (login_in_progress && main_loops % 3 == 0)
-	    || currentTime - lastPlayerCheckTime >= CHECK_FOR_NEW_PLAYERS) {
-	    lastPlayerCheckTime = currentTime;
-
-	    if (NumPlayers == NumRobots && !RawMode) {
-		block_timer();
-		Wait_for_new_players();
-		allow_timer();
-	    } else
-		Check_new_players();
+	if (NumPlayers - NumPseudoPlayers == NumRobots && !RawMode) {
+	    block_timer();
+	    Wait_for_new_players();
+	    allow_timer();
 	}
 	
 	Update_objects();
 	
 	/*
 	 * Check for possible shutdown, the server will
-	 * shutdown when Shutdown (a counter) reaches 0.
-	 * If the counter is < 0 then now shutdown is in progress.
+	 * shutdown when ShutdownServer (a counter) reaches 0.
+	 * If the counter is < 0 then no shutdown is in progress.
 	 */
-	if (Shutdown >= 0) {
-	    if (Shutdown == 0)
+	if (ShutdownServer >= 0) {
+	    if (ShutdownServer == 0)
 		End_game();
 	    else
-		Shutdown--;
+		ShutdownServer--;
 	}
 	
 	if ((main_loops % UPDATES_PR_FRAME) == 0) {
@@ -307,7 +420,9 @@ void Main_Loop(void)
 	    Loop_delay();
 	}
 
-	Check_client_input();
+	if (Input(Socket) > 0) {
+	    NoPlayersEnteredYet = false;
+	}
     }
 
     End_game();
@@ -333,16 +448,22 @@ static void Wait_for_new_players(void)
     start_time = tv.tv_sec;
     start_loops = loops;
     while (new_players == false) {
-	if (login_in_progress == 0) {
-	    SetTimeout(CHECK_FOR_NEW_PLAYERS, 0);
+	if (login_in_progress > 0) {
+	    if (Input(-1) > 0) {
+		NoPlayersEnteredYet = false;
+		new_players = true;
+		continue;
+	    }
+	    SetTimeout(0, 10*1000);
 	} else {
-	    SetTimeout(0, 100 * 1000);
+	    SetTimeout(CHECK_FOR_NEW_PLAYERS, 0);
 	}
-	if ((new_players = Check_new_players()) == false) {
-	    gettimeofday(&tv, NULL);
-	    milli_delta = (tv.tv_sec - start_time) * 1000 + tv.tv_usec / 1000;
-	    loops = start_loops + (FPS * milli_delta) / 1000;
+	if (SocketReadable(Socket) != 0) {
+	    Contact();
 	}
+	gettimeofday(&tv, NULL);
+	milli_delta = (tv.tv_sec - start_time) * 1000 + tv.tv_usec / 1000;
+	loops = start_loops + (FPS * milli_delta) / 1000;
     }
     SetTimeout(0, 0);
 }
@@ -352,11 +473,12 @@ static void Wait_for_new_players(void)
  */
 void End_game(void)
 {
-    int		i;
     player	*pl;
-    char	string[50];
+    int		len;
+    char	string[80];
 
-    if (Shutdown == 0) {
+    if (ShutdownServer == 0) {
+	errno = 0;
 	error("Shutting down...");
     }
 
@@ -365,36 +487,92 @@ void End_game(void)
 	if (pl->conn == NOT_CONNECTED) {
 	    Delete_player(NumPlayers - 1);
 	} else {
-	    Destroy_connection(pl->conn, __FILE__, __LINE__);
+	    Destroy_connection(pl->conn, "server exiting", __FILE__, __LINE__);
 	}
     }
 
     /* Tell meta serve that we are gone */
-    sprintf(string,"server %s\nremove",Server.host);
-    DgramSend(Socket, META_HOST, META_PORT, string, sizeof(string));
+    if (reportToMetaServer) {
+	sprintf(string, "server %s\nremove", Server.host);
+	len = strlen(string) + 1;
+	DgramSend(Socket, meta_address, META_PORT, string, len);
+	if (meta_address_two[0] != '\0'
+	    && strcmp(meta_address, meta_address_two)) {
+	    DgramSend(Socket, meta_address_two, META_PORT, string, len);
+	}
+    }
 
     SocketClose(Socket);
     Free_players();
-    Free_ships();
     Free_shots();
     Free_map();
+    Free_cells();
     Log_game("END");			    /* Log end */
 
     exit (0);
 }
 
+/*
+ * Return a good team number for a player. 
+ *
+ * If the team is not specified, the player is assigned
+ * to a non-empty team which has space.  The team chosen
+ * is one with the least number of players.
+ * 
+ * If all non-empty teams are full, the player is assigned
+ * to the first available team.
+ *
+ * Note:  Team zero is not part of this algorithm as that
+ * team is reserved for the robots.
+ */
+static int Pick_team(void)
+{
+    int	i, teammin, min;
 
-bool Check_new_players(void)
+    /*
+     * Find first non-empty team with least number of players that has room
+     * for more...
+     */
+    min = NumPlayers + 1;
+    teammin = TEAM_NOT_SET;
+
+    for (i = 1; i < MAX_TEAMS; i++) {
+	if (! World.teams[i].NumMembers
+	    || World.teams[i].NumMembers >= World.teams[i].NumBases)
+	    break;
+	if (World.teams[i].NumMembers < min) {
+	    min = World.teams[i].NumMembers;
+	    teammin = i;
+	}
+    }
+
+    if (teammin != TEAM_NOT_SET)
+	return teammin;
+
+    /*
+     * Find first available team...
+     */
+    for (i = 1; i < MAX_TEAMS; i++)
+	if (World.teams[i].NumMembers < World.teams[i].NumBases)
+	    return i;
+
+    /*
+     * There is no team to enter...
+     */
+    return TEAM_NOT_SET;
+}
+
+void Contact(void)
 {
     int			i,
     			team,
     			bytes,
     			delay,
+                        max_robots,
     			login_port;
     char		*in_host,
 			status,
 			reply_to;
-    bool		new_players = false;
     unsigned		magic,
 			version,
 			my_magic;
@@ -402,38 +580,49 @@ bool Check_new_players(void)
     char		real_name[MAX_CHARS],
 			disp_name[MAX_CHARS],
 			nick_name[MAX_CHARS],
-			str[MAX_CHARS];
-
-    switch (Check_new_connections())
-    {
-    case -1:
-	/* Some connection error */
-	break;
-    case 0:
-	/* Normal stuff */
-	break;
-    case 1:
-	/* New player entered the game */
-	NoPlayersEnteredYet = false;
-	updateScores = true;
-	new_players = true;
-	break;
-    }
-
-    if (!SocketReadable(Socket))	/* No-one tried to connect. */
-	return (new_players);
+			host_name[MAX_CHARS],
+			str[MSG_LEN];
+    static struct tunable_int_options_t {
+	char *opt;
+	int *val;
+    } tune_iopt[] = {
+	{ "initialFuel",             &initialFuel },
+	{ "initialTanks",            &initialTanks },
+	{ "initialECMs",             &initialECMs },
+	{ "initialMines",            &initialMines },
+	{ "initialMissiles",         &initialMissiles },
+	{ "initialCloaks",           &initialCloaks },
+	{ "initialSensors",          &initialSensors },
+	{ "initialWideangles",       &initialWideangles },
+	{ "initialRearshots",        &initialRearshots },
+	{ "initialAfterburners",     &initialAfterburners },
+	{ "initialTransporters",     &initialTransporters },
+	{ "initialLasers",           &initialLasers },
+	{ "initialEmergencyThrusts", &initialEmergencyThrusts },
+	{ "initialTractorBeams",     &initialTractorBeams },
+	{ "initialAutopilots",       &initialAutopilots }
+    };
 
     /*
      * Someone connected to us, now try and deschiffer the message :)
      */
     Sockbuf_clear(&ibuf);
-    errno = 0;
-    if ((bytes = DgramReceiveAny(Socket, ibuf.buf, ibuf.size)) <= 0) {
-	if (errno != EWOULDBLOCK && errno != EINTR) {
-	    error("SocketRead (pack from %s)", DgramLastaddr());
+    if ((bytes = DgramReceiveAny(Socket, ibuf.buf, ibuf.size)) <= 8) {
+	if (bytes < 0
+	    && errno != EWOULDBLOCK
+	    && errno != EAGAIN
+	    && errno != EINTR) {
+	    /*
+	     * This caused some long series of error messages
+	     * if a player connection crashed violently (SIGKILL, SIGSEGV).
+	     * error("SocketRead (pack from %s)", DgramLastaddr());
+	     */
+	    /*
+	     * Clear the error condition for the contact socket.
+	     */
 	    GetSocketError(Socket);
 	}
-	return (new_players);
+	return;
     }
     ibuf.len = bytes;
 
@@ -447,11 +636,8 @@ bool Check_new_players(void)
      */
     if (Packet_scanf(&ibuf, "%u", &magic) <= 0
 	|| (magic & 0xFFFF) != (MAGIC & 0xFFFF)) {
-#ifndef	SILENT
-	errno = 0;
-	error("Incompatible packet received from %s", in_host);
-#endif
-	return (new_players);
+	D(printf("Incompatible packet from %s (0x%08x)", in_host, magic);)
+	return;
     }
     version = MAGIC2VERSION(magic);
 
@@ -459,45 +645,42 @@ bool Check_new_players(void)
      * Read core of packet.
      */
     if (Packet_scanf(&ibuf, "%s%hu%c", real_name, &port, &reply_to) <= 0) {
-#ifndef	SILENT
-	errno = 0;
-	error("Incomplete packet received from %s", in_host);
-#endif
-	return (new_players);
+	D(printf("Incomplete packet from %s", in_host);)
+	return;
     }
     real_name[MAX_NAME_LEN - 1] = '\0';
 
     /*
-     * Now see if we have the same (or compatible) version.
+     * Now see if we have the same (or a compatible) version.
      * If the client request was only a contact request (to see
-     * if there is a server running on this host) then we
-     * don't care about version incompatibilities if the version
-     * of the client is higher than ours, so that the client
-     * can decide itself if it wants to adjust to our version.
+     * if there is a server running on this host) then we don't
+     * care about version incompatibilities, so that the client
+     * can decide itself if it wants to conform to our version.
      */
     if (version < MIN_CLIENT_VERSION
 	|| (version > MAX_CLIENT_VERSION
 	    && reply_to != CONTACT_pack)) {
-#ifndef	SILENT
-	errno = 0;
-	error("Incompatible version with %s@%s (%04x,%04x)",
-	    real_name, in_host, MY_VERSION, version);
-#endif
+	D(error("Incompatible version with %s@%s (%04x,%04x)",
+	    real_name, in_host, MY_VERSION, version);)
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c%c", MAGIC, reply_to, E_VERSION);
-	DgramSend(Socket, in_host, port, ibuf.buf, ibuf.len);
-
-	return (new_players);
+	Packet_printf(&ibuf, "%u%c%c", MAGIC, reply_to, E_VERSION);
+	if (DgramSend(Socket, in_host, port, ibuf.buf, ibuf.len) == -1) {
+	    GetSocketError(Socket);
+	}
+	return;
     }
+
     /*
      * Support some older clients, which don't know
      * that they can join the current version.
+     *
+     * IMPORTANT! Adjust the next code if you're changing version numbers.
      */
-    if (version == 0x3020 || version == 0x3030) {
+    if (version >= 0x3100 && version <= MY_VERSION) {
 	my_magic = VERSION2MAGIC(version);
-    } else {
+    } else
 	my_magic = MAGIC;
-    }
+
 
     status = SUCCESS;
 
@@ -510,30 +693,30 @@ bool Check_new_players(void)
 	/*
 	 * Someone wants to enter the game.
 	 */
-	if (Packet_scanf(&ibuf, "%s%s%d", nick_name, disp_name, &team) <= 0) {
-#ifndef	SILENT
-	    errno = 0;
-	    error("Incomplete login packet received from %s@%s",
-		real_name, in_host);
-	    return (new_players);
-#endif
+	if (Packet_scanf(&ibuf, "%s%s%s%d", nick_name, disp_name, host_name,
+			 &team) <= 0) {
+	    D(printf("Incomplete login from %s@%s", real_name, in_host);)
+	    return;
 	}
-	nick_name[MAX_NAME_LEN - 1] = '\0';
-	disp_name[MAX_DISP_LEN - 1] = '\0';
+	nick_name[sizeof(nick_name) - 1] = '\0';
+	disp_name[sizeof(disp_name) - 1] = '\0';
+	host_name[sizeof(host_name) - 1] = '\0';
 
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c", my_magic, reply_to);
+	Packet_printf(&ibuf, "%u%c", my_magic, reply_to);
 
 	/*
 	 * Bad input parameters?
 	 */
 	if (nick_name[0] == 0
 	    || real_name[0] == 0
+	    || host_name[0] == 0
 	    || nick_name[0] < 'A'
 	    || nick_name[0] > 'Z') {
-	    errno = 0;
-	    error("Invalid name parameters (%s,%s) from %s@%s",
+#ifndef SILENT
+	    printf("Invalid name (%s,%s) from %s@%s",
 		  nick_name, real_name, real_name, in_host);
+#endif
 	    status = E_INVAL;
 	}
 
@@ -556,10 +739,11 @@ bool Check_new_players(void)
 	 */
 	else if (BIT(World.rules->mode, TEAM_PLAY)) {
 	    if (team == TEAM_NOT_SET || team >= MAX_TEAMS || team < 0) {
-		status = E_TEAM_NOT_SET;
+		if (!teamAssign || (team = Pick_team()) == TEAM_NOT_SET)
+		    status = E_TEAM_NOT_SET;
 	    }
 	    else if (World.teams[team].NumMembers
-		     >= World.teams[team].NumBases) {
+		  >= World.teams[team].NumBases) {
 		status = E_TEAM_FULL;
 	    }
 	}
@@ -570,7 +754,7 @@ bool Check_new_players(void)
 	if (status == SUCCESS) {
 	    for (i=0; i<NumPlayers; i++) {
 		if (strcasecmp(Players[i]->name, nick_name) == 0) {
-		    printf("%s %s\n", Players[i]->name, nick_name);
+		    D(printf("%s %s\n", Players[i]->name, nick_name);)
 		    status = E_IN_USE;
 		    break;
 		}
@@ -580,20 +764,20 @@ bool Check_new_players(void)
 	/*
 	 * Find a port for the client to connect to.
 	 */
-	if (status == SUCCESS
-	    && (login_port = Setup_connection(real_name, nick_name, disp_name,
-					      team, in_host, version)) == -1) {
+	if (status == SUCCESS) {
+	    if ((login_port = Setup_connection(real_name, nick_name,
+					       disp_name, team,
+					       in_host, host_name,
+					       version)) > 0) {
+		/*
+		 * Tell the client which port to use for logging in.
+		 */
+		Packet_printf(&ibuf, "%c%hu", status, login_port);
+		break;
+	    }
 	    status = E_SOCKET;
 	}
-
 	Packet_printf(&ibuf, "%c", status);
-
-	if (status == SUCCESS) {
-	    /*
-	     * Tell the client which port to use for logging in.
-	     */
-	    Packet_printf(&ibuf, "%hu", login_port);
-	}
     }
 	break;
 
@@ -608,7 +792,7 @@ bool Check_new_players(void)
 	       real_name, in_host);
 #endif
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c%c", my_magic, reply_to, SUCCESS);
+	Packet_printf(&ibuf, "%u%c%c", my_magic, reply_to, SUCCESS);
 	Server_info(ibuf.buf + ibuf.len, ibuf.size - ibuf.len);
 	ibuf.buf[ibuf.size - 1] = '\0';
 	ibuf.len += strlen(ibuf.buf + ibuf.len) + 1;
@@ -628,13 +812,12 @@ bool Check_new_players(void)
 	    status = E_INVAL;
 	}
 	else {
-	    sprintf(msg,
-		    " <<< MESSAGE FROM ABOVE (%s) >>> \"%s\"",
-		    real_name, str);
+	    sprintf(msg, "%s [%s SPEAKING FROM ABOVE]",
+		    str, real_name);
 	    Set_message(msg);
 	}
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c%c", my_magic, reply_to, status);
+	Packet_printf(&ibuf, "%u%c%c", my_magic, reply_to, status);
     }
 	break;
 
@@ -647,10 +830,10 @@ bool Check_new_players(void)
 	if (!Owner(real_name)) {
 	    status = E_NOT_OWNER;
 	} else {
-	    lock = !lock;
+	    lock = lock ? false : true;
 	}
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c%c", my_magic, reply_to, status);
+	Packet_printf(&ibuf, "%u%c%c", my_magic, reply_to, status);
     }
 	break;
 
@@ -662,7 +845,7 @@ bool Check_new_players(void)
 
 	D(printf("Got CONTACT from %s.\n", in_host));
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c%c", my_magic, reply_to, status);
+	Packet_printf(&ibuf, "%u%c%c", my_magic, reply_to, status);
     }
 	break;
 
@@ -682,16 +865,16 @@ bool Check_new_players(void)
 		(delay > 0) ? "SHUTTING DOWN" : "SHUTDOWN STOPPED",
 		real_name, str);
 	    if (delay > 0) {
-		Shutdown = delay * FPS;		/* delay is in seconds */;
-		ShutdownDelay = Shutdown;
+		ShutdownServer = delay * FPS;		/* delay is in seconds */;
+		ShutdownDelay = ShutdownServer;
 	    } else {
-		Shutdown = -1;
+		ShutdownServer = -1;
 	    }
 	    Set_message(msg);
 	}
 
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c%c", my_magic, reply_to, status);
+	Packet_printf(&ibuf, "%u%c%c", my_magic, reply_to, status);
     }
 	break;
 
@@ -729,14 +912,144 @@ bool Check_new_players(void)
 		if (Players[found]->conn == NOT_CONNECTED) {
 		    Delete_player(found);
 		} else {
-		    Destroy_connection(Players[found]->conn, __FILE__, __LINE__);
+		    Destroy_connection(Players[found]->conn, "kicked out",
+					__FILE__, __LINE__);
 		}
 		updateScores = true;
 	    }
 	}
 
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c%c", my_magic, reply_to, status);
+	Packet_printf(&ibuf, "%u%c%c", my_magic, reply_to, status);
+    }
+	break;
+
+    case OPTION_TUNE_pack:		{
+	/*
+	 * Tune a server option.  (only owner)
+	 * The option-value pair is encoded in a string as:
+	 *
+	 *    optionName:newValue
+	 *
+	 */
+
+	char		*opt, *val;
+	int		ival;
+
+	if (!Owner(real_name)) {
+	    status = E_NOT_OWNER;
+	}
+	else if (Packet_scanf(&ibuf, "%S", str) <= 0
+		 || (opt = strtok(str, ":")) == NULL
+		 || (val = strtok(NULL, "")) == NULL
+		) {
+	    status = E_INVAL;
+	}
+	else {
+	    status = E_INVAL;
+	    if (sscanf(val, "%d", &ival) > 0) {
+		for (i = 0; i < NELEM(tune_iopt); i++) {
+		    if (!strcasecmp(tune_iopt[i].opt, opt)) {
+			*tune_iopt[i].val = ival;
+			Set_initial_resources();
+			status = SUCCESS;
+			break;
+		    }
+		}
+	    }
+	}
+	Sockbuf_clear(&ibuf);
+	Packet_printf(&ibuf, "%u%c%c", my_magic, reply_to, status);
+    }
+	break;
+
+    case OPTION_LIST_pack:		{
+	/*
+	 * List the server options and their current values.
+	 */
+	bool		bad = false, full, change;
+
+	i = 0;
+	do {
+	    Sockbuf_clear(&ibuf);
+	    Packet_printf(&ibuf, "%u%c%c", my_magic, reply_to, status);
+
+	    for (change = false, full = false; !full && !bad; ) {
+		switch (Parse_list(&i, str)) {
+		case -1:
+		    bad = true;
+		    break;
+		case 0:
+		    i++;
+		    break;
+		default:
+		    switch (Packet_printf(&ibuf, "%s", str)) {
+		    case 0:
+			full = true;
+			bad = (change) ? false : true;
+			break;
+		    case -1:
+			bad = true;
+			break;
+		    default:
+			change = true;
+			i++;
+			break;
+		    }
+		    break;
+		}
+	    }
+	    if (change
+		&& DgramSend(Socket, in_host, port, ibuf.buf, ibuf.len) == -1) {
+		GetSocketError(Socket);
+		bad = true;
+	    }
+	} while (!bad);
+    }
+	return;
+
+    case MAX_ROBOT_pack:	{
+	/*
+	 * Set the maximum of robots wanted in the server
+	 */
+	int	ind;
+
+	if (!Owner(real_name)) {
+	    status = E_NOT_OWNER;
+	}
+	else if (Packet_scanf(&ibuf, "%d", &max_robots) <= 0
+	    || max_robots < 0) {
+	    status = E_INVAL;
+	}
+	else {
+	    WantedNumRobots = max_robots;
+	    while (WantedNumRobots < NumRobots) {
+		ind = -1;
+		for (i=0; i<NumPlayers; i++) {
+
+		    /*
+		     * Remove the robot with the lowest score.
+		     */
+
+		    if (Players[i]->robot_mode != RM_NOT_ROBOT
+			&& Players[i]->robot_mode != RM_OBJECT) {
+			if (ind == -1)	
+			    ind = i;
+			else if (Players[i]->score < Players[ind]->score)
+			    ind = i;
+		    }
+		}
+
+		sprintf(msg, "\"%s\" upset the gods and was kicked out "
+			"of the game.", Players[ind]->name);
+		Set_message(msg);
+		Delete_player(ind);
+	    }
+	    updateScores = true;
+	}
+
+	Sockbuf_clear(&ibuf);
+	Packet_printf(&ibuf, "%u%c%c", my_magic, reply_to, status);
     }
 	break;
 
@@ -745,20 +1058,17 @@ bool Check_new_players(void)
 	/*
 	 * Incorrect packet type.
 	 */
-	errno = 0;
-	error("Unknown packet type (%d) from %s@%s.\n",
-	    reply_to, real_name, in_host);
+	D(printf("Unknown packet type (%d) from %s@%s.\n",
+	    reply_to, real_name, in_host);)
 
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c%c", my_magic, reply_to, E_VERSION);
+	Packet_printf(&ibuf, "%u%c%c", my_magic, reply_to, E_VERSION);
     }
 
     if (DgramSend(Socket, in_host, port, ibuf.buf, ibuf.len) == -1) {
-	error("Could not send reply to %s@%s on port %d.",
-	    real_name, in_host, port);
+	D(printf("Could not reply to %s@%s/%d.", real_name, in_host, port);)
+	GetSocketError(Socket);
     }
-
-    return new_players;
 }
 
 /*
@@ -768,7 +1078,7 @@ void Server_info(char *str, unsigned max_size)
 {
     int i, j, k;
     player *pl, **order, *best = NULL;
-    float ratio, best_ratio;
+    float ratio, best_ratio = -1e7;
     char name[MAX_CHARS];
     char lblstr[MAX_CHARS];
 
@@ -782,9 +1092,9 @@ void Server_info(char *str, unsigned max_size)
 	    "PLAYERS (%2d/%2d)..:\n",
 	    TITLE,
 	    Server.name,
-	    (lock && Shutdown == -1) ? "locked" :
-	    (!lock && Shutdown != -1) ? "shutting down" :
-	    (lock && Shutdown != -1) ? "locked and shutting down" : "ok",
+	    (lock && ShutdownServer == -1) ? "locked" :
+	    (!lock && ShutdownServer != -1) ? "shutting down" :
+	    (lock && ShutdownServer != -1) ? "locked and shutting down" : "ok",
 	    FPS,
 	    World.x, World.y, World.name, World.author,
 	    NumPlayers, World.NumBases);
@@ -813,7 +1123,11 @@ void Server_info(char *str, unsigned max_size)
     }
     for (i=0; i<NumPlayers; i++) {
 	pl = Players[i];
-	ratio = (float) pl->score / (pl->life + 1);
+	if (BIT(pl->mode, LIMITED_LIVES)) {
+	    ratio = (float) pl->score;
+	} else {
+	    ratio = (float) pl->score / (pl->life + 1);
+	}
 	if (best == NULL
 	    || ratio > best_ratio) {
 	    best_ratio = ratio;
@@ -833,7 +1147,7 @@ void Server_info(char *str, unsigned max_size)
 	pl = order[i];
 	strcpy(name, pl->name);
 	if (pl->robot_mode != RM_NOT_ROBOT
-	    && pl->robot_lock == LOCK_PLAYER) {
+	    && BIT(pl->robot_lock, LOCK_PLAYER)) {
 	    sprintf(name + strlen(name), " (%s)",
 		Players[GetInd[pl->robot_lock_id]]->name);
 	    if (strlen(name) >= 19) {
@@ -861,11 +1175,11 @@ void Server_info(char *str, unsigned max_size)
  */
 bool Owner(char *name)
 {
-    if ((strcmp(name, Server.name)  == 0)
-	|| (strcmp(name, "kenrsc")  == 0)
+    if ((strcmp(name, Server.name) == 0)
+	|| (strcmp(name, "kenrsc") == 0)
 	|| (strcmp(name, "bjoerns") == 0)
 	|| (strcmp(name, "bert") == 0)
-	|| (strcmp(name, "root")    == 0))
+	|| (strcmp(name, "root") == 0))
 	return (true);
     else
 	return (false);
@@ -875,10 +1189,14 @@ bool Owner(char *name)
 void Handle_signal(int sig_no)
 {
     /* Tell meta serve that we are gone */
-    char	string[50];
-    sprintf(string,"server %s\nremove",Server.host);
-    DgramSend(Socket, META_HOST, META_PORT, string, sizeof(string));
-    
+    if (reportToMetaServer) {
+	char	string[80];
+	sprintf(string,"server %s\nremove",Server.host);
+	DgramSend(Socket, meta_address, META_PORT, string, strlen(string)+1);
+	DgramSend(Socket, meta_address_two, META_PORT, string, strlen(string)+1);
+    }    
+
+    errno = 0;
     switch (sig_no) {
     case SIGALRM:
 	error("First player has yet to show his butt, I'm bored... Bye!");
@@ -898,6 +1216,19 @@ void Handle_signal(int sig_no)
 	error("Caught SIGINT, terminating.");
 	End_game();
 	break;
+
+    case SIGUSR1: {
+	int	i;
+
+	error("Caught SIGUSR1, checking teams.");
+
+	for (i = 0; i < MAX_TEAMS; i++) {
+	    Check_team_members (i);
+	    Check_team_treasures (i);
+	}
+	signal (SIGUSR1, Handle_signal);	/* Some o/s require this */
+	return;
+    }
 
     default:
 	error("Caught unkown signal: %d", sig_no);
@@ -945,7 +1276,7 @@ void Log_game(char *heading)
 
 void Game_Over(void)
 {
-    long		maxsc, minsc, sc;
+    long		maxsc, minsc;
     int			i, win, loose;
     char		msg[128];
 	
@@ -957,27 +1288,38 @@ void Game_Over(void)
     gameDuration = -1.0;
     
     if (BIT(World.rules->mode, TEAM_PLAY)) {
-	int team[MAX_TEAMS];
+	int teamscore[MAX_TEAMS];
 	maxsc = -32767;
 	minsc = 32767;
 	win = loose = -1;
 	
 	for (i=0; i < MAX_TEAMS; i++) {
-	    team[i] = 0;
+	    teamscore[i] = 1234567; /* These teams are not used... */
 	}
 	for (i=0; i < NumPlayers; i++) {
+	    int team;
 	    if (Players[i]->robot_mode == RM_NOT_ROBOT) {
-		sc = (team[Players[i]->team] += Players[i]->score);
-		if (sc > maxsc) {
-		    maxsc = sc;
-		    win = Players[i]->team;
+	        team = Players[i]->team;
+	        if (teamscore[team] == 1234567) {
+		    teamscore[team] = 0;
 		}
-		if (sc < minsc) {
-		    minsc = sc;
-		    loose = Players[i]->team;
+		teamscore[team] += Players[i]->score;
+	    }
+	}
+
+	for (i=0; i < MAX_TEAMS; i++) {
+	    if (teamscore[i] != 1234567) {
+		if (teamscore[i] > maxsc) {
+		    maxsc = teamscore[i];
+		    win = i;
+		}
+		if (teamscore[i] < minsc) {
+		    minsc = teamscore[i];
+		    loose = i;
 		}
 	    }
 	}
+
 	if (win != -1) {
 	    sprintf(msg,"Best team (%d Pts): Team %d", maxsc, win);
 	    Set_message(msg);

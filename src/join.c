@@ -1,38 +1,57 @@
-/* $Id: join.c,v 3.11 1993/08/27 18:50:00 bjoerns Exp $
+/* $Id: join.c,v 3.21 1994/02/07 13:19:52 bjoerns Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
+#include "types.h"
+#ifdef VMS
+#include <unixio.h>
+#include <unixlib.h>
+#else
 #include <unistd.h>
-#include <sys/types.h>
+#endif
 #include <stdlib.h>
 #include <stdio.h>
 #include <signal.h>
 #include <time.h>
+#ifdef VMS
+#include <socket.h>
+#include <in.h>
+#else
 #include <sys/socket.h>
 #include <netinet/in.h>
+#endif
 #include <netdb.h>
-#if defined(__hpux)
-#include <time.h>
-#else
+#if !defined(__hpux) && !defined(VMS)
 #include <sys/time.h>
 #endif
 
 #include "version.h"
 #include "error.h"
 #include "client.h"
+#include "netclient.h"
 
 #ifndef SCORE_UPDATE_DELAY
 # define SCORE_UPDATE_DELAY	4
 #endif
-
-extern int		scoresChanged;
 
 void Input_loop(void)
 {
@@ -158,18 +177,18 @@ static void sigcatch(int signum)
     exit(1);
 }
 
-int Join(char *server, int port, char *real, char *nick, char *display,
-	 unsigned version)
+int Join(char *server_addr, char *server_name, int port, char *real,
+	 char *nick, char *display, unsigned version)
 {
     signal(SIGINT, sigcatch);
     signal(SIGTERM, sigcatch);
     signal(SIGHUP, SIG_IGN);
     signal(SIGPIPE, SIG_IGN);
 
-    if (Client_init(server, version) == -1) {
+    if (Client_init(server_name, version) == -1) {
 	return -1;
     }
-    if (Net_init(server, port) == -1) {
+    if (Net_init(server_addr, port) == -1) {
 	Client_cleanup();
 	return -1;
     }
@@ -210,4 +229,3 @@ int Join(char *server, int port, char *real, char *nick, char *display,
 
     return 0;
 }
-

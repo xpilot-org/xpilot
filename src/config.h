@@ -1,12 +1,24 @@
-/* $Id: config.h,v 3.8 1993/08/27 18:49:50 bjoerns Exp $
+/* $Id: config.h,v 3.15 1994/02/07 13:19:30 bjoerns Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
 #ifndef CONFIG_H
@@ -28,20 +40,32 @@
 #endif
 
 #ifndef LIBDIR
+#ifdef VMS
+#    define LIBPREFIX		"esv1$dkb400:[user.graduate.hjorring.lib.xpilot"
+#    define LIBDIR		LIBPREFIX "]"
+#else
 #    define LIBDIR		"/usr/local/games/lib/xpilot/"
+#endif
 #endif
 
 #ifndef DEFAULTS_FILE_NAME
 #    define DEFAULTS_FILE_NAME	LIBDIR "defaults"
 #endif
-#ifndef MOTDFILE
-#    define MOTDFILE		LIBDIR "motd"
+#ifndef SERVERMOTDFILE
+#    define SERVERMOTDFILE	LIBDIR "servermotd"
+#endif
+#ifndef LOCALMOTDFILE
+#    define LOCALMOTDFILE	LIBDIR "localmotd"
 #endif
 #ifndef LOGFILE
 #    define LOGFILE		LIBDIR "log"
 #endif
 #ifndef MAPDIR
+#ifdef VMS
+#    define MAPDIR		LIBPREFIX ".maps]"
+#else
 #    define MAPDIR		LIBDIR "maps/"
+#endif
 #endif
 #ifndef SOUNDFILE
 #    define SOUNDFILE		LIBDIR "sounds"
@@ -51,7 +75,7 @@
  * Uncomment this if your machine doesn't use
  * two's complement negative numbers.
  */
-/* #define MOD2(x, m)	mod(x, m)	/* */
+/* #define MOD2(x, m)	mod(x, m) */
 
 
 /*
@@ -63,10 +87,6 @@
 #    define UPDATES_PR_FRAME	1
 #endif
 
-#ifndef FPS
-#    define FPS	framesPerSecond
-#endif
-
 /*
  * If COMPRESSED_MAPS is defined, the server will attempt to uncompress
  * maps on the fly (but only if neccessary). ZCAT_FORMAT should produce
@@ -74,7 +94,16 @@
  * ZCAT_EXT should define the proper compressed file extension.
  */
 
-#define COMPRESSED_MAPS
+#ifdef VMS
+#    ifdef COMPRESSED_MAPS
+	/*
+	 * Couldn't find a popen(), also compress and gzip don't exist.
+	 */
+#        undef COMPRESSED_MAPS
+#    endif
+#else
+#    define COMPRESSED_MAPS
+#endif
 
 #ifndef ZCAT_EXT
 #    define ZCAT_EXT	".gz"
@@ -92,7 +121,7 @@
 #ifdef	DEBUG
 #    define D(x)	{ {x}; fflush(stdout); }
 #else
-#    define D(x)	{ ; }
+#    define D(x)
 #endif
 
 #endif /* CONFIG_H */

@@ -1,0 +1,756 @@
+Followup-To: poster
+Reply-To: bert@mc.bio.uva.nl
+Archive-name: xpilot-faq
+Expires: Fri, 18 Mar 1994 00:00:00 GMT
+Summary: XPilot, a multi-player tactical manouvring game for X and Unix.
+Last-modified: 1994/03/01
+Version: 2.3.0
+
+This is the Frequently Asked Questions list With Answers for XPilot.
+Suggestions, improvements and spelling corrections to bert@mc.bio.uva.nl.
+This FAQ is posted in alt.games.xpilot every week
+and on the XPilot mailing list every couple of weeks.
+It is part of the XPilot distribution.
+It can also be obtained by: telnet xpilot.cs.uit.no 4402.
+Or by anonymous ftp to xpilot.sdsu.edu in pub/xpilot-maps/FAQ.
+
+Questions changed in this release: 17
+Questions changed in the previous release: 12, 16
+
+Questions:
+
+0) Does this FAQ answer all my questions about XPilot?
+1) What is this wonderful game called XPilot everybody is talking about?
+2) What is the latest version?
+3) Where can I get it as soon as possible?
+4) Sound?  Does it really have sound?
+5) How can I uncompress the XPilot distribution files?
+6) I do not have the patch program on my system, so how can I upgrade?
+7) Compilation fails, because the compiler generates lots of error messages?
+8) How should I start the game?
+9) The xpilots server complains that it is unable to read globe.map?
+10) xpilot fails: ioctl SIOCGIFCONF (Operation not supported on socket)?
+   or: Couldn't send query packets (Operation not supported on socket)?
+   or: Can't make socket non-blocking (Operation not supported on socket)?
+11) Why is the client so slow?  Why is my display so jerky?
+12) Where can I get new maps?
+13) How can I distribute my own carefully crafted maps?
+14) How can I design my own maps easily?
+15) I have a problem because this and that is not working.
+16) What is the meta server?  Where can I find other players?
+17) Is there a WWW-gateway to the metaserver?
+18) How should I subscribe/unsubscribe to/from the XPilot mailing list?
+19) How can I contribute bugfixes and new features to the game?
+20) Is there an archive of alt.games.xpilot and the mailing list?
+21) How can I fire nukes?
+22) Why do I never get any items (triangles) to appear in my maps?
+23) What are the Well Known Problems for the latest version?
+24) What if I'm having trouble installing XPilot on Platform XYZ?
+
+Answers:
+
+0) Does this FAQ answer all my questions about XPilot?
+
+No.  This FAQ is only meant to get you up and running and covers some
+issues not found elsewhere.  In the XPilot distribution there is
+authoritative documentation any wanna-be XPiloter should read.
+Pay special attention to the two manual pages in the man6 directory
+and to the three README files.  The README files are README, README.MAPS
+and README.MAPS2.  Reading these files carefully will prevent a lot of
+unnecessary beginner questions and will make you a better player.
+
+1) What is this wonderful game called XPilot everybody is talking about?
+
+XPilot is a multi-player tactical manouvring game for X and Unix workstations.
+Players have a fighter which they move along in an artificial world
+and shoot each other using various kinds of weapons like bullets, mines,
+smart missiles, heat seekers and so on.  It is a fast paced game with
+a lot of tactics.  There are also robots flying around shooting players
+and other robots.  Players can pickup special bonuses to improve the
+possibilities of their ship like more engine power or special weapons.
+The aim of the game is to score points and to have a lot of fun.
+
+People can create their own maps using either a standard text editor or
+a nifty map editor with easy-to-use graphical user interface.
+Nice maps are a popular item to share with others.
+
+The game is very configurable in that you can specify many parameters
+in a defaults file, in the map file or on the command line.  Configurable
+options include the speed of shots, the lifetime of shots, the force and
+direction of the gravity, whether players can use shields or not, the chance
+that some kind of special bonus appears in the world, the number of screen
+updates per second and so on.
+
+Since release 3.0 it is possible to play games across the Internet if
+the roundtrip times are below 150 milliseconds or so, depending on the
+frame rate of the XPilot server.
+
+XPilot is written by Bjoern Stabell, Ken Ronny Schouten and Bert Gijsbers.
+Many people around the world have contributed code or helped in other ways
+to have XPilot run on a diverse set of Unix computers and VMS.
+
+New features are added every month.
+
+2) What is the latest version?
+
+3.0.7.  Which is XPilot release 3.0, patchlevel 7.
+
+3) Where can I get it as soon as possible?
+
+Anonymous ftp to ftp.cs.uit.no (129.242.16.93) in /pub/games/xpilot.
+Use as login name anonymous or ftp and use as password your email address.
+Look for the file named xpilot-3.0.7.tar.gz, which is the already fully
+patched up version.  Some patches for older versions are also available.
+Other anonymous ftp sites may have it as well, for example:
+ftp.x.org (198.112.44.100) in /contrib
+src.doc.ic.ac.uk (146.169.2.1) in /computing/graphics/systems/X11/contrib
+pdq.coe.montana.edu (192.31.215.240) in /pub/mirrors/X11-contrib
+ftp.csc.liv.ac.uk (138.253.42.172) in /hpux9/Games
+ftp.uu.net (192.48.96.9) in /pub/window-sys/X/contrib
+wuarchive.wustl.edu (128.252.135.4) in /packages/X11R5/contrib-pub
+But some of them do not have the latest patch level.
+
+If you have absolutely no FTP access then you can get it send by email.
+Mail to bert@mc.bio.uva.nl with a Subject line of `mail xpilot'.
+Please be careful requesting it this way because if this service is
+taking too much time it will be stopped.  FTPing it yourself is
+much faster anyway.
+You will get a dozen mails with XPilot in gzipped uuencoded format.
+Strip the mail headers and concatenate these files in the right order
+into one big file.  The last line of this file should read: "end".
+Then uudecode this file to get xpilot-3.0.7.tar.gz.
+This is the XPilot distribution file as found on ftp.cs.uit.no.
+
+4) Sound?  Does it really have sound?
+
+There is optional sound support for machines running the rplay package.
+When you have compiled and installed XPilot with sound support configured
+then run rplayd on the machine which is running your XPilot client.
+You will probably need "rplayd -n -t 0" so that it takes input from the
+network port and doesn't time out and die.  If that is running on the
+client machine, XPilot should automatically figure it out and start
+playing the appropriate sounds for you.
+
+Rplay version 3.1 is not just for Suns any more.  So far there is support
+for SunOS 4.1.x, Solaris 2.x, Linux, 386bsd, BSDI/386, HP-UX, and
+SGI Indigo is almost done.
+
+There is also sound support for NCD MCX X terminals.  These X terminals
+must be running release 3.1 or later of the NCD software.
+Greg Renda can provide you with more details at greg@ncd.com.
+
+And there is sound support for DEC AutioFile.  AudioFile supports Digital RISC
+systems running Ultrix, Digital Alpha AXP systems running OSF/1, Sun Microsystems
+SPARCstations running SunOS, and SGI Indigos.
+Tom De Pauw can provide with more details at tom@wimsey.com.
+
+5) How can I uncompress the XPilot distribution files?
+
+The files are in GNU zip format.  Older versions of GNU zip use
+the .z extension, newer versions of GNU zip use the .gz extension.
+GNU zip is available from your favorite local ftp site.  Look for gzip.
+Two of the many ftp sites having gzip are ftp.uu.net (192.48.96.9) and
+prep.ai.mit.edu (18.71.0.38).  The last one in the pub/gnu directory.
+
+Alternatively, if you have an older version of GNU zip and do not wish to
+upgrade, you can use something like :
+
+    gzip -d < xpilot-3.0.7.tar.gz > xpilot-3.0.7.tar
+
+or even better :
+
+    gzip -d < xpilot-3.0.7.tar.gz | tar xvf -
+
+6) I do not have the patch program on my system, so how can I upgrade?
+
+Get patch from one of the major ftp sites mentioned above.
+Or from prep.ai.mit.edu in the pub/gnu directory.
+
+7) Compilation fails, because the compiler generates lots of error messages?
+
+This is probably due to not using an ANSI compiler.  Consider using GCC.
+Also, do not use the -ansi option together with GCC, because some system
+include files are not fully ANSI compatible.
+
+8) How should I start the game?
+
+When you have managed to compile XPilot successfully you will have
+two new executables.  One program is named 'xpilots', which is the
+server program.  If you do: `xpilots -help' then you will see some
+configuration options.  Start this program in one window
+simply by typing: xpilots or ./xpilots.  Nothing much will happen yet.
+The other program is named 'xpilot', which is the client program.
+Startup this program in a second window.  If you start this program
+without arguments it tries to find an XPilot server on your local network.
+Otherwise give it the name of the host where the XPilot server is
+running as its last command line argument.
+The xpilot client program should now print a message like:
+
+*** Server on darkstar.frop.org. Enter command>
+
+Now type a question mark '?' to see some possible options.
+Or simply type a return to enter the game.
+
+9) The xpilots server complains that it is unable to read globe.map?
+
+First read the READMEs more carefully.  They tell you that you
+need to adapt the Imakefile or Makefile and possibly the config.h
+file to your XPilot installation configuration.
+Specifically modify LIBDIR to the directory where you have your XPilot
+lib directory and MAPDIR in case you have changed your map directory.
+There are also two manual pages included which may offer you more help.
+
+10) xpilot fails: ioctl SIOCGIFCONF (Operation not supported on socket)?
+   or: Couldn't send query packets (Operation not supported on socket)?
+   or: Can't make socket non-blocking (Operation not supported on socket)?
+
+When you try to run the client it fails with the following messages:
+
+    xpilot: ioctl SIOCGIFCONF (Operation not supported on socket)
+    xpilot: Couldn't send query packets (Operation not supported on socket)
+
+or if you try to run the server it will fail with the following message:
+
+    xpilots: Can't make socket non-blocking (Operation not supported on socket)
+
+Whomever installed gcc on your system forgot to run fixincludes which
+converts the ioctl definitions in the header files so that they will
+compile properly.
+
+Colin Benson <cbenson@spock.retix.com> adds:
+The thing that caused the SunOS 4.1.3 gcc build to fail with the socket
+message is that the compile line generated by make includes '-I/usr/include'
+which makes gcc pick up the standard include files rather than its
+special includes.  I directly hacked the makefile to cut this out
+and the resulting build worked.
+
+11) Why is the client so slow?  Why is my display so jerky?
+
+This is probably due to you not using a standard MIT X server, but
+one of those customized servers supplied by your workstation vendor.
+Some of these servers, like the Xnews and Xsun servers from Sun
+and an Ultrix server, are known to have serious performance degradation
+for X clients that frequently change their colors or colormaps.
+Because XPilot changes the set of colors at a rate of approximately 15
+times per second this will not work well if your hardware is not superfast.
+Try to use the MIT X server instead.
+
+Or, if you like to experiment a little, compile the src/paint.c file
+with the macro ERASE defined as 1 (add -DERASE=1 to DEFS in the Makefile).
+This will have the client use a different drawing technique, which is
+reported to speedup the client for older/cheaper workstations by
+about 50 percent.
+The ERASE option was first implemented for release 3.0.6 and needs
+more work as it is not perfect yet.  Improvements are welcome.
+
+Owners of SPARCs could try the new SPARC_CMAP_HACK compile time option
+together with the ERASE option.  This causes a very big speed improvement
+on SPARCs with a cg3 card.  Be warned however that this is relatively new.
+SPARC_CMAP_HACK should only be allowed if the display is the console of the
+machine you're running on. Otherwise, since /dev/fb has world write access,
+whoever is using the console will find their palette flashing. Perhaps there
+should also be a command line option to switch it off.
+Please note carefull that this is a very experimental option and that it
+only works on SPARCs.
+
+Decrease the window size (it is resizable now), this will
+result in fewer packets sent over the network and a lot less
+work for the Xserver (clearing a 1024x1024 window is ~4 times
+more work than clearing a 512x512 window, and clearing/copying
+for double buffering often seems to be the limiting factor).
+
+Decrease sparkprob.  This will result in fewer sparks being
+sent over the network (sparks take up much of the network
+bandwidth).
+
+Decrease the number of colours.  This might help, but it depends
+on which double buffering routine you use and probably on the
+implementation of the Xserver.
+
+Play outside working-hours.  Some bad performance is due to
+saturated LANs - a network/LAN with as little as possible load,
+or at least an even load is a necessity for getting good/smooth
+response.
+
+Make sure you run the server on a different machine from the client.
+Or run it at a lower priority like: nice -20 xpilots.
+
+Try another double buffering method - you can choose between
+pixmap copying and (if you have PseudoColor) color switching.
+The effect depends on your platform.
+
+Try a different visual.  Try: "xpilot -visual list" to see a list
+of supported visuals on your system, or use xdpyinfo.
+
+Decrease the frames per second generated by the server by setting the
+-fps option.  This won't make the server faster, but it might
+make the game run more smoothly and evenly, and perhaps make
+the game more fair.  Users joining across the Internet really appreciate
+a slightly lower frame rate (try values like: 14, 12 or 10).
+
+If you have achieved any success with speeding up graphics performance
+then send a note to xpilot@cs.uit.no telling how and for which hardware,
+X server, XPilot version, compile time options and frames per second.
+
+12) Where can I get new maps?
+
+anonymous ftp:
+        sounds.sdsu.edu:/pub/xpilot-maps
+gopher:
+        Name=xpilot-maps
+        Type=1
+        Port=71
+        Path=1/pub/xpilot-maps
+        Host=sounds.sdsu.edu
+        (Note that you can only retrieve maps with gopher...)
+
+You can also use the new xpmtp program which is in the contrib directory
+of the 3.0.7 distribution.  Xpmtp is an abbreviation of XPilot Map
+Transfer Protocol and provides an easy way to upload, download and preview
+maps on sounds.sdsu.edu.  Xpmtp was made by Andrew Scherpbier.
+
+Questions and comments about this map server should go to Andrew@SDSU.Edu
+
+You can also receive or send maps by e-mail.  Mark Boyns has setup a nifty
+map mailing and submitting service on sounds.sdsu.edu.  The map mailing
+program can be activated by mailing to xpilot-maps@sounds.sdsu.edu.
+The command you want it to perform should be specified as the Subject.
+The body of the mail command is ignored except for the submit command.
+The xpilot map mailer supports the following commands:
+
+allmaps           - Retrieve all the maps from the archive.
+                    The returned message will consist of a uuencoded
+                    tar.gz file of all the maps.  WARNING this might
+                    fill up your mailbox.
+
+get <mapname>     - Retrieve <mapname> from the archive.
+                    This command ignores the body of the message.
+                    <mapname> should include the .map extension.
+
+uuget <mapname>   - Same as "get" but the map data will be uuencoded.
+
+help              - This message.
+                    This command ignores the body of the message.
+
+index             - Retrieve and index of all the maps in the archive.
+                    This command ignores the body of the message.
+
+submit <mapname>  - Submit <mapname> to the map archive.
+                    The body of the message is assumed to contain the map
+                    data that will be stored in the archive.
+                    <mapname> should include the .map extension.
+
+All commands must be specified on the "Subject:" line of the mail message.
+Here's an example:
+
+% Mail -s "get doggy.map" xpilot-maps@sounds.sdsu.edu < /dev/null
+
+Where "Mail" is the BSD mail program.  On some System V machines like HP-UX
+this is installed as the mailx program.
+Send questions & comments & suggestions to boyns@sdsu.edu (DR.DEATH).
+
+
+There is also a world writeable map directory on ftp.cs.uit.no in
+/pub/games/xpilot/maps.
+
+13) How can I distribute my own carefully crafted maps?
+
+See the previous question.  The sites mentioned in the previous question
+are eager to add your map to their set of maps, but it is perhaps also
+a good idea to post an announcement in alt.games.xpilot or on the mailing
+list explaining some ideas behind and properties of your map.
+
+For easy uploading of maps to sounds.sdsu.edu you can use the xpmtp
+program which is in the contrib directory of the 3.0.7 distribution.
+Because sounds.sdsu.edu is also a very big sound depository it may
+often have a large wait queue of users.  Using xpmtp provides a way
+to circumvent that.  Or use the map mailing service to submit a map.
+
+14) How can I design my own maps easily?
+
+Use the XMapEdit program, which was made
+by Aaron Averila (averila@oes.orst.edu).
+You can get it by ftp from ftp.cs.uit.no in /pub/games/xpilot.
+The map format is in ASCII so you can also make or change maps
+with your standard text editor (vi, emacs).  And everybody did
+it that way before XMapEdit, but that seems hopelessly complex
+and tedious now.
+Special thanks to Aaron for making XMapEdit.
+
+15) I have a problem because this and that is not working.
+
+Make sure you use the latest `officially released' version.
+You will be most cooperative if you try to fix it yourself first.
+If you find the cause of the problems mail any solutions/bugfixes
+to xpilot@cs.uit.no.
+If you tried everything and you still cannot solve it then post
+a help request to alt.games.xpilot or mail to xpilot-list@cs.uit.no.
+
+16) What is the meta server?  Where can I find other players?
+
+The meta server is a server program that allows people to find other
+XPilot servers running on the Internet.  XPilot servers can report
+their existence to the meta server on startup and every three minutes
+of active play.  Then other players can query the meta server and
+find status information on XPilot games in progress.
+
+The meta server also maintains a nickname database containing all the
+nicknames in use by Internet XPiloteers.  XPiloteers can add their
+nickname interactively and protect it by a password.
+
+You can connect to the meta server with:
+
+  telnet xpilot.cs.uit.no 4400
+
+Help is available online.  Example session:
+
+    telnet xpilot.cs.uit.no 4400
+    Trying...
+    Connected to lgserv1.cs.uit.no.
+    Escape character is '^]'.
+
+    Welcome to Xpilot Meta server
+
+    This is the available ports on the Meta server:
+    4400:   This port. Interactive user port.
+    4401:   Program port. Lists out all info in one go and terminates.
+    4402:   FAQ port. This will give you the FAQ in one go and terminate.
+    4403:   Nick-name port. This will give you the current nick name list.
+
+    Type "help" to list out possible commands.
+
+    E-mail problems to kenrsc@stud.cs.uit.no (Ken Ronny Schouten).
+
+    >help
+
+    Possible commands:
+    HELP        LIST       QUIT        SERVER        STATUS      NEWS
+    FAQ         NICK       REMOVENICK  NICKS
+    Also try "help help".
+
+    You can also contact the Xpilot Meta server through port number 4401.
+    It will list out the servers and terminate the connection. This should
+    be used by any program you make that uses the Xpilot Meta server. The list
+    is in the following format:
+    version:hostname:port number:number of users:map name:map size:map author:
+    :server status:number of home bases:frames per second:players list:sound
+    :server uptime
+    >list
+    3.0.7          :i11s16.ira.uka.de        :15345    :0   :NA        :The Continent, in XPilot 2.0 format
+    3.0.7          :irz201.inf.tu-dresden.de :15345    :1   :NA        :The Black Hole
+    3.0.7          :mars.cip.informatik.uni-muenchen.de:15345    :1   :NA        :The Globe
+    3.0.7          :dxnhd7.mpi-hd.mpg.de     :15345    :1   :NA        :Endless Space
+    3.0.7          :killing.uni-muenster.de  :15345    :3   :NA        :The Globe
+    3.0.7          :kronos.rbi.informatik.uni-frankfurt.de:15345    :3   :NA        :Fuzz EW
+    3.0.7          :clarinet.dfki.uni-sb.de  :15345    :1   :NA        :Fuzz EW
+    3.0.7          :jerusalem.fzi.de         :15345    :1   :NA        :huge wadges of slick death from hell
+    3.0.7          :europa.rbi.informatik.uni-frankfurt.de:15345    :6   :NA        :The Pit!
+    3.0.7          :intrepid.physik.uni-osnabrueck.de:15345    :1   :NA        :The Globe
+    3.0.7          :speedy.cip.physik.tu-muenchen.de:15345    :2   :NA        :The Pit!
+    3.0.7          :hai.appl-math.tu-muenchen.de:15345    :1   :NA        :The Globe
+    3.0.7          :exodus.fl.dth.dk         :15345    :7   :NA        :Tournament
+    3.0.7          :dali.vision.auc.dk       :15345    :1   :NA        :The Wide Colony (version 4.0)
+    3.0.7          :micro.iesd.auc.dk        :15345    :9   :NA        :CyberParadise
+    3.0.7          :s40415.esu.edu           :15345    :0   :NA        :Tournament
+    3.0.7          :eehpx39.cen.uiuc.edu     :15345    :1   :NA        :Foobar!
+    3.0.7          :mizar.wustl.edu          :15345    :1   :NA        :Caffeine's Carnage
+    3.0.7          :caesun12.eng.miami.edu   :15345    :4   :NA        :Wastelands - (50/50 space & land masses, 300x300) "Get some more!"
+    3.0.7          :snowy.alfred.edu         :15345    :0   :NA        :The Globe
+    3.0.7          :caf.mit.edu              :15345    :0   :NA        :The Globe
+    3.0.7          :lk-hp-16.hut.fi          :15345    :1   :NA        :Bubbles
+    3.0.7          :amadeus.cs.hut.fi        :15345    :1   :NA        :The Globe
+    3.0.7          :tanelorn.sura.net        :15345    :1   :NA        :Puchalski's Pleasure Palare III
+    3.0.7          :kits.cs.vu.nl            :15345    :2   :NA        :Ultra Doom
+    3.0.7          :babbage.hsn.no           :15345    :0   :NA        :Safe Harbour
+    3.0.7          :vibeke.dsv.su.se         :15345    :1   :NA        :DSV Tournament
+    3.0.7          :staru1.livjm.ac.uk       :15345    :2   :NA        :The Globe
+    3.0.7          :pine.shu.ac.uk           :15345    :0   :NA        :Vegatable Extracts
+    >server micro.iesd.auc.dk
+    >status
+    SERVER VERSION...: XPilot 3.0.7
+    STARTED BY.......: rhod
+    STATUS...........: ok
+    MAX SPEED........: 10 fps
+    WORLD (150x298)..: CyberParadise
+	  AUTHOR.....: Tom Grydeland & Brahe/Dittmer
+    PLAYERS (10/13)..:
+
+    NO:  TM: NAME:             LIFE:   SC:    PLAYER:
+    -------------------------------------------------
+     1...    Roosje             007    90     jos@145.18.160.33
+     2...    Baldrick           011    68     g0204008@130.225.68.233
+     3... *  Ziser              003    56     bmeg93@130.225.50.9
+     4...    ProximaCentauri    001    20     band@129.241.35.12
+     5...    Stigurd            002    13     stigaard@130.225.48.129
+     6...    The Red Baron      001    12     holmlund@192.36.171.34
+     7... R  Terminator         002    -2     robot@robots.org
+     8...    Samoht             004   -12     thomas@130.225.48.50
+     9... R  R2D2               006   -22     robot@robots.org
+    10...    Wez                020   -32     f3pt-27@129.16.234.10
+
+    >nicks
+    ace                  ?                    d91-ewi@nada.kth.se
+    Airwolf              DP                   popki_d@cs.odu.edu
+    andregiant           ?                    andre@cs.colorado.edu
+    armageddon           ?                    pyc081@lancaster.ac.uk
+    armless              ?                    m.d.f.box@newcastle.ac.uk
+    asskicker            Andres               andres@bibiana.eng.miami.edu
+    astor                ?                    csc356@lancaster.ac.uk
+    awesome              ?                    hocke@ira.uka.de
+    billyjoejimbob       ?                    bsd402@lancaster.ac.uk
+    Binglord             Lars Syrstad         larss@pvv.unit.no
+    Blaghaid             Magne Syrstad        syrstad@alkymi.unit.no
+    blitzkreig           ?                    pezzuto@esu.edu
+    Bollox               Per Rasmussen        d89-pra@nada.kth.se
+    Bullseye             Ronny H Arild        ronnya@stud.cs.uit.no
+    Bundy                Michael Arras        arras@forwiss.uni-erlangen.de
+    calvin               ?                    craigm@ics.uci.edu
+    capt chaos           ?                    jaerla@idt.unit.no
+    cheeseball           ?                    hardaker@ece.ucdavis.edu
+    deathstrike          ?                    mrieding@physik.tu-muenchen.de
+    Devastation          JeffyC               jclauson@esu.edu
+    dr.death             ?                    boyns@sdsu.edu
+    Drake                Per Rasmussen        d89-pra@nada.kth.se
+    El Loco              Clint Mumford        mumfordc@ut.et.byu.edu
+    elgen                ?                    torkilg@stud.cs.uit.no
+    Ender                ?                    andrew@sdsu.edu
+    Erl                  "Erland              Lewin"
+    Erl                  Erland               d90-erl@nada.kth.se
+    Euphoriac            Stig Sæther Bakken   ssb@pvv.unit.no
+    Flash Gordon         Dag-Frode Olsen      dago@stud.cs.uit.no
+    fossy                ?                    wilhelms@uni-augsburg.de
+    frenchy              ?                    ferhati@aremihp.univ-lille1.fr
+    habeeb               ?                    aser@esu.edu
+    hasse                ?                    hansk@stud.cs.uit.no
+    Hendrik              John Harrison        J.C.Harrison@ncl.ac.uk
+    hg                   ?                    hansg@elixir.e.kth.se
+    Hobgoblin            Petri Heinila        hevi@lut.fi
+    Idiot                Lisin                lo@doc.ic.ac.uk
+    Imperial             Yoon                 yky@doc.ic.ac.uk
+    jester               ?                    a.s.wherrett@ncl.ac.uk
+    JoDa                 JoDa                 d91-jda@nada.kth.se
+    jonathan             ?                    maucl@csv.warwick.ac.uk
+    killer               ?                    berne@ensisun.imag.fr
+    kinunir              ?                    ngibbins@dcs.warwick.ac.uk
+    kludge               ?                    welchm@alaska.et.byu.edu
+    kreuz                ?                    e2mano7@etek.chalmers.se
+    LarsS                Lars Slettjord       larss@stud.cs.uit.no
+    LoboSpawn            Harald Fusdahl       haraldf@stud.cs.uit.no
+    MacRae               Brian R. Becker      beckerb@cs.ucdavis.edu
+    mindmax              ?                    d5c192@rick.cs.ubc.ca
+    Mr. Grinch           James Hewitt         j3hewitt@maxwell.ee.washington.edu
+    NB                   Neven                nb@doc.ic.ac.uk
+    nemesis              ?                    chh12@mbfs.bio.cam.ac.uk
+    Nemesis              Nemesis!             chh12@mbfs.bio.cam.ac.uk
+    nogood               ?                    d91-men@jota.sm.luth.se
+    Orion                Fredrik              md0orion@mdstud.chalmers.se
+    p                    ?                    csc338@cent1.lancs.ac.uk
+    pathos               ?                    mikula@ugcs.caltech.edu
+    patriot              ?                    patrick@cs.vu.nl
+    pedath               ?                    p.d.thomas@ncl.ac.uk
+    perplex              ?                    larshaug@ifi.uio.no
+    phoenix              ?                    drj21264@uxa.cso.uiuc.edu
+    President            ?                    N.Bozanic@imperial.ac.uk
+    prospero             ?                    rene@iesd.auc.dk
+    q                    ?                    md2gange@mdstud.chalmers.se
+    raptor               ?                    zannoni@boifzc.cineca.it
+    rocketman            ?                    casper@cs.hut.fi
+    Rocky                J|rgen Johansson     jorgen@elixir.e.kth.se
+    rocky                sune                 sune@arne.e.kth.se
+    roosje               ?                    jos@mc.bio.uva.nl
+    Rumble Fish          Christian Engstler   mat4@bau1.uibk.ac.at
+    Selac                Bjørn Stabell        bjoerns@stud.cs.uit.no
+    shade                ?                    kmg@mbuf.bio.cam.ac.uk
+    silk                 ?                    p.i.hillier@ncl.ac.uk
+    skyler               ?                    jgealow@mtl.mit.edu
+    Smasher              Ken Ronny Schouten   kenrsc@stud.cs.uit.no
+    something weird      ?                    gothick@dcs.warwick.ac.uk
+    Space                Bert Gijsbers        bert@mc.bio.uva.nl
+    spiff                ?                    fritz@mtl.mit.edu
+    studentdriver        ?                    ematsui@count.ucsc.edu
+    T'moth               Tim Auckland         tda10@ucs.cam.ac.uk
+    Tapern               ?                    gjertrud@stud.cs.uit.no
+    Target               Adler                adler@pvv.unit.no
+    the kid              ?                    s.k.stevens@ic.ac.uk
+    Tiger                Ørjan Martinsen      orjanm@stud.cs.uit.no
+    to mega therion      ?                    x1c192@ugrad.cs.ubc.ca
+    toxicwaste           ?                    greg@bibiana.eng.miami.edu
+    trauco               ?                    david-ve@dsv.su.se
+    vampire              ?                    pyd016@cent1.lancs.ac.uk
+    Weevil               Ronny H Arild        ronnya@stud.cs.uit.no
+    x-terminator         ?                    nicholas@dcs.rhbnc.ac.uk
+    xplode               ?                    e2jovi3@etek.chalmers.se
+    Zoff                 Erwin Zierler        erwin@bau3.uibk.ac.at
+    There are 95 entries registered.
+    >quit
+    Connection closed by foreign host.
+
+The meta server is developed and maintained by Ken Ronny Schouten.
+His email address is kenrsc@stud.cs.uit.no.
+
+Due to some software problems the meta server may not be running
+at all times, but it mostly will.
+
+Try port 4401 instead of 4400 to get the server listing in a different format.
+
+Port 4402 will get you the latest version of this FAQ.
+
+Port 4403 will list the current nicknames database.
+
+17) Is there a WWW-gateway to the metaserver.
+
+There is a GOPHER gateway at gopher.sdsu.edu port 888, this requires
+that you configure the gopher program to run xpilot instead of telnet.
+
+There is also a HTTP gateway at
+"http://www.nada.kth.se/htbin/d-sektionen/xpilot".
+The server sends back a message containing the arguments to xpilot.
+This information will end up in a file, therefore you have to have a line
+in your .mailcap-file (assuming you use Mosaic, other clients may handle
+this in some other way) to handle this, something like:
+
+application/xpilot; xpilot `cat %s`
+
+Note the back-quotes.
+
+This service is provided thanks to Johan Danielsson (d91-jda@nada.kth.se).
+
+18) How should I subscribe/unsubscribe to/from the XPilot mailing list?
+
+Requests for (un)subscription to the XPilot mailing list should
+be send to xpilot-request@cs.uit.no.  People really dislike it
+to see any (un)subscribe requests in the mailing list itself.
+The mailing list itself is xpilot-list@cs.uit.no, which is gateway-ed
+to alt.games.xpilot.
+
+19) How can I contribute bugfixes and new features to the game?
+
+Make your contributions as context diffs against the latest version
+and mail them to xpilot@cs.uit.no.  You can make context diffs with
+the diff command.  Use `diff -c oldfile newfile' or `diff -cr olddir newdir'.
+The authors very much appreciate fixes and improvements.  XPilot has a
+longstanding tradition of incorporating code from hackers all over the world.
+Ideas for new features can of course be discussed in alt.games.xpilot
+and the mailing list.  Unfortunately, not all discussions lead to someone
+starting coding.
+
+20) Is there an archive of alt.games.xpilot and the mailing list?
+
+David Bianco has set up an archive of alt.games.xpilot which can be
+accessed via anonymous FTP to ftp.cs.odu.edu:/pub/news/alt.games.xpilot.
+Note that this is also an archive of the mailing list (they are the same).  
+
+There is also an older archive of the XPilot mailing list on ftp.cs.uit.no
+in pub/games/xpilot.
+
+21) How can I fire nukes?
+
+First: you must configure the server to permit nukes to be fired.
+You can do this with the 'allowNukes' option.  Include a line like:
+'allowNukes: true' in the defaults file, in the map file or on the
+command line as '-allowNukes true'.
+Second: you must have eight or more missiles.
+Third: you must have enough fuel to fire a missile (not much).
+Fourth: you must have shields down.
+Fifth: you must hit the right key, which mostly is 'n'.
+
+As an aside you may be interested to know that the destructive power
+of a nuke increases with the number of missiles you have.
+If your fighter is light (i.e. little fuel and no tanks) then the
+recoil may be so heavy that you will be smashed into the wall backwards.
+
+22) Why do I never get any items (triangles) to appear in my maps?
+
+At startup the xpilot server looks for a configuration file to
+retrieve default values for some of the options.
+The default name for this file is LIBDIR/defaults, where LIBDIR
+is defined during compilation in the Makefile or Imakefile.
+If you forgot to change the value of LIBDIR before compilation
+or if you have (re)moved the XPilot directories after installation
+then the xpilot server cannot find this file anymore.  In which
+case some of the values will have no or a useless value.
+This is the case if you do not get any items to appear in your maps.
+An example defaults file with reasonable default values can be
+found in the XPilot distribution as xpilot-3.x.y/lib/defaults.
+
+23) What are the Well Known Problems for the latest version?
+
+The first of these Well Known Problems apply to XPilot 3.0 patchlevel 3,
+but may also apply to later patchlevels:
+
+(a) On some systems the client drops frames, which results in a jerky display.
+    This is either due to a slow display system which can be solved by reducing
+    the number of frames the server is generating with the -FPS option.
+    Or this is due to a currently unknown bug in which case it is observed
+    that the display will become normal if the player is firing very heavily.
+    Or this is due to a bug (some bugs) in Suns OpenWindows X servers in
+    which case changing to MIT X Servers will help.
+(b) The Imakefile entry for Suns causes some problems on some systems.
+    Try the Makefile.std instead and do a make clean first.
+(c) On Suns running openwindows there seems to be a problem with the varargs
+    mechanism related to gcc using a different set of include files.
+    This causes a core dump, due to a segmentation violation in the
+    file net.c in function Packet_printf().
+    To prevent gcc from using the wrong set of include files make sure that
+    the compiler is not having a -I/usr/include argument.
+    When using the Imakefile with xmkmf check for the following bad line
+    in the generated Makefile:
+        TOP_INCLUDES = -I$(INCROOT)
+    It should be changed to:
+        TOP_INCLUDES =
+    Or use the Makefile.std instead which does not have this problem.
+(d) It has been reported that after applying patch #3 it was necessary to do
+    a make clean first before recompiling.
+
+These apply to patchlevel 4 only:
+
+(e) In Team mode shots sometimes don't kill.  This is due to a bug
+    in collision.c line 627, which currently reads as:
+	    if (TEAM(obj->id, pl->id)) {
+    But which should read as:
+	    if (TEAM(GetInd[obj->id], GetInd[pl->id])) {
+
+For patchlevel 5 there have not been reported any problems.
+
+Since 3.0.5 there is a BUGS file in the toplevel directory of the distribution.
+This file describes all of the known bugs and the (lack of :) progress being
+made on fixing them.
+
+These apply to patchlevel 6 only:
+
+Using the `K' command to kick a player cause the server to exit with an
+error message.  This will be fixed in patchlevel 7.
+
+Running a server with very big maps fails because these maps are
+not transmitted complete to the client.  Very big is approximately
+600x600, depending upon the map compression ratio.
+This is fixed in the next release, which will permit maps upto 936x936.
+
+These apply to patchlevel 7 only:
+
+There is a typo in the text displayed for nuke hits.  Only cosmetic.
+Apart from this patchlevel 7 seems to be the most stable 3.0 release.
+The next release will be 3.1.0 and will contain hundreds of new and
+experimental changes.
+
+24) What if I'm having trouble installing XPilot on Platform XYZ?
+
+Below is a list of people who are willing to help others install XPilot
+on various platforms. Please feel free to mail these people about any
+difficulties you are having but keep in mind that they are doing this
+voluntarily.  Please specify the operating system and compiler you are
+using when describing your difficulties.
+
+Platform                Person              Email
+----------------------- ------------------- ---------------------------------
+DEC Ultrix 4.2          David Chatterton    davidc@bruce.cs.monash.edu.au
+
+SGI Irix 4.0.5          David Chatterton    davidc@bruce.cs.monash.edu.au
+
+Trusted Solaris CMW     Steve Marsden       marsdens@logica.co.uk
+
+VMS                     Curt Hjorring       HJORRING@esv1.aukuni.ac.nz
+
+Linux                   Bert Gijsbers       bert@mc.bio.uva.nl
+
+EOFAQ

@@ -1,21 +1,46 @@
-/* $Id: timer.c,v 3.6 1993/08/02 12:41:46 bjoerns Exp $
+/* $Id: timer.c,v 3.14 1994/02/07 13:20:49 bjoerns Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
+#include "types.h"
 #include <stdio.h>
+#ifdef VMS
+#include <unixio.h>
+#include <unixlib.h>
+#include <socket.h>
+#include <time.h>
+#include "gettimeofday.h"
+#else
 #include <unistd.h>
+#endif
+#ifndef VMS
 #include <sys/time.h>
+#endif
 #include <signal.h>
 #include <stdlib.h>
 
-#ifdef _SONYNEWS_SOURCE
+#include "error.h"
+
+#ifdef sony_news
 /*
  * Sony NEWS doesn't have the sigset family.
  */
@@ -50,10 +75,13 @@ static int __sigtemp;           /* For use with sigprocmask */
 
 
 extern int  framesPerSecond;
-int         error(const char *, ...);
 
 
+#ifdef VMS
+#define BUSYLOOP
+#else
 #undef BUSYLOOP
+#endif
 #ifdef BUSYLOOP
 void Loop_delay(void)
 {
@@ -100,15 +128,14 @@ static volatile long   timer_count,	/* SIGALRMs that have occurred */
  * If any system calls other than pause(2) would get interrupted because
  * of the SIGALRM signal occuring, than that would be an undesirable
  * side effect or bug.  Be aware of the possibility.
- * E.g., select(2) will be interrupted (X event polling uses select(2)).
+ * E.g., select(2) will be interrupted.
  * If this happens to be a problem, two functions are provided to
  * temporarily block and unblock the timer interrupt.
  * Note that this is still experimental.  It is unclear to me if setitimer(2)
  * is accurate enough.  If not than this whole idea may be thrown away or
  * we have to come up with something better.  How about using gettimeofday(2)
  * to measure if any timer-interrupts are missed and adjusting `timer_count'
- * accordingly?  If the SIGALRM handler should return very fast
- * in order to reduce the chance of missing signals.
+ * accordingly?
  */
 static void catch_timer(int signum)
 {
@@ -121,7 +148,7 @@ static void catch_timer(int signum)
 static void sig_ok(int signum, int flag)
 {
     sigset_t    sigset;
-#ifdef _SONYNEWS_SOURCE
+#ifdef sony_news
     /* Dummy variable */
     sigset_t	osigset;
     int		flag_block;
@@ -129,7 +156,7 @@ static void sig_ok(int signum, int flag)
 
     sigemptyset(&sigset);
     sigaddset(&sigset, signum);
-#ifdef _SONYNEWS_SOURCE
+#ifdef sony_news
     flag_block = (flag) ? SIG_UNBLOCK : SIG_BLOCK;
     if (sigprocmask(flag_block, &sigset, &osigset) == -1) {
 #else
@@ -168,7 +195,7 @@ static void setup_timer(void)
     struct sigaction act;
 
     /*
-     * Prevent SIGALRMs from disturbing the initialisation.
+     * Prevent SIGALRMs from disturbing the initialization.
      */
     block_timer();
 

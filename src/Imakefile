@@ -1,32 +1,67 @@
-/* $Id: Imakefile,v 3.10 1993/08/24 12:16:44 bjoerns Exp $
+/* $Id: Imakefile,v 3.29 1994/03/26 20:25:54 bert Exp $
  *
- *      This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *          Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *          Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *      Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
 #
 # Imakefile - XPilot
 #
 
-INSTALLDIR = /usr/local/games
+##############################################################################
+#
+# This is where all installation changes are normally done:
+#
+PREFIX = /usr/local/games
+INSTALLDIR = $(PREFIX)
+BINDIR = $(PREFIX)
+LIBDIR = $(PREFIX)/lib/xpilot
+
+# Manual pages for games usually go to section 6.
+MANEXT = 6
+MANDIR = $(PREFIX)/man/man$(MANEXT)
+
+# Uncomment the nroff line instead if your system does not have groff.
+MANFILT = groff -Tlatin1 -man
+#MANFILT = nroff -man
+
+PROGRAMS = xpilot xpilots
+VERSION = 3.1.0
 
 /*
  * DEFS should be used for program specific defines.
  * Currently supported flags are:
  *
- *  LIMIT_ACCESS    		- extremely local,
- *				  cannot be used without modification.
  *  LOG				- try to log every server start
  *  TURN_THRUST			- makes turning drain fuel and gives
  *				  you a nice spark...
- *  CHEAT			- define this for fun,
- *				  but don't make it a habit... :)
  *  SILENT			- makes the server real silent.
+ *  ERASE			- use a different, possible faster, frame
+ *				  drawing technique which is not perfect yet.
+ *				  It needs more work by a volunteer.
+ *  SPARC_CMAP_HACK		- try the alternate colormap swapping code
+ *				  that talks directly to the sparc hardware
+ *				  WARNING: WILL NOT WORK ON ANY OTHER HARDWARE
+ *				  CAUTION: dangerous if you don't know
+ *				  what it does and how it works.
+ *				  It needs more work by a volunteer.
  *
  * You should also set these appropriately (see config.h):
  *
@@ -34,10 +69,8 @@ INSTALLDIR = /usr/local/games
  *				  of xpilot on this site.
  *  LIBDIR			- define to where you want the help-files etc.
  *				  (HELPFILE, MOTDFILE, LOGFILE and MAPDIR)
- *  UPDATES_PR_FRAME=1		- number of 'ticks' per drawing (1 is default).
- *
  */
-DEFS = -DLOCALGURU=\"xpilot@cs.uit.no\" -DLIBDIR=\"/usr/local/games/lib/xpilot/\"
+DEFS = -DLOCALGURU=\"xpilot@cs.uit.no\"  -DLIBDIR=\"$(LIBDIR)/\"
 
 
 /*
@@ -47,7 +80,7 @@ DEFS = -DLOCALGURU=\"xpilot@cs.uit.no\" -DLIBDIR=\"/usr/local/games/lib/xpilot/\
  * If you are still unsuccessful, try modifying and using Makefile.orig
  * insted of this file.
  */
-/* CC = cc -Aa -D_HPUX_SOURCE	/* HPUX */
+/* CC = cc -Aa -D_HPUX_SOURCE +FPD /* HPUX */
 /* CC = gcc			/* SUNs with gcc */
 /* CC = acc -fast		/* SUNs with acc */
 /* CC = cc			/* SGI Indigo (see CCOPTIONS below!) */
@@ -57,6 +90,7 @@ DEFS = -DLOCALGURU=\"xpilot@cs.uit.no\" -DLIBDIR=\"/usr/local/games/lib/xpilot/\
 /* CC = gcc			/* 386BSD */
 /* CC = cc			/* AIX */
 /* CC = cc -Xa			/* Sequent's ANSI cc (Dynix/PTX 2 and up) */
+/* CC = CC -D_HPUX_SOURCE -D__STDC__	/* HP (USG) C++ - too strict yet */
 /*
  * People with ULTRIX having problems or solutions should
  * contact David Chatterton at: davidc@bruce.cs.monash.edu.au
@@ -69,7 +103,7 @@ DEFS = -DLOCALGURU=\"xpilot@cs.uit.no\" -DLIBDIR=\"/usr/local/games/lib/xpilot/\
  */
 /* CDEBUGFLAGS = -g				/* General debug flag */
 /* CDEBUGFLAGS = -O				/* General optimize flag */
-/* CDEBUGFLAGS = +O3 +OS +ESlit			/* HPUX cc optimize flags */
+/* CDEBUGFLAGS = +O3 +ESlit +FPD		/* HPUX cc optimize flags */
 /* CDEBUGFLAGS = -g -z +w1			/* HPUX cc debug flags */
 /* CDEBUGFLAGS = -g2 -O2			/* SGI debug */
 /* CDEBUGFLAGS = -O2				/* SGI optimize */
@@ -77,6 +111,12 @@ DEFS = -DLOCALGURU=\"xpilot@cs.uit.no\" -DLIBDIR=\"/usr/local/games/lib/xpilot/\
 /* CDEBUGFLAGS = -O2 -fstrength-reduce		/* gcc optimize flags */
 /* CDEBUGFLAGS = -Wc,-O3			/* Dynix/PTX 2 flags */
 
+
+/*
+ * If you're using Solaris CMW, you'll have to use Makefile.std or
+ * tweak the Imakefile.  If you add support for CMW in the Imakefile,
+ * drop us a mail, eh? :)
+ */
 
 /*
  * For sound support, you must uncomment either one of these
@@ -87,9 +127,12 @@ NCDAUDIOINC = -I/usr/local/include
 NCDAUDIOLIB = -L/usr/local/lib -laudio
 
 /* #define RPLAY_SOUND			/* Uncomment for rplay sound support */
-RPLAYAUDIOINC = -I/users/staff/bjoerns/src/xpilot/rplay3.0PL2
-RPLAYAUDIOLIB = -L/users/staff/bjoerns/src/xpilot/rplay3.0PL2 -lrplay
+RPLAYAUDIOINC = -I/usr/local/include
+RPLAYAUDIOLIB = -L/usr/local/lib/rplay -lrplay
 
+/* #define AF_SOUND			/* Uncomment for AF sound support */
+AFAUDIOINC = -I/usr/include/AF
+AFAUDIOLIB = -lAF -lAFUtil
 
 /*
  * Miscellaneous.
@@ -103,6 +146,7 @@ USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
 
 /* TOP_INCLUDES =			/* Sun users with GCC need this */
 /* EXTRALIB = -ldnet_stub		/* DEC/OSF1 DECnet library required */
+/* EXTRALIB = -lsocket -lnsl		/* Solaris needs these */
 /* EXTRALIB =				/* normal */
 
 
@@ -126,6 +170,13 @@ USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
   AUDIOOBJ = rplayaudio.o
   DEFINES = $(DEFS) -DSOUND
 #else
+#if defined(AF_SOUND)
+  AUDIOINC = $(AFAUDIOINC)
+  AUDIOLIB = $(AFAUDIOLIB)
+  AUDIOSRC = afaudio.c
+  AUDIOOBJ = afaudio.o
+  DEFINES = $(DEFS) -DSOUND
+#else
   AUDIOINC =
   AUDIOLIB =
   AUDIOSRC =
@@ -133,8 +184,9 @@ USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
   DEFINES = $(DEFS)
 #endif
 #endif
+#endif
 
-LOCAL_INCLUDES = $(AUDIOINC)
+INCLUDES = $(AUDIOINC)
 
 /*
  * Now DEFINES and LOCAL_INCLUDES should've been set up properly.
@@ -157,7 +209,7 @@ SRCS1 = server.c event.c map.c math.c cmdline.c net.c netserver.c \
 #
 OBJS2 = xpilot.o client.o join.o net.o netclient.o paint.o dbuff.o xinit.o \
         default.o math.o xevent.o syslimit.o error.o socklib.o caudio.o \
-	widget.o configure.o $(USLEEP_OBJ) $(AUDIOOBJ)
+	widget.o configure.o $(USLEEP_OBJ) $(AUDIOOBJ) $(STRDUP_OBJ)
 SRCS2 = xpilot.c client.c join.c net.c netclient.c paint.c dbuff.c xinit.c \
         default.c math.c xevent.c syslimit.c error.c socklib.c caudio.c \
 	widget.c configure.c $(AUDIOSRC)
@@ -165,12 +217,33 @@ SRCS2 = xpilot.c client.c join.c net.c netclient.c paint.c dbuff.c xinit.c \
 #
 # Make handshake and server program
 #
-# Select one of the next two lines:
-#AllTarget(xpilot xpilots)
-PROGRAMS = xpilot xpilots
-
 ComplexProgramTarget_1(xpilots, $(AUDIOLIB), $(MATHLIB) $(EXTRALIB))
-ComplexProgramTarget_2(xpilot,  $(AUDIOLIB), $(MATHLIB) $(EXTRALIB) $(XLIB))
+ComplexProgramTarget_2(xpilot,  $(AUDIOLIB) $(XLIB), $(MATHLIB) $(EXTRALIB))
+
+#
+# Install the rest.
+#
+install::
+	@for prog in $(PROGRAMS); do \
+	    [ -r $(BINDIR)/$$prog-$(VERSION) ] && rm -f $(BINDIR)/$$prog-$(VERSION); \
+	    ( set -x ; ln $(BINDIR)/$$prog $(BINDIR)/$$prog-$(VERSION) ) \
+	done
+	@cd ../man6; for manpage in *.$(MANEXT); do \
+	    ( set -x ; $(MANFILT) < $$manpage > $(MANDIR)/xpilot.$(MANEXT) ) \
+	done
+	$(MKDIRHIER) $(LIBDIR)/maps;
+	@cd ../lib; for libfile in *; do \
+	    if [ -f $$libfile ]; then \
+		( rm -f $(LIBDIR)/$$libfile; \
+		  set -x; \
+		  $(INSTALL) -c $(INSTDATFLAGS) $$libfile $(LIBDIR) ) \
+	    fi \
+	done
+	@cd ../lib/maps; for mapfile in *; do \
+	    ( rm -f $(LIBDIR)/mmapaps/$$mapfile; \
+	      set -x; \
+	      $(INSTALL) -c $(INSTDATFLAGS) $$mapfile $(LIBDIR)/maps ) \
+	done
 
 #
 # Special rules

@@ -1,24 +1,40 @@
-/* $Id: event.c,v 3.16 1993/09/02 13:23:26 bjoerns Exp $
+/* $Id: event.c,v 3.42 1994/03/30 16:55:10 bert Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
+#define SERVER
+#include <stdlib.h>
 #include "global.h"
 #include "score.h"
 #include "map.h"
+#include "robot.h"
 #include "keys.h"
 #include "saudio.h"
 #include "bit.h"
+#include "netserver.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 3.16 1993/09/02 13:23:26 bjoerns Exp $";
+    "@(#)$Id: event.c,v 3.42 1994/03/30 16:55:10 bert Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -34,7 +50,7 @@ static void Refuel(int ind)
 {
     player *pl = Players[ind];
     int i;
-    float l, dist;
+    float l, dist = 1e9;
 
 
     if (!BIT(pl->have, OBJ_REFUEL))
@@ -54,19 +70,119 @@ static void Refuel(int ind)
 }
 
 
+static void Repair(int ind)
+{
+    player *pl = Players[ind];
+    int i;
+    float l, dist = 1e9;
+    float x, y;
+    target_t *targ = World.targets;
+
+    if (!BIT(pl->have, OBJ_REPAIR))
+	return;
+
+    CLR_BIT(pl->used, OBJ_REPAIR);
+    for (i = 0; i < World.NumTargets; i++, targ++) {
+	if (targ->team == pl->team
+	    && targ->dead_time <= 0) {
+	    x = targ->pos.x*BLOCK_SZ + BLOCK_SZ/2;
+	    y = targ->pos.y*BLOCK_SZ + BLOCK_SZ/2;
+	    l = Wrap_length(pl->pos.x - x, pl->pos.y - y);
+	    if (BIT(pl->used, OBJ_REPAIR) == 0 || l < dist) {
+		SET_BIT(pl->used, OBJ_REPAIR);
+		pl->repair_target = i;
+		dist = l;
+	    }
+	}
+    }
+}
+
+int Player_lock_closest(int ind, int next)
+{
+    player *pl = Players[ind];
+    int lock, i, newpl;
+    float dist, best, l;
+
+    if (!next)
+	CLR_BIT(pl->lock.tagged, LOCK_PLAYER);
+	
+    if (BIT(pl->lock.tagged, LOCK_PLAYER)) {
+	lock = GetInd[pl->lock.pl_id];
+	dist = Wrap_length(Players[lock]->pos.x - pl->pos.x,
+			   Players[lock]->pos.y - pl->pos.y);
+    } else {
+	lock = -1;
+	dist = 0.0;
+    }
+    newpl = -1;
+    best = FLT_MAX;
+    for (i = 0; i < NumPlayers; i++) {
+	if (lock == i || i == ind || TEAM(ind, i) ||
+	    BIT(Players[i]->status, PLAYING|GAME_OVER) != PLAYING)
+	    continue;
+	l = Wrap_length(Players[i]->pos.x - pl->pos.x,
+			Players[i]->pos.y - pl->pos.y);
+	if (l >= dist && l < best) {
+	    best = l;
+	    newpl = i;
+	}
+    }
+    if (newpl == -1)
+	return 0;
+    SET_BIT(pl->lock.tagged, LOCK_PLAYER);
+    pl->lock.pl_id = Players[newpl]->id;
+    return 1;
+}
+	
+
+void Pause_player(int ind, int onoff)
+{
+    player		*pl = Players[ind];
+
+    if (onoff) {
+	if (!BIT(pl->status, PAUSE)) { /* Turn pause mode on */
+	    pl->count = 10*FPS;
+	    pl->updateVisibility = 1;
+	    CLR_BIT(pl->status, SELF_DESTRUCT|PLAYING);
+	    SET_BIT(pl->status, PAUSE);
+	    pl->mychar = 'P';
+	    updateScores = true;
+	    if (BIT(pl->mode, LIMITED_LIVES)) {
+		pl->prev_life = pl->life = 0;
+	    }
+	}
+    } else {
+	if (pl->count <= 0) {
+	    CLR_BIT(pl->status, PAUSE);
+	    updateScores = true;
+	    if (!BIT(pl->status, GAME_OVER)) {
+		pl->mychar = ' ';
+		Go_home(ind);
+		SET_BIT(pl->status, PLAYING);
+	    } else {
+		pl->prev_life = pl->life = 0;
+		pl->mychar = 'W';
+		SET_BIT(pl->status, GAME_OVER);
+	    }
+	}
+    }
+}
+
+
 int Handle_keyboard(int ind)
 {
     player  	*pl = Players[ind];
     int	    	i, j, k, key, pressed, xi, yi;
-    float  	dist, l;
+    float  	minv;
 
 
     for (key = 0; key < NUM_KEYS; key++) {
 	if (pl->last_keyv[key / BITV_SIZE] == pl->prev_keyv[key / BITV_SIZE]) {
-	    key |= (BITV_SIZE - 1);
+	    key |= (BITV_SIZE - 1);	/* Skip to next keyv element */
 	    continue;
 	}
-	while (BITV_ISSET(pl->last_keyv, key) == BITV_ISSET(pl->prev_keyv, key)) {
+	while (BITV_ISSET(pl->last_keyv, key)
+	       == BITV_ISSET(pl->prev_keyv, key)) {
 	    if (++key >= NUM_KEYS) {
 		break;
 	    }
@@ -80,15 +196,30 @@ int Handle_keyboard(int ind)
 	/*
 	 * Allow these functions while you're 'dead'.
 	 */
-	if (BIT(pl->status, PLAYING|GAME_OVER|PAUSE) != PLAYING)
+	if (BIT(pl->status, PLAYING|GAME_OVER|PAUSE|HOVERPAUSE) != PLAYING) {
 	    switch (key) {
 	    case KEY_PAUSE:
 	    case KEY_LOCK_NEXT:
 	    case KEY_LOCK_PREV:
 	    case KEY_LOCK_CLOSE:
+	    case KEY_LOCK_NEXT_CLOSE:
 	    case KEY_ID_MODE:
+	    case KEY_TOGGLE_NUCLEAR:
+	    case KEY_TOGGLE_CLUSTER:
+	    case KEY_TOGGLE_IMPLOSION:
 	    case KEY_TOGGLE_VELOCITY:
+	    case KEY_TOGGLE_MINI:
+	    case KEY_TOGGLE_SPREAD:
+	    case KEY_TOGGLE_POWER:
+	    case KEY_TOGGLE_LASER:
 	    case KEY_TOGGLE_COMPASS:
+	    case KEY_TOGGLE_OWNED_ITEMS:
+	    case KEY_TOGGLE_MESSAGES:
+	    case KEY_CLEAR_MODIFIERS:
+	    case KEY_LOAD_MODIFIERS_1:
+	    case KEY_LOAD_MODIFIERS_2:
+	    case KEY_LOAD_MODIFIERS_3:
+	    case KEY_LOAD_MODIFIERS_4:
 	    case KEY_SWAP_SETTINGS:
 	    case KEY_INCREASE_POWER:
 	    case KEY_DECREASE_POWER:
@@ -102,6 +233,7 @@ int Handle_keyboard(int ind)
 	    default:
 		continue;
 	    }
+	}
 
 	if (pressed) { /* --- KEYPRESS --- */
 	    switch (key) {
@@ -123,17 +255,21 @@ int Handle_keyboard(int ind)
 
 	    case KEY_LOCK_NEXT:
 	    case KEY_LOCK_PREV:
-		i = GetInd[pl->lock.pl_id];
-		if (NumPlayers > 1)
-		    do {
-			if (key == KEY_LOCK_PREV)
-			    i--;
-			else
-			    i++;
-			i = mod(i, NumPlayers);
-			pl->lock.pl_id = Players[i]->id;
-			pl->lock.tagged = LOCK_PLAYER;
-		    } while (i == ind);
+		j = i = GetInd[pl->lock.pl_id];
+		do {
+		    if (key == KEY_LOCK_PREV)
+			i--;
+		    else
+			i++;
+		    i = mod(i, NumPlayers);
+		    if (i == j)
+			break;
+		} while (i == ind || BIT(Players[i]->status, GAME_OVER));
+		pl->lock.pl_id = Players[i]->id;
+		if (i == ind)
+		    CLR_BIT(pl->lock.tagged, LOCK_PLAYER);
+		else
+		    SET_BIT(pl->lock.tagged, LOCK_PLAYER);
 		break;
 
 	    case KEY_TOGGLE_COMPASS:
@@ -144,10 +280,10 @@ int Handle_keyboard(int ind)
 		    break;
 		}
 		/*
-		 * Verify if the lock has ever been initialised at all
+		 * Verify if the lock has ever been initialized at all
 		 * and if the lock is still valid.
 		 */
-		if (pl->lock.tagged == LOCK_PLAYER
+		if (BIT(pl->lock.tagged, LOCK_PLAYER)
 		    && NumPlayers > 1
 		    && (k = pl->lock.pl_id) > 0
 		    && k < Id
@@ -157,26 +293,14 @@ int Handle_keyboard(int ind)
 		    && i != ind) {
 		    break;
 		}
-		/*FALLTHROUGH*/
+		(void) Player_lock_closest(ind, 0);
+		break;
 
+	    case KEY_LOCK_NEXT_CLOSE:
+		if (Player_lock_closest(ind, 1))
+		    break;
 	    case KEY_LOCK_CLOSE:
-		dist = FLT_MAX;
-		pl->lock.tagged = LOCK_NONE;
-		for (i=0; i<NumPlayers; i++) {
-		    if (TEAM(ind, i)
-			|| BIT(Players[i]->status, PLAYING|GAME_OVER)
-			    != PLAYING)
-			continue;
-		    l = Wrap_length(Players[i]->pos.x - pl->pos.x,
-				    Players[i]->pos.y - pl->pos.y);
-		    if ((pl->lock.tagged == LOCK_NONE
-			 || dist > l)
-			&& i != ind) {
-			pl->lock.pl_id = Players[i]->id;
-			pl->lock.tagged = LOCK_PLAYER;
-			dist = l;
-		    }
-		}
+		(void) Player_lock_closest(ind, 0);
 		break;
 
 	    case KEY_CHANGE_HOME:
@@ -186,9 +310,11 @@ int Handle_keyboard(int ind)
 		    msg[0] = '\0';
 		    for (i=0; i<World.NumBases; i++) {
 			if (World.base[i].pos.x == xi
-			    && World.base[i].pos.y == yi
-			    && i != pl->home_base) {
+			    && World.base[i].pos.y == yi) {
 
+			    if (i == pl->home_base) {
+				break;
+			    }
 			    if (World.base[i].team != TEAM_NOT_SET
 				&& World.base[i].team != pl->team)
 				break;
@@ -200,6 +326,7 @@ int Handle_keyboard(int ind)
 		    }
 		    for (i=0; i<NumPlayers; i++)
 			if (i != ind
+			    && Players[i]->robot_mode != RM_OBJECT
 			    && pl->home_base == Players[i]->home_base) {
 			    Pick_startpos(i);
 			    sprintf(msg, "%s has taken over %s's home base.",
@@ -227,14 +354,8 @@ int Handle_keyboard(int ind)
 		break;
 
 	    case KEY_DROP_BALL:
-		if (BIT(pl->have, OBJ_BALL)) {
-		    i=0;
-		    while (i < NumObjs &&  pl->id != Obj[i]->id 
-			   && Obj[i]->type == OBJ_BALL)
-			i++;
-		    Obj[i]->id = -1;
-		    CLR_BIT(pl->have, OBJ_BALL);
-		}
+		sound_play_sensors(pl->pos.x, pl->pos.y, DROP_BALL_SOUND);
+		Detach_ball(ind, -1);
 		break;
 
 	    case KEY_FIRE_SHOT:
@@ -253,7 +374,6 @@ int Handle_keyboard(int ind)
 	    case KEY_FIRE_HEAT:
 		if (pl->missiles > 0)
 		    Fire_shot(ind, OBJ_HEAT_SHOT, pl->dir);
-
 		break;
 
 	    case KEY_FIRE_TORPEDO:
@@ -262,36 +382,123 @@ int Handle_keyboard(int ind)
 
 		break;
 
-	    case KEY_FIRE_NUKE:
-		if (BIT(World.rules->mode, ALLOW_NUKES)
-		    && pl->missiles > NUKE_MIN_SMART) {
-		    Fire_shot(ind, OBJ_NUKE, pl->dir);
-		}
-		break;
-
 	    case KEY_FIRE_LASER:
 		if (pl->lasers > 0 && BIT(pl->used, OBJ_SHIELD) == 0) {
 		    SET_BIT(pl->used, OBJ_LASER);
-		    pl->laser_length = 0;
 		}
+		break;
+
+	    case KEY_TOGGLE_NUCLEAR:
+		if (BIT(World.rules->mode, ALLOW_NUKES)) {
+		    switch (pl->mods.nuclear) {
+		    case NUCLEAR:
+			pl->mods.nuclear |= FULLNUCLEAR;
+			break;
+		    case 0:
+			pl->mods.nuclear = NUCLEAR;
+			break;
+		    default:
+			pl->mods.nuclear = 0;
+			break;
+		    }
+		}
+		break;
+
+	    case KEY_TOGGLE_CLUSTER:
+		if (BIT(World.rules->mode, ALLOW_CLUSTERS)) {
+		    TOGGLE_BIT(pl->mods.warhead, CLUSTER);
+		}
+		break;
+
+	    case KEY_TOGGLE_IMPLOSION:
+		if (BIT(World.rules->mode, ALLOW_MODIFIERS)) {
+		    TOGGLE_BIT(pl->mods.warhead, IMPLOSION);
+		}
+		break;
+
+	    case KEY_TOGGLE_VELOCITY:
+		if (BIT(World.rules->mode, ALLOW_MODIFIERS)) {
+		    /* NB. These may be bit fields, dont modify this code */
+		    if (pl->mods.velocity == MODS_VELOCITY_MAX)
+			pl->mods.velocity = 0;
+		    else
+			pl->mods.velocity++;
+		}
+		break;
+
+	    case KEY_TOGGLE_MINI:
+		if (BIT(World.rules->mode, ALLOW_MODIFIERS)) {
+		    /* NB. These may be bit fields, dont modify this code */
+		    if (pl->mods.mini == MODS_MINI_MAX)
+			pl->mods.mini = 0;
+		    else
+			pl->mods.mini++;
+		}
+		break;
+
+	    case KEY_TOGGLE_SPREAD:
+		if (BIT(World.rules->mode, ALLOW_MODIFIERS)) {
+		    /* NB. These may be bit fields, dont modify this code */
+		    if (pl->mods.spread == MODS_SPREAD_MAX)
+			pl->mods.spread = 0;
+		    else
+			pl->mods.spread++;
+		}
+		break;
+
+	    case KEY_TOGGLE_LASER:
+		if (BIT(World.rules->mode, ALLOW_LASER_MODIFIERS)) {
+		    /* NB. These may be bit fields, dont modify this code */
+		    if (pl->mods.laser == MODS_LASER_MAX)
+			pl->mods.laser = 0;
+		    else
+			pl->mods.laser++;
+		}
+		break;
+
+	    case KEY_TOGGLE_POWER:
+		if (BIT(World.rules->mode, ALLOW_MODIFIERS)) {
+		    /* NB. These may be bit fields, dont modify this code */
+		    if (pl->mods.power == MODS_POWER_MAX)
+			pl->mods.power = 0;
+		    else
+			pl->mods.power++;
+		}
+		break;
+
+	    case KEY_CLEAR_MODIFIERS:
+		CLEAR_MODS(pl->mods);
+		break;
+
+	    case KEY_LOAD_MODIFIERS_1:
+	    case KEY_LOAD_MODIFIERS_2:
+	    case KEY_LOAD_MODIFIERS_3:
+	    case KEY_LOAD_MODIFIERS_4:
+		pl->mods = pl->modbank[key - KEY_LOAD_MODIFIERS_1];
+		break;
+
+	    case KEY_TOGGLE_AUTOPILOT:
+		if (BIT(pl->have, OBJ_AUTOPILOT))
+		    Autopilot(ind, !BIT(pl->used, OBJ_AUTOPILOT));
+		break;
+
+	    case KEY_EMERGENCY_THRUST:
+		if (BIT(pl->have, OBJ_EMERGENCY_THRUST))
+		    Emergency_thrust(ind,!BIT(pl->used, OBJ_EMERGENCY_THRUST));
 		break;
 
 	    case KEY_DROP_MINE:
-		if (pl->mines > 0) {
-		    Place_mine(ind);
-		    pl->mines--;
-		}
+		Place_mine(ind);
 		break;
 
 	    case KEY_DETACH_MINE:
-		if (pl->mines > 0) {
-		    Place_moving_mine(ind, pl->vel.x, pl->vel.y);
-		    pl->mines--;
-		}
+		Place_moving_mine(ind);
 		break;
 
 	    case KEY_TURN_LEFT:
 	    case KEY_TURN_RIGHT:
+		if (BIT(pl->used, OBJ_AUTOPILOT))
+		    Autopilot(ind, 0);
 		pl->turnacc = 0;
 		if (BITV_ISSET(pl->last_keyv, KEY_TURN_LEFT)) {
 		    pl->turnacc += pl->turnspeed;
@@ -310,47 +517,84 @@ int Handle_keyboard(int ind)
 	    case KEY_PAUSE:
 		xi = (int)pl->pos.x / BLOCK_SZ;
 		yi = (int)pl->pos.y / BLOCK_SZ;
-		if ((pl->velocity < (0.5 + LENGTH(World.gravity[xi][yi].x,
-						  World.gravity[xi][yi].y)))
-		    && (World.base[pl->home_base].pos.x == xi
-			&& World.base[pl->home_base].pos.y == yi)) {
-		    if (!BIT(pl->status, PAUSE)) { /* Turn pause mode on */
-			pl->count = 30;/*MIN_PAUSE;*/
-			pl->updateVisibility = 1;
-			SET_BIT(pl->status, PAUSE);
-			CLR_BIT(pl->status, SELF_DESTRUCT|PLAYING);
-			pl->mychar = 'P';
-			updateScores = true;
-			if (BIT(pl->mode, LIMITED_LIVES)) {
-			    pl->prev_life = pl->life = 0;
-			}
-		    } else {
-			if (pl->count <= 0) {
-			    CLR_BIT(pl->status, PAUSE);
-			    updateScores = true;
-			    if (!BIT(pl->mode, LIMITED_LIVES)) {
-				pl->mychar = ' ';
-				Go_home(ind);
-				SET_BIT(pl->status, PLAYING);
-				BITV_SET(pl->last_keyv, key);
-				BITV_SET(pl->prev_keyv, key);
-				return 1;
-			    } else {
-				pl->prev_life = pl->life = 0;
-				pl->mychar = 'D';
-				SET_BIT(pl->status, GAME_OVER);
-			    }
-			}
+		j = World.base[pl->home_base].pos.x;
+		k = World.base[pl->home_base].pos.y;
+		if (j == xi && k == yi) {
+		    minv = 1.0f;
+		    i = PAUSE;
+		} else {
+		    /*
+		     * Hover pause doesn't work within two squares of the
+		     * players home base, they would want the better pause.
+		     */
+		    if (ABS(j - xi) <= 2 && ABS(k - yi) <= 2)
+			break;
+		    minv = 5.0f;
+		    i = HOVERPAUSE;
+		}
+		minv += LENGTH(World.gravity[xi][yi].x,
+			       World.gravity[xi][yi].y);
+		if (pl->velocity > minv)
+		    break;
+
+		switch (i) {
+		case PAUSE:
+		    if (BIT(pl->status, HOVERPAUSE))
+			break;
+
+		    if (BIT(pl->used, OBJ_AUTOPILOT))
+			Autopilot(ind, 0);
+
+		    /* toggle pause mode */
+		    Pause_player(ind, !BIT(pl->status, PAUSE));
+		    if (BIT(pl->status, PLAYING)) {
+			BITV_SET(pl->last_keyv, key);
+			BITV_SET(pl->prev_keyv, key);
+			return 1;
 		    }
-			printf("GAME_OVER = %d\n", BIT(pl->status, GAME_OVER));
+		    break;
+
+		case HOVERPAUSE:
+		    if (BIT(pl->status, PAUSE))
+			break;
+
+		    if (!BIT(pl->status, HOVERPAUSE)) {
+			/*
+			 * Turn hover pause on, together with shields.
+			 */
+			pl->count = 5*FPS;
+			CLR_BIT(pl->status, SELF_DESTRUCT);
+			SET_BIT(pl->status, HOVERPAUSE);
+
+			if (BIT(pl->used, OBJ_EMERGENCY_THRUST))
+			    Emergency_thrust(ind, 0);
+
+			if (!BIT(pl->used, OBJ_AUTOPILOT))
+			    Autopilot(ind, 1);
+
+			/*
+			 * Don't allow firing while paused. Similar
+			 * reasons exist for refueling, connector and
+			 * tractor beams.  Other items are allowed (esp.
+			 * cloaking).
+			 */
+			CLR_BIT(pl->used, OBJ_FIRE|OBJ_CONNECTOR
+				|OBJ_REFUEL|OBJ_TRACTOR_BEAM|OBJ_LASER);
+			if (BIT(pl->have, OBJ_SHIELD))
+			    SET_BIT(pl->used, OBJ_SHIELD);
+		    } else if (pl->count <= 0) {
+			Autopilot(ind, 0);
+			CLR_BIT(pl->status, HOVERPAUSE);
+			CLR_BIT(pl->used, OBJ_SHIELD);
+		    }
+		    break;
 		}
 		break;
 		
-	    case KEY_TOGGLE_VELOCITY:
-		TOGGLE_BIT(pl->status, VELOCITY_GAUGE);
-		break;
-
 	    case KEY_SWAP_SETTINGS:
+		if (   BIT(pl->status, HOVERPAUSE)
+		    || BIT(pl->used, OBJ_AUTOPILOT))
+		    break;
 		if (pl->turnacc == 0.0) {
 		    SWAP(pl->power, pl->power_s);
 		    SWAP(pl->turnspeed, pl->turnspeed_s);
@@ -362,34 +606,66 @@ int Handle_keyboard(int ind)
 		Refuel(ind);
 		break;
 
+	    case KEY_REPAIR:
+		Repair(ind);
+		break;
+
 	    case KEY_CONNECTOR:
 		if (BIT(pl->have, OBJ_CONNECTOR))
 		    SET_BIT(pl->used, OBJ_CONNECTOR);
 		break;
 
+	    case KEY_PRESSOR_BEAM:
+		if (BIT(pl->have, OBJ_TRACTOR_BEAM)) {
+		    pl->tractor_pressor = 1;
+		    SET_BIT(pl->used, OBJ_TRACTOR_BEAM);
+		}
+		break;
+
+	    case KEY_TRACTOR_BEAM:
+		if (BIT(pl->have, OBJ_TRACTOR_BEAM)) {
+		    pl->tractor_pressor = 0;
+		    SET_BIT(pl->used, OBJ_TRACTOR_BEAM);
+		}
+		break;
+
 	    case KEY_INCREASE_POWER:
+		if (   BIT(pl->status, HOVERPAUSE)
+		    || BIT(pl->used, OBJ_AUTOPILOT))
+		    break;
 		pl->power *= 1.10;
 		pl->power = MIN(pl->power, MAX_PLAYER_POWER);
 		break;
 
 	    case KEY_DECREASE_POWER:
+		if (   BIT(pl->status, HOVERPAUSE)
+		    || BIT(pl->used, OBJ_AUTOPILOT))
+		    break;
 		pl->power *= 0.90;
 		pl->power = MAX(pl->power, MIN_PLAYER_POWER);
 		break;
 
 	    case KEY_INCREASE_TURNSPEED:
+		if (   BIT(pl->status, HOVERPAUSE)
+		    || BIT(pl->used, OBJ_AUTOPILOT))
+		    break;
 		if (pl->turnacc == 0.0)
 		    pl->turnspeed *= 1.05;
 		pl->turnspeed = MIN(pl->turnspeed, MAX_PLAYER_TURNSPEED);
 		break;
 
 	    case KEY_DECREASE_TURNSPEED:
+		if (   BIT(pl->status, HOVERPAUSE)
+		    || BIT(pl->used, OBJ_AUTOPILOT))
+		    break;
 		if (pl->turnacc == 0.0)
 		    pl->turnspeed *= 0.95;
 		pl->turnspeed = MAX(pl->turnspeed, MIN_PLAYER_TURNSPEED);
 		break;
 
 	    case KEY_THRUST:
+		if (BIT(pl->used, OBJ_AUTOPILOT))
+		    Autopilot(ind, 0);
 		SET_BIT(pl->status, THRUSTING);
 		break;
 
@@ -402,12 +678,7 @@ int Handle_keyboard(int ind)
 		break;
 
 	    case KEY_ECM:
-		if (pl->ecms > 0 && pl->fuel.sum > -ED_ECM) {
-		    SET_BIT(pl->used, OBJ_ECM);
-		    do_ecm(pl);
-		    pl->ecms--;
-		    Add_fuel(&(pl->fuel), ED_ECM);
-		}
+		Fire_ecm(ind);
 		break;
 
 	    case KEY_TRANSPORTER:
@@ -426,6 +697,8 @@ int Handle_keyboard(int ind)
 	    switch (key) {
 	    case KEY_TURN_LEFT:
 	    case KEY_TURN_RIGHT:
+		if (BIT(pl->used, OBJ_AUTOPILOT))
+		    Autopilot(ind, 0);
 		pl->turnacc = 0;
 		if (BITV_ISSET(pl->last_keyv, KEY_TURN_LEFT)) {
 		    pl->turnacc += pl->turnspeed;
@@ -439,8 +712,17 @@ int Handle_keyboard(int ind)
 		CLR_BIT(pl->used, OBJ_REFUEL);
 		break;
 
+	    case KEY_REPAIR:
+		CLR_BIT(pl->used, OBJ_REPAIR);
+		break;
+
 	    case KEY_CONNECTOR:
 		CLR_BIT(pl->used, OBJ_CONNECTOR);
+		break;
+
+	    case KEY_TRACTOR_BEAM:
+	    case KEY_PRESSOR_BEAM:
+		CLR_BIT(pl->used, OBJ_TRACTOR_BEAM);
 		break;
 
 	    case KEY_SHIELD:
@@ -453,10 +735,11 @@ int Handle_keyboard(int ind)
 
 	    case KEY_FIRE_LASER:
 		CLR_BIT(pl->used, OBJ_LASER);
-		pl->laser_length = 0;
 		break;
 
 	    case KEY_THRUST:
+		if (BIT(pl->used, OBJ_AUTOPILOT))
+		    Autopilot(ind, 0);
 		CLR_BIT(pl->status, THRUSTING);
 		break;
 

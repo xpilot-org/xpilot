@@ -1,0 +1,220 @@
+# Created by xmapedit on Wed Nov 10 21:05:51 1993
+
+# This map is similar to fuzz.map except there are six teams of five players.
+# Each team has a concealed base with a target, a treasure and four fuel dumps.
+# The base is well protected with canons at the entrance to make things
+# more interesting.  Team zero is always the robots team.
+#
+# Changes by Bert Gijsbers:
+#   Changed teams 3 and 4 into teams 1 and 2.
+#   Removed robot specification.
+#
+targetteamcollision:no
+
+mapwidth : 178
+mapheight : 198
+mapname : Team Fuzz IV
+mapauthor : H. Thompson, R. H. Arild
+edgewrap : yes
+teamplay : yes
+
+mapData: \multiline: EndOfMapdata
+ xxs              a##s    qxs                                                                                                                        axw   a##s               axx 
+#xs                as    qxs                                               + @ +                                                                      axw   as                 ax#
+xs                      qxs                                                                                                                            axw                      ax
+s                      qxs                                                   +                                                                          axw                      a
+                      qxs                                                                                                                                axw                      
+                     qxs                                                                                                                                  axw                     
+                    qxs                                                                                                                                    axw                    
+                   qxs                                                                                                                                      axw                   
+        <         qxs                                                                                                                                        axw        >         
+                 qxs                                                                                                                                          axw                 
+                 as                                                                                                                                            as                 
+                                                                                                                                                                                  
+                                                                                                                                                                                  
+                                                                                                           < < <                                                                  
+                                                                                                                                                                                  
+                                                                                                           > > >                                                                  
+          qr                                                                                                                                                          rw          
+         qxs                                                                                                                                                          axw         
+        qxs                qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxw    qxxxxxxxxxxxxwrrqxxxxxxxxxxxxxw    qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxw                 axw        
+       qxs                qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx<    >xxxxxxxxxxxxx++xxxxxxxxxxxxxx>    <xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxw                 axw       
+      qxs                qxxxxxxx#xxxxxxxxxxxxxxxxxxxxxxxx    xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx    xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxw                 axw      
+     qxs                qxxxxxxx   xxxxxxxxxxxxxxxxxxxxxx<    >xxxxxxxxxxxxxxxxxxxxxxxxxxxxx>    <xxxxxxxxxxxxxxxxxxxxx####xxxxxxxxxxxxxxxxxxxxxxxxxxxxxw                 axw     
+    qxs                qxxxxxxxx   xxxxxxxxxxsaxxxxxxxxxxx    xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx    xxxxxxxxxxxxxxxxxxx                                 axxxw                 axw    
+   qxs                qxxxxxxxxs   axs axxxxs  xxxxxxxxxx<    >xxxxxxxxxxxxx++xxxxxxxs  axxx>    <xxxxxxxxxxxxxxxxxx                                  axxxw                 axw   
+  qxs                qxxxxxxxxx         axxx   asaxxxxxxxx    xxxxxxxs axxxsccaxxxxxs    xxxx    xxxxxs axxxxxxxxxxx                                   axxxw                 axw  
+ qxs                qxxxxxxxxs           #xs      xxxxxxxs    axxxxs                     axxs    axs     axxxxxxxxxx                                    axxxw                 axw 
+qxs                qxxxxxxxxx           as        axxxxxs                                                 axxxxxxxxx                                     axxxw                 axw
+xs                qxxxxxxxxxs                      axxxs                                                   axxxxxxxx                                      xxxxw                 ax
+s                 xxxxxxxxxxw                       axs                                                     xxxxxxxx         qx                           xxxxx                  a
+                  xxxxxxaxs a#                                                                              axxxxxxxxxxxxxxxxxs                           xxxxx                   
+                  xxxxxs                                                                                     axxxxxxxxxxxxxxxs                     2 2 2 2xxxxx                   
+                  xxxxx                                                                                        !                                  axxxxxxxxxxxx                   
+                  xxxxx                                                                                        !                                          axxxx                   
+                  xxxxxw                                                                                       !                  qx                       axxx                   
+                  xxxxx+f                                                                                      !                 qxs                        xxx                   
+                  xxxxxs                                                                                       !                 xx                         xxx                   
+                  xxxxx                                                                                        !                 xx                         xxx                   
+                  xxxxs                                                                                        !         )       xx                         xxx                   
+                  xxxx               ++++                                                                      !                 xx              2 2 2 2 2 2xxx                   
+                  xxxx  w           +qxxw+                                                                     !                 xx       xxxxxxxxxxxxxxxxxxxxx                   
+                  xxxx##x          +qxxxs+                                                                   qxxxxxw             ax   !!!!xxxxxxxxxxxxxxxxxxxxx                   
+                  xxxxxxs          +axxs+                                                                    xxxxxxx              aw  !  <axxxxxxxxxxxxxxxxxxxx                   
+                  xxxxxs            ++++                                                                     xxxxxxxw              aw !    axxxxxxxxxxxxxxxxxxx                   
+                  xxxs                                                                                       xxxxxxxxw              aw!>    axxxxxxxxxxxxxxxxxx                   
+                  xxx                                                                                        axxxxxxxxxxw            xxw    <axxxxxxxxxxxxxxxxx                   
+                  xxxw                                                                                         axxxxxxxxxw           xxxw     axxxxxxxxxxxxxxxx                   
+                  xxxxw                                                                                         axxxxxxxxxw          xxxxw>    axxxxxxxxxxxxxxx                   
+                  axxxs                                                          ++++                            xxxxxxxxxxw         xxxxxw    <axxxxxxxxxxxxxx                   
+                  d+x+f                                                         +qxxw+                           axxxxxxxxxxxxxxw * qxxxxxxw     axxxxxxxxxxxxx                   
+                  d+x+f                                                        +qxxxxw+                           axxxxxxxxxxxxxxxxxxxxxxxxxw>   <axxxxxxxxxxxx                   
+                  qxxxw                                                        +xxxxxx+                              axxxxxxxxxxxxxxxxxxxxxxxw    <axxxxxxxxxxx                   
+                  xxxxx                                                        +axxxxs+                                              axxxxxxxxw>    axxxxxxxxxx                   
+                  xxxxxw                                                        +axxs+                                                xxxxxxxxxw>    axxxxxxxxx                   
+                  xxxxxxs                          >->                           ++++                                                 axxxxxxxxx       axxxxxxx                   
+                  xxxxxx                           -@-                                                                                  axxxxxs--       axxxxxx                   
+                  xxxxxs                           >->                                                                                    axxs---        +axxxx                   
+                  xxxs                                                                                                                     as----        ++xxxx                   
+                  xxx                                                                                                                       -----        ++xxxs                   
+                  axs                                                                                                                         ---        ++xx+f                 + 
+                  d+f                                                                                                                                   +++xx+f                   
++                                                                                                                                                       +++xxxw               + @ 
+                  d+f                                                                                                                                  ++++xxxx                   
+                                                                                                                                                       ++++xxxx                 + 
+                  d+f                                                                                                                                 ++++qxxxx                   
+                                                                                                                                                      +++qxxxxx                   
+                  d+f                                                                                                                                +++qxxxxxx                   
+                                                                                                                                                    +++qxxxxxxx                   
+                  d+f                                                                                                                              +++qxxxxxxxx                   
+                  qxw                                                                                                                             +++qxxxxxxxxx                   
+                  xxxxxxxxxx<   >xxxw                                                                                                            +++qxxxxxxxxxx                   
+                  xxxxxxxxxx<   >xxxx                                                                                                            ++qxxxxxxxxxxx                   
+                  xxxxxxxxxx<   >xxxxw                                                                                                           +qxxxxxxxxxxxx                   
+                  xxxxxxxxxx<   >xxxxx                                                                                                            axxxxxxxxxxxx                   
+                  xxxxx####x!!!!!xxxxx!!!!!!                                                                                                      qxxxxxxxxxxxx                   
+                  xxxx             axs     !                                                                                    +++              qxxxxxxxxxxxxx                   
+                  xxxx                     !                                                                                   +qxw+            qxxxxxxxxxxxxxx                   
+                  xxxx                     !                                                                                   +xxx+           qxxxxxxxxxxxxxxx                   
+            > <   xxxx                     !               qxw                       qxxw                                      +xxx+          qxxxxxxxxxxxxxxxx   > <             
+                  xxxx                     !        qxxw xxxxs  qwrrrrrqxw         qxxxxx                                      +axs+          axxxxxxxxxxxxxxxx                   
+            > <   xxxx                    qxxx  qw qxxxx xxxxxw xx+ - +xxx      qxxxxxxxx                                       +++             axxxxxxxxxxxxxx   > <             
+                  xxxx                    xxxxw xxxxxxxf dxxxxx xx< - >xxxw     xxxxxxxxx     qxw    qxxw                                         axxxxxxxxxxxx                   
+            > <   xxxx           )        axxxxxxxxxxxxf dxxxxxxxx+ - +xxxxxxxw axxxxxxxxw  qxxxx  qxxxxxxxw                                       xxxxxxxxxxxx   > <             
+                  xxxx                     axxxxxxxxxxxx xxxxxxxxx< - >xxxxxxxx  xxxxxxxxxxxxxxxs  xxxxxxxxxw       qw                        qxx  xxxxxxxxxxxx                   
+                  xxxx                      xxxxxxxxxxxx xs     ax+ - +xxxxxxxf  dxxxxxxxxxxxxs   qxxxxxxxxxx      qxx                      qxxxs qxxxxxxxxxxxx                   
+                  xxxx                      xxxxxxxxxxxs         a< - >xxxxxxxx  xxxxxxxxxxxxs   qxxxxxxxxxxx    qxxxx                     qxxxs qxxxxxxxxxxxxx                   
+                  xxxx                      axxxxxxxxxs            rrr xxxxxxs   xxxxxxxxxxxf  qxxxxxxxxxxxxx   qxxxxxw                   qxxxs qxxxxxxxxxxxxxx                   
+                  xxxxw* 0 0 0               !axxxxxxx             rrr xxxxxx  qxxxxxxxxxxxxs  dxxxxxxxxxcxxx  xxxxxxxxf                qxxxxs qxxxxxxxxxxxxxxx                   
+                  xxxxxxxxxxxxs              !   axxxs             rrr xxxxxx  xxxxxxxxxxxxx  qxxxxxxxxs       xxxxxxxx   r            qxxxxx  xxxxscccaxxxxxxx                   
+                  xxxxxxxxxxxs             qxxw                  qwrrrqxxxxxs  axxxxxxxxxxf   dxxxxxxxs       qxxxxxxxs  d+f          qxxxxxxw axsc     caxxxxs                   
+                  xxxxxxxxx                xxxxxw         a##s   xx+++xxxxxs     axxxxxxxxs  qxxxxxxcx  qrxxxxxxxxxxxs q  c        qxxxxxxxxxx  x                                 
+                  xxxxxxxxxw              qxxxxxxxxxxw           xxxxxxxxxs       axxxxxxs  qxxxxxs     xxxxxxxxxxxxs             dxxxxxxxxxxxw      @                            
+                  xxxxxxxxxxw             xxxxxxxxxxxx           xxxxxxxxs          axxs   qxxxxxs      xxxxxxxxxs c              qxxxxxxxxxxxxw                                  
+                  xxxxxxxxxxxxw          qxxxxxxs                xxxxxxxs                 qxxxxxs  qrxxxxxxxxxxxxf         w r   qxxxxxxxxxxxxxxxwr     rqxxxxw                   
+                  xxxxxxxxxxxxxw       qxxxxxxxx               qxxxxxxxx                qxxxxxxx  qxxxxxxxxxxs      r  s    d+f dxxxxxxxxxxxxxxxxxxwrrrqxxxxxxx                   
+                  xxxxxxxscccaxxxw   qxxxxxxxxxs  xxxxxxxw   qxxxxxxxs               xxxxxxxxs    xxxxxxxxxxxf     d+f       c   axxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   
+                  axxxxsc     caxxxxxxxxxxxxxxs  qxxxxxxxx  xxxxxxxxs                axxxxxxs    qxxxs    axx       c        q    axxxxxxxxxxxxxxxxxxxxxxxxxxxx                   
+                                axxxxxsaxxxxs   qxxxxxxxxx  xxxxxxxxw       a##s              qxxxxxx      as    q      r          xxxxxxxxxxxxxxxxxxxxxxxxxxxx                   
+                           @                  qxxxxxxxxxxx  xxxxxxxxx                        qxxxxxxx           r      d+f        dxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   
+                                     qxw    qxxxxxxxxxxxxx  axxxxxxxx                 axxxxxxxxxxxxxx   w      d+f      c q     q  xxxxxxxxxxxxxxxxxxxxxxxxxxxx                   
+                  qxxxxwr     rqxxxxxxxxxxxxxxxxxxxxxxxxxxw   axxxxxs                   axxxxxxxxxxx#   xw      c    q       r    qxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   
+                  xxxxxxxwrrrqxxxxxxxxxxxxxxxxxxxxxxxxxxxxxw                a##s         xxxxxxxxxxx#   xx                  d+f  dxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   
+                  xxxxxxxxxxxxxxxxxxxxxxxxxxx####xxxxxxxxxxxxw                      qxw  xxxxxxxxxxx#   xx             r     c   qxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   
+                  xxxxxxxxxxxxxxxxx  caxxxs       xxxxxxxxxxxxxxxxxxw               xxf  dxxxxxxxxxxxw qxs            d+f        xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   
+                  xxxxxxxxxxxxxxxxs    axs        xxxxxxxxxxxxxxxxxxxxxxw           xxf  dxxxxxxxxxxxxxxs              c    s   dxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   
+                  xxxxxxxxxxxxxxs                 xxxxxxxxxxxxxxxxxxxxxxxw          xcx  xxsc axxs axxs                          xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   
+                  xxxxxxxxxxxxxs                  xxxxxxxxxxxxxxxxxxxxxxxs   xxxxxw      xs    as                                axxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   
+                  xxxxxxxxsaxxx                   xxxxxxxxxxxxxxxxxxxxxxs   qxxxxxxw     x                                        xxxxxxxxxxxxxxxxxxxxxxxxxxxxx                   
+                  xxxxxxxs   as                   xxxxxxxxxxxxxxxxxxxxs    qxxxxxxxxxrw                                           axxxxxxxxxxxxxxxxxxxxxxxxxxxx                   
+                  xxxxxxs                    qxxxxxxxxxxxxxxxxxxxxxxxx    qxxxxxxxxxxxxw                                            axxxxxxxxxxxxxxxxxxxxxxxxxx                   
+                  xxxxxx                     axxxs axxxxxxxxxxxxxxxxxx  qxxxxxxxxxxxxxxxs                                            axxxxxxxxxxxxxxxxxxxxxxxxx                   
+                  xxxxxs                            xxxxxxxxxxxxxxxxxx  axxxxxxxxxscaxxs                                              axxx+++++++++++++++xxxxxs                   
+                  xxxxx                              axxxxxxxxxxxxxxxxw  axxxxxxxs                                                     xxxcccccccccccccccxxxs                     
+                  xxxxs                                axxxscaxxxxxxxxxf  dxxxxxs                                                      xxx               xxx                      
+                  xxxx                                  axs   axxxxxxxxxf  dxxxx                                                       axs               axs                      
+                  xxxxw                                          xxxxxxxxw  axxx                                                        +                 +                       
+                  xxxxxf                                         xxxxxxxxxw                                                                                                       
+                  xxxxs               )                          xxxxxxxxxxw                                                            +                 +                       
+                  xxxs                                           xxxxxxxxxxxw                                                                                                     
+                  xxx                                            axxxxxxsaxxs                                   >->                     +                 +                       
+                  xxxxxxxxxxs                                     xs as                                         -@-                                                               
+                  xxxs                                            !                                             >->                     +                 +                       
+                  xxs                                             !                                                                                                               
+                  xx                                              !                                                                     +                 +                       
+                  xx                                              !                                                                    qxw               qxw                      
+                  xx                        qxxxw                 !                                                                    xxx               xxx                      
+                  xx                       qxxxxxx                !                                                                    xxxrrrrrrrrrrrrrrrxxxw                     
+                  xx 1 1 1 1               xxxxxxx                !                                                                    xxx+++++++++++++++xxxxxw                   
+                  xxxxxxxxxxs              xxxxxxxw     qxxw      !                                                                    xxxxxxxxxxxxxxxxxxxxxxxx                   
+                  xxxs                     axxxxxxx     xxxx      xw                                                                   xxxxxxxxxxxxxxxxxxxxxxxx                   
+                  xxs                       xxxxxxx    qxxxxwqxxwqxxw                                                                  axxxxxxxxxxxxxxxxxxxxxxx                   
+                  xx                        xxxxxxxwrqxxxxxxxxxxxxxxx                                                                   axxxxxxxxxxxxxxxxxxxxxx                   
+                  xx                        axxxxxxxxxxxxxxxxxxxxxxxs                                                                     axxxxxxxxxxxxxxxxxxxx                   
+                  xx                         !   <     <    <   < <<                                                                        axxxxxxxxxxxxxxxxxx                   
+                  xx                         !                                                                                                 axxxxxxxxxxxxxxx                   
+                  xx 1 1 1 1 1 1             !                                                         +qxxxw                                     axxxxxxxxxxxx                   
+                  xxxxxxxxxxxxxxxxxw         !                                                       +++xxxxx                                        axxxxxxxxx                   
+                  xxxxxxxxxxxxxxxxxxw *      !   >     >    >   > >>                                +++qxxxxs                                          axxxxxxx                   
+                  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                               ++qxxxxxx                          qw                xxxxxxx                   
+                  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxsaxxxxxxxxxxxxxxxxxxs                               ++xxxxxxx                          xx                axxxxxx                   
+                  xxxxxxxxxxxxxxxxxxxxs  axxs    as    axxxxxxxxs                                  ++xxxxxxx                          a+w                xxxxxx                   
+                  xxxxxxxxxxxxxxxxxxs                c  axxxxxxs                                  ++qxxxxxxx                          >a+w               axxxxx                   
+                  xxxxxxxxxxxxxxxxxs                                                              ++xxxxxxxxw                        - >a+xxw             xxxxx                   
+                  xxxxxxxxxxxxxxxxx                 c   c  f     c                                ++xxxxxxxxxxxw                 qxw< - >axxxw            xxxxx                   
+                  xxxxxxxxxxxxxxxxx                    f        f                                 ++xxxxxxxxxxxx                 ax+w< - daxxxxxxxxw     qxxxxx                   
+                  xxxxxxxxxxxxxxxxs                      d  c                                     ++xxxxxxxxxxxx                   a+w<  ddaxxxxxxxs   qxxxxxxx                   
+                  xxxxxxxxxxxxxxs                     f          r                   +++++++      +qxxxxxxxxxxxx                    a+wrr dd+xxxxs     xxxxxxxx                   
+                  xxxxxxxxxxxxxx         r          r      r  f                     +++++++++     qxxxxxxxxxxxxs                    xxxwrr d+xxxs     qxxxxxxxx                   
+                  xxxxxxxxxxxxxx        d+f              f                         qxxxxxxxxx     xxxxxxxxxxxxx                     xxxxwrr+qxs      qxxxxxxxxx                   
+                  xxxxxxxxxxxxxs         c         f    r                         qxxxxxxxxxx<   >xxxxxxxxxxxxx                     xxxxx++qxs       xxxxxxxxxx                   
+                  xxxxxxxxxxxxx                       f     d    f               qxxxxxxxxxxx     xxxxxxxxxxxxx                     xxxxxxxxs       qxxxxxxxxxx                   
+                  xxxxxxxxxxxxs                     r                           qxxxxxxxxxxxx     xxxxxxxxxxxxs                     axxxxxxs        xxxxxxxxxxx                   
+                  xxxxxxxxxxxx                       qxxxxxxxxw                 xxxxxxxxxxxxx<   >xxxxxxxxxxxxf                     dxxxxxx         axxxxxxxxxx                   
+                  xxxxxxxxxxxs                      qxxxxxxxxxxw                xxxxxxxxxxxxx     xxxxxxxxxxxxw                      xxxxxx          axxxxxxxxx                   
+                  xxxxxxxxxs                        axxxxxxxxxxxw              qxxxxxxxxxxxxx     xxxxxxxxxxxxx                     qxxxxxx            dxxxxxxx                   
+                  xxxxxxxxx                         d+xxxxxxxxxxxw            qxxxxxxxxxxxxxx<   >xxxxxxxxxxxxx                  qxxxxxxxxx            qxxxxxxx                   
+                  xxxxxxxxx        r                d+xxxxxxxxxxxx           qxxxxxxxxxxxxxxx     xxxxxxxxxxxxxw               qxxxxxxxxxxx           qs axxxxx                   
+                  xxxxxxxxs       d+f               qxxxxxxxxxxxxx           xxxxxxxxxxxxxxxx<   >xxxxxxxxxxxxxxw             qxxxxxxxxxxxaw          #   xxxxx                   
+                  xxxxxxx+f        c                axxxxxxxxxxx+s<          xxxxxxxxxxxxxxxx<   >xxxxxxxxxxxxxxxx!!!!!!!!xxxxxxxxxxxxxccs a#             xxxxx                   
+                  xxxxxxx+f                           axxxxxxxx+s< -         axxxxxxxxxxxxxxx<   >x####xxs  axxxxs        axxxxxxxxxxxs                   xxxxx                   
+                  xxxxxxxxw                            xxxxxxxxs< - >         xxxxxxxxxxxxxxx!!!!!s    as                   xxxxxxxxxs                    axxxx                   
+                  xxxxxxxxx                            xxxxxxxsf - >qw       dxxxxxxxxxxxxxxs                              qxxxxxxxxx                     dxxxx                   
+                  xxxxxxxxx                )           axxxxxsff  >q+xw      qxxxxxxxxxxxxxs                              qxxxxxxxxxs                     dxxxx                   
+                  xxxxxxxxx                             axxx+ff rrq+xxxw     xxxxxxxxxxxxxx                               axxxxxxxs                       qxxxx                   
+                  xxxxxxxxx                              axx+f rrqxxxxxxxxxxxxxxxxxxxxxxxxs                               dxxxxxxs   q                   qxxxxx                   
+                  xxxxx###xw                              axw+rrqxxxxxxxxxxxxxxxxxxxxxxxxx                                 xxxxxx  qxx     )            qxxxxxx                   
+                  xxxx     x                               axw++xxxxxxxxxxxxxxxxxxxxxxxxxs                                 axxxxx  xxs                  xxxxxxx                   
+                  xxxx     x                                axxxxxxxxxxs     axxxxxxxxxxx                )                     !   xx                  qxxxxxxx                   
+                  xxxx                                       axxxxxxxxs       axxxxxxxxxx                                      !  qxx                 qxxxxxxxx                   
+                  xxxx                                        axxxxxxs         axxxxxxxxx                                     qxxxxxx            qrrrxxxxxxxxxx                   
+w                 axxxxxxxxxw   qxxxxw                         axxxxs           axxxxxxxxw*                                   xxxxxxs            axxxxxxxxxxxxs                  q
+xw                 axxxxxxxxxxxxxxxxxx                                           xxxxxxxxxxxw 0 0 0                           xxxxxs                 xxxxxxxxs                  qx
+axw                 axxxxxxxxxxxxxxxxxw                                          xxxxxxxxxxxxxxxxxxx          qxw             xxxxs                  xxxxxxxs                  qxs
+ axw                 axxxxxxxxxxxxxxxxxxw                                        xxxxxxxxxxxxxxxxxxs          xxxw           qxxxs                ###xxxxxxs                  qxs 
+  axw                 axxxxxxxxxxxxxxxxxxwrrqx                           qxw     xxxxxxxxxxxxxxxxxs          qxxxxw          xxxx      qrrw       xxxxxxxxs                  qxs  
+   axw                 axxxxxxxxxxxxxxxxxx++xx                          qxxx     xxxxxxxxxxxxxxxxxw         qxxxxxxxxw      qxxxx      xxxx      qxxxxxxxs                  qxs   
+    axw                 axxxxxxxxxxxxxxxxxxxxxw                        qxxxx     xxxxxxxxxxxxxxxxxxxw     qxxxxxxxxxxxw    qxxxxxw   qxxxxs  qxrrxxxxxxxs                  qxs    
+     axw                 axxxxxxxxxxxxxxxxxxxxxw  qxxxxxxxxxxxxxxxxxxxxxxxxx     xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx<   >xxx# qxxxxxxxxxxxs                  qxs     
+      axw                 axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx     xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx<   >xxxxxxxxxxxxxxxxs                  qxs      
+       axw                 axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs     axxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs   axxxxxxxxxxxxxxxs                  qxs       
+        axw                                                                                                                                                            qxs        
+         axw                                                                                                                                                          qxs         
+          as                                                                                                                                                          as          
+                                                                                                          < < <                                                                   
+                                                                                                                                                                                  
+                                                                                                          > > >                                                                   
+                                                                                                                                                                                  
+                rw                                                                                                                                              qr                
+                axw                                                                                                                                            qxs                
+                 axw                                                                                                                                          qxs                 
+                  axw                                                                                                                                        qxs                  
+        <          axw                                                                                                                                      qxs          >        
+                    axw                                                                                                                                    qxs                    
+                     axw                                                                                                                                  qxs                     
+                      axw                                                                                                                                qxs                      
+w                      axw                                                                                                                              qxs                      q
+x                       axw                                                                                                                            qxs                      qx
+s                  qw    axw                                                                                                                          qxs   qw                 qxx
+ qxw              q##w    axw                                                +                                                                       qxs   q##w               qxx 
+EndOfMapdata

@@ -1,12 +1,24 @@
-/* $Id: dbuff.c,v 3.5 1993/08/27 18:49:53 bjoerns Exp $
+/* $Id: dbuff.c,v 3.10 1994/02/07 13:19:36 bjoerns Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
 #include <stdio.h>
@@ -20,9 +32,19 @@
 #include "draw.h"
 #include "bit.h"
 
+#ifdef SPARC_CMAP_HACK
+#include <fcntl.h>
+#include <sys/ioctl.h>
+#if defined(SVR4) || defined(__svr4__)
+#include <sys/fbio.h>
+#else
+#include <sun/fbio.h>
+#endif
+#endif
+
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: dbuff.c,v 3.5 1993/08/27 18:49:53 bjoerns Exp $";
+    "@(#)$Id: dbuff.c,v 3.10 1994/02/07 13:19:36 bjoerns Exp $";
 #endif
 
 
@@ -134,6 +156,19 @@ dbuff_state_t *start_dbuff(Display *display, Colormap cmap,
 	XStoreColors(state->display, state->cmap,
 		     state->colormaps[state->buffer], state->map_size);
 
+#ifdef SPARC_CMAP_HACK
+    if (state->type == COLOR_SWITCH) {
+	state->fbfd = open("/dev/fb", O_RDONLY, 0);
+	state->hardcmap.index = state->pixel;
+	state->hardcmap.count = state->map_size;
+	state->hardcmap.red = malloc(state->map_size);
+	state->hardcmap.green = malloc(state->map_size);
+	state->hardcmap.blue = malloc(state->map_size);
+    } else {
+	state->fbfd = -1;
+    }
+#endif
+
     return (state);
 }
     
@@ -143,9 +178,30 @@ void dbuff_switch(dbuff_state_t *state)
 {
     state->buffer ^= 1;
 
-    if (state->type == COLOR_SWITCH)
+    if (state->type == COLOR_SWITCH) {
+#ifdef SPARC_CMAP_HACK
+	if (state->fbfd != -1) {
+	    int		i;
+
+	    for (i = 0; i < state->map_size; i++) {
+		state->hardcmap.red[i] =
+		    state->colormaps[state->buffer][i].red >> 8;
+		state->hardcmap.green[i] =
+		    state->colormaps[state->buffer][i].green >> 8;
+		state->hardcmap.blue[i] =
+		    state->colormaps[state->buffer][i].blue >> 8;
+	    }
+	    if (ioctl(state->fbfd, FBIOPUTCMAP, &state->hardcmap) == -1) {
+		perror("ioctl FBIOPUTCMAP");
+		close(state->fbfd);
+		state->fbfd = -1;
+	    }
+	} else
+#endif
+
 	XStoreColors(state->display, state->cmap,
 		     state->colormaps[state->buffer], state->map_size);
+    }
 
     state->drawing_planes = state->masks[state->buffer];
 }

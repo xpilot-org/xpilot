@@ -1,12 +1,24 @@
-/* $Id: netserver.h,v 3.15 1993/08/31 12:37:09 bjoerns Exp $
+/* $Id: netserver.h,v 3.35 1994/03/30 19:44:27 bert Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
 #ifndef	NETSERVER_H
@@ -35,7 +47,9 @@
  * The timeout specifies the number of seconds each connection
  * state may last.
  */
+#ifndef CONNECTION_TIMEOUT
 #define CONNECTION_TIMEOUT	(FPS * 40)
+#endif
 
 /*
  * Maximum roundtrip time taken as serious for rountrip time calculations.
@@ -48,6 +62,11 @@
 #define MIN_RETRANSMIT		(FPS / 8 + 1)
 #define MAX_RETRANSMIT		(2 * FPS)
 #define DEFAULT_RETRANSMIT	(FPS / 2)
+
+#if defined(VMS) && !defined(MAXHOSTNAMELEN)
+#define MAXHOSTNAMELEN 64
+#endif
+
 
 /*
  * All the connection state info.
@@ -75,28 +94,29 @@ typedef struct {
     int			his_port;		/* client port for this player */
     int			id;			/* index into GetInd[] or -1 */
     int			team;			/* team of player */
-    int			last_key_change;	/* last keyboard change */
     unsigned		version;		/* XPilot version of client */
+    long		last_key_change;	/* last keyboard change */
     long		talk_sequence_num;	/* talk acknowledgement */
+    long		motd_offset;		/* offset into motd or -1 */
+    long		motd_stop;		/* max offset into motd */
     int			view_width, view_height;/* Viewable area dimensions */
     int			debris_colors;		/* Max. debris intensities */
     int			spark_rand;		/* Sparkling effect */
     char		*real;			/* real login name of player */
     char		*nick;			/* nickname of player */
     char		*dpy;			/* display of player */
+    char		*shape;			/* ship shape of player */
+    char		addr[MAXHOSTNAMELEN];	/* address of players host */
     char		host[MAXHOSTNAMELEN];	/* hostname of players host */
 } connection_t;
 
 static int Compress_map(unsigned char *map, int size);
 static int Init_setup(void);
-static int Make_port(void);
 static int Handle_listening(int ind);
 static int Handle_setup(int ind);
 static int Handle_login(int ind);
 static int Handle_input(int ind);
 
-static int Receive_send_bufsize(int ind);
-static int Receive_nodelay(int ind);
 static int Receive_keyboard(int ind);
 static int Receive_quit(int ind);
 static int Receive_play(int ind);
@@ -109,16 +129,20 @@ static int Receive_discard(int ind);
 static int Receive_undefined(int ind);
 static int Receive_talk(int ind);
 static int Receive_display(int ind);
+static int Receive_modifier_bank(int ind);
+static int Receive_motd(int ind);
+static int Receive_shape(int ind);
+
+static int Send_motd(int ind);
 
 #endif	/* NETSERVER_C */
 
 void Init_receive(void);
 int Setup_net_server(int maxconn);
-void Destroy_connection(int ind, char *file, int line);
+void Destroy_connection(int ind, char *reason, char *file, int line);
 int Setup_connection(char *real, char *nick, char *dpy,
-		     int team, char *host, unsigned version);
-int Check_client_input(void);
-int Check_new_connections(void);
+		     int team, char *addr, char *host, unsigned version);
+int Input(int contact_socket);
 int Send_reply(int ind, int replyto, int result);
 int Send_self(int ind,
     int x, int y, int vx, int vy, int dir,
@@ -126,13 +150,14 @@ int Send_self(int ind,
     int lock_id, int lock_dist, int lock_dir,
     int check, int cloaks, int sensors, int mines,
     int missiles, int ecms, int transporters, int extra_shots, int back_shots,
-    int afterburners, int lasers, int num_tanks, int current_tank,
-    int fuel_sum, int fuel_max);
+    int afterburners, int lasers, int emergency_thrusts, int tractor_beams,
+    int autopilots, int autopilotlight,
+    int num_tanks, int current_tank, int fuel_sum, int fuel_max, long status);
+int Send_modifiers(int ind, char *mods);
 int Send_leave(int ind, int id);
 int Send_war(int ind, int robot_id, int killer_id);
 int Send_seek(int ind, int programmer_id, int robot_id, int sought_id);
-int Send_player(int ind, int id, int team, int mychar, char *name,
-		char *real, char *disp);
+int Send_player(int ind, int id);
 int Send_score(int ind, int id, int score, int life, int mychar);
 int Send_score_object(int ind, int score, int x, int y, char *string);
 int Send_base(int ind, int id, int num);
@@ -140,11 +165,13 @@ int Send_fuel(int ind, int num, int fuel);
 int Send_cannon(int ind, int num, int dead_time);
 int Send_destruct(int ind, int count);
 int Send_shutdown(int ind, int count, int delay);
+int Send_thrusttime(int ind, int count, int max);
 int Send_debris(int ind, int type, unsigned char *p, int n);
-int Send_shot(int ind, int x, int y, int color);
-int Send_smart(int ind, int x, int y, int dir);
+int Send_fastshot(int ind, int type, unsigned char *p, int n);
+int Send_shot(int ind, int x, int y, int color, int teamshot);
+int Send_missile(int ind, int x, int y, int len, int dir);
 int Send_ball(int ind, int x, int y, int id);
-int Send_mine(int ind, int x, int y);
+int Send_mine(int ind, int x, int y, int teammine, int id);
 int Send_target(int ind, int num, int dead_time, int damage);
 int Send_audio(int ind, int type, int vol);
 int Send_item(int ind, int x, int y, int type);
@@ -152,17 +179,20 @@ int Send_paused(int ind, int x, int y, int count);
 int Send_ecm(int ind, int x, int y, int size);
 int Send_ship(int ind, int x, int y, int id, int dir, int shield, int cloak);
 int Send_refuel(int ind, int x0, int y0, int x1, int y1);
-int Send_connector(int ind, int x0, int y0, int x1, int y1);
-int Send_laser(int ind, int color, int x0, int y0, int x1, int y1);
-int Send_radar(int ind, int x, int y);
+int Send_connector(int ind, int x0, int y0, int x1, int y1, int tractor);
+int Send_laser(int ind, int color, int x, int y, int len, int dir);
+int Send_radar(int ind, int x, int y, int size);
 int Send_damaged(int ind, int damaged);
 int Send_message(int ind, char *msg);
 int Send_start_of_frame(int ind);
 int Send_end_of_frame(int ind);
 int Send_reliable(int ind);
 int Send_time_left(int ind, long sec);
+int Send_eyes(int ind, int id);
+int Send_trans(int ind, int x1, int y1, int x2, int y2);
 void Get_display_parameters(int ind, int *width, int *height,
 			    int *debris_colors, int *spark_rand);
-
+int Get_player_id(int);
+int Send_shape(int ind, int shape);
 #endif
 

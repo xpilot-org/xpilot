@@ -1,4 +1,4 @@
-/* $Id: error.c,v 3.1 1993/08/02 12:41:12 bjoerns Exp $
+/* $Id: error.c,v 3.5 1993/11/16 22:46:19 bert Exp $
  *
  * Adapted from 'The UNIX Programming Environment' by Kernighan & Pike
  * and an example from the manualpage for vprintf by
@@ -11,8 +11,11 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: error.c,v 3.1 1993/08/02 12:41:12 bjoerns Exp $";
+    "@(#)$Id: error.c,v 3.5 1993/11/16 22:46:19 bert Exp $";
 #endif
+
+#include <stdlib.h>
+#include <string.h>
 
 
 
@@ -37,18 +40,20 @@ static char		progname[MAX_PROG_LENGTH];
 /*
  * Functions.
  */
-void
-    init_error(prog)
-char *prog;
+void init_error(char *prog)
 {
+#ifdef VMS
+    char *p = strrchr(prog, ']');
+#else
     char *p = strrchr(prog, '/');
+#endif
 
     strncpy(progname, p ? p+1 : prog, MAX_PROG_LENGTH);   /* Beautify arv[0] */
 }
 
 
 
-#if defined(__STDC__) && !defined(__sun__)
+#if defined(__STDC__) && !defined(__sun__) || defined(__cplusplus)
 
 /*
  * Ok, let's do it the ANSI C way.
@@ -57,7 +62,10 @@ void error(char *fmt, ...)
 {
     va_list	 ap;			/* Argument pointer */
     int		 e = errno;		/* Store errno */
-
+#ifdef VMS
+    if (e == EVMSERR)
+	e = 0/*__gnu_vaxc_errno__*/;
+#endif
 
     va_start(ap, fmt);
 
@@ -85,7 +93,7 @@ va_dcl		/* Note that the format argument cannot be separately	*
 		 * declared because of the definition of varargs.	*/
 {
     va_list	 args;
-    int		 e = errno;
+    int		 e = errno;		/* Store errno */
     extern int	 sys_nerr;
     extern char *sys_errlist[];
     char	*fmt;

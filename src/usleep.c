@@ -13,26 +13,36 @@ static char sccsid[] = "@(#)usleep.c	1.3 91/05/24 XLOCK";
  *
  */
 
+#ifdef VMS
+#include <time.h>
+#include <socket.h>
+#else
 #include <sys/types.h>
 #include <sys/time.h>
+#endif
+
+#include "types.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: usleep.c,v 3.1 1993/08/02 12:55:41 bjoerns Exp $";
+    "@(#)$Id: usleep.c,v 3.6 1994/03/30 17:08:00 bert Exp $";
 #endif
 
 
-int
-usleep(usec)
-    unsigned long usec;
+void usleep(unsigned long usec)
 {
 /*#ifdef SYSV
     poll((struct poll *) 0, (size_t) 0, usec / 1000);	/* ms RES */
 /*#else*/
+#ifdef VMS
+    float timeout;
+
+    timeout = usec/1000000.0;
+    LIB$WAIT(&timeout);
+#else
     struct timeval timeout;
     timeout.tv_usec = usec % (unsigned long) 1000000;
     timeout.tv_sec = usec / (unsigned long) 1000000;
     (void) select(0, (void *) 0, (void *) 0, (void *) 0, &timeout);
-/*#endif*/
-    return 0;
+#endif
 }

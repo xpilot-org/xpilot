@@ -1,12 +1,24 @@
-/* $Id: client.h,v 3.29 1993/08/31 12:36:50 bjoerns Exp $
+/* $Id: client.h,v 3.43 1994/03/30 16:49:42 bert Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
 #ifndef CLIENT_H
@@ -16,6 +28,8 @@
 #include "types.h"
 #include "keys.h"
 #include "dbuff.h"
+#include "item.h"
+#include "draw.h"
 
 #define SHOW_HUD_INSTRUMENTS	(1<<0)		    
 #define SHOW_HUD_VERTICAL	(1<<1)
@@ -30,6 +44,10 @@
 #define SHOW_PACKET_SIZE_METER	(1<<10)
 #define SHOW_PACKET_LOSS_METER	(1<<11)
 #define SHOW_PACKET_DROP_METER	(1<<12)
+#define SHOW_CLOCK		(1<<13)
+#define SHOW_ITEMS		(1<<14)
+#define SHOW_MESSAGES		(1<<15)
+#define SHOW_MINE_NAME		(1<<16)
 
 #define PACKET_LOSS		0
 #define PACKET_DROP		1
@@ -43,6 +61,16 @@
 #define MAX_MAP_POINT_SIZE	8
 #define MIN_MAP_POINT_SIZE	0
 #define DEF_MAP_POINT_SIZE	2
+#define MAX_SHOT_SIZE		8
+#define MIN_SHOT_SIZE		1
+#define DEF_SHOT_SIZE		3
+#define MAX_TEAMSHOT_SIZE	8
+#define MIN_TEAMSHOT_SIZE	1
+#define DEF_TEAMSHOT_SIZE	2
+
+#define DEF_SHOW_ITEMS_TIME	2.0
+#define MIN_SHOW_ITEMS_TIME	0.0
+#define MAX_SHOW_ITEMS_TIME	10.0
 
 typedef struct {
     float	ratio;
@@ -54,40 +82,37 @@ typedef struct {
     short	war_id;
     short	name_width;	/* In pixels */
     short	name_len;	/* In bytes */
+    wireobj	*ship;
     char	name[MAX_CHARS];
     char	real[MAX_CHARS];
     char	host[MAX_CHARS];
 } other_t;
 
 typedef struct {
-    short	x,		/* Block index */
-		y;		/* Block index */
+    int		pos;		/* Block index */
     long	fuel;		/* Amount of fuel available */
 } fuelstation_t;
 
 typedef struct {
-    short	x,		/* Block index */
-		y,		/* Block index */
-		id,		/* Id of owner or -1 */
+    int		pos;		/* Block index */
+    short	id,		/* Id of owner or -1 */
 		team;		/* Team this base belongs to */
 } homebase_t;
 
 typedef struct {
-    short	x,		/* Block index */
-		y,		/* Block index */
-                dead_time;	/* Frames inactive */
+    int		pos;		/* Block index */
+    short	dead_time,	/* Frames inactive */
+                dot;		/* Draw dot if inactive */
 } cannontime_t;
 
 typedef struct {
-    short	x,		/* Block index */
-		y,		/* Block index */
-		dead_time;	/* Frames inactive */
+    int		pos;		/* Block index */
+    short	dead_time;	/* Frames inactive */
     u_short	damage;		/* Damage to target */
 } target_t;
 
 typedef struct {
-    short	x,		/* Block index */
-		y;		/* Block index */
+    int		pos;		/* Block index */
 } checkpoint_t;
 
 #define SCORE_OBJECT_COUNT	100
@@ -112,16 +137,12 @@ extern ipos	realWorld;
 extern short	wrappedWorld;
 extern short	heading;
 extern short	nextCheckPoint;
-extern short	numCloaks;
-extern short	numSensors;
-extern short	numMines;
-extern short	numRockets;
-extern short	numEcms;
-extern short 	numTransporters;
-extern short	numFrontShots;
-extern short	numBackShots;
-extern short	numAfterburners;
-extern short	numLasers;
+extern u_byte	numItems[NUM_ITEMS];
+extern u_byte	lastNumItems[NUM_ITEMS];
+extern int	numItemsTime[NUM_ITEMS];
+extern float	showItemsTime;
+extern short	autopilotLight;
+
 
 extern short	lock_id;		/* Id of player locked onto */
 extern short	lock_dir;		/* Direction of lock */
@@ -132,11 +153,15 @@ extern short	damaged;		/* Damaged by ECM */
 extern short	destruct;		/* If self destructing */
 extern short	shutdown_delay;
 extern short	shutdown_count;
+extern short	thrusttime;
+extern short	thrusttimemax;
 
 extern int	RadarHeight;
 extern int	map_point_distance;	/* spacing of navigation points */
 extern int	map_point_size;		/* size of navigation points */
 extern int	spark_size;		/* size of sparks and debris */
+extern int	shot_size;		/* size of shot */
+extern int	teamshot_size;		/* size of team shot */
 extern long	control_count;		/* Display control for how long? */
 
 extern long	fuelSum;		/* Sum of fuel in all tanks */
@@ -148,6 +173,7 @@ extern int	fuelLevel1;		/* Fuel critical level */
 extern int	fuelLevel2;		/* Fuel warning level */
 extern int	fuelLevel3;		/* Fuel notify level */
 
+extern char	*shipShape;		/* Shape of player's ship */
 extern float	power;			/* Force of thrust */
 extern float	power_s;		/* Saved power fiks */
 extern float	turnspeed;		/* How fast player acc-turns */
@@ -155,9 +181,11 @@ extern float	turnspeed_s;		/* Saved turnspeed */
 extern float	turnresistance;		/* How much is lost in % */
 extern float	turnresistance_s;	/* Saved (see above) */
 extern float	spark_prob;		/* Sparkling effect configurable */
+extern int	charsPerSecond;		/* Message output speed (config) */
 
 extern float	hud_move_fact;		/* scale the hud-movement (speed) */
 extern float	ptr_move_fact;		/* scale the speed pointer length */
+extern char	mods[MAX_CHARS];	/* Current modifiers in effect */
 extern long	instruments;		/* Instruments on screen (bitmask) */
 extern int	packet_size;		/* Current frame update packet size */
 extern int	packet_loss;		/* lost packets per second */
@@ -170,6 +198,10 @@ extern char	name[MAX_CHARS];	/* Nick-name of player */
 extern char	realname[MAX_CHARS];	/* Real name of player */
 extern char	servername[MAX_CHARS];	/* Name of server connecting to */
 extern unsigned	version;		/* Version of the server */
+extern int	scoresChanged;
+extern int	toggle_shield;		/* Are shields toggled by a press? */
+extern int	shields;		/* When shields are considered up */
+
 
 #ifdef SOUND
 extern char 	sounds[MAX_CHARS];	/* audio mappings */
@@ -180,22 +212,24 @@ extern int 	maxVolume;		/* maximum volume (in percent) */
 int Fuel_by_pos(int x, int y);
 int Target_alive(int x, int y, int *damage);
 int Handle_fuel(int ind, int fuel);
-int Cannon_dead_time_by_pos(int x, int y);
+int Cannon_dead_time_by_pos(int x, int y, int *dot);
 int Handle_cannon(int ind, int dead_time);
 int Handle_target(int num, int dead_time, int damage);
-int Base_team_by_pos(int x, int y);
-int Base_id_by_pos(int x, int y);
+int Base_info_by_pos(int x, int y, int *id, int *team);
 int Handle_base(int id, int ind);
 int Check_pos_by_index(int ind, int *xp, int *yp);
 int Check_index_by_pos(int x, int y);
 other_t *Other_by_id(int id);
+wireobj *Ship_by_id(int id);
 int Handle_leave(int id);
 int Handle_player(int id, int team, int mychar, char *player_name,
-		  char *real_name, char *host_name);
+		  char *real_name, char *host_name, char *shape);
 int Handle_score(int id, int score, int life, int mychar);
 int Handle_score_object(int score, int x, int y, char *msg);
 int Handle_war(int robot_id, int killer_id);
 int Handle_seek(int programmer_id, int robot_id, int sought_id);
+void Map_dots(void);
+void Map_blue(void);
 void Client_score_table(void);
 int Client_init(char *server, unsigned server_version);
 int Client_setup(void);
@@ -207,7 +241,11 @@ int Client_input(int);
 void Client_flush(void);
 void Client_sync(void);
 int Client_wrap_mode(void);
+void Reset_shields(void);
+void Set_toggle_shield(int onoff);
 int xevent(int);
+int Key_init(void);
+int Key_update(void);
 
 #endif
 

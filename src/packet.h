@@ -1,12 +1,24 @@
-/* $Id: packet.h,v 3.11 1993/08/29 20:21:02 bjoerns Exp $
+/* $Id: packet.h,v 3.21 1994/03/09 19:36:35 bert Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
 #ifndef PACKET_H
@@ -14,7 +26,7 @@
 
 #include "const.h"
 
-#define KEYBOARD_SIZE		5
+#define KEYBOARD_SIZE		8
 
 /*
  * Definition of various client/server packet types.
@@ -37,7 +49,7 @@
 #define PKT_ITEM		15
 #define PKT_MINE		16
 #define PKT_BALL		17
-#define PKT_SMART		18
+#define PKT_MISSILE		18
 #define PKT_SHUTDOWN		19
 #define PKT_STRING		20
 #define PKT_DESTRUCT		21
@@ -46,7 +58,7 @@
 #define PKT_KEYBOARD		24
 #define PKT_SEEK		25
 #define PKT_NODELAY		26
-#define PKT_SEND_BUFSIZE	27
+/* #define PKT_SEND_BUFSIZE	27 */
 #define PKT_PLAYER		28
 #define PKT_SCORE		29
 #define PKT_FUEL		30
@@ -75,7 +87,15 @@
 #define PKT_TIME_LEFT		53
 #define PKT_LASER		54
 #define PKT_DISPLAY		55
+#define PKT_EYES		56
+#define PKT_SHAPE		57
+#define PKT_MOTD		58
 #define PKT_SHOT		60		/* + color number */
+#define PKT_TEAMSHOT		64		/* + color number */
+#define PKT_MODIFIERS		68
+#define PKT_FASTSHOT		69		/* replaces SHOT/TEAMSHOT */
+#define PKT_THRUSTTIME		70
+#define PKT_MODIFIERBANK	71
 #define PKT_FAILURE		101
 #define PKT_SUCCESS		102
 #define PKT_DEBRIS		128		/* + color + x + y */

@@ -25,88 +25,143 @@
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 3.13 1993/08/24 12:17:30 bjoerns Exp $
+ * RCS:      $Id: socklib.c,v 3.27 1994/03/23 08:46:21 bert Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 3.13  1993/08/24 12:17:30  bjoerns
- * Log:      Summary provided by Bert:
- * Log:
- * Log:      1) Lasers.
- * Log:      #define MAX_LASERS              8
- * Log:      #define MIN_LASER_LEN           100
- * Log:      #define MAX_LASER_LEN           350
- * Log:      #define EXTRA_LASER_LEN         ((MAX_LASER_LEN-MIN_LASER_LEN)/(MAX_LASERS-1))
- * Log:      #define LASER_LENGTH(lasers)    (MIN_LASER_LEN + ((lasers)-1)*EXTRA_LASER_LEN)
- * Log:      #define LASER_COST(lasers)      (ED_LASER*LASER_LENGTH(lasers)/MAX_LASER_LEN)
- * Log:      #define ED_LASER                (-80.0*FUEL_SCALE_FACT)
- * Log:      #define ED_LASER_HIT            (-120.0*FUEL_SCALE_FACT)
- * Log:      Lasers costs quite a lot of fuel and it remains to be seen if they
- * Log:      are useful at all.  But I didn't want to risk introducing a weapon
- * Log:      which was too heavy.  So rather start low profile then.
- * Log:      Robots defend against lasers and use them if possible.
- * Log:      The default key for firing a laser is the slash key.
- * Log:
- * Log:      2) Add player info to the Player packet for new to be developed
- * Log:      player info window.
- * Log:
- * Log:      3) Sliding radar is now also selectable from the configure window.
- * Log:
- * Log:      4) Fix for player mutual crash scores.  The scores for the second player
- * Log:      were disadvantaged by the scores just calculated for the first player.
- * Log:      This depended upon the order of the players in the Players[] array.
- * Log:
- * Log:      5) Removed all pl->fuel.count = FUEL_NOTIFY; statements from the server
- * Log:      as this is a client only business.
- * Log:
- * Log:      6) Moved the robot war declarations from collision.c to robot.c in a
- * Log:      new function because it was also needed in LaserCollision().
- * Log:
- * Log:      7) The configuration window stuff is now also savable to $(HOME)/.xpilotrc.
- * Log:      It checks to only replace resources that it understands and will add
- * Log:      resources that were missing.  The screen related resources are not
- * Log:      saved because they may have been derived from a X display particular
- * Log:      resource file.
- * Log:
- * Log:      8) Changed most of the `double buffer' names into 'color switch'
- * Log:      were appropriate.
- * Log:
- * Log:      9) Changed PACK version into 0x3041 to differentiate from the 0x3040 versions.
- * Log:
- * Log:      10) Changed About window to create room for the new Laser item info.
- * Log:      The window is now also somewhat smaller to fit into 1024x768 screens.
- * Log:
- * Log:      11) All the sliding radar X stuff is now move into a separate subroutine
- * Log:      in paint.c.
- * Log:
- * Log:      12) The rand() calls in Place_item for gravity items wasn't doing anything.
- * Log:      It read: (((rand()&7)-3)/4) which always evaluates to zero.
- * Log:
- * Log:      13) ECMs also damage lasers.
- * Log:
- * Log:      14) Fixed a score update bug introduced by a previous 3.0.4 patch.
- * Log:
- * Log:      15) Increased the robot manouvring lookahead a little, because robots
- * Log:      crashed into the walls too often after the previous lookahead limitation.
- * Log:
- * Log:      16) Some of the robot idle mode manouvring compensates for gravity a little.
- * Log:
- * Log:      17) New easy to use confirmation popup widget for short messages.
- * Log:
- * Log:      18) Changes to the wideangle item to have three streams of bullets.
- * Log:      Otherwise it looked too much the same as the laser item.
- * Log:
- * Log:      19) When installing a new colormap try to allocate the first 16 colors
- * Log:      the same as the default colormap to reduce the chance that the window
- * Log:      manager decorations and other colors will flicker because of the
- * Log:      color switching.
- * Log:
- * Log:      20) If the default visual is DirectColor or TrueColor then automatically.
- * Log:      try to use a PseudoColor visual.
- * Log:
- * Log:      21) Fix for the CONFIG/SCORE label in the menu.  The bug was pointed
- * Log:      out by Fred Hucht.
- * Log:
- * Log:      22) The client accepts now more then one server on the command line.
- * Log:
+ * Revision 3.27  1994/03/23  08:46:21  bert
+ * Fixed GetLocalHostName by adding a size parameter.
+ *
+ * Revision 3.26  1994/03/22  19:01:40  bert
+ * Fixed MAXHOSTNAMELEN dependencies.
+ *
+ * Revision 3.25  1994/02/06  18:18:38  bert
+ * Fixed typo.
+ *
+ * Revision 3.24  1994/02/04  16:11:30  bjoerns
+ * Minor.
+ *
+ * Revision 3.23  1994/01/27  22:28:38  bert
+ * Added a new call GetLocalHostName() to get the fully qualified local hostname.
+ *
+ * Revision 3.22  1994/01/23  14:15:23  bert
+ * setsockopt needs a (void *) argument, not (char *).
+ * Added a SetSocketBroadcast() function.
+ *
+ * Revision 3.21  1994/01/20  21:20:09  bert
+ * Changes to get the prototypes when compiling with C++.
+ * Small change for C++ functionprototypes and the select system call.
+ *
+ * Revision 3.20  1993/12/23  12:29:46  bert
+ * Applied a patch from Stig Bakken for Solaris compatibility ifdefs.
+ *
+ * Revision 3.19  1993/12/19  19:04:32  bert
+ * Simplified a comment.
+ *
+ * Revision 3.18  1993/11/16  22:40:09  bert
+ * Added an #ifdef TCP_NODELAY for the use of TCP_NODELAY to prevent any more
+ * silly patches for it from people not having TCP_NODELAY.
+ * Hardcoded the printing of the source filename for Suns.  *sigh*.
+ *
+ * Revision 3.17  1993/10/24  22:33:09  bert
+ * Changed a __FILE__ expression to "socklib.c" as Suns don't seem to support
+ * the __FILE__ construct.  Sigh.
+ * Added a DgramReply() routine, not used yet.
+ *
+ * Revision 3.16  1993/10/21  11:08:54  bert
+ * VMS patch from Curt Hjorring.
+ * Removed Optimize_map() from the server.
+ * Made toggleShield a new client option.
+ *
+ * Revision 3.15  1993/10/01  20:47:15  bjoerns
+ * Added Thrusted Solaris CMW 1.0 patch by Steve Marsden.
+ *
+ * Revision 3.14  1993/09/20  18:46:17  bert
+ * Changes to have XPilot compiled by g++, both under Linux and HP-UX 9.01.
+ * Added new entries in Makefile.std for C++ compilation.
+ * Several include files added.  Missing prototypes were added to include
+ * files.  Several casts to shut up the compiler.  Changes to socklib.c
+ * for bad function pointers.  Some obscure functions were still written
+ * in K&R style.  A few small changes to make some statements valid C++ code.
+ *
+ * Revision 3.13  1993/08/24  12:17:30  bjoerns
+ * Summary provided by Bert:
+ *
+ * 1) Lasers.
+ * #define MAX_LASERS              8
+ * #define MIN_LASER_LEN           100
+ * #define MAX_LASER_LEN           350
+ * #define EXTRA_LASER_LEN         ((MAX_LASER_LEN-MIN_LASER_LEN)/(MAX_LASERS-1))
+ * #define LASER_LENGTH(lasers)    (MIN_LASER_LEN + ((lasers)-1)*EXTRA_LASER_LEN)
+ * #define LASER_COST(lasers)      (ED_LASER*LASER_LENGTH(lasers)/MAX_LASER_LEN)
+ * #define ED_LASER                (-80.0*FUEL_SCALE_FACT)
+ * #define ED_LASER_HIT            (-120.0*FUEL_SCALE_FACT)
+ * Lasers costs quite a lot of fuel and it remains to be seen if they
+ * are useful at all.  But I didn't want to risk introducing a weapon
+ * which was too heavy.  So rather start low profile then.
+ * Robots defend against lasers and use them if possible.
+ * The default key for firing a laser is the slash key.
+ *
+ * 2) Add player info to the Player packet for new to be developed
+ * player info window.
+ *
+ * 3) Sliding radar is now also selectable from the configure window.
+ *
+ * 4) Fix for player mutual crash scores.  The scores for the second player
+ * were disadvantaged by the scores just calculated for the first player.
+ * This depended upon the order of the players in the Players[] array.
+ *
+ * 5) Removed all pl->fuel.count = FUEL_NOTIFY; statements from the server
+ * as this is a client only business.
+ *
+ * 6) Moved the robot war declarations from collision.c to robot.c in a
+ * new function because it was also needed in LaserCollision().
+ *
+ * 7) The configuration window stuff is now also savable to $(HOME)/.xpilotrc.
+ * It checks to only replace resources that it understands and will add
+ * resources that were missing.  The screen related resources are not
+ * saved because they may have been derived from a X display particular
+ * resource file.
+ *
+ * 8) Changed most of the `double buffer' names into 'color switch'
+ * were appropriate.
+ *
+ * 9) Changed PACK version into 0x3041 to differentiate from the 0x3040 versions.
+ *
+ * 10) Changed About window to create room for the new Laser item info.
+ * The window is now also somewhat smaller to fit into 1024x768 screens.
+ *
+ * 11) All the sliding radar X stuff is now move into a separate subroutine
+ * in paint.c.
+ *
+ * 12) The rand() calls in Place_item for gravity items wasn't doing anything.
+ * It read: (((rand()&7)-3)/4) which always evaluates to zero.
+ *
+ * 13) ECMs also damage lasers.
+ *
+ * 14) Fixed a score update bug introduced by a previous 3.0.4 patch.
+ *
+ * 15) Increased the robot manouvring lookahead a little, because robots
+ * crashed into the walls too often after the previous lookahead limitation.
+ *
+ * 16) Some of the robot idle mode manouvring compensates for gravity a little.
+ *
+ * 17) New easy to use confirmation popup widget for short messages.
+ *
+ * 18) Changes to the wideangle item to have three streams of bullets.
+ * Otherwise it looked too much the same as the laser item.
+ *
+ * 19) When installing a new colormap try to allocate the first 16 colors
+ * the same as the default colormap to reduce the chance that the window
+ * manager decorations and other colors will flicker because of the
+ * color switching.
+ *
+ * 20) If the default visual is DirectColor or TrueColor then automatically.
+ * try to use a PseudoColor visual.
+ *
+ * 21) Fix for the CONFIG/SCORE label in the menu.  The bug was pointed
+ * out by Fred Hucht.
+ *
+ * 22) The client accepts now more then one server on the command line.
+ *
  * Revision 3.12  1993/08/19  07:35:25  kenrsc
  * Added patch from bert (3f4changes)
  *
@@ -174,7 +229,7 @@
  *
  * Shots are now killed if they hit a cannon.
  *
- * In Move_smart_shot() `min' wasn't allways initialised before use.
+ * In Move_smart_shot() `min' wasn't allways initialized before use.
  *
  * The PacketDrawMeter is removed (was overkill).
  *
@@ -373,27 +428,40 @@ static char sourceid[] =
 #define _SOCKLIB_LIBSOURCE
 
 /* Include files */
+#ifdef VMS
+#include <unixio.h>
+#include <unixlib.h>
+#include <ucx$inetdef.h>
+#else
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/param.h>
 #include <sys/ioctl.h>
+#endif
 #if (SVR4)
 #include <sys/filio.h>
 #endif
 #if (_SEQUENT_)
 #include <sys/fcntl.h>
-#else
+#elif !defined(VMS)
 #include <fcntl.h>
 #endif
-#if (__hpux)
+#if defined(__hpux) || defined(VMS)
 #include <time.h>
 #else
 #include <sys/time.h>
 #endif
+#ifdef VMS
+#include <socket.h>
+#include <in.h>
+#include <tcp.h>
+#include <inet.h>
+#else
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
 #include <arpa/inet.h>
+#endif
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -405,8 +473,20 @@ static char sourceid[] =
 #include <fcntl.h>
 #endif
 
+#ifdef __cplusplus
+#ifndef __STDC__
+#define __STDC__	1
+#endif
+#endif
+
 /* Socklib Includes And Definitions */
 #include "socklib.h"
+#ifdef SUNCMW
+#include "cmw.h"
+#else
+#define cmw_priv_assert_netaccess() /* empty */
+#define cmw_priv_deassert_netaccess() /* empty */
+#endif /* SUNCMW */
 
 /* Debug macro */
 #ifdef DEBUG
@@ -421,9 +501,6 @@ static char sourceid[] =
 
 /* Default retry value of sl_default_retries */
 #define DEFAULT_RETRIES			5
-
-/* External references */
-extern int 		errno;
 
 /* Environment buffer for setjmp and longjmp */
 static			jmp_buf env;
@@ -647,9 +724,9 @@ int	fd;
  */
 int 
 #ifdef __STDC__
-GetPeerName(int fd, char *name, int namelen)
+SLGetPeerName(int fd, char *name, int namelen)
 #else
-GetPeerName(fd, name, namelen)
+SLGetPeerName(fd, name, namelen)
 int	fd;
 char	*name;
 int	namelen;
@@ -800,7 +877,13 @@ SocketAccept(fd)
 int	fd;
 #endif /* __STDC__ */
 {
-    return accept(fd, NULL, 0);
+    int		retval;
+
+    cmw_priv_assert_netaccess();
+    retval = accept(fd, NULL, 0);
+    cmw_priv_deassert_netaccess();
+
+    return retval;
 } /* SocketAccept */
 
 
@@ -854,7 +937,7 @@ int	fd;
     static struct linger	linger = {1, 300};
     int				lsize  = sizeof(struct linger);
 #endif
-    return setsockopt(fd, SOL_SOCKET, SO_LINGER, (char *)&linger, lsize);
+    return setsockopt(fd, SOL_SOCKET, SO_LINGER, (void *)&linger, lsize);
 #endif
 } /* SocketLinger */
 
@@ -899,7 +982,7 @@ int	size;
 #endif /* __STDC__ */
 {
     return (setsockopt(fd, SOL_SOCKET, SO_RCVBUF,
-	(char *)&size, sizeof(size)));
+		       (void *)&size, sizeof(size)));
 } /* SetSocketReceiveBufferSize */
 
 
@@ -943,7 +1026,7 @@ int	size;
 #endif /* __STDC__ */
 {
     return (setsockopt(fd, SOL_SOCKET, SO_SNDBUF,
-	(char *)&size, sizeof(size)));
+		       (void *)&size, sizeof(size)));
 } /* SetSocketSendBufferSize */
 
 
@@ -977,6 +1060,7 @@ int	size;
  *
  * Originally coded by Bert Gÿsbers
  */
+#ifdef TCP_NODELAY
 int 
 #ifdef __STDC__
 SetSocketNoDelay(int fd, int flag)
@@ -986,9 +1070,15 @@ int	fd;
 int	flag;
 #endif /* __STDC__ */
 {
-    return (setsockopt(fd, IPPROTO_TCP, TCP_NODELAY,
-	(char *)&flag, sizeof(flag)));
+    /*
+     * The fcntl(O_NDELAY) option has nothing to do
+     * with the setsockopt(TCP_NODELAY) option.
+     * They achieve entirely different features!
+     */
+    return setsockopt(fd, IPPROTO_TCP, TCP_NODELAY,
+		      (void *)&flag, sizeof(flag));
 } /* SetSocketNoDelay */
+#endif
 
 
 /*
@@ -1030,7 +1120,7 @@ int	fd;
 int	flag;
 #endif /* __STDC__ */
 {
-#if (_SEQUENT_) /* || defined(__sun__) ??? */
+#if (_SEQUENT_) || defined(__svr4__) || defined(SVR4)
     return (fcntl(fd, F_SETFL, (flag != 0) ? O_NDELAY: 0 ));
 #else
     int                       i;
@@ -1038,7 +1128,7 @@ int	flag;
     i = ioctl(fd, FIONBIO, &flag);
 #if defined(__sun__)
     if (i < 0) {
-	error("Check out file %s at line number %d", __FILE__, __LINE__);
+	printf("Check out file src/socklib.c at line number %d", __LINE__);
 	/*
 	 * Some Suns have problems getting ioctl(FIONBIO) to work.
 	 * This is almost certain due to not having run fixincludes
@@ -1051,6 +1141,50 @@ int	flag;
     return i;
 #endif
 } /* SetSocketNonBlocking */
+
+
+/*
+ *******************************************************************************
+ *
+ *	SetSocketBroadcast()
+ *
+ *******************************************************************************
+ * Description
+ *	Enable broadcasting on a datagram socket.
+ *
+ * Input Parameters
+ *	fd		- The stream socket descriptor to operate on.
+ *	flag		- One to turn it on, zero to turn it off.
+ *
+ * Output Parameters
+ *	None
+ *
+ * Return Value
+ *	-1 on failure, 0 on success
+ *
+ * Globals Referenced
+ *	none
+ *
+ * External Calls
+ *	setsockopt
+ *
+ * Called By
+ *	User applications.
+ *
+ * Originally coded by Bert Gÿsbers
+ */
+int 
+#ifdef __STDC__
+SetSocketBroadcast(int fd, int flag)
+#else
+SetSocketBroadcast(fd, flag)
+int	fd;
+int	flag;
+#endif /* __STDC__ */
+{
+    return setsockopt(fd, SOL_SOCKET, SO_BROADCAST,
+		      (void *)&flag, sizeof(flag));
+} /* SetSocketBroadcast */
 
 
 /*
@@ -1142,6 +1276,9 @@ int	fd;
     int			readfds;
     struct timeval	timeout;
 
+#ifndef timerclear
+#define timerclear(tvp)   (tvp)->tv_sec = (tvp)->tv_usec = 0
+#endif
     timerclear(&timeout); /* macro function */
     timeout.tv_sec = sl_timeout_s;
     timeout.tv_usec = sl_timeout_us;
@@ -1186,11 +1323,10 @@ int	fd;
  * Originally coded by Arne Helme
  */
 #ifdef __STDC__
-static void 
+static void inthandler(int signum)
 #else
-static
+static inthandler()
 #endif /* __STDC__ */
-inthandler()
 {
     DEB(fprintf(stderr, "Connection interrupted, timeout\n"));
     (void) longjmp(env, 1);
@@ -1249,9 +1385,10 @@ char	*buf;
 	return (-1);
     }
     ret = 0;
+    cmw_priv_assert_netaccess();
     while (ret < size) 
     {
-	(void) signal(SIGALRM, ((void (*) ())inthandler));
+	(void) signal(SIGALRM, inthandler);
 	(void) alarm(sl_timeout_s);
 	ret1 = read(fd, &buf[ret], size - ret);
 	DEB(fprintf(stderr, "Read %d bytes\n", ret1));
@@ -1261,6 +1398,7 @@ char	*buf;
 	if (ret1 <= 0)
 	    return (-1);
     }
+    cmw_priv_deassert_netaccess();
     return (ret);
 } /* SocketRead */
 
@@ -1305,10 +1443,16 @@ int	fd, size;
 char	*buf;
 #endif /* __STDC__ */
 {
+    int		retval;
+
+    cmw_priv_assert_netaccess();
     /*
      * A SIGPIPE exception may occur if the peer entity has disconnected.
      */
-    return (write(fd, buf, size));
+    retval = write(fd, buf, size);
+    cmw_priv_deassert_netaccess();
+
+    return retval;
 } /* SocketWrite */
 
 
@@ -1557,6 +1701,7 @@ int	fd, port, size;
 char	*host, *sbuf;
 #endif /* __STDC__ */
 {
+    int			retval;
     struct sockaddr_in	the_addr;
     struct hostent	*hp;
 
@@ -1582,8 +1727,11 @@ char	*host, *sbuf;
 		    ((struct in_addr*)(hp->h_addr))->s_addr;
 	}
     }
-    return (sendto(fd, sbuf, size, 0, (struct sockaddr *)&the_addr,
-		   sizeof(struct sockaddr_in)));
+    cmw_priv_assert_netaccess();
+    retval = sendto(fd, sbuf, size, 0, (struct sockaddr *)&the_addr,
+		   sizeof(struct sockaddr_in));
+    cmw_priv_deassert_netaccess();
+    return retval;
 } /* DgramSend */
 
 
@@ -1627,11 +1775,15 @@ char	*rbuf;
 int	size;
 #endif /* __STDC__ */
 {
+    int		retval;
     int		addrlen = sizeof(struct sockaddr_in);
 
     (void) memset((char *)&sl_dgram_lastaddr, 0, addrlen);
-    return (recvfrom(fd, rbuf, size, 0, (struct sockaddr *)&sl_dgram_lastaddr,
-	&addrlen));
+    cmw_priv_assert_netaccess();
+    retval = recvfrom(fd, rbuf, size, 0, (struct sockaddr *)&sl_dgram_lastaddr,
+	&addrlen);
+    cmw_priv_deassert_netaccess();
+    return retval;
 } /* DgramReceiveAny */
 
 
@@ -1710,6 +1862,57 @@ char	*from, *rbuf;
 /*
  *******************************************************************************
  *
+ *	DgramReply()
+ *
+ *******************************************************************************
+ * Description
+ *	Transmits a UDP/IP datagram to the host/port the most recent datagram
+ *	was received from.
+ *
+ * Input Parameters
+ *	fd		- The socket descriptor.
+ *	host		- Pointer to string containing destination host name.
+ *	size		- Message size.
+ *
+ * Output Parameters
+ *	None
+ *
+ * Return Value
+ *	The number of bytes sent or -1 if any errors occured.
+ *
+ * Globals Referenced
+ *	sl_dgram_lastaddr
+ *
+ * External Calls
+ *	sendto
+ *
+ * Called By
+ *	User applications.
+ *
+ * Originally coded by Bert Gijsbers
+ */
+int
+#ifdef __STDC__
+DgramReply(int fd, char *sbuf, int size)
+#else
+DgramReply(fd, sbuf, size)
+int	fd, size;
+char	*sbuf;
+#endif /* __STDC__ */
+{
+    int			retval;
+
+    cmw_priv_assert_netaccess();
+    retval = sendto(fd, sbuf, size, 0, (struct sockaddr *)&sl_dgram_lastaddr,
+		   sizeof(struct sockaddr_in));
+    cmw_priv_deassert_netaccess();
+    return retval;
+} /* DgramReply */
+
+
+/*
+ *******************************************************************************
+ *
  *	DgramInthandler()
  *
  *******************************************************************************
@@ -1738,13 +1941,13 @@ char	*from, *rbuf;
  */
 #ifdef __STDC__
 static void
-DgramInthandler(void)
+DgramInthandler(int signum)
 #else
 static
 DgramInthandler()
 #endif /* __STDC__ */
 {
-    (void) signal(SIGALRM, ((void (*) ())DgramInthandler));
+    (void) signal(SIGALRM, DgramInthandler);
 } /* DgramInthandler */
 
 
@@ -1805,7 +2008,7 @@ char	*host, *sbuf, *rbuf;
     int		retval = -1;
     int		retry = sl_default_retries;
     
-    (void) signal(SIGALRM, ((void (*) ())DgramInthandler));
+    (void) signal(SIGALRM, DgramInthandler);
     while (retry > 0)
     {
 	if (DgramSend(fd, host, port, sbuf, sbuf_size) == -1)
@@ -1972,14 +2175,74 @@ DgramLastport()
     return (ntohs((int)sl_dgram_lastaddr.sin_port));
 } /* DgramLastport */
 
+
+/*
+ *******************************************************************************
+ *
+ *	GetLocalHostName()
+ *
+ *******************************************************************************
+ * Description
+ *	Returns the Fully Qualified Domain Name for the local host.
+ *
+ * Input Parameters
+ *	Size of output array.
+ *
+ * Output Parameters
+ *	Array of size bytes to store the hostname.
+ *
+ * Return Value
+ *	None
+ *
+ * Globals Referenced
+ *	None
+ *
+ * External Calls
+ *	gethostbyname
+ *	gethostbyaddr
+ *
+ * Called By
+ *	User applications.
+ *
+ * Originally coded by Bert Gijsbers
+ */
+#ifdef __STDC__
+void GetLocalHostName(char *name, unsigned size)
+#else
+void GetLocalHostName(name, size)
+    char		*name;
+    unsigned		size;
+#endif /* __STDC__ */
+{
+    struct hostent	*he;
+
+    gethostname(name, size);
+    if ((he = gethostbyname(name)) == NULL) {
+	return;
+    }
+    /*
+     * If there are no dots in the name then we don't have the FQDN,
+     * and if the address is of the normal Internet type
+     * then we try to get the FQDN via the backdoor of the IP address.
+     * Let's hope it works :)
+     */
+    if (strchr(he->h_name, '.') == NULL
+	&& he->h_addrtype == AF_INET
+	&& he->h_length == 4) {
+	unsigned long a = 0;
+	memcpy((void *)&a, he->h_addr_list[0], 4);
+	if ((he = gethostbyaddr((char *)&a, 4, AF_INET)) == NULL
+	    || strchr(he->h_name, '.') == NULL) {
+	    return;
+	}
+    }
+    strncpy(name, he->h_name, size);
+} /* GetLocalHostName */
+
 
 #if defined(__sun__)
 /*
- * There seems to be a strange bug in inet_ntoa() on
- * some Suns running a particular version of SunOS causing a
- * segmentation violation.  This version of inet_ntoa() seems
- * to be a workaround for it.
- * Eventually we need to come up with something better.
+ * A workaround for a bug in inet_ntoa() on Suns.
  */
 char *inet_ntoa (struct in_addr in)
 {
@@ -1996,3 +2259,9 @@ char *inet_ntoa (struct in_addr in)
 }
 #endif
 
+#ifdef __cplusplus
+int select(size_t n, fd_set *r, fd_set *w, fd_set *e, const struct timeval *t)
+{
+    return select(n, (int *)r, (int *)w, (int *)e, t);
+}
+#endif

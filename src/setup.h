@@ -1,12 +1,24 @@
-/* $Id: setup.h,v 3.6 1993/08/29 20:21:13 bjoerns Exp $
+/* $Id: setup.h,v 3.12 1994/02/07 13:20:45 bjoerns Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
 #ifndef SETUP_H
@@ -54,6 +66,7 @@
 #define SETUP_CANNON_RIGHT	16
 #define SETUP_CANNON_DOWN	17
 #define SETUP_CANNON_LEFT	18
+#define SETUP_SPACE_DOT		19
 #define SETUP_TREASURE		20	/* + team number */
 #define SETUP_BASE_LOWEST	30	/* lowest base number */
 #define SETUP_BASE_UP		30	/* + team number */
@@ -63,6 +76,16 @@
 #define SETUP_BASE_HIGHEST	69	/* highest base number */
 #define SETUP_TARGET		70	/* + team number */
 #define SETUP_CHECK		80	/* + check point number */
+
+#define BLUE_UP			0x01
+#define BLUE_RIGHT		0x02
+#define BLUE_DOWN		0x04
+#define BLUE_LEFT		0x08
+#define BLUE_OPEN		0x10	/* diagonal botleft -> rightup */
+#define BLUE_CLOSED		0x20	/* diagonal topleft -> rightdown */
+#define BLUE_FUEL		0x30	/* when filled block is fuelstation */
+#define BLUE_BELOW		0x40	/* when triangle is below diagonal */
+#define BLUE_BIT		0x80	/* set when drawn with blue lines */
 
 /*
  * Structure defining the server configuration, including the map layout.
@@ -86,10 +109,10 @@ typedef struct {
 
 #ifndef NETSERVER_C
 # ifdef FPS
-#  error	/* FPS needs a different definition in the client */
-# else
-#  define FPS		(Setup->frames_per_second)
+#  error "FPS needs a different definition in the client"
+#  undef FPS
 # endif
+# define FPS		(Setup->frames_per_second)
 
 extern setup_t *Setup;
 

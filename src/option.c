@@ -1,18 +1,37 @@
-/* $Id: option.c,v 3.6 1993/08/27 18:50:10 bjoerns Exp $
+/* $Id: option.c,v 3.18 1994/02/07 13:20:15 bjoerns Exp $
  *
- *	This file is part of the XPilot project, written by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
- *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
- *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
+ *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
+ *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
+ *      Bert Gÿsbers         (bert@mc.bio.uva.nl)
  *
- *	Copylefts are explained in the LICENSE file.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
+#include "types.h"
+#ifdef VMS
+#include <unixio.h>
+#include <unixlib.h>
+#else
 #include <unistd.h>
+#endif
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
+#define SERVER
 #include "global.h"
 #include "robot.h"
 #include "map.h"
@@ -108,8 +127,8 @@ void addOption(char *name, char *value, int override, void *def)
     tmp = newOption(name, value);
     if (!tmp)
 	return;
-    tmp->next = hashArray[ix];
     tmp->def = def;
+    tmp->next = hashArray[ix];
     hashArray[ix] = tmp;
 }
 
@@ -174,7 +193,7 @@ static int skipspace(FILE *ifile)
  */
 static char *getMultilineValue(char *delimiter, FILE *ifile)
 {
-    char       *s = malloc(32768);
+    char       *s = (char *)malloc(32768);
     int         i = 0;
     int         slen = 32768;
     char       *bol;
@@ -184,14 +203,14 @@ static char *getMultilineValue(char *delimiter, FILE *ifile)
     while (1) {
 	ich = getc(ifile);
 	if (ich == EOF) {
-	    s = realloc(s, i + 1);
+	    s = (char *)realloc(s, i + 1);
 	    s[i] = '\0';
 	    return s;
 	}
 	if (i == slen) {
 	    char       *t = s;
 
-	    s = realloc(s, slen += 32768);
+	    s = (char *)realloc(s, slen += 32768);
 	    bol += s - t;
 	}
 	if (ich == '\n') {
@@ -199,7 +218,7 @@ static char *getMultilineValue(char *delimiter, FILE *ifile)
 	    if (delimiter && !strcmp(bol, delimiter)) {
 		char       *t = s;
 
-		s = realloc(s, bol - s + 1);
+		s = (char *)realloc(s, bol - s + 1);
 		s[bol - t] = '\0';
 		return s;
 	    }
@@ -226,9 +245,9 @@ static char *getMultilineValue(char *delimiter, FILE *ifile)
  * sequence, so # does not serve as a comment character there, and newlines and
  * whitespace are not discarded.
  */
-#define EXPAND				\
-    if (i == slen) {			\
-        s = realloc(s, slen *= 2);	\
+#define EXPAND					\
+    if (i == slen) {				\
+        s = (char *)realloc(s, slen *= 2);	\
     }
 static void parseLine(FILE *ifile)
 {
@@ -304,7 +323,7 @@ static void parseLine(FILE *ifile)
     s[i++] = '\0';
     name = s;
 
-    s = malloc(slen = 128);
+    s = (char *)malloc(slen = 128);
     i = 0;
     do {
 	EXPAND;
@@ -358,6 +377,7 @@ static void parseLine(FILE *ifile)
     /*
      * if (multiline) free (value);
      */
+    if (multiline) free (value);
     free(name);
     free(head);
     return;
@@ -365,6 +385,7 @@ static void parseLine(FILE *ifile)
 #undef EXPAND
 
 
+#if 0
 /*
  * Parse an old-style map file...
  */
@@ -417,6 +438,7 @@ static int parseOldMapFile(FILE *ifile)
 
     return 1;
 }
+#endif
 
 
 #if defined(COMPRESSED_MAPS)
@@ -449,7 +471,7 @@ static FILE *openDefaultsFile(char *filename)
 	if ((ifile = openCompressedDefaultsFile()) != NULL) {
 	    return ifile;
 	}
-	sprintf(FileName, "%s/%s", MAPDIR, filename);
+	sprintf(FileName, "%s%s", MAPDIR, filename);
 	if ((ifile = openCompressedDefaultsFile()) != NULL) {
 	    return ifile;
 	}
@@ -474,7 +496,7 @@ static FILE *openDefaultsFile(char *filename)
 	return ifile;
     }
 #endif
-    sprintf(FileName, "%s/%s", MAPDIR, filename);
+    sprintf(FileName, "%s%s", MAPDIR, filename);
     if ((ifile = fopen(FileName, "r")) != NULL) {
 	return ifile;
     }
@@ -517,7 +539,7 @@ bool parseDefaultsFile(char *filename)
 	      FileName);
 	free(FileName);
 	fclose(ifile);
-	return 0;
+	return false;
     } else {
 	while (!feof(ifile))
 	    parseLine(ifile);
@@ -526,7 +548,7 @@ bool parseDefaultsFile(char *filename)
     free(FileName);
     fclose(ifile);
 
-    return 1;
+    return true;
 }
 
 
@@ -538,15 +560,33 @@ bool parseDefaultsFile(char *filename)
 void parseOptions(void)
 {
     int         i;
-    valPair    *tmp;
+    valPair    *tmp, *next;
+    char       *fpsstr;
     optionDesc *desc;
 
+    /*
+     * This must be done in order that FPS will return the eventual
+     * frames per second for computing valSec and valPerSec.
+     */
+    if ((fpsstr = getOption("framesPerSecond")) != NULL)
+	framesPerSecond = atoi(fpsstr);
+    if (FPS <= 0) {
+	errno = 0;
+	error("Can't run with %d frames per second, should be positive\n",
+	    FPS);
+	End_game();
+    }
+    
     for (i = 0; i < NHASH; i++)
 	for (tmp = hashArray[i]; tmp; tmp = tmp->next) {
 	    /* Does it have a default?   (If so, get a pointer to it) */
-	    if (desc = tmp->def) {
+	    if (desc = (optionDesc *)tmp->def) {
 		if (desc->variable) {
 		    switch (desc->type) {
+
+		    case valVoid:
+			break;
+
 		    case valInt:
 			{
 			    int        *ptr = desc->variable;
@@ -565,16 +605,16 @@ void parseOptions(void)
 
 		    case valBool:
 			{
-			    bool	*ptr = desc->variable;
+			    bool	*ptr = (bool *)desc->variable;
 
 			    if (!strcasecmp(tmp->value, "yes")
 				|| !strcasecmp(tmp->value, "on")
 				|| !strcasecmp(tmp->value, "true"))
-				*ptr = 1;
+				*ptr = true;
 			    else if (!strcasecmp(tmp->value, "no")
 				     || !strcasecmp(tmp->value, "off")
 				     || !strcasecmp(tmp->value, "false"))
-				*ptr = 0;
+				*ptr = false;
 			    else {
 				error("Invalid boolean value for %s - %s\n",
 				      desc->name, tmp->value);
@@ -584,7 +624,7 @@ void parseOptions(void)
 
 		    case valIPos:
 			{
-			    ipos       *ptr = desc->variable;
+			    ipos       *ptr = (ipos *)desc->variable;
 			    char       *s;
 
 			    s = strchr(tmp->value, ',');
@@ -600,15 +640,40 @@ void parseOptions(void)
 
 		    case valString:
 			{
-			    char      **ptr = desc->variable;
+			    char      **ptr = (char **)desc->variable;
 
 			    *ptr = tmp->value;
+			    break;
+			}
+
+		    case valSec:
+			{
+			    int		*ptr = (int *)desc->variable;
+
+			    *ptr = (int)(atof(tmp->value) * FPS);
+			    break;
+			}
+
+		    case valPerSec:
+			{
+			    float	*ptr = (float *)desc->variable;
+
+			    *ptr = (float)(atof(tmp->value) / FPS);
 			    break;
 			}
 		    }
 		}
 	    }
 	}
+
+    for (i = 0; i < NHASH; i++) {
+	for (tmp = hashArray[i]; tmp; tmp = next) {
+	    free(tmp->name);
+	    next = tmp->next;
+	    memset((void *)tmp, 0, sizeof(*tmp));
+	    free(tmp);
+	}
+    }
 }
 
 
