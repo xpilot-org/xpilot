@@ -1,4 +1,4 @@
-/* $Id: event.c,v 3.7 1993/06/23 03:05:37 bjoerns Exp $
+/* $Id: event.c,v 3.8 1993/06/28 12:05:49 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -13,12 +13,12 @@
 #include "score.h"
 #include "map.h"
 #include "keys.h"
-#include "sound.h"
+#include "saudio.h"
 #include "bit.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 3.7 1993/06/23 03:05:37 bjoerns Exp $";
+    "@(#)$Id: event.c,v 3.8 1993/06/28 12:05:49 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -236,8 +236,8 @@ int Handle_keyboard(int ind)
 		break;
 
 	    case KEY_FIRE_SHOT:
-		if (BIT(pl->used, OBJ_SHIELD|OBJ_FIRE) == 0
-		    && BIT(pl->have, OBJ_FIRE) != 0) {
+		if (!BIT(pl->used, OBJ_SHIELD|OBJ_FIRE)
+		    && BIT(pl->have, OBJ_FIRE)) {
 		    Fire_normal_shots(ind);
 		    SET_BIT(pl->used, OBJ_FIRE);
 		}

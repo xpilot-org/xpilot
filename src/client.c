@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.20 1993/06/28 11:43:10 bjoerns Exp $
+/* $Id: client.c,v 3.21 1993/06/28 12:05:42 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -96,6 +96,11 @@ long	packet_loop;		/* start of measurement */
 char	name[MAX_CHARS];	/* Nick-name of player */
 char	realname[MAX_CHARS];	/* Real name of player */
 char	servername[MAX_CHARS];	/* Name of server connecting to */
+
+#ifdef SOUND
+char 	*sounds;		/* audio mappings */
+int 	maxVolume;		/* maximum volume (in percent) */
+#endif /* SOUND */
 
 static other_t		*Others = 0;
 static int		num_others = 0,
@@ -723,6 +728,9 @@ int Client_defaults(char *display, char *real, char *nick, int *t)
     Get_defaults();
     strcpy(nick, name);
     *t = team;
+#ifdef SOUND
+    audioInit(display);
+#endif /* SOUND */
     return 0;
 }
 

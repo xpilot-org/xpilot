@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.12 1993/06/28 11:43:34 bjoerns Exp $
+/* $Id: server.c,v 3.13 1993/06/28 12:06:04 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -29,14 +29,14 @@
 #include "pack.h"
 #include "draw.h"
 #include "robot.h"
-#include "sound.h"
+#include "saudio.h"
 #include "bit.h"
 #include "netserver.h"
 
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.12 1993/06/28 11:43:34 bjoerns Exp $";
+    "@(#)$Id: server.c,v 3.13 1993/06/28 12:06:04 bjoerns Exp $";
 #endif
 
 

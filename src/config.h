@@ -1,4 +1,4 @@
-/* $Id: config.h,v 3.5 1993/06/28 11:43:16 bjoerns Exp $
+/* $Id: config.h,v 3.6 1993/06/28 12:05:46 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -28,7 +28,7 @@
 #endif
 
 #ifndef LIBDIR
-#    define LIBDIR		"/mcb/games/xpilot/3b/lib/"
+#    define LIBDIR		"/usr/local/games/lib/xpilot/"
 #endif
 
 #ifndef DEFAULTS_FILE_NAME
@@ -41,7 +41,7 @@
 #    define LOGFILE		LIBDIR "log"
 #endif
 #ifndef MAPDIR
-#    define MAPDIR		"/mcb/games/xpilot/newmaps/"
+#    define MAPDIR		LIBDIR "maps/"
 #endif
 #ifndef SOUNDFILE
 #    define SOUNDFILE		LIBDIR "sounds"

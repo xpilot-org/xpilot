@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.17 1993/06/28 11:43:26 bjoerns Exp $
+/* $Id: netserver.c,v 3.18 1993/06/28 12:05:55 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -106,7 +106,7 @@
 #include "setup.h"
 #undef NETSERVER_C
 #include "robot.h"
-#include "sound.h"
+#include "saudio.h"
 
 
 #define MAX_SELECT_FD	(sizeof(int) * 8 - 1)
@@ -976,6 +976,14 @@ static int Handle_login(int ind)
     }
     Set_message(msg);
 
+#ifdef SOUND
+    if (sound_player_init(pl) < 0) {
+	error("Silent mode\n");
+    }
+
+    sound_play_all(START_SOUND);
+#endif
+
     conn_bit = (1 << ind);
     for (i = 0; i < World.NumCannons; i++) {
 	/*
@@ -1642,6 +1650,11 @@ int Send_damaged(int ind, int damaged)
     return Packet_printf(&Conn[ind].w, "%c%c", PKT_DAMAGED, damaged);
 }
 
+int Send_audio(int ind, int type, int vol)
+{
+    return Packet_printf(&Conn[ind].w, "%c%c%c", PKT_AUDIO, type, vol);
+}
+
 int Send_message(int ind, char *msg)
 {
     connection_t	*connp = &Conn[ind];
@@ -1693,13 +1706,6 @@ int Send_start_of_frame(int ind)
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
     }
-
-#ifdef SOUND
-    if (sound_player_init(Players[ind]) < 0) {
-	error("Silent mode\n");
-    }
-    sound_play_all(START_SOUND);
-#endif
 
     /* Return ok */
     return 0;

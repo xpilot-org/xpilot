@@ -1,4 +1,4 @@
-/* $Id: object.h,v 3.7 1993/06/23 03:06:01 bjoerns Exp $
+/* $Id: object.h,v 3.8 1993/06/28 12:05:58 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -255,6 +255,7 @@ typedef struct {
     BITV_DECL(prev_keyv, NUM_KEYS);	/* Keyboard state */
     int key_changed;
 
+    void *audio;			/* audio private data */
 } player;
 
 #endif

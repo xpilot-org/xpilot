@@ -1,4 +1,4 @@
-/* $Id: netclient.h,v 3.6 1993/06/23 03:05:56 bjoerns Exp $
+/* $Id: netclient.h,v 3.7 1993/06/28 12:05:53 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -70,5 +70,6 @@ int Send_turnspeed(float turnspeed);
 int Send_turnspeed_s(float turnspeed_s);
 int Send_turnresistance(float turnresistance);
 int Send_turnresistance_s(float turnresistance_s);
+int Receive_audio(void);
 
 #endif

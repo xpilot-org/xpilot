@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 3.8 1993/06/23 03:05:39 bjoerns Exp $
+/* $Id: frame.c,v 3.9 1993/06/28 12:05:50 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,7 +23,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 3.8 1993/06/23 03:05:39 bjoerns Exp $";
+    "@(#)$Id: frame.c,v 3.9 1993/06/28 12:05:50 bjoerns Exp $";
 #endif
 
 #define BLOCK_FULL	((FULL + (BLOCK_SZ - 1)) / BLOCK_SZ)
@@ -568,6 +568,9 @@ void Frame_update(void)
 	    Frame_radar(conn, ind);
 	    debris_end(conn);
 	}
+#ifdef SOUND
+	sound_play_queued(Players[ind]);
+#endif /* SOUND */
 	Send_end_of_frame(conn);
     }
 }

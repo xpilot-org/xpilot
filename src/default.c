@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.14 1993/06/28 11:43:17 bjoerns Exp $
+/* $Id: default.c,v 3.15 1993/06/28 12:05:47 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,6 +14,7 @@
 #ifdef	apollo
 #    include <X11/ap_keysym.h>
 #endif
+#include "config.h"
 #include "const.h"
 #include "object.h"
 #include "client.h"
@@ -24,7 +25,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.14 1993/06/28 11:43:17 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.15 1993/06/28 12:05:47 bjoerns Exp $";
 #endif
 
 /*
@@ -184,6 +185,15 @@ void Get_defaults(void)
 	    strcpy(name, realname);
     }
     CAP_LETTER(name[0]);
+
+#ifdef SOUND
+    str = XGetDefault(dpy, "xpilot", "sounds");
+    sounds = str ? str : SOUNDFILE;
+
+    str = XGetDefault(dpy, "xpilot", "maxVolume");
+    maxVolume = str ? atoi(str) : 100;
+#endif /* SOUND */
+
     /*
      * Team
      */

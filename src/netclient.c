@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.17 1993/06/28 11:43:24 bjoerns Exp $
+/* $Id: netclient.c,v 3.18 1993/06/28 12:05:52 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -83,6 +83,7 @@ static void Receive_init(void)
 	reliable_tbl[i] = NULL;
     }
 
+    receive_tbl[PKT_AUDIO]	= Receive_audio;
     receive_tbl[PKT_START]	= Receive_start;
     receive_tbl[PKT_END]	= Receive_end;
     receive_tbl[PKT_SELF]	= Receive_self;
@@ -1867,4 +1868,19 @@ int Receive_quit(void)
     errno = 0;
     error("Got quit packet");
     return -1;
+}
+
+
+int Receive_audio(void)
+{
+    int			n;
+    unsigned char	pkt, type, vol;
+
+    if ((n = Packet_scanf(&rbuf, "%c%c%c", &pkt, &type, &vol)) <= 0) {
+	return n;
+    }
+    if ((n = Handle_audio(type, vol)) == -1) {
+	return -1;
+    }
+    return 1;
 }

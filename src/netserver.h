@@ -1,4 +1,4 @@
-/* $Id: netserver.h,v 3.8 1993/06/23 03:06:00 bjoerns Exp $
+/* $Id: netserver.h,v 3.9 1993/06/28 12:05:57 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -136,6 +136,7 @@ int Send_smart(int ind, int x, int y, int dir);
 int Send_ball(int ind, int x, int y, int id);
 int Send_mine(int ind, int x, int y);
 int Send_target(int ind, int num, int dead_time, int damage);
+int Send_audio(int ind, int type, int vol);
 int Send_item(int ind, int x, int y, int type);
 int Send_paused(int ind, int x, int y, int count);
 int Send_ecm(int ind, int x, int y, int size);

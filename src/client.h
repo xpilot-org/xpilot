@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.16 1993/06/28 11:43:12 bjoerns Exp $
+/* $Id: client.h,v 3.17 1993/06/28 12:05:43 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -153,6 +153,11 @@ extern long	packet_loop;		/* start of measurement */
 extern char	name[MAX_CHARS];	/* Nick-name of player */
 extern char	realname[MAX_CHARS];	/* Real name of player */
 extern char	servername[MAX_CHARS];	/* Name of server connecting to */
+
+#ifdef SOUND
+extern char 	*sounds;		/* audio mappings */
+extern int 	maxVolume;		/* maximum volume (in percent) */
+#endif /* SOUND */
 
 int Fuel_by_pos(int x, int y);
 int Target_alive(int x, int y, int *damage);

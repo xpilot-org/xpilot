@@ -1,4 +1,4 @@
-/* $Id: update.c,v 3.8 1993/06/23 03:06:30 bjoerns Exp $
+/* $Id: update.c,v 3.9 1993/06/28 12:06:05 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -16,10 +16,11 @@
 #include "draw.h"
 #include "robot.h"
 #include "bit.h"
+#include "saudio.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 3.8 1993/06/23 03:06:30 bjoerns Exp $";
+    "@(#)$Id: update.c,v 3.9 1993/06/28 12:06:05 bjoerns Exp $";
 #endif
 
 
@@ -477,6 +478,8 @@ void Update_objects(void)
 #endif /* RANDOM_REAR_WORM */
 	    }
 
+            sound_play_sensors(pl->pos.x, pl->pos.y, WORM_HOLE_SOUND);
+
 	    pl->wormHoleDest = j;
 	    pl->pos.x = World.wormHoles[j].pos.x * BLOCK_SZ + BLOCK_SZ / 2;
 	    pl->pos.y = World.wormHoles[j].pos.y * BLOCK_SZ + BLOCK_SZ / 2;
@@ -493,6 +496,8 @@ void Update_objects(void)
 
 	    CLR_BIT(pl->status, WARPING);
 	    SET_BIT(pl->status, WARPED);
+
+            sound_play_sensors(pl->pos.x, pl->pos.y, WORM_HOLE_SOUND);
 	}
 
 	pl->ecmInfo.size >>= 1;

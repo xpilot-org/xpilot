@@ -1,4 +1,4 @@
-# $Id: Makefile,v 3.12 1993/06/28 11:43:08 bjoerns Exp $
+# $Id: Makefile,v 3.13 1993/06/28 12:05:40 bjoerns Exp $
 #
 # Set the version number here so that we can we use it when installing
 # the binaries in the destination directory.
@@ -17,7 +17,7 @@ MANDIR=/usr/local/man/man6
 # Generic flags.  Probably won't work.  Use one of the specifics below.
 #
 CC = gcc
-CFLAGS = $(DEFS) -O -I/usr/local/X11/include
+CFLAGS = $(DEFS) $(INCS) -O -I/usr/local/X11/include
 MLIB = -lm
 XLIB = -L/usr/local/X11/lib -lX11
 
@@ -28,7 +28,7 @@ XLIB = -L/usr/local/X11/lib -lX11
 # Apollo's don't need any of the normal system libraries as they are shared :)
 #
 APOLLO_CC = cc
-APOLLO_CFLAGS = $(DEFS) -D_APOLLO_SOURCE -D_MATH_BUILTINS -W0,-natural -A cpu,mathlib
+APOLLO_CFLAGS = $(DEFS) $(INCS) -D_APOLLO_SOURCE -D_MATH_BUILTINS -W0,-natural -A cpu,mathlib
 APOLLO_OPT = -O
 APOLLO_DEBUG = -g
 APOLLO_MLIB =
@@ -39,7 +39,7 @@ APOLLO_XLIB =
 # We don't use +w1 as the source contains too much to complain about. :-/
 #
 HPPA_CC = cc
-HPPA_CFLAGS = $(DEFS) -Aa -D_HPUX_SOURCE +ESlit +w2 -z -I/usr/include/X11R5
+HPPA_CFLAGS = $(DEFS) $(INCS) -Aa -D_HPUX_SOURCE +ESlit +w2 -z -I/usr/include/X11R5
 HPPA_OPT = +O3 +OS
 #HPPA_OPT =
 HPPA_DEBUG = -g
@@ -51,7 +51,7 @@ HPPA_MLIB = -lm
 # Flags for Sun with GCC.
 #
 SUN_CC = gcc
-SUN_CFLAGS = $(DEFS) $(RPLAYLIB)
+SUN_CFLAGS = $(DEFS) $(INCS)
 SUN_OPT = -O
 SUN_DEBUG = -g
 SUN_MLIB = -lm
@@ -61,7 +61,7 @@ SUN_XLIB = -lX11
 # Flags to use with SGI boxes.
 # 
 SGI_CC = cc
-SGI_CFLAGS = $(DEFS)
+SGI_CFLAGS = $(DEFS) $(INCS)
 SGI_OPT = -O2
 SGI_PROF = 
 SGI_XLIB = -lX11
@@ -71,7 +71,7 @@ SGI_MLIB = -lm -lsun
 # Flags for AIX on a 3090 Mainframe
 #
 AIX_CC = cc
-AIX_CFLAGS = -DAIX $(DEFS)
+AIX_CFLAGS = -DAIX $(DEFS) $(INCS)
 AIX_OPT = -O -Hfsingle -w
 AIX_DEBUG = -g
 AIX_MLIB = -lm
@@ -85,7 +85,7 @@ AIX_XLIB = -lX11
 # to join a non-Linux server due to different (smaller) packet sizes.
 #
 LINUX_CC = gcc
-LINUX_CFLAGS = $(DEFS) -DLINUX
+LINUX_CFLAGS = -DLINUX $(DEFS) $(INCS)
 LINUX_OPT = -O2 -m486 -W -Wstrict-prototypes
 LINUX_DEBUG = -O2 -m486 -W -Wstrict-prototypes -g
 LINUX_PROF = -O2 -m486 -pg
@@ -105,7 +105,7 @@ LINUX_XLIB = -lX11
 #  TURN_THRUST     - makes turning drain fuel and gives you a nice spark...
 #  CHEAT           - define this for fun, but don't make it a habit... :)
 #  SILENT          - makes the server real silent.
-#  SOUND           - for sound support (requires rplay 3.0)
+#  SOUND           - for sound support (requires rplay 3.0 or NCDaudio)
 #
 # You should also set these appropriately (see config.h):
 #
@@ -116,13 +116,27 @@ LINUX_XLIB = -lX11
 #                        the server couldn't open your display. (see config.h)
 #  UPDATES_PR_FRAME=1  - number of 'ticks' per drawing (1 is default).
 #
-DEFS = -DLOCALGURU=\\\"$(LOCALGURU)\\\" -DLIBDIR=\\\"$(LIBDIR)\\\"
+DEFS = -DSOUND -DLOCALGURU=\\\"$(LOCALGURU)\\\" -DLIBDIR=\\\"$(LIBDIR)\\\"
+
+INCS = $(AUDIOINC)
 
 #
-# For sound support (requires rplay 3.0), you must uncomment the
-# following line and add -DSOUND and -I<your-rplay.h-pathto> DEFS.
+# For NCDaudio support, uncomment the following lines in addition to adding
+# -DSOUND to the DEFS line above
 #
-#RPLAYLIB = -L/usr/local/lib/rplay -lrplay
+AUDIOINC = -I/usr/local/include
+AUDIOLIB = -L/usr/local/lib -laudio
+AUDIOSRC = ncdaudio.c
+AUDIOOBJ = ncdaudio.o
+
+#
+# For rplay support, uncomment the following lines in addition to adding
+# -DSOUND to the DEFS line above
+#
+#AUDIOINC = -I/usr/local/include
+#AUDIOLIB = -L/usr/local/lib -lrplay
+#AUDIOSRC = rplayaudio.c
+#AUDIOOBJ = rplayaudio.o
 
 #
 # Uncomment this line if your system doesn't have usleep().
@@ -141,19 +155,21 @@ USLEEP_OBJ = usleep.o
 #
 OBJS1 = server.o event.o map.o math.o cmdline.o net.o netserver.o \
         play.o player.o rules.o update.o collision.o error.o frame.o \
-        robot.o option.o socklib.o timer.o sound.o \
+        robot.o option.o socklib.o timer.o saudio.o \
         $(USLEEP_OBJ) $(STRCASECMP_OBJ)
 SRCS1 = server.c event.c map.c math.c cmdline.c net.c netserver.c \
         play.c player.c rules.c update.c collision.c error.c frame.c \
-        robot.c option.c socklib.c timer.c sound.c
+        robot.c option.c socklib.c timer.c saudio.c
 
 #
 # Client program, xpilot...
 #
 OBJS2 = xpilot.o client.o join.o net.o netclient.o paint.o dbuff.o xinit.o \
-	default.o math.o xevent.o syslimit.o error.o socklib.o $(USLEEP_OBJ)
+	default.o math.o xevent.o syslimit.o error.o socklib.o $(USLEEP_OBJ) \
+	caudio.o $(AUDIOOBJ)
 SRCS2 = xpilot.c client.c join.c net.c netclient.c paint.c dbuff.c xinit.c \
-	default.c math.c xevent.c syslimit.c error.c socklib.c
+	default.c math.c xevent.c syslimit.c error.c socklib.c caudio.c \
+	$(AUDIOSRC)
 
 all:
 	@echo "Please specify your system (apollo/hppa/sun/aix/linux)."
@@ -195,11 +211,11 @@ targets: xpilot xpilots
 
 xpilots: $(OBJS1)
 	rm -f xpilots
-	$(CC) $(CFLAGS) -o $@ $(OBJS1) $(RPLAYLIB) $(MLIB)
+	$(CC) $(CFLAGS) -o $@ $(OBJS1) $(MLIB)
 
 xpilot: $(OBJS2)
 	rm -f xpilot
-	$(CC) $(CFLAGS) -o $@ $(OBJS2) $(XLIB) $(MLIB)
+	$(CC) $(CFLAGS) -o $@ $(OBJS2) $(AUDIOLIB) $(XLIB) $(MLIB)
 
 install:
 	@echo "Specify either install-apollo, install-hppa or install-sun"
@@ -268,14 +284,14 @@ cmdline.o : cmdline.c global.h config.h types.h rules.h object.h const.h \
         robot.h defaults.h 
 collision.o : collision.c global.h config.h types.h rules.h object.h const.h \
         bit.h keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
-        score.h robot.h sound.h 
+        score.h robot.h saudio.h audio.h 
 dbuff.o : dbuff.c client.h const.h types.h keys.h dbuff.h draw.h bit.h
 default.o : default.c const.h object.h types.h bit.h keys.h client.h dbuff.h \
-        pack.h socklib.h netclient.h
+        pack.h socklib.h netclient.h config.h
 error.o : error.c error.h
 event.o : event.c global.h config.h types.h rules.h object.h const.h bit.h \
         keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
-        score.h sound.h 
+        score.h saudio.h audio.h 
 frame.o : frame.c global.h config.h types.h rules.h object.h const.h bit.h \
         keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
         netserver.h 
@@ -296,7 +312,7 @@ paint.o : paint.c version.h client.h const.h types.h keys.h dbuff.h error.h \
         draw.h setup.h rules.h bit.h paint.h netclient.h 
 play.o : play.c global.h config.h types.h rules.h object.h const.h bit.h \
         keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
-        score.h robot.h sound.h 
+        score.h robot.h saudio.h audio.h 
 player.o : player.c global.h config.h types.h rules.h object.h const.h bit.h \
         keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
         score.h robot.h 
@@ -307,17 +323,14 @@ rules.o : rules.c global.h config.h types.h rules.h object.h const.h bit.h \
         keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h
 server.o : server.c global.h config.h types.h rules.h object.h const.h bit.h \
         keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
-        robot.h sound.h netserver.h 
+        robot.h saudio.h audio.h netserver.h 
 socklib.o : socklib.c socklib.h 
-sound.o : sound.c global.h config.h types.h rules.h object.h const.h bit.h \
-        keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
-        sound.h 
 strcasecmp.o : strcasecmp.c 
 syslimit.o : syslimit.c
 timer.o : timer.c
 update.o : update.c global.h config.h types.h rules.h object.h const.h bit.h \
         keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
-        score.h robot.h 
+        score.h robot.h saudio.h audio.h
 usleep.o : usleep.c
 xevent.o : xevent.c client.h const.h types.h keys.h dbuff.h xinit.h draw.h \
         bit.h setup.h netclient.h 
@@ -333,14 +346,14 @@ cmdline.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 	robot.h defaults.h
 collision.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h \
-	score.h robot.h sound.h
+	score.h robot.h saudio.h audio.h
 dbuff.o: client.h const.h types.h keys.h dbuff.h draw.h bit.h
 default.o: const.h object.h types.h bit.h keys.h client.h dbuff.h paint.h \
 	pack.h socklib.h netclient.h
 error.o: error.h
 event.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h \
-	score.h sound.h
+	score.h saudio.h audio.h
 frame.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h \
 	netserver.h
@@ -354,7 +367,7 @@ netclient.o: version.h net.h socklib.h const.h netclient.h types.h setup.h \
 	packet.h bit.h paint.h dbuff.h keys.h client.h pack.h draw.h
 netserver.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h net.h \
-	netserver.h packet.h setup.h robot.h sound.h
+	netserver.h packet.h setup.h robot.h saudio.h audio.h
 option.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h \
 	robot.h defaults.h
@@ -363,7 +376,7 @@ paint.o: version.h client.h const.h types.h keys.h dbuff.h error.h draw.h \
 	netclient.h
 play.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h map.h \
 	item.h draw.h version.h proto.h pack.h socklib.h error.h score.h \
-	robot.h sound.h
+	robot.h saudio.h audio.h
 player.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h \
 	score.h robot.h
@@ -374,11 +387,8 @@ rules.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h
 server.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h \
-	robot.h sound.h netserver.h
+	robot.h saudio.h audio.h netserver.h
 socklib.o: socklib.h
-sound.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
-	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h \
-	sound.h
 syslimit.o: types.h
 update.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h \
@@ -392,3 +402,6 @@ xinit.o: version.h icon.h client.h const.h types.h keys.h dbuff.h paint.h \
 	items/itemMinePack.xbm items/itemSensorPack.xbm items/itemTank.xbm \
 	items/itemEcm.xbm items/itemAfterburner.xbm items/itemTransporter.xbm
 xpilot.o: config.h pack.h socklib.h const.h types.h bit.h version.h
+saudio.o : global.h
+caudio.o : config.h types.h audio.h client.h
+ncdaudio.o : audio.h

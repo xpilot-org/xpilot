@@ -1,4 +1,4 @@
-/* $Id: play.c,v 3.7 1993/06/28 11:43:33 bjoerns Exp $
+/* $Id: play.c,v 3.8 1993/06/28 12:06:01 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -16,12 +16,12 @@
 #include "draw.h"
 #include "score.h"
 #include "robot.h"
-#include "sound.h"
+#include "saudio.h"
 #include "bit.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 3.7 1993/06/28 11:43:33 bjoerns Exp $";
+    "@(#)$Id: play.c,v 3.8 1993/06/28 12:06:01 bjoerns Exp $";
 #endif
 
 
@@ -558,6 +558,7 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
 	pl->missiles = 0;
 	sprintf(msg, "%s has launched a nuke!", pl->name);
 	Set_message(msg);
+	sound_play_all(NUKE_LAUNCH_SOUND);
 	break;
 
     case OBJ_TORPEDO:
@@ -696,6 +697,7 @@ void Delete_shot(int ind)
 	/* Shots related to a player. */
 
     case OBJ_NUKE:
+	sound_play_all(NUKE_EXPLOSION_SOUND);
 	Explode_object(shot->prevpos.x, shot->prevpos.y,0,RES,
 		       (shot->mass/MISSILE_MASS*30*NUKE_EXPLOSION_MULT));
 	break;

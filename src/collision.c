@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 3.11 1993/06/28 11:43:14 bjoerns Exp $
+/* $Id: collision.c,v 3.12 1993/06/28 12:05:45 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -13,13 +13,13 @@
 #include "map.h"
 #include "score.h"
 #include "robot.h"
-#include "sound.h"
+#include "saudio.h"
 #include "bit.h"
 #include "item.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.11 1993/06/28 11:43:14 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 3.12 1993/06/28 12:05:45 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)			\
@@ -227,6 +227,9 @@ static void PlayerCollision(int max_objs)
 				sprintf(msg, "%s ran over %s.",
 					pl->name, Players[j]->name);
 				Set_message(msg);
+				sound_play_sensors(Players[j]->pos.x,
+						   Players[j]->pos.y,
+						   PLAYER_RAN_OVER_PLAYER_SOUND);
 				sc = Rate(pl->score, Players[j]->score) / 3;
 				SCORE(i, sc,
 				      (int) pl->pos.x/BLOCK_SZ,
@@ -241,6 +244,8 @@ static void PlayerCollision(int max_objs)
 			    if (BIT(pl->status, KILLED)) {
 				sprintf(msg, "%s ran over %s.",
 				        Players[j]->name, pl->name);
+				sound_play_sensors(pl->pos.x, pl->pos.y,
+						   PLAYER_RAN_OVER_PLAYER_SOUND);
 				sc = Rate(Players[j]->score, pl->score) / 3;
 				SCORE(i, sc, 
 				      (int) pl->pos.x/BLOCK_SZ,
@@ -493,7 +498,7 @@ static void PlayerCollision(int max_objs)
 		    case WORMHOLE:
 			{
 			    int hole = wormXY(x, y);
-			    sound_play_sensors(pl->pos.x, pl->pos.y, WORM_HOLE_SOUND);
+
 			    if (World.wormHoles[hole].type != WORM_OUT) {
 				SET_BIT(pl->status, WARPING);
 				pl->wormHoleHit = hole;

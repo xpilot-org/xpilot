@@ -1,4 +1,4 @@
-/* $Id: player.c,v 3.7 1993/06/23 03:06:13 bjoerns Exp $
+/* $Id: player.c,v 3.8 1993/06/28 12:06:02 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: player.c,v 3.7 1993/06/23 03:06:13 bjoerns Exp $";
+    "@(#)$Id: player.c,v 3.8 1993/06/28 12:06:02 bjoerns Exp $";
 #endif
 
 
@@ -255,6 +255,7 @@ void Init_player(int ind)
     GetInd[Id]		= ind;
     pl->rplay_fd	= -1;
     pl->conn		= NOT_CONNECTED;
+    pl->audio		= NULL;
 }
 
 
@@ -437,6 +438,9 @@ void Delete_player(int ind)
 	if (Obj[i]->id == id)
 	    Delete_shot(i);
 
+#ifdef SOUND
+    sound_close(pl);
+#endif /* SOUND */
     NumPlayers--;
     
     if (pl->team != TEAM_NOT_SET)

@@ -1,4 +1,4 @@
-/* $Id: xevent.c,v 3.7 1993/06/28 11:43:41 bjoerns Exp $
+/* $Id: xevent.c,v 3.8 1993/06/28 12:06:06 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -119,6 +119,10 @@ int xevent(void)
     int			i, n;
     XEvent		event;
     XClientMessageEvent	*cmev;
+
+#ifdef SOUND
+    audioEvents();
+#endif /* SOUND */
 
     n = XEventsQueued(dpy, QueuedAfterFlush);
     for (i = 0; i < n; i++) {
