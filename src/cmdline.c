@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 3.5 1993/06/04 18:57:55 bjoerns Exp $
+/* $Id: cmdline.c,v 3.6 1993/06/04 19:18:29 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 3.5 1993/06/04 18:57:55 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 3.6 1993/06/04 19:18:29 bjoerns Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -73,6 +73,7 @@ int		ThrowItemOnKillRand;	/* Probability for players items to */
 float 		movingItemProb;		/* Probability for moving items */
 float		dropItemOnKillProb;	/* Probability for players items to */
 					/* drop when player is killed */
+float		destroyItemInCollisionProb;
 float 		itemEnergyPackProb;
 float 		itemTankProb;
 float		itemECMProb;
@@ -85,7 +86,6 @@ float		itemRearshotProb;
 float		itemAfterburnerProb;
 float		itemTransporterProb;
 float		maxItemDensity;
-float		itemDestroyedInCollisionProb;
 bool		allowNukes;
 bool		playersOnRadar;		/* Are players visible on radar? */
 bool		missilesOnRadar;	/* Are missiles visible on radar? */
@@ -176,6 +176,9 @@ static optionDesc options[] = {
   { "dropItemOnKillProb", "dropItemOnKillProb",
 	"Probability for dropping an item (each item) when you are killed",
 	"0.5", &dropItemOnKillProb, valReal },
+  { "destroyItemInCollisionProb", "destroyItemInCollisionProb",
+	"Probability for items (some items) to be destryed in an collision",
+	"0.0", &destroyItemInCollisionProb, valReal },
   { "itemEnergyPackProb", "itemEnergyPackProb",
 	"Probability for an energy pack to appear",
 	"0", &itemEnergyPackProb, valReal },
@@ -212,9 +215,6 @@ static optionDesc options[] = {
   { "maxItemDensity", "maxItemDensity",
 	"Maximum density [0.0-1.0] for items (max items per block)",
 	"0.00012", &maxItemDensity, valReal },
-  { "itemDestroyedInCollisionProb", "itemDestroyedInCollisionProb",
-	"Probability for an item to be destryed in an collision",
-	"0.0", &itemDestroyedInCollisionProb, valReal },
 };
   
 
@@ -281,14 +281,6 @@ void Parser(int argc, char *argv[])
     }
 
     /*
-     * Read local defaults file
-     */
-    if (fname = getOption("defaultsFileName"))
-	parseDefaultsFile(fname);
-    else
-	parseDefaultsFile(DEFAULTS_FILE_NAME);
-
-    /*
      * Read map file if map data not found yet
      */
     if (!(fname = getOption("mapData"))) {
@@ -307,6 +299,14 @@ void Parser(int argc, char *argv[])
 	}
     }
     
+    /*
+     * Read local defaults file
+     */
+    if (fname = getOption("defaultsFileName"))
+	parseDefaultsFile(fname);
+    else
+	parseDefaultsFile(DEFAULTS_FILE_NAME);
+
     for (j = 0; j < NELEM(options); j++)
 	addOption(options[j].name, options[j].defaultValue, 0, &options[j]);
     parseOptions();

@@ -1,4 +1,4 @@
-/* $Id: play.c,v 3.3 1993/06/04 17:13:23 kenrsc Exp $
+/* $Id: play.c,v 3.4 1993/06/04 19:18:32 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,7 +20,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 3.3 1993/06/04 17:13:23 kenrsc Exp $";
+    "@(#)$Id: play.c,v 3.4 1993/06/04 19:18:32 bjoerns Exp $";
 #endif
 
 
@@ -189,7 +189,7 @@ void Item_damage(int ind)
 {
     player *pl;
  
-    if (rand() > itemDestroyedInCollisionProb)
+    if (rand() > destroyItemInCollisionProb * RAND_MAX)
        return;
 
     pl			= Players[ind];
