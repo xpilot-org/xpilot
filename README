@@ -75,9 +75,11 @@ INSTALLATION:
     An /bin/ls -l on this directory gives:
 
         total 500
-        -rw-rw-rw-   1 bjoerns  siving90   29859  May  5 21:32 log	(+)
-        drwxr-xr-x   2 bjoerns  siving90    1024  Apr  5 16:16 maps
-        -rw-r--r--   1 bjoerns  siving90     320  Jun 20 13:20 motd
+        -rw-r--r--   1 bjoerns  staff        739 Jun 25 02:27 defaults
+        -rw-rw-rw-   1 bjoerns  staff     29859  May  5 21:32 log	(+)
+        drwxr-xr-x   2 bjoerns  staff      1024  Apr  5 16:16 maps
+        -rw-r--r--   1 bjoerns  staff       320  Jun 20 13:20 motd
+        -rw-r--r--   1 bjoerns  staff       320  Jun 20 13:20 motd
 
     (+)Note, if you have logging enabled you will have to touch a file called
        log in the LIBDIR and give other users write permission to it. This is
@@ -86,8 +88,8 @@ INSTALLATION:
     Also note that the `motd' isn't included, you should make one yourself
     if you feel the need for it.
 
-*   If you want to use sound (rplay needed), copy the src/lib/sounds file
-    to LIBDIR+"sounds".
+*   If you want to use sound (rplay or NCD displays needed), copy the
+    src/lib/sounds file to LIBDIR+"sounds".
 
 *   Copy the manual pages to a suitable place.  If you don't know where to
     put them, don't bother.  You may still read them with the following
@@ -109,4 +111,4 @@ Remember to include the version of XPilot, your platform, the symptoms
 and a fix (if you have one) when reporting bugs.
 
 There is a mailing list for XPilot - please send an email to
-xpilot-request@cs.uit.no with subject 'info' if you want to know more.
+xpilot-request@cs.uit.no with subject `info' if you want to know more.
