@@ -1,3 +1,4 @@
+# $Id: Makefile,v 3.10 1993/06/24 18:09:36 bjoerns Exp $
 #
 # Set the version number here so that we can we use it when installing
 # the binaries in the destination directory.
