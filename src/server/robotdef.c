@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.31 2002/05/24 22:36:01 bertg Exp $
+/* $Id: robotdef.c,v 5.32 2002/05/27 16:50:13 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1384,7 +1384,7 @@ static bool Check_robot_target(int ind,
 	    case 3:			type = OBJ_HEAT_SHOT; break;
 	    default:			type = OBJ_TORPEDO; break;
 	    }
-	    if (Detect(ind, GetInd[pl->lock.pl_id])
+	    if (Detect_hunt(ind, GetInd[pl->lock.pl_id])
 		&& !pl->visibility[GetInd[pl->lock.pl_id]].canSee)
 		type = OBJ_HEAT_SHOT;
 	    if (type == OBJ_SMART_SHOT && !allowSmartMissiles)
