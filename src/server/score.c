@@ -1,4 +1,4 @@
-/* $Id: score.c,v 5.5 2001/11/29 14:48:12 bertg Exp $
+/* $Id: score.c,v 5.6 2001/11/30 17:47:44 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -90,8 +90,8 @@ void TEAM_SCORE(int team, DFLOAT points)
 void Alliance_score(int id, DFLOAT points)
 {
     int		i;
-    alliance_t	*alliance = Find_alliance(id);
-    DFLOAT	share = points / alliance->NumMembers;
+    int		member_count = Get_alliance_member_count(id);
+    DFLOAT	share = points / member_count;
 
     for (i = 0; i < NumPlayers; i++) {
 	if (Players[i]->alliance == id) {

@@ -1,4 +1,4 @@
-/* $Id: alliance.c,v 1.4 2001/11/30 17:23:46 bertg Exp $
+/* $Id: alliance.c,v 1.5 2001/11/30 17:47:44 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -48,6 +48,10 @@ int Invite_player(int ind, int ally_ind)
     player	*pl = Players[ind],
 		*ally = Players[ally_ind];
 
+    if (ind == ally_ind) {
+	/* we can never form an alliance with ourselves */
+	return 0;
+    }
     if (ALLIANCE(ind, ally_ind)) {
 	/* we're already in the same alliance */
 	return 0;
@@ -69,7 +73,8 @@ int Invite_player(int ind, int ally_ind)
     pl->invite = ally->id;
     if (IS_ROBOT_PTR(ally)) {
 	Robot_invite(ally_ind, ind);
-    } else {
+    }
+    else if (IS_HUMAN_PTR(ally)) {
 	char msg[MSG_LEN];
 	sprintf(msg, " < %s seeks an alliance with you >", pl->name);
 	Set_player_message(ally, msg);
@@ -90,7 +95,7 @@ int Cancel_invitation(int ind)
     pl->invite = NO_ID;
     if (IS_HUMAN_PTR(ally)) {
 	char msg[MSG_LEN];
-	sprintf(msg, " < %s has cancelled their invitation for an alliance >",
+	sprintf(msg, " < %s has cancelled the invitation for an alliance >",
 		pl->name);
 	Set_player_message(ally, msg);
     }
@@ -200,7 +205,7 @@ int Accept_all_alliances(int ind)
 }
 
 /* returns a pointer to the alliance with a given ID */
-alliance_t *Find_alliance(int id)
+static alliance_t *Find_alliance(int id)
 {
     int i;
 
@@ -210,6 +215,20 @@ alliance_t *Find_alliance(int id)
 	}
     }
     return NULL;
+}
+
+/*
+ * Return the number of members in a particular alliance.
+ */
+int Get_alliance_member_count(int id)
+{
+    alliance_t	*alliance = Find_alliance(id);
+
+    if (alliance != NULL) {
+	return alliance->NumMembers;
+    }
+
+    return 0;
 }
 
 /* sends a message to all the members of an alliance */

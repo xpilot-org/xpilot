@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.27 2001/11/29 14:48:12 bertg Exp $
+/* $Id: robotdef.c,v 5.28 2001/11/30 17:47:44 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -352,8 +352,9 @@ static void Robot_default_invite(int ind, int inv_ind)
 	    accept = 0;
     }
     else {
-	DFLOAT		avg_score = 0;
-	alliance_t	*alliance = Find_alliance(inviter->alliance);
+	DFLOAT	avg_score = 0;
+	int	member_count = Get_alliance_member_count(inviter->alliance);
+
 	for (i = 0; i < NumPlayers; i++) {
 	    if (Players[i]->alliance == inviter->alliance) {
 		if (Players[i]->id == war_id) {
@@ -364,7 +365,7 @@ static void Robot_default_invite(int ind, int inv_ind)
 	    }
 	}
 	if (accept) {
-	    avg_score = avg_score / alliance->NumMembers;
+	    avg_score = avg_score / member_count;
 	    if (avg_score < (pl->score - limit)) {
 		accept = 0;
 	    }
