@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 1.4 1993/03/09 23:00:24 bjoerns Exp $
+/* $Id: xpilot.c,v 1.5 1993/03/09 23:28:08 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -32,7 +32,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 1.4 1993/03/09 23:00:24 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 1.5 1993/03/09 23:28:08 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -615,7 +615,7 @@ int main(int argc, char *argv[])
 	    connected = Connect_to_server();
 
     } else {				/* Search after servers... */
-	SetTimeout(4, 0);
+	SetTimeout(10, 0);
 	if (Query_all(socket_c, SERVER_PORT,
 		  (char *)&req, sizeof(contact_pack_t)) == -1) {
 	    error("Couldn't send query packets");
@@ -632,7 +632,7 @@ int main(int argc, char *argv[])
 	}
     }
 
-    exit (connected==true ? 0 : -1);
+    exit(connected==true ? 0 : -1);
 }
 
 

@@ -1,4 +1,4 @@
-/* $Id: map.c,v 1.2 1993/03/09 21:51:13 bjoerns Exp $
+/* $Id: map.c,v 1.3 1993/03/09 23:28:05 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.2 1993/03/09 21:51:13 bjoerns Exp $";
+    "@(#)$Id: map.c,v 1.3 1993/03/09 23:28:05 bjoerns Exp $";
 #endif
 
 
@@ -265,40 +265,41 @@ void Grok_map()
     if (World.NumCannons > 0
 	&& (World.cannon = (cannon_t *)
 	    malloc(World.NumCannons * sizeof(cannon_t))) == NULL) {
-	error("Out of memory (cannons).");
+	error("Out of memory - cannons");
 	exit(-1);
     }
     if (World.NumFuels > 0
 	&& (World.fuel = (fuel_t *)
 	    malloc(World.NumFuels * sizeof(fuel_t))) == NULL) {
-	error("Out of memory (fuel depots).");
+	error("Out of memory - fuel depots");
 	exit(-1);
     }
     if (World.NumGravs > 0
 	&& (World.grav = (grav_t *)
 	    malloc(World.NumGravs * sizeof(grav_t))) == NULL) {
-	error("Out of memory (gravs).");
+	error("Out of memory - gravs");
 	exit(-1);
     }
     if (World.NumWormholes > 0
 	&& (World.wormHoles = (wormhole_t *)
 	    malloc(World.NumWormholes * sizeof(wormhole_t))) == NULL) {
-	error("Out of memory (wormholes).");
+	error("Out of memory - wormholes");
 	exit(-1);
     }    
     if (World.NumTreasures > 0
 	&& (World.treasures = (treasure_t *)
 	    malloc(World.NumTreasures * sizeof(treasure_t))) == NULL) {
-	error("Out of memory (treasures).");
+	error("Out of memory - treasures");
 	exit(-1);
     }
-    if (World.NumBases > 0
-	&& (World.base = (base_t *)
+    if (World.NumBases > 0) {
+	if ((World.base = (base_t *)
 	    malloc(World.NumBases * sizeof(base_t))) == NULL) {
-	error("Out of memory (bases).");
-	exit(-1);
+	    error("Out of memory - bases");
+	    exit(-1);
+	}
     } else {
-	error("Warning, map has no bases.");
+	error("Warning, map has no bases");
     }
     World.NumCannons = 0;		/* Now reset all counters since */
     World.NumFuels = 0;			/* we will recount everything */

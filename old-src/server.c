@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.3 1993/03/09 23:00:23 bjoerns Exp $
+/* $Id: server.c,v 1.4 1993/03/09 23:28:06 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -30,7 +30,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.3 1993/03/09 23:00:23 bjoerns Exp $";
+    "@(#)$Id: server.c,v 1.4 1993/03/09 23:28:06 bjoerns Exp $";
 #endif
 
 
@@ -352,14 +352,10 @@ bool Check_new_players(void)
      * Anyone cheating by turning auto-fire (also called auto-repeat :) on?
      */
     for (i=0; i<NumPlayers; i++) {
-	if (Players[i]->disp_type == DT_NONE)
-	    continue;
-	if (!BIT(Players[i]->status, PAUSE) && Players[i]->gotFocus) {
-	    XGetKeyboardControl(Players[i]->disp, &settings);
-
-	    if (settings.global_auto_repeat == AutoRepeatModeOn)
-		XAutoRepeatOff(Players[i]->disp);
-	}
+	if (Players[i]->disp_type == DT_NONE
+	    && !BIT(Players[i]->status, PAUSE)
+	    && Players[i]->gotFocus)
+	    XAutoRepeatOff(Players[i]->disp);
     }
 
     if (!SocketReadable(Socket))	/* No-one tried to connect. */

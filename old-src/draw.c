@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.2 1993/03/09 21:51:09 bjoerns Exp $
+/* $Id: draw.c,v 1.3 1993/03/09 23:28:02 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.2 1993/03/09 21:51:09 bjoerns Exp $";
+    "@(#)$Id: draw.c,v 1.3 1993/03/09 23:28:02 bjoerns Exp $";
 #endif
 
 
@@ -169,8 +169,6 @@ void Draw_objects()
 
 	if (BIT(dr->disp_type, DT_HAVE_PLANES))
 	    XSetPlaneMask(dr->disp, dr->gc, dr->dbuf_state->drawing_planes);
-
-	XSetPlaneMask(dr->disp, dr->gc, dr->dbuf_state->drawing_planes);
 
 	if (Players[i]->damaged) {
 	    XSetFunction(dr->disp, dr->gc, GXxor);
