@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.17 2001/05/27 09:01:27 bertg Exp $
+/* $Id: cmdline.c,v 5.18 2001/05/27 10:09:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -309,7 +309,7 @@ static option_desc options[] = {
 	valVoid,
 	tuner_none,
 	"Print out this help message.\n",
-	OPT_COMMAND
+	OPT_NONE
     },
     {
 	"version",
@@ -319,7 +319,7 @@ static option_desc options[] = {
 	valVoid,
 	tuner_none,
 	"Print version information.\n",
-	OPT_COMMAND
+	OPT_NONE
     },
     {
 	"dump",
@@ -329,7 +329,7 @@ static option_desc options[] = {
 	valVoid,
 	tuner_none,
 	"Print all options with their default values in defaultsfile format.\n",
-	OPT_COMMAND
+	OPT_NONE
     },
     {
 	"gravity",
@@ -431,7 +431,7 @@ static option_desc options[] = {
 	valString,
 	tuner_none,
 	"The file containing parameters for robot details.\n",
-	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
+	OPT_COMMAND | OPT_DEFAULTS
     },
     {
 	"robotsTalk",
@@ -1518,7 +1518,7 @@ static option_desc options[] = {
 	valString,
 	tuner_none,
 	"The filename of the defaults file to read on startup.\n",
-	OPT_ORIGIN_ANY | OPT_VISIBLE
+	OPT_COMMAND,
     },
     {
 	"scoreTableFileName",
@@ -1528,7 +1528,7 @@ static option_desc options[] = {
 	valString,
 	tuner_none,
 	"The filename for the score table to be dumped to.\n",
-	OPT_ORIGIN_ANY | OPT_VISIBLE
+	OPT_COMMAND | OPT_DEFAULTS
     },
     {
 	"framesPerSecond",
@@ -2463,16 +2463,6 @@ static option_desc options[] = {
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
-	"maxArmor",
-	"maxArmors",
-	"10",
-	&World.items[ITEM_ARMOR].limit,
-	valInt,
-	Set_initial_resources,
-	"Upper limit on the amount of armor per player.\n",
-	OPT_ORIGIN_ANY | OPT_VISIBLE
-    },
-    {
 	"initialDeflectors",
 	"initialDeflectors",
 	"0",
@@ -2660,6 +2650,16 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of transporters per player.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"maxArmor",
+	"maxArmors",
+	"10",
+	&World.items[ITEM_ARMOR].limit,
+	valInt,
+	Set_initial_resources,
+	"Upper limit on the amount of armor per player.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
