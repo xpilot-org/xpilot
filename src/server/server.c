@@ -1,4 +1,4 @@
-/* $Id: server.c,v 5.20 2002/01/26 13:03:58 bertg Exp $
+/* $Id: server.c,v 5.21 2002/02/13 17:09:18 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -51,6 +51,7 @@
 #endif
 
 #ifdef _WINDOWS
+# include <io.h>
 # include "NT/winServer.h"
 # include "NT/winSvrThread.h"
 #endif
@@ -743,7 +744,7 @@ void Server_log_admin_message(int ind, const char *str)
 	(access(logfilename, 2) == 0) &&
 	(stat(logfilename, &st) == 0) &&
 	(st.st_size + 80 < logfile_size_limit) &&
-	(logfile_size_limit - st.st_size - 80 > strlen(str)) &&
+	((size_t)(logfile_size_limit - st.st_size - 80) > strlen(str)) &&
 	((fp = fopen(logfilename, "a")) != NULL))
     {
 	fprintf(fp,
