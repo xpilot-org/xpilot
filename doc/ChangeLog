@@ -55,7 +55,7 @@ kick players who have been paused too long:
     themselves playing.  The auto-pause feature should kick in after 1
     minute, then an hour later they will be kicked.
 
-Guido Koopman submitted a patch which changes the way fuel drain from
+Kimiko Koopman submitted a patch which changes the way fuel drain from
 shot hits is calculated:
     Revived the old idea (originally from Bob Glickstein) to vary fuel
     drain from shot hits according to their kinetic energy. This was
@@ -86,7 +86,7 @@ Paul Alexander Drees submitted a patch which adds asteroid concentrators:
     filled in by someone, it should appear as three rotating
     squares.
 
-Guido Koopman submitted a patch which allows use of balls in race mode:
+Kimiko Koopman submitted a patch which allows use of balls in race mode:
     Added two options: ballrace and ballraceConnected. With ballrace on,
     balls are timed instead of players. With ballraceConnected also on,
     a player has to be connected to a ball to pass a checkpoint. With
@@ -164,16 +164,11 @@ of the admin message file.
 
 Kimiko Koopman submitted a patch to make cannons defend themselves:
     Cannons can now defend themselves using emergency shields and phasing
-    devices. This behevior is controlled by a new option cannonsDefend. The
+    devices. This behavior is controlled by a new option cannonsDefend. The
     default is true, but cannonsUseItems must also be true for this to have
     an effect. There is a chance that a cannon will not use an available
     em. shield or phasing dev., mostly to reduce the load on maps with many
     cannons with defensive items.
-    *Points and *MaxScore respectively, such that the scoring behaves
-    mostly the same as before.
-    BTW, I changed the displayed position of kill scores for the winner to
-    the position of the loser. This way, the displayed score reflects the
-    actual location of the kill.
 
 Pi was getting sick of missing messages, so he hacked in some lines so
 that one can decide to have messages (with or without status messages)
@@ -1688,6 +1683,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.58 2002/02/05 09:26:58 bertg Exp $
+==== $Id: ChangeLog,v 5.59 2002/02/05 10:17:49 kimiko Exp $
 ===============================================================================
 
