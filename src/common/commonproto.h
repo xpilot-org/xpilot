@@ -1,4 +1,4 @@
-/* $Id: commonproto.h,v 5.2 2001/05/06 10:04:42 bertg Exp $
+/* $Id: commonproto.h,v 5.3 2001/05/07 19:44:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -44,7 +44,7 @@ extern char *xp_strdup(const char *);
 unsigned String_hash(const char *s);
 
 /* strlcpy.c */
-int strlcpy(char *dest, const char *src, int size);
-int strlcat(char *dest, const char *src, int size);
+size_t strlcpy(char *dest, const char *src, size_t size);
+size_t strlcat(char *dest, const char *src, size_t size);
 
 #endif

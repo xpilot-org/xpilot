@@ -1,4 +1,4 @@
-/* $Id: strlcpy.c,v 5.2 2001/05/06 10:07:01 bertg Exp $
+/* $Id: strlcpy.c,v 5.3 2001/05/07 19:44:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -22,6 +22,9 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
+#include <stdlib.h>
+#include "commonproto.h"
+
 
 /*
     NAME
@@ -29,7 +32,7 @@
     ARGS
 	char *dest
 	const char *src
-	int size
+	size_t size
     DESC
 	Copy src to dest.
 	Dest may hold at most size - 1 characters
@@ -39,7 +42,7 @@
 	There was not enough room in dest if the
 	return value is bigger or equal than size.
 */
-int strlcpy(char *dest, const char *src, int size)
+size_t strlcpy(char *dest, const char *src, size_t size)
 {
     register char	*d = dest;
     register const char	*s = src;
@@ -66,7 +69,7 @@ int strlcpy(char *dest, const char *src, int size)
     ARGS
 	char *dest
 	const char *src
-	int size
+	size_t size
     DESC
 	Append src to dest.
 	Dest may hold at most size - 1 characters
@@ -76,12 +79,12 @@ int strlcpy(char *dest, const char *src, int size)
 	There was not enough room in dest if the
 	return value is bigger or equal than size.
 */
-int strlcat(char *dest, const char *src, int size)
+size_t strlcat(char *dest, const char *src, size_t size)
 {
     register char	*d = dest;
     register const char	*s = src;
     register char	*maxd = dest + (size - 1);
-    int			dlen = 0;
+    size_t		dlen = 0;
 
     if (size > 0) {
 	while (*d && d < maxd) {

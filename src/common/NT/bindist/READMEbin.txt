@@ -25,4 +25,4 @@ If you're completely stuck, found a bug, or want to say Hi! e-mail us at:
 Remember to include the version of XPilot, your platform, the symptoms
 and, if you have one, a fix when reporting bugs.
 
-$Id: READMEbin.txt,v 5.4 2001/05/07 17:04:18 bertg Exp $
+$Id: READMEbin.txt,v 5.5 2001/05/07 19:44:11 bertg Exp $
