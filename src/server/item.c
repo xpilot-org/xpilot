@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.8 2001/05/21 07:58:24 bertg Exp $
+/* $Id: item.c,v 5.9 2001/05/21 15:53:22 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -512,8 +512,8 @@ void Do_deflector(int ind)
     player	*pl = Players[ind];
     DFLOAT	range = (pl->item[ITEM_DEFLECTOR] * 0.25 + 1) * BLOCK_SZ;
     DFLOAT	maxforce = pl->item[ITEM_DEFLECTOR] * 0.1;
-    object	*obj;
-    int		i;
+    object	*obj, **obj_list;
+    int		i, obj_count;
     long	dist, dx, dy;
 
     if (pl->fuel.sum < -ED_DEFLECTOR) {
@@ -522,19 +522,13 @@ void Do_deflector(int ind)
     }
     Add_fuel(&(pl->fuel), (long)ED_DEFLECTOR);
 
-    for (i = 0; i < NumObjs; i++) {
-	obj = Obj[i];
+    Cell_get_objects(OBJ_X_IN_BLOCKS(pl), OBJ_Y_IN_BLOCKS(pl),
+		     (int)(range / BLOCK_SZ + 1), &obj_list, &obj_count);
+    
+    for (i = 0; i < obj_count; i++) {
+	obj = obj_list[i];
 
 	if (obj->life <= 0)
-	    continue;
-
-	dx = (obj->pos.x - pl->pos.x);
-	dy = (obj->pos.y - pl->pos.y);
-	dx = WRAP_DX(dx);
-	dy = WRAP_DY(dy);
-
-	/* get rid of out-of-range objects quickly */
-	if (sqr(dx) + sqr(dy) > sqr(range) + sqr(SHIP_SZ))
 	    continue;
 
 	if (obj->id == pl->id) {
@@ -554,6 +548,11 @@ void Do_deflector(int ind)
 	    && !BIT(obj->status, GRAVITY))
 	    continue;
 
+	dx = (obj->pos.x - pl->pos.x);
+	dy = (obj->pos.y - pl->pos.y);
+	dx = WRAP_DX(dx);
+	dy = WRAP_DY(dy);
+	
 	dist = (long)(LENGTH(dx, dy) - SHIP_SZ);
 	if (dist < range
 	    && dist > 0) {
