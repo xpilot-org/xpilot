@@ -1,7 +1,7 @@
 #
 # XPilot RPM spec file.
 #
-# $Id: xpilot.spec,v 2.0 2001/04/04 18:51:21 bertg Exp $
+# $Id: xpilot.spec,v 5.0 2001/04/07 20:00:57 dik Exp $
 #
 
 Summary:      A multiplayer Internet client/server 2D space game

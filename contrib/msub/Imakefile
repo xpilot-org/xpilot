@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 2.0 2001/04/04 18:51:21 bertg Exp $ */
+/* $Id: Imakefile,v 5.0 2001/04/07 20:00:57 dik Exp $ */
 
 /* need config to compile msub.c. */
 #include "Local.config"

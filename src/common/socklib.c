@@ -1,4 +1,4 @@
-/* $Id: socklib.c,v 2.1 2001/04/05 17:11:16 dik Exp $
+/* $Id: socklib.c,v 5.0 2001/04/07 20:00:59 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -99,7 +99,7 @@
 
 #ifndef lint
 static char sourceid[] =
-    "@(#)$Id: socklib.c,v 2.1 2001/04/05 17:11:16 dik Exp $";
+    "@(#)$Id: socklib.c,v 5.0 2001/04/07 20:00:59 dik Exp $";
 #endif
 
 

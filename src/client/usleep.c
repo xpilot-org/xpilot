@@ -30,7 +30,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: usleep.c,v 2.0 2001/04/04 18:51:23 bertg Exp $";
+    "@(#)$Id: usleep.c,v 5.0 2001/04/07 20:00:58 dik Exp $";
 #endif
 
 int micro_delay(unsigned usec);

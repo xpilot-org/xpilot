@@ -1,4 +1,4 @@
-/* $Id: xp-replay.c,v 2.0 2001/04/04 18:51:24 bertg Exp $
+/* $Id: xp-replay.c,v 5.0 2001/04/07 20:01:00 dik Exp $
  *
  * XP-Replay, playback an XPilot session.  Copyright (C) 1994-98 by
  *

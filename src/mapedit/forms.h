@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: forms.h,v 2.0 2001/04/04 18:51:24 bertg Exp $
+ * $Id: forms.h,v 5.0 2001/04/07 20:01:00 dik Exp $
  */
 
 /* forms.h

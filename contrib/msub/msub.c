@@ -28,7 +28,7 @@
 			Also commented out other prototype declarations
 			for strcpy, strncpy, strcat and getenv.
 
-	$Id: msub.c,v 2.0 2001/04/04 18:51:21 bertg Exp $
+	$Id: msub.c,v 5.0 2001/04/07 20:00:57 dik Exp $
 */
 
 #include	<unistd.h>

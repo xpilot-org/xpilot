@@ -1,4 +1,4 @@
-/* $Id: default.c,v 2.0 2001/04/04 18:51:22 bertg Exp $
+/* $Id: default.c,v 5.0 2001/04/07 20:00:58 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -82,7 +82,7 @@ char *talk_fast_temp_buf_big;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 2.0 2001/04/04 18:51:22 bertg Exp $";
+    "@(#)$Id: default.c,v 5.0 2001/04/07 20:00:58 dik Exp $";
 #endif
 
 #ifdef VMS

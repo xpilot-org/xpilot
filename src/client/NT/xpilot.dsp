@@ -574,6 +574,10 @@ SOURCE=.\res\xpilot.rc2
 SOURCE=..\..\server\NT\res\xpilots.ico
 # End Source File
 # End Group
+# Begin Source File
+
+SOURCE=..\..\..\.cvsignore
+# End Source File
 # End Target
 # End Project
 # Section XPilot : {0FEA6ED2-A2FE-11CF-80DA-00A02423A46C}

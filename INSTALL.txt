@@ -1,4 +1,4 @@
-$Id: INSTALL.txt,v 2.0 2001/04/04 18:51:20 bertg Exp $
+$Id: INSTALL.txt,v 5.0 2001/04/07 20:00:56 dik Exp $
 
 Following are the installation instructions for the 
 UNIX version of XPilot.  For the Windows version
