@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 5.6 2001/06/09 18:56:10 bertg Exp $
+/* $Id: parser.c,v 5.7 2001/06/09 21:44:53 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -55,6 +55,7 @@ char parser_version[] = VERSION;
 static void Parse_help(char *progname)
 {
     int			j;
+    int			flags, all_flags;
     const char		*str;
     option_desc		*options;
     int			option_count;
@@ -101,39 +102,20 @@ static void Parse_help(char *progname)
 	if (str > options[j].helpLine && str[-1] != '\n') {
 	    putchar('\n');
 	}
-	if ((options[j].flags & OPT_ORIGIN_ANY) != 0 &&
-	    (options[j].flags & (OPT_ORIGIN_ANY | OPT_VISIBLE)) != (OPT_ORIGIN_ANY | OPT_VISIBLE)) {
-	    int flags = options[j].flags;
-	    int comma = 0;
-	    strlcpy(msg, "[ Flags: ", sizeof(msg));
-	    if ((flags & (OPT_COMMAND | OPT_MAP)) == OPT_COMMAND) {
-		strlcat(msg, "command", sizeof(msg));
-		comma = 1;
-	    }
+	flags = options[j].flags;
+	all_flags = (OPT_ORIGIN_ANY | OPT_VISIBLE);
+	if ((flags & all_flags) != all_flags && flags != 0) {
+	    strlcpy(msg, "[ Flags: command, ", sizeof(msg));
 	    if ((flags & (OPT_DEFAULTS | OPT_MAP)) == OPT_DEFAULTS) {
-		if (comma) {
-		    strlcat(msg, ", ", sizeof(msg));
-		    comma = 0;
-		}
-		strlcat(msg, "defaults", sizeof(msg));
-		comma = 1;
+		strlcat(msg, "defaults, ", sizeof(msg));
 	    }
 	    if ((flags & OPT_MAP) != 0) {
-		if (comma) {
-		    strlcat(msg, ", ", sizeof(msg));
-		    comma = 0;
-		}
-		strlcat(msg, "any", sizeof(msg));
-		comma = 1;
+		strlcat(msg, "any, ", sizeof(msg));
 	    }
 	    if ((flags & OPT_VISIBLE) == 0) {
-		if (comma) {
-		    strlcat(msg, ", ", sizeof(msg));
-		    comma = 0;
-		}
-		strlcat(msg, "invisible", sizeof(msg));
-		comma = 1;
+		strlcat(msg, "invisible, ", sizeof(msg));
 	    }
+	    msg[strlen(msg) - 2] = '\0';
 	    strlcat(msg, " ]", sizeof(msg));
 	    printf("\t%s\n", msg);
 	}
