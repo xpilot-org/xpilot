@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 1.2 2001/05/27 06:31:57 bertg Exp $
+/* $Id: parser.c,v 1.3 2001/05/27 08:27:07 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -191,16 +191,25 @@ int Parser_list_option(int *index, char *buf)
     if (options[i].defaultValue == NULL) {
 	return 0;
     }
+    if ((options[i].flags & OPT_VISIBLE) == 0) {
+	return 0;
+    }
     switch (options[i].type) {
     case valInt:
-    case valSec:
 	sprintf(buf, "%s:%d", options[i].name,
 		*(int *)options[i].variable);
 	break;
+    case valSec:
+	sprintf(buf, "%s:%d", options[i].name,
+		*(int *)options[i].variable / FPS);
+	break;
     case valReal:
-    case valPerSec:
 	sprintf(buf, "%s:%g", options[i].name,
 		*(DFLOAT *)options[i].variable);
+	break;
+    case valPerSec:
+	sprintf(buf, "%s:%g", options[i].name,
+		*(DFLOAT *)options[i].variable * FPS);
 	break;
     case valBool:
 	sprintf(buf, "%s:%s", options[i].name,
