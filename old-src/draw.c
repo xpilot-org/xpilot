@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.18 1993/04/18 03:48:32 bjoerns Exp $
+/* $Id: draw.c,v 1.19 1993/04/18 04:04:14 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.18 1993/04/18 03:48:32 bjoerns Exp $";
+    "@(#)$Id: draw.c,v 1.19 1993/04/18 04:04:14 bjoerns Exp $";
 #endif
 
 
@@ -860,8 +860,6 @@ void Draw_HUD(int draw, int data)
 }
 
 
-#define xadj 0
-#define yadj 0
 void Draw_bases(int draw, int data)
 {
     const int	team_length = 12,
@@ -870,19 +868,28 @@ void Draw_bases(int draw, int data)
     		down_x = 1, down_y = BLOCK_SZ + 2,
     		left_x = BLOCK_SZ + 2, left_y = BLOCK_SZ/2 - 5,
     		right_x = -8, right_y = BLOCK_SZ/2 - 5;
-
     player *pl = Players[data];
     player *dr = Players[draw];
-    int i, j;
-    float x, y;
+    int i, j, flag;
+    float x, y, xadj, yadj;
     char s[2];
+
 
     XSetForeground(dr->disp, dr->gc, dr->colors[WHITE].pixel);
     for (i=0; i<World.NumBases; i++) {
 	x = World.base[i].pos.x * BLOCK_SZ;
 	y = World.base[i].pos.y * BLOCK_SZ;
-	if (!inview(pl, x, y))
+	if (!(flag = inview(pl, x, y)))
 	    continue;
+
+	if (flag & 2)
+	    xadj = -World.x * BLOCK_SZ;
+	else
+	    xadj = 0;
+	if (flag & 4)
+	    yadj = -World.y * BLOCK_SZ;
+	else
+	    yadj = 0;
 
 	for (j=0; j<NumPlayers && Players[j]->home_base != i; j++)
 	    ;
@@ -975,8 +982,6 @@ void Draw_bases(int draw, int data)
 	}
     }
 }
-#undef xadj
-#undef yadj
 
 
 void Draw_cannon(int draw, int data)
