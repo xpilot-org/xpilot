@@ -1,4 +1,4 @@
-/* $Id: const.h,v 5.7 2001/11/29 13:11:20 bertg Exp $
+/* $Id: const.h,v 5.8 2001/11/29 13:54:12 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -23,7 +23,7 @@
  */
 
 #ifndef CONST_H
-#define	CONST_H
+#define CONST_H
 
 #ifndef _WINDOWS
 #include <limits.h>
@@ -215,7 +215,7 @@ extern DFLOAT		tbl_cos[];
 
 #define CANNON_DEAD_TIME	900
 
-#define	RECOVERY_DELAY		(FPS*3)
+#define RECOVERY_DELAY		(FPS*3)
 
 #define NO_ID			(-1)
 #define NUM_IDS			256
@@ -406,7 +406,7 @@ extern DFLOAT		tbl_cos[];
 #endif
 
 #ifdef __GNUC__
-#define	INLINE	inline
+#define INLINE	inline
 #else
 #define INLINE
 #endif /* __GNUC__ */
