@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.6 2001/05/14 17:46:03 bertg Exp $
+/* $Id: netserver.c,v 5.7 2001/05/15 12:00:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1770,12 +1770,16 @@ int Send_wreckage(int ind, int x, int y, u_byte wrtype, u_byte size, u_byte rot)
 
 int Send_asteroid(int ind, int x, int y, u_byte type, u_byte size, u_byte rot)
 {
+    u_byte	type_size;
+
     if (Conn[ind].version < 0x4400) {
 	return 1;
     }
 
-    return Packet_printf(&Conn[ind].w, "%c%hd%hd%c%c%c", PKT_ASTEROID,
-		         x, y, type, size, rot);
+    type_size = ((type & 0x0F) << 4) | (size & 0x0F);
+
+    return Packet_printf(&Conn[ind].w, "%c%hd%hd%c%c", PKT_ASTEROID,
+		         x, y, type_size, rot);
 }
 
 int Send_fastshot(int ind, int type, unsigned char *p, int n)

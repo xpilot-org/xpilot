@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 5.4 2001/05/14 13:07:03 bertg Exp $
+/* $Id: netclient.c,v 5.5 2001/05/15 12:00:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1909,12 +1909,16 @@ int Receive_asteroid(void)	/* since 4.4.0 */
 {
     int			n;
     short		x, y;
-    u_byte		ch, type, size, rot;
+    u_byte		ch, type_size, type, size, rot;
 
-    if ((n = Packet_scanf(&rbuf, "%c%hd%hd%c%c%c", &ch, &x, &y,
-			  &type, &size, &rot)) <= 0) {
+    if ((n = Packet_scanf(&rbuf, "%c%hd%hd%c%c", &ch, &x, &y,
+			  &type_size, &rot)) <= 0) {
 	return n;
     }
+
+    type = ((type_size >> 4) & 0x0F);
+    size = (type_size & 0x0F);
+
     if ((n = Handle_asteroid(x, y, type, size, rot)) == -1) {
 	return -1;
     }
