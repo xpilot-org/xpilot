@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.26 2001/11/29 14:48:12 bertg Exp $
+/* $Id: netserver.c,v 5.27 2001/11/30 23:00:57 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1660,11 +1660,13 @@ int Send_score(int ind, int id, DFLOAT score,
 			     life, mychar);
     } else {
 	int allchar = ' ';
-	if (alliance >= 0) {
-	    if (announceAlliances)
+	if (alliance != ALLIANCE_NOT_SET) {
+	    if (announceAlliances) {
 		allchar = alliance + '0';
-	    else
-		allchar = (Players[ind]->alliance == alliance ? '+' : ' ');
+	    } else {
+		if (Players[GetInd[connp->id]]->alliance == alliance)
+		    allchar = '+';
+	    }
 	}
 	return Packet_printf(&connp->c, "%c%hd%d%hd%c%c", PKT_SCORE, id,
 			     (int)(score * 100 + (score > 0 ? 0.5 : -0.5)),
