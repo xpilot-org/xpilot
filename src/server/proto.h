@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.17 2001/05/26 22:29:57 bertg Exp $
+/* $Id: proto.h,v 5.18 2001/05/27 06:31:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -95,9 +95,6 @@ void Make_table(void);
 /*
  * Prototypes for cmdline.c
  */
-#ifdef DEFAULTS_H
-option_desc* Get_option_descs(int *count_ptr);
-#endif
 void tuner_none(void);
 void tuner_dummy(void);
 bool Init_options(void);
@@ -326,14 +323,6 @@ void Phasing(int ind, int on);
 /*
  * Prototypes for option.c
  */
-#ifdef DEFAULTS_H
-bool Option_add_desc(option_desc *desc);
-void Option_set_value(
-	const char	*name,
-	const char	*value,
-	int		override,
-	optOrigin	opt_origin);
-#endif
 char *getOption(const char *name);
 void Options_free(void);
 void Options_parse(void);
@@ -345,9 +334,6 @@ int Parser_list_option(int *index, char *buf);
 bool Parser(int argc, char **argv);
 int Tune_option(char *name, char *val);
 int Get_option_value(const char *name, char *value);
-#ifdef DEFAULTS_H
-option_desc* Find_option_by_name(const char* name);
-#endif
 
 /*
  * Prototypes for fileparser.c
