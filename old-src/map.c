@@ -1,4 +1,4 @@
-/* $Id: map.c,v 1.4 1993/03/12 02:06:32 bjoerns Exp $
+/* $Id: map.c,v 1.5 1993/03/12 20:40:12 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.4 1993/03/12 02:06:32 bjoerns Exp $";
+    "@(#)$Id: map.c,v 1.5 1993/03/12 20:40:12 bjoerns Exp $";
 #endif
 
 
@@ -27,6 +27,9 @@ static char sourceid[] =
  * Globals.
  */
 World_map World;
+
+
+u_short Find_closest_team(int indx);
 
 
 /*
@@ -168,7 +171,7 @@ void Alloc_map(void)
 
 void Grok_map()
 {
-    int x, y, c;
+    int i, x, y, c;
     bool done_line = false;
     char *s;
 
@@ -391,7 +394,10 @@ void Grok_map()
 		    World.treasures[World.NumTreasures].pos.y = y;
 		    World.treasures[World.NumTreasures].have = true;
 		    World.treasures[World.NumTreasures].id = -1;
-		    /* find out which team it belongs to */
+		    /*
+		     * Determining which team it belongs to is done later,
+		     * in Find_closest_team().
+		     */
 		    World.NumTreasures++;
 		    break;
 		    
@@ -416,6 +422,11 @@ void Grok_map()
 		     * been computed.
 		     */
 		    World.base[World.NumBases].dir = DIR_UP;
+		    if (line[y] != '_') {
+			World.base[World.NumBases].team = line[y] - '0';
+		    } else {
+			World.base[World.NumBases].team = TEAM_NOT_SET;
+		    }			
 		    World.NumBases++;
 		    break;
 
@@ -502,6 +513,21 @@ void Grok_map()
 		    [World.wormHoles[i].pos.y] = SPACE;
             World.NumWormholes = 0;
         }
+
+	/*
+	 * Determine which team a treasure belongs to.
+	 * NOTE: Should check so that not teams will have more than one
+	 * treasure.
+	 */
+	for (i=0; i<World.NumTreasures; i++) {
+	    u_short team = Find_closest_team(i);
+
+	    if (team == TEAM_NOT_SET) {
+		error("Couldn't find a matching team for the treasure.");
+		World.treasures[i].have = false;
+	    }
+	    World.treasures[i].team = team;
+	}
     }
 
     Optimize_map();
@@ -661,4 +687,32 @@ void Find_base_direction(void)
 	dir = ((dir + RES/8) / (RES/4)) * (RES/4);
 	World.base[i].dir = dir;
     }
+}
+
+
+/*
+ * Find the team that is closest to this treasure and assign the treasure
+ * to this team.
+ */
+u_short Find_closest_team(int indx)
+{
+    int i;
+    double closest = DBL_MAX, l;
+    treasure_t	*t = &World.treasures[indx];
+
+    t->team = TEAM_NOT_SET;
+    for (i=0; i<World.NumBases; i++) {
+	if (World.base[i].team == TEAM_NOT_SET)
+	    continue;
+
+	l = LENGTH(t->pos.x - World.base[i].pos.x,
+		   t->pos.y - World.base[i].pos.y);
+
+	if (l < closest) {
+	    t->team = World.base[i].team;
+	    closest = l;
+	}
+    }
+
+    return t->team;
 }

@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 1.3 1993/03/11 23:40:35 bjoerns Exp $
+/* $Id: robot.c,v 1.4 1993/03/12 20:40:15 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -716,8 +716,13 @@ static bool Check_robot_target(int ind,
     dy = item_y - pl->pos.y;
 
     item_dist = LENGTH(dy, dx);
-    item_dir = atan2(dy, dx) * RES / (2.0 * PI);
-    item_dir = MOD(item_dir, RES);
+
+    if (dx == 0 && dy == 0)
+	item_dir = DIR_UP;
+    else {
+	item_dir = findDir(dx, dy) * RES;
+	item_dir = MOD(item_dir, RES);
+    }
 
     if (new_mode == RM_REFUEL || new_mode == RM_CANNON_KILL)
 	item_dist -= 2 * BLOCK_SZ;
@@ -789,12 +794,12 @@ static bool Check_robot_target(int ind,
     } else if ((delta_dir > RES / 16 && delta_dir < 15 * RES / 8)
 	       || (pl->robot_count % 5) == 0) {
 
-	pl->turnspeed = MIN_PLAYER_TURNSPEED / 2;
+	pl->turnspeed = MAX_PLAYER_TURNSPEED / 2;
 	pl->turnacc = (delta_dir < RES / 2
 		       ? pl->turnspeed : (-pl->turnspeed));
     } else if (delta_dir > RES / 64 && delta_dir < 63 * RES / 64) {
 
-	pl->turnspeed = MIN_PLAYER_TURNSPEED / 2;
+	pl->turnspeed = MAX_PLAYER_TURNSPEED / 2;
 	pl->turnacc = (delta_dir < RES / 2 ?
 		       pl->turnspeed : (-pl->turnspeed));
     } else {
@@ -842,8 +847,10 @@ static bool Check_robot_target(int ind,
 
 	} else if ((pl->robot_count % 2) == 0
 		   && item_dist < VISIBILITY_DISTANCE
-		   && (pl->robot_count % (110 - Robots[pl->robot_ind].attack))
-		   < 15 + attack_level) {
+		   && (pl->robot_lock == LOCK_PLAYER /* robot has a target */
+		       || (pl->robot_count
+			   % (110 - Robots[pl->robot_ind].attack))
+		       < 15+attack_level)) {
 
 	    if (pl->missiles > 0 && rand() & 63 == 0)
 		Fire_shot(ind, OBJ_HEAT_SHOT, pl->dir);
@@ -885,6 +892,75 @@ static bool Check_robot_target(int ind,
 	}
     }
     pl->robot_mode = new_mode;
+    return true;
+}
+
+
+static bool Check_robot_hunt(int ind)
+{
+    int i;
+    player *pl;
+    player *ship;
+    int ship_dir;
+    int travel_dir;
+    int delta_dir;
+    int adj_dir;
+    int dx, dy;
+    bool toofast, tooslow;
+
+    pl = Players[ind];
+
+    if (pl->robot_lock != LOCK_PLAYER
+	|| pl->robot_lock_id == pl->id)
+	return false;
+    if (pl->fuel.sum < MAX_PLAYER_FUEL/2)
+	return false;
+
+    ship = Players[GetInd[pl->robot_lock_id]];
+
+    dx = ship->pos.x - pl->pos.x;
+    dy = ship->pos.y - pl->pos.y;
+    ship_dir = atan2(dy, dx) * RES/(2.0*PI);
+    ship_dir = MOD(ship_dir, RES);
+
+    if (pl->velocity <= 0.2)
+	travel_dir = DIR_DOWN;
+    else {
+	travel_dir = atan2(pl->vel.y, pl->vel.x) * RES / (2.0 * PI);
+	travel_dir = MOD(travel_dir, RES);
+    }
+
+    delta_dir = MOD(ship_dir - travel_dir, RES);
+    tooslow = (pl->velocity < ATTACK_ROBOT_SPEED/2);
+    toofast = (pl->velocity > ATTACK_ROBOT_SPEED);
+
+    if (!tooslow && !toofast && (delta_dir<=RES/16 || delta_dir>=15*RES/16)) {
+	pl->turnacc = 0;
+	CLR_BIT(pl->status, THRUSTING);
+	pl->robot_mode = RM_ROBOT_IDLE;
+	return true;
+    }
+
+    adj_dir = (delta_dir<RES/2 ? RES/4 : (-RES/4));
+
+    if (tooslow) adj_dir = adj_dir/2;	/* point forwards more */
+    if (toofast) adj_dir = 3*adj_dir/2;	/* point backwards more */
+
+    adj_dir = MOD(travel_dir + adj_dir, RES);
+    delta_dir = MOD(adj_dir - pl->dir, RES);
+
+    if (delta_dir>=RES/16 && delta_dir<=15*RES/16) {
+	pl->turnspeed = MAX_PLAYER_TURNSPEED/4;
+	pl->turnacc = (delta_dir<RES/2 ? pl->turnspeed : (-pl->turnspeed));
+    }
+
+    if (delta_dir<RES/8 || delta_dir>7*RES/8) {
+	SET_BIT(pl->status, THRUSTING);
+    } else {
+	CLR_BIT(pl->status, THRUSTING);
+    }
+
+    pl->robot_mode = RM_ROBOT_IDLE;
     return true;
 }
 
@@ -966,6 +1042,8 @@ void Update_robots(void)
 	    case OBJ_MINE_PACK:
 	    case OBJ_SENSOR_PACK:
 	    case OBJ_ECM:
+	    case OBJ_AFTER_BURNER:
+	    case OBJ_TANK:
 		dx = shot->pos.x - pl->pos.x;
 		dy = shot->pos.y - pl->pos.y;
 
@@ -1007,6 +1085,8 @@ void Update_robots(void)
 		&& ABS(shot->pos.y - pl->pos.y) < shield_range
 		&& shot->id != pl->id
 		&& (shot->type == OBJ_CANNON_SHOT
+		    || shot->id == -1
+		    || Players[GetInd[shot->id]]->score > 50
 		    || pl->robot_count % 100
 		    < (Robots[pl->robot_ind].defense + 700) / 8)) {
 		SET_BIT(pl->used, OBJ_SHIELD);
@@ -1018,7 +1098,9 @@ void Update_robots(void)
 	    }
 	}
 
-	if (Check_robot_navigate(i, &evade_checked))
+	/* Note: Only take time to navigate if not being shot at */
+	if (!BIT(pl->used, OBJ_SHIELD)
+	    && Check_robot_navigate(i, &evade_checked))
 	    continue;
 
 	ship_i = -1;
@@ -1032,7 +1114,7 @@ void Update_robots(void)
 
 	for (j = 0; j < NumPlayers; j++) {
 	    ship = Players[j];
-	    if (j == i || !(BIT(ship->status, PLAYING)))
+	    if (j == i || !BIT(ship->status, PLAYING))
 		continue;
 
 	    dx = ship->pos.x - pl->pos.x;
@@ -1044,23 +1126,37 @@ void Update_robots(void)
 		ship_i = j;
 		ship_dist = distance;
 	    }
-	    if (ship->robot_mode == RM_NOT_ROBOT
-		&& (distance = LENGTH(dx, dy)) < enemy_dist) {
 
-		enemy_i = j;
-		enemy_dist = distance;
+	    if (pl->robot_lock == LOCK_PLAYER) {
+		/* ignore all players unless target */
+		if (pl->robot_lock_id == ship->id
+		    && (distance = LENGTH(dx,dy)) < enemy_dist) {
+
+		    enemy_i = j;
+		    enemy_dist = distance;
+		}
+	    } else {
+		if (ship->robot_mode == RM_NOT_ROBOT
+		    && (distance = LENGTH(dx,dy)) < enemy_dist) {
+		    enemy_i    = j;
+		    enemy_dist = distance;
+		}
 	    }
 	}
 
 	if (ship_dist <= 3*SHIP_SZ)
 	    SET_BIT(pl->used, OBJ_SHIELD);
 
-	if (pl->robot_lock == LOCK_PLAYER)
-	    pl->lock.pl_id = pl->robot_lock_id;
+	if (pl->robot_lock == LOCK_PLAYER
+	    && ship_i != -1
+	    && pl->robot_lock_id == Players[ship_i]->id)
+	    ship_i = -1; /* don't avoid target */
 
 	if (pl->lock.tagged == LOCK_PLAYER) {
 	    ship = Players[GetInd[pl->lock.pl_id]];
-	    if ((!(BIT(ship->status, PLAYING)) && pl->robot_lock == LOCK_NONE)
+	    if (!(BIT(ship->status, PLAYING))
+		|| (pl->robot_lock == LOCK_PLAYER
+		    && pl->robot_lock_id != pl->lock.pl_id)
 		|| pl->lock.distance > 2 * VISIBILITY_DISTANCE
 		|| (!(pl->visibility[GetInd[pl->lock.pl_id]].canSee)
 		    && (pl->robot_count % 25) == 0)) {
@@ -1073,9 +1169,9 @@ void Update_robots(void)
 	}
 	if (enemy_i >= 0) {
 	    ship = Players[enemy_i];
-	    if (pl->robot_lock == LOCK_NONE && (pl->lock.tagged == LOCK_NONE
-				 || enemy_dist < 3 * pl->lock.distance / 4)) {
-		if (!(pl->visibility[enemy_i].canSee)
+	    if (pl->lock.tagged == LOCK_NONE
+		|| enemy_dist < 3*pl->lock.distance/4) {
+ 		if (!(pl->visibility[enemy_i].canSee)
 		    || (BIT(ship->status, THRUSTING)
 			&& enemy_dist < VISIBILITY_DISTANCE)) {
 
@@ -1122,6 +1218,10 @@ void Update_robots(void)
 	    if (Check_robot_target(i, dx, dy, RM_HARVEST, 0))
 		continue;
 	}
+
+	if (Check_robot_hunt(i))
+	    continue;
+
 	cannon_i = -1;
 	cannon_dist = VISIBILITY_DISTANCE;
 	fuel_i = -1;

@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.4 1993/03/12 02:06:25 bjoerns Exp $
+/* $Id: collision.c,v 1.5 1993/03/12 20:40:09 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.4 1993/03/12 02:06:25 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 1.5 1993/03/12 20:40:09 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	( \
@@ -456,6 +456,22 @@ void Check_collision(void)
 			    SCORE(i, -sc);
 			}
 			Set_message(msg);
+ 
+			if (pl->robot_mode != RM_NOT_ROBOT
+			    && killer != i
+			    && rand()%100 < Players[killer]->score-pl->score) {
+			    /* Give fuel for offensive */
+			    pl->fuel.sum = MAX_PLAYER_FUEL;
+ 
+			    if (pl->robot_lock != LOCK_PLAYER
+				|| pl->robot_lock_id != Players[killer]->id) {
+				sprintf(msg, "%s declares war on %s.",
+					pl->name, Players[killer]->name);
+				pl->robot_lock_id = Players[killer]->id;
+				pl->robot_lock = LOCK_PLAYER;
+				Set_message(msg);
+			    }
+			}
 		    }
 		    break;
 		case OBJ_CANNON_SHOT:
