@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.10 2001/05/17 16:32:29 bertg Exp $
+/* $Id: update.c,v 5.11 2001/05/19 16:45:46 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1107,14 +1107,13 @@ void Update_objects(void)
 	    Move_player(i);
 	}
 
-	if (BIT(pl->status, THRUSTING)) {
-	    if ((!BIT(pl->used, HAS_CLOAKING_DEVICE) || cloakedExhaust)
-		&& !BIT(pl->used, HAS_PHASING_DEVICE)) {
+	if ((!BIT(pl->used, HAS_CLOAKING_DEVICE) || cloakedExhaust)
+	    && !BIT(pl->used, HAS_PHASING_DEVICE)) {
+	    if (BIT(pl->status, THRUSTING))
   		Thrust(i);
-	    }
+	    if (tf && turnThrust)
+		Turn_thrust(i, TURN_SPARKS(tf));
 	}
-	if (tf && turnThrust)
-	    Turn_thrust(i, TURN_SPARKS(tf));
 
 	Compute_sensor_range(pl);
 
