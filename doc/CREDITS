@@ -6,9 +6,9 @@ then please don't hesitate to complain to the authors at xpilot@xpilot.org.
 Release 4.4 credits:
 
 	Paul Alexander Drees		Lots of small new features.
-	Guido Koopman			Balls in non-team-mode.
+	Guido Koopman			Balls in non-team-mode, asteroids.
 	Ben Jackson			Bugfix.
-	Paul Forman			Disallow mines.
+	Paul Forman			Disallow stationary mines.
 
 Release 4.3 credits:
 
@@ -29,7 +29,7 @@ Release 4.2 credits:
 	Jonny Svärling, Adam Lorentzon	Talk macros.
 	Teemu Elias Hirsimäki		xp-replay fix.
 	Guido Koopman			Armor item.
-	Sven Mascheck			Joined the maintenance team.
+	Sven Mascheck			Talk cut and paste.
 
 Release 4.1 credits:
 
