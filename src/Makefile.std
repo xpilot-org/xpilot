@@ -1,4 +1,4 @@
-# $Id: Makefile.std,v 5.25 2002/01/07 20:49:25 bertg Exp $
+# $Id: Makefile.std,v 5.26 2002/04/09 10:45:04 bertg Exp $
 #
 # XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
 #
@@ -25,10 +25,10 @@
 # Set the version number here so that we can we use it when installing
 # the binaries in the destination directory.
 #
-VERSION=4.5.0
+VERSION=4.5.1
 
 # Change these for your site
-INSTALLDIR=/usr/local/games
+INSTALLDIR=/usr/local
 LIBDIR=$(INSTALLDIR)/lib/xpilot
 SOUNDDIR=/usr/local/lib/sounds
 LOCALGURU=xpilot@xpilot.org
