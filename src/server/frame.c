@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.19 2001/05/21 21:32:27 bertg Exp $
+/* $Id: frame.c,v 5.20 2001/05/22 20:29:32 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -52,11 +52,15 @@
 #include "error.h"
 #include "commonproto.h"
 
+
 char frame_version[] = VERSION;
 
 
 #define MAX_SHUFFLE_INDEX	65535
+#define MAX_VISIBLE_OBJECTS	500
 
+
+typedef unsigned short shuffle_t;
 
 /*
  * Structure for calculating if a pixel is visible by a player.
@@ -92,7 +96,10 @@ typedef struct {
 extern time_t		gameOverTime;
 long			frame_loops = 1;
 static long		last_frame_shuffle;
-static unsigned short	*player_shuffle_ptr;
+static shuffle_t	*object_shuffle_ptr;
+static int		num_object_shuffle;
+static int		max_object_shuffle;
+static shuffle_t	*player_shuffle_ptr;
 static int		num_player_shuffle;
 static int		max_player_shuffle;
 static radar_t		*radar_ptr;
@@ -273,15 +280,15 @@ static void Frame_radar_buffer_send(int conn)
     int			radar_y;
     int			send_x;
     int			send_y;
-    unsigned short	*radar_shuffle;
+    shuffle_t		*radar_shuffle;
     size_t		shuffle_bufsize;
 
     if (num_radar > MAX_SHUFFLE_INDEX) {
 	num_radar = MAX_SHUFFLE_INDEX;
     }
-    shuffle_bufsize = (num_radar * sizeof(unsigned short));
-    radar_shuffle = (unsigned short *) malloc(shuffle_bufsize);
-    if (radar_shuffle == (unsigned short *) NULL) {
+    shuffle_bufsize = (num_radar * sizeof(shuffle_t));
+    radar_shuffle = (shuffle_t *) malloc(shuffle_bufsize);
+    if (radar_shuffle == (shuffle_t *) NULL) {
 	return;
     }
     for (i = 0; i < num_radar; i++) {
@@ -530,47 +537,65 @@ static void Frame_map(int conn, int ind)
     }
 }
 
+
 static void Frame_shuffle_objects(void)
 {
     int				i;
-    unsigned char		beenthere;
-    static unsigned char	object_shuffle[MAX_TOTAL_SHOTS];
+    size_t			memsize;
 
-    /* permute, but as little as possible since rfrac is expensive */
-    beenthere = (unsigned char) frame_loops;
-    for (i = NumObjs - 1; i >= 0; --i) {
-	if (object_shuffle[i] != beenthere) {
+    num_object_shuffle = MIN(NumObjs, MAX_VISIBLE_OBJECTS);
+
+    if (max_object_shuffle < num_object_shuffle) {
+	if (object_shuffle_ptr != NULL) {
+	    free(object_shuffle_ptr);
+	}
+	max_object_shuffle = num_object_shuffle;
+	memsize = max_object_shuffle * sizeof(shuffle_t);
+	object_shuffle_ptr = (shuffle_t *) malloc(memsize);
+	if (object_shuffle_ptr == NULL) {
+	    max_object_shuffle = 0;
+	}
+    }
+
+    if (max_object_shuffle < num_object_shuffle) {
+	num_object_shuffle = max_object_shuffle;
+    }
+
+    for (i = 0; i < num_object_shuffle; i++) {
+	object_shuffle_ptr[i] = i;
+    }
+    /* permute. */
+    for (i = num_object_shuffle - 1; i >= 0; --i) {
+	if (object_shuffle_ptr[i] == i) {
 	    int j = (int)(rfrac() * i);
-	    object *obj = Obj[j];
-	    Obj[j] = Obj[i];
-	    Obj[i] = obj;
-	    object_shuffle[j] = beenthere;
+	    shuffle_t tmp = object_shuffle_ptr[j];
+	    object_shuffle_ptr[j] = object_shuffle_ptr[i];
+	    object_shuffle_ptr[i] = tmp;
 	}
     }
 }
+
 
 static void Frame_shuffle_players(void)
 {
     int				i;
     size_t			memsize;
 
-    if (max_player_shuffle < NumPlayers) {
+    num_player_shuffle = MIN(NumPlayers, MAX_SHUFFLE_INDEX);
+
+    if (max_player_shuffle < num_player_shuffle) {
 	if (player_shuffle_ptr != NULL) {
 	    free(player_shuffle_ptr);
 	}
-	max_player_shuffle = NumPlayers;
-	if (max_player_shuffle > MAX_SHUFFLE_INDEX) {
-	    max_player_shuffle = MAX_SHUFFLE_INDEX;
-	}
-	memsize = max_player_shuffle * sizeof(unsigned short);
-	player_shuffle_ptr = (unsigned short *) malloc(memsize);
+	max_player_shuffle = num_player_shuffle;
+	memsize = max_player_shuffle * sizeof(shuffle_t);
+	player_shuffle_ptr = (shuffle_t *) malloc(memsize);
 	if (player_shuffle_ptr == NULL) {
 	    max_player_shuffle = 0;
 	}
     }
 
-    num_player_shuffle = NumPlayers;
-    if (num_player_shuffle > max_player_shuffle) {
+    if (max_player_shuffle < num_player_shuffle) {
 	num_player_shuffle = max_player_shuffle;
     }
 
@@ -580,11 +605,12 @@ static void Frame_shuffle_players(void)
     /* permute. */
     for (i = 0; i < num_player_shuffle; i++) {
 	int j = (int)(rfrac() * num_player_shuffle);
-	unsigned short tmp = player_shuffle_ptr[j];
+	shuffle_t tmp = player_shuffle_ptr[j];
 	player_shuffle_ptr[j] = player_shuffle_ptr[i];
 	player_shuffle_ptr[i] = tmp;
     }
 }
+
 
 static void Frame_shuffle(void)
 {
@@ -599,7 +625,7 @@ static void Frame_shots(int conn, int ind)
 {
     player			*pl = Players[ind];
     register int		x, y;
-    int				i, color;
+    int				i, k, color;
     int				fuzz = 0, teamshot, len;
     int				obj_count;
     object			*shot;
@@ -610,10 +636,14 @@ static void Frame_shots(int conn, int ind)
     hori_blocks = (view_width + (BLOCK_SZ - 1)) / (2 * BLOCK_SZ);
     vert_blocks = (view_height + (BLOCK_SZ - 1)) / (2 * BLOCK_SZ);
     Cell_get_objects(OBJ_X_IN_BLOCKS(pl), OBJ_Y_IN_BLOCKS(pl),
-		     MAX(hori_blocks, vert_blocks), 500,
+		     MAX(hori_blocks, vert_blocks), num_object_shuffle,
 		     &obj_list,
 		     &obj_count);
-    for (i = 0; i < obj_count; i++) {
+    for (k = 0; k < num_object_shuffle; k++) {
+	i = object_shuffle_ptr[k];
+	if (i >= obj_count) {
+	    continue;
+	}
 	shot = obj_list[i];
 	x = shot->pos.x;
 	y = shot->pos.y;
