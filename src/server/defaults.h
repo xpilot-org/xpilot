@@ -1,4 +1,4 @@
-/* $Id: defaults.h,v 5.1 2001/05/08 11:35:29 bertg Exp $
+/* $Id: defaults.h,v 5.2 2001/05/26 15:21:26 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -29,7 +29,7 @@ typedef struct _valPair {
     struct _valPair *next;
     char *name;
     char *value;
-    void *def;
+    void *desc;
 } valPair;
 
 enum valType {
