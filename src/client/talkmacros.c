@@ -1,4 +1,4 @@
-/* $Id: talkmacros.c,v 5.4 2001/11/28 17:23:49 kimiko Exp $
+/* $Id: talkmacros.c,v 5.5 2002/01/29 21:02:10 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -294,7 +294,6 @@ static int Talk_macro_parse_mesg(char *outbuf, char *inbuf, long pos, long max)
 			pos = Talk_macro_parse_mesg (outbuf, tmpptr3, pos, max);
 		    }
 		    inbuf = nextpos;
-		    free (tmpptr);
 		    free (tmpptr1);
 		    free (tmpptr2);
 		    free (tmpptr3);
