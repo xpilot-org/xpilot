@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 1.6 2001/05/14 20:47:13 bertg Exp $
+/* $Id: asteroid.c,v 1.7 2001/05/15 09:00:18 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -73,14 +73,9 @@ static void Make_asteroid(DFLOAT x, DFLOAT y,
 
 /*
 ** Return the asteroid list.
-** Create one if needed.
 */
 list_t Asteroid_get_list(void)
 {
-    if (Asteroid_list == NULL) {
-	Asteroid_list = List_new();
-    }
-
     return Asteroid_list;
 }
 

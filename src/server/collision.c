@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.10 2001/05/14 19:35:37 bertg Exp $
+/* $Id: collision.c,v 5.11 2001/05/15 09:00:18 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -38,6 +38,7 @@
 #include "version.h"
 #include "config.h"
 #include "const.h"
+#include "list.h"
 #include "global.h"
 #include "proto.h"
 #include "map.h"
@@ -1606,15 +1607,23 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
 
 static void AsteroidCollision(void)
 {
-    int		i, j, radius, obj_count;
+    int		j, radius, obj_count;
     object	*ast;
     object	*obj = NULL, **obj_list;
+    list_t	list;
+    list_iter_t	iter;
 
-    for (i = 0; i < NumObjs; i++) {
-	ast = Obj[i];
-	if (ast->type != OBJ_ASTEROID
-	    || ast->life <= 0)
+    list = Asteroid_get_list();
+    if (!list) {
+	return;
+    }
+
+    for (iter = List_begin(list); iter != List_end(list); LI_FORWARD(iter)) {
+	ast = LI_DATA(iter);
+
+	if (ast->life <= 0) {
 	    continue;
+	}
 
 	Cell_objects_get(OBJ_X_IN_BLOCKS(ast), OBJ_Y_IN_BLOCKS(ast),
 			 ast->pl_radius / BLOCK_SZ + 1,
@@ -1624,15 +1633,15 @@ static void AsteroidCollision(void)
 	    obj = obj_list[j];
 	    if (obj->life <= 0)
 		continue;
-	    /* don't collide with self */
-	    if (obj == ast)
-		continue;
 
 	    /* asteroids don't hit these objects */
 	    if (BIT(obj->type, OBJ_ITEM|OBJ_DEBRIS|OBJ_SPARK|OBJ_WRECKAGE))
 		continue;
 	    /* don't collide while still overlapping  after breaking */
 	    if (BIT(obj->type, OBJ_ASTEROID) && ast->life > ast->fuselife)
+		continue;
+	    /* don't collide with self */
+	    if (obj == ast)
 		continue;
 
 	    radius = ast->pl_radius + obj->pl_radius;
@@ -1682,23 +1691,6 @@ static void AsteroidCollision(void)
 
 int wormXY(int x, int y)
 {
-/*-BA Faster way to do this
- *    static int cache;
- *    int i;
- *
- *    if (World.wormHoles[cache].pos.x == x &&
- *	World.wormHoles[cache].pos.y == y)
- *	return cache;
- *
- *    for (i = 0; i < World.NumWormholes; i++)
- *	if (World.wormHoles[i].pos.x == x &&
- *	    World.wormHoles[i].pos.y == y)
- *	    break;
- *
- *    cache = i;
- *
- *    return i;
- */
     return World.itemID[x][y];
 }
 
