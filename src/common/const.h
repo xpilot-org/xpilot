@@ -1,4 +1,4 @@
-/* $Id: const.h,v 5.5 2001/11/29 12:05:16 bertg Exp $
+/* $Id: const.h,v 5.6 2001/11/29 12:14:55 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -402,6 +402,6 @@ extern DFLOAT		tbl_cos[];
 #endif /* __GNUC__ */
 
 #undef rand
-#define rand()	please don't use rand.
+#define rand()	please dont use rand.
 
 #endif
