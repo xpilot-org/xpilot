@@ -22,6 +22,19 @@ server frame update packets.
 
 Robots no longer try to go after players who aren't in playing mode.
 
+Windows XPwho persistent fixes (shipbar, statusbar, toolbar).  XPwho
+can also set the user@host values.  XPwho now has scrolling credits box
+derived from the CREDITS file.
+
+Windows server now has a button to launch a client connected to this
+server (127.0.0.1).
+
+Windows installation, at the end of a successful installation, offers
+to launch XPwho (for Internet games) and/or XPilotServer (for local games).
+Hopefully, this will help with newbie installations who start XPilot.exe
+and can't figure out why nothing happens.
+
+
 ===============================================================================
 
 This is a summary of changes of release 4.5.3 compared to release 4.5.2.
@@ -1777,6 +1790,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.80 2002/06/21 11:27:39 bertg Exp $
+==== $Id: ChangeLog,v 5.81 2002/06/21 21:18:10 dik Exp $
 ===============================================================================
 
