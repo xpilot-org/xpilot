@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.36 2001/11/29 21:43:46 kimiko Exp $
+/* $Id: frame.c,v 5.37 2001/12/16 19:35:21 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1211,6 +1211,8 @@ void Frame_update(void)
 	}
 	if (newTimeLeft != oldTimeLeft) {
 	    Send_time_left(conn, newTimeLeft);
+	} else if (maxRoundTime > 0 && roundtime >= 0) {
+	    Send_time_left(conn, (roundtime + FPS - 1) / FPS);
 	}
 	/*
 	 * If status is GAME_OVER or PAUSE'd, the user may look through the

@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.18 2001/11/29 14:48:12 bertg Exp $
+/* $Id: update.c,v 5.19 2001/12/16 19:35:21 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1212,7 +1212,7 @@ void Update_objects(void)
      * Compute general game status, do we have a winner?
      * (not called after Game_Over() )
      */
-    if (gameDuration >= 0.0) {
+    if (gameDuration >= 0.0 || maxRoundTime > 0) {
 	Compute_game_status();
     }
 
