@@ -1,4 +1,4 @@
-/* $Id: play.c,v 5.3 2001/05/17 17:01:19 bertg Exp $
+/* $Id: play.c,v 5.4 2001/05/18 13:50:42 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -44,8 +44,6 @@
 
 char play_version[] = VERSION;
 
-
-extern int Rate(int winner, int looser);
 
 int Punish_team(int ind, int t_destroyed, int t_target)
 {

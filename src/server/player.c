@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.9 2001/05/17 16:12:34 bertg Exp $
+/* $Id: player.c,v 5.10 2001/05/18 13:50:42 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -49,8 +49,6 @@
 
 char player_version[] = VERSION;
 
-
-extern int Rate(int winner, int loser);
 
 bool		updateScores = true;
 
