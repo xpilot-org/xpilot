@@ -1,4 +1,4 @@
-/* $Id: update.c,v 3.10 1993/06/28 20:54:28 bjoerns Exp $
+/* $Id: update.c,v 3.11 1993/06/30 15:43:11 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,7 +20,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 3.10 1993/06/28 20:54:28 bjoerns Exp $";
+    "@(#)$Id: update.c,v 3.11 1993/06/30 15:43:11 bjoerns Exp $";
 #endif
 
 
@@ -606,7 +606,8 @@ void Update_objects(void)
     for (i=NumPlayers-1; i>=0; i--) {
         player *pl = Players[i];
         
-	if (BIT(pl->status, PLAYING)) Update_tanks(&(pl->fuel));
+	if (BIT(pl->status, PLAYING))
+	    Update_tanks(&(pl->fuel));
 	if (BIT(pl->status, KILLED)) {
             if (pl->robot_mode != RM_OBJECT) {
 		Throw_items(pl);

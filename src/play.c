@@ -1,4 +1,4 @@
-/* $Id: play.c,v 3.9 1993/06/28 20:54:07 bjoerns Exp $
+/* $Id: play.c,v 3.10 1993/06/30 15:43:08 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,7 +21,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 3.9 1993/06/28 20:54:07 bjoerns Exp $";
+    "@(#)$Id: play.c,v 3.10 1993/06/30 15:43:08 bjoerns Exp $";
 #endif
 
 
@@ -881,8 +881,7 @@ void do_transporter(player *pl)
 }
 
     while (!done)
-	switch (1 << (rand() & 31))
-	{
+	switch (1 << (rand() & 31)) {
 	    case OBJ_AFTERBURNER:
 		STEAL(afterburners, "an afterburner");
 		SET_BIT(pl->have, OBJ_AFTERBURNER);
@@ -892,13 +891,11 @@ void do_transporter(player *pl)
 	    case OBJ_ROCKET_PACK:
 		STEAL(missiles, "some missiles");
 
-		if (p->missiles < 3)
-		{
+		if (p->missiles < 3) {
 		    pl->missiles += p->missiles;
 		    p->missiles = 0;
 		}
-		else
-		{
+		else {
 		    p->missiles -= 3;
 		    pl->missiles += 3;
 		}
@@ -1370,8 +1367,10 @@ void Update_tanks(pl_fuel_t *ft)
 
         /* Set low_level to minimum fuel in each tank */
         low_level = ft->sum / (ft->num_tanks + 1) - 1;
-        if (low_level < 0) low_level = 0;
-        if (TANK_REFILL_LIMIT < low_level) low_level = TANK_REFILL_LIMIT;
+        if (low_level < 0)
+	    low_level = 0;
+        if (TANK_REFILL_LIMIT < low_level)
+	    low_level = TANK_REFILL_LIMIT;
     
         t = ft->num_tanks;
         check = MAX_TANKS<<2;
@@ -1406,7 +1405,7 @@ void Update_tanks(pl_fuel_t *ft)
                     fuel = -REFUEL_RATE;
                 }
             }
-            if (fuel && t==0) {
+            if (fuel && t == 0) {
                t = ft->num_tanks;
                f = ft->tank + t;
             } else {
@@ -1415,7 +1414,7 @@ void Update_tanks(pl_fuel_t *ft)
             }
         }
         if (!check) {
-            printf("fuel problem!\n");
+            error("fuel problem");
             fuel = ft->sum;
             ft->sum =
             ft->max = 0;

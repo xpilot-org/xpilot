@@ -1,4 +1,4 @@
-$Id: BUGS,v 3.4 1993/06/29 23:57:06 bjoerns Exp $
+$Id: BUGS,v 3.5 1993/06/30 15:43:05 bjoerns Exp $
 
 Default visual is used, not proper one.  (I.e. someone with TrueColor as
 default visual cannot play the game, even if the X server supports
@@ -11,5 +11,3 @@ Ball should be affected by object collisions.
 
 Players can fly through walls at high speed, this isn't the case for
 objects (they use different collision detection methods).
-
-Players' mass isn't decreased when they are killed and lose tanks.

@@ -1,4 +1,4 @@
-/* $Id: player.c,v 3.9 1993/06/28 20:54:08 bjoerns Exp $
+/* $Id: player.c,v 3.10 1993/06/30 15:43:10 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: player.c,v 3.9 1993/06/28 20:54:08 bjoerns Exp $";
+    "@(#)$Id: player.c,v 3.10 1993/06/30 15:43:10 bjoerns Exp $";
 #endif
 
 
@@ -487,7 +487,7 @@ void Kill_player(int ind)
     pl			= Players[ind];
     pl->vel.x		= pl->vel.y	= 0.0;
     pl->acc.x		= pl->acc.y	= 0.0;
-    pl->mass		= ShipMass;
+    pl->emptymass	= pl->mass	= ShipMass;
     pl->status		|= WAITING_SHOTS | DEF_BITS;
     pl->status		&= ~(KILL_BITS);
     pl->extra_shots	= 0;
