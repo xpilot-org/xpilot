@@ -5,6 +5,43 @@
 
 This is a summary of changes of release 4.5.0 compared to release 4.4.2.
 
+Kimiko Koopman submitted a patch which changes the way scores are kept
+and makes it possible for players to form alliances:
+    - scores are kept as floats (DFLOATs) in the server. The client
+      receives (if >= 4.5.0) an int with the score * 100, or a rounded
+      value otherwise. The client recalculates the float and displays
+      the score with 2 decimals.
+    - team scores are kept separately instead of just being calculated
+      for display. Cannons count to this score as well. I have not yet
+      made further changes, such as the distribution of points for
+      team gains/losses.
+    - new option: teamShareScore. If on, each player has a score equal
+      to teamscore/number of members (that's why). Points are divided
+      evenly over all team members this way.
+    - (this is the most important stuff) alliances are possible. These
+      are a sort of on-the-fly teams. The options teamShareScore (that's
+      why) and teamImmunity work for alliances too, except only the
+      changes in score are divided for the latter. The client displays
+      them in an extra column (instead of the team column) with '+' if
+      alliances are not public (see below) or with a number if they are.
+    - there is a new talk command: /ally. It has a number of possible
+      subcommands:
+        /ally invite <name> invites another player into an alliance
+        /ally cancel cancels such an invitation
+        /ally refuse [<name>] declines one or all invitation(s)
+        /ally accept [<name>] accepts one or all invitation(s)
+        /ally leave leaves the current alliance
+    - two new options: allowAlliances and announceAlliances. The latter
+      determines whether alliances are announced to other players than
+      the members themselves. Invitations are never made public, but
+      only sent as messages to the invited players. Robots refuse
+      invitations if there is also a human player in their alliance.
+    - packet version has been increased to 0x4500 because of the new
+      format of score packets and the new teamscore packets. Older
+      clients don't receive team scores (the only difference yet are
+      the cannon scores) or information about alliances (in the score
+      packets).
+
 Austin Donnelly submitted a patch which adds an option to automatically
 kick players who have been paused too long:
     So, I've introduced a new option: maxPauseTime.  If a player pauses
@@ -1575,6 +1612,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.44 2001/11/27 13:23:46 bertg Exp $
+==== $Id: ChangeLog,v 5.45 2001/11/28 17:43:27 kimiko Exp $
 ===============================================================================
 
