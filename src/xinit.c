@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.10 1993/06/20 00:24:47 bjoerns Exp $
+/* $Id: xinit.c,v 3.11 1993/06/22 18:05:56 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -30,7 +30,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.10 1993/06/20 00:24:47 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.11 1993/06/22 18:05:56 bjoerns Exp $";
 #endif
 
 /*
@@ -91,7 +91,7 @@ XFontStruct* Set_font(Display* dpy, GC gc, char* fontName)
  */
 int Init_window()
 {
-    int			i, p;
+    int			i, p, values;
     XGCValues		xgc;
     char		msg[256];
 
@@ -171,43 +171,61 @@ int Init_window()
     /*
      * Creates and initializes the graphic contexts.
      */
-    gc = XCreateGC(disp, top, 0, &xgc);
-    gcm = XCreateGC(disp, top, 0, &xgc);
-    gcr = XCreateGC(disp, top, 0, &xgc);
-    gcb = XCreateGC(disp, top, 0, &xgc);
-    gcp = XCreateGC(disp, top, 0, &xgc);
-    gctxt = XCreateGC(disp, top, 0, &xgc);
+    xgc.line_width = 0;
+    xgc.line_style = LineSolid;
+    xgc.cap_style = CapButt;
+    xgc.join_style = JoinMiter;		/* I think this is fastest, is it? */
+    xgc.graphics_exposures = False;
+    values
+	= GCLineWidth|GCLineStyle|GCCapStyle|GCJoinStyle|GCGraphicsExposures;
 
+    messageGC
+	= XCreateGC(disp, top, values, &xgc);
+    radarGC
+	= XCreateGC(disp, top, values, &xgc);
+    buttonGC
+	= XCreateGC(disp, top, values, &xgc);
+    ratingListGC
+	= XCreateGC(disp, top, values, &xgc);
+    textGC
+	= XCreateGC(disp, top, values, &xgc);
+    gc
+	= XCreateGC(disp, top, values, &xgc);
     XSetBackground(disp, gc, colors[BLACK].pixel);
     XSetDashes(disp, gc, 0, dashes, NUM_DASHES);
-    XSetLineAttributes(disp, gc, 0, LineSolid, CapButt, JoinBevel);
+
 
     /*
      * Set fonts
      */
-    gameFont = Set_font(disp, gc, gameFontName);
-    messageFont = Set_font(disp, gcm, messageFontName);
-    scoreListFont = Set_font(disp, gcp, scoreListFontName);
-    buttonFont = Set_font(disp, gcb, buttonFontName);
-    textFont = Set_font(disp, gctxt, textFontName);
+    gameFont
+	= Set_font(disp, gc, gameFontName);
+    messageFont
+	= Set_font(disp, messageGC, messageFontName);
+    ratingListFont
+	= Set_font(disp, ratingListGC, ratingListFontName);
+    buttonFont
+	= Set_font(disp, buttonGC, buttonFontName);
+    textFont
+	= Set_font(disp, textGC, textFontName);
 
-    XSetState(disp, gcr,
-	      WhitePixel(disp, DefaultScreen(disp)),
-	      BlackPixel(disp, DefaultScreen(disp)),
-	      GXcopy, AllPlanes);
     XSetState(disp, gc,
 	      WhitePixel(disp, DefaultScreen(disp)),
 	      BlackPixel(disp, DefaultScreen(disp)),
 	      GXcopy, AllPlanes);
-    XSetState(disp, gcm,
+    XSetState(disp, radarGC,
 	      WhitePixel(disp, DefaultScreen(disp)),
 	      BlackPixel(disp, DefaultScreen(disp)),
 	      GXcopy, AllPlanes);
-    XSetState(disp, gcb,
+    XSetState(disp, messageGC,
 	      WhitePixel(disp, DefaultScreen(disp)),
 	      BlackPixel(disp, DefaultScreen(disp)),
 	      GXcopy, AllPlanes);
-    XSetState(disp, gcp,
+    XSetState(disp, buttonGC,
+	      WhitePixel(disp, DefaultScreen(disp)),
+	      BlackPixel(disp, DefaultScreen(disp)),
+	      GXcopy, AllPlanes);
+    XSetState(disp, ratingListGC,
 	      WhitePixel(disp, DefaultScreen(disp)),
 	      BlackPixel(disp, DefaultScreen(disp)),
 	      GXcopy, AllPlanes);
@@ -515,7 +533,7 @@ void Expose_about_window()
 
     switch (about_page) {
     case 0:
-	DrawShadowText(disp, about_w, gctxt,
+	DrawShadowText(disp, about_w, textGC,
 	BORDER, BORDER,
 	"ABOUT XPILOT\n"
 	"\n"
@@ -534,7 +552,7 @@ void Expose_about_window()
 	colors[WHITE].pixel, colors[BLACK].pixel);
 	break;
     case 1:
-	DrawShadowText(disp, about_w, gctxt,
+	DrawShadowText(disp, about_w, textGC,
 	BORDER, BORDER,
 	"GAME OBJECTIVE\n"
 	"\n"
@@ -707,10 +725,10 @@ void Expose_help_window()
 {
     XClearWindow(disp, help_w);
 
-    DrawShadowText(disp, help_w, gctxt,
+    DrawShadowText(disp, help_w, textGC,
 		   BORDER, BORDER, keyHelpList,
 		   colors[WHITE].pixel, colors[BLACK].pixel);
-    DrawShadowText(disp, help_w, gctxt,
+    DrawShadowText(disp, help_w, textGC,
 		   KeyDescOffset, BORDER, keyHelpDesc,
 		   colors[WHITE].pixel, colors[BLACK].pixel);
 }
@@ -722,14 +740,14 @@ void Expose_button_window(int color, Window w)
 	XWindowAttributes	wattr;			/* Get window height */
 	XGetWindowAttributes(disp, w, &wattr);	/* and width */
 
-	XSetForeground(disp, gcb, colors[color].pixel);
-	XFillRectangle(disp, w, gcb, 0, 0, wattr.width, wattr.height);
-	XSetForeground(disp, gcb, colors[WHITE].pixel);
+	XSetForeground(disp, buttonGC, colors[color].pixel);
+	XFillRectangle(disp, w, buttonGC, 0, 0, wattr.width, wattr.height);
+	XSetForeground(disp, buttonGC, colors[WHITE].pixel);
     } else
 	XClearWindow(disp, w);
 
     if (w == quit_b)
-	ShadowDrawString(disp, w, gcb,
+	ShadowDrawString(disp, w, buttonGC,
 			 (BUTTON_WIDTH
 			  - XTextWidth(buttonFont, "QUIT", 4)) / 2,
 			 BTN_BORDER + buttonFont->ascent,
@@ -737,37 +755,37 @@ void Expose_button_window(int color, Window w)
 			 colors[WHITE].pixel, colors[BLACK].pixel);
 
     if (w == about_b)
-	ShadowDrawString(disp, w, gcb,
+	ShadowDrawString(disp, w, buttonGC,
 			 (BUTTON_WIDTH
 			  - XTextWidth(buttonFont, "ABOUT", 5)) / 2,
 			 BTN_BORDER + buttonFont->ascent,
 			 "ABOUT", 
 			 colors[WHITE].pixel, colors[BLACK].pixel);
     if (w == about_close_b)
-	ShadowDrawString(disp, w, gcb,
+	ShadowDrawString(disp, w, buttonGC,
 			 BTN_BORDER, buttonFont->ascent + BTN_BORDER,
 			 "CLOSE",
 			 colors[WHITE].pixel, colors[BLACK].pixel);
     if (w == about_next_b)
-	ShadowDrawString(disp, w, gcb,
+	ShadowDrawString(disp, w, buttonGC,
 			 BTN_BORDER, buttonFont->ascent + BTN_BORDER,
 			 "NEXT",
 			 colors[WHITE].pixel, colors[BLACK].pixel);
     if (w == about_prev_b)
-	ShadowDrawString(disp, w, gcb,
+	ShadowDrawString(disp, w, buttonGC,
 			 BTN_BORDER, buttonFont->ascent + BTN_BORDER,
 			 "PREV",
 			 colors[WHITE].pixel, colors[BLACK].pixel);
 
     if (w == help_b)
-	ShadowDrawString(disp, w, gcb,
+	ShadowDrawString(disp, w, buttonGC,
 			 (BUTTON_WIDTH
 			  - XTextWidth(buttonFont, "KEYS", 4)) / 2,
 			 BTN_BORDER + buttonFont->ascent,
 			 "KEYS",
 			 colors[WHITE].pixel, colors[BLACK].pixel);
     if (w == help_close_b)
-	ShadowDrawString(disp, w, gcb,
+	ShadowDrawString(disp, w, buttonGC,
 			 BTN_BORDER, buttonFont->ascent + BTN_BORDER,
 			 "CLOSE",
 			 colors[WHITE].pixel, colors[BLACK].pixel);

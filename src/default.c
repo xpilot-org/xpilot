@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.9 1993/06/20 19:38:46 bjoerns Exp $
+/* $Id: default.c,v 3.10 1993/06/22 18:05:47 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,7 +23,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.9 1993/06/20 19:38:46 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.10 1993/06/22 18:05:47 bjoerns Exp $";
 #endif
 
 /*
@@ -31,7 +31,7 @@ static char sourceid[] =
  */
 #define GAME_FONT		"-*-times-*-*-*-*-18-*-*-*-*-*-iso8859-1"
 #define MESSAGE_FONT		"-*-times-*-*-*-*-14-*-*-*-*-*-iso8859-1"
-#define SCORE_LIST_FONT		"-*-fixed-bold-*-*-*-13-*-*-*-c-*-iso8859-1"
+#define RATING_LIST_FONT	"-*-fixed-bold-*-*-*-15-*-*-*-c-*-iso8859-1"
 #define BUTTON_FONT		"-*-*-bold-o-*-*-14-*-*-*-*-*-iso8859-1"
 #define TEXT_FONT		"-*-*-bold-i-*-*-14-*-*-*-p-*-iso8859-1"
 
@@ -366,10 +366,10 @@ void Get_defaults()
     else
 	strcpy(messageFontName, MESSAGE_FONT);
 
-    if (str = XGetDefault(disp, "xpilot", "scoreListFont"))
-	strcpy(scoreListFontName, str);
+    if (str = XGetDefault(disp, "xpilot", "ratingListFont"))
+	strcpy(ratingListFontName, str);
     else
-	strcpy(scoreListFontName, SCORE_LIST_FONT);
+	strcpy(ratingListFontName, RATING_LIST_FONT);
 
     if (str = XGetDefault(disp, "xpilot", "buttonFont"))
 	strcpy(buttonFontName, str);

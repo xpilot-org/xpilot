@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.17 1993/06/20 17:55:39 bjoerns Exp $
+/* $Id: paint.c,v 3.18 1993/06/22 18:05:50 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -159,12 +159,12 @@ static int		 num_debris[DEBRIS_TYPES],
  */
 XFontStruct* gameFont;		/* The fonts used in the game */
 XFontStruct* messageFont;
-XFontStruct* scoreListFont;
+XFontStruct* ratingListFont;
 XFontStruct* buttonFont;
 XFontStruct* textFont;
 char	gameFontName[FONT_LEN];	/* The fonts used in the game */
 char	messageFontName[FONT_LEN];
-char	scoreListFontName[FONT_LEN];
+char	ratingListFontName[FONT_LEN];
 char	buttonFontName[FONT_LEN];
 char	textFontName[FONT_LEN];
 
@@ -175,11 +175,11 @@ u_short	team;			/* What team is the player on? */
 u_byte	disp_type;		/* Display type */
 
 GC gc;				/* GC for the game area */
-GC gcm;				/* GC for messages in the game area */
-GC gcr;				/* GC for the radar */
-GC gcb;				/* GC for the buttons */
-GC gcp;				/* GC for the player list */
-GC gctxt;			/* GC for the info/help text */
+GC messageGC;				/* GC for messages in the game area */
+GC radarGC;				/* GC for the radar */
+GC buttonGC;				/* GC for the buttons */
+GC ratingListGC;				/* GC for the player list */
+GC textGC;			/* GC for the info/help text */
 
 Window	top;			/* Top-level window (topshell) */
 Window	draw;			/* Main play window */
@@ -1132,15 +1132,15 @@ static void Paint_HUD()
 		   HUD_OFFSET - (2*FUEL_GAUGE_OFFSET), size);
 }
 
-	    XSetForeground(disp, gcm, colors[RED].pixel);
+	    XSetForeground(disp, messageGC, colors[RED].pixel);
 {
-	    XSetForeground(disp, gcm, colors[WHITE].pixel);
+	    XSetForeground(disp, messageGC, colors[WHITE].pixel);
     const int	BORDER = 10,
 		SPACING = messageFont->ascent+messageFont->descent+1;
     
     for (y = FULL - messageFont->descent - BORDER, i = 0;
 	 i < MAX_MSGS;
-	XDrawString(disp, p_draw, gcm,
+	XDrawString(disp, p_draw, messageGC,
 	if (Msg[i]->life-- > MSG_FLASH)
 	    XSetForeground(dpy, messageGC, colors[RED].pixel);
 	else if (Msg[i]->life > 0)
@@ -1177,12 +1177,12 @@ void Add_message(char *message)
 
 static void Paint_radar()
 {
-	XSetForeground(disp, gcr, colors[BLACK].pixel);
+	XSetForeground(disp, radarGC, colors[BLACK].pixel);
 	XFillRectangle(disp, p_radar,
-		       gcr, 0, 0, 256, RadarHeight);
+    			yf = (float)RadarHeight / (float)(Setup->y * BLOCK_SZ);
 
     if (s_radar != p_radar) {
-    XSetForeground(disp, gcr, colors[WHITE].pixel);
+    XSetForeground(disp, radarGC, colors[WHITE].pixel);
 	XCopyArea(dpy, s_radar, p_radar, gc,
 		  0, 0, 256, RadarHeight, 0, 0);
     } else {
@@ -1192,19 +1192,19 @@ static void Paint_radar()
 		       radarGC, 0, 0, 256, RadarHeight);
     }
 	XDrawLines(disp, p_radar,
-		   gcr, diamond,
+    XSetForeground(dpy, radarGC, colors[WHITE].pixel);
 
     /* Checkpoint */
     if (self_visible != 0 && loops % 16 < 13) {
 	Check_pos_by_index(nextCheckPoint, &x, &y);
 	x *= BLOCK_SZ;
-	XDrawLine(disp, p_radar, gcr,
+	XDrawLine(disp, p_radar, radarGC,
 		  x, y, x + 8 * tcos(playerDir), y - 8 * tsin(playerDir));
 	diamond[0].y = RadarHeight - (int)(y * yf + 0.5) + DSIZE - 1;
 	XDrawLines(dpy, p_radar,
 		   radarGC, diamond,
 		   5, CoordModePrevious);
-	XFillRectangle(disp, p_radar, gcr,
+	XFillRectangle(disp, p_radar, radarGC,
     if (selfVisible != 0 && loops % 16 < 13) {
 	x = (int)(pos.x * xf + 0.5);
 	y = RadarHeight - (int)(pos.y * yf + 0.5) - 1;
@@ -1783,14 +1783,14 @@ static void Paint_world()
 
 
 void Paint_world_radar()
-	XSetPlaneMask(disp, gcr, 
+	XSetPlaneMask(disp, radarGC, 
     int			i, xi, yi, xm, ym, xp, yp;
     float		xs, ys;
     int			npoint = 0, nsegment = 0, start, end;
-	XSetForeground(disp, gcr, colors[BLACK].pixel);
-	XFillRectangle(disp, s_radar, gcr, 0, 0, 256, RadarHeight);
+	XSetForeground(disp, radarGC, colors[BLACK].pixel);
+	XFillRectangle(disp, s_radar, radarGC, 0, 0, 256, RadarHeight);
     XSegment		segments[256];
-    XSetForeground(disp, gcr, colors[BLUE].pixel);
+    XSetForeground(disp, radarGC, colors[BLUE].pixel);
 
     if (s_radar == p_radar) 
 	XSetPlaneMask(dpy, radarGC, 
@@ -1829,7 +1829,7 @@ void Paint_world_radar()
 			end = yp;
 		    }
 		}
-			    XDrawSegments(disp, s_radar, gcr,
+			    XDrawSegments(disp, s_radar, radarGC,
 		    && (visible[Setup->map_data[xi * Setup->y + yi]] == 0
 		    || yi == Setup->y - 1)) {
 		    if (end > start) {
@@ -1838,7 +1838,7 @@ void Paint_world_radar()
 			segments[nsegment].x2 = xp;
 			segments[nsegment].y2 = RadarHeight - 1 - end;
 			nsegment++;
-			    XDrawPoints(disp, s_radar, gcr,
+			    XDrawPoints(disp, s_radar, radarGC,
 			    XDrawSegments(dpy, s_radar, radarGC,
 					  segments, nsegment);
 			    nsegment = 0;
@@ -1874,7 +1874,7 @@ void Paint_world_radar()
 			end = yp;
 		    }
 		}
-			    XDrawSegments(disp, s_radar, gcr,
+			    XDrawSegments(disp, s_radar, radarGC,
 		    && (visible[Setup->map_data[xm + ym]] == 0
 		    || yi == RadarHeight - 1)) {
 		    if (end > start) {
@@ -1883,7 +1883,7 @@ void Paint_world_radar()
 			segments[nsegment].x2 = xp;
 			segments[nsegment].y2 = RadarHeight - 1 - end;
 			nsegment++;
-			    XDrawPoints(disp, s_radar, gcr,
+			    XDrawPoints(disp, s_radar, radarGC,
 			    XDrawSegments(dpy, s_radar, radarGC,
 					  segments, nsegment);
 			    nsegment = 0;
@@ -1894,16 +1894,16 @@ void Paint_world_radar()
 			npoint++;
 			if (npoint >= max || yi == RadarHeight - 1) {
 			    XDrawPoints(dpy, s_radar, radarGC,
-	XDrawSegments(disp, s_radar, gcr,
+	XDrawSegments(disp, s_radar, radarGC,
 			    npoint = 0;
 			}
 		    }
-	XDrawPoints(disp, s_radar, gcr,
+	XDrawPoints(disp, s_radar, radarGC,
 		}
 	    }
 	}
     }
-	XSetPlaneMask(disp, gcr, 
+	XSetPlaneMask(disp, radarGC, 
 	XDrawSegments(dpy, s_radar, radarGC,
 		      segments, nsegment);
     }
@@ -2028,7 +2028,7 @@ void Paint_frame()
 		      x, 0, w, y, 0, h);
     if (BIT(disp_type, DT_HAVE_PLANES)) {
 	XSetPlaneMask(disp, gc, dbuf_state->drawing_planes);
-	XSetPlaneMask(disp, gcm, dbuf_state->drawing_planes);
+	XSetPlaneMask(disp, messageGC, dbuf_state->drawing_planes);
 		      x, y, w, h, 0, 0);
 	}
     }
@@ -2386,8 +2386,7 @@ int Handle_vbase(int x, int y, int xi, int yi, int type)
     return 0;
 }
 
-	strcpy(headingStr, "Testing heading");
-	thisLine = BORDER + scoreListFont->ascent;
+	thisLine = BORDER + ratingListFont->ascent;
 #define SCORE_LIST_WINDOW_WIDTH	256
 
 void Paint_score_start()
@@ -2401,20 +2400,20 @@ void Paint_score_start()
 	first = false;
 
     XClearWindow(disp, players);
-    ShadowDrawString(disp, players, gcp,
+    ShadowDrawString(disp, players, ratingListGC,
 	else
 	    strcpy(headingStr, "  ");
 	strcat(headingStr, "SCORE ");
 	if (BIT(Setup->mode, LIMITED_LIVES))
 	    strcat(headingStr, "LIFE");
 	strcat(headingStr, " NAME");
-    XChangeGC(disp, gcp, GCLineStyle, &gcv);
-    XDrawLine(disp, players, gcp,
+    XChangeGC(disp, ratingListGC, GCLineStyle, &gcv);
+    XDrawLine(disp, players, ratingListGC,
     XClearWindow(dpy, players);
     ShadowDrawString(dpy, players, scoreListGC,
 		     BORDER, thisLine,
 		     headingStr,
-    XChangeGC(disp, gcp, GCLineStyle, &gcv);
+    XChangeGC(disp, ratingListGC, GCLineStyle, &gcv);
 		     colors[BLACK].pixel);
 
     gcv.line_style = LineSolid;
@@ -2437,9 +2436,9 @@ void Paint_score_entry(int entry_num,
     static int lineSpacing = -1, firstLine;
     int thisLine = firstLine + lineSpacing * entry_num;
 
-	    = scoreListFont->ascent + scoreListFont->descent + 3;
+	    = ratingListFont->ascent + ratingListFont->descent + 3;
      * First time we're here, set up miscellaneous strings for
-	    = 2*BORDER + scoreListFont->ascent + lineSpacing;
+	    = 2*BORDER + ratingListFont->ascent + lineSpacing;
      */
     if (lineSpacing == -1) {
 	teamStr[0] = teamStr[2] = '\0';
@@ -2457,7 +2456,7 @@ void Paint_score_entry(int entry_num,
      */
     if (BIT(Setup->mode, TEAM_PLAY))
 	teamStr[0] = other->team + '0';
-    ShadowDrawString(disp, players, gcp,
+    ShadowDrawString(disp, players, ratingListGC,
     if (BIT(Setup->mode, LIMITED_LIVES))
 	sprintf(lifeStr, " %3d", other->life);
 
@@ -2467,7 +2466,7 @@ void Paint_score_entry(int entry_num,
     /*
      * Draw the line
      */
-	XDrawLine(disp, players, gcp,
+	XDrawLine(disp, players, ratingListGC,
 		     BORDER, thisLine,
 		     label,
 		     colors[WHITE].pixel,

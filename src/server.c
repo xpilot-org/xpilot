@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.5 1993/06/19 21:41:46 kenrsc Exp $
+/* $Id: server.c,v 3.6 1993/06/22 18:05:54 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -35,7 +35,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.5 1993/06/19 21:41:46 kenrsc Exp $";
+    "@(#)$Id: server.c,v 3.6 1993/06/22 18:05:54 bjoerns Exp $";
 #endif
 
 
@@ -103,8 +103,11 @@ int main(int argc, char *argv[])
      * Get server's official name.
      */
     gethostname(Server.host, 80);
-    hinfo = gethostbyname(Server.host);
-    strcpy(Server.host, hinfo->h_name);
+    if ((hinfo = gethostbyname(Server.host)) == NULL) {
+	error("gethostbyname %s", Server.host);
+    } else {
+	strcpy(Server.host, hinfo->h_name);
+    }
 
     /*
      * Get owners login name.
