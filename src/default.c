@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.30 1993/08/31 12:36:54 bjoerns Exp $
+/* $Id: default.c,v 3.31 1993/09/02 13:23:23 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,7 +37,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.30 1993/08/31 12:36:54 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.31 1993/09/02 13:23:23 bjoerns Exp $";
 #endif
 
 #ifndef PATH_MAX
@@ -116,13 +116,13 @@ static struct _keyResources
 	KEY_TANK_PREV,			"Shift to previous tank" },
     { "keyTankDetach",			"r",
 	KEY_TANK_DETACH,		"Detach tank" },
-    { "keyIncreasePower",		"KP_Multiply",
+    { "keyIncreasePower",		"KP_Multiply KP_F1",
 	KEY_INCREASE_POWER,		"Increase power" },
-    { "keyDecreasePower",		"KP_Divide",
+    { "keyDecreasePower",		"KP_Divide KP_F2",
 	KEY_DECREASE_POWER,		"Decrease power" },
-    { "keyIncreaseTurnspeed",		"KP_Add",
+    { "keyIncreaseTurnspeed",		"KP_Add KP_F3",
 	KEY_INCREASE_TURNSPEED,		"Increase turnspeed" },
-    { "keyDecreaseTurnspeed",		"KP_Subtract",
+    { "keyDecreaseTurnspeed",		"KP_Subtract KP_F4",
 	KEY_DECREASE_TURNSPEED,		"Decrease turnspeed" },
     { "keyTransporter",			"t",
 	KEY_TRANSPORTER,		"Use transporter" },
@@ -641,16 +641,6 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 	    strcpy(dispName, ":0.0");
 	}
     }
-/* #ifndef LINUX
-    if (dispName[0] == '\0'
-	|| strstr(dispName, "unix:0") != NULL
-	|| strstr(dispName, "local:0") != NULL
-	|| strstr(dispName, "localhost:0") != NULL
-	|| strcmp(dispName, ":0.0") == 0
-	|| strcmp(dispName, ":0") == 0) {
-	sprintf(dispName, "%s:0", host);
-    }
-#endif */
     if ((dpy = XOpenDisplay(dispName)) == NULL) {
 	error("Can't open display '%s'", dispName);
 	exit(1);

@@ -1,4 +1,4 @@
-/* $Id: player.c,v 3.14 1993/08/29 20:21:11 bjoerns Exp $
+/* $Id: player.c,v 3.15 1993/09/02 13:23:27 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: player.c,v 3.14 1993/08/29 20:21:11 bjoerns Exp $";
+    "@(#)$Id: player.c,v 3.15 1993/09/02 13:23:27 bjoerns Exp $";
 #endif
 
 
@@ -231,13 +231,13 @@ void Init_player(int ind)
      */
     if (BIT(pl->mode, LIMITED_LIVES)) {
 	for (i=0; i<NumPlayers; i++)
-	    if (Players[i]->life < 0)
+	    /* If anybody has lost a life, then it's too late to join */
+	    if (Players[i]->life < World.rules->lives)
 		too_late = true;
 	if (too_late) {
 	    pl->mychar	= 'W';
-	    pl->life	= 0;
-	    pl->prev_life = pl->life;
-	    pl->status |= GAME_OVER;
+	    pl->prev_life = pl->life = 0;
+	    SET_BIT(pl->status, GAME_OVER);
 	}
     }
 
@@ -335,11 +335,12 @@ void Reset_all_players(void)
     for (i=0; i<NumPlayers; i++) {
 	CLR_BIT(Players[i]->status, GAME_OVER);
 	CLR_BIT(Players[i]->have, OBJ_BALL);
-	Players[i]->life = World.rules->lives;
 	if (Players[i]->robot_mode != RM_NOT_ROBOT)
 	    Players[i]->mychar = 'R';
-	else
+	if (Players[i]->mychar != 'P') {
 	    Players[i]->mychar = ' ';
+	    Players[i]->life = World.rules->lives;
+	}
     }
     if (BIT(World.rules->mode, TEAM_PLAY)) {
 
@@ -372,6 +373,7 @@ void Compute_game_status(void)
     int team[MAX_TEAMS];
     int	teams = 0;
     int num_teams = 0;
+    int numActivePlayers = 0;
 
     /* Do we have a winning team ? */
 
@@ -383,8 +385,7 @@ void Compute_game_status(void)
 	}
 
 	for (i=0; i < NumPlayers && teams < 2; i++) {
-	    if (!BIT(Players[i]->status, GAME_OVER)
-		|| Players[i]->life > 0)
+	    if (!BIT(Players[i]->status, GAME_OVER))
 		if (team[Players[i]->team] == 0) {
 		    team[Players[i]->team]++;
 		    teams++;
@@ -394,12 +395,12 @@ void Compute_game_status(void)
 	if ((teams == 1) && (num_teams > 1)) {
 	    for (i=0; team[i] <= 0; i++)
 		;
-	    sprintf(msg, "Team %d has won the game !", i);
+	    sprintf(msg, "Team %d has won the game!", i);
 	    Set_message(msg);
 	    /* Start up all player's again */
 	    Reset_all_players();    
 	} else if (teams == 0) {
-	    sprintf(msg, "No teams has won !", i);
+	    sprintf(msg, "We have a draw!", i);
 	    Set_message(msg);
 	    /* Start up all player's again */
 	    Reset_all_players();    
@@ -407,23 +408,27 @@ void Compute_game_status(void)
     } else {	    
 
     /* Do we have a winner ? (No team play) */
-	int num_players = 0;
+	int num_alive_players = 0;
+	int num_active_players = 0;
 	int ind;
 
-	for(i=0; i < NumPlayers; i++) 
-	    if (!BIT(Players[i]->status, GAME_OVER)
-		|| Players[i]->life > 0) {
-		num_players++;
-		ind = i; 	/* Tag player that's alive */
+	for (i=0; i < NumPlayers; i++)  {
+	    if (!BIT(Players[i]->status, PAUSE)) {
+		if (!BIT(Players[i]->status, GAME_OVER)) {
+		    num_alive_players++;
+		    ind = i; 	/* Tag player that's alive */
+		}
+		num_active_players++;
 	    }
+	}
 
-	if (num_players == 1 && NumPlayers > 1) {
-	    sprintf(msg, "%s has won the game !", Players[ind]->name);
+	if (num_alive_players == 1 && num_active_players > 1) {
+	    sprintf(msg, "%s has won the game!", Players[ind]->name);
 	    Set_message(msg);
 	    /* Start up all player's again */
 	    Reset_all_players();    
-	} else if (num_players == 0 && NumPlayers > 1) {
-	    sprintf(msg, "We have a draw !");
+	} else if (num_alive_players == 0 && num_active_players > 1) {
+	    sprintf(msg, "We have a draw!");
 	    Set_message(msg);
 	    /* Start up all player's again */
 	    Reset_all_players();    	    

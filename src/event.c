@@ -1,4 +1,4 @@
-/* $Id: event.c,v 3.15 1993/09/02 11:27:13 kenrsc Exp $
+/* $Id: event.c,v 3.16 1993/09/02 13:23:26 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 3.15 1993/09/02 11:27:13 kenrsc Exp $";
+    "@(#)$Id: event.c,v 3.16 1993/09/02 13:23:26 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -285,7 +285,7 @@ int Handle_keyboard(int ind)
 
 	    case KEY_DETACH_MINE:
 		if (pl->mines > 0) {
-		    Place_moving_mine(ind, pl->vel.x,pl->vel.y);
+		    Place_moving_mine(ind, pl->vel.x, pl->vel.y);
 		    pl->mines--;
 		}
 		break;
@@ -315,25 +315,34 @@ int Handle_keyboard(int ind)
 		    && (World.base[pl->home_base].pos.x == xi
 			&& World.base[pl->home_base].pos.y == yi)) {
 		    if (!BIT(pl->status, PAUSE)) { /* Turn pause mode on */
-			pl->count = MIN_PAUSE;
+			pl->count = 30;/*MIN_PAUSE;*/
 			pl->updateVisibility = 1;
 			SET_BIT(pl->status, PAUSE);
 			CLR_BIT(pl->status, SELF_DESTRUCT|PLAYING);
 			pl->mychar = 'P';
 			updateScores = true;
-		    } else
+			if (BIT(pl->mode, LIMITED_LIVES)) {
+			    pl->prev_life = pl->life = 0;
+			}
+		    } else {
 			if (pl->count <= 0) {
 			    CLR_BIT(pl->status, PAUSE);
-			    pl->mychar = ' ';
 			    updateScores = true;
-			    if (!BIT(pl->status, GAME_OVER)) {
+			    if (!BIT(pl->mode, LIMITED_LIVES)) {
+				pl->mychar = ' ';
 				Go_home(ind);
 				SET_BIT(pl->status, PLAYING);
 				BITV_SET(pl->last_keyv, key);
 				BITV_SET(pl->prev_keyv, key);
 				return 1;
+			    } else {
+				pl->prev_life = pl->life = 0;
+				pl->mychar = 'D';
+				SET_BIT(pl->status, GAME_OVER);
 			    }
 			}
+		    }
+			printf("GAME_OVER = %d\n", BIT(pl->status, GAME_OVER));
 		}
 		break;
 		

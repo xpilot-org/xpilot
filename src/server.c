@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.24 1993/09/02 10:49:44 kenrsc Exp $
+/* $Id: server.c,v 3.25 1993/09/02 13:23:29 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -44,7 +44,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.24 1993/09/02 10:49:44 kenrsc Exp $";
+    "@(#)$Id: server.c,v 3.25 1993/09/02 13:23:29 bjoerns Exp $";
 #endif
 
 
@@ -559,7 +559,7 @@ bool Check_new_players(void)
 		status = E_TEAM_NOT_SET;
 	    }
 	    else if (World.teams[team].NumMembers
-		  >= World.teams[team].NumBases) {
+		     >= World.teams[team].NumBases) {
 		status = E_TEAM_FULL;
 	    }
 	}
@@ -570,7 +570,7 @@ bool Check_new_players(void)
 	if (status == SUCCESS) {
 	    for (i=0; i<NumPlayers; i++) {
 		if (strcasecmp(Players[i]->name, nick_name) == 0) {
-		    printf("%s %s\n",Players[i]->name, nick_name);
+		    printf("%s %s\n", Players[i]->name, nick_name);
 		    status = E_IN_USE;
 		    break;
 		}

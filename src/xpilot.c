@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 3.15 1993/08/24 12:17:41 bjoerns Exp $
+/* $Id: xpilot.c,v 3.16 1993/09/02 13:23:31 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -41,7 +41,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 3.15 1993/08/24 12:17:41 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 3.16 1993/09/02 13:23:31 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -589,7 +589,7 @@ int main(int argc, char *argv[])
 		  &contact_port, &team, &list_servers, &auto_connect,
 		  nick_name, display, shutdown_reason);
 
-    printf("Nick: %s\n",nick_name);
+    printf("Nick: %s\n", nick_name);
     if (list_servers) {
 	auto_connect = true;
     }
