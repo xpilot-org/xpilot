@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.37 2001/11/12 21:47:11 gkoopman Exp $
+/* $Id: cmdline.c,v 5.38 2001/11/21 16:01:46 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -289,6 +289,7 @@ bool		selfImmunity;		/* Are players immune to their own weapons? */
 char		*defaultShipShape;	/* What ship shape is used for players */
 					/* who do not define their own? */
 char		*tankShipShape;		/* What ship shape is used for tanks? */
+int		maxPauseTime;		/* Max. time you can stay paused for */
 
 
 /*
@@ -3153,6 +3154,18 @@ static option_desc options[] = {
 	tuner_dummy,
 	"Use UDP ports clientPortStart - clientPortEnd (for firewalls)\n",
 	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
+    },
+    {
+	"maxPauseTime",
+	"maxPauseTime",
+	"3600",		/* can pause 1 hour by default */
+	&maxPauseTime,
+	valSec,
+	tuner_dummy,
+	"The maximum time a player can stay paused for, in seconds.\n"
+	"After being paused this long, the player will be kicked off.\n"
+	"Setting this option to 0 disables the feature.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
 
 };

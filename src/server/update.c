@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.16 2001/07/08 10:14:11 bertg Exp $
+/* $Id: update.c,v 5.17 2001/11/21 16:01:47 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -44,6 +44,7 @@
 #include "cannon.h"
 #include "asteroid.h"
 #include "commonproto.h"
+#include "netserver.h"
 
 #define TURN_FUEL(acc)          (0.005*FUEL_SCALE_FACT*ABS(acc))
 #define TURN_SPARKS(tf)         (5+((tf)>>((FUEL_SCALE_BITS)-6)))
@@ -1166,7 +1167,7 @@ void Update_objects(void)
     /*
      * Update tanks, Kill players that ought to be killed.
      */
-    for (i=NumPlayers-1; i>=0; i--) {
+    for (i = NumPlayers - 1; i >= 0; i--) {
 	player *pl = Players[i];
 
 	if (BIT(pl->status, PLAYING|PAUSE|GAME_OVER|KILLED) == PLAYING)
@@ -1186,12 +1187,24 @@ void Update_objects(void)
 		}
 	    }
 	}
+
+	if (maxPauseTime > 0
+	    && IS_HUMAN_PTR(pl)
+	    && BIT(pl->status, PAUSE)
+	    && frame_loops - pl->frame_last_busy > maxPauseTime) {
+	    sprintf(msg,
+		    "%s was auto-kicked for pausing too long [*Server notice*]",
+		    pl->name);
+	    Set_message(msg);
+	    Destroy_connection(Players[i]->conn,
+			       "auto-kicked: paused too long");
+	}
     }
 
     /*
      * Kill shots that ought to be dead.
      */
-    for (i=NumObjs-1; i>=0; i--)
+    for (i = NumObjs - 1; i >= 0; i--)
 	if (--(Obj[i]->life) <= 0)
 	    Delete_shot(i);
 

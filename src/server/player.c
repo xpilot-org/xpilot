@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.18 2001/08/26 19:27:26 gkoopman Exp $
+/* $Id: player.c,v 5.19 2001/11/21 16:01:47 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -633,9 +633,9 @@ void Reset_all_players(void)
 	pl->best_lap = 0;
 	pl->last_lap = 0;
 	pl->last_lap_time = 0;
-	pl->frame_last_busy = frame_loops;
 	if (!BIT(pl->status, PAUSE)) {
 	    pl->mychar = ' ';
+	    pl->frame_last_busy = frame_loops;
 	    pl->life = World.rules->lives;
 	    if (BIT(World.rules->mode, TIMING)) {
 		pl->count = RECOVERY_DELAY;
