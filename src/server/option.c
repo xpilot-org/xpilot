@@ -1,4 +1,4 @@
-/* $Id: option.c,v 5.10 2001/05/28 16:28:59 bertg Exp $
+/* $Id: option.c,v 5.11 2001/06/01 15:20:02 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -48,9 +48,33 @@
 char option_version[] = VERSION;
 
 
+/*
+ * This module implements an in memory server option database.
+ * Each option is made up by its names (one or two) and its
+ * value.  The names are stored together with a pointer to
+ * their value representation in a hash table.
+ */
+
+
+/* size of the hash table.  must be prime. */
 #define	HASH_SIZE	317
 
 
+/*
+ * Define value representation structure which holds:
+ *	a pointer to the string representation of an option value.
+ *	a flag which is true if the value was set with override.
+ *	an enum which represents the origin of the option value:
+ *		where origins can be one of {map, defaultsfile, command line}.
+ *	a pointer to an option description structure.
+ *	a reference count which will be either zero, one or two.
+ * This structure is automatically deallocated when its reference count
+ * drops to zero.
+ * The option description pointer may be NULL for undefined options.
+ * The string value pointer is usually dynamically allocated, but
+ * in theory (not yet in practice) could also point to a static string
+ * if this option refers to a valString with a static default value.
+ */
 typedef struct _hash_value hash_value;
 struct _hash_value {
     char	*value;
@@ -61,6 +85,12 @@ struct _hash_value {
 };
 
 
+/*
+ * Define option name structure which holds a pointer
+ * to the value structure.  More than one (two) different
+ * name structures may point to the same value structure
+ * if the same option has two different names.
+ */
 typedef struct _hash_node hash_node;
 struct _hash_node {
     hash_node	*next;
@@ -69,6 +99,9 @@ struct _hash_node {
 };
 
 
+/*
+ * Define memory for hash table along with some statistics.
+ */
 static int hash_nodes_allocated;
 static int hash_nodes_freed;
 static int hash_values_allocated;
@@ -109,17 +142,15 @@ static int Option_hash_string(const char *name)
  */
 static void Option_free_value(hash_value* val)
 {
-    if (val->refcount <= 0) {
-	error("Illegal refcount in free_value");
-	return;
+    if (val->refcount > 0) {
+	val->refcount--;
     }
-    val->refcount--;
     if (val->refcount == 0) {
 	if (val->value) {
 	    if (!val->desc || val->value != val->desc->defaultValue) {
 		free(val->value);
-		val->value = NULL;
 	    }
+	    val->value = NULL;
 	}
 	free(val);
 	hash_values_freed++;
@@ -129,38 +160,32 @@ static void Option_free_value(hash_value* val)
 
 /*
  * Allocate a new option hash value and fill in its values.
+ * The option value string representation is either derived
+ * from the value parameter, or else from the option description
+ * default value pointer.
  */
 static hash_value *Option_allocate_value(
 	const char	*value,
 	option_desc	*desc,
 	optOrigin	origin)
 {
-    hash_value	*tmp = (hash_value *)malloc(sizeof(hash_value));
+    hash_value	*tmp = (hash_value *)xp_safe_malloc(sizeof(hash_value));
 
-    if (tmp == NULL) {
-	error("Not enough memory");
-    }
-    else {
-	tmp->desc = desc;
-	tmp->override = 0;
-	tmp->origin = origin;
-	tmp->refcount = 0;
-	if (value == NULL) {
-	    if (desc != NULL && desc->defaultValue != NULL) {
-		tmp->value = xp_safe_strdup(desc->defaultValue);
-	    }
-	    else {
-		tmp->value = NULL;
-	    }
+    tmp->desc = desc;
+    tmp->override = 0;
+    tmp->origin = origin;
+    tmp->refcount = 0;
+    if (value == NULL) {
+	if (desc != NULL && desc->defaultValue != NULL) {
+	    /* might also simply point to default value instead. */
+	    tmp->value = xp_safe_strdup(desc->defaultValue);
 	}
 	else {
-	    tmp->value = xp_strdup(value);
-	    if (tmp->value == NULL) {
-		error("Not enough memory");
-		free(tmp);
-		tmp = NULL;
-	    }
+	    tmp->value = NULL;
 	}
+    }
+    else {
+	tmp->value = xp_safe_strdup(value);
     }
 
     if (tmp) {
@@ -180,6 +205,10 @@ static void Option_free_node(hash_node* node)
 	Option_free_value(node->value);
 	node->value = NULL;
     }
+    if (node->name) {
+	free(node->name);
+	node->name = NULL;
+    }
     node->next = NULL;
     free(node);
     hash_nodes_freed++;
@@ -191,25 +220,13 @@ static void Option_free_node(hash_node* node)
  */
 static hash_node *Option_allocate_node(const char *name, hash_value *value)
 {
-    hash_node	*tmp = (hash_node *)malloc(sizeof(hash_node));
+    hash_node	*tmp = (hash_node *)xp_safe_malloc(sizeof(hash_node));
 
-    if (tmp == NULL) {
-	error("Not enough memory");
-    }
-    else {
-	tmp->next = NULL;
-	tmp->value = value;
-	tmp->name = xp_strdup(name);
-	if (tmp->name == NULL) {
-	    error("Not enough memory");
-	    free(tmp);
-	    tmp = NULL;
-	}
-	else {
-	    if (tmp->value) {
-		tmp->value->refcount++;
-	    }
-	}
+    tmp->next = NULL;
+    tmp->value = value;
+    tmp->name = xp_safe_strdup(name);
+    if (tmp->value) {
+	tmp->value->refcount++;
     }
 
     if (tmp) {
@@ -230,9 +247,8 @@ static void Option_add_node(hash_node *node)
 
     for (np = Option_hash_array[ix]; np; np = np->next) {
 	if (!strcasecmp(node->name, np->name)) {
-	    error("Option_add_node node exists (%s, %s)\n",
+	    fatal("Option_add_node node exists (%s, %s)\n",
 		    node->name, np->name);
-	    exit(1);
 	}
     }
 
@@ -297,7 +313,7 @@ static const char* Origin_name(optOrigin opt_origin)
 
 
 /*
- * Modify the value for a hash node.
+ * Modify the value for a hash node if permissions allow us to do so.
  */
 static void Option_change_node(
 	hash_node	*node,
@@ -309,9 +325,12 @@ static void Option_change_node(
     bool	set_ok = FALSE;
 
     if (node->value == NULL) {
+	/* permit if option has no default value. */
 	set_ok = TRUE;
     }
     else {
+
+	/* check option description permissions. */
 	if (node->value->desc != NULL) {
 	    option_desc	*desc = node->value->desc;
 	    if ((desc->flags & opt_origin) == 0) {
@@ -352,8 +371,7 @@ static void Option_change_node(
 			break;
 
 		    default:
-			error("unknown node->value origin in set value");
-			exit(1);
+			fatal("unknown node->value origin in set value");
 		}
 		break;
 
@@ -382,14 +400,12 @@ static void Option_change_node(
 			break;
 
 		    default:
-			error("unknown node->value origin in set value");
-			exit(1);
+			fatal("unknown node->value origin in set value");
 		}
 		break;
 
 	    default:
-		error("unknown opt_origin in set value");
-		exit(1);
+		fatal("unknown opt_origin in set value");
 	}
     }
 
@@ -397,8 +413,7 @@ static void Option_change_node(
 	if (node->value == NULL) {
 	    node->value = Option_allocate_value(value, NULL, opt_origin);
 	    if (node->value == NULL) {
-		error("Not enough memory.");
-		exit(1);
+		fatal("Not enough memory.");
 	    }
 	    else {
 		node->value->refcount++;
@@ -415,7 +430,7 @@ static void Option_change_node(
 		node->value->value = NULL;
 	    }
 	    else {
-		node->value->value = xp_strdup(value);
+		node->value->value = xp_safe_strdup(value);
 	    }
 	}
 	node->value->override = override;
@@ -431,11 +446,9 @@ static void Option_change_node(
 
 
 /*
- * Scan through the hash table of option name-value pairs looking for an option
- * with the specified name; if found, and if override is true, change to the
- * new value; if found and override is not true, do nothing. If not found, add
- * to the hash table regardless of override.   Either way, if desc is nonzero,
- * it is attached to the name-value pair - this will only happen once anyway.
+ * Scan through the hash table of option name-value pairs looking for
+ * an option with the specified name; if found call Option_change_node
+ * to set option to the new value if permissions allow us to do so.
  */
 void Option_set_value(
 	const char	*name,
@@ -462,6 +475,8 @@ void Option_set_value(
     if (!vp) {
 	exit(1);
     }
+    vp->override = override;
+
     np = Option_allocate_node(name, vp);
     if (!np) {
 	exit(1);
@@ -474,7 +489,7 @@ void Option_set_value(
 
 /*
  * Return the value of the specified option,
- * or (char *)0 if there is no value for that option.
+ * or NULL if there is no value for that option.
  */
 char *getOption(const char *name)
 {
@@ -492,7 +507,7 @@ char *getOption(const char *name)
 
 
 /*
- * Free all hashed options related dynamically allocated memory.
+ * Free all option hash table related dynamically allocated memory.
  */
 void Options_hash_free(void)
 {
@@ -559,6 +574,75 @@ void Options_hash_performance(void)
 }
 
 
+static bool Convert_value_to_int(const char *value_str, int *int_ptr)
+{
+    char	*end_ptr = NULL;
+    long	value;
+    bool	result;
+
+    /* base 0 has special meaning. */
+    value = strtol(value_str, &end_ptr, 0);
+
+    /* store value regardless of error. */
+    *int_ptr = (int) value;
+
+    /* if at least one digit was found we're satisfied. */
+    if (end_ptr > value_str) {
+	result = TRUE;
+    } else {
+	result = FALSE;
+    }
+
+    return result;
+}
+
+
+static bool Convert_value_to_float(const char *value_str, DFLOAT *float_ptr)
+{
+    char	*end_ptr = NULL;
+    double	value;
+    bool	result;
+
+    value = strtod(value_str, &end_ptr);
+
+    /* store value regardless of error. */
+    *float_ptr = (DFLOAT) value;
+
+    /* if at least one digit was found we're satisfied. */
+    if (end_ptr > value_str) {
+	result = TRUE;
+    } else {
+	result = FALSE;
+    }
+
+    return result;
+}
+
+
+static bool Convert_value_to_bool(const char *value_str, bool *bool_ptr)
+{
+    bool	result;
+
+    if (!strcasecmp(value_str, "yes")
+	|| !strcasecmp(value_str, "on")
+	|| !strcasecmp(value_str, "true")) {
+	*bool_ptr = TRUE;
+	result = TRUE;
+    }
+    else if (!strcasecmp(value_str, "no")
+	     || !strcasecmp(value_str, "off")
+	     || !strcasecmp(value_str, "false")) {
+	*bool_ptr = FALSE;
+	result = TRUE;
+    }
+    else {
+	result = FALSE;
+    }
+
+    return result;
+}
+
+
 /*
  * Set the option description variable.
  */
@@ -588,7 +672,7 @@ static void Option_parse_node(hash_node *np)
 	    return;
 	}
 	else {
-	    abort();
+	    dumpcore("Hashed option %s has no value", np->name);
 	}
     }
 
@@ -599,9 +683,13 @@ static void Option_parse_node(hash_node *np)
 
     case valInt:
 	{
-	    int	*ptr = (int *)desc->variable;
+	    int		*ptr = (int *)desc->variable;
 
-	    *ptr = atoi(value);
+	    if (Convert_value_to_int(value, ptr) != TRUE) {
+		warn("%s value '%s' not an integral number.",
+			np->name, value);
+		Convert_value_to_int(desc->defaultValue, ptr);
+	    }
 	    break;
 	}
 
@@ -609,7 +697,11 @@ static void Option_parse_node(hash_node *np)
 	{
 	    DFLOAT	*ptr = (DFLOAT *)desc->variable;
 
-	    *ptr = atof(value);
+	    if (Convert_value_to_float(value, ptr) != TRUE) {
+		warn("%s value '%s' not a number.",
+			np->name, value);
+		Convert_value_to_float(desc->defaultValue, ptr);
+	    }
 	    break;
 	}
 
@@ -617,17 +709,10 @@ static void Option_parse_node(hash_node *np)
 	{
 	    bool	*ptr = (bool *)desc->variable;
 
-	    if (!strcasecmp(value, "yes")
-		|| !strcasecmp(value, "on")
-		|| !strcasecmp(value, "true"))
-		*ptr = true;
-	    else if (!strcasecmp(value, "no")
-		     || !strcasecmp(value, "off")
-		     || !strcasecmp(value, "false"))
-		*ptr = false;
-	    else {
-		error("Invalid boolean value for %s - %s\n",
-		      desc->name, value);
+	    if (Convert_value_to_bool(value, ptr) != TRUE) {
+		warn("%s value '%s' not a boolean.",
+			np->name, value);
+		Convert_value_to_bool(desc->defaultValue, ptr);
 	    }
 	    break;
 	}
@@ -643,8 +728,15 @@ static void Option_parse_node(hash_node *np)
 		      desc->name, value);
 		break;
 	    }
-	    ptr->x = atoi(value);
-	    ptr->y = atoi(++s);
+	    if (Convert_value_to_int(value, &(ptr->x)) != TRUE ||
+		Convert_value_to_int(s + 1, &(ptr->y)) != TRUE) {
+		warn("%s value '%s' not a valid position.",
+			np->name, value);
+		value = desc->defaultValue;
+		s = strchr(value, ',');
+		Convert_value_to_int(value, &(ptr->x));
+		Convert_value_to_int(s + 1, &(ptr->y));
+	    }
 	    break;
 	}
 
@@ -652,27 +744,36 @@ static void Option_parse_node(hash_node *np)
 	{
 	    char	**ptr = (char **)desc->variable;
 
-	    *ptr = xp_strdup(value);
-	    if (*ptr == NULL) {
-		error("Not enough memory");
-		exit(1);
-	    }
+	    *ptr = xp_safe_strdup(value);
 	    break;
 	}
 
     case valSec:
 	{
-	    int	*ptr = (int *)desc->variable;
+	    int		*ptr = (int *)desc->variable;
+	    DFLOAT	seconds;
 
-	    *ptr = (int)(atof(value) * FPS);
+	    if (Convert_value_to_float(value, &seconds) != TRUE) {
+		warn("%s value '%s' not a number.",
+			np->name, value);
+		Convert_value_to_float(desc->defaultValue, &seconds);
+	    }
+	    *ptr = (int)(seconds * FPS);
 	    break;
 	}
 
     case valPerSec:
 	{
 	    DFLOAT	*ptr = (DFLOAT *)desc->variable;
+	    DFLOAT	seconds;
 
-	    *ptr = (DFLOAT)(atof(value) / FPS);
+	    if (Convert_value_to_float(value, &seconds) != TRUE) {
+		warn("%s value '%s' not a number.",
+			np->name, value);
+		Convert_value_to_float(desc->defaultValue, &seconds);
+	    }
+
+	    *ptr = (DFLOAT)(seconds / FPS);
 	    break;
 	}
     }
@@ -695,13 +796,19 @@ void Options_parse(void)
      * frames per second for computing valSec and valPerSec.
      */
     if ((fpsstr = getOption("framesPerSecond")) != NULL) {
-	framesPerSecond = atoi(fpsstr);
+	int		frames;
+
+	if (Convert_value_to_int(fpsstr, &frames) != TRUE) {
+	    warn("Invalid framesPerSecond specification '%s'.", fpsstr);
+	}
+	else {
+	    framesPerSecond = frames;
+	}
     }
+
     if (FPS <= 0) {
-	errno = 0;
-	error("Can't run with %d frames per second, should be positive\n",
+	fatal("Can't run with %d frames per second, should be positive\n",
 	    FPS);
-	End_game();
     }
 
     for (i = 0; i < HASH_SIZE; i++) {
