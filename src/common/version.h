@@ -28,15 +28,15 @@
 #if defined(__hpux)
 #   pragma COPYRIGHT_DATE	"1991-2001"
 #   pragma COPYRIGHT		"Bjørn Stabell, Ken Ronny Schouten, Bert Gijsbers & Dick Balaska"
-#   pragma VERSIONID		"XPilot 4.5.0beta"
+#   pragma VERSIONID		"XPilot 4.5.0"
 #endif
 
-#define VERSION			"4.5.0beta"
+#define VERSION			"4.5.0"
 #ifdef	_WINDOWS
-#define	TITLE			"4.5.0beta-NT13"
+#define	TITLE			"4.5.0-NT13"
 #define	VERSION_WINDOWS	"13"
 #else
-#define TITLE			"XPilot 4.5.0beta"
+#define TITLE			"XPilot 4.5.0"
 #endif
 #define AUTHORS			"Bjørn Stabell, Ken Ronny Schouten, Bert Gijsbers & Dick Balaska"
 #define COPYRIGHT		"Copyright © 1991-2001 by Bjørn Stabell, Ken Ronny Schouten, Bert Gijsbers & Dick Balaska"
