@@ -72,6 +72,7 @@ static void Receive_init(void)
     receive_tbl[PKT_DESTRUCT]	= Receive_destruct;
     receive_tbl[PKT_FUEL]	= Receive_fuel;
     receive_tbl[PKT_CANNON]	= Receive_cannon;
+    receive_tbl[PKT_TARGET]	= Receive_target;
     receive_tbl[PKT_RADAR]	= Receive_radar;
     receive_tbl[PKT_RELIABLE]	= Receive_reliable;
     receive_tbl[PKT_QUIT]	= Receive_quit;
@@ -1204,6 +1205,26 @@ int Receive_cannon(void)
 	return 1;
     }
     if ((n = Handle_cannon(num, dead_time)) == -1) {
+	return -1;
+    }
+    return 1;
+}
+
+int Receive_target(void)
+{
+    int			n;
+    unsigned short	num;
+    int			dead_time, damage;
+    unsigned char	ch;
+
+    if ((n = Packet_scanf(&rbuf, "%c%hu%d%d", &ch, 
+			  &num, &dead_time, &damage)) <= 0) {
+	return n;
+    }
+    if (ignore_frame != 0) {
+	return 1;
+    }
+    if ((n = Handle_target(num, dead_time, damage)) == -1) {
 	return -1;
     }
     return 1;

@@ -42,6 +42,9 @@ static int		num_bases = 0;
 static cannontime_t	*cannons = 0;
 static int		num_cannons = 0;
 
+static target_t		*targets = 0;
+static int		num_targets = 0;
+
 static checkpoint_t	checks[MAX_CHECKPOINT];
 
 static fuelstation_t *Fuelstation_by_pos(int x, int y)
@@ -65,6 +68,32 @@ int Fuel_by_pos(int x, int y)
 	return 0;
     }
     return fuelp->fuel;
+}
+
+int Target_alive(int x, int y)
+{
+    int 	i;
+
+    for (i = 0; i < num_targets; i++) {
+	if (targets[i].x == x && targets[i].y == y) {
+	    return targets[i].dead_time;
+	}
+    }
+    error("No targets at (%d,%d)", x, y);
+    return NULL;
+}
+
+int Target_by_pos(int x, int y)
+{
+    int 	i;
+
+    for (i = 0; i < num_targets; i++) {
+	if (targets[i].x == x && targets[i].y == y) {
+	    return targets[i].damage;
+	}
+    }
+    error("No targets at (%d,%d)", x, y);
+    return NULL;
 }
 
 int Handle_fuel(int ind, int fuel)
@@ -109,6 +138,18 @@ int Handle_cannon(int ind, int dead_time)
 	return 0;
     }
     cannons[ind].dead_time = dead_time;
+    return 0;
+}
+
+int Handle_target(unsigned short num, int dead_time, int damage)
+{
+    if (num < 0 || num >= num_targets) {
+	errno = 0;
+	error("Bad target index (%d)", num);
+	return 0;
+    }
+    targets[num].dead_time = dead_time;
+    targets[num].damage = damage;
     return 0;
 }
 
@@ -262,6 +303,7 @@ static int Map_init(void)
     num_fuels = 0;
     num_bases = 0;
     num_cannons = 0;
+    num_targets = 0;
     fuels = NULL;
     bases = NULL;
     cannons = NULL;
@@ -271,15 +313,19 @@ static int Map_init(void)
     types[SETUP_CANNON_RIGHT] = 2;
     types[SETUP_CANNON_DOWN] = 2;
     types[SETUP_CANNON_LEFT] = 2;
-    for (i = SETUP_BASE_LOWEST; i <= SETUP_BASE_HIGHEST; i++) {
+    for (i = SETUP_TARGET; i < SETUP_TARGET + 10; i++) {
 	types[i] = 3;
+    }
+    for (i = SETUP_BASE_LOWEST; i <= SETUP_BASE_HIGHEST; i++) {
+	types[i] = 4;
     }
     max = Setup->x * Setup->y;
     for (i = 0; i < max; i++) {
 	switch (types[Setup->map_data[i]]) {
 	case 1: num_fuels++; break;
 	case 2: num_cannons++; break;
-	case 3: num_bases++; break;
+	case 3: num_targets++; break;
+	case 4: num_bases++; break;
 	}
     }
     bases = (homebase_t *) malloc(num_bases * sizeof(homebase_t));
@@ -292,6 +338,11 @@ static int Map_init(void)
 	error("No memory for fuelstation info");
 	return -1;
     }
+    targets = (target_t *) malloc(num_targets * sizeof(target_t));
+    if (targets == NULL) {
+	error("No memory for targets info");
+	return -1;
+    }
     cannons = (cannontime_t *) malloc(num_cannons * sizeof(cannontime_t));
     if (cannons == NULL) {
 	error("No memory for cannon info");
@@ -300,8 +351,9 @@ static int Map_init(void)
     num_fuels = 0;
     num_bases = 0;
     num_cannons = 0;
+    num_targets = 0;
     for (i = 0; i < MAX_CHECKPOINT; i++) {
-	types[SETUP_CHECK + i] = 4;
+	types[SETUP_CHECK + i] = 5;
     }
     for (i = 0; i < max; i++) {
 	type = Setup->map_data[i];
@@ -319,6 +371,13 @@ static int Map_init(void)
 	    num_cannons++;
 	    break;
 	case 3:
+	    targets[num_targets].x = i / Setup->y;
+	    targets[num_targets].y = i % Setup->y;
+	    targets[num_targets].dead_time = 0;
+	    targets[num_targets].damage = 0;
+	    num_targets++;
+	    break;
+	case 4:
 	    bases[num_bases].x = i / Setup->y;
 	    bases[num_bases].y = i % Setup->y;
 	    bases[num_bases].id = -1;
@@ -326,7 +385,7 @@ static int Map_init(void)
 	    num_bases++;
 	    Setup->map_data[i] = type - (type % 10);
 	    break;
-	case 4:
+	case 5:
 	    checks[type - SETUP_CHECK].x = i / Setup->y;
 	    checks[type - SETUP_CHECK].y = i % Setup->y;
 	    Setup->map_data[i] = SETUP_CHECK;
@@ -351,6 +410,13 @@ static int Map_cleanup(void)
 	    fuels = NULL;
 	}
 	num_fuels = 0;
+    }
+    if (num_targets > 0) {
+	if (targets != NULL) {
+	    free(targets);
+	    targets = NULL;
+	}
+	num_targets = 0;
     }
     return 0;
 }

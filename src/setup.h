@@ -50,7 +50,8 @@
 #define SETUP_BASE_DOWN		50	/* + team number */
 #define SETUP_BASE_LEFT		60	/* + team number */
 #define SETUP_BASE_HIGHEST	69	/* highest base number */
-#define SETUP_CHECK		70	/* + check point number */
+#define SETUP_TARGET		70	/* + team number */
+#define SETUP_CHECK		80	/* + check point number */
 
 /*
  * Structure defining the server configuration, including the map layout.

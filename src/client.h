@@ -43,8 +43,15 @@ typedef struct {
 typedef struct {
     short	x,		/* Block index */
 		y,		/* Block index */
-		dead_time;	/* Frames inactive */
+                dead_time;	/* Frames inactive */
 } cannontime_t;
+
+typedef struct {
+    short	x,		/* Block index */
+		y;		/* Block index */
+    int		dead_time,	/* Frames inactive */
+                damage;		/* Damage to target */
+} target_t;
 
 typedef struct {
     short	x,		/* Block index */
@@ -165,9 +172,12 @@ typedef struct {
 extern client_t		client;
 
 int Fuel_by_pos(int x, int y);
+int Target_by_pos(int x, int y);
+int Target_alive(int x, int y);
 int Handle_fuel(int ind, int fuel);
 int Cannon_dead_time_by_pos(int x, int y);
 int Handle_cannon(int ind, int dead_time);
+int Handle_target(unsigned short num, int dead_time, int damage);
 int Base_team_by_pos(int x, int y);
 int Base_id_by_pos(int x, int y);
 int Handle_base(int id, int ind);

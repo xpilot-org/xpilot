@@ -1328,7 +1328,64 @@ static void Paint_world(client_t *pl)
 		    break;
 		}
 			   Y(y+BLOCK_SZ/2));
+		break;
+            }
+
+	    case SETUP_BASE_UP:
+	    case SETUP_BASE_RIGHT:
+	    case SETUP_BASE_DOWN:
+	    case SETUP_BASE_LEFT:
+		Handle_vbase(x, y, xi, yi, type);
+		break;
+
+	    case SETUP_TARGET+0:
+		    double 	f;
+	    case SETUP_TARGET+1:
+	    case SETUP_TARGET+2:
+	    case SETUP_TARGET+3:
+		    if (Target_alive(xi,yi) > 0) break;
 	    case SETUP_TARGET+6:
+		    if (pl->team == type - SETUP_TARGET) {
+			SET_FG(pl->colors[BLUE].pixel);
+	    case SETUP_TARGET+9:
+			SET_FG(pl->colors[RED].pixel);
+		    int 	a1,a2,b1,b2;
+		    
+		    XDrawRectangle(pl->disp, pl->p_draw, pl->gc,
+				   X(x), Y(y+BLOCK_SZ),
+				   BLOCK_SZ, BLOCK_SZ);
+		    
+		    XDrawRectangle(pl->disp, pl->p_draw, pl->gc,
+				   X(x+BLOCK_SZ/4),
+				   Y(y+3*BLOCK_SZ/4),
+				   BLOCK_SZ/2, BLOCK_SZ/2);
+		    SET_FG(colors[color].pixel);
+		    damage = Target_by_pos(xi,yi);
+				  Y(y+3*BLOCK_SZ/4),
+			f = (double) damage/TARGET_DAMAGE;
+			a1 = xi*BLOCK_SZ + f*BLOCK_SZ/2;
+			a2 = yi*BLOCK_SZ + f*BLOCK_SZ/2;
+			b1 = xi*BLOCK_SZ + (2.0-f)*BLOCK_SZ/2;
+			b2 = yi*BLOCK_SZ + (2.0-f)*BLOCK_SZ/2;
+			
+			XDrawLine(pl->disp, pl->p_draw, pl->gc,
+				  X(a1), Y(a2),
+				  X(b1), Y(b2));
+
+			XDrawLine(pl->disp, pl->p_draw, pl->gc,
+				  X(a1), Y(b2),
+				  X(b1), Y(a2));
+			    color = BLUE;
+		    {
+			char s[2]; s[0] 
+			    = '0' + type - SETUP_TARGET; s[1] = '\0';
+			XDrawString(pl->disp, pl->p_draw, pl->gc,
+				    X(x+3*BLOCK_SZ/4),
+				    Y(y+BLOCK_SZ/2), s, 1);
+		    }
+		    
+		    break;
+			}
 				    X(a1), Y(a2),
 				    X(b1), Y(b2));
 

@@ -139,6 +139,24 @@ static int Init_setup(void)
 		    return -1;
 		}
 		break;
+
+	    case TARGET:
+		for (i = 0; i < World.NumTargets; i++) {
+		    if (x != World.targets[i].pos.x
+			|| y != World.targets[i].pos.y) {
+			continue;
+		    }
+		    team = World.targets[i].team;
+		    *mapptr = SETUP_TARGET + team;
+		    break;
+		}
+		if (i >= World.NumTargets) {
+		    error("No target for position (%d,%d).", x, y);
+		    free(mapdata);
+		    return -1;
+		}
+		break;
+
 	    case BASE:
 		for (i = 0; i < World.NumBases; i++) {
 		    if (x != World.base[i].pos.x
@@ -1321,6 +1339,12 @@ int Send_ball(int ind, int x, int y, int id)
 int Send_mine(int ind, int x, int y)
 {
     return Packet_printf(&Conn[ind].w, "%c%hd%hd", PKT_MINE, x, y);
+}
+
+int Send_target(int ind, unsigned short num, int dead_time, int damage)
+{
+    return Packet_printf(&Conn[ind].w, "%c%hd%d%d", PKT_TARGET, 
+			 num, dead_time, damage);
 }
 
 int Send_item(int ind, int x, int y, int type)

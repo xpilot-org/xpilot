@@ -46,6 +46,7 @@
 #define PKT_SHUTDOWN		19
 #define PKT_DESTRUCT		21
 #define PKT_RADAR		22
+#define PKT_TARGET		23
 #define PKT_KEYBOARD		24
 #define PKT_NODELAY		26
 #define PKT_SEND_BUFSIZE	27

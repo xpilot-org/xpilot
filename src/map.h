@@ -1,4 +1,4 @@
-/* $Id: map.h,v 1.3 1993/05/20 14:38:05 kenrsc Exp $
+/* $Id: map.h,v 1.4 1993/05/21 14:24:52 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -33,6 +33,7 @@
 #define ACWISE_GRAV		23
 #define WORMHOLE		24
 #define TREASURE		25
+#define	TARGET			26
 
 #define DIR_RIGHT		0
 #define DIR_UP			(RES/4)
@@ -103,6 +104,13 @@ typedef struct {
 } treasure_t;
 
 typedef struct {
+    ipos       pos;
+    u_short    team;
+    int        dead_time;
+    int        damage;
+} target_t;
+
+typedef struct {
     int		NumMembers;
     int		NumBases;
 } team_t;
@@ -137,6 +145,8 @@ typedef struct {
     wormhole_t	*wormHoles;
     int		NumTreasures;
     treasure_t	*treasures;
+    int         NumTargets;
+    target_t    *targets;
 } World_map;
 
 #endif

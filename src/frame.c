@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 1.3 1993/05/20 14:38:02 kenrsc Exp $
+/* $Id: frame.c,v 1.4 1993/05/21 14:24:50 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 1.3 1993/05/20 14:38:02 kenrsc Exp $";
+    "@(#)$Id: frame.c,v 1.4 1993/05/21 14:24:50 kenrsc Exp $";
 #endif
 
 
@@ -136,6 +136,21 @@ static void Frame_cannon(int conn, int ind)
 	    if (World.cannon[i].dead_time <= 0) {
 		World.cannon[i].active = 1;
 	    }
+	}
+    }
+}
+
+static void Frame_target(int conn, int ind)
+{
+    player		*pl = Players[ind];
+    unsigned short	i;
+    
+    for (i = 0; i < World.NumTargets; i++) {
+	if (inview(pl,
+		   World.targets[i].pos.x * BLOCK_SZ + BLOCK_SZ / 2,
+		   World.targets[i].pos.y * BLOCK_SZ + BLOCK_SZ / 2)) {
+	    Send_target(conn, i, World.targets[i].dead_time,
+			World.targets[i].damage);
 	}
     }
 }
@@ -390,6 +405,7 @@ void Frame_update(void)
 	    Frame_shots(conn, ind);
 	    Frame_ships(conn, ind);
 	    Frame_radar(conn, ind);
+	    Frame_target(conn, ind);
 	}
 	Send_end_of_frame(conn);
     }

@@ -1,4 +1,4 @@
-/* $Id: const.h,v 1.3 1993/05/20 14:37:59 kenrsc Exp $
+/* $Id: const.h,v 1.4 1993/05/21 14:24:49 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -134,6 +134,9 @@
 #define RACE_PLAYER_FUEL	(500<<FUEL_SCALE_BITS)
 #define DEFAULT_PLAYER_FUEL	(1000<<FUEL_SCALE_BITS)
 #define FUEL_NOTIFY             (16*FPS)
+
+#define TARGET_DEAD_TIME       1000
+#define TARGET_DAMAGE          (200*FUEL_SCALE_FACT)
 
 #define LG2_MAX_AFTER_BURNER    4
 #define ALT_SPARK_MASS_FACT     4.2

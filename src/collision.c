@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.3 1993/05/20 14:37:58 kenrsc Exp $
+/* $Id: collision.c,v 1.4 1993/05/21 14:24:48 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.3 1993/05/20 14:37:58 kenrsc Exp $";
+    "@(#)$Id: collision.c,v 1.4 1993/05/21 14:24:48 kenrsc Exp $";
 #endif
 
 #define in_range(o1, o2, r)	\
@@ -317,6 +317,20 @@ static void PlayerCollision(void)
 			 * by the player.  Also, should be called for every
 			 * block the fighter has been into this tick.
 			 */
+		    case TARGET:
+			{
+			    target_t *targ = World.targets;
+			    int t = World.NumTargets;
+			    while (t--)
+				{
+				    if (targ->pos.x == x && targ->pos.y == y)
+					break;
+				    targ++;
+				}
+			    if (targ->dead_time > 0)
+				break;
+			}
+
 		    case FUEL:
 		    case FILLED:
 		    case FILLED_NO_DRAW:
@@ -768,6 +782,80 @@ static void WallCollide(object *obj, int x, int y,
 		    }	
 		}
 	    }
+	} else if (type == TARGET) {
+	    /* shot hit a target */
+	    target_t *targ = World.targets;
+	    int t = World.NumTargets, j;
+	    int win_score = 0, lose_score = 0, sc;
+	    int nobody_flag = 0;
+
+	    while (t--)
+		{
+		    if (targ->pos.x == x && targ->pos.y == y)
+			break;
+		    targ++;
+		}
+
+	    /* is target currently present? */
+	    if (targ->dead_time > 0)
+		return;
+	    obj->life = 0;
+	    /* a normal shot or a direct mine hit work, cannons don't */
+	    if (!BIT(obj->type, KILLING_SHOTS|OBJ_MINE) & (~OBJ_CANNON_SHOT))
+		return;
+	    killer = GetInd[obj->id];
+	    if (targ->team == Players[killer]->team)
+		return;
+
+	    switch(obj->type)
+		{
+		case OBJ_SHOT:
+		    targ->damage += ED_SHOT_HIT;
+		    break;
+		case OBJ_SMART_SHOT: case OBJ_TORPEDO: case OBJ_HEAT_SHOT:
+		    targ->damage += ED_SMART_SHOT_HIT;
+		    break;
+		case OBJ_MINE:
+		    targ->damage = 0;
+		    break;
+		}
+
+	    if (targ->damage > 0)
+		return;
+	    targ->damage = TARGET_DAMAGE;
+	    targ->dead_time = TARGET_DEAD_TIME;
+
+	    sprintf(msg, "%s blew up team %d's target.",
+		    Players[killer]->name, (int) targ->team);
+	    Set_message(msg);
+
+	    Explode_object(x*BLOCK_SZ + BLOCK_SZ/2, y*BLOCK_SZ + BLOCK_SZ/2,
+			   0, RES, 200);
+	    for (j = 0; j < NumPlayers; j++)
+		{
+		    if (Players[j]->team == targ->team)
+			{
+			    lose_score += Players[j]->score;
+			    nobody_flag = 1;
+			}
+		    else if (Players[j]->team == Players[killer]->team)
+			win_score += Players[j]->score;
+		}
+
+	    if (!nobody_flag) return;
+	    sc = Rate(win_score, lose_score);
+	    for (j = 0; j < NumPlayers; j++)
+		{
+		    if (Players[j]->team == targ->team)
+			{
+			    SCORE(j, -sc);
+			}
+		    else if (Players[j]->team == Players[killer]->team &&
+			     (Players[j]->team != 0 || j == killer))
+			{
+			    SCORE(j, sc);
+			}
+		}
 	} else if (type == FUEL || type == FILLED || type == FILLED_NO_DRAW)
 	    obj->life = 0;
 	else {

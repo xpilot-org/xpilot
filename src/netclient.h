@@ -46,6 +46,7 @@ int Receive_player(void);
 int Receive_score(void);
 int Receive_fuel(void);
 int Receive_cannon(void);
+int Receive_target(void);
 int Receive_base(void);
 int Receive_reliable(void);
 int Receive_quit(void);

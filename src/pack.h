@@ -1,4 +1,4 @@
-/* $Id: pack.h,v 1.2 1993/05/18 16:49:19 kenrsc Exp $
+/* $Id: pack.h,v 1.3 1993/05/21 14:24:57 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,7 +20,7 @@
 #define SERVER_PORT	15345		/* Port which server listens to. */
 #define META_PORT	5500
 #define META_HOST	"xpilot.cs.uit.no"
-#define	MAGIC		0xACBDFE1UL	/* - Unique magic number - */
+#define	MAGIC		0xBA4FDE	/* - Unique magic number - */
 
 #define	MAX_STR_LEN	4096
 #define	MAX_ARG_LEN	256
