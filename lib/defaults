@@ -35,8 +35,8 @@ allowModifiers:         yes
 # Set the frames per second
 framesPerSecond:	14
 
-#
-password:	not
+# set this to a unique word and chmod 600 this file:
+# password: \override:  XXX
 
 maxUnshieldedWallBounceSpeed:		180
 maxShieldedWallBounceSpeed:		180
