@@ -1,4 +1,4 @@
-/* $Id: wildmap.c,v 5.2 2001/05/21 10:53:37 bertg Exp $
+/* $Id: wildmap.c,v 5.3 2001/05/24 20:08:52 bertg Exp $
  *
  * Wildmap, a random map generator for XPilot.  Copyright (C) 1993-2001 by
  *
@@ -1194,17 +1194,8 @@ static void Border_map(void)
     map.data[map.datasize] = '\0';
 }
 
-#undef NELEM
-#include "const.h"
-#include "error.h"
-#ifdef _WINDOWS
-/* i don't know why but it won't compile without these */
-#define SERVER
-#include "global.h"
-#endif
-#include "map.h"
-
-static void Dump_map(World_map *world, char **data)
+static void Dump_map(char *name, char *author, char **data,
+		     int *width_ptr, int *height_ptr)
 {
 #if 0
     printf("mapWidth:	%d\n", map.width);
@@ -1217,8 +1208,10 @@ static void Dump_map(World_map *world, char **data)
 #endif
 
     *data = map.data;
-    sprintf(world->name, "Wild Map %u", map.seed);
-    sprintf(world->author, "The Wild Map Generator 1.1");
+    *width_ptr = map.width;
+    *height_ptr = map.height;
+    sprintf(name, "Wild Map %u", map.seed);
+    sprintf(author, "The Wild Map Generator 1.1");
 }
 
 static void Picture_map(void)
@@ -1236,12 +1229,12 @@ static void Picture_map(void)
     sprintf(name, "wildmap.ppm");
     fp = fopen(name, "w");
     if (!fp) {
-	error(name);
+	perror(name);
 	return;
     }
     line = (unsigned char *)malloc(3 * map.width);
     if (!line) {
-	error("No memory for wildmap dump");
+	perror("No memory for wildmap dump");
 	fclose(fp);
 	return;
     }
@@ -1325,14 +1318,36 @@ static void Picture_map(void)
 #endif
 }
 
-int Wildmap(World_map *world, char **data)
+int Wildmap(
+	int width,
+	int height,
+	char *name,
+	char *author,
+	char **data,
+	int *width_ptr,
+	int *height_ptr)
 {
+    char	arg0[20];
+    char	arg1[20];
+    char	arg2[20];
+    char	arg3[20];
+    char	arg4[20];
+    char	*args[6];
+
+    sprintf(arg0, "%s", "xpilots.wildmap");
+    sprintf(arg1, "%s", "-mapWidth");
+    sprintf(arg2, "%d", width);
+    sprintf(arg3, "%s", "-mapHeight");
+    sprintf(arg4, "%d", height);
+    args[0] = arg0;
+    args[1] = arg1;
+    args[2] = arg2;
+    args[3] = arg3;
+    args[4] = arg4;
+    args[5] = NULL;
+
     Default_map();
-    Option_map(1, NULL);
-
-    map.width = world->x;
-    map.height = world->y;
-
+    Option_map(5, args);
     Alloc_map();
     Generate_map();
     Connect_map();
@@ -1340,9 +1355,9 @@ int Wildmap(World_map *world, char **data)
     Smooth_map();
     Decorate_map();
     Border_map();
-    Dump_map(world, data);
+    Dump_map(name, author, data, width_ptr, height_ptr);
     Picture_map();
- 
+
     return 0;
 }
 
