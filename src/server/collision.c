@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.32 2001/05/29 12:43:39 bertg Exp $
+/* $Id: collision.c,v 5.33 2001/05/29 19:05:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -29,6 +29,7 @@
 #include <time.h>
 #include <math.h>
 #include <limits.h>
+#include <assert.h>
 
 #ifdef _WINDOWS
 # include "NT/winServer.h"
@@ -1421,9 +1422,16 @@ static void AsteroidCollision(void)
     for (iter = List_begin(list); iter != List_end(list); LI_FORWARD(iter)) {
 	ast = LI_DATA(iter);
 
+	assert(BIT(ast->type, OBJ_ASTEROID));
+
 	if (ast->life <= 0) {
 	    continue;
 	}
+
+	assert(OBJ_X_IN_BLOCKS(ast) >= 0);
+	assert(OBJ_X_IN_BLOCKS(ast) < World.x);
+	assert(OBJ_Y_IN_BLOCKS(ast) >= 0);
+	assert(OBJ_Y_IN_BLOCKS(ast) < World.y);
 
 	Cell_get_objects(OBJ_X_IN_BLOCKS(ast), OBJ_Y_IN_BLOCKS(ast),
 			 ast->pl_radius / BLOCK_SZ + 1, 300,
@@ -1431,6 +1439,7 @@ static void AsteroidCollision(void)
 
 	for (j = 0; j < obj_count; j++) {
 	    obj = obj_list[j];
+	    assert(obj != NULL);
 	    if (obj->life <= 0)
 		continue;
 
