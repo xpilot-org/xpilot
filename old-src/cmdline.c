@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 1.9 1993/03/24 23:34:08 bjoerns Exp $
+/* $Id: cmdline.c,v 1.10 1993/03/25 22:08:06 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 1.9 1993/03/24 23:34:08 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 1.10 1993/03/25 22:08:06 bjoerns Exp $";
 #endif
 
 double		Gravity;		/* Power of gravity */
@@ -84,6 +84,7 @@ double		maxItemDensity;
 
 static optionDesc options[] = {
   { "help", "help", "Print out this message", "0", NULL, valInt },
+  { "version", "version", "Print version information", "0", NULL, valInt },
   { "gravity", "gravity", "Gravity strength", "-0.14", &Gravity, valReal },
   { "shipMass", "shipmass", "Mass of fighters", "20.0", &ShipMass, valReal },
   { "shotMass", "shotmass", "Mass of bullets", "0.1", &ShotsMass, valReal },
@@ -223,6 +224,11 @@ void Parser(int argc, char *argv[])
 	    exit(0);
 	}
 	
+	if (strncmp("-version", argv[i], 2) == 0) {
+	    puts(TITLE);
+	    exit(0);
+	}
+
 	if (argv[i][0] == '-' || argv[i][0] == '+') {
 	    for (j = 0; j < NUM_OPTIONS; j++) {
 		if (!strcasecmp(options[j].commandLineOption, argv[i] + 1)

@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.11 1993/03/24 22:22:27 bjoerns Exp $
+/* $Id: collision.c,v 1.12 1993/03/25 22:08:08 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.11 1993/03/24 22:22:27 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 1.12 1993/03/25 22:08:08 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	( \
@@ -133,6 +133,7 @@ void Check_collision(void)
 	    sprintf(msg, "%s left the known universe.", pl->name);
 	    Set_message(msg);
 	    SCORE(i, -Rate(WALL_RATING, pl->score));
+	    continue;
 	}
 
 	/* Player - player */
@@ -162,6 +163,8 @@ void Check_collision(void)
 			    if (BIT(pl->status, KILLED)) {
 				sprintf(msg, "%s and %s crashed.",
 					pl->name, Players[j]->name);
+				sc = Rate(pl->score, Players[j]->score) / 3;
+				SCORE(i, -sc); SCORE(j, -sc);
 			    } else {
 				sprintf(msg, "%s ran over %s.",
 					pl->name, Players[j]->name);
@@ -266,6 +269,8 @@ void Check_collision(void)
 	 * Collision between a player and an object.
 	 */
 	for (j=0; j<NumObjs; j++) {
+	    if (BIT(pl->status, KILLED))
+		break;
 	    if (Obj[j]->life <= 0)
 	        continue;
  
@@ -289,8 +294,7 @@ void Check_collision(void)
             }
             
 
-	    if (BIT(pl->status, KILLED)
-		|| (!in_range((object *)pl, Obj[j], range)))
+	    if (!in_range((object *)pl, Obj[j], range))
 		continue;
 
 	    if ((Obj[j]->type == OBJ_SPARK && Obj[j]->id == pl->id)
@@ -674,14 +678,13 @@ static void WallCollide(object *obj, int x, int y,
 	    if (obj->type == OBJ_BALL) {
 		int t;
 		for (t = 0; t < World.NumTreasures; t++) {
-		    if (World.treasures[t].pos.x == x
+		    if (World.treasures[t].have == true
+			&& World.treasures[t].pos.x == x
 			&& World.treasures[t].pos.y == y
-			&& World.treasures[t].have == true
+			&& obj->id != -1
 			&& (World.treasures[t].team
 			    == Players[GetInd[obj->id]]->team)) {
-
 			World.treasures[t].count = 10;
-			CLR_BIT(Players[GetInd[obj->id]]->have, OBJ_BALL);
 			obj->count = 0;
 		    }
 		}
