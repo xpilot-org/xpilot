@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 1.4 2001/05/14 19:35:37 bertg Exp $
+/* $Id: asteroid.c,v 1.5 2001/05/14 19:51:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -59,7 +59,30 @@ extern unsigned SPACE_BLOCKS;
 
 
 /* list containing pointers to all asteroids */
-list_t		Asteroid_list = NULL;
+static list_t	Asteroid_list = NULL;
+
+
+/*
+** Prototypes.
+*/
+static void Make_asteroid(DFLOAT x, DFLOAT y,
+			  int size, int dir,
+			  DFLOAT speed,
+			  DFLOAT split_speed);
+
+
+/*
+** Return the asteroid list.
+** Create one if needed.
+*/
+list_t Asteroid_get_list(void)
+{
+    if (Asteroid_list == NULL) {
+	Asteroid_list = List_new();
+    }
+
+    return Asteroid_list;
+}
 
 
 static bool Asteroid_add_to_list(object *ast)
@@ -89,7 +112,7 @@ static bool Asteroid_remove_from_list(object *ast)
 
     if (Asteroid_list != NULL) {
 	list_pos = List_find(Asteroid_list, ast);
-	if (list_pos != NULL && list_pos != List_end(Asteroid_list)) {
+	if (list_pos != List_end(Asteroid_list)) {
 	    List_erase(Asteroid_list, list_pos);
 	    result = true;
 	}
@@ -197,14 +220,20 @@ void Break_asteroid(int ind)
 		    3, 10);
     }
     sound_play_sensors(asteroid->pos.x, asteroid->pos.y, ASTEROID_BREAK_SOUND);
+
+    World.asteroids.num -= 1 << (asteroid->size - 1);
+
+    Asteroid_remove_from_list(asteroid);
 }
 
 
 /*
  * Creates an asteroid with the given characteristics.
  */
-void Make_asteroid(DFLOAT x, DFLOAT y, int size, int dir, DFLOAT speed,
-		   DFLOAT split_speed)
+static void Make_asteroid(DFLOAT x, DFLOAT y,
+			  int size, int dir,
+			  DFLOAT speed,
+			  DFLOAT split_speed)
 {
     object	*asteroid;
     DFLOAT	radius;
@@ -227,7 +256,7 @@ void Make_asteroid(DFLOAT x, DFLOAT y, int size, int dir, DFLOAT speed,
 	return;
     }
 
-    asteroid = Obj[NumObjs++];
+    asteroid = Obj[NumObjs];
     asteroid->color = WHITE;
     asteroid->id = -1;
     asteroid->team = TEAM_NOT_SET;
@@ -258,11 +287,16 @@ void Make_asteroid(DFLOAT x, DFLOAT y, int size, int dir, DFLOAT speed,
     asteroid->status = GRAVITY;
     CLEAR_MODS(asteroid->mods);
 
-    World.asteroids.num += 1 << (size - 1);
+    if (Asteroid_add_to_list(asteroid) == true) {
+	NumObjs++;
+	World.asteroids.num += 1 << (size - 1);
+    }
 }
 
-/* tries to place a new asteroid on the map
- * calls Make_asteroid() to actually create the new asteroid
+
+/*
+ * Tries to place a new asteroid on the map.
+ * Calls Make_asteroid() to actually create the new asteroid
  */
 void Place_asteroid(void)
 {
@@ -281,7 +315,7 @@ void Place_asteroid(void)
      * too much time on crowded maps */
     okay = false;
     for (place_count = 0; okay != true; place_count++) {
-	if (place_count >= 8) {
+	if (place_count >= 10) {
 	    return;
 	}
 	px = (int)(rfrac() * World.width);

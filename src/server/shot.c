@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.7 2001/05/14 19:32:45 bertg Exp $
+/* $Id: shot.c,v 5.8 2001/05/14 19:51:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1171,7 +1171,6 @@ void Delete_shot(int ind)
 
     case OBJ_ASTEROID:
 	Break_asteroid(ind);
-	World.asteroids.num -= 1 << (shot->size - 1);
 	break;
 
     case OBJ_BALL:
