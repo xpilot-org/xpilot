@@ -1,4 +1,4 @@
-/* $Id: winAbout.cpp,v 5.1 2002/06/15 18:16:31 dik Exp $
+/* $Id: winAbout.cpp,v 5.2 2002/06/15 21:35:22 dik Exp $
  * winAbout.cpp - XPilot.exe credits box
  *
  * This file contains the Windows about dialog and scrolling credits box.
@@ -25,14 +25,24 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 /*
- * $ Log: $
+ * $Log: winAbout.cpp,v $
+ * Revision 5.2  2002/06/15 21:35:22  dik
+ * Don't include includes if the symbols were already defined
+ * (winAbout may be included from XPwho).
+ *
  */
 
 #include "StdAfx.h"
-#include "draw.h"
-#include "winX_.h"
+#ifndef	DRAW_H
+	#include "draw.h"
+#endif
+#ifndef	_WINX__H_
+	#include "winX_.h"
+	#include "resource.h"
+#endif
 #include "winAbout.h"
 #include "../../common/version.h"
+
 /////////////////////////////////////////////////////////////////////////////
 
 #define	CR_WIDTH	crRect.Width()
