@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.7 1993/06/19 21:41:35 kenrsc Exp $
+/* $Id: netclient.c,v 3.8 1993/06/20 00:24:40 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -715,19 +715,19 @@ int Net_start(void)
 	}
 	break;
     }
-    client.packet_loss = 0;
-    client.packet_drop = 0;
-    client.packet_loop = 0;
-    if (BIT(client.instruments, SHOW_PACKET_LOSS_METER|SHOW_PACKET_DROP_METER|
+    packet_loss = 0;
+    packet_drop = 0;
+    packet_loop = 0;
+    if (BIT(instruments, SHOW_PACKET_LOSS_METER|SHOW_PACKET_DROP_METER|
 				SHOW_PACKET_DRAW_METER) != 0) {
-	if ((client.packet_measure = malloc(FPS)) == NULL) {
+	if ((packet_measure = malloc(FPS)) == NULL) {
 	    error("No memory for packet measurement");
-	    CLR_BIT(client.instruments, SHOW_PACKET_LOSS_METER|
+	    CLR_BIT(instruments, SHOW_PACKET_LOSS_METER|
 		    SHOW_PACKET_DROP_METER|SHOW_PACKET_DRAW_METER);
 	}
-	memset(client.packet_measure, PACKET_DRAW, FPS);
+	memset(packet_measure, PACKET_DRAW, FPS);
     } else {
-	client.packet_measure = NULL;
+	packet_measure = NULL;
     }
     errno = 0;
     return 0;
@@ -803,37 +803,37 @@ static void Net_measurement(long loop, int status)
     int			i;
     long		delta;
 
-    if (client.packet_measure == NULL) {
+    if (packet_measure == NULL) {
 	return;
     }
-    if ((delta = loop - client.packet_loop) < 0) {
+    if ((delta = loop - packet_loop) < 0) {
 	/*
 	 * Duplicate or out of order.
 	 */
 	return;
     }
     if (delta >= FPS) {
-	if (client.packet_loop == 0) {
-	    client.packet_loop = loop - (loop % FPS);
+	if (packet_loop == 0) {
+	    packet_loop = loop - (loop % FPS);
 	    return;
 	}
-	client.packet_loop = loop - (loop % FPS);
-	client.packet_loss = 0;
-	client.packet_drop = 0;
+	packet_loop = loop - (loop % FPS);
+	packet_loss = 0;
+	packet_drop = 0;
 	for (i = 0; i < FPS; i++) {
-	    switch (client.packet_measure[i]) {
+	    switch (packet_measure[i]) {
 	    case PACKET_LOSS:
-		client.packet_loss++;
+		packet_loss++;
 		continue;
 	    case PACKET_DROP:
-		client.packet_drop++;
+		packet_drop++;
 		break;
 	    }
-	    client.packet_measure[i] = PACKET_LOSS;
+	    packet_measure[i] = PACKET_LOSS;
 	}
-	delta = loop - client.packet_loop;
+	delta = loop - packet_loop;
     }
-    client.packet_measure[(int)delta] = status;
+    packet_measure[(int)delta] = status;
 }
 
 /*
@@ -1024,32 +1024,32 @@ int Receive_self(void)
     int			n;
     short		x, y, vx, vy, lock_id, lock_dist, fuel_sum, fuel_max;
     unsigned char	ch, dir, power, turnspeed, turnresistance,
-			lock_dir, check, cloaks, sensors, mines,
-			missiles, ecms, transporters, extra_shots, rear_shots,
-			after_burners, num_tanks, current_tank;
+    lock_dir, check, cloaks, sensors, mines,
+    missiles, ecms, transporters, extra_shots, rear_shots,
+    after_burners, num_tanks, current_tank;
 
     n = Packet_scanf(&rbuf, "%c" "%hd%hd%hd%hd%c" "%c%c%c"
-	"%hd%hd%c" "%c%c%c%c" "%c%c%c%c%c" "%c%c%c" "%hd%hd",
-	&ch,
-	&x, &y, &vx, &vy, &dir,
-	&power, &turnspeed, &turnresistance,
-	&lock_id, &lock_dist, &lock_dir,
-	&check, &cloaks, &sensors, &mines,
-	&missiles, &ecms, &transporters, &extra_shots, &rear_shots,
-	&after_burners, &num_tanks, &current_tank,
-	&fuel_sum, &fuel_max);
+		     "%hd%hd%c" "%c%c%c%c" "%c%c%c%c%c" "%c%c%c" "%hd%hd",
+		     &ch,
+		     &x, &y, &vx, &vy, &dir,
+		     &power, &turnspeed, &turnresistance,
+		     &lock_id, &lock_dist, &lock_dir,
+		     &check, &cloaks, &sensors, &mines,
+		     &missiles, &ecms, &transporters, &extra_shots, &rear_shots,
+		     &after_burners, &num_tanks, &current_tank,
+		     &fuel_sum, &fuel_max);
     if (n <= 0) {
 	return n;
     }
     n = Handle_self(x, y, vx, vy, dir,
-	(float) power,
-	(float) turnspeed,
-	(float) turnresistance / 255.0F,
-	lock_id, lock_dist, lock_dir,
-	check, cloaks, sensors, mines,
-	missiles, ecms, transporters, extra_shots, rear_shots,
-	after_burners, num_tanks, current_tank,
-	fuel_sum, fuel_max, rbuf.len);
+		    (float) power,
+		    (float) turnspeed,
+		    (float) turnresistance / 255.0F,
+		    lock_id, lock_dist, lock_dir,
+		    check, cloaks, sensors, mines,
+		    missiles, ecms, transporters, extra_shots, rear_shots,
+		    after_burners, num_tanks, current_tank,
+		    fuel_sum, fuel_max, rbuf.len);
     if (n == -1) {
 	return -1;
     }

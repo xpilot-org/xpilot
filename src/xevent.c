@@ -1,4 +1,4 @@
-/* $Id: xevent.c,v 3.3 1993/06/16 01:26:47 bjoerns Exp $
+/* $Id: xevent.c,v 3.4 1993/06/20 00:24:46 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,6 +19,7 @@
 #include "client.h"
 #include "xinit.h"
 #include "draw.h"
+#include "paint.h"
 #include "keys.h"
 #include "bit.h"
 #include "setup.h"
@@ -30,7 +31,7 @@ extern setup_t		*Setup;
 static BITV_DECL(keyv, NUM_KEYS);
 
 
-static keys_t Lookup_key(KeySym ks, client_t *pl, bool reset)
+static keys_t Lookup_key(KeySym ks, bool reset)
 {
     keys_t ret = KEY_DUMMY;
     static int i = 0;
@@ -38,9 +39,9 @@ static keys_t Lookup_key(KeySym ks, client_t *pl, bool reset)
     if (reset)
 	i = 0;
 
-    while (i < MAX_KEY_DEFS && pl->keyDefs[i].key) {
-	if (pl->keyDefs[i].keysym == ks) {
-	    ret = pl->keyDefs[i].key;
+    while (i < MAX_KEY_DEFS && keyDefs[i].key) {
+	if (keyDefs[i].keysym == ks) {
+	    ret = keyDefs[i].key;
 	    i++;
 	    break;
 	} else {
@@ -62,7 +63,7 @@ int Key_update(void)
     return Send_keyboard(keyv);
 }
 
-void Key_event(client_t *pl, XEvent *event)
+void Key_event(XEvent *event)
 {
     KeySym  	ks;
     keys_t	key;
@@ -70,19 +71,19 @@ void Key_event(client_t *pl, XEvent *event)
 
     ks = XLookupKeysym(&event->xkey, 0);
 
-    while ((key = Lookup_key(ks, pl, first_iteration)) != KEY_DUMMY) {
+    while ((key = Lookup_key(ks, first_iteration)) != KEY_DUMMY) {
 	first_iteration = False;
 	if (event->type == KeyPress) { /* --- KEYPRESS --- */
 	    BITV_SET(keyv, key);
 	    switch (key) {
 	    case KEY_ID_MODE:
-		TOGGLE_BIT(pl->instruments, SHOW_SHIP_NAME);
+		TOGGLE_BIT(instruments, SHOW_SHIP_NAME);
 		break;
 
 	    case KEY_REFUEL:
 	    case KEY_TANK_NEXT:
 	    case KEY_TANK_PREV:
-		pl->fuel.count = FUEL_NOTIFY;
+		fuelCount = FUEL_NOTIFY;
 		break;
 
 	    case KEY_SWAP_SETTINGS:
@@ -90,7 +91,7 @@ void Key_event(client_t *pl, XEvent *event)
 	    case KEY_DECREASE_POWER:
 	    case KEY_INCREASE_TURNSPEED:
 	    case KEY_DECREASE_TURNSPEED:
-		pl->control_count = CONTROL_DELAY;
+		control_count = CONTROL_DELAY;
 		break;
 
 	    default:
@@ -101,7 +102,7 @@ void Key_event(client_t *pl, XEvent *event)
 	    BITV_CLR(keyv, key);
 	    switch (key) {
 	    case KEY_REFUEL:
-		pl->fuel.count = FUEL_NOTIFY;
+		fuelCount = FUEL_NOTIFY;
 		break;
 
 	    default:
@@ -112,15 +113,15 @@ void Key_event(client_t *pl, XEvent *event)
     Net_key_change();
 }
 
-int xevent(client_t *pl)
+int xevent()
 {
     int			i, n;
     XEvent		event;
     XClientMessageEvent	*cmev;
 
-    n = XEventsQueued(pl->disp, QueuedAfterFlush);
+    n = XEventsQueued(disp, QueuedAfterFlush);
     for (i = 0; i < n; i++) {
-	XNextEvent(pl->disp, &event);
+	XNextEvent(disp, &event);
 
 	switch (event.type) {
 
@@ -136,61 +137,61 @@ int xevent(client_t *pl)
 
 	case KeyPress:
 	case KeyRelease:
-	    Key_event(pl, &event);
+	    Key_event(&event);
 	    break;
 
 	case ButtonPress:
-	    Expose_button_window(pl, BLACK, event.xbutton.window);
+	    Expose_button_window(BLACK, event.xbutton.window);
 	    break;
 
 	case ButtonRelease:
-	    Expose_button_window(pl, RED, event.xbutton.window);
-	    if (event.xbutton.window == pl->quit_b) {
+	    Expose_button_window(RED, event.xbutton.window);
+	    if (event.xbutton.window == quit_b) {
 		errno = 0;
 		error("Quit");
 		return -1;
 	    }
-	    else if (event.xbutton.window == pl->about_b)
-		About(pl, pl->about_b);
-	    else if (event.xbutton.window == pl->help_b)
-		Help(pl, pl->help_b);
-	    else if (event.xbutton.window == pl->about_close_b)
-		About(pl, pl->about_close_b);
-	    else if (event.xbutton.window == pl->about_next_b)
-		About(pl, pl->about_next_b);
-	    else if (event.xbutton.window == pl->about_prev_b)
-		About(pl, pl->about_prev_b);
-	    else if (event.xbutton.window == pl->help_close_b)
-		Help(pl, pl->help_close_b);
+	    else if (event.xbutton.window == about_b)
+		About(about_b);
+	    else if (event.xbutton.window == help_b)
+		Help(help_b);
+	    else if (event.xbutton.window == about_close_b)
+		About(about_close_b);
+	    else if (event.xbutton.window == about_next_b)
+		About(about_next_b);
+	    else if (event.xbutton.window == about_prev_b)
+		About(about_prev_b);
+	    else if (event.xbutton.window == help_close_b)
+		Help(help_close_b);
 	    break;
 
 	case Expose:
 	    if (event.xexpose.count > 0)	/* We don't want any */
 		break;				/* subarea exposures */
 
-	    if (event.xexpose.window == pl->players)
+	    if (event.xexpose.window == players)
 		scoresChanged++;
-	    else if (event.xexpose.window == pl->about_w)
-		Expose_about_window(pl);
-	    else if (event.xexpose.window == pl->help_w)
-		Expose_help_window(pl);
-	    else  if (event.xexpose.window == pl->radar)
-		Paint_world_radar(pl);
+	    else if (event.xexpose.window == about_w)
+		Expose_about_window();
+	    else if (event.xexpose.window == help_w)
+		Expose_help_window();
+	    else  if (event.xexpose.window == radar)
+		Paint_world_radar();
 	    else
-		Expose_button_window(pl, RED, event.xexpose.window);
+		Expose_button_window(RED, event.xexpose.window);
 	    break;
 
 	    /* Back in play */
 	case FocusIn:
-	    pl->gotFocus = true;
-	    XAutoRepeatOff(pl->disp);
+	    gotFocus = true;
+	    XAutoRepeatOff(disp);
 	    break;
 
 	    /* Probably not playing now */
 	case FocusOut:
 	case UnmapNotify:
-	    pl->gotFocus = false;
-	    XAutoRepeatOn(pl->disp);
+	    gotFocus = false;
+	    XAutoRepeatOn(disp);
 	    break;
 
 	case MappingNotify:

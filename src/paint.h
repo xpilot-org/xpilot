@@ -1,4 +1,4 @@
-/* $Id: paint.h,v 3.3 1993/06/14 08:41:04 bjoerns Exp $
+/* $Id: paint.h,v 3.4 1993/06/20 00:24:45 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -10,6 +10,14 @@
 
 #ifndef PAINT_H
 #define PAINT_H
+
+#include <X11/Intrinsic.h>
+#include <X11/Xlib.h>
+#include <X11/Xproto.h>
+#include "types.h"
+#include "dbuff.h"
+#include "keys.h"
+#include "client.h"
 
 void Add_message(char *message);
 int Handle_start(long server_loops);
@@ -40,5 +48,54 @@ int Handle_radar(int x, int y);
 int Handle_vcannon(int x, int y, int type);
 int Handle_vbase(int x, int y, int xi, int yi, int type);
 int Handle_message(char *msg);
+
+/*
+ * Global objects.
+ */
+
+/* The fonts used in the game */
+extern XFontStruct* gameFont;
+extern XFontStruct* messageFont;
+extern XFontStruct* scoreListFont;
+extern XFontStruct* buttonFont;
+extern XFontStruct* textFont;
+
+/* The name of the fonts used in the game */
+extern char gameFontName[FONT_LEN];
+extern char messageFontName[FONT_LEN];
+extern char scoreListFontName[FONT_LEN];
+extern char buttonFontName[FONT_LEN];
+extern char textFontName[FONT_LEN];
+
+extern Display	*disp;			/* Display of player (pointer) */
+extern short	about_page;		/* Which page is the player on? */
+extern u_short	team;			/* What team is the player on? */
+
+/* Display type */
+#define	DT_NONE			0
+#define	DT_HAVE_COLOR		1
+#define	DT_HAVE_PLANES		2
+#define	DT_IS_DISPLAY		4
+extern u_byte	disp_type;
+
+extern GC gc, gcm, gcr, gcb, gcp, gctxt;
+extern Window top, draw, radar, players;
+extern Pixmap	p_draw, p_radar, s_radar;
+extern long	dpl_1[2], dpl_2[2];	/* Used by radar hack */
+extern Window	quit_b,
+		about_b, about_w, about_close_b, about_next_b, about_prev_b,
+		help_b, help_w, help_close_b;
+extern XColor	colors[4];		/* Colors */
+extern Colormap	colormap;		/* Private colormap */
+extern bool	gotFocus;
+
+extern keydefs_t	keyDefs[MAX_KEY_DEFS];
+
+extern int	rplay_fd;		/* rplay UDP socket fd */
+extern other_t	*self;			/* player info */
+
+extern char	*mine_draw;		/* formula how to draw mines */
+
+extern dbuff_state_t   *dbuf_state;	/* Holds current dbuff state */
 
 #endif

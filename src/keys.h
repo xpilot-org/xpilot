@@ -1,4 +1,4 @@
-/* $Id: keys.h,v 3.1 1993/06/14 08:40:47 bjoerns Exp $
+/* $Id: keys.h,v 3.2 1993/06/20 00:24:39 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -10,6 +10,8 @@
 
 #ifndef KEYS_H
 #define KEYS_H
+
+#include <X11/Intrinsic.h>
 
 #define CONTROL_DELAY	100
 
@@ -57,5 +59,9 @@ typedef enum {
     NUM_KEYS		/* The number of different keys_t */
 } keys_t;
 
-#endif
+typedef struct {
+    KeySym	keysym;			/* Keysym-to-action array */
+    keys_t	key;
+} keydefs_t;
 
+#endif

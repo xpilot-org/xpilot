@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.14 1993/06/19 21:41:43 kenrsc Exp $
+/* $Id: paint.c,v 3.15 1993/06/20 00:24:42 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -32,14 +32,14 @@
 #include "net.h"
 #include "netclient.h"
 
-#define X(co)  ((int) ((co) - pl->world.x))
-#define Y(co)  ((int) (FULL - (co) + pl->world.y))
+#define X(co)  ((int) ((co) - world.x))
+#define Y(co)  ((int) (FULL - (co) + world.y))
 
 extern float  		tbl_sin[];
 extern wireobj		ships[];
 extern setup_t		*Setup;
 extern int		RadarHeight;
-extern score_object_t	score_objects[10];
+extern score_object_t	score_objects[MAX_SCORE_OBJECTS];
 extern int 		score_object;
 
 typedef struct {
@@ -149,14 +149,71 @@ static int		 num_debris[DEBRIS_TYPES],
 # define PAINT_FREE	1
 #endif
 #if PAINT_FREE
-# define RELEASE(P,N,M)	(free(P), (M) = 0, (N) = 0)
+# define RELEASE(P, N, M)	(free(P), (M) = 0, (N) = 0)
 #else
-# define RELEASE(P,N,M)	((N) = 0)
+# define RELEASE(P, N, M)	((N) = 0)
 #endif
 
 /*
  * Globals.
  */
+XFontStruct* gameFont;		/* The fonts used in the game */
+XFontStruct* messageFont;
+XFontStruct* scoreListFont;
+XFontStruct* buttonFont;
+XFontStruct* textFont;
+char	gameFontName[FONT_LEN];	/* The fonts used in the game */
+char	messageFontName[FONT_LEN];
+char	scoreListFontName[FONT_LEN];
+char	buttonFontName[FONT_LEN];
+char	textFontName[FONT_LEN];
+
+Display	*disp;			/* Display of player (pointer) */
+short	about_page;		/* Which page is the player on? */
+u_short	team;			/* What team is the player on? */
+
+u_byte	disp_type;		/* Display type */
+
+GC		gc;		/* GC for the game area */
+GC		gcm;		/* GC for messages in the game area */
+GC		gcr;		/* GC for the radar */
+GC		gcb;		/* GC for the buttons */
+GC		gcp;		/* GC for the player list */
+GC		gctxt;		/* GC for the info/help text */
+
+Window	top;			/* Top-level window (topshell) */
+Window	draw;			/* Main play window */
+Pixmap	p_draw;			/* Saved pixmap for the drawing */
+					/* area (monochromes use this) */
+Window	radar;			/* Radar window */
+Window	players;		/* Player list window */
+Pixmap	p_radar, s_radar;	/* Pixmaps for the radar (implements */
+				/* the planes hack on the radar for */
+				/* monochromes) */
+long	dpl_1[2], dpl_2[2];	/* Used by radar hack */
+Window	quit_b;			/* Quit button */
+Window	help_b;			/* Help window button */
+Window	about_b;		/* About button */
+Window	help_w;			/* Help window */
+Window	about_w;		/* About window */
+Window	about_close_b;		/* About window's close button */
+Window	about_next_b;		/* About window's next button */
+Window	about_prev_b;		/* About window's previous button */
+Window	help_close_b;		/* Help window's close button */
+XColor	colors[4];		/* Colors */
+Colormap	colormap;	/* Private colormap */
+bool	gotFocus;
+
+dbuff_state_t   *dbuf_state;	/* Holds current dbuff state */
+
+keydefs_t keyDefs[MAX_KEY_DEFS];
+
+int	rplay_fd;		/* rplay UDP socket fd */
+
+other_t	*self;			/* player info */
+
+char	*mine_draw;		/* formula how to draw mines */
+
 static long		loops = 0,
 			start_loops,
 			end_loops;
@@ -185,34 +242,34 @@ static Pixel		current_foreground;
 #define RESET_FG()	(current_foreground = -1)
 #define SET_FG(PIXEL)				\
     if ((PIXEL) == current_foreground) ;	\
-    else XSetForeground(pl->disp, pl->gc, current_foreground = (PIXEL))
+    else XSetForeground(disp, gc, current_foreground = (PIXEL))
 
 #define FIND_NAME_WIDTH(other)						\
     if ((other)->name_width == 0) {					\
 	(other)->name_len = strlen((other)->name);			\
-	(other)->name_width = XTextWidth(pl->gameFont, (other)->name,	\
+	(other)->name_width = XTextWidth(gameFont, (other)->name,	\
 					 (other)->name_len);		\
     }
-#define CHAR_WIDTH	(pl->gameFont->max_bounds.width)
+#define CHAR_WIDTH	(gameFont->max_bounds.width)
 
 
 static void Rectangle_start(void)
 {
-    int			i;
+    int i;
 
     for (i = 0; i < NUM_COLORS; i++) {
 	num_rect[i] = 0;
     }
 }
 
-static void Rectangle_end(client_t *pl)
+static void Rectangle_end()
 {
-    int			i;
+    int i;
 
     for (i = 0; i < NUM_COLORS; i++) {
 	if (num_rect[i] > 0) {
-	    SET_FG(pl->colors[i].pixel);
-	    XDrawRectangles(pl->disp, pl->p_draw, pl->gc,
+	    SET_FG(colors[i].pixel);
+	    XDrawRectangles(disp, p_draw, gc,
 		rect_ptr[i], num_rect[i]);
 	    RELEASE(rect_ptr[i], num_rect[i], max_rect[i]);
 	}
@@ -245,14 +302,14 @@ static void Arc_start(void)
     }
 }
 
-static void Arc_end(client_t *pl)
+static void Arc_end()
 {
     int			i;
 
     for (i = 0; i < NUM_COLORS; i++) {
 	if (num_arc[i] > 0) {
-	    SET_FG(pl->colors[i].pixel);
-	    XDrawArcs(pl->disp, pl->p_draw, pl->gc,
+	    SET_FG(colors[i].pixel);
+	    XDrawArcs(disp, p_draw, gc,
 		arc_ptr[i], num_arc[i]);
 	    RELEASE(arc_ptr[i], num_arc[i], max_arc[i]);
 	}
@@ -290,14 +347,14 @@ static void Segment_start(void)
     }
 }
 
-static void Segment_end(client_t *pl)
+static void Segment_end()
 {
     int			i;
 
     for (i = 0; i < NUM_COLORS; i++) {
 	if (num_seg[i] > 0) {
-	    SET_FG(pl->colors[i].pixel);
-	    XDrawSegments(pl->disp, pl->p_draw, pl->gc,
+	    SET_FG(colors[i].pixel);
+	    XDrawSegments(disp, p_draw, gc,
 		seg_ptr[i], num_seg[i]);
 	    RELEASE(seg_ptr[i], num_seg[i], max_seg[i]);
 	}
@@ -335,55 +392,66 @@ static char *scroll(char *string, int start, int length)
 }
 #endif
 
-static void Paint_meter(client_t *pl,
-    int x, int y, char *title, int val, int max)
+#define METER_WIDTH		200
+#define METER_HEIGHT		8
+
+static void Paint_meter(int x, int y, char *title, int val, int max)
 {
-    SET_FG(pl->colors[RED].pixel);
-    XFillRectangle(pl->disp, pl->p_draw, pl->gc, x+2, y+2,
-		   (int)((298*val)/max), 8);
-    SET_FG(pl->colors[WHITE].pixel);
-    Rectangle_add(WHITE, x, y, 300, 10);
-    Segment_add(WHITE, x, y-4, x, y+14);
-    Segment_add(WHITE, x+300, y-3, x+300, y+13);
-    Segment_add(WHITE, x+150, y-3, x+150, y+13);
-    Segment_add(WHITE, x+75, y-1, x+75, y+11);
-    Segment_add(WHITE, x+225, y-1, x+225, y+11);
-    XDrawString(pl->disp, pl->p_draw, pl->gc, (x)+305, (y)+10,
+    const int	mw1_4 = METER_WIDTH/4,
+    		mw2_4 = METER_WIDTH/2,
+		mw3_4 = 3*METER_WIDTH/4,
+		mw4_4 = METER_WIDTH,
+    		BORDER = 5;
+
+    SET_FG(colors[RED].pixel);
+    XFillRectangle(disp, p_draw, gc, x+2, y+2,
+		   (int)(((METER_WIDTH-3)*val)/max), METER_HEIGHT-3);
+    SET_FG(colors[WHITE].pixel);
+    Rectangle_add(WHITE, x, y, METER_WIDTH, METER_HEIGHT);
+
+    /* Paint scale levels(?) */
+    Segment_add(WHITE, x, y-4,		x, y+METER_HEIGHT+4);
+    Segment_add(WHITE, x+mw4_4, y-4,	x+mw4_4, y+METER_HEIGHT+4);
+    Segment_add(WHITE, x+mw2_4, y-3,	x+mw2_4, y+METER_HEIGHT+3);
+    Segment_add(WHITE, x+mw1_4, y-1,	x+mw1_4, y+METER_HEIGHT+1);
+    Segment_add(WHITE, x+mw3_4, y-1,	x+mw3_4, y+METER_HEIGHT+1);
+    XDrawString(disp, p_draw, gc,
+		x+METER_WIDTH+BORDER, y+(gameFont->ascent+METER_HEIGHT)/2,
 		title, strlen(title));
 }
 
-static int wrap(client_t *pl, int *x, int *y)
+static int wrap(int *x, int *y)
 {
     int		x1, y1;
 
-    if (*x >= pl->world.x
-	&& *x <= pl->world.x + FULL
-	&& *y >= pl->world.y
-	&& *y <= pl->world.y + FULL) {
+    if (*x >= world.x
+	&& *x <= world.x + FULL
+	&& *y >= world.y
+	&& *y <= world.y + FULL) {
 	return 1;
     }
     if (BIT(Setup->mode, WRAP_PLAY)
-	&& pl->wrappedWorld) {
+	&& wrappedWorld) {
 
-	if ((pl->wrappedWorld & 1) && *x > FULL) {
+	if ((wrappedWorld & 1) && *x > FULL) {
 	    x1 = *x - Setup->x * BLOCK_SZ;
 	} else {
 	    x1 = *x;
 	}
-	if ((pl->wrappedWorld & 2) && *y > FULL) {
+	if ((wrappedWorld & 2) && *y > FULL) {
 	    y1 = *y - Setup->y * BLOCK_SZ;
 	} else {
 	    y1 = *y;
 	}
-	if (x1 >= pl->realWorld.x
-	    && x1 <= pl->realWorld.x + FULL
-	    && y1 >= pl->realWorld.y
-	    && y1 <= pl->realWorld.y + FULL) {
+	if (x1 >= realWorld.x
+	    && x1 <= realWorld.x + FULL
+	    && y1 >= realWorld.y
+	    && y1 <= realWorld.y + FULL) {
 	    
-	    if ((pl->wrappedWorld & 1) && *x == x1) {
+	    if ((wrappedWorld & 1) && *x == x1) {
 		*x = x1 + Setup->x * BLOCK_SZ;
 	    }
-	    if ((pl->wrappedWorld & 2) && *y == y1) {
+	    if ((wrappedWorld & 2) && *y == y1) {
 		*y = y1 + Setup->y * BLOCK_SZ;
 	    }
 	    return 1;
@@ -392,12 +460,12 @@ static int wrap(client_t *pl, int *x, int *y)
 #if 0
     errno = 0;
     error("Object (%d, %d) not in view (%d, %d)",
-	  *x, *y, pl->pos.x, pl->pos.y);
+	  *x, *y, pos.x, pos.y);
 #endif
     return 0;
 }
 
-static void Paint_shots(client_t *pl)
+static void Paint_shots()
 {
     int			color, filled, i, j, id, radius, x, y, xs, ys, size;
     char		*p, str[2];
@@ -407,7 +475,7 @@ static void Paint_shots(client_t *pl)
 	    x = ball_ptr[i].x;
 	    y = ball_ptr[i].y;
 	    id = ball_ptr[i].id;
-	    if (wrap(pl, &x, &y)) {
+	    if (wrap(&x, &y)) {
 		x = X(x);
 		y = Y(y);
 		if (ball_ptr[i].id == -1) {
@@ -424,7 +492,7 @@ static void Paint_shots(client_t *pl)
 		xs = ship_ptr[j].x;
 		ys = ship_ptr[j].y;
 		if (wrap(&xs, &ys)) {
-		if (wrap(pl, &xs, &ys)) {
+		    xs = X(xs);
 		    ys = Y(ys);
 		    Segment_add(WHITE, x, y, xs, ys);
 		}
@@ -438,10 +506,10 @@ static void Paint_shots(client_t *pl)
 	    x = mine_ptr[i].x;
 	    y = mine_ptr[i].y;
 	    if (wrap(&x, &y)) {
-	    if (wrap(pl, &x, &y)) {
+		x = X(x);
 		y = Y(y);
 		if ((p = mine_draw) != NULL) {
-		if ((p = pl->mine_draw) != NULL) {
+		    for (; *p; p++) {
 			if (isdigit(*p)) {
 			    radius = *p - '0';
 			    while (p[1] && (p++, isdigit(*p))) {
@@ -462,15 +530,15 @@ static void Paint_shots(client_t *pl)
 			default:
 			    printf("bad mine draw resource: \"%s\"\n",
 				mine_draw);
-				pl->mine_draw);
-			    free(pl->mine_draw);
-			    pl->mine_draw = NULL;
+			    free(mine_draw);
+			    mine_draw = NULL;
+			    p = str; str[0] = str[1] = '\0';
 			    continue;
 			}
 			if (filled) {
 			    SET_FG(colors[color].pixel);
-			    SET_FG(pl->colors[color].pixel);
-			    XFillArc(pl->disp, pl->p_draw, pl->gc,
+			    XFillArc(dpy, p_draw, gc,
+			    XFillArc(disp, p_draw, gc,
 				     y - radius / 2,
 				     radius, radius, 0, 64*360);
 			} else {
@@ -490,11 +558,11 @@ static void Paint_shots(client_t *pl)
 
     size = BIT(dpy_type, DT_HAVE_COLOR) ? 2 : 1;
     if (num_itemtype > 0) {
-	SET_FG(pl->colors[RED].pixel);
+	SET_FG(colors[RED].pixel);
 	for (i = 0; i < num_itemtype; i++) {
 	    x = itemtype_ptr[i].x;
 	    y = itemtype_ptr[i].y;
-	    if (wrap(pl, &x, &y)) {
+	    if (wrap(&x, &y)) {
 		const int SIZE = 12;
 		x = X(x);
 		y = Y(y);
@@ -505,12 +573,12 @@ static void Paint_shots(client_t *pl)
 		points[2].x = x + SIZE;
 		points[2].y = y + SIZE;
 		points[3] = points[0];
-		XDrawLines(pl->disp, pl->p_draw, pl->gc,
+		XDrawLines(disp, p_draw, gc,
 			   points, 4, CoordModeOrigin);
 		str[0] = itemtype_ptr[i].type;
 		str[1] = '\0';
-		XDrawString(pl->disp, pl->p_draw, pl->gc,
-			    x - XTextWidth(pl->gameFont, str, 1)/2,
+		XDrawString(disp, p_draw, gc,
+			    x - XTextWidth(gameFont, str, 1)/2,
 			    y + SIZE - 1,
 			    str, 1);
 	    }
@@ -522,14 +590,14 @@ static void Paint_shots(client_t *pl)
 	for (i = 0; i < num_shot; i++) {
 	    x = shot_ptr[i].x;
 	    y = shot_ptr[i].y;
-	    if (wrap(pl, &x, &y)) {
+	    if (wrap(&x, &y)) {
 		Rectangle_add(shot_ptr[i].color, X(x), Y(y), 2, 2);
 	    }
 	}
 	RELEASE(shot_ptr, num_shot, max_shot);
     }
 
-    size = BIT(pl->disp_type, DT_HAVE_COLOR) ? 2 : 1;
+    size = BIT(disp_type, DT_HAVE_COLOR) ? 2 : 1;
 	if (num_debris[i] > 0) {
 	    x = ((i % 3) << 8);
 	    y = (((i / 3) % 3) << 8);
@@ -547,28 +615,28 @@ static void Paint_shots(client_t *pl)
 
     if (num_smart > 0) {
 	SET_FG(colors[WHITE].pixel);
-	SET_FG(pl->colors[WHITE].pixel);
-	XSetLineAttributes(pl->disp, pl->gc, 4,
+	XSetLineAttributes(dpy, gc, 4,
+	XSetLineAttributes(disp, gc, 4,
 	for (i = 0; i < num_smart; i++) {
 	    x = smart_ptr[i].x;
 	    y = smart_ptr[i].y;
 	    if (wrap(&x, &y)) {
-	    if (wrap(pl, &x, &y)) {
+		x = X(x);
 		y = Y(y);
 		XDrawLine(dpy, p_draw, gc,
-		XDrawLine(pl->disp, pl->p_draw, pl->gc,
+		XDrawLine(disp, p_draw, gc,
 			  (int)(x - tcos(smart_ptr[i].dir) * SMART_SHOT_LEN),
 			  (int)(y + tsin(smart_ptr[i].dir) * SMART_SHOT_LEN));
 	    }
 	}
 	XSetLineAttributes(dpy, gc, 0,
-	XSetLineAttributes(pl->disp, pl->gc, 0,
+	XSetLineAttributes(disp, gc, 0,
 	RELEASE(smart_ptr, num_smart, max_smart);
     }
 }
 
 static void Paint_ships()
-static void Paint_ships(client_t *pl)
+{
     int			i, x, y, dir, x0, y0, x1, y1;
     unsigned long	mask;
     other_t		*other;
@@ -577,19 +645,19 @@ static void Paint_ships(client_t *pl)
 	x = paused_ptr[i].x;
 	y = paused_ptr[i].y;
 	if (wrap(&x, &y)) {
-	if (wrap(pl, &x, &y)) {
-	    SET_FG(pl->colors[BLUE].pixel);
-	    XFillRectangle(pl->disp, pl->p_draw, pl->gc,
+	    SET_FG(colors[BLUE].pixel);
+	    XFillRectangle(dpy, p_draw, gc,
+	    XFillRectangle(disp, p_draw, gc,
 			   Y(y + 13),
 			   20, 26);
 	    if (paused_ptr[i].count <= 0 || loops % 10 >= 5) {
 		SET_FG(colors[WHITE].pixel);
-		SET_FG(pl->colors[WHITE].pixel);
+		Rectangle_add(WHITE,
 			      X(x - 10),
 			      Y(y + 13),
 			      20, 26);
 		XDrawString(dpy, p_draw, gc,
-		XDrawString(pl->disp, pl->p_draw, pl->gc,
+		XDrawString(disp, p_draw, gc,
 			    Y(y - 4),
 			    "P", 1);
 	    }
@@ -604,7 +672,7 @@ static void Paint_ships(client_t *pl)
 		x = ecm_ptr[i].x;
 		y = ecm_ptr[i].y;
 		if (wrap(&x, &y)) {
-		if (wrap(pl, &x, &y)) {
+		    Arc_add(WHITE,
 			    X(x - size / 2),
 			    Y(y + size / 2),
 			    size, size, 0, 64 * 360);
@@ -616,11 +684,11 @@ static void Paint_ships(client_t *pl)
 
     if (num_ship > 0) {
 	SET_FG(colors[WHITE].pixel);
-	SET_FG(pl->colors[WHITE].pixel);
+	for (i = 0; i < num_ship; i++) {
 	    x = ship_ptr[i].x;
 	    y = ship_ptr[i].y;
 	    if (wrap(&x, &y)) {
-	    if (wrap(pl, &x, &y)) {
+		dir = ship_ptr[i].dir;
 		points[0].x = X(x + ships[dir].pts[0].x);
 		points[0].y = Y(y + ships[dir].pts[0].y);
 		points[1].x = X(x + ships[dir].pts[1].x);
@@ -634,29 +702,29 @@ static void Paint_ships(client_t *pl)
 		 * his/her ship.
 		 */
 		if (BIT(instruments, SHOW_SHIP_NAME)
-		if (BIT(pl->instruments, SHOW_SHIP_NAME)
-		    && pl->self != NULL
-		    && pl->self->id != ship_ptr[i].id
+		    && self != NULL
+		    && self->id != ship_ptr[i].id
+		    && (other = Other_by_id(ship_ptr[i].id)) != NULL) {
 		    FIND_NAME_WIDTH(other);
 		    XDrawString(dpy, p_draw, gc,
-		    XDrawString(pl->disp, pl->p_draw, pl->gc,
+		    XDrawString(disp, p_draw, gc,
 				Y(y - gameFont->ascent - 15),
-				Y(y - pl->gameFont->ascent - 15),
+				other->name, other->name_len);
 		}
 
 		if (ship_ptr[i].cloak == 0) {
 		    if (gcv.line_style != LineSolid) {
 			gcv.line_style = LineSolid;
 			XChangeGC(dpy, gc, GCLineStyle, &gcv);
-			XChangeGC(pl->disp, pl->gc, GCLineStyle, &gcv);
+			XChangeGC(disp, gc, GCLineStyle, &gcv);
 		    if (lock_id == ship_ptr[i].id
-		    if (pl->lock_id == ship_ptr[i].id
+			&& ship_ptr[i].id != -1
 			&& lock_dist != 0) {
-			&& pl->lock_dist != 0) {
-			XFillPolygon(pl->disp, pl->p_draw, pl->gc, points, 4,
+			XFillPolygon(dpy, p_draw, gc, points, 4,
+			XFillPolygon(disp, p_draw, gc, points, 4,
 		    } else {
 			XDrawLines(dpy, p_draw, gc, points, 4, 0);
-			XDrawLines(pl->disp, pl->p_draw, pl->gc, points, 4, 0);
+			XDrawLines(disp, p_draw, gc, points, 4, 0);
 		}
 
 		if (ship_ptr[i].shield || ship_ptr[i].cloak) {
@@ -667,13 +735,13 @@ static void Paint_ships(client_t *pl)
 			mask |= GCDashOffset;
 #endif
 			XChangeGC(dpy, gc, mask, &gcv);
-			XChangeGC(pl->disp, pl->gc, mask, &gcv);
+			XChangeGC(disp, gc, mask, &gcv);
 		    if (ship_ptr[i].cloak) {
 			XDrawLines(dpy, p_draw, gc, points, 4, 0);
-			XDrawLines(pl->disp, pl->p_draw, pl->gc, points, 4, 0);
+			XDrawLines(disp, p_draw, gc, points, 4, 0);
 		    if (ship_ptr[i].shield) {
 			XDrawArc(dpy, p_draw, gc,
-			XDrawArc(pl->disp, pl->p_draw, pl->gc,
+			XDrawArc(disp, p_draw, gc,
 				 Y(y + 17),
 				 34, 34, 0, 64 * 360);
 		    }
@@ -685,14 +753,14 @@ static void Paint_ships(client_t *pl)
 
     if (num_refuel > 0 || num_connector > 0 || num_trans > 0) {
 	SET_FG(colors[WHITE].pixel);
-	SET_FG(pl->colors[WHITE].pixel);
+	if (gcv.line_style != LineOnOffDash) {
 	    gcv.line_style = LineOnOffDash;
 	    mask = GCLineStyle;
 #ifndef NO_ROTATING_DASHES
 	    mask |= GCDashOffset;
 #endif
 	    XChangeGC(dpy, gc, mask, &gcv);
-	    XChangeGC(pl->disp, pl->gc, mask, &gcv);
+	    XChangeGC(disp, gc, mask, &gcv);
 	if (num_refuel > 0) {
 	    for (i = 0; i < num_refuel; i++) {
 		x0 = refuel_ptr[i].x0;
@@ -700,9 +768,9 @@ static void Paint_ships(client_t *pl)
 		x1 = refuel_ptr[i].x1;
 		y1 = refuel_ptr[i].y1;
 		if (wrap(&x0, &y0)
-		if (wrap(pl, &x0, &y0)
-		    && wrap(pl, &x1, &y1)) {
-		    XDrawLine(pl->disp, pl->p_draw, pl->gc,
+		    && wrap(&x1, &y1)) {
+		    XDrawLine(dpy, p_draw, gc,
+		    XDrawLine(disp, p_draw, gc,
 			      X(x1), Y(y1));
 		}
 	    }
@@ -715,9 +783,9 @@ static void Paint_ships(client_t *pl)
 		x1 = connector_ptr[i].x1;
 		y1 = connector_ptr[i].y1;
 		if (wrap(&x0, &y0)
-		if (wrap(pl, &x0, &y0)
-		    && wrap(pl, &x1, &y1)) {
-		    XDrawLine(pl->disp, pl->p_draw, pl->gc,
+		    && wrap(&x1, &y1)) {
+		    XDrawLine(dpy, p_draw, gc,
+		    XDrawLine(disp, p_draw, gc,
 			      X(x1), Y(y1));
 		}
 	    }
@@ -730,8 +798,8 @@ static void Paint_ships(client_t *pl)
 		x1 = trans_ptr[i].x2;
 		y1 = trans_ptr[i].y2;
 		if (wrap(&x0, &y0) && wrap(&x1, &y1))
-		if (wrap(pl, &x0, &y0) && wrap(pl, &x1, &y1))
-		    XDrawLine(pl->disp, pl->p_draw, pl->gc, 
+		    XDrawLine(dpy, p_draw, gc, 
+		    XDrawLine(disp, p_draw, gc, 
 	    }
 	    RELEASE(trans_ptr, num_trans, max_trans);
 	}
@@ -740,66 +808,73 @@ static void Paint_ships(client_t *pl)
     if (gcv.line_style != LineSolid) {
 	gcv.line_style = LineSolid;
 	XChangeGC(dpy, gc, GCLineStyle, &gcv);
-	XChangeGC(pl->disp, pl->gc, GCLineStyle, &gcv);
+	XChangeGC(disp, gc, GCLineStyle, &gcv);
 }
 
 
-static void Paint_score_objects(client_t *pl)
+static void Paint_score_objects()
+{
     int		i;
     char 	string[MAX_CHARS+10];
 
     for (i=0; i < MAX_SCORE_OBJECTS; i++) {
-    for(i=0; i < MAX_SCORE_OBJECTS; i++)
-	if (score_objects[i].count != 0) {
-	    if (score_objects[i].count%2) {
-		/* tegner ut noe */
-		SET_FG(pl->colors[RED].pixel);
-		XDrawString(pl->disp, pl->p_draw, pl->gc,
-			    X(score_objects[i].x * BLOCK_SZ + BLOCK_SZ/2), 
-			    Y(score_objects[i].y * BLOCK_SZ + BLOCK_SZ/2),
-			    score_objects[i].msg, 
-			    strlen(score_objects[i].msg));
+    for(i=0; i < MAX_SCORE_OBJECTS; i++) {
+	if (sobj->count > 0) {
+	    if (sobj->count%2) {
+		SET_FG(colors[RED].pixel);
+		XDrawString(dpy, p_draw, gc,
+		XDrawString(disp, p_draw, gc,
+			      - sobj->msg_width/2), 
+			    Y(sobj->y * BLOCK_SZ + BLOCK_SZ/2
+			      - gameFont->ascent/2),
+			    sobj->msg, 
+			    sobj->msg_len);
+			    strlen(sobj->msg));
+	    sobj->count++;
+	    if (sobj->count > SCORE_OBJECT_COUNT) {
+		sobj->count = 0;
+		sobj->hud_msg_len = 0;
 	    }
-	    score_objects[i].count++;
-	    if (score_objects[i].count > 100)
-		score_objects[i].count = 0;
+	}
     }
+}
 
 
-static void Paint_meters(client_t *pl)
+static void Paint_meters()
 {
-    if (BIT(pl->instruments, SHOW_FUEL_METER))
-	Paint_meter(pl, 10, 10, "Fuel", pl->fuel.sum, pl->fuel.max);
-    if (BIT(pl->instruments, SHOW_POWER_METER) || pl->control_count)
-     	Paint_meter(pl, 10, 40, "Power", pl->power, MAX_PLAYER_POWER);
-    if (BIT(pl->instruments, SHOW_TURNSPEED_METER) || pl->control_count)
-	Paint_meter(pl, 10, 60, "Turnspeed",
-		   pl->turnspeed, MAX_PLAYER_TURNSPEED);
-    if (pl->control_count > 0)
-	pl->control_count--;
-    if (BIT(pl->instruments, SHOW_PACKET_SIZE_METER))
-	Paint_meter(pl, 10, 80, "Packet",
-		   (pl->packet_size >= 4096) ? 4096 : pl->packet_size, 4096);
-    if (BIT(pl->instruments, SHOW_PACKET_DRAW_METER))
-	Paint_meter(pl, 10, 100, "Draw",
-		   FPS - (pl->packet_loss + pl->packet_drop), FPS);
-    if (BIT(pl->instruments, SHOW_PACKET_LOSS_METER))
-	Paint_meter(pl, 10, 120, "Loss", pl->packet_loss, FPS);
-    if (BIT(pl->instruments, SHOW_PACKET_DROP_METER))
-	Paint_meter(pl, 10, 140, "Drop", pl->packet_drop, FPS);
+    if (BIT(instruments, SHOW_FUEL_METER))
+	Paint_meter(10, 10, "Fuel", fuelSum, fuelMax);
+    if (BIT(instruments, SHOW_POWER_METER) || control_count)
+     	Paint_meter(10, 40, "Power", power, MAX_PLAYER_POWER);
+    if (BIT(instruments, SHOW_TURNSPEED_METER) || control_count)
+	Paint_meter(10, 60, "Turnspeed",
+		   turnspeed, MAX_PLAYER_TURNSPEED);
+    if (control_count > 0)
+	control_count--;
+    if (BIT(instruments, SHOW_PACKET_SIZE_METER))
+	Paint_meter(10, 80, "Packet",
+		   (packet_size >= 4096) ? 4096 : packet_size, 4096);
+    if (BIT(instruments, SHOW_PACKET_DRAW_METER))
+	Paint_meter(10, 100, "Draw",
+		   FPS - (packet_loss + packet_drop), FPS);
+    if (BIT(instruments, SHOW_PACKET_LOSS_METER))
+	Paint_meter(10, 120, "Loss", packet_loss, FPS);
+    if (BIT(instruments, SHOW_PACKET_DROP_METER))
+	Paint_meter(10, 140, "Drop", packet_drop, FPS);
 
-    if (pl->destruct > 0)
-	Paint_meter(pl, (FULL-300)/2 -32, 3*FULL/4,
-		   "Self destructing", pl->destruct, 150);
-    if (pl->shutdown_count >= 0)
-	Paint_meter(pl, (FULL-300)/2 -32, 4*FULL/5,
-		   "SHUTDOWN", pl->shutdown_count, pl->shutdown_delay);
+    if (destruct > 0)
+	Paint_meter((FULL-300)/2 -32, 3*FULL/4,
+		   "Self destructing", destruct, 150);
+    if (shutdown_count >= 0)
+	Paint_meter((FULL-300)/2 -32, 4*FULL/5,
+		   "SHUTDOWN", shutdown_count, shutdown_delay);
+    
     /*	Paint_meter(10, 30, "Shots", shots,shot_max);  */
-    /*	Paint_meter(pl, 10, 30, "Shots", pl->shots,pl->shot_max);  */
+}
 
 
 static void Paint_lock(int hud_pos_x, int hud_pos_y)
-static void Paint_lock(client_t *pl, int hud_pos_x, int hud_pos_y)
+{
     const int	BORDER = 2;
     const int		BORDER = 2;
     other_t		*target;
@@ -810,26 +885,27 @@ static void Paint_lock(client_t *pl, int hud_pos_x, int hud_pos_y)
      * Display direction arrow and miscellaneous target information.
      */
     if ((target = Other_by_id(lock_id)) == NULL) {
-    if ((target = Other_by_id(pl->lock_id)) == NULL) {
+	return;
     }
     FIND_NAME_WIDTH(target);
-    theta = pl->lock_dir;
+    theta = lock_dir;
     XDrawString(dpy, p_draw, gc,
-    XDrawString(pl->disp, pl->p_draw, pl->gc,
+    XDrawString(disp, p_draw, gc,
 		hud_pos_y - HUD_SIZE+HUD_OFFSET - gameFont->descent - BORDER,
-		hud_pos_y - HUD_SIZE+HUD_OFFSET - pl->gameFont->descent - BORDER,
+		hud_pos_y - HUD_SIZE+HUD_OFFSET
+		- gameFont->descent - BORDER,
     if (lock_dist != 0) {
-    if (pl->lock_dist != 0) {
-	sprintf(str, "%03d", pl->lock_dist / BLOCK_SZ);
-	XDrawString(pl->disp, pl->p_draw, pl->gc,
+	sprintf(str, "%03d", lock_dist / BLOCK_SZ);
+	XDrawString(dpy, p_draw, gc,
+	XDrawString(disp, p_draw, gc,
 		    hud_pos_y - HUD_SIZE+HUD_OFFSET
-		    hud_pos_y - HUD_SIZE+HUD_OFFSET - pl->gameFont->descent
+		    hud_pos_y - HUD_SIZE+HUD_OFFSET - gameFont->descent
 		    - BORDER,
 	if (lock_dist > WARNING_DISTANCE || warningCount++ % 2 == 0) {
-	if (pl->lock_dist > WARNING_DISTANCE || warningCount++ % 2 == 0) {
-	    int size = 10000 / (800 + pl->lock_dist);
-	    if (pl->self != NULL
-		&& pl->self->team == target->team
+	    int size = 10000 / (800 + lock_dist);
+	    if (self != NULL
+		&& self->team == target->team
+		&& BIT(Setup->mode, TEAM_PLAY))
 		Arc_add(BLUE,
 			(int)(hud_pos_x + HUD_SIZE * 0.6 * tcos(lock_dir)
 			(int)(hud_pos_y + HUD_SIZE * 0.6 * tcos(theta)
@@ -838,7 +914,7 @@ static void Paint_lock(client_t *pl, int hud_pos_x, int hud_pos_y)
 			    - size * 0.5),
 	    else
 		XFillArc(dpy, p_draw, gc,
-		XFillArc(pl->disp, pl->p_draw, pl->gc,
+		XFillArc(disp, p_draw, gc,
 			 (int)(hud_pos_y + HUD_SIZE * 0.6 * tcos(theta)
 			    - size * 0.5),
 			 (int)(hud_pos_y - HUD_SIZE * 0.6 * tsin(theta)
@@ -853,175 +929,189 @@ static void Paint_lock(client_t *pl, int hud_pos_x, int hud_pos_y)
 #define DRAW_ITEM_COUNT_STRING()					      \
 {									      \
     int len = strlen(str);						      \
-    vert_pos += pl->gameFont->ascent + pl->gameFont->descent + 1;	      \
-    XDrawString(pl->disp, pl->p_draw, pl->gc,				      \
+    vert_pos += gameFont->ascent + gameFont->descent + 1;	      \
+    XDrawString(disp, p_draw, gc,				      \
 		hud_pos_x - HUD_SIZE+HUD_OFFSET-BORDER			      \
-		- XTextWidth(pl->gameFont, str, len),			      \
+		- XTextWidth(gameFont, str, len),			      \
 		vert_pos,						      \
 		str, len);						      \
 }
 
-static void Paint_HUD(client_t *pl)
+{								      \
     int len = strlen(str);					      \
     vert_pos += gameFont->ascent + gameFont->descent + 1;	      \
     int vert_pos, size;
 		hud_pos_x - HUD_SIZE+HUD_OFFSET-BORDER		      \
 		- XTextWidth(gameFont, str, len),		      \
 		vert_pos,					      \
-    int	i;
+    int	i, j;
 
 static void Paint_HUD()
 {
     const int BORDER = 3;
-    if (pl->ptr_move_fact != 0.0
-	&& pl->self_visible != 0
-	&& (pl->vel.x != 0 || pl->vel.y != 0)) {
+    int vert_pos, horiz_pos, size;
+	&& self_visible != 0
+    int hud_pos_x;
     int hud_pos_y;
     int	i, j, maxWidth = -1;
     static int vertSpacing = -1;
-		    CENTER - pl->ptr_move_fact*pl->vel.x,
-		    CENTER + pl->ptr_move_fact*pl->vel.y);
+    
+    /* 
      * Show speed pointer
      */
-    if (!BIT(pl->instruments, SHOW_HUD_INSTRUMENTS)) {
+    if (ptr_move_fact != 0.0
 	&& selfVisible != 0
 	&& (vel.x != 0 || vel.y != 0)) {
         Segment_add(RED,
 		    CENTER,
 		    CENTER,
 		    CENTER - ptr_move_fact*vel.x,
-    SET_FG(pl->colors[BLUE].pixel);
+		    CENTER + ptr_move_fact*vel.y);
     }
-    hud_pos_x = CENTER - pl->hud_move_fact*pl->vel.x;
-    hud_pos_y = CENTER + pl->hud_move_fact*pl->vel.y;
+
+    if (!BIT(instruments, SHOW_HUD_INSTRUMENTS)) {
 	return;
     }
 
-    XChangeGC(pl->disp, pl->gc, GCLineStyle | GCDashOffset, &gcv);
+    XChangeGC(disp, gc, GCLineStyle | GCDashOffset, &gcv);
      * Display the HUD
-    if (BIT(pl->instruments, SHOW_HUD_HORIZONTAL)) {
-	XDrawLine(pl->disp, pl->p_draw, pl->gc,
+     */
+	XDrawLine(disp, p_draw, gc,
 
     hud_pos_x = CENTER - hud_move_fact*vel.x;
-	XDrawLine(pl->disp, pl->p_draw, pl->gc,
+	XDrawLine(disp, p_draw, gc,
 
     /* HUD frame */
     gcv.line_style = LineOnOffDash;
-    if (BIT(pl->instruments, SHOW_HUD_VERTICAL)) {
-	XDrawLine(pl->disp, pl->p_draw, pl->gc,
+    XChangeGC(dpy, gc, GCLineStyle | GCDashOffset, &gcv);
+	XDrawLine(disp, p_draw, gc,
     if (BIT(instruments, SHOW_HUD_HORIZONTAL)) {
 	XDrawLine(dpy, p_draw, gc,
-	XDrawLine(pl->disp, pl->p_draw, pl->gc,
+	XDrawLine(disp, p_draw, gc,
 		  hud_pos_x+HUD_SIZE, hud_pos_y-HUD_SIZE+HUD_OFFSET);
 	XDrawLine(dpy, p_draw, gc,
 		  hud_pos_x-HUD_SIZE, hud_pos_y+HUD_SIZE-HUD_OFFSET,
 		  hud_pos_x+HUD_SIZE, hud_pos_y+HUD_SIZE-HUD_OFFSET);
-    XChangeGC(pl->disp, pl->gc, GCLineStyle, &gcv);
+    XChangeGC(disp, gc, GCLineStyle, &gcv);
     if (BIT(instruments, SHOW_HUD_VERTICAL)) {
 	XDrawLine(dpy, p_draw, gc,
 		  hud_pos_x-HUD_SIZE+HUD_OFFSET, hud_pos_y-HUD_SIZE, 
 		  hud_pos_x+HUD_SIZE-HUD_OFFSET, hud_pos_y+HUD_SIZE);
     
-    if (pl->cloaks > 0) {
-	sprintf(str, "C#%d", pl->cloaks);
+    if (cloaks > 0) {
+	sprintf(str, "C#%d", cloaks);
 	DRAW_ITEM_COUNT_STRING();
 
-    if (pl->sensors > 0) {
-	sprintf(str, "I#%d", pl->sensors);
+    if (sensors > 0) {
+	sprintf(str, "I#%d", sensors);
 	DRAW_ITEM_COUNT_STRING();
     }
-    if (pl->fuel.num_tanks > 0) {
- 	sprintf(str, "T#%d", pl->fuel.num_tanks);
+    if (numTanks > 0) {
+ 	sprintf(str, "T#%d", numTanks);
 	DRAW_ITEM_COUNT_STRING();
     }
-    if (pl->extra_shots > 0) {
-	sprintf(str, "W#%d", pl->extra_shots);
+    if (extra_shots > 0) {
+	sprintf(str, "W#%d", extra_shots);
 	DRAW_ITEM_COUNT_STRING();
     }
-    if (pl->rear_shots > 0) {
-	sprintf(str, "R#%d", pl->rear_shots);
+    if (rear_shots > 0) {
+	sprintf(str, "R#%d", rear_shots);
 	DRAW_ITEM_COUNT_STRING();
     }
-    if (pl->after_burners > 0) {
- 	sprintf(str, "A#%d", pl->after_burners);
+    if (after_burners > 0) {
+ 	sprintf(str, "A#%d", after_burners);
 	DRAW_ITEM_COUNT_STRING();
     }
 #undef DRAW_ITEM_COUNT_STRING
 
 	    maxWidth = MAX(maxWidth, width + BORDER + ITEM_SIZE);
 	    vert_pos += vertSpacing;
-    if (pl->fuel.count || pl->fuel.sum < pl->fuel.l3) {
- 	sprintf(str, "%04d", pl->fuel.sum);
- 	XDrawString(pl->disp, pl->p_draw, pl->gc,
+
+	    if (vert_pos+vertSpacing > hud_pos_y+HUD_SIZE-HUD_OFFSET-BORDER) {
+ 	XDrawString(disp, p_draw, gc,
 		horiz_pos -= maxWidth + 2*BORDER;
  		    hud_pos_y + HUD_SIZE-HUD_OFFSET+BORDER
-		    + pl->gameFont->ascent,
+		    + gameFont->ascent,
 	    }
-	if (pl->fuel.num_tanks) {
-	    if (pl->fuel.current == 0)
+	}
+    }
 
     /* Fuel notify, HUD meter on */
-		sprintf(str, "T%d", pl->fuel.current);
- 	    XDrawString(pl->disp, pl->p_draw, pl->gc,
+    if (fuelCount || fuelSum < fuelLevel3) {
+ 	    XDrawString(disp, p_draw, gc,
  	XDrawString(dpy, p_draw, gc,
 		    hud_pos_x + HUD_SIZE-HUD_OFFSET+BORDER,
-			+ pl->gameFont->descent + 2*pl->gameFont->ascent,
+ 		    hud_pos_y + HUD_SIZE-HUD_OFFSET+BORDER + gameFont->ascent,
 		    str, strlen(str));
 	if (numTanks) {
 	    if (fuelCurrent == 0)
 
     p = str;
 
-    if (pl->mines > 0) {
-	sprintf(p, "M#%d", pl->mines);
+    if (mines > 0) {
+	sprintf(p, "M#%d", mines);
 	p += strlen(p);
     }
-    if (pl->missiles > 0) {
+    if (missiles > 0) {
 	if (p > str) {
 	    *p++ = ' ';
 	    *p++ = ' ';
 	}
-	sprintf(p, "S#%d", pl->missiles);
+	sprintf(p, "S#%d", missiles);
 	p += strlen(p);
     }
-    if (pl->ecms > 0) {
+    if (ecms > 0) {
 	if (p > str) {
 	    *p++ = ' ';
 	    *p++ = ' ';
 	}
-	sprintf(p, "E#%d", pl->ecms);
+	sprintf(p, "E#%d", ecms);
 	p += strlen(p);
     }
-    if (pl->transporters > 0) {
+    if (transporters > 0) {
 	if (p > str) {
 	    *p++ = ' ';
 	    *p++ = ' ';
 	}
-	sprintf(p, "t#%d", pl->transporters);
+	sprintf(p, "t#%d", transporters);
 	p += strlen(p);
     }
 		strcpy(str,"M ");
     if (p != str)
-	XDrawString(pl->disp, pl->p_draw, pl->gc,
+	XDrawString(disp, p_draw, gc,
 		    hud_pos_x - HUD_SIZE+HUD_OFFSET + BORDER,
 		    hud_pos_y + HUD_SIZE-HUD_OFFSET + BORDER
-		    + pl->gameFont->ascent,
+		    + gameFont->ascent,
 		    str, strlen(str));
 
-    Paint_lock(pl, hud_pos_x, hud_pos_y);
+		sprintf(str, "T%d", fuelCurrent);
+ 	    XDrawString(dpy, p_draw, gc,
+			hud_pos_x + HUD_SIZE-HUD_OFFSET + BORDER,
+ 		        hud_pos_y + HUD_SIZE-HUD_OFFSET + BORDER
+			+ gameFont->descent + 2*gameFont->ascent,
+			str, strlen(str));
+	}
+	    XDrawString(disp, p_draw, gc,
+
+    /* Update the lock display */
+    Paint_lock(hud_pos_x, hud_pos_y);
+
+    /* Draw last score on hud if it is an message attached to it */
+    for (i=0, j=0; i < MAX_SCORE_OBJECTS; i++) {
+	score_object_t*	sobj
 	    = &score_objects[(i+score_object)%MAX_SCORE_OBJECTS];
 	if (sobj->hud_msg_len > 0) {
-    if (!((pl->fuel.count)
-	  || (pl->fuel.sum < pl->fuel.l3
-	      && ((pl->fuel.sum < pl->fuel.l1 && (loops%4) < 2)
-		  || (pl->fuel.sum < pl->fuel.l2
-		      && pl->fuel.sum > pl->fuel.l1
+	    XDrawString(dpy, p_draw, gc,
+			hud_pos_x - sobj->hud_msg_width/2,
+			hud_pos_y + HUD_SIZE-HUD_OFFSET + BORDER
+			+ gameFont->ascent
+			+ j++ * (gameFont->ascent + gameFont->descent),
 			sobj->hud_msg, sobj->hud_msg_len);
-		  || (pl->fuel.sum > pl->fuel.l2)))))
+	}
     }
 
-    if (pl->fuel.count > 0) {
-	pl->fuel.count--;
+    /* Fuel gauge, must be last */
+    if (!((fuelCount)
 	  || (fuelSum < fuelLevel3
 	      && ((fuelSum < fuelLevel1 && (loops%4) < 2)
 		  || (fuelSum < fuelLevel2
@@ -1030,42 +1120,33 @@ static void Paint_HUD()
 		  || (fuelSum > fuelLevel2)))))
 	return;
 
-    size = (HUD_FUEL_GAUGE_SIZE * pl->fuel.sum) / pl->fuel.max;
-    XFillRectangle(pl->disp, pl->p_draw, pl->gc,
+    if (fuelCount > 0) {
+    XFillRectangle(disp, p_draw, gc,
     }
 
     Rectangle_add(BLUE,
 		  hud_pos_x + HUD_SIZE - HUD_OFFSET + FUEL_GAUGE_OFFSET - 1,
-
-    /* Draw last score on hud if it is an message attached to it */
-
-    for (i=0; i < MAX_SCORE_OBJECTS; i++) {
-	int   	num = (i+score_object)%MAX_SCORE_OBJECTS;
-	if (score_objects[num].len > 0) {
-	    
-	}
-    }
 		  hud_pos_y - HUD_SIZE + HUD_OFFSET + FUEL_GAUGE_OFFSET - 1,
 		  HUD_OFFSET - (2*FUEL_GAUGE_OFFSET) + 3,
-static void Paint_messages(client_t *pl)
+		  HUD_FUEL_GAUGE_SIZE + 3);
 
     size = (HUD_FUEL_GAUGE_SIZE * fuelSum) / fuelMax;
     XFillRectangle(dpy, p_draw, gc,
-		SPACING = pl->messageFont->ascent+pl->messageFont->descent+1;
+		   hud_pos_x + HUD_SIZE - HUD_OFFSET + FUEL_GAUGE_OFFSET + 1,
 		   hud_pos_y - HUD_SIZE + HUD_OFFSET + FUEL_GAUGE_OFFSET
-    for (y = FULL - pl->messageFont->descent - BORDER, i = 0;
+		   + HUD_FUEL_GAUGE_SIZE - size + 1,
 		   HUD_OFFSET - (2*FUEL_GAUGE_OFFSET), size);
 }
 
-	    XSetForeground(pl->disp, pl->gcm, pl->colors[RED].pixel);
+	    XSetForeground(disp, gcm, colors[RED].pixel);
 {
-	    XSetForeground(pl->disp, pl->gcm, pl->colors[WHITE].pixel);
+	    XSetForeground(disp, gcm, colors[WHITE].pixel);
     const int	BORDER = 10,
 		SPACING = messageFont->ascent+messageFont->descent+1;
     
     for (y = FULL - messageFont->descent - BORDER, i = 0;
 	 i < MAX_MSGS;
-	XDrawString(pl->disp, pl->p_draw, pl->gcm,
+	XDrawString(disp, p_draw, gcm,
 	if (Msg[i]->life-- > MSG_FLASH)
 	    XSetForeground(dpy, messageGC, colors[RED].pixel);
 	else if (Msg[i]->life > 0)
@@ -1090,56 +1171,56 @@ void Add_message(char *message)
     
     
     tmp = Msg[MAX_MSGS-1];
-static void Paint_radar(client_t *pl)
+	Msg[i] = Msg[i-1];
     
     Msg[0] = tmp;
     
     Msg[0]->life = MSG_DURATION;
     strcpy(Msg[0]->txt, message);
-    if (pl->s_radar != pl->p_radar) {
+    Msg[0]->len = strlen(message);
 }
-	XCopyArea(pl->disp, pl->s_radar, pl->p_radar, pl->gc,
+	XCopyArea(disp, s_radar, p_radar, gc,
 
 static void Paint_radar()
 {
-	XSetForeground(pl->disp, pl->gcr, pl->colors[BLACK].pixel);
-	XFillRectangle(pl->disp, pl->p_radar,
-		       pl->gcr, 0, 0, 256, RadarHeight);
+	XSetForeground(disp, gcr, colors[BLACK].pixel);
+	XFillRectangle(disp, p_radar,
+		       gcr, 0, 0, 256, RadarHeight);
 
     if (s_radar != p_radar) {
-    XSetForeground(pl->disp, pl->gcr, pl->colors[WHITE].pixel);
+    XSetForeground(disp, gcr, colors[WHITE].pixel);
 	XCopyArea(dpy, s_radar, p_radar, gc,
 		  0, 0, 256, RadarHeight, 0, 0);
     } else {
-	Check_pos_by_index(pl->check, &x, &y);
+	Check_pos_by_index(check, &x, &y);
 	XSetForeground(dpy, radarGC, colors[BLACK].pixel);
 	XFillRectangle(dpy, p_radar,
 		       radarGC, 0, 0, 256, RadarHeight);
     }
-	XDrawLines(pl->disp, pl->p_radar,
-		   pl->gcr, diamond,
+	XDrawLines(disp, p_radar,
+		   gcr, diamond,
 
     /* Checkpoint */
-    if (pl->self_visible != 0 && loops % 16 < 13) {
-	x = (int)(pl->pos.x * xf + 0.5);
-	y = RadarHeight - (int)(pl->pos.y * yf + 0.5) - 1;
-	XDrawLine(pl->disp, pl->p_radar, pl->gcr,
-		  x, y, x + 8 * tcos(pl->dir), y - 8 * tsin(pl->dir));
+    if (self_visible != 0 && loops % 16 < 13) {
+	Check_pos_by_index(nextCheckPoint, &x, &y);
+	x *= BLOCK_SZ;
+	XDrawLine(disp, p_radar, gcr,
+		  x, y, x + 8 * tcos(playerDir), y - 8 * tsin(playerDir));
 	diamond[0].y = RadarHeight - (int)(y * yf + 0.5) + DSIZE - 1;
 	XDrawLines(dpy, p_radar,
 		   radarGC, diamond,
 		   5, CoordModePrevious);
-	XFillRectangle(pl->disp, pl->p_radar, pl->gcr,
+	XFillRectangle(disp, p_radar, gcr,
     if (selfVisible != 0 && loops % 16 < 13) {
 	x = (int)(pos.x * xf + 0.5);
 	y = RadarHeight - (int)(pos.y * yf + 0.5) - 1;
 	XDrawLine(dpy, p_radar, radarGC,
-static void Paint_vcannon(client_t *pl)
+		  x, y, x + 8 * tcos(heading), y - 8 * tsin(heading));
     }
     for (i = 0; i<num_radar; i++) {
 	x = (int)(radar_ptr[i].x * xf + 0.5);
 	y = RadarHeight - (int)(radar_ptr[i].y * yf + 0.5) - 1;
-	SET_FG(pl->colors[WHITE].pixel);
+	XFillRectangle(dpy, p_radar, radarGC,
 		       x-1, y-1, 3, 3);
     }
 }
@@ -1183,13 +1264,13 @@ static void Paint_vcannon()
 		points[0].x = X(x+BLOCK_SZ);
 		points[0].y = Y(y);
 		points[1].x = X(x+BLOCK_SZ);
-	    XDrawLines(pl->disp, pl->p_draw, pl->gc, points, 4, 0);
+	    XDrawLines(disp, p_draw, gc, points, 4, 0);
 		points[2].x = X(x+2*BLOCK_SZ/3);
 		points[2].y = Y(y+BLOCK_SZ/2);
 		break;
 	    default:
 		errno = 0;
-static void Paint_vbase(client_t *pl)
+		error("Unknown cannon type %d", type);
 		continue;
 	    }
 	    points[3] = points[0];
@@ -1197,7 +1278,7 @@ static void Paint_vbase(client_t *pl)
 	}
 	RELEASE(vcannon_ptr, num_vcannon, max_vcannon);
     }
-	SET_FG(pl->colors[WHITE].pixel);
+}
 
 static void Paint_vbase()
 {
@@ -1216,17 +1297,17 @@ static void Paint_vbase()
 	    type = vbase_ptr[i].type;
 	    if (!BIT(Setup->mode, TEAM_PLAY)) {
 		s[0]='\0';
-		y -= BORDER + pl->gameFont->ascent;
+	    } else {
 		s[0] = '0' + Base_team_by_pos(xi, yi);
-		    XDrawString(pl->disp, pl->p_draw, pl->gc,
+		    XDrawString(disp, p_draw, gc,
 		s[2] = '\0';
 	    }
-		    x += XTextWidth(pl->gameFont, s, 2);
+	    switch (type) {
 	    case SETUP_BASE_UP:
 		Segment_add(WHITE,
 			    X(x), Y(y-1),
 			    X(x+BLOCK_SZ), Y(y-1));
-		    XDrawString(pl->disp, pl->p_draw, pl->gc,
+		    XDrawString(disp, p_draw, gc,
 		if (s[0]) {
 		    XDrawString(dpy, p_draw, gc,
 				X(x), Y(y),
@@ -1237,15 +1318,15 @@ static void Paint_vbase()
 		    && (other = Other_by_id(id)) != NULL) {
 		    FIND_NAME_WIDTH(other);
 		    XDrawString(dpy, p_draw, gc,
-		    XDrawString(pl->disp, pl->p_draw, pl->gc,
+		    XDrawString(disp, p_draw, gc,
 				other->name, other->name_len);
 		}
-		    x += XTextWidth(pl->gameFont, s, 2);
+		break;
 	    case SETUP_BASE_DOWN:
 		Segment_add(WHITE,
 			    X(x), Y(y+BLOCK_SZ+1),
 			    X(x+BLOCK_SZ), Y(y+BLOCK_SZ+1));
-		    XDrawString(pl->disp, pl->p_draw, pl->gc,
+		    XDrawString(disp, p_draw, gc,
 		if (s[0]) {
 		    XDrawString(dpy, p_draw, gc,
 				X(x), Y(y),
@@ -1255,17 +1336,17 @@ static void Paint_vbase()
 		if ((id = Base_id_by_pos(xi, yi)) != -1
 		    && (other = Other_by_id(id)) != NULL) {
 		    FIND_NAME_WIDTH(other);
-		y += BLOCK_SZ/2 - pl->gameFont->ascent/2;
+		    XDrawString(dpy, p_draw, gc,
 				X(x), Y(y),
-		    XDrawString(pl->disp, pl->p_draw, pl->gc,
+		    XDrawString(disp, p_draw, gc,
 		}
 		break;
-		    x += XTextWidth(pl->gameFont, s, 2);
+	    case SETUP_BASE_LEFT:
 		Segment_add(WHITE,
 			    X(x+BLOCK_SZ+1), Y(y+BLOCK_SZ),
 			    X(x+BLOCK_SZ+1), Y(y));
 		x += BLOCK_SZ + BORDER;
-		    XDrawString(pl->disp, pl->p_draw, pl->gc,
+		    XDrawString(disp, p_draw, gc,
 		if (s[0]) {
 		    XDrawString(dpy, p_draw, gc,
 				X(x), Y(y),
@@ -1274,13 +1355,13 @@ static void Paint_vbase()
 		}
 		if ((id = Base_id_by_pos(xi, yi)) != -1
 		    && (other = Other_by_id(id)) != NULL) {
-    		y += BLOCK_SZ/2 - pl->gameFont->ascent/2;
+		    FIND_NAME_WIDTH(other);
 		    XDrawString(dpy, p_draw, gc,
 				X(x), Y(y),
-		    x -= XTextWidth(pl->gameFont, s, 2);
+				other->name, other->name_len);
 		}
 		break;
-		    XDrawString(pl->disp, pl->p_draw, pl->gc,
+		    XDrawString(disp, p_draw, gc,
 		Segment_add(WHITE,
 			    X(x-1), Y(y+BLOCK_SZ),
 			    X(x-1), Y(y));
@@ -1288,7 +1369,7 @@ static void Paint_vbase()
 		x -= BORDER;
 		if (s[0]) {
 		    x -= XTextWidth(gameFont, s, 2);
-		    XDrawString(pl->disp, pl->p_draw, pl->gc,
+		    XDrawString(disp, p_draw, gc,
 		    s[0] = ' ';
 		    XDrawString(dpy, p_draw, gc,
 				X(x), Y(y),
@@ -1303,7 +1384,7 @@ static void Paint_vbase()
 				other->name, other->name_len);
 		}
 		break;
-static void Paint_world(client_t *pl)
+	    default:
 		errno = 0;
 		error("Wrong direction of base.");
 		continue;
@@ -1319,8 +1400,8 @@ static void Paint_world()
     int rxb, ryb;
     int xdot;
     int ydot;
-    xb = (pl->world.x/BLOCK_SZ);
-    yb = (pl->world.y/BLOCK_SZ);
+    int x, y;
+    static const int WS_PR_SC=1+(float)FULL/BLOCK_SZ;
     static const int INSIDE_WS=BLOCK_SZ-2;
     static int wormDrawCount;
     int type;
@@ -1359,10 +1440,10 @@ static void Paint_world()
 	    }
 	    else
 		ydot = 0;
-		SET_FG(pl->colors[RED].pixel);
+	    if (yi >= Setup->y)
 		yi -= Setup->y;
 		size = (BLOCK_SZ - 1) * fuel / MAX_STATION_FUEL;
-		XFillRectangle(pl->disp, pl->p_draw, pl->gc,
+		XFillRectangle(disp, p_draw, gc,
 			       X(x)+1,
 			       Y(y+1+size),
 			       BLOCK_SZ - 1,
@@ -1376,7 +1457,7 @@ static void Paint_world()
 			      - XTextWidth(gameFont, s, 1)/2),
 			    Y(y + BLOCK_SZ/2 - gameFont->ascent/2),
 			    s, 1);
-		SET_FG(pl->colors[BLUE].pixel);
+		XSetFunction(dpy, gc, GXcopy);
 		/*FALLTHROUGH*/
 
 	    case SETUP_FILLED:
@@ -1387,17 +1468,17 @@ static void Paint_world()
 		
 	    case SETUP_CHECK:
 		SET_FG(colors[BLUE].pixel);
-		if (Check_index_by_pos(xi, yi) == pl->check) {
-		    XFillPolygon(pl->disp, pl->p_draw, pl->gc,
+		if (Check_index_by_pos(xi, yi) == check) {
+		    XFillPolygon(disp, p_draw, gc,
 		points[1].x = X(x);
 		points[1].y = Y(y+BLOCK_SZ/2);
-		    XDrawLines(pl->disp, pl->p_draw, pl->gc,
+		    XDrawLines(disp, p_draw, gc,
 		points[2].y = Y(y+BLOCK_SZ);
 		points[3].x = X(x+BLOCK_SZ);
 		points[3].y = Y(y+(BLOCK_SZ/2));
 		points[4] = points[0];
 
-		SET_FG(pl->colors[BLUE].pixel);
+		if (Check_index_by_pos(xi, yi) == nextCheckPoint) {
 		    XFillPolygon(dpy, p_draw, gc,
 				 points, 5, Convex, CoordModeOrigin);
 		} else {
@@ -1405,11 +1486,11 @@ static void Paint_world()
 			       points, 5, 0); 
 		}
 		break;
-		XDrawLines(pl->disp, pl->p_draw, pl->gc, points, 4, 0); 
+		XDrawLines(disp, p_draw, gc, points, 4, 0); 
 	    case SETUP_REC_LU:
 		SET_FG(colors[BLUE].pixel);
 		points[0].x = X(x);
-		SET_FG(pl->colors[BLUE].pixel);
+		points[0].y = Y(y);
 		points[1].x = X(x);
 		points[1].y = Y(y+BLOCK_SZ);
 		points[2].x = X(x+BLOCK_SZ);
@@ -1417,11 +1498,11 @@ static void Paint_world()
 		points[3] = points[0];
 		XDrawLines(dpy, p_draw, gc, points, 4, 0); 
 		break;
-		XDrawLines(pl->disp, pl->p_draw, pl->gc, points, 4, 0); 
+		XDrawLines(disp, p_draw, gc, points, 4, 0); 
 	    case SETUP_REC_RU:
 		SET_FG(colors[BLUE].pixel);
 		points[0].x = X(x);
-		SET_FG(pl->colors[BLUE].pixel);
+		points[0].y = Y(y+BLOCK_SZ);
 		points[1].x = X(x+BLOCK_SZ);
 		points[1].y = Y(y+BLOCK_SZ);
 		points[2].x = X(x+BLOCK_SZ);
@@ -1429,11 +1510,11 @@ static void Paint_world()
 		points[3] = points[0];
 		XDrawLines(dpy, p_draw, gc, points, 4, 0); 
 		break;
-		XDrawLines(pl->disp, pl->p_draw, pl->gc, points, 4, 0); 
+		XDrawLines(disp, p_draw, gc, points, 4, 0); 
 	    case SETUP_REC_LD:
 		SET_FG(colors[BLUE].pixel);
 		points[0].x = X(x);
-		SET_FG(pl->colors[BLUE].pixel);
+		points[0].y = Y(y);
 		points[1].x = X(x);
 		points[1].y = Y(y+BLOCK_SZ);
 		points[2].x = X(x+BLOCK_SZ);
@@ -1441,7 +1522,7 @@ static void Paint_world()
 		points[3] = points[0];
 		XDrawLines(dpy, p_draw, gc, points, 4, 0); 
 		break;
-		XDrawLines(pl->disp, pl->p_draw, pl->gc, points, 4, 0); 
+		XDrawLines(disp, p_draw, gc, points, 4, 0); 
 	    case SETUP_REC_RD:
 		SET_FG(colors[BLUE].pixel);
 		points[0].x = X(x);
@@ -1523,7 +1604,7 @@ static void Paint_world()
 			0, 5, 10,
 			0, 0, 10,
 			5, 0, 10,
-		    SET_FG(pl->colors[RED].pixel);
+			10, 0, 10,
 			10, 5, 10,
 		    };
 #define _O 	wormOffset[wormDrawCount]
@@ -1541,7 +1622,7 @@ static void Paint_world()
 		}
 
 	    case SETUP_CANNON_UP:
-                int bg_point_dist = pl->map_point_distance;
+	    case SETUP_CANNON_DOWN:
 	    case SETUP_CANNON_RIGHT:
 	    case SETUP_CANNON_LEFT:
 		if (Cannon_dead_time_by_pos(xi, yi) <= 0) {
@@ -1554,14 +1635,14 @@ static void Paint_world()
                 int bg_point_dist = map_point_distance;
                 
 		if (xdot || ydot
-		SET_FG(pl->colors[RED].pixel);
-		XDrawLine(pl->disp, pl->p_draw, pl->gc,
+		    || (bg_point_dist != 0
+		XDrawLine(disp, p_draw, gc,
 			&& (yi%bg_point_dist) == 0)) {
 		    Rectangle_add(BLUE,
 				  X((xb+rxb) * BLOCK_SZ + BLOCK_SZ / 2),
 				  Y((yb+ryb) * BLOCK_SZ + BLOCK_SZ / 2),
-		SET_FG(pl->colors[WHITE].pixel);
-		XDrawPoint(pl->disp, pl->p_draw, pl->gc,
+				  1, 1);
+		XDrawPoint(disp, p_draw, gc,
 
 #if 0	/* def DRAW_GRAV_VECTORS */
 		SET_FG(colors[RED].pixel);
@@ -1592,12 +1673,12 @@ static void Paint_world()
 	    case SETUP_TARGET+4:
 	    case SETUP_TARGET+5:
 	    case SETUP_TARGET+6:
-		    if (pl->team == type - SETUP_TARGET) {
+	    case SETUP_TARGET+7:
 	    case SETUP_TARGET+8:
 	    case SETUP_TARGET+9:
 		{
 		    int 	a1,a2,b1,b2;
-		    SET_FG(pl->colors[color].pixel);
+		    int 	damage;
 		    
 		    if (Target_alive(xi, yi, &damage) != 0)
 			break;
@@ -1609,10 +1690,10 @@ static void Paint_world()
 		    }
 		    SET_FG(colors[color].pixel);
 
-		    XDrawString(pl->disp, pl->p_draw, pl->gc,
+		    XDrawString(disp, p_draw, gc,
 				  X(x), Y(y+BLOCK_SZ),
-				  - XTextWidth(pl->gameFont, s, 1)/2),
-				Y(y + BLOCK_SZ/2 - pl->gameFont->ascent/2),
+				  BLOCK_SZ, BLOCK_SZ);
+
 		    Rectangle_add(color,
 				  X(x+(BLOCK_SZ+2)/4),
 				  Y(y+3*BLOCK_SZ/4),
@@ -1622,7 +1703,7 @@ static void Paint_world()
 		    XDrawString(dpy, p_draw, gc,
 				X(x + BLOCK_SZ/2
 				  - XTextWidth(gameFont, s, 1)/2),
-			if (pl->team == type - SETUP_TARGET) {
+				Y(y + BLOCK_SZ/2 - gameFont->ascent/2),
 				s, 1);
 
 		    if (damage != TARGET_DAMAGE) {
@@ -1649,12 +1730,12 @@ static void Paint_world()
 		}
 		break;
 
-		if (pl->team == type - SETUP_TREASURE) {
+	    case SETUP_TREASURE+0:
 	    case SETUP_TREASURE+1:
 	    case SETUP_TREASURE+2:
 	    case SETUP_TREASURE+3:
 	    case SETUP_TREASURE+4:
-		SET_FG(pl->colors[color].pixel);
+	    case SETUP_TREASURE+5:
 	    case SETUP_TREASURE+6:
 	    case SETUP_TREASURE+7:
 	    case SETUP_TREASURE+8:
@@ -1671,7 +1752,7 @@ static void Paint_world()
 		Segment_add(color,
 		{
 		    s[1] = '\0'; s[0] = '0' + type - SETUP_TREASURE;
-		    XDrawString(pl->disp, pl->p_draw, pl->gc,
+		    XDrawString(disp, p_draw, gc,
 				X(x+BLOCK_SZ/2),
 				Y(y+BLOCK_SZ/2), s, 1);
 		}
@@ -1685,7 +1766,7 @@ static void Paint_world()
 		XDrawString(dpy, p_draw, gc,
 			    X(x+BLOCK_SZ/2),
 			    Y(y+BLOCK_SZ/2), s, 1);
-void Paint_world_radar(client_t *pl)
+		break;
 
 	    default:
 		break;
@@ -1695,15 +1776,15 @@ void Paint_world_radar(client_t *pl)
 }
 
 
-    if (pl->s_radar == pl->p_radar) 
-	XSetPlaneMask(pl->disp, pl->gcr, 
-		      AllPlanes&(~(pl->dpl_1[0]|pl->dpl_1[1])));
-    if (pl->s_radar != pl->radar) {
+void Paint_world_radar()
+	XSetPlaneMask(disp, gcr, 
+    int			i, xi, yi, xm, ym, xp, yp;
+    float		xs, ys;
     int			npoint = 0, nsegment = 0, start, end;
-	XSetForeground(pl->disp, pl->gcr, pl->colors[BLACK].pixel);
-	XFillRectangle(pl->disp, pl->s_radar, pl->gcr, 0, 0, 256, RadarHeight);
+	XSetForeground(disp, gcr, colors[BLACK].pixel);
+	XFillRectangle(disp, s_radar, gcr, 0, 0, 256, RadarHeight);
     XSegment		segments[256];
-    XSetForeground(pl->disp, pl->gcr, pl->colors[BLUE].pixel);
+    XSetForeground(disp, gcr, colors[BLUE].pixel);
 
     if (s_radar == p_radar) 
 	XSetPlaneMask(dpy, radarGC, 
@@ -1742,7 +1823,7 @@ void Paint_world_radar(client_t *pl)
 			end = yp;
 		    }
 		}
-			    XDrawSegments(pl->disp, pl->s_radar, pl->gcr,
+			    XDrawSegments(disp, s_radar, gcr,
 		    && (visible[Setup->map_data[xi * Setup->y + yi]] == 0
 		    || yi == Setup->y - 1)) {
 		    if (end > start) {
@@ -1751,7 +1832,7 @@ void Paint_world_radar(client_t *pl)
 			segments[nsegment].x2 = xp;
 			segments[nsegment].y2 = RadarHeight - 1 - end;
 			nsegment++;
-			    XDrawPoints(pl->disp, pl->s_radar, pl->gcr,
+			    XDrawPoints(disp, s_radar, gcr,
 			    XDrawSegments(dpy, s_radar, radarGC,
 					  segments, nsegment);
 			    nsegment = 0;
@@ -1787,7 +1868,7 @@ void Paint_world_radar(client_t *pl)
 			end = yp;
 		    }
 		}
-			    XDrawSegments(pl->disp, pl->s_radar, pl->gcr,
+			    XDrawSegments(disp, s_radar, gcr,
 		    && (visible[Setup->map_data[xm + ym]] == 0
 		    || yi == RadarHeight - 1)) {
 		    if (end > start) {
@@ -1796,7 +1877,7 @@ void Paint_world_radar(client_t *pl)
 			segments[nsegment].x2 = xp;
 			segments[nsegment].y2 = RadarHeight - 1 - end;
 			nsegment++;
-			    XDrawPoints(pl->disp, pl->s_radar, pl->gcr,
+			    XDrawPoints(disp, s_radar, gcr,
 			    XDrawSegments(dpy, s_radar, radarGC,
 					  segments, nsegment);
 			    nsegment = 0;
@@ -1807,21 +1888,21 @@ void Paint_world_radar(client_t *pl)
 			npoint++;
 			if (npoint >= max || yi == RadarHeight - 1) {
 			    XDrawPoints(dpy, s_radar, radarGC,
-	XDrawSegments(pl->disp, pl->s_radar, pl->gcr,
+	XDrawSegments(disp, s_radar, gcr,
 			    npoint = 0;
 			}
 		    }
-	XDrawPoints(pl->disp, pl->s_radar, pl->gcr,
+	XDrawPoints(disp, s_radar, gcr,
 		}
 	    }
 	}
-    if (pl->s_radar == pl->p_radar)
-	XSetPlaneMask(pl->disp, pl->gcr, 
-		      AllPlanes&(~(pl->dpl_2[0]|pl->dpl_2[1])));
+    }
+	XSetPlaneMask(disp, gcr, 
+	XDrawSegments(dpy, s_radar, radarGC,
 		      segments, nsegment);
     }
     if (npoint > 0) {
-void Paint_frame(client_t *pl)
+	XDrawPoints(dpy, s_radar, radarGC,
 		    points, npoint, CoordModeOrigin);
     }
 
@@ -1838,9 +1919,9 @@ void Paint_frame()
     if (start_loops != end_loops) {
 	errno = 0;
 	error("Start neq. End");
-	XStoreName(pl->disp, pl->top,
-		   scroll(pl->scroll,
-			  scroll_i % pl->scroll_len,
+	XStoreName(disp, top,
+    loops = end_loops;
+
 #ifdef SCROLL
     /*
      * Scroll a message in the window title.
@@ -1850,9 +1931,9 @@ void Paint_frame()
 	    scroll_i = 0;
 	XStoreName(dpy, top,
 		   scroll(scroll,
-	    XStoreName(pl->disp, pl->top, COPYRIGHT);
+	    XStoreName(disp, top, COPYRIGHT);
 			  SCROLL_LEN));
-	    XStoreName(pl->disp, pl->top, TITLE);
+	    XStoreName(disp, top, TITLE);
 #else
     /*
      * Switch between two different window titles.
@@ -1860,56 +1941,56 @@ void Paint_frame()
     if ((loops % TITLE_DELAY) == 0) {
 	scroll_i = !scroll_i;
 	if (scroll_i)
-    if (pl->damaged <= 0) {
+	    XStoreName(dpy, top, COPYRIGHT);
 	else
 	    XStoreName(dpy, top, TITLE);
 	
     }
 	gcv.dash_offset = 0;
-	Paint_HUD(pl);
-	Paint_world(pl);
+	Paint_HUD();
+#endif
 
-	Rectangle_end(pl);
-	Segment_end(pl);
+    /*
+     * Do we really need to draw all this if the player is damaged?
      */
     if (damaged <= 0) {
 	Rectangle_start();
-	Paint_vcannon(pl);
-	Paint_vbase(pl);
+	Arc_start();
+	Segment_start();
 
-	Paint_shots(pl);
-	Paint_ships(pl);
+	Paint_shots();
+	Rectangle_end();
 	Rectangle_start();
-	Rectangle_end(pl);
-	Segment_end(pl);
+	Paint_vcannon();
+	Paint_vbase();
 	Paint_shots();
 
 	gcv.dash_offset = DASHES_LENGTH - (loops % DASHES_LENGTH);
-	Paint_meters(pl);
+	Paint_ships();
 	gcv.dash_offset = 0;
-	Rectangle_end(pl);
-	Arc_end(pl);
-	Segment_end(pl);
 
-	Paint_messages(pl);
-	Paint_radar(pl);
-	Paint_score_objects(pl);
+	Paint_HUD();
+
+	Rectangle_end();
+	Segment_end();
+	Rectangle_start();
+	Segment_start();
 
 	Paint_meters();
 
 	Rectangle_end();
 	Arc_end();
-    dbuff_switch(pl, pl->dbuf_state);
-    if (pl->p_radar != pl->radar) {
-	if (BIT(pl->instruments, SHOW_SLIDING_RADAR) == 0) {
-	    XCopyArea(pl->disp, pl->p_radar, pl->radar, pl->gc,
+	Segment_end();
+
+	Paint_messages();
+	    XCopyArea(disp, p_radar, radar, gc,
 	Paint_score_objects();
     }
 
     /*
      * Now switch planes and clear the screen.
-	    xp = (float) (pl->pos.x * 256) / (Setup->x * BLOCK_SZ);
-	    yp = (float) (pl->pos.y * RadarHeight) / (Setup->y * BLOCK_SZ);
+     */
+    dbuff_switch(dbuf_state);
     if (p_radar != radar) {
 	if (BIT(instruments, SHOW_SLIDING_RADAR) == 0) {
 	    XCopyArea(dpy, p_radar, radar, gc,
@@ -1925,36 +2006,36 @@ void Paint_frame()
 	    if (xo <= xp) {
 		x = (int) (xp - xo + 0.5);
 	    } else {
-	    XCopyArea(pl->disp, pl->p_radar, pl->radar, pl->gc,
+	    XCopyArea(disp, p_radar, radar, gc,
 	    }
-	    XCopyArea(pl->disp, pl->p_radar, pl->radar, pl->gc,
+	    XCopyArea(disp, p_radar, radar, gc,
 		y = (int) (yp - yo + 0.5);
-	    XCopyArea(pl->disp, pl->p_radar, pl->radar, pl->gc,
+	    XCopyArea(disp, p_radar, radar, gc,
 		y = (int) (RadarHeight + yp - yo + 0.5);
-	    XCopyArea(pl->disp, pl->p_radar, pl->radar, pl->gc,
+	    XCopyArea(disp, p_radar, radar, gc,
 	    y = RadarHeight - y - 1;
 	    w = 256 - x;
 	    h = RadarHeight - y;
-    if (pl->p_draw != pl->draw)
-	XCopyArea(pl->disp, pl->p_draw, pl->draw, pl->gc,
+	    XCopyArea(dpy, p_radar, radar, gc,
+	XCopyArea(disp, p_draw, draw, gc,
 	    XCopyArea(dpy, p_radar, radar, gc,
 		      x, 0, w, y, 0, h);
-    if (BIT(pl->disp_type, DT_HAVE_PLANES)) {
-	XSetPlaneMask(pl->disp, pl->gc, pl->dbuf_state->drawing_planes);
-	XSetPlaneMask(pl->disp, pl->gcm, pl->dbuf_state->drawing_planes);
+    if (BIT(disp_type, DT_HAVE_PLANES)) {
+	XSetPlaneMask(disp, gc, dbuf_state->drawing_planes);
+	XSetPlaneMask(disp, gcm, dbuf_state->drawing_planes);
 		      x, y, w, h, 0, 0);
 	}
-    if (pl->damaged > 0) {
-	XSetFunction(pl->disp, pl->gc, GXxor);
-	SET_FG(pl->colors[BLACK].pixel ^ pl->colors[BLUE].pixel);
-	XFillRectangle(pl->disp, pl->draw, pl->gc, 0, 0, 768, 768);
-	XSetFunction(pl->disp, pl->gc, GXcopy);
+    }
+	XSetFunction(disp, gc, GXxor);
+	XCopyArea(dpy, p_draw, draw, gc,
+	XFillRectangle(disp, draw, gc, 0, 0, 768, 768);
+	XSetFunction(disp, gc, GXcopy);
     if (BIT(dpy_type, DT_HAVE_PLANES)) {
 	XSetPlaneMask(dpy, gc, dbuf_state->drawing_planes);
-	SET_FG(pl->colors[BLACK].pixel);
-	XFillRectangle(pl->disp, pl->p_draw, pl->gc, 0, 0, 768, 768);
+	XSetPlaneMask(dpy, messageGC, dbuf_state->drawing_planes);
+	XFillRectangle(disp, p_draw, gc, 0, 0, 768, 768);
 
-    XFlush(pl->disp);
+    XFlush(disp);
 	XSetFunction(dpy, gc, GXxor);
 	SET_FG(colors[BLACK].pixel ^ colors[BLUE].pixel);
 	XFillRectangle(dpy, draw, gc, 0, 0, 768, 768);
@@ -1982,17 +2063,17 @@ int Handle_start(long server_loops)
     num_mine = 0;
     num_itemtype = 0;
     num_shot = 0;
-    client.damaged = 0;
-    client.destruct = 0;
-    client.shutdown_delay = 0;
-    client.shutdown_count = -1;
+    num_ecm = 0;
+    num_trans = 0;
+    num_paused = 0;
+    num_radar = 0;
     num_vcannon = 0;
     num_vbase = 0;
     for (i = 0; i < DEBRIS_TYPES; i++) {
 	num_debris[i] = 0;
     }
 
-    Paint_frame(&client);
+    damaged = 0;
     destruct = 0;
     shutdown_delay = 0;
     shutdown_count = -1;
@@ -2004,85 +2085,83 @@ int Handle_self(int x, int y, int vx, int vy, int dir,
     int after_burners, int num_tanks, int current_tank,
     int fuel_sum, int fuel_max, int packet_size)
 
-    client_t		*pl = &client;
-
-    pl->pos.x = x;
-    pl->pos.y = y;
-    pl->vel.x = vx;
-    pl->vel.y = vy;
-    pl->dir = dir;
-    pl->power = power;
-    pl->turnspeed = turnspeed;
-    pl->turnresistance = turnresistance;
-    pl->lock_id = lock_id;
-    pl->lock_dist = lock_dist;
-    pl->lock_dir = lock_dir;
-    pl->check = check;
-    pl->cloaks = cloaks;
-    pl->sensors = sensors;
-    pl->mines = mines;
-    pl->missiles = missiles;
-    pl->ecms = ecms;
-    pl->transporters = transporters;
-    pl->extra_shots = extra_shots;
-    pl->rear_shots = rear_shots;
-    pl->after_burners = after_burners;
-    pl->fuel.num_tanks = num_tanks;
-    pl->fuel.current = current_tank;
-    if (fuel_sum > pl->fuel.sum && pl->self_visible != 0) {
-	pl->fuel.count = FUEL_NOTIFY;
-    }
-    pl->fuel.sum = fuel_sum;
-    pl->fuel.max = fuel_max;
-    pl->self_visible = 0;
-    if (packet_size + 16 < pl->packet_size) {
-	pl->packet_size -= 16;
+int Handle_self(int x, int y, int vx, int vy, int newHeading,
+		float newPower, float newTurnspeed, float newTurnresistance,
+		int newLockId, int newLockDist, int newLockBearing,
+		int newNextCheckPoint,
+    playerDir = dir;
+    power = power;
+    turnspeed = turnspeed;
+    turnresistance = turnresistance;
+    lock_id = lock_id;
+    lock_dist = lock_dist;
+    lock_dir = lock_dir;
+    check = check;
+    cloaks = cloaks;
+    sensors = sensors;
+    mines = mines;
+    missiles = missiles;
+    ecms = ecms;
+    transporters = transporters;
+    extra_shots = extra_shots;
+    rear_shots = rear_shots;
+    after_burners = after_burners;
+    numTanks = num_tanks;
+    fuelCurrent = current_tank;
+    if (fuel_sum > fuelSum && self_visible != 0) {
+    numMines = newNumMines;
+    numRockets = newNumRockets;
+    fuelSum = fuel_sum;
+    fuelMax = fuel_max;
+    self_visible = 0;
+    if (packet_size + 16 < packet_size) {
+    numAfterburners = newAfterBurners;
     numTanks = newNumTanks;
-	pl->packet_size = packet_size;
+	packet_size = packet_size;
     if (newFuelSum > fuelSum && selfVisible != 0) {
 	fuelCount = FUEL_NOTIFY;
-    pl->world.x = pl->pos.x - CENTER;
-    pl->world.y = pl->pos.y - CENTER;
-    pl->realWorld = pl->world;
-    pl->wrappedWorld = 0;
+    }
+    fuelSum = newFuelSum;
+    fuelMax = newFuelMax;
+    selfVisible = 0;
     if (newPacketSize + 16 < packet_size) {
-	if (pl->world.x < 0) {
-	    pl->wrappedWorld |= 1;
-	    pl->world.x += Setup->x * BLOCK_SZ;
-	} else if (pl->world.x + FULL >= Setup->x * BLOCK_SZ) {
-	    pl->realWorld.x -= Setup->x * BLOCK_SZ;
-	    pl->wrappedWorld |= 1;
+	packet_size -= 16;
+    } else {
+	packet_size = newPacketSize;
+    }
+
+    world.x = pos.x - CENTER;
     world.y = pos.y - CENTER;
-	if (pl->world.y < 0) {
-	    pl->wrappedWorld |= 2;
-	    pl->world.y += Setup->y * BLOCK_SZ;
-	} else if (pl->world.y + FULL >= Setup->y * BLOCK_SZ) {
-	    pl->realWorld.y -= Setup->y * BLOCK_SZ;
-	    pl->wrappedWorld |= 2;
+    realWorld = world;
+    wrappedWorld = 0;
+    if (BIT(Setup->mode, WRAP_PLAY)) {
+	if (world.x < 0) {
+	    wrappedWorld |= 1;
+	    world.x += Setup->x * BLOCK_SZ;
 	} else if (world.x + FULL >= Setup->x * BLOCK_SZ) {
 	    realWorld.x -= Setup->x * BLOCK_SZ;
 	    wrappedWorld |= 1;
 	}
 	if (world.y < 0) {
 	    wrappedWorld |= 2;
-int Handle_damaged(int damaged)
+	    world.y += Setup->y * BLOCK_SZ;
 	} else if (world.y + FULL >= Setup->y * BLOCK_SZ) {
-    client.damaged = damaged;
+	    realWorld.y -= Setup->y * BLOCK_SZ;
 	    wrappedWorld |= 2;
 	}
     }
     return 0;
 }
 
-    client.destruct = count;
+
 int Handle_damaged(int dam)
 {
     damaged = dam;
     return 0;
 }
 
-    client.shutdown_count = count;
-    client.shutdown_delay = delay;
+
+int Handle_destruct(int count)
 {
     destruct = count;
     return 0;
@@ -2145,9 +2224,8 @@ int Handle_ball(int x, int y, int id)
 
 int Handle_ship(int x, int y, int id, int dir, int shield, int cloak)
 {
-    if (client.self != NULL
-	&& client.self->id == id) {
-	client.self_visible = 1;
+    ship_t	t;
+	self_visible = 1;
     t.x = x;
     t.y = y;
     t.id = id;
@@ -2295,7 +2373,7 @@ int Handle_vbase(int x, int y, int xi, int yi, int type)
 
     t.x = x;
     t.y = y;
-void Paint_score_start(client_t *pl)
+    t.xi = xi;
     t.yi = yi;
     t.type = type;
     HANDLE(vbase_ptr, num_vbase, max_vbase, t);
@@ -2303,7 +2381,7 @@ void Paint_score_start(client_t *pl)
 }
 
 	strcpy(headingStr, "Testing heading");
-	thisLine = BORDER + pl->scoreListFont->ascent;
+	thisLine = BORDER + scoreListFont->ascent;
 #define SCORE_LIST_WINDOW_WIDTH	256
 
 void Paint_score_start()
@@ -2316,26 +2394,25 @@ void Paint_score_start()
 	thisLine = BORDER + scoreListFont->ascent;
 	first = false;
 
-    XClearWindow(pl->disp, pl->players);
-    ShadowDrawString(pl->disp, pl->players, pl->gcp,
+    XClearWindow(disp, players);
+    ShadowDrawString(disp, players, gcp,
 	else
 	    strcpy(headingStr, "  ");
-		     pl->colors[WHITE].pixel,
-		     pl->colors[BLACK].pixel);
+	strcat(headingStr, "SCORE ");
+	if (BIT(Setup->mode, LIMITED_LIVES))
 	    strcat(headingStr, "LIFE");
 	strcat(headingStr, " NAME");
-    XChangeGC(pl->disp, pl->gcp, GCLineStyle, &gcv);
-    XDrawLine(pl->disp, pl->players, pl->gcp,
+    XChangeGC(disp, gcp, GCLineStyle, &gcv);
+    XDrawLine(disp, players, gcp,
     XClearWindow(dpy, players);
     ShadowDrawString(dpy, players, scoreListGC,
 		     BORDER, thisLine,
 		     headingStr,
-    XChangeGC(pl->disp, pl->gcp, GCLineStyle, &gcv);
+    XChangeGC(disp, gcp, GCLineStyle, &gcv);
 		     colors[BLACK].pixel);
 
     gcv.line_style = LineSolid;
-void Paint_score_entry(client_t *pl,
-		       int entry_num,
+    XChangeGC(dpy, scoreListGC, GCLineStyle, &gcv);
     XDrawLine(dpy, players, scoreListGC,
 	      BORDER, thisLine,
 	      SCORE_LIST_WINDOW_WIDTH - BORDER, thisLine);
@@ -2354,9 +2431,9 @@ void Paint_score_entry(int entry_num,
     static int lineSpacing = -1, firstLine;
     int thisLine = firstLine + lineSpacing * entry_num;
 
-	    = pl->scoreListFont->ascent + pl->scoreListFont->descent + 3;
+	    = scoreListFont->ascent + scoreListFont->descent + 3;
      * First time we're here, set up miscellaneous strings for
-	    = 2*BORDER + pl->scoreListFont->ascent + lineSpacing;
+	    = 2*BORDER + scoreListFont->ascent + lineSpacing;
      */
     if (lineSpacing == -1) {
 	teamStr[0] = teamStr[2] = '\0';
@@ -2374,17 +2451,17 @@ void Paint_score_entry(int entry_num,
      */
     if (BIT(Setup->mode, TEAM_PLAY))
 	teamStr[0] = other->team + '0';
-    ShadowDrawString(pl->disp, pl->players, pl->gcp,
+    ShadowDrawString(disp, players, gcp,
     if (BIT(Setup->mode, LIMITED_LIVES))
 	sprintf(lifeStr, " %3d", other->life);
-		     pl->colors[WHITE].pixel,
-		     pl->colors[BLACK].pixel);
+
+    sprintf(label, "%c %s% 05d%s  %s",
 	    other->mychar, teamStr, other->score, lifeStr, name);
 
     /*
      * Draw the line
      */
-	XDrawLine(pl->disp, pl->players, pl->gcp,
+	XDrawLine(disp, players, gcp,
 		     BORDER, thisLine,
 		     label,
 		     colors[WHITE].pixel,

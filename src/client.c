@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.8 1993/06/19 21:41:31 kenrsc Exp $
+/* $Id: client.c,v 3.9 1993/06/20 00:24:32 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,7 +37,65 @@ int			scoresChanged = 0;
 int			RadarHeight = 0;
 setup_t			*Setup = 0;
 
-client_t		client;
+ipos	pos;
+ipos	vel;
+ipos	world;
+ipos	realWorld;
+short	wrappedWorld;
+short	playerDir;
+short	check;
+short	cloaks;
+short	sensors;
+short	mines;
+short	missiles;
+short	ecms;
+short 	transporters;
+short	extra_shots;
+short	rear_shots;
+short	after_burners;
+
+short	lock_id;		/* Id of player locked onto */
+short	lock_dir;		/* Direction of lock */
+short	lock_dist;		/* Distance to player locked onto */
+
+short	self_visible;		/* Are we alive and playing? */
+short	damaged;		/* Damaged by ECM */
+short	destruct;		/* If self destructing */
+short	shutdown_delay;
+short	shutdown_count;
+
+short	map_point_distance;	/* spacing of navigation points */
+long	control_count;		/* Display control for how long? */
+
+long	fuelSum;			/* Sum of fuel in all tanks */
+long	fuelMax;			/* How much fuel can you take? */
+short	fuelCurrent;			/* Number of currently used tank */
+short	numTanks;			/* Number of tanks */
+long	fuelCount;			/* Display fuel for how long? */
+long	fuelLevel1;			/* Fuel critical level */
+long	fuelLevel2;			/* Fuel warning level */
+long	fuelLevel3;			/* Fuel notify level */
+
+float	power;			/* Force of thrust */
+float	power_s;		/* Saved power fiks */
+float	turnspeed;		/* How fast player acc-turns */
+float	turnspeed_s;		/* Saved turnspeed */
+float	turnresistance;		/* How much is lost in % */
+float	turnresistance_s;	/* Saved (see above) */
+
+float	hud_move_fact;		/* scale the hud-movement (speed) */
+float	ptr_move_fact;		/* scale the speed pointer length */
+long	instruments;		/* Instruments on screen (bitmask) */
+int	packet_size;		/* Current frame update packet size */
+int	packet_loss;		/* lost packets per second */
+int	packet_drop;		/* dropped packets per second */
+char	*packet_measure;	/* packet measurement in a second */
+long	packet_loop;		/* start of measurement */
+
+char	lblstr[MAX_CHARS];	/* Label string for player */
+char	name[MAX_CHARS];	/* Nick-name of player */
+char	realname[MAX_CHARS];	/* Real name of player */
+char	servername[MAX_CHARS];	/* Name of server connecting to */
 
 static other_t		*Others = 0;
 static int		num_others = 0,
@@ -446,14 +504,14 @@ int Handle_leave(int id)
 	    Add_message(msg);
 	}
 	num_others--;
-	if (client.self != NULL && client.self >= other) {
-	    if (client.self == other) {
+	if (self != NULL && self >= other) {
+	    if (self == other) {
 		/* I leave? */
 		errno = 0;
 		error("Self left\n");
-		client.self = NULL;
+		self = NULL;
 	    } else {
-		client.self--;
+		self--;
 	    }
 	}
 	while (other < &Others[num_others]) {
@@ -488,13 +546,13 @@ int Handle_player(int id, int team, int mychar, char *name)
 	    if (num_others == 0) {
 		Others = (other_t *) malloc(max_others * sizeof(other_t));
 	    } else {
-		if (client.self != NULL) {
-		    index = Others - client.self;
+		if (self != NULL) {
+		    index = Others - self;
 		}
 		Others = (other_t *) realloc(Others,
 		    max_others * sizeof(other_t));
-		if (client.self != NULL) {
-		    client.self = &Others[index];
+		if (self != NULL) {
+		    self = &Others[index];
 		}
 	    }
 	    if (Others == NULL) {
@@ -505,9 +563,9 @@ int Handle_player(int id, int team, int mychar, char *name)
 	}
 	other = &Others[num_others++];
     }
-    if (client.self == NULL
-	&& strcmp(client.name, name) == 0) {
-	client.self = other;
+    if (self == NULL
+	&& strcmp(name, name) == 0) {
+	self = other;
     }
     other->id = id;
     other->team = team;
@@ -567,19 +625,28 @@ int Handle_score(int id, int score, int life)
 
 int Handle_score_object(int score, int x, int y, char *msg)
 {
-    score_objects[score_object].score = score;
-    score_objects[score_object].x = x;
-    score_objects[score_object].y = y;
-    score_objects[score_object].count = 1;
+    score_object_t*	sobj = &score_objects[score_object];
 
+    sobj->score = score;
+    sobj->x = x;
+    sobj->y = y;
+    sobj->count = 1;
+
+    /* Initialize sobj->hud_msg (is shown on the HUD) */
     if (strlen(msg) > 0) {
-	sprintf(score_objects[score_object].hud_msg,"%s %d", msg, score);
-	score_objects[score_object].len
-	    = strlen(score_objects[score_object].hud_msg);
-    } else score_objects[score_object].len = 0;
+	sprintf(sobj->hud_msg, "%s %d", msg, score);
+	sobj->hud_msg_len = strlen(sobj->hud_msg);
+	sobj->hud_msg_width = XTextWidth(gameFont,
+					 sobj->hud_msg, sobj->hud_msg_len);
+    } else
+	sobj->hud_msg_len = 0;
 
-    sprintf(score_objects[score_object].msg,"%d", score);
+    /* Initialize sobj->msg data (is shown on game area) */
+    sprintf(sobj->msg, "%d", score);
+    sobj->msg_len = strlen(sobj->msg);
+    sobj->msg_width = XTextWidth(gameFont, sobj->msg, sobj->msg_len);
 
+    /* Update global index variable */
     score_object = (score_object + 1) % MAX_SCORE_OBJECTS;
 }
 
@@ -618,7 +685,7 @@ void Client_score_table()
 	}
 	order[j] = other;
     }
-    Paint_score_start(&client);
+    Paint_score_start();
     for (i = 0; i < num_others; i++) {
 	other = order[i];
 	j = other - Others;
@@ -632,25 +699,24 @@ void Client_score_table()
 	} else {
 	    name = other->name;
 	}
-	Paint_score_entry(&client, i, other, j == best, name);
+	Paint_score_entry(i, other, j == best, name);
     }
     free(order);
     scoresChanged = 0;
 }
 
-int Client_defaults(char *display, char *real, char *nick, int *team)
+int Client_defaults(char *display, char *real, char *nick, int *t)
 {
-    memset(&client, 0, sizeof client);
-    strncpy(client.realname, real, sizeof(client.realname) - 1);
-    strncpy(client.name, nick, sizeof(client.name) - 1);
-    client.team = *team;
-    if ((client.disp = XOpenDisplay(display)) == NULL) {
+    strncpy(realname, real, sizeof(realname) - 1);
+    strncpy(name, nick, sizeof(name) - 1);
+    team = *t;
+    if ((disp = XOpenDisplay(display)) == NULL) {
 	error("Can't open display %s", display);
 	return -1;
     }
-    Get_defaults(&client);
-    strcpy(nick, client.name);
-    *team = client.team;
+    Get_defaults();
+    strcpy(nick, name);
+    *t = team;
     return 0;
 }
 
@@ -659,7 +725,7 @@ int Client_init(char *server)
     Make_table();
     Make_ships();
 
-    strncpy(client.servername, server, sizeof(client.servername) - 1);
+    strncpy(servername, server, sizeof(servername) - 1);
 
     return 0;
 }
@@ -674,10 +740,10 @@ int Client_setup(void)
     RadarHeight = (256.0/Setup->x) * Setup->y + 0.5;
 
     if (BIT(Setup->mode, WRAP_PLAY) == 0) {
-	CLR_BIT(client.instruments, SHOW_SLIDING_RADAR);
+	CLR_BIT(instruments, SHOW_SLIDING_RADAR);
     }
 
-    if (Init_window(&client) == -1) {
+    if (Init_window() == -1) {
 	return -1;
     }
     if (Alloc_msgs(MAX_MSGS) == -1) {
@@ -688,14 +754,12 @@ int Client_setup(void)
 
 int Client_power(void)
 {
-    client_t		*pl = &client;
-
-    if (Send_power(pl->power) == -1
-	|| Send_power_s(pl->power_s) == -1
-	|| Send_turnspeed(pl->turnspeed) == -1
-	|| Send_turnspeed_s(pl->turnspeed_s) == -1
-	|| Send_turnresistance(pl->turnresistance) == -1
-	|| Send_turnresistance_s(pl->turnresistance_s) == -1) {
+    if (Send_power(power) == -1
+	|| Send_power_s(power_s) == -1
+	|| Send_turnspeed(turnspeed) == -1
+	|| Send_turnspeed_s(turnspeed_s) == -1
+	|| Send_turnresistance(turnresistance) == -1
+	|| Send_turnresistance_s(turnresistance_s) == -1) {
 	return -1;
     }
     return 0;
@@ -710,7 +774,7 @@ int Client_start(void)
 
 void Client_cleanup(void)
 {
-    Quit(&client);
+    Quit();
     if (max_others > 0) {
 	free(Others);
 	num_others = max_others = 0;
@@ -720,20 +784,20 @@ void Client_cleanup(void)
 
 int Client_fd(void)
 {
-    return ConnectionNumber(client.disp);
+    return ConnectionNumber(disp);
 }
 
 int Client_input(void)
 {
-    return xevent(&client);
+    return xevent();
 }
 
 void Client_flush(void)
 {
-    XFlush(client.disp);
+    XFlush(disp);
 }
 
 void Client_sync(void)
 {
-    XSync(client.disp, False);
+    XSync(disp, False);
 }

@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.10 1993/06/19 21:41:32 kenrsc Exp $
+/* $Id: client.h,v 3.11 1993/06/20 00:24:34 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -80,147 +80,80 @@ typedef struct {
 		y;		/* Block index */
 } checkpoint_t;
 
+#define SCORE_OBJECT_COUNT	100
 typedef struct {
     int		score,
                 x,
                 y,
                 count,
-                len;
+                hud_msg_len,
+    		hud_msg_width,
+    		msg_width,
+    		msg_len;
     char	msg[10],
                 hud_msg[MAX_CHARS+10];
 } score_object_t;
 
-typedef struct {
-    ipos	pos;
-    ipos	vel;
-    ipos	world;
-    ipos	realWorld;
-    short	wrappedWorld;
-    short	dir;
-    short	check;
-    short	cloaks;
-    short	sensors;
-    short	mines;
-    short	missiles;
-    short	ecms;
-    short 	transporters;
-    short	extra_shots;
-    short	rear_shots;
-    short	after_burners;
 
-    short	lock_id;		/* Id of player locked onto */
-    short	lock_dir;		/* Direction of lock */
-    short	lock_dist;		/* Distance to player locked onto */
+extern ipos	pos;
+extern ipos	vel;
+extern ipos	world;
+extern ipos	realWorld;
+extern short	wrappedWorld;
+extern short	playerDir;
+extern short	check;
+extern short	cloaks;
+extern short	sensors;
+extern short	mines;
+extern short	missiles;
+extern short	ecms;
+extern short 	transporters;
+extern short	extra_shots;
+extern short	rear_shots;
+extern short	after_burners;
 
-    short	self_visible;		/* Are we alive and playing? */
-    short	damaged;		/* Damaged by ECM */
-    short	destruct;		/* If self destructing */
-    short	shutdown_delay;
-    short	shutdown_count;
+extern short	lock_id;		/* Id of player locked onto */
+extern short	lock_dir;		/* Direction of lock */
+extern short	lock_dist;		/* Distance to player locked onto */
 
-    short	map_point_distance;	/* spacing of navigation points */
-    long	control_count;		/* Display control for how long? */
-    struct {
-	long	sum;			/* Sum of fuel in all tanks */
-	long	max;			/* How much fuel can you take? */
-	short	current;		/* Number of currently used tank */
-	short	num_tanks;		/* Number of tanks */
-	long	count;			/* Display fuel for how long? */
-	long	l1;			/* Fuel critical level */
-	long	l2;			/* Fuel warning level */
-	long	l3;			/* Fuel notify level */
-    } fuel;
+extern short	self_visible;		/* Are we alive and playing? */
+extern short	damaged;		/* Damaged by ECM */
+extern short	destruct;		/* If self destructing */
+extern short	shutdown_delay;
+extern short	shutdown_count;
 
-    float	power;			/* Force of thrust */
-    float	power_s;		/* Saved power fiks */
-    float	turnspeed;		/* How fast player acc-turns */
-    float	turnspeed_s;		/* Saved turnspeed */
-    float	turnresistance;		/* How much is lost in % */
-    float	turnresistance_s;	/* Saved (see above) */
+extern short	map_point_distance;	/* spacing of navigation points */
+extern long	control_count;		/* Display control for how long? */
 
-    float	hud_move_fact;		/* scale the hud-movement (speed) */
-    float	ptr_move_fact;		/* scale the speed pointer length */
-    long	instruments;		/* Instruments on screen (bitmask) */
-    int		packet_size;		/* Current frame update packet size */
-    int		packet_loss;		/* lost packets per second */
-    int		packet_drop;		/* dropped packets per second */
-    char	*packet_measure;	/* packet measurement in a second */
-    long	packet_loop;		/* start of measurement */
-    
-    char	lblstr[MAX_CHARS];	/* Label string for player */
-    char	name[MAX_CHARS];	/* Nick-name of player */
-    char	realname[MAX_CHARS];	/* Real name of player */
-    char	servername[MAX_CHARS];	/* Name of server connecting to */
-    Display	*disp;			/* Display of player (pointer) */
-    short	about_page;		/* Which page is the player on? */
-    u_short	team;			/* What team is the player on? */
+extern long	fuelSum;		/* Sum of fuel in all tanks */
+extern long	fuelMax;		/* How much fuel can you take? */
+extern short	fuelCurrent;		/* Number of currently used tank */
+extern short	numTanks;		/* Number of tanks */
+extern long	fuelCount;		/* Display fuel for how long? */
+extern long	fuelLevel1;		/* Fuel critical level */
+extern long	fuelLevel2;		/* Fuel warning level */
+extern long	fuelLevel3;		/* Fuel notify level */
 
-    u_byte	disp_type;		/* Display type */
-#define	DT_NONE			0
-#define	DT_HAVE_COLOR		1
-#define	DT_HAVE_PLANES		2
-#define	DT_IS_DISPLAY		4
+extern float	power;			/* Force of thrust */
+extern float	power_s;		/* Saved power fiks */
+extern float	turnspeed;		/* How fast player acc-turns */
+extern float	turnspeed_s;		/* Saved turnspeed */
+extern float	turnresistance;		/* How much is lost in % */
+extern float	turnresistance_s;	/* Saved (see above) */
 
-    XFontStruct* gameFont;		/* The fonts used in the game */
-    XFontStruct* messageFont;
-    XFontStruct* scoreListFont;
-    XFontStruct* buttonFont;
-    XFontStruct* textFont;
-    char	gameFontName[FONT_LEN];	/* The fonts used in the game */
-    char	messageFontName[FONT_LEN];
-    char	scoreListFontName[FONT_LEN];
-    char	buttonFontName[FONT_LEN];
-    char	textFontName[FONT_LEN];
+extern float	hud_move_fact;		/* scale the hud-movement (speed) */
+extern float	ptr_move_fact;		/* scale the speed pointer length */
+extern long	instruments;		/* Instruments on screen (bitmask) */
+extern int	packet_size;		/* Current frame update packet size */
+extern int	packet_loss;		/* lost packets per second */
+extern int	packet_drop;		/* dropped packets per second */
+extern char	*packet_measure;	/* packet measurement in a second */
+extern long	packet_loop;		/* start of measurement */
 
-    GC		gc;			/* GC for the game area */
-    GC		gcm;			/* GC for messages in the game area */
-    GC		gcr;			/* GC for the radar */
-    GC		gcb;			/* GC for the buttons */
-    GC		gcp;			/* GC for the player list */
-    GC		gctxt;			/* GC for the info/help text */
-
-    Window	top;			/* Top-level window (topshell) */
-    Window	draw;			/* Main play window */
-    Pixmap	p_draw;			/* Saved pixmap for the drawing */
-					/* area (monochromes use this) */
-    Window	radar;			/* Radar window */
-    Window	players;		/* Player list window */
-    Pixmap	p_radar, s_radar;	/* Pixmaps for the radar (implements */
-					/* the planes hack on the radar for */
-					/* monochromes) */
-    long	dpl_1[2], dpl_2[2];	/* Used by radar hack */
-    Window	quit_b;			/* Quit button */
-    Window	help_b;			/* Help window button */
-    Window	about_b;		/* About button */
-    Window	help_w;			/* Help window */
-    Window	about_w;		/* About window */
-    Window	about_close_b;		/* About window's close button */
-    Window	about_next_b;		/* About window's next button */
-    Window	about_prev_b;		/* About window's previous button */
-    Window	help_close_b;		/* Help window's close button */
-    XColor	colors[4];		/* Colors */
-    Colormap	colormap;		/* Private colormap */
-    bool	gotFocus;
-
-    dbuff_state_t   *dbuf_state;	/* Holds current dbuff state */
-
-#ifdef SCROLL
-    char	scroll[MAX_SCROLL_LEN]; /* Scrolling string */
-    int		scroll_len;		/* Scrolling string length */
-#endif
-
-    struct _keyDefs {
-	KeySym	keysym;			/* Keysym-to-action array */
-	keys_t	key;
-    } keyDefs[MAX_KEY_DEFS];
-
-    int		rplay_fd;		/* rplay UDP socket fd */
-    other_t	*self;			/* player info */
-
-    char	*mine_draw;		/* formula how to draw mines */
-} client_t;
-
-extern client_t		client;
+extern char	lblstr[MAX_CHARS];	/* Label string for player */
+extern char	name[MAX_CHARS];	/* Nick-name of player */
+extern char	realname[MAX_CHARS];	/* Real name of player */
+extern char	servername[MAX_CHARS];	/* Name of server connecting to */
 
 int Fuel_by_pos(int x, int y);
 int Target_alive(int x, int y, int *damage);
@@ -249,10 +182,6 @@ int Client_fd(void);
 int Client_input(void);
 void Client_flush(void);
 void Client_sync(void);
-dbuff_state_t *start_dbuff(client_t *pl, Display *display, Colormap cmap,
-			   unsigned long planes, XColor *colors);
-void dbuff_switch(client_t *pl, dbuff_state_t *state);
-void end_dbuff(client_t *pl, dbuff_state_t *state);
 
 #endif
 

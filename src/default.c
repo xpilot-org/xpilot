@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.7 1993/06/19 18:17:00 bjoerns Exp $
+/* $Id: default.c,v 3.8 1993/06/20 00:24:37 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -16,12 +16,13 @@
 #include "const.h"
 #include "object.h"
 #include "client.h"
+#include "paint.h"
 #include "pack.h"
 #include "bit.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.7 1993/06/19 18:17:00 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.8 1993/06/20 00:24:37 bjoerns Exp $";
 #endif
 
 /*
@@ -109,129 +110,128 @@ char* Get_keyhelpstring(keys_t key)
 }
 
 
-void Get_defaults(client_t *pl)
+void Get_defaults()
 {
     char		*str;
     int			i;
-    static struct _keyDefs keyDefs[MAX_KEY_DEFS] =
-	{
-	    XK_a,			KEY_TURN_LEFT,
-	    XK_s,			KEY_TURN_RIGHT,
-	    XK_Shift_R,		KEY_THRUST,
-	    XK_space,		KEY_SHIELD,
-	    XK_Return,		KEY_FIRE_SHOT,
-	    XK_backslash,		KEY_FIRE_MISSILE,
-	    XK_quoteright,          KEY_FIRE_TORPEDO,
-	    XK_semicolon,           KEY_FIRE_HEAT,
-	    XK_n,                   KEY_FIRE_NUKE,
-	    XK_Tab,			KEY_DROP_MINE,
-	    XK_bracketright,	KEY_DETACH_MINE,
-	    XK_Select,		KEY_LOCK_CLOSE,
-	    XK_Next,		KEY_LOCK_NEXT,
-	    XK_Prior,		KEY_LOCK_PREV,
-	    XK_Home,		KEY_CHANGE_HOME,
-	    XK_Control_L,		KEY_REFUEL,
-	    XK_bracketleft,		KEY_ECM,
-	    XK_Delete,		KEY_CLOAK,
-	    XK_t,			KEY_TRANSPORTER,
-	    XK_Control_L,		KEY_CONNECTOR,
-	    XK_d,			KEY_DROP_BALL,
-	    XK_q,			KEY_SELF_DESTRUCT,
-	    XK_i,			KEY_ID_MODE,
-	    XK_p,			KEY_PAUSE,
-	    XK_v,			KEY_TOGGLE_VELOCITY,
-	    XK_c,			KEY_TOGGLE_COMPASS,
-	    XK_Escape,		KEY_SWAP_SETTINGS,
-	    XK_KP_Multiply,		KEY_INCREASE_POWER,
-	    XK_KP_Divide,		KEY_DECREASE_POWER,
-	    XK_KP_Add,		KEY_INCREASE_TURNSPEED,
-	    XK_KP_Subtract,		KEY_DECREASE_TURNSPEED,
-	    XK_w,                   KEY_TANK_PREV,
-	    XK_e,                   KEY_TANK_NEXT,
-	    XK_r,                   KEY_TANK_DETACH,
-	};
+    static keydefs_t defaultKeyDefs[] = {
+	XK_a,			KEY_TURN_LEFT,
+	XK_s,			KEY_TURN_RIGHT,
+	XK_Shift_R,		KEY_THRUST,
+	XK_space,		KEY_SHIELD,
+	XK_Return,		KEY_FIRE_SHOT,
+	XK_backslash,		KEY_FIRE_MISSILE,
+	XK_quoteright,          KEY_FIRE_TORPEDO,
+	XK_semicolon,           KEY_FIRE_HEAT,
+	XK_n,                   KEY_FIRE_NUKE,
+	XK_Tab,			KEY_DROP_MINE,
+	XK_bracketright,	KEY_DETACH_MINE,
+	XK_Select,		KEY_LOCK_CLOSE,
+	XK_Next,		KEY_LOCK_NEXT,
+	XK_Prior,		KEY_LOCK_PREV,
+	XK_Home,		KEY_CHANGE_HOME,
+	XK_Control_L,		KEY_REFUEL,
+	XK_bracketleft,		KEY_ECM,
+	XK_Delete,		KEY_CLOAK,
+	XK_t,			KEY_TRANSPORTER,
+	XK_Control_L,		KEY_CONNECTOR,
+	XK_d,			KEY_DROP_BALL,
+	XK_q,			KEY_SELF_DESTRUCT,
+	XK_i,			KEY_ID_MODE,
+	XK_p,			KEY_PAUSE,
+	XK_v,			KEY_TOGGLE_VELOCITY,
+	XK_c,			KEY_TOGGLE_COMPASS,
+	XK_Escape,		KEY_SWAP_SETTINGS,
+	XK_KP_Multiply,		KEY_INCREASE_POWER,
+	XK_KP_Divide,		KEY_DECREASE_POWER,
+	XK_KP_Add,		KEY_INCREASE_TURNSPEED,
+	XK_KP_Subtract,		KEY_DECREASE_TURNSPEED,
+	XK_w,                   KEY_TANK_PREV,
+	XK_e,                   KEY_TANK_NEXT,
+	XK_r,                   KEY_TANK_DETACH,
+    };
 
 
     /*
      * Defaults.
      */
-    pl->power			= 45.0;
-    pl->turnspeed		= 30.0;
-    pl->turnresistance		= 0.12;
+    power		= 45.0;
+    turnspeed		= 30.0;
+    turnresistance	= 0.12;
 
-    pl->power_s			= 35.0;
-    pl->turnspeed_s		= 25.0;
-    pl->turnresistance_s	= 0.12;
-    pl->fuel.l3			= 500;
-    pl->fuel.l2			= 200;
-    pl->fuel.l1			= 100;
-    pl->instruments		= SHOW_HUD_INSTRUMENTS | SHOW_HUD_HORIZONTAL;
-    pl->instruments		|= SHOW_SHIP_NAME;
-    bcopy(keyDefs, pl->keyDefs, sizeof(keyDefs));
+    power_s		= 35.0;
+    turnspeed_s		= 25.0;
+    turnresistance_s	= 0.12;
+    fuelLevel3		= 500;
+    fuelLevel2		= 200;
+    fuelLevel1		= 100;
+    instruments		= SHOW_HUD_INSTRUMENTS | SHOW_HUD_HORIZONTAL;
+    instruments		|= SHOW_SHIP_NAME;
+    memcpy(keyDefs, defaultKeyDefs, sizeof(defaultKeyDefs));
 
     /*
      * Name
      */
-    if (pl->name[0] == '\0') {
-	if ((pl->disp != NULL)
-	    && (str = XGetDefault(pl->disp, "xpilot", "name")) != NULL) {
-	    strncpy(pl->name, str, MAX_NAME_LEN);
-	    pl->name[MAX_NAME_LEN-1] = '\0';
+    if (name[0] == '\0') {
+	if ((disp != NULL)
+	    && (str = XGetDefault(disp, "xpilot", "name")) != NULL) {
+	    strncpy(name, str, MAX_NAME_LEN);
+	    name[MAX_NAME_LEN-1] = '\0';
 	} else
-	    strcpy(pl->name, pl->realname);
+	    strcpy(name, realname);
     }
-    CAP_LETTER(pl->name[0]);
+    CAP_LETTER(name[0]);
 
 
     /*
      * Control sensitivity.
      */
-    str = XGetDefault(pl->disp, "xpilot", "power");
+    str = XGetDefault(disp, "xpilot", "power");
     if (str)
-	pl->power = atod(str);
-    str = XGetDefault(pl->disp, "xpilot", "turnSpeed");
+	power = atod(str);
+    str = XGetDefault(disp, "xpilot", "turnSpeed");
     if (str)
-	pl->turnspeed = atod(str);
-    str = XGetDefault(pl->disp, "xpilot", "turnResistance");
+	turnspeed = atod(str);
+    str = XGetDefault(disp, "xpilot", "turnResistance");
     if (str)
-	pl->turnresistance = atod(str);
+	turnresistance = atod(str);
 
-    str = XGetDefault(pl->disp, "xpilot", "altPower");
+    str = XGetDefault(disp, "xpilot", "altPower");
     if (str)
-	pl->power_s = atod(str);
-    str = XGetDefault(pl->disp, "xpilot", "altTurnSpeed");
+	power_s = atod(str);
+    str = XGetDefault(disp, "xpilot", "altTurnSpeed");
     if (str)
-	pl->turnspeed_s = atod(str);
-    str = XGetDefault(pl->disp, "xpilot", "altTurnResistance");
+	turnspeed_s = atod(str);
+    str = XGetDefault(disp, "xpilot", "altTurnResistance");
     if (str)
-	pl->turnresistance_s = atod(str);
+	turnresistance_s = atod(str);
 
     /*
      * Misc. data, fuel limits on HUD.
      */
-    if (pl->team == TEAM_NOT_SET) {
-	str = XGetDefault(pl->disp, "xpilot", "team");
+    if (team == TEAM_NOT_SET) {
+	str = XGetDefault(disp, "xpilot", "team");
 	if (str)
-	    pl->team = atoi(str);
+	    team = atoi(str);
     }
-    str = XGetDefault(pl->disp, "xpilot", "fuelNotify");
+    str = XGetDefault(disp, "xpilot", "fuelNotify");
     if (str)
-	pl->fuel.l3 = atod(str);
-    str = XGetDefault(pl->disp, "xpilot", "fuelWarning");
+	fuelLevel3 = atod(str);
+    str = XGetDefault(disp, "xpilot", "fuelWarning");
     if (str)
-	pl->fuel.l2 = atod(str);
-    str = XGetDefault(pl->disp, "xpilot", "fuelCritical");
+	fuelLevel2 = atod(str);
+    str = XGetDefault(disp, "xpilot", "fuelCritical");
     if (str)
-	pl->fuel.l1 = atod(str);
+	fuelLevel1 = atod(str);
 
     /*
      * Visual appearance of objects on screen.
      */
-    str = XGetDefault(pl->disp, "xpilot", "mineDraw");
+    str = XGetDefault(disp, "xpilot", "mineDraw");
     if (str) {
-	pl->mine_draw = strdup(str);
+	mine_draw = strdup(str);
     } else {
-	pl->mine_draw = NULL;
+	mine_draw = NULL;
     }
 
     /*
@@ -239,145 +239,145 @@ void Get_defaults(client_t *pl)
      */
 
     /* HUD */
-    str = XGetDefault(pl->disp, "xpilot", "showHUD");
+    str = XGetDefault(disp, "xpilot", "showHUD");
     if (str) {
 	if (ON(str)) {
-	    SET_BIT(pl->instruments, SHOW_HUD_INSTRUMENTS);
+	    SET_BIT(instruments, SHOW_HUD_INSTRUMENTS);
 	} else {
-	    CLR_BIT(pl->instruments, SHOW_HUD_INSTRUMENTS);
+	    CLR_BIT(instruments, SHOW_HUD_INSTRUMENTS);
 	}
     }
-    str = XGetDefault(pl->disp, "xpilot", "verticalHUDLine");
+    str = XGetDefault(disp, "xpilot", "verticalHUDLine");
     if (str) {
 	if (ON(str)) {
-	    SET_BIT(pl->instruments, SHOW_HUD_VERTICAL);
+	    SET_BIT(instruments, SHOW_HUD_VERTICAL);
 	} else {
-	    CLR_BIT(pl->instruments, SHOW_HUD_VERTICAL);
+	    CLR_BIT(instruments, SHOW_HUD_VERTICAL);
 	}
     }
-    str = XGetDefault(pl->disp, "xpilot", "horizontalHUDLine");
+    str = XGetDefault(disp, "xpilot", "horizontalHUDLine");
     if (str) {
 	if (ON(str)) {
-	    SET_BIT(pl->instruments, SHOW_HUD_HORIZONTAL);
+	    SET_BIT(instruments, SHOW_HUD_HORIZONTAL);
 	} else {
-	    CLR_BIT(pl->instruments, SHOW_HUD_HORIZONTAL);
+	    CLR_BIT(instruments, SHOW_HUD_HORIZONTAL);
 	}
     }
-    str = XGetDefault(pl->disp, "xpilot", "speedFactHUD");
-    pl->hud_move_fact = str?atod(str):0.0;
-    str = XGetDefault(pl->disp, "xpilot", "speedFactPTR");
-    pl->ptr_move_fact = str?atod(str):0.0;
-    str = XGetDefault(pl->disp, "xpilot", "BackgroundPointDist");
-    pl->map_point_distance = str ? atoi(str) : 8;
+    str = XGetDefault(disp, "xpilot", "speedFactHUD");
+    hud_move_fact = str?atod(str):0.0;
+    str = XGetDefault(disp, "xpilot", "speedFactPTR");
+    ptr_move_fact = str?atod(str):0.0;
+    str = XGetDefault(disp, "xpilot", "BackgroundPointDist");
+    map_point_distance = str ? atoi(str) : 8;
 
 
     /* FUEL */
-    str = XGetDefault(pl->disp, "xpilot", "fuelMeter");
+    str = XGetDefault(disp, "xpilot", "fuelMeter");
     if (str) {
 	if (ON(str)) {
-	    SET_BIT(pl->instruments, SHOW_FUEL_METER);
+	    SET_BIT(instruments, SHOW_FUEL_METER);
 	} else {
-	    CLR_BIT(pl->instruments, SHOW_FUEL_METER);
+	    CLR_BIT(instruments, SHOW_FUEL_METER);
 	}
     }
-    str = XGetDefault(pl->disp, "xpilot", "fuelGauge");
+    str = XGetDefault(disp, "xpilot", "fuelGauge");
     if (str) {
 	if (ON(str)) {
-	    SET_BIT(pl->instruments, SHOW_FUEL_GAUGE);
+	    SET_BIT(instruments, SHOW_FUEL_GAUGE);
 	} else {
-	    CLR_BIT(pl->instruments, SHOW_FUEL_GAUGE);
+	    CLR_BIT(instruments, SHOW_FUEL_GAUGE);
 	}
     }
 
     /* Misc. meters. */
-    str = XGetDefault(pl->disp, "xpilot", "turnSpeedMeter");
+    str = XGetDefault(disp, "xpilot", "turnSpeedMeter");
     if (str) {
 	if (ON(str)) {
-	    SET_BIT(pl->instruments, SHOW_TURNSPEED_METER);
+	    SET_BIT(instruments, SHOW_TURNSPEED_METER);
 	} else {
-	    CLR_BIT(pl->instruments, SHOW_TURNSPEED_METER);
+	    CLR_BIT(instruments, SHOW_TURNSPEED_METER);
 	}
     }
-    str = XGetDefault(pl->disp, "xpilot", "powerMeter");
+    str = XGetDefault(disp, "xpilot", "powerMeter");
     if (str) {
 	if (ON(str)) {
-	    SET_BIT(pl->instruments, SHOW_POWER_METER);
+	    SET_BIT(instruments, SHOW_POWER_METER);
 	} else {
-	    CLR_BIT(pl->instruments, SHOW_POWER_METER);
+	    CLR_BIT(instruments, SHOW_POWER_METER);
 	}
     }
-    str = XGetDefault(pl->disp, "xpilot", "packetSizeMeter");
+    str = XGetDefault(disp, "xpilot", "packetSizeMeter");
     if (str) {
 	if (ON(str)) {
-	    SET_BIT(pl->instruments, SHOW_PACKET_SIZE_METER);
+	    SET_BIT(instruments, SHOW_PACKET_SIZE_METER);
 	} else {
-	    CLR_BIT(pl->instruments, SHOW_PACKET_SIZE_METER);
+	    CLR_BIT(instruments, SHOW_PACKET_SIZE_METER);
 	}
     }
-    str = XGetDefault(pl->disp, "xpilot", "packetDrawMeter");
+    str = XGetDefault(disp, "xpilot", "packetDrawMeter");
     if (str) {
 	if (ON(str)) {
-	    SET_BIT(pl->instruments, SHOW_PACKET_DRAW_METER);
+	    SET_BIT(instruments, SHOW_PACKET_DRAW_METER);
 	} else {
-	    CLR_BIT(pl->instruments, SHOW_PACKET_DRAW_METER);
+	    CLR_BIT(instruments, SHOW_PACKET_DRAW_METER);
 	}
     }
-    str = XGetDefault(pl->disp, "xpilot", "packetLossMeter");
+    str = XGetDefault(disp, "xpilot", "packetLossMeter");
     if (str) {
 	if (ON(str)) {
-	    SET_BIT(pl->instruments, SHOW_PACKET_LOSS_METER);
+	    SET_BIT(instruments, SHOW_PACKET_LOSS_METER);
 	} else {
-	    CLR_BIT(pl->instruments, SHOW_PACKET_LOSS_METER);
+	    CLR_BIT(instruments, SHOW_PACKET_LOSS_METER);
 	}
     }
-    str = XGetDefault(pl->disp, "xpilot", "packetDropMeter");
+    str = XGetDefault(disp, "xpilot", "packetDropMeter");
     if (str) {
 	if (ON(str)) {
-	    SET_BIT(pl->instruments, SHOW_PACKET_DROP_METER);
+	    SET_BIT(instruments, SHOW_PACKET_DROP_METER);
 	} else {
-	    CLR_BIT(pl->instruments, SHOW_PACKET_DROP_METER);
+	    CLR_BIT(instruments, SHOW_PACKET_DROP_METER);
 	}
     }
 
     /* Radar type */
-    str = XGetDefault(pl->disp, "xpilot", "slidingRadar");
+    str = XGetDefault(disp, "xpilot", "slidingRadar");
     if (str) {
 	if (ON(str)) {
-	    SET_BIT(pl->instruments, SHOW_SLIDING_RADAR);
+	    SET_BIT(instruments, SHOW_SLIDING_RADAR);
 	} else {
-	    CLR_BIT(pl->instruments, SHOW_SLIDING_RADAR);
+	    CLR_BIT(instruments, SHOW_SLIDING_RADAR);
 	}
     }
 
     /* Fonts */
-    if (str = XGetDefault(pl->disp, "xpilot", "gameFont"))
-	strcpy(pl->gameFontName, str);
+    if (str = XGetDefault(disp, "xpilot", "gameFont"))
+	strcpy(gameFontName, str);
     else
-	strcpy(pl->gameFontName, GAME_FONT);
+	strcpy(gameFontName, GAME_FONT);
 
-    if (str = XGetDefault(pl->disp, "xpilot", "messageFont"))
-	strcpy(pl->messageFontName, str);
+    if (str = XGetDefault(disp, "xpilot", "messageFont"))
+	strcpy(messageFontName, str);
     else
-	strcpy(pl->messageFontName, MESSAGE_FONT);
+	strcpy(messageFontName, MESSAGE_FONT);
 
-    if (str = XGetDefault(pl->disp, "xpilot", "scoreListFont"))
-	strcpy(pl->scoreListFontName, str);
+    if (str = XGetDefault(disp, "xpilot", "scoreListFont"))
+	strcpy(scoreListFontName, str);
     else
-	strcpy(pl->scoreListFontName, SCORE_LIST_FONT);
+	strcpy(scoreListFontName, SCORE_LIST_FONT);
 
-    if (str = XGetDefault(pl->disp, "xpilot", "buttonFont"))
-	strcpy(pl->buttonFontName, str);
+    if (str = XGetDefault(disp, "xpilot", "buttonFont"))
+	strcpy(buttonFontName, str);
     else
-	strcpy(pl->buttonFontName, BUTTON_FONT);
+	strcpy(buttonFontName, BUTTON_FONT);
 
-    if (str = XGetDefault(pl->disp, "xpilot", "textFont"))
-	strcpy(pl->textFontName, str);
+    if (str = XGetDefault(disp, "xpilot", "textFont"))
+	strcpy(textFontName, str);
     else
-	strcpy(pl->textFontName, TEXT_FONT);
+	strcpy(textFontName, TEXT_FONT);
 
     /* Key bindings */
     for (i = 0; i < NELEM(keyResources); i++)
-	if (str = XGetDefault(pl->disp, "xpilot", keyResources[i].resource)) {
+	if (str = XGetDefault(disp, "xpilot", keyResources[i].resource)) {
 	    KeySym ks;
 	    int j;
 
@@ -387,10 +387,10 @@ void Get_defaults(client_t *pl)
 	    }
 
 	    for (j = 0; j < MAX_KEY_DEFS; j++)
-		if (!pl->keyDefs[j].keysym
-		    || pl->keyDefs[j].key == keyResources[i].key) {
-		    pl->keyDefs[j].keysym = ks;
-		    pl->keyDefs[j].key = keyResources[i].key;
+		if (!keyDefs[j].keysym
+		    || keyDefs[j].key == keyResources[i].key) {
+		    keyDefs[j].keysym = ks;
+		    keyDefs[j].key = keyResources[i].key;
 		    break;
 		}
 

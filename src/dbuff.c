@@ -1,4 +1,4 @@
-/* $Id: dbuff.c,v 3.0 1993/05/21 18:35:03 bjoerns Exp $
+/* $Id: dbuff.c,v 3.1 1993/06/20 00:24:35 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,7 +21,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: dbuff.c,v 3.0 1993/05/21 18:35:03 bjoerns Exp $";
+    "@(#)$Id: dbuff.c,v 3.1 1993/06/20 00:24:35 bjoerns Exp $";
 #endif
 
 
@@ -51,7 +51,8 @@ static long color(register dbuff_state_t *state, register long simple_color)
 }
 
 
-dbuff_state_t *start_dbuff(client_t *pl, Display *display, Colormap cmap,
+dbuff_state_t *start_dbuff(Display *display, Colormap cmap,
+			   dbuff_t type,
 			   unsigned long planes, XColor *colors)
 {
     register dbuff_state_t *state;
@@ -74,7 +75,9 @@ dbuff_state_t *start_dbuff(client_t *pl, Display *display, Colormap cmap,
     state->display = display;
     state->cmap = cmap;
 
-    if (BIT(pl->disp_type, DT_HAVE_COLOR)) {
+    state->type = type;
+
+    if (state->type == COLOR_SWITCH) {
 	if (XAllocColorCells(state->display, state->cmap, False,
 			     state->planes, 2*planes, &state->pixel, 1) == 0) {
 	    release(state);
@@ -90,7 +93,7 @@ dbuff_state_t *start_dbuff(client_t *pl, Display *display, Colormap cmap,
 	state->masks[1] &= ~state->planes[planes + i];
     }
 
-    if (BIT(pl->disp_type, DT_HAVE_COLOR)) {
+    if (state->type == COLOR_SWITCH) {
 	for (i=0; i<(1 << planes); i++) {
 	    colors[i].pixel = color(state, i | (i << planes));
 	    colors[i].flags = DoRed | DoGreen | DoBlue;
@@ -115,7 +118,7 @@ dbuff_state_t *start_dbuff(client_t *pl, Display *display, Colormap cmap,
 
     state->buffer = 0;
     state->drawing_planes = state->masks[state->buffer];
-    if (BIT(pl->disp_type, DT_HAVE_COLOR))
+    if (state->type == COLOR_SWITCH)
 	XStoreColors(state->display, state->cmap,
 		     state->colormaps[state->buffer], state->map_size);
 
@@ -124,11 +127,11 @@ dbuff_state_t *start_dbuff(client_t *pl, Display *display, Colormap cmap,
     
 
 
-void dbuff_switch(client_t *pl, dbuff_state_t *state)
+void dbuff_switch(dbuff_state_t *state)
 {
     state->buffer ^= 1;
 
-    if (BIT(pl->disp_type, DT_HAVE_COLOR))
+    if (state->type == COLOR_SWITCH)
 	XStoreColors(state->display, state->cmap,
 		     state->colormaps[state->buffer], state->map_size);
 
@@ -137,9 +140,9 @@ void dbuff_switch(client_t *pl, dbuff_state_t *state)
 
 
 
-void end_dbuff(client_t *pl, dbuff_state_t *state)
+void end_dbuff(dbuff_state_t *state)
 {
-    if (BIT(pl->disp_type, DT_HAVE_COLOR))
+    if (state->type == COLOR_SWITCH)
 	XFreeColors(state->display, state->cmap,
 		    &state->pixel, 1, ~(state->masks[0] & state->masks[1]));
     release(state);
