@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.23 1993/06/23 16:49:54 bjoerns Exp $
+/* $Id: paint.c,v 3.24 1993/06/23 18:40:34 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -531,6 +531,7 @@ static void Paint_shots()
 	    if (wrap(&x, &y)) {
 		x = X(x);
 		y = Y(y);
+		Arc_add(WHITE, x - 10, y - 10, 20, 20, 0, 64*360);
 		if (ball_ptr[i].id == -1) {
 		    continue;
 		}

@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.13 1993/06/23 03:05:21 bjoerns Exp $
+/* $Id: client.c,v 3.14 1993/06/23 18:40:31 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -531,7 +531,7 @@ int Handle_leave(int id)
     return 0;
 }
 
-int Handle_player(int id, int team, int mychar, char *name)
+int Handle_player(int id, int team, int mychar, char *player_name)
 {
     other_t		*other;
     int			index;
@@ -539,7 +539,7 @@ int Handle_player(int id, int team, int mychar, char *name)
     if ((other = Other_by_id(id)) != NULL) {
 	errno = 0;
 	error("Player \"%s\" in team %d changed to \"%s\" in team %d",
-	    other->name, other->team, name, team);
+	    other->name, other->team, player_name, team);
     }
     else {
 	if (num_others >= max_others) {
@@ -565,7 +565,7 @@ int Handle_player(int id, int team, int mychar, char *name)
 	other = &Others[num_others++];
     }
     if (self == NULL
-	&& strcmp(name, name) == 0) {
+	&& strcmp(name, player_name) == 0) {
 	self = other;
     }
     other->id = id;
@@ -575,7 +575,7 @@ int Handle_player(int id, int team, int mychar, char *name)
     other->mychar = mychar;
     other->war_id = -1;
     other->name_width = 0;
-    strncpy(other->name, name, sizeof(other->name));
+    strncpy(other->name, player_name, sizeof(other->name));
     other->name[sizeof(other->name) - 1] = '\0';
     scoresChanged = 1;
 
