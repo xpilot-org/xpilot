@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 1.16 1993/04/18 16:46:23 kenrsc Exp $
+/* $Id: robot.c,v 1.17 1993/05/10 12:33:56 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -858,7 +858,14 @@ static bool Check_robot_target(int ind,
     if (new_mode == RM_ATTACK) {
 	if (pl->ecms > 0 && item_dist < ECM_DISTANCE / 2) {
 	    USE_ECM(pl);
-	} else if ((pl->robot_count % 10) == 0 && pl->missiles > 0) {
+	} else if (pl->transporters > 0 && item_dist < TRANSPORTER_DISTANCE &&
+	    pl->fuel.sum > -ED_TRANSPORTER)
+	{
+	    do_transporter(pl);
+	    pl->transporters--;
+	    Add_fuel(&(pl->fuel), ED_TRANSPORTER);
+	}
+	else if ((pl->robot_count % 10) == 0 && pl->missiles > 0) {
 	  if((pl->missiles > NUKE_MIN_SMART/2) && (rand() & 1))
 	    Fire_shot(ind, OBJ_NUKE, pl->dir);
 	  else

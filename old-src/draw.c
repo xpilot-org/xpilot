@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.20 1993/04/18 16:46:17 kenrsc Exp $
+/* $Id: draw.c,v 1.21 1993/05/10 12:33:45 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.20 1993/04/18 16:46:17 kenrsc Exp $";
+    "@(#)$Id: draw.c,v 1.21 1993/05/10 12:33:45 kenrsc Exp $";
 #endif
 
 
@@ -288,6 +288,15 @@ void Draw_ships(int draw, int data)
 			 Y(data, pl_i->ecmInfo.pos.y + pl_i->ecmInfo.size / 2),
 			 pl_i->ecmInfo.size, pl_i->ecmInfo.size, 0, 64 * 360);
 
+	    if (pl_i->transInfo.count)
+	    {
+		player *p = Players[GetInd[pl_i->transInfo.pl_id]];
+
+		XDrawLine(dr->disp, dr->p_draw, dr->gc,
+			  X(data, p->pos.x), Y(data, p->pos.y),
+			  X(data, pl_i->pos.x), Y(data, pl_i->pos.y));
+	    }
+
 	    if (!pl->visibility[i].canSee && i!=data && !TEAM(i, data))
 		continue;
 	    
@@ -542,6 +551,10 @@ void Draw_shots(int draw, int data)
                 str[0] = 'A';
                 goto draw;
                 break;
+	    case OBJ_TRANSPORTER:
+                str[0] = 't';
+                goto draw;
+                break;
 	    case OBJ_REAR_SHOT:
 		str[0] = 'R';
 		goto draw;
@@ -765,6 +778,10 @@ void Draw_HUD(int draw, int data)
     }
     if (pl->missiles > 0) {
 	sprintf(p, "S%02d  ", pl->missiles);
+	p += strlen(p);
+    }
+    if (pl->transporters > 0) {
+	sprintf(p, "t%02d  ", pl->transporters);
 	p += strlen(p);
     }
     if (pl->ecms > 0) {

@@ -1,4 +1,4 @@
-/* $Id: object.h,v 1.11 1993/04/18 16:46:20 kenrsc Exp $
+/* $Id: object.h,v 1.12 1993/05/10 12:33:52 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -41,7 +41,8 @@
 #define OBJ_TORPEDO		(1UL<<24)
 #define OBJ_HEAT_SHOT		(1UL<<25)
 #define OBJ_AFTER_BURNER	(1UL<<26)
-#define OBJ_CONNECTOR		(1UL<<26)
+#define OBJ_CONNECTOR		(1UL<<27)
+#define OBJ_TRANSPORTER		(1UL<<28)
 #define OBJ_CANNON_DEBRIS	(1UL<<30)	/* Cannon objects */
 #define OBJ_CANNON_SHOT		(1UL<<31)
 
@@ -142,7 +143,8 @@ typedef enum {
     KEY_THRUST,
     KEY_CLOAK,
     KEY_ECM,
-    KEY_DROP_BALL
+    KEY_DROP_BALL,
+    KEY_TRANSPORTER,
 } keys_t;
 
 
@@ -195,6 +197,7 @@ typedef struct {
     pl_fuel_t	fuel;			/* ship tanks and the stored fuel */
     int		after_burners;		/* number of after burners, powerfull*/
 					/* and efficient engine		     */
+    int		transporters;		/* number of transporters */
     float	emptymass;		/* Mass of empty ship */
     float	float_dir;		/* Direction, in float var */
     float	turnresistance;		/* How much is lost in % */
@@ -333,6 +336,11 @@ typedef struct {
 	int size;
 	position pos;
     } ecmInfo;
+
+    struct
+    {
+	int count, pl_id;
+    } transInfo;
 
     struct _keyDefs {
 	KeySym	keysym;			/* Keysym-to-action array */

@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 1.11 1993/04/18 17:11:04 bjoerns Exp $
+/* $Id: rules.c,v 1.12 1993/05/10 12:33:58 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,7 +14,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: rules.c,v 1.11 1993/04/18 17:11:04 bjoerns Exp $";
+    "@(#)$Id: rules.c,v 1.12 1993/05/10 12:33:58 kenrsc Exp $";
 #endif
 
 
@@ -94,6 +94,7 @@ void Set_world_rules(void)
     Init_item(ITEM_WIDEANGLE_SHOT, itemWideangleProb);
     Init_item(ITEM_REAR_SHOT, itemRearshotProb);
     Init_item(ITEM_AFTER_BURNER, itemAfterburnerProb);
+    Init_item(ITEM_TRANSPORTER, itemTransporterProb);
     DEF_USED &= DEF_HAVE;
 
     /*

@@ -13,6 +13,7 @@ itemSensorProb:         1.60596e-09
 itemWideangleProb:      2.70371e-09
 itemRearshotProb:       2.94386e-09
 itemAfterburnerProb:    2.74620e-09
+itemTransporterProb:    1.60596e-09
 
 # No moving items please
 movingItemProb:		0.0

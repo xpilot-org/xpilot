@@ -1,4 +1,4 @@
-/* $Id: global.h,v 1.10 1993/04/18 17:11:02 bjoerns Exp $
+/* $Id: global.h,v 1.11 1993/05/10 12:33:48 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -110,6 +110,7 @@ extern float		itemSensorProb;
 extern float		itemWideangleProb;
 extern float		itemRearshotProb;
 extern float		itemAfterburnerProb;
+extern float		itemTransporterProb;
 extern float		maxItemDensity;
 
 #if defined(__sun__)

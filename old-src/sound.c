@@ -4,6 +4,7 @@
 #include <netinet/in.h>
 #include <netdb.h>
 #include <stdio.h>
+#include <string.h>
 #include "global.h"
 #include "const.h"
 #include "limits.h"
@@ -62,6 +63,9 @@ static char	*sound_events[MAX_SOUNDS] =
 	"player_hit_cannonfire",
 	"object_explosion",
 	"player_eat_shot",
+	"transporter_pickup",
+	"transporter_success",
+	"transporter_fail",
 };
 
 /*
@@ -102,7 +106,7 @@ static void	sound_init(void)
  */
 int	sound_player_init(player *p)
 {
-	char		*rindex(), *q;
+	char		*q;
 	char		host[MAXHOSTNAMELEN];
 	static int	sounds_initialized;
 
@@ -118,7 +122,7 @@ int	sound_player_init(player *p)
 	}
 
 	strcpy(host, p->disp->display_name);
-	q = rindex(host, ':');
+	q = strrchr(host, ':');
 	*q = '\0';
 	if (*host == '\0')
 	{

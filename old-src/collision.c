@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.23 1993/04/22 10:21:29 bjoerns Exp $
+/* $Id: collision.c,v 1.24 1993/05/10 12:33:41 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.23 1993/04/22 10:21:29 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 1.24 1993/05/10 12:33:41 kenrsc Exp $";
 #endif
 
 #define in_range(o1, o2, r)	\
@@ -531,6 +531,10 @@ static void PlayerObjectCollision(int i)
 	case OBJ_ECM:
 	    pl->ecms++;
 	    sound_play_sensors(pl->pos.x, pl->pos.y, ECM_PICKUP_SOUND);
+	    break;
+	case OBJ_TRANSPORTER:
+	    pl->transporters++;
+	    sound_play_sensors(pl->pos.x, pl->pos.y, TRANSPORTER_PICKUP_SOUND);
 	    break;
 	case OBJ_SENSOR_PACK:
 	    pl->sensors++;

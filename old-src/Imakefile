@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 1.8 1993/04/23 18:12:44 bjoerns Exp $
+/* $Id: Imakefile,v 1.9 1993/05/10 12:33:38 kenrsc Exp $
  *
  *      This file is part of the XPilot project, written by
  *
@@ -10,7 +10,7 @@
 
 #
 # Imakefile - XPilot
-# $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/old-src/Imakefile,v 1.8 1993/04/23 18:12:44 bjoerns Exp $
+# $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/old-src/Imakefile,v 1.9 1993/05/10 12:33:38 kenrsc Exp $
 #
 
 /*
@@ -78,6 +78,7 @@ USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
 ############### DO NOT TOUCH ANYTHING BELOW THIS LINE #####################
 
 #if defined(USE_SOUND)
+  RPLAYSRCS = sound.c
   RPLAYOBJS = sound.o
   DEFINES = $(DEFS) -DSOUND
 #else
@@ -97,7 +98,7 @@ OBJS1 = server.o xinit.o dbuff.o draw.o event.o map.o math.o cmdline.o \
         $(RPLAY_OBJS) $(USLEEP_OBJ) $(STRCASECMP_OBJ)
 SRCS1 = server.c xinit.c dbuff.c draw.c event.c map.c math.c cmdline.c \
         play.c player.c rules.c update.c collision.c default.c error.c \
-        robot.c option.c timer.c socklib.c
+        robot.c option.c timer.c socklib.c $(RPLAYSRCS) 
 #
 # Hand-shake program, xpilot, object and source files
 #

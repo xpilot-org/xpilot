@@ -1,4 +1,4 @@
-/* $Id: event.c,v 1.15 1993/04/18 17:11:01 bjoerns Exp $
+/* $Id: event.c,v 1.16 1993/05/10 12:33:47 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,7 +23,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 1.15 1993/04/18 17:11:01 bjoerns Exp $";
+    "@(#)$Id: event.c,v 1.16 1993/05/10 12:33:47 kenrsc Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -266,8 +266,6 @@ void Key_event(int ind, XEvent *event)
 		if (BIT(World.rules->mode, ALLOW_NUKES)
 		    && pl->missiles > NUKE_MIN_SMART) {
 		    Fire_shot(ind, OBJ_NUKE, pl->dir);
-		    sprintf(msg, "%s has launched a nuke!", pl->name);
-		    Set_message(msg);
 		}
 		break;
 
@@ -412,7 +410,16 @@ void Key_event(int ind, XEvent *event)
 			Add_fuel(&(pl->fuel), ED_ECM);
 		    }
 		break;
-
+		
+	    case KEY_TRANSPORTER:
+		if (pl->transporters > 0 && pl->fuel.sum > -ED_TRANSPORTER)
+		{
+		    do_transporter(pl);
+		    pl->transporters--;
+		    Add_fuel(&(pl->fuel), ED_TRANSPORTER);
+		}
+		break;
+		
 #ifdef	CHEAT
 	    case XK_KP_F1:
 		if (!BIT(pl->have, OBJ_TRAINER))

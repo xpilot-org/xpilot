@@ -37,3 +37,6 @@ declare_war		this_means_war.au
 player_hit_cannonfire	MORON.au
 object_explosion	drip.au
 player_eat_shot		arrp.au
+transporter_pickup    meep.au
+transporter_success   trans.au
+transporter_fail      beep_spring.au

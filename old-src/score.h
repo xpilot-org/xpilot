@@ -1,4 +1,4 @@
-/* $Id: score.h,v 1.3 1993/03/23 17:54:12 bjoerns Exp $
+/* $Id: score.h,v 1.4 1993/05/10 12:33:59 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,6 +14,7 @@
 #define ED_SHOT			(-0.2*FUEL_SCALE_FACT)
 #define ED_SMART_SHOT		(-30*FUEL_SCALE_FACT)
 #define ED_ECM			(-60*FUEL_SCALE_FACT)
+#define ED_TRANSPORTER		(-60*FUEL_SCALE_FACT)
 #define ED_SHIELD		(-0.20*FUEL_SCALE_FACT)
 #define ED_CLOAKING_DEVICE	(-0.07*FUEL_SCALE_FACT)
 #define ED_SHOT_HIT		(-25.0*FUEL_SCALE_FACT)

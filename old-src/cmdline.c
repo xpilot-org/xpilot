@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 1.17 1993/04/18 17:10:59 bjoerns Exp $
+/* $Id: cmdline.c,v 1.18 1993/05/10 12:33:39 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 1.17 1993/04/18 17:10:59 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 1.18 1993/05/10 12:33:39 kenrsc Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -81,6 +81,7 @@ float		itemSensorProb;
 float		itemWideangleProb;
 float		itemRearshotProb;
 float		itemAfterburnerProb;
+float		itemTransporterProb;
 float		maxItemDensity;
 bool		allowNukes;
 
@@ -191,6 +192,9 @@ static optionDesc options[] = {
   { "itemAfterburnerProb", "itemAfterburnerProb",
 	"Probability for an afterburner item to appear",
 	"0", &itemAfterburnerProb, valReal },
+  { "itemTransporterProb", "itemTransporterProb",
+	"Probability for a transporter item to appear",
+	"0", &itemTransporterProb, valReal },
   { "maxItemDensity", "maxItemDensity",
 	"Maximum density [0.0-1.0] for items (max items per block)",
 	"0.00012", &maxItemDensity, valReal },

@@ -1,4 +1,4 @@
-/* $Id: update.c,v 1.13 1993/04/18 16:46:26 kenrsc Exp $
+/* $Id: update.c,v 1.14 1993/05/10 12:34:01 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 1.13 1993/04/18 16:46:26 kenrsc Exp $";
+    "@(#)$Id: update.c,v 1.14 1993/05/10 12:34:01 kenrsc Exp $";
 #endif
 
 
@@ -395,6 +395,9 @@ void Update_objects(void)
 	    pl->ecmInfo.size = ECM_DISTANCE * 2;
 	    CLR_BIT(pl->used, OBJ_ECM);
 	}
+
+	if (pl->transInfo.count)
+	    pl->transInfo.count--;
 
     update:
 	if (!BIT(pl->status, PAUSE))
