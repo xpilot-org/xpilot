@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.1 1993/05/31 20:58:52 bjoerns Exp $
+/* $Id: default.c,v 3.2 1993/06/13 21:20:07 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,7 +21,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.1 1993/05/31 20:58:52 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.2 1993/06/13 21:20:07 bjoerns Exp $";
 #endif
 
 
@@ -206,7 +206,17 @@ void Get_defaults(client_t *pl)
     str = XGetDefault(pl->disp, "xpilot", "fuelCritical");
     if (str)
 	pl->fuel.l1 = atod(str);
-    
+
+   /*
+    * Visual appearance of objects on screen.
+    */
+    str = XGetDefault(pl->disp, "xpilot", "mineDraw");
+    if (str) {
+	pl->mine_draw = strdup(str);
+    } else {
+	pl->mine_draw = NULL;
+    }
+
     /*
      * Instruments.
      */

@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 3.3 1993/06/12 20:35:33 bjoerns Exp $
+/* $Id: robot.c,v 3.4 1993/06/13 21:20:14 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -993,6 +993,7 @@ void Update_robots(void)
     bool        evade_checked;
     int         attack_level;
     int         shoot_time;
+    char	msg[MSG_LEN];
 
 
     if (NumRobots < WantedNumRobots
@@ -1023,6 +1024,28 @@ void Update_robots(void)
 	    }
 	    continue;
 	}
+
+	if (robotsLeave && pl->life > 0) {
+	    msg[0] = '\0';
+	    if (robotLeaveLife > 0 && pl->life >= robotLeaveLife) {
+		sprintf(msg, "%s retired.", pl->name);
+	    }
+	    else if (robotLeaveScore != 0 && pl->score < robotLeaveScore) {
+		sprintf(msg, "%s left out of disappointment.", pl->name);
+	    }
+	    else if (robotLeaveRatio != 0 && pl->score / (pl->life + 1)
+		    < robotLeaveRatio) {
+		sprintf(msg, "%s played too badly.", pl->name);
+	    }
+	    if (msg[0] != '\0') {
+		Set_message(msg);
+		Delete_player(i);
+		updateScores = true;
+		i--;
+		continue;
+	    }
+	}
+
 	if (!BIT(pl->status, PLAYING))
 	    continue;
 

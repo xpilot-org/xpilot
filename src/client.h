@@ -171,6 +171,8 @@ typedef struct {
 
     int		rplay_fd;		/* rplay UDP socket fd */
     other_t	*self;			/* player info */
+
+    char	*mine_draw;		/* formula how to draw mines */
 } client_t;
 
 extern client_t		client;

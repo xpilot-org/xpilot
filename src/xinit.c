@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.3 1993/06/12 20:35:42 bjoerns Exp $
+/* $Id: xinit.c,v 3.4 1993/06/13 21:20:16 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -27,7 +27,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.3 1993/06/12 20:35:42 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.4 1993/06/13 21:20:16 bjoerns Exp $";
 #endif
 
 /*
@@ -335,7 +335,7 @@ int Init_window(client_t *pl)
     XSetBackground(pl->disp, pl->gc, pl->colors[BLACK].pixel);
     XSetDashes(pl->disp, pl->gc, 0, dashes, NUM_DASHES);
     XSetLineAttributes(pl->disp, pl->gc, 0, LineSolid, CapButt, JoinBevel);
-
+/*
     if ((font = XLoadQueryFont(pl->disp,
 	      "-*-*-medium-r-*-*-12-120-75-75-m-70-iso8859-1")) == NULL) {
 	error("Could not load font. Will use default font");
@@ -356,6 +356,14 @@ int Init_window(client_t *pl)
 
     if ((font = XLoadQueryFont(pl->disp,
 	      "-*-*-bold-*-*-*-13-120-75-75-c-80-iso8859-1")) == NULL) {
+	error("Could not load font. Will use default font....");
+    } else
+	XSetFont(pl->disp, pl->gcp, font->fid);
+*/
+    if ((font
+	 = XLoadQueryFont(pl->disp,
+			  "*-Data70-demibold-*-*-*-13-*-*-*-m-*-ISO8859-1"))
+	== NULL) {
 	error("Could not load font. Will use default font....");
     } else
 	XSetFont(pl->disp, pl->gcp, font->fid);

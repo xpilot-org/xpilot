@@ -16,6 +16,7 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <ctype.h>
 #include <math.h>
 
 #include "version.h"
@@ -385,8 +386,8 @@ static int wrap(client_t *pl, int *x, int *y)
 
 static void Paint_shots(client_t *pl)
 {
-    int			color, i, j, id, x, y, xs, ys, size;
-    char		str[2];
+    int			color, filled, i, j, id, radius, x, y, xs, ys, size;
+    char		*p, str[2];
 
     if (num_ball > 0) {
 	for (i = 0; i < num_ball; i++) {
@@ -427,7 +428,49 @@ static void Paint_shots(client_t *pl)
 	    if (wrap(pl, &x, &y)) {
 		y = Y(y);
 		if ((p = mine_draw) != NULL) {
-		Arc_add(BLUE, x, y, 8, 8, 0, 64*360);
+		if ((p = pl->mine_draw) != NULL) {
+			if (isdigit(*p)) {
+			    radius = *p - '0';
+			    while (p[1] && (p++, isdigit(*p))) {
+				radius = (10 * radius) + (*p - '0');
+			    }
+			} else {
+			    radius = 8;
+			}
+			switch (*p) {
+			case 'R': color = RED; filled = 1; break;
+			case 'r': color = RED; filled = 0; break;
+			case 'B': color = BLUE; filled = 1; break;
+			case 'b': color = BLUE; filled = 0; break;
+			case 'W': color = WHITE; filled = 1; break;
+			case 'w': color = WHITE; filled = 0; break;
+			case 'A': color = BLACK; filled = 1; break;
+			case 'a': color = BLACK; filled = 0; break;
+			default:
+			    printf("bad mine draw resource: \"%s\"\n",
+				mine_draw);
+				pl->mine_draw);
+			    free(pl->mine_draw);
+			    pl->mine_draw = NULL;
+			    continue;
+			}
+			if (filled) {
+			    SET_FG(colors[color].pixel);
+			    SET_FG(pl->colors[color].pixel);
+			    XFillArc(pl->disp, pl->p_draw, pl->gc,
+				     y - radius / 2,
+				     radius, radius, 0, 64*360);
+			} else {
+			    Arc_add(color,
+				    x - radius / 2,
+				    y - radius / 2,
+				    radius, radius, 0, 64*360);
+			}
+		    }
+		} else {
+		    Arc_add(BLUE, x - 4, y - 4, 8, 8, 0, 64*360);
+		}
+	    }
 	}
 	RELEASE(mine_ptr, num_mine, max_mine);
     }
@@ -752,13 +795,17 @@ static void Paint_lock(client_t *pl, int hud_pos_x, int hud_pos_y)
 		&& pl->self->team == target->team
 		Arc_add(BLUE,
 			(int)(hud_pos_x + HUD_SIZE * 0.6 * tcos(lock_dir)
-			(int)(hud_pos_y + HUD_SIZE * 0.6 * tcos(theta)),
-			(int)(hud_pos_y - HUD_SIZE * 0.6 * tsin(theta)),
+			(int)(hud_pos_y + HUD_SIZE * 0.6 * tcos(theta)
+			    - size * 0.5),
+			(int)(hud_pos_y - HUD_SIZE * 0.6 * tsin(theta)
+			    - size * 0.5),
 	    else
 		XFillArc(dpy, p_draw, gc,
 		XFillArc(pl->disp, pl->p_draw, pl->gc,
-			 (int)(hud_pos_y + HUD_SIZE * 0.6 * tcos(theta)),
-			 (int)(hud_pos_y - HUD_SIZE * 0.6 * tsin(theta)),
+			 (int)(hud_pos_y + HUD_SIZE * 0.6 * tcos(theta)
+			    - size * 0.5),
+			 (int)(hud_pos_y - HUD_SIZE * 0.6 * tsin(theta)
+			    - size * 0.5),
 	}
     }
 }
@@ -1207,7 +1254,7 @@ static void Paint_world(client_t *pl)
 	}
 	RELEASE(vbase_ptr, num_vbase, max_vbase);
     }
-    static const int INSIDE_WS=BLOCK_SZ-1;
+}
 
 static void Paint_world()
 {
@@ -1257,16 +1304,12 @@ static void Paint_world()
 		ydot = 0;
 		SET_FG(pl->colors[RED].pixel);
 		yi -= Setup->y;
-		size = INSIDE_WS * fuel / MAX_STATION_FUEL;
-		if (size < 0 || size > INSIDE_WS) {
-		    printf("fuel = %d, size = %d\n", fuel, size);
-		} else {
-		    XFillRectangle(pl->disp, pl->p_draw, pl->gc,
-				   X(x)+1,
-				   Y(y+1+size),
-				   INSIDE_WS,
-				   size);
-	        }
+		size = (BLOCK_SZ - 1) * fuel / MAX_STATION_FUEL;
+		XFillRectangle(pl->disp, pl->p_draw, pl->gc,
+			       X(x)+1,
+			       Y(y+1+size),
+			       BLOCK_SZ - 1,
+			       size);
 
 		/* Draw F in fuel cell */
 		s[0] = 'F'; s[1] = '\0';
@@ -1583,8 +1626,13 @@ static void Paint_world()
 			    Y(y+BLOCK_SZ/2), s, 1);
 void Paint_world_radar(client_t *pl)
 
-    int			i, xi, yi, xm, ym;
+	    default:
 		break;
+	    }
+	}
+    unsigned char	visible[256];
+}
+
 
     if (pl->s_radar == pl->p_radar) 
 	XSetPlaneMask(pl->disp, pl->gcr, 
@@ -1596,67 +1644,103 @@ void Paint_world_radar(client_t *pl)
     XSegment		segments[256];
     XSetForeground(pl->disp, pl->gcr, pl->colors[BLUE].pixel);
 
+    if (s_radar == p_radar) 
+	XSetPlaneMask(dpy, radarGC, 
+		      AllPlanes&(~(dpl_1[0]|dpl_1[1])));
+    if (s_radar != radar) {
+	/* Clear radar */
+	XSetForeground(dpy, radarGC, colors[BLACK].pixel);
+	XFillRectangle(dpy, s_radar, radarGC, 0, 0, 256, RadarHeight);
+    }
+    XSetForeground(dpy, radarGC, colors[BLUE].pixel);
+
+    memset(visible, 0, sizeof visible);
+    visible[SETUP_FILLED] = 1;
     visible[SETUP_FILLED_NO_DRAW] = 1;
     visible[SETUP_REC_LU] = 1;
     visible[SETUP_REC_RU] = 1;
-	for (xi=0; xi<Setup->x; xi++)
-	    for (yi=0; yi<Setup->y; yi++)
-		switch (Setup->map_data[xi * Setup->y + yi]) {
-		case SETUP_FILLED:
-		case SETUP_FILLED_NO_DRAW:
-		case SETUP_REC_LU:
-		case SETUP_REC_RU:
-		case SETUP_REC_LD:
-		case SETUP_REC_RD:
-		case SETUP_FUEL:
-		case SETUP_TARGET+0:
-		case SETUP_TARGET+1:
-		case SETUP_TARGET+2:
-		case SETUP_TARGET+3:
-		case SETUP_TARGET+4:
-		case SETUP_TARGET+5:
-		case SETUP_TARGET+6:
-		case SETUP_TARGET+7:
-		case SETUP_TARGET+8:
-		case SETUP_TARGET+9:
-		    XDrawPoint(pl->disp, pl->s_radar, pl->gcr,
-			       (int)((xi+0.5)*xs),
-			       RadarHeight - (int)((yi+0.5)*ys) - 1);
-		    break;
-		default:
-		    break;
+    visible[SETUP_REC_LD] = 1;
+    visible[SETUP_REC_RD] = 1;
+    visible[SETUP_FUEL] = 1;
+    for (i = 0; i < 10; i++) {
+	visible[SETUP_TARGET+i] = 1;
+    }
+
+    if (Setup->x >= 256) {
+	xs = 256.0 / Setup->x;
+	ys = (float)RadarHeight / Setup->y;
+	for (xi=0; xi<Setup->x; xi++) {
+	    start = end = -1;
+	    xp = (int)((xi + 0.5) * xs);
+	    for (yi=0; yi<Setup->y; yi++) {
+		if (visible[Setup->map_data[xi * Setup->y + yi]] != 0) {
+		    yp = (int)((yi + 0.5) * ys);
+		    if (start == -1) {
+			start = end = yp;
+		    } else {
+			end = yp;
+		    }
+		}
+			    XDrawSegments(pl->disp, pl->s_radar, pl->gcr,
+		    && (visible[Setup->map_data[xi * Setup->y + yi]] == 0
+		    || yi == Setup->y - 1)) {
+		    if (end > start) {
+			segments[nsegment].x1 = xp;
+			segments[nsegment].y1 = RadarHeight - 1 - start;
+			segments[nsegment].x2 = xp;
+			segments[nsegment].y2 = RadarHeight - 1 - end;
+			nsegment++;
+			    XDrawPoints(pl->disp, pl->s_radar, pl->gcr,
+			    XDrawSegments(dpy, s_radar, radarGC,
+					  segments, nsegment);
+			    nsegment = 0;
+			}
+		    } else {
 			points[npoint].x = xp;
+			points[npoint].y = RadarHeight - 1 - start;
+			npoint++;
 			if (npoint >= max || yi == Setup->y - 1) {
 			    XDrawPoints(dpy, s_radar, radarGC,
 					points, npoint, CoordModeOrigin);
 			    npoint = 0;
 			}
+		    }
+		    start = end = -1;
 		}
 	    }
-		switch (Setup->map_data[xm + ym]) {
-		case SETUP_FILLED:
-		case SETUP_FILLED_NO_DRAW:
-		case SETUP_REC_LU:
-		case SETUP_REC_RU:
-		case SETUP_REC_LD:
-		case SETUP_REC_RD:
-		case SETUP_FUEL:
-		case SETUP_TARGET+0:
-		case SETUP_TARGET+1:
-		case SETUP_TARGET+2:
-		case SETUP_TARGET+3:
-		case SETUP_TARGET+4:
-		case SETUP_TARGET+5:
-		case SETUP_TARGET+6:
-		case SETUP_TARGET+7:
-		case SETUP_TARGET+8:
-		case SETUP_TARGET+9:
-		    XDrawPoint(pl->disp, pl->s_radar, pl->gcr,
-			       xi,
-			       RadarHeight - yi - 1);
-		    break;
-		default:
-		    break;
+	}
+    } else {
+	xs = Setup->x / 256.0;
+	ys = Setup->y / (float)RadarHeight;
+	for (xi=0; xi<256; xi++) {
+	    xm = (int)(xi * xs + 0.5) * Setup->y;
+	    start = end = -1;
+	    xp = xi;
+	    for (yi=0; yi<RadarHeight; yi++) {
+		ym = (int)(yi * ys + 0.5);
+		if (visible[Setup->map_data[xm + ym]] != 0) {
+		    yp = yi;
+		    if (start == -1) {
+			start = end = yp;
+		    } else {
+			end = yp;
+		    }
+		}
+			    XDrawSegments(pl->disp, pl->s_radar, pl->gcr,
+		    && (visible[Setup->map_data[xm + ym]] == 0
+		    || yi == RadarHeight - 1)) {
+		    if (end > start) {
+			segments[nsegment].x1 = xp;
+			segments[nsegment].y1 = RadarHeight - 1 - start;
+			segments[nsegment].x2 = xp;
+			segments[nsegment].y2 = RadarHeight - 1 - end;
+			nsegment++;
+			    XDrawPoints(pl->disp, pl->s_radar, pl->gcr,
+			    XDrawSegments(dpy, s_radar, radarGC,
+					  segments, nsegment);
+			    nsegment = 0;
+			}
+		    } else {
 			points[npoint].x = xp;
 			points[npoint].y = RadarHeight - 1 - start;
 			npoint++;

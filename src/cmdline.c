@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 3.7 1993/06/12 20:35:00 bjoerns Exp $
+/* $Id: cmdline.c,v 3.8 1993/06/13 21:20:06 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 3.7 1993/06/12 20:35:00 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 3.8 1993/06/13 21:20:06 bjoerns Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -29,6 +29,10 @@ int		ShotsLife;		/* Default number of ticks */
 					/* each shot will live */
 int		WantedNumRobots;	/* How many robots should enter */
 					/* the game? */
+int		robotsLeave;		/* Do robots leave at all? */
+int		robotLeaveLife;		/* Max life per robot (0=off)*/
+int		robotLeaveScore;	/* Min score for robot to live (0=off)*/
+int		robotLeaveRatio;	/* Min ratio for robot to live (0=off)*/
 int		ShotsMax;		/* Max shots pr. player */
 bool		ShotsGravity;		/* Shots affected by gravity */
 bool		LooseMass;		/* Loose mass when firering */
@@ -105,6 +109,14 @@ static optionDesc options[] = {
 	"2", &fireRepeatRate, valInt },
   { "maxRobots", "robots", "How many robots do you want?", 
 	"4", &WantedNumRobots, valInt },
+  { "robotsLeave", "robotsleave", "Do robots leave the game?", 
+	"true", &robotsLeave, valBool },
+  { "robotLeaveLife", "robotleavelife", "Max life per robot (0=off)", 
+	"50", &robotLeaveLife, valInt },
+  { "robotLeaveScore", "robotleavescore", "Min score for robot to play (0=off)", 
+	"-90", &robotLeaveScore, valInt },
+  { "robotLeaveRatio", "robotleaveratio", "Min ratio for robot to play (0=off)", 
+	"-5", &robotLeaveRatio, valInt },
   { "maxPlayerShots", "shots", "Maximum bullets present at one time",
 	"256", &ShotsMax, valInt },
   { "shotsGravity", "shotsGravity", "Are bullets afflicted by gravity",

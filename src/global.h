@@ -1,4 +1,4 @@
-/* $Id: global.h,v 3.4 1993/06/04 19:18:30 bjoerns Exp $
+/* $Id: global.h,v 3.5 1993/06/13 21:20:09 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -50,6 +50,8 @@ extern int		NumPlayers;
 extern int		NumPseudoPlayers;
 extern int		NumObjs;
 extern int		NumRobots, WantedNumRobots;
+extern int		robotsLeave, robotLeaveLife;
+extern int		robotLeaveScore, robotLeaveRatio;
 extern World_map	World;
 extern server		Server;
 extern int		RadarHeight;

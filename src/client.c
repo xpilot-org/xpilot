@@ -426,7 +426,9 @@ int Handle_leave(int id)
     char		msg[MSG_LEN];
 
     if ((other = Other_by_id(id)) != NULL) {
-	if (other->mychar != 'T' ) {	/* ignore tanks */
+	/* ignore tanks and robots */
+	if (other->mychar != 'T'
+	    && other->mychar != 'R') {
 	    sprintf(msg, "%s left the game.", other->name);
 	    Add_message(msg);
 	}
