@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: file.h,v 1.1 2001/04/02 16:28:15 bertg Exp $
+ * $Id: file.h,v 2.0 2001/04/04 18:51:24 bertg Exp $
  */
 
 /* stuff from xpilots 3.0 source */

@@ -1,6 +1,6 @@
-/* $Id: robot.h,v 1.1 2001/04/02 16:30:23 bertg Exp $
+/* $Id: robot.h,v 2.0 2001/04/04 18:51:25 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -159,6 +159,8 @@ typedef struct robot_default_data {
     int		last_fired_missile;     /* relative to robot_count */
     int		last_thrown_ball;	/* relative to robot_count */
     int		longterm_mode;		/* long term robot mode */
+    int		lock_last_seen;		/* last time robot saw target */
+    position	lock_last_pos;		/* last known position of target */
 } robot_default_data_t;
 
 #endif

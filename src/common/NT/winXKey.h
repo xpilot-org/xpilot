@@ -1,6 +1,6 @@
-/* $Id: winXKey.h,v 1.1 2001/04/02 16:28:35 bertg Exp $
+/* $Id: winXKey.h,v 2.0 2001/04/04 18:51:24 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -28,7 +28,7 @@
 *  This file contains X11 style kb definitions for Winodoze.				*
 *  These all come from Xutil.h												*
 *																			*
-*  $Id: winXKey.h,v 1.1 2001/04/02 16:28:35 bertg Exp $							*
+*  $Id: winXKey.h,v 2.0 2001/04/04 18:51:24 bertg Exp $							*
 \***************************************************************************/
 #ifndef	_WINXKEY_H_
 #define	_WINXKEY_H_

@@ -1,6 +1,6 @@
-/* $Id: hpaudio.c,v 1.1 2001/04/02 16:29:01 bertg Exp $
+/* $Id: hpaudio.c,v 2.0 2001/04/04 18:51:22 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -30,10 +30,13 @@
  * The problem is that sounds are lagging behind all the time.
  */
 
-#include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+
+#ifndef _WINDOWS
+# include <unistd.h>
+#endif
 
 #include "version.h"
 

@@ -1,6 +1,6 @@
-/* $Id: const.h,v 1.1 2001/04/02 16:28:28 bertg Exp $
+/* $Id: const.h,v 2.0 2001/04/04 18:51:23 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -25,15 +25,18 @@
 #ifndef CONST_H
 #define	CONST_H
 
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 #include <limits.h>
 #include <math.h>
 #endif
 
+#ifndef TYPES_H
 #include "types.h"
+#endif
+
 /*
- * FLT_MAX and RAND_MAX is ANSI C standard, but some systems (BSD) use
- * MAXFLOAT and INT_MAX instead.
+ * FLT_MAX is ANSI C standard, but some systems (BSD) use
+ * MAXFLOAT instead.
  */
 #ifndef	FLT_MAX
 #   if defined(__sgi) || defined(__FreeBSD__)
@@ -53,16 +56,6 @@
 #	    define FLT_MAX	1e30f	/* should suffice :-) */
 #	endif
 #   endif
-#endif
-#ifndef	RAND_MAX
-    /*
-     * Ough!  If this is possible then we shouldn't be using RAND_MAX!
-     * Older systems which don't have RAND_MAX likely should have it
-     * to be defined as 32767, not as INT_MAX!
-     * We better get our own pseudo-random library to overcome this mess
-     * and get a uniform solution for everything.
-     */
-#   define  RAND_MAX	INT_MAX
 #endif
 
 /* Not everyone has PI (or M_PI defined). */
@@ -233,7 +226,10 @@ extern DFLOAT		tbl_cos[];
 
 #define NUM_MODBANKS		4
 
-#define MAX_TOTAL_SHOTS		16384
+#define MAX_TOTAL_SHOTS		16384	/* must be <= 65536 */
+#define MAX_TOTAL_PULSES	(5 * 64)
+#define MAX_TOTAL_ECMS		64
+#define MAX_TOTAL_TRANSPORTERS	(2 * 64)
 
 #define SPEED_LIMIT		65.0
 #define MAX_PLAYER_TURNSPEED	64.0
@@ -254,7 +250,7 @@ extern DFLOAT		tbl_cos[];
 #define REFUEL_RATE		(5<<FUEL_SCALE_BITS)
 #define ENERGY_PACK_FUEL        ((500+(rand()&511))<<FUEL_SCALE_BITS)
 #define DEFAULT_PLAYER_FUEL	(1000<<FUEL_SCALE_BITS)
-#define FUEL_NOTIFY             (16*FPS)
+#define FUEL_NOTIFY             (3*FPS)
 
 #define TARGET_DEAD_TIME	(FPS * 60)
 #define TARGET_DAMAGE		(250<<FUEL_SCALE_BITS)
@@ -282,6 +278,8 @@ extern DFLOAT		tbl_cos[];
 
 #define THRUST_MASS             0.7
 
+#define ARMOR_MASS		(ShipMass / 14)
+
 #define MAX_TANKS               8
 #define TANK_MASS               (ShipMass/10)
 #define TANK_CAP(n)             (!(n)?MAX_PLAYER_FUEL:(MAX_PLAYER_FUEL/3))
@@ -293,15 +291,18 @@ extern DFLOAT		tbl_cos[];
 
 #define GRAVS_POWER		2.7
 
-#define SHIP_SZ		        14  /* Size (pixels) of radius for legal HIT! */
+/*
+ * Size (pixels) of radius for legal HIT!
+ * Was 14 until 4.2. Increased due to `analytical collision detection'
+ * which inspects a real circle and not just a square anymore.
+ */
+#define SHIP_SZ		        16
 #define VISIBILITY_DISTANCE	1000.0
 #define WARNING_DISTANCE	(VISIBILITY_DISTANCE*0.8)
 
 #define ECM_DISTANCE		(VISIBILITY_DISTANCE*0.4)
 
 #define TRANSPORTER_DISTANCE	(VISIBILITY_DISTANCE*0.2)
-
-#define CANNON_DISTANCE		(VISIBILITY_DISTANCE*0.5)
 
 #define SHOT_MULT(o) \
 	((BIT((o)->mods.nuclear, NUCLEAR) && BIT((o)->mods.warhead, CLUSTER)) \
@@ -356,22 +357,19 @@ extern DFLOAT		tbl_cos[];
 #define HEAT_SHOT_LEN		15
 #define TORPEDO_LEN		18
 
-#define MAX_LASERS		5
 #define PULSE_SPEED		90
 #define PULSE_SAMPLE_DISTANCE	5
 #define PULSE_LENGTH		(PULSE_SPEED - PULSE_SAMPLE_DISTANCE)
-#define PULSE_MAX_LIFE		6
-#define PULSE_LIFE(lasers)	(PULSE_MAX_LIFE - (MAX_LASERS+1 - (lasers)) / 4)
+#define PULSE_MIN_LIFE		4.5
+#define PULSE_LIFE(lasers)	(PULSE_MIN_LIFE + ((lasers) / 4))
 
-#define MAX_TRACTORS		8
-
-#define TRACTOR_MAX_RANGE(pl)  (200 + (pl)->item[ITEM_TRACTOR_BEAM] * 50)
-#define TRACTOR_MAX_FORCE(pl)  (-40 + (pl)->item[ITEM_TRACTOR_BEAM] * -20)
-#define TRACTOR_PERCENT(pl, maxdist) \
-	(1.0-(0.5*(pl)->lock.distance/(maxdist)))
+#define TRACTOR_MAX_RANGE(items)  (200 + (items) * 50)
+#define TRACTOR_MAX_FORCE(items)  (-40 + (items) * -20)
+#define TRACTOR_PERCENT(dist, maxdist) \
+	(1.0 - (0.5 * (dist) / (maxdist)))
 #define TRACTOR_COST(percent) (-1.5 * FUEL_SCALE_FACT * (percent))
-#define TRACTOR_FORCE(pl, percent, maxforce) \
-	((percent) * (maxforce) * ((pl)->tractor_pressor ? -1 : 1))
+#define TRACTOR_FORCE(tr_pr, percent, maxforce) \
+	((percent) * (maxforce) * ((tr_pr) ? -1 : 1))
 
 #define WARN_TIME               2
 
@@ -391,8 +389,18 @@ extern DFLOAT		tbl_cos[];
 
 #define ENERGY_RANGE_FACTOR	(2.5/FUEL_SCALE_FACT)
 
+/* map dimension limitation: ((0x7FFF - 1280) / 35) */
+#define MAX_MAP_SIZE		900
+
 #define WORM_BRAKE_FACTOR	1
 #define WORMCOUNT		64
+
+#ifndef FALSE
+#define FALSE   0
+#endif
+#ifndef TRUE
+#define TRUE    1
+#endif
 
 #ifdef __GNUC__
 #define	INLINE	inline
@@ -404,10 +412,5 @@ extern DFLOAT		tbl_cos[];
 #  define srand(s)	srandom(s)
 #  define rand()	random()
 #endif /* __sun__ */
-
-#if defined(ultrix) || defined(AIX)
-/* STDRUP_OBJ should be uncomented in Makefile also */
-extern char* strdup(const char*);
-#endif
 
 #endif

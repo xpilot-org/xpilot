@@ -1,6 +1,6 @@
-/* $Id: setup.h,v 1.1 2001/04/02 16:28:18 bertg Exp $
+/* $Id: setup.h,v 2.0 2001/04/04 18:51:23 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>

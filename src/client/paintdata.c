@@ -1,6 +1,6 @@
-/* $Id: paintdata.c,v 1.1 2001/04/02 16:28:43 bertg Exp $
+/* $Id: paintdata.c,v 2.0 2001/04/04 18:51:22 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -22,16 +22,21 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-#ifdef	_WINDOWS
-#include "NT/winX.h"
-#else
-#include <unistd.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <errno.h>
+#include <math.h>
+
+#ifndef _WINDOWS
+# include <unistd.h>
+# include <X11/Xlib.h>
 #endif
 
-#include <math.h>
+#ifdef _WINDOWS
+# include "NT/winX.h"
+#endif
+
 #include "version.h"
 #include "config.h"
 #include "const.h"
@@ -45,6 +50,7 @@
 #include "record.h"
 #include "xinit.h"
 #include "protoclient.h"
+#include "dbuff.h"
 
 char paintdata_version[] = VERSION;
 
@@ -100,18 +106,13 @@ XSegment	*seg_ptr[MAX_COLORS];
 int		num_seg[MAX_COLORS], max_seg[MAX_COLORS];
 
 int		eyesId;		/* Player we get frame updates for */
+short		snooping;	/* are we snooping on someone else? */
 
 unsigned long	current_foreground;
 
-#define RESET_FG()	(current_foreground = -1)
-#define SET_FG(PIXEL)				\
-    if ((PIXEL) == current_foreground) ;	\
-    else XSetForeground(dpy, gc, current_foreground = (PIXEL))
-
-#if ERASE
 erase_t		erase[2], *erp;
 
-void Erase_start(void)
+void Erase_do_start(void)
 {
     int			i;
 
@@ -136,22 +137,25 @@ void Erase_start(void)
     }
 }
 
-void Erase_end(void)
+void Erase_do_end(void)
 {
     int			i,
 			linewidth = false;
 
     if (damaged > 0) {
-	error("BUG: Erase_end while damaged");
+	error("BUG: Erase_do_end while damaged");
 	return;
     }
-
-    if (erp == &erase[0]) {
-	erp = &erase[1];
-    } else {
-	erp = &erase[0];
+#ifndef _WINDOWS
+    /* BG fix 2000-03-19 use same erase buffer if not color switching. */
+    if (dbuf_state->type == COLOR_SWITCH) {
+	if (erp == &erase[0]) {
+	    erp = &erase[1];
+	} else {
+	    erp = &erase[0];
+	}
     }
-
+#endif
     SET_FG(colors[BLACK].pixel);
 
     if (erp->num_rect != 0) {
@@ -177,7 +181,7 @@ void Erase_end(void)
     }
 }
 
-void Erase_rectangle(int x, int y, int width, int height)
+void Erase_do_rectangle(int x, int y, int width, int height)
 {
     XRectangle		*p;
 
@@ -189,14 +193,14 @@ void Erase_rectangle(int x, int y, int width, int height)
     p->height = height;
 }
 
-void Erase_rectangles(XRectangle *rectp, int n)
+void Erase_do_rectangles(XRectangle *rectp, int n)
 {
     EXPAND(erp->rect_ptr, erp->num_rect, erp->max_rect, XRectangle, n);
     memcpy(&erp->rect_ptr[erp->num_rect], rectp, n * sizeof(XRectangle));
     erp->num_rect += n;
 }
 
-void Erase_arc(int x, int y, int width, int height,
+void Erase_do_arc(int x, int y, int width, int height,
 		      int angle1, int angle2)
 {
     XArc		*p;
@@ -211,14 +215,14 @@ void Erase_arc(int x, int y, int width, int height,
     p->angle2 = angle2;
 }
 
-void Erase_arcs(XArc *arcp, int n)
+void Erase_do_arcs(XArc *arcp, int n)
 {
     EXPAND(erp->arc_ptr, erp->num_arc, erp->max_arc, XArc, n);
     memcpy(&erp->arc_ptr[erp->num_arc], arcp, n * sizeof(XArc));
     erp->num_arc += n;
 }
 
-void Erase_segment(int width, int x1, int y1, int x2, int y2)
+void Erase_do_segment(int width, int x1, int y1, int x2, int y2)
 {
     XSegment		*p;
 
@@ -231,7 +235,7 @@ void Erase_segment(int width, int x1, int y1, int x2, int y2)
     p->y2 = y2;
 }
 
-void Erase_segments(XSegment *segp, int n)
+void Erase_do_segments(XSegment *segp, int n)
 {
     EXPAND(erp->seg_ptr[0], erp->num_seg[0], erp->max_seg[0],
 	   XSegment, n);
@@ -239,7 +243,7 @@ void Erase_segments(XSegment *segp, int n)
     erp->num_seg[0] += n;
 }
 
-void Erase_points(int width, XPoint *pointp, int n)
+void Erase_do_points(int width, XPoint *pointp, int n)
 {
     XSegment		*p;
     int			i;
@@ -258,7 +262,7 @@ void Erase_points(int width, XPoint *pointp, int n)
     erp->num_seg[width] += n - 1;
 }
 
-void Erase_4point(int x, int y, int width, int height)
+void Erase_do_4point(int x, int y, int width, int height)
 {
     XSegment		*p;
 
@@ -287,7 +291,6 @@ void Erase_4point(int x, int y, int width, int height)
     p++;
     erp->num_seg[0] += 4;
 }
-#endif	/* ERASE */
 
 void Rectangle_start(void)
 {
@@ -349,16 +352,23 @@ void Arc_end(void)
 }
 
 int Arc_add(int color,
-		   int x, int y,
-		   int width, int height,
-		   int angle1, int angle2)
+	    int x, int y,
+	    int width, int height,
+	    int angle1, int angle2)
 {
     XArc t;
 
+#ifndef WINDOWSCALING
+    t.x = x;
+    t.y = y;
+    t.width = width;
+    t.height = height;
+#else
     t.x = WINSCALE(x);
     t.y = WINSCALE(y);
-    t.width = WINSCALE(width);
-    t.height = WINSCALE(height);
+    t.width = WINSCALE(width+x) - t.x;
+    t.height = WINSCALE(height+y) - t.y;
+#endif
     t.angle1 = angle1;
     t.angle2 = angle2;
     STORE(XArc, arc_ptr[color], num_arc[color], max_arc[color], t);
@@ -440,7 +450,14 @@ int Handle_start(long server_loops)
 int Handle_end(long server_loops)
 {
     end_loops = server_loops;
+    snooping = self && (eyesId != self->id);
     Paint_frame();
+    return 0;
+}
+
+int Handle_self_items(u_byte *newNumItems)
+{
+    memcpy(numItems, newNumItems, NUM_ITEMS * sizeof(u_byte));
     return 0;
 }
 
@@ -456,9 +473,9 @@ int Handle_self(int x, int y, int vx, int vy, int newHeading,
     vel.x = vx;
     vel.y = vy;
     heading = newHeading;
-    power = newPower;
-    turnspeed = newTurnspeed;
-    turnresistance = newTurnresistance;
+    displayedPower = newPower;
+    displayedTurnspeed = newTurnspeed;
+    displayedTurnresistance = newTurnresistance;
     lock_id = newLockId;
     lock_dist = newLockDist;
     lock_dir = newLockBearing;
@@ -633,12 +650,19 @@ int Handle_ship(int x, int y, int id, int dir, int shield, int cloak, int eshiel
     t.shield = shield;
     t.cloak = cloak;
     t.eshield = eshield;
-	t.phased = phased;
-	t.deflector = deflector;
+    t.phased = phased;
+    t.deflector = deflector;
     STORE(ship_t, ship_ptr, num_ship, max_ship, t);
 
-    if (id == eyesId) {
-	selfVisible = 1;
+    /* if we see a ship in the center of the display, we may be watching
+     * it, especially if it's us!  consider any ship there to be our eyes
+     * until we see a ship that really is us.
+     * BG: XXX there was a bug here.  self was dereferenced at "self->id"
+     * while self could be NULL here.
+     */
+    if (!selfVisible && ((x == pos.x && y == pos.y) || (self && id == self->id))) {
+        eyesId = id;
+	selfVisible = (self && (id == self->id));
 	return Handle_radar(x, y, 3);
     }
 
@@ -941,11 +965,11 @@ void paintdataCleanup(void)
 }
 
 #ifdef	WINDOWSCALING
-int	scaleArray[32768];
+short	scaleArray[32768];
 
-void init_ScaleArray()
+void Init_scale_array(void)
 {
-    int		i;
+    int		i, start, end, n;
     double	scaleMultFactor;
 
     if (scaleFactor == 0.0)
@@ -955,8 +979,34 @@ void init_ScaleArray()
     if (scaleFactor > 10.0)
 	scaleFactor = 10.0;
     scaleMultFactor = 1.0 / scaleFactor;
-    for (i = 0; i < NELEM(scaleArray); i++) {
+
+    scaleArray[0] = 0;
+
+    for (i = 1; i < NELEM(scaleArray); i++) {
+	n = (int)floor(i * scaleMultFactor + 0.5);
+	if (n == 0) {
+	    /* keep values for non-zero indices at least 1. */
+	    scaleArray[i] = 1;
+	} else {
+	    break;
+	}
+    }
+    start = i;
+
+    for (i = NELEM(scaleArray) - 1; i >= 0; i--) {
+	n = (int)floor(i * scaleMultFactor + 0.5);
+	if (n > 32767) {
+	    /* keep values lower or equal to max short. */
+	    scaleArray[i] = 32767;
+	} else {
+	    break;
+	}
+    }
+    end = i;
+
+    for (i = start; i <= end; i++) {
 	scaleArray[i] = (int)floor(i * scaleMultFactor + 0.5);
     }
+
 }
 #endif

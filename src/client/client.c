@@ -1,6 +1,6 @@
-/* $Id: client.c,v 1.1 2001/04/02 16:28:50 bertg Exp $
+/* $Id: client.c,v 2.0 2001/04/04 18:51:22 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -23,21 +23,25 @@
  */
 
 
-#ifdef	_WINDOWS
-#include "NT/winClient.h"
-#else
-#include <unistd.h>
 #include <stdlib.h>
-#include <sys/types.h>
 #include <stdio.h>
 #include <string.h>
-
-#if defined(__hpux)
+#include <errno.h>
+#include <math.h>
 #include <time.h>
-#else
-#include <sys/time.h>
+#include <sys/types.h>
+
+#ifndef _WINDOWS
+# include <unistd.h>
+# ifndef __hpux
+#  include <sys/time.h>
+# endif
+# include <X11/Xlib.h>
 #endif
-#endif	/* _WINDOWS */
+
+#ifdef _WINDOWS
+# include "NT/winClient.h"
+#endif
 
 #include "version.h"
 #include "config.h"
@@ -51,13 +55,17 @@
 #include "xinit.h"
 #include "protoclient.h"
 #include "portability.h"
+#include "talk.h"
 
 char client_version[] = VERSION;
 
 #define MAX_CHECKPOINT	26
 
+char	*talk_fast_msgs[TALK_FAST_NR_OF_MSGS];	/* talk macros */
+
 int			scoresChanged = 0;
 int			RadarHeight = 0;
+int			RadarWidth = 256;	/* must always be 256! */
 
 ipos	pos;
 ipos	vel;
@@ -97,7 +105,10 @@ int	map_point_size;		/* size of navigation points */
 int	spark_size;		/* size of debris and spark */
 int	shot_size;		/* size of shot */
 int	teamshot_size;		/* size of team shot */
+bool	showNastyShots = false;		/* show original flavor shots or the new "nasty shots" */
 long	control_count;		/* Display control for how long? */
+u_byte	spark_rand;		/* Sparkling effect */
+u_byte	old_spark_rand;		/* previous value of spark_rand */
 
 long	fuelSum;			/* Sum of fuel in all tanks */
 long	fuelMax;			/* How much fuel can you take? */
@@ -115,6 +126,9 @@ DFLOAT	turnspeed;		/* How fast player acc-turns */
 DFLOAT	turnspeed_s;		/* Saved turnspeed */
 DFLOAT	turnresistance;		/* How much is lost in % */
 DFLOAT	turnresistance_s;	/* Saved (see above) */
+DFLOAT	displayedPower;		/* What the server is sending us */
+DFLOAT	displayedTurnspeed;	/* What the server is sending us */
+DFLOAT	displayedTurnresistance;/* What the server is sending us */
 DFLOAT	spark_prob;		/* Sparkling effect user configurable */
 int     charsPerSecond;         /* Message output speed (configurable) */
 
@@ -141,11 +155,12 @@ int     auto_shield = 1;        /* shield drops for fire */
 int	maxFPS;			/* Client's own FPS */
 int	oldMaxFPS;
 
-byte	lose_item;		/* index for dropping owned item */
+u_byte	lose_item;		/* index for dropping owned item */
 int	lose_item_active;	/* one of the lose keys is pressed */
 
 #ifdef	WINDOWSCALING
 DFLOAT scaleFactor;
+DFLOAT scaleFactor_s;
 #endif
 
 #ifdef SOUND
@@ -175,6 +190,14 @@ static checkpoint_t	checks[MAX_CHECKPOINT];
 score_object_t		score_objects[MAX_SCORE_OBJECTS];
 int			score_object = 0;
 
+#ifndef  _WINDOWS
+/* provide cut&paste and message history */
+extern	selection_t	selection;
+static	char		*HistoryBlock = NULL;
+extern	char		*HistoryMsg[MAX_HIST_MSGS];
+#endif
+bool			selectionAndHistory = false;
+int			maxLinesInHistory;
 
 static fuelstation_t *Fuelstation_by_pos(int x, int y)
 {
@@ -1136,7 +1159,7 @@ int Handle_score(int id, int score, int life, int mychar)
 
     if ((other = Other_by_id(id)) == NULL) {
 	errno = 0;
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 	error("Can't update score for non-existing player %d,%d,%d", id, score, life);
 #endif
 	return 0;
@@ -1365,6 +1388,49 @@ void Client_score_table(void)
     scoresChanged = 0;
 }
 
+#ifndef _WINDOWS
+static int Alloc_history(void)
+{
+    char	*hist_ptr;
+    int		i;
+
+    /* maxLinesInHistory is a runtime constant */
+    if ((hist_ptr = (char *)malloc(maxLinesInHistory * MAX_CHARS)) == NULL) {
+	error("No memory for history");
+	return -1;
+    }
+    HistoryBlock	= hist_ptr;
+
+    for (i = 0; i < maxLinesInHistory; i++) {
+	HistoryMsg[i]	= hist_ptr;
+	hist_ptr[0]	= '\0';
+	hist_ptr	+= MAX_CHARS;
+    }
+    return 0;
+}
+
+static void Free_selectionAndHistory(void)
+{
+    if (HistoryBlock) {
+	free(HistoryBlock);
+	HistoryBlock = NULL;
+    }
+    if (selection.txt) {
+	free(selection.txt);
+	selection.txt = NULL;
+    }
+}
+#else
+static int Alloc_history(void)
+{
+    return 0;
+}
+
+static void Free_selectionAndHistory(void)
+{
+}
+#endif
+
 int Client_init(char *server, unsigned server_version)
 {
     extern void Make_table(void);
@@ -1373,11 +1439,12 @@ int Client_init(char *server, unsigned server_version)
 
     Make_table();
 #ifdef	WINDOWSCALING
-    init_ScaleArray();
+    Init_scale_array();
 #endif
 
-    if ( Init_wreckage() == -1 )
+    if ( Init_wreckage() == -1 ) {
 	return -1;
+    }
 
     strncpy(servername, server, sizeof(servername) - 1);
 
@@ -1393,28 +1460,31 @@ int Client_setup(void)
     Map_restore(0, 0, Setup->x, Setup->y);
     Map_blue(0, 0, Setup->x, Setup->y);
 
-    RadarHeight = (int)((256.0/Setup->x) * Setup->y + 0.5);
+    RadarHeight = (RadarWidth * Setup->y) / Setup->x;
 
-    if (Init_windows() == -1) {
+    if (Init_playing_windows() == -1) {
 	return -1;
     }
     if (Alloc_msgs() == -1) {
 	return -1;
     }
+    if (Alloc_history() == -1) {
+	return -1;
+    }
     return 0;
 }
 
-int Client_fps_request()
+int Client_fps_request(void)
 {
-    if (maxFPS > FPS) maxFPS = FPS;
-    if (maxFPS < (FPS / 2)) maxFPS = FPS / 2;
+    LIMIT(maxFPS, FPS / 2, FPS);
     oldMaxFPS = maxFPS;
     return Send_fps_request(maxFPS);
 }
 
 int Client_power(void)
 {
-    int i;
+    int		i;
+
     if (Send_power(power) == -1
 	|| Send_power_s(power_s) == -1
 	|| Send_turnspeed(turnspeed) == -1
@@ -1425,9 +1495,11 @@ int Client_power(void)
 	|| Startup_server_motd() == -1) {
 	return -1;
     }
-    for (i = 0; i < NUM_MODBANKS; i++)
-	if (Send_modifier_bank(i) == -1)
+    for (i = 0; i < NUM_MODBANKS; i++) {
+	if (Send_modifier_bank(i) == -1) {
 	    return -1;
+	}
+    }
 
     return 0;
 }
@@ -1441,48 +1513,49 @@ int Client_start(void)
 
 void Client_cleanup(void)
 {
-	int		i;
+    int		i;
 
     Quit();
+    Free_selectionAndHistory();
     if (max_others > 0) {
-		for (i=0; i<num_others; i++)
-		{
-			other_t* other = &Others[i];
-			Free_ship_shape(other->ship);
-		}
-		free(Others);
-		num_others = max_others = 0;
+	for (i = 0; i < num_others; i++) {
+	    other_t* other = &Others[i];
+	    Free_ship_shape(other->ship);
+	}
+	free(Others);
+	num_others = 0;
+	max_others = 0;
     }
     Map_cleanup();
 }
 
 int Client_fd(void)
 {
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
     return ConnectionNumber(dpy);
 #else
-	return(0);
+    return 0;
 #endif
 }
 
 int Client_input(int new_input)
 {
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
     return xevent(new_input);
 #else
-	return(0);
+    return 0;
 #endif
 }
 void Client_flush(void)
 {
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
     XFlush(dpy);
 #endif
 }
 
 void Client_sync(void)
 {
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
     XSync(dpy, False);
 #endif
 }
@@ -1495,8 +1568,7 @@ int Client_wrap_mode(void)
 int Check_client_fps(void) 
 {
     if (oldMaxFPS != maxFPS) {
-	if (maxFPS > FPS) maxFPS = FPS;
-	if (maxFPS < (FPS / 2)) maxFPS = FPS / 2;
+	LIMIT(maxFPS, FPS / 2, FPS);
 	oldMaxFPS = maxFPS;
 	return Send_fps_request(maxFPS);
     }

@@ -1,6 +1,6 @@
-/* $Id: packet.h,v 1.1 2001/04/02 16:28:19 bertg Exp $
+/* $Id: packet.h,v 2.0 2001/04/04 18:51:23 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -63,7 +63,7 @@
 #define PKT_TARGET		23
 #define PKT_KEYBOARD		24
 #define PKT_SEEK		25
-#define PKT_NOT_USED_26		26
+#define PKT_SELF_ITEMS		26	/* still under development */
 #define PKT_NOT_USED_27		27	/* was PKT_SEND_BUFSIZE */
 #define PKT_PLAYER		28
 #define PKT_SCORE		29

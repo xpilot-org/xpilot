@@ -1,6 +1,6 @@
-/* $Id: saudio.c,v 1.1 2001/04/02 16:31:08 bertg Exp $
+/* $Id: saudio.c,v 2.0 2001/04/04 18:51:25 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -23,11 +23,11 @@
  */
 /* This piece of code was provided by Greg Renda (greg@ncd.com). */
 
-#ifdef	_WINDOWS
-#include <windows.h>
-#else
 #include <stdlib.h>
 #include <stdio.h>
+
+#ifdef _WINDOWS
+# include <windows.h>
 #endif
 
 #define SERVER
@@ -87,6 +87,8 @@ static void queue_audio(player * pl, int index, int volume)
 
 int sound_player_init(player * pl)
 {
+    SDBG(printf("sound_player_init %p\n", pl);)
+
     pl->audio = NULL;
 
     if (pl->version < 0x3250) {
@@ -102,6 +104,8 @@ int sound_player_init(player * pl)
  */
 void sound_player_onoff(player *pl, int onoff)
 {
+    SDBG(printf("sound_player_onoff %p, %d\n", pl, onoff);)
+
     if (onoff) {
 	if (!BIT(pl->status, WANT_AUDIO)) {
 	    SET_BIT(pl->status, WANT_AUDIO);
@@ -118,6 +122,8 @@ void sound_player_onoff(player *pl, int onoff)
  */
 void sound_play_player(player * pl, int index)
 {
+    SDBG(printf("sound_play_player %p, %d\n", pl, index);)
+
     if (BIT(pl->status, WANT_AUDIO)) {
 	queue_audio(pl, index, 100);
     }
@@ -129,6 +135,8 @@ void sound_play_player(player * pl, int index)
 void sound_play_all(int index)
 {
     int i;
+
+    SDBG(printf("sound_play_all %d\n", index);)
 
     for (i = 0; i < NumPlayers; i++) {
 	if (BIT(Players[i]->status, WANT_AUDIO)) {
@@ -152,6 +160,8 @@ void sound_play_sensors(DFLOAT x, DFLOAT y, int index)
 		    range,
 		    factor;
     player         *pl;
+
+    SDBG(printf("sound_play_sensors %g, %g, %d\n", x, y, index);)
 
     for (i = 0; i < NumPlayers; i++) {
 	pl = Players[i];
@@ -180,6 +190,8 @@ void sound_play_queued(player * pl)
     AudioQPtr       p,
 		    n;
 
+    SDBG(printf("sound_play_sensors %p\n", pl);)
+
     p = (AudioQPtr)pl->audio;
     pl->audio = NULL;
 
@@ -195,6 +207,8 @@ void sound_close(player * pl)
 {
     AudioQPtr       p,
 		    n;
+
+    SDBG(printf("sound_close %p\n", pl);)
 
     p = (AudioQPtr)pl->audio;
     pl->audio = NULL;

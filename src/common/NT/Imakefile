@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 1.1 2001/04/02 16:28:30 bertg Exp $ */
+/* $Id: Imakefile,v 2.0 2001/04/04 18:51:24 bertg Exp $ */
 
 TOPDIR=../../..
 
@@ -26,5 +26,5 @@ MakefileSubdirs($(MAKEFILESUBDIRS))
 IncludesSubdirs($(INCLUDESSUBDIRS))
 InstallSubdirs($(INSTALLSUBDIRS))
 InstallManSubdirs($(INSTALLMANSUBDIRS))
-TagSubdirs($(TAGSUBDIRS))
+/* CtagSubdirs($(TAGSUBDIRS)) */
 

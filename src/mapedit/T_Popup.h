@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: T_Popup.h,v 1.1 2001/04/02 16:27:54 bertg Exp $
+ * $Id: T_Popup.h,v 2.0 2001/04/04 18:51:24 bertg Exp $
  */
 
 #define                  POPUPBTNWIDTH     55

@@ -1,6 +1,6 @@
-/* $Id: winSvrThread.c,v 1.1 2001/04/02 16:31:11 bertg Exp $
+/* $Id: winSvrThread.c,v 2.0 2001/04/04 18:51:25 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -25,7 +25,7 @@
 /***************************************************************************\
 *  winSvrThread.c - The worker thread for the XPilot server on NT			*
 *																			*
-*  $Id: winSvrThread.c,v 1.1 2001/04/02 16:31:11 bertg Exp $					*
+*  $Id: winSvrThread.c,v 2.0 2001/04/04 18:51:25 bertg Exp $					*
 \***************************************************************************/
 
 /* Entry point for Windows Server Thread */
@@ -115,7 +115,11 @@ UINT ServerThreadProc(LPVOID pParam)
 		// need to free zargv, add later.
 
 		notifyWnd = pServerInfo->m_hwndNotifyProgress;
-		hostnameFound = &pServerInfo->m_hostNameFound;
+		// force the system to create a message queue for this thread
+		{ 
+			MSG msg;
+			PeekMessage(&msg, NULL, WM_USER, WM_USER, PM_NOREMOVE);
+		}
 		// Exit the thread if the main application sets the "kill server"
 		// event. The main application will set the "start game" event
 		// before setting the "kill server" event.
@@ -126,7 +130,8 @@ UINT ServerThreadProc(LPVOID pParam)
 
 		// Reset event to indicate "not done", that is, game is in progress.
 		ResetEvent(pServerInfo->m_hEventGameTerminated);
-		main(zargc, zargv);
+		if (!main(zargc, zargv))
+			return(0);
 		SendMessage(pServerInfo->m_hwndNotifyProgress, WM_STARTTIMER, 0, (LPARAM)framesPerSecond);
 
 	    sched_running = 1;
@@ -210,7 +215,7 @@ void xpprintfW(const char *fmt, ...)
 	}
     va_start(ap, fmt);
     vsprintf(u, fmt, ap);
-	_Trace("Message: %s\n", s);
+	_Trace("Message: %s", s);
 	/* the stupid edit control (text window) needs \r\n to function within reason */
 	t = s;
 	w = u;

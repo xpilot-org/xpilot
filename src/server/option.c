@@ -1,6 +1,6 @@
-/* $Id: option.c,v 1.1 2001/04/02 16:30:42 bertg Exp $
+/* $Id: option.c,v 2.0 2001/04/04 18:51:25 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -22,15 +22,22 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-#ifdef	_WINDOWS
-#include <windows.h>
-#else
-#include "types.h"
-#include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
+#include <limits.h>
+#include <errno.h>
+#include <sys/types.h>
+
+#ifndef _WINDOWS
+# include <unistd.h>
+#endif
+
+#ifdef _WINDOWS
+# include <windows.h>
+# include <io.h>
+# define read(__a, __b, __c)	_read(__a, __b, __c)
 #endif
 
 #define SERVER
@@ -42,12 +49,8 @@
 #include "map.h"
 #include "defaults.h"
 #include "error.h"
-
-#ifdef	_WINDOWS
-#include <io.h>
-#define	read(__a, __b, __c)	_read(__a, __b, __c)
-#endif
-
+#include "types.h"
+#include "commonproto.h"
 
 char option_version[] = VERSION;
 
@@ -537,7 +540,7 @@ static int copyFilename(const char *file)
     if (FileName) {
 	free(FileName);
     }
-    FileName = strdup(file);
+    FileName = xp_strdup(file);
     return (FileName != 0);
 }
 
@@ -631,8 +634,8 @@ static int	usePclose;
 static int isCompressed(const char *filename)
 {
     int fnlen = strlen(filename);
-    int celen = strlen(ZCAT_EXT);
-    if (fnlen > celen && !strcmp(&filename[fnlen - celen], ZCAT_EXT)) {
+    int celen = strlen(Conf_zcat_ext());
+    if (fnlen > celen && !strcmp(&filename[fnlen - celen], Conf_zcat_ext())) {
 	return 1;
     }
     return 0;
@@ -665,16 +668,16 @@ static FILE *openCompressedFile(const char *filename)
 	if (access(filename, 4) == 0) {
 	    return fileOpen(filename);
 	}
-	newname = fileAddExtension(filename, ZCAT_EXT);
+	newname = fileAddExtension(filename, Conf_zcat_ext());
 	if (!newname) {
 	    return NULL;
 	}
 	filename = newname;
     }
     if (access(filename, 4) == 0) {
-	cmdline = (char *) malloc(strlen(ZCAT_FORMAT) + strlen(filename) + 1);
+	cmdline = (char *) malloc(strlen(Conf_zcat_format()) + strlen(filename) + 1);
 	if (cmdline) {
-	    sprintf(cmdline, ZCAT_FORMAT, filename);
+	    sprintf(cmdline, Conf_zcat_format(), filename);
 	    fp = popen(cmdline, "r");
 	    if (fp) {
 		usePclose = 1;
@@ -753,7 +756,7 @@ static FILE *openMapFile(const char *filename)
 	}
     }
     if (!hasDirectoryPrefix(filename)) {
-	newpath = fileJoin(MAPDIR, filename);
+	newpath = fileJoin(Conf_mapdir(), filename);
 	if (!newpath) {
 	    return NULL;
 	}
@@ -950,7 +953,7 @@ void parseOptions(void)
 }
 
 
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
 /* clear the hashArray in case we're restarted */
 void	FreeOptions()
 {

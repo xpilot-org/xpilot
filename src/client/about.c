@@ -1,6 +1,6 @@
-/* $Id: about.c,v 1.1 2001/04/02 16:28:55 bertg Exp $
+/* $Id: about.c,v 2.0 2001/04/04 18:51:22 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -22,21 +22,20 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-#ifdef	_WINDOWS
-#include "NT/winX.h"
-#include "NT/winXXPilot.h"
-#else
-
-#include <unistd.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
-#ifndef	__apollo
-#    include <string.h>
-#endif
+#include <string.h>
 #include <errno.h>
 
-#include <X11/Xlib.h>
+#ifndef _WINDOWS
+# include <unistd.h>
+# include <X11/Xlib.h>
+#endif
+
+#ifdef _WINDOWS
+# include "NT/winX.h"
+# include "NT/winXXPilot.h"
 #endif
 
 #include "version.h"
@@ -56,7 +55,7 @@ char about_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: about.c,v 1.1 2001/04/02 16:28:55 bertg Exp $";
+    "@(#)$Id: about.c,v 2.0 2001/04/04 18:51:22 bertg Exp $";
 #endif
 
 /* How far away objects should be placed from each other etc... */
@@ -296,7 +295,7 @@ void Expose_about_window(void)
 	"read the XPilot FAQ (Frequently Asked Questions), "
 	"and the on-line manual pages for xpilot(6) and xpilots(6).\n"
 	"\n"
-	"Bugs should be reported to <xpilot@xpilot.org>.\n"
+	"You can report any bug you find to <xpilot@xpilot.org>.\n"
 	"\n\n"
 	"Good luck as a future xpilot,\n"
 	"Bjørn Stabell, Ken Ronny Schouten, Bert Gijsbers & Dick Balaska",
@@ -645,7 +644,7 @@ void aboutCleanup(void)
     }
 }
 
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
 int Credits_callback(int widget_desc, void *data, const char **unused)
 {
     extern	void DoWinAboutBox();

@@ -1,6 +1,6 @@
-/* $Id: netserver.c,v 1.1 2001/04/02 16:30:56 bertg Exp $
+/* $Id: netserver.c,v 2.0 2001/04/04 18:51:25 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -89,54 +89,38 @@
  * if the acknowledgement timer expires.
  */
 
-#ifdef	_WINDOWS
-#include "NT/winServer.h"
-#include <io.h>
-#include <sys/stat.h>
-#include <fcntl.h>
-#include <time.h>
-#else
-
-#include "types.h"
-#include <unistd.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
+#include <ctype.h>
 #include <fcntl.h>
-#include <sys/stat.h>
-#if !defined(VMS)
-# include <sys/param.h>
-#endif
-#if defined(__hpux)
-# include <time.h>
-#else
-# if defined(_AIX)
-#  if !defined(_BSD_INCLUDES)
-#   define _BSD_INCLUDES
-#  endif
-#  include <time.h>
-# endif
-# ifdef sco
-#  include <time.h>
-# endif
-#ifndef	_WINDOWS
-# include <sys/time.h>
-#endif
-#endif
-#ifdef	_WINDOWS
-#include "winNet.h"
-#include <io.h>
+#include <time.h>
 #include <sys/types.h>
 #include <sys/stat.h>
-#else
-#include <sys/socket.h>
-#include <netinet/in.h>
-#include <netdb.h>
-#endif
+
+#ifndef _WINDOWS
+# include <unistd.h>
+# ifndef VMS
+#  include <sys/param.h>
+# endif
+# ifdef _AIX
+#  ifndef _BSD_INCLUDES
+#   define _BSD_INCLUDES
+#  endif
+# endif
+# ifndef __hpux
+#  include <sys/time.h>
+# endif
+# include <sys/socket.h>
+# include <netinet/in.h>
+# include <netdb.h>
 #endif
 
-#include <ctype.h>
+#ifdef _WINDOWS
+# include "NT/winServer.h"
+# include <io.h>
+#endif
 
 #define SERVER
 #include "version.h"
@@ -147,6 +131,7 @@
 #include "map.h"
 #include "pack.h"
 #include "bit.h"
+#include "types.h"
 #include "socklib.h"
 #include "sched.h"
 #include "net.h"
@@ -159,6 +144,7 @@
 #include "saudio.h"
 #include "checknames.h"
 #include "server.h"
+#include "commonproto.h"
 
 char netserver_version[] = VERSION;
 
@@ -560,8 +546,8 @@ void Destroy_connection(int ind, const char *reason)
 {
     connection_t	*connp = &Conn[ind];
     int			id,
-			len,
-			sock;
+			len;
+    sock_t		*sock;
     char		pkt[MAX_CHARS];
 
     if (connp->state == CONN_FREE) {
@@ -570,16 +556,16 @@ void Destroy_connection(int ind, const char *reason)
 	return;
     }
 
-    sock = connp->w.sock;
-    remove_input(sock);
+    sock = &connp->w.sock;
+    remove_input(sock->fd);
 
     strncpy(&pkt[1], reason, sizeof(pkt) - 2);
     pkt[sizeof(pkt) - 1] = '\0';
     pkt[0] = PKT_QUIT;
     len = strlen(pkt) + 1;
-    if (DgramWrite(sock, pkt, len) != len) {
-	GetSocketError(sock);
-	DgramWrite(sock, pkt, len);
+    if (sock_write(sock, pkt, len) != len) {
+	sock_get_error(sock);
+	sock_write(sock, pkt, len);
     }
 #ifndef SILENT
     xpprintf("%s Goodbye %s=%s@%s|%s (\"%s\")\n",
@@ -617,15 +603,16 @@ void Destroy_connection(int ind, const char *reason)
     Sockbuf_cleanup(&connp->w);
     Sockbuf_cleanup(&connp->r);
     Sockbuf_cleanup(&connp->c);
-    memset(connp, 0, sizeof(*connp));
 
     num_logouts++;
 
-    if (DgramWrite(sock, pkt, len) != len) {
-	GetSocketError(sock);
-	DgramWrite(sock, pkt, len);
+    if (sock_write(sock, pkt, len) != len) {
+	sock_get_error(sock);
+	sock_write(sock, pkt, len);
     }
-    DgramClose(sock);
+    sock_close(sock);
+
+    memset(connp, 0, sizeof(*connp));
 }
 
 int Check_connection(char *real, char *nick, char *dpy, char *addr)
@@ -661,8 +648,8 @@ int Setup_connection(char *real, char *nick, char *dpy, int team,
 {
     int			i,
 			free_conn_index = max_connections,
-			my_port,
-			sock;
+			my_port;
+    sock_t		sock;
     connection_t	*connp;
 
     for (i = 0; i < max_connections; i++) {
@@ -700,57 +687,63 @@ int Setup_connection(char *real, char *nick, char *dpy, int team,
     }
     connp = &Conn[free_conn_index];
 
-    if ((sock = CreateDgramSocket(0)) == -1) {
-	error("Cannot create datagram socket (%d)", sl_errno);
-	return -1;
+    if (!clientPortStart || !clientPortEnd || (clientPortStart > clientPortEnd)) {
+        if (sock_open_udp(&sock, serverAddr, 0) == SOCK_IS_ERROR) {
+            error("Cannot create datagram socket (%d)", sock.error.error);
+            return -1;
+        }
     }
-#if 0
-	/* this shouldn't be an issue with the newfangled use of select */
-    if (sock >= MAX_SELECT_FD) {
-	/* Not handled with our current oldfashioned use of select(2). */
-	errno = 0;
-	error("Socket filedescriptor too big");
-	DgramClose(sock);
-	return -1;
+    else {
+	int found_socket = 0;
+        for (i = clientPortStart; i <= clientPortEnd; i++) {
+            if (sock_open_udp(&sock, serverAddr, i) != SOCK_IS_ERROR) {
+		found_socket = 1;
+                break;
+	    }
+	}
+	if (found_socket == 0) {
+	    error("Could not find a usable port in given port range");
+	    return -1;
+	}
     }
-#endif
-    if ((my_port = GetPortNum(sock)) == 0) {
+
+    if ((my_port = sock_get_port(&sock)) == -1) {
 	error("Cannot get port from socket");
-	DgramClose(sock);
+	sock_close(&sock);
 	return -1;
     }
-    if (SetSocketNonBlocking(sock, 1) == -1) {
+    if (sock_set_non_blocking(&sock, 1) == -1) {
 	error("Cannot make client socket non-blocking");
-	DgramClose(sock);
+	sock_close(&sock);
 	return -1;
     }
-    if (SetSocketReceiveBufferSize(sock, SERVER_RECV_SIZE + 256) == -1) {
+    if (sock_set_receive_buffer_size(&sock, SERVER_RECV_SIZE + 256) == -1) {
 	error("Cannot set receive buffer size to %d", SERVER_RECV_SIZE + 256);
     }
-    if (SetSocketSendBufferSize(sock, SERVER_SEND_SIZE + 256) == -1) {
+    if (sock_set_send_buffer_size(&sock, SERVER_SEND_SIZE + 256) == -1) {
 	error("Cannot set send buffer size to %d", SERVER_SEND_SIZE + 256);
     }
 
-    Sockbuf_init(&connp->w, sock, SERVER_SEND_SIZE,
+    Sockbuf_init(&connp->w, &sock, SERVER_SEND_SIZE,
 		 SOCKBUF_WRITE | SOCKBUF_DGRAM);
 
-    Sockbuf_init(&connp->r, sock, SERVER_RECV_SIZE,
+    Sockbuf_init(&connp->r, &sock, SERVER_RECV_SIZE,
 		 SOCKBUF_READ | SOCKBUF_DGRAM);
 
-    Sockbuf_init(&connp->c, -1, MAX_SOCKBUF_SIZE,
+    Sockbuf_init(&connp->c, (sock_t *) NULL, MAX_SOCKBUF_SIZE,
 		 SOCKBUF_WRITE | SOCKBUF_READ | SOCKBUF_LOCK);
 
     connp->my_port = my_port;
-    connp->real = strdup(real);
-    connp->nick = strdup(nick);
-    connp->dpy = strdup(dpy);
-    connp->addr = strdup(addr);
-    connp->host = strdup(host);
+    connp->real = xp_strdup(real);
+    connp->nick = xp_strdup(nick);
+    connp->dpy = xp_strdup(dpy);
+    connp->addr = xp_strdup(addr);
+    connp->host = xp_strdup(host);
     connp->ship = NULL;
     connp->team = team;
     connp->version = version;
     connp->start = main_loops;
-    connp->magic = rand() + my_port + sock + team + main_loops;
+    connp->magic = randomMT() + my_port + sock.fd + team + main_loops;
     connp->id = -1;
     connp->timeout = LISTEN_TIMEOUT;
     connp->last_key_change = 0;
@@ -786,7 +779,7 @@ int Setup_connection(char *real, char *nick, char *dpy, int team,
 	return -1;
     }
 
-    install_input(Handle_input, sock, (void *)free_conn_index);
+    install_input(Handle_input, sock.fd, (void *)free_conn_index);
 
     return my_port;
 }
@@ -808,7 +801,7 @@ static int Handle_listening(int ind)
     }
     Sockbuf_clear(&connp->r);
     errno = 0;
-    n = DgramReceiveAny(connp->r.sock, connp->r.buf, connp->r.size);
+    n = sock_receive_any(&connp->r.sock, connp->r.buf, connp->r.size);
     if (n <= 0) {
 	if (n == 0
 	    || errno == EWOULDBLOCK
@@ -821,19 +814,25 @@ static int Handle_listening(int ind)
 	return n;
     }
     connp->r.len = n;
-    connp->his_port = DgramLastport();
-    if (DgramConnect(connp->w.sock, connp->addr, connp->his_port) == -1) {
-	error("Cannot connect datagram socket (%s,%d,%d)",
-	      connp->addr, connp->his_port, sl_errno);
-	if (GetSocketError(connp->w.sock)) {
-	    error("GetSocketError fails too, giving up");
+    connp->his_port = sock_get_last_port(&connp->r.sock);
+    if (sock_connect(&connp->w.sock, connp->addr, connp->his_port) == -1) {
+	error("Cannot connect datagram socket (%s,%d,%d,%d,%d)",
+	      connp->addr, connp->his_port,
+	      connp->w.sock.error.error,
+	      connp->w.sock.error.call,
+	      connp->w.sock.error.line);
+	if (sock_get_error(&connp->w.sock)) {
+	    error("sock_get_error fails too, giving up");
 	    Destroy_connection(ind, "connect error");
 	    return -1;
 	}
 	errno = 0;
-	if (DgramConnect(connp->w.sock, connp->addr, connp->his_port) == -1) {
-	    error("Still cannot connect datagram socket (%s,%d,%d)",
-		  connp->addr, connp->his_port, sl_errno);
+	if (sock_connect(&connp->w.sock, connp->addr, connp->his_port) == -1) {
+	    error("Still cannot connect datagram socket (%s,%d,%d,%d,%d)",
+		  connp->addr, connp->his_port,
+		  connp->w.sock.error.error,
+		  connp->w.sock.error.call,
+		  connp->w.sock.error.line);
 	    Destroy_connection(ind, "connect error");
 	    return -1;
 	}
@@ -841,10 +840,11 @@ static int Handle_listening(int ind)
 #ifndef SILENT
     xpprintf("%s Welcome %s=%s@%s|%s (%s/%d)", showtime(), connp->nick,
 	   connp->real, connp->host, connp->dpy, connp->addr, connp->his_port);
-    if (connp->version != MY_VERSION)
-		xpprintf(" (version %04x)\n", connp->version);
-	else
-		xpprintf("\n");
+    if (connp->version != MY_VERSION) {
+	xpprintf(" (version %04x)\n", connp->version);
+    } else {
+	xpprintf("\n");
+    }
 #endif
     if (connp->r.ptr[0] != PKT_VERIFY) {
 	Send_reply(ind, PKT_VERIFY, PKT_FAILURE);
@@ -1010,7 +1010,7 @@ static int Handle_login(int ind)
     strcpy(pl->name, connp->nick);
     strcpy(pl->realname, connp->real);
     strcpy(pl->hostname, connp->host);
-    pl->isowner = (!strcmp(pl->realname, Server.name) &&
+    pl->isowner = (!strcmp(pl->realname, Server.owner) &&
 		   !strcmp(connp->addr, "127.0.0.1"));
     if (connp->team != TEAM_NOT_SET) {
 	pl->team = connp->team;
@@ -1131,12 +1131,25 @@ static int Handle_login(int ind)
 
     num_logins++;
 
+    if (resetOnHuman > 0
+	&& (NumPlayers - NumPseudoPlayers - NumRobots) <= resetOnHuman
+	&& !rdelay) {
+	if (BIT(World.rules->mode, TIMING)) {
+	    Race_game_over();
+	} else if (BIT(World.rules->mode, TEAM_PLAY)) {
+	    Team_game_over(-1, "");
+	} else {
+	    Individual_game_over(-1);
+	}
+    }
+
     /* if the next round is delayed, delay it again */
     if (rdelay > 0 || NumPlayers == 1) {
 	rdelay = roundDelay * FPS;
 	roundtime = -1;
 	sprintf(msg, "Player entered. Delaying %d seconds until next %s.",
-		roundDelay, (BIT(World.rules->mode, TIMING)? "race" : "round"));
+		roundDelay, (BIT(World.rules->mode, TIMING) ?
+			     "race" : "round"));
 	Set_message(msg);
     }
 
@@ -1291,6 +1304,60 @@ int Send_reply(int ind, int replyto, int result)
     return n;
 }
 
+static int Send_modifiers(int ind, char *mods)
+{
+    return Packet_printf(&Conn[ind].w, "%c%s", PKT_MODIFIERS, mods);
+}
+
+/*
+ * Send items.
+ * The advantage of this scheme is that it only uses bytes for items
+ * which the player actually owns.  This reduces the packet size.
+ * Another advantage is that here it doesn't matter if an old client
+ * receives counts for items it doesn't know about.
+ * This is new since pack version 4203.
+ */
+static int Send_self_items(int ind, player *pl)
+{
+    connection_t	*connp = &Conn[ind];
+    unsigned		item_mask = 0;
+    int			i, n;
+    int			item_count = 0;
+
+    /* older clients should have the items sent as part of the self packet. */
+    if (connp->version < 0x4203) {
+	return 1;
+    }
+    /* build mask with one bit for each item type which the player owns. */
+    for (i = 0; i < NUM_ITEMS; i++) {
+	if (pl->item[i] > 0) {
+	    item_mask |= (1 << i);
+	    item_count++;
+	}
+    }
+    /* don't send anything if there are no items. */
+    if (item_count == 0) {
+	return 1;
+    }
+    /* check if enough buffer space is available for the complete packet. */
+    if (connp->w.size - connp->w.len <= 5 + item_count) {
+	return 0;
+    }
+    /* build the header. */
+    n = Packet_printf(&connp->w, "%c%u", PKT_SELF_ITEMS, item_mask);
+    if (n <= 0) {
+	return n;
+    }
+    /* build rest of packet containing the per item counts. */
+    for (i = 0; i < NUM_ITEMS; i++) {
+	if (item_mask & (1 << i)) {
+	    connp->w.buf[connp->w.len++] = pl->item[i];
+	}
+    }
+    /* return the number of bytes added to the packet. */
+    return 5 + item_count;
+}
+
 /*
  * Send all frame data related to the player self and his HUD.
  */
@@ -1307,6 +1374,47 @@ int Send_self(int ind,
     int			n;
     u_byte		stat = (u_byte)status;
     int			sbuf_len = connp->w.len;
+
+    if (connp->version >= 0x4203) {
+	n = Packet_printf(&connp->w,
+			  "%c"
+			  "%hd%hd%hd%hd%c"
+			  "%c%c%c"
+			  "%hd%hd%c%c"
+			  "%c%hd%hd"
+			  "%hd%hd%c"
+			  "%c%c"
+			  ,
+			  PKT_SELF,
+			  (int) (pl->pos.x + 0.5), (int) (pl->pos.y + 0.5),
+			  (int) pl->vel.x, (int) pl->vel.y,
+			  pl->dir,
+			  (int) (pl->power + 0.5),
+			  (int) (pl->turnspeed + 0.5),
+			  (int) (pl->turnresistance * 255.0 + 0.5),
+			  lock_id, lock_dist, lock_dir,
+			  pl->check,
+
+			  pl->fuel.current,
+			  pl->fuel.sum >> FUEL_SCALE_BITS,
+			  pl->fuel.max >> FUEL_SCALE_BITS,
+
+			  connp->view_width, connp->view_height,
+			  connp->debris_colors,
+
+			  stat,
+			  autopilotlight
+
+			  );
+	if (n <= 0) {
+	    return n;
+	}
+	n = Send_self_items(ind, pl);
+	if (n <= 0) {
+	    return n;
+	}
+	return Send_modifiers(ind, mods);
+    }
 
     n = Packet_printf(&connp->w,
 		      "%c"
@@ -1363,14 +1471,36 @@ int Send_self(int ind,
     }
     if (connp->version >= 0x3800) {
 	n = Packet_printf(&connp->w,
-			  "%c%c%c%c",
+			  "%c%c%c%c",	/* %c", */
 			  pl->item[ITEM_EMERGENCY_SHIELD],
 			  pl->item[ITEM_DEFLECTOR],
 			  pl->item[ITEM_HYPERJUMP],
-			  pl->item[ITEM_PHASING]
+			  pl->item[ITEM_PHASING] /* ,
+			  pl->item[ITEM_MIRROR] */
 			  );
 	if (n <= 0) {
 	    connp->w.len = sbuf_len;
+	    return n;
+	}
+	if (connp->version >= 0x4100) {
+	    n = Packet_printf(&connp->w,
+			      "%c",
+			      pl->item[ITEM_MIRROR]
+			      );
+	    if (n <= 0) {
+		connp->w.len = sbuf_len;
+		return n;
+	    }
+	    if (connp->version >= 0x4201) {
+		n = Packet_printf(&connp->w,
+				  "%c",
+				  pl->item[ITEM_ARMOR]
+				  );
+		if (n <= 0) {
+		    connp->w.len = sbuf_len;
+		    return n;
+		}
+	    }
 	}
     }
     else if (connp->version >= 0x3200) {
@@ -1379,14 +1509,11 @@ int Send_self(int ind,
 			  pl->item[ITEM_EMERGENCY_SHIELD]);
 	if (n <= 0) {
 	    connp->w.len = sbuf_len;
+	    return n;
 	}
     }
-    n = Packet_printf(&Conn[ind].w, "%c%s", PKT_MODIFIERS, mods);
-    if (n <= 0) {
-	connp->w.len = sbuf_len;
-    }
 
-    return n;
+    return Send_modifiers(ind, mods);
 }
 
 /*
@@ -1628,6 +1755,14 @@ int Send_wreckage(int ind, int x, int y, u_byte wrtype, u_byte size, u_byte rot)
     if (Conn[ind].version < 0x3800) {
 	return 1;
     }
+
+    if (wreckageCollisionMayKill && Conn[ind].version > 0x4201) {
+	/* Set the highest bit when wreckage is deadly. */
+	wrtype |= 0x80;
+    } else {
+	wrtype &= ~0x80;
+    }
+
     return Packet_printf(&Conn[ind].w, "%c%hd%hd%c%c%c", PKT_WRECKAGE,
 			 x, y, wrtype, size, rot);
 }
@@ -1713,6 +1848,12 @@ int Send_trans(int ind, int x1, int y1, int x2, int y2)
 int Send_ship(int ind, int x, int y, int id, int dir,
 	      int shield, int cloak, int emergency_shield, int phased, int deflector)
 {
+    if (Conn[ind].version < 0x4300) {
+	/* cloaking bit was also true if phased and that was used
+	 * to determine how to draw the ship.
+	 */
+	cloak = (cloak || phased);
+    }
     return Packet_printf(&Conn[ind].w,
 			 "%c%hd%hd%hd" "%c" "%c",
 			 PKT_SHIP, x, y, id,
@@ -1751,8 +1892,13 @@ int Send_laser(int ind, int color, int x, int y, int len, int dir)
 
 int Send_radar(int ind, int x, int y, int size)
 {
-    connection_t	*connp = &Conn[ind];
+    connection_t *connp = &Conn[ind];
 
+    /* Only since 4.2.1 can clients correctly handle teammates in green. */
+    /* Except the original patch from kth.se was 4.1.0 "experimental 1" */
+    if (connp->version < 0x4210 && connp->version != 0x4101) {
+	size &= ~0x80;
+    }
     return Packet_printf(&connp->w, "%c%hd%hd%c", PKT_RADAR, x, y, size);
 }
 
@@ -1976,6 +2122,7 @@ static int Receive_power(int ind)
     short		tmp;
     int			n;
     DFLOAT		power;
+    int			autopilot;
 
     if ((n = Packet_scanf(&connp->r, "%c%hd", &ch, &tmp)) <= 0) {
 	if (n == -1) {
@@ -1985,21 +2132,35 @@ static int Receive_power(int ind)
     }
     power = (DFLOAT) tmp / 256.0F;
     pl = Players[GetInd[connp->id]];
+    autopilot = BIT(pl->used, OBJ_AUTOPILOT);
+    /* old client are going to send autopilot-mangled data, ignore it */
+    if (autopilot && pl->version < 0x4200)
+	return 1;
+
     switch (ch) {
     case PKT_POWER:
-	pl->power = power;
+	if (autopilot)
+	    pl->auto_power_s = power;
+	else
+	    pl->power = power;
 	break;
     case PKT_POWER_S:
 	pl->power_s = power;
 	break;
     case PKT_TURNSPEED:
-	pl->turnspeed = power;
+	if (autopilot)
+	    pl->auto_turnspeed_s = power;
+	else
+	    pl->turnspeed = power;
 	break;
     case PKT_TURNSPEED_S:
 	pl->turnspeed_s = power;
 	break;
     case PKT_TURNRESISTANCE:
-	pl->turnresistance = power;
+	if (autopilot)
+	    pl->auto_turnresistance_s = power;
+	else
+	    pl->turnresistance = power;
 	break;
     case PKT_TURNRESISTANCE_S:
 	pl->turnresistance_s = power;
@@ -2413,8 +2574,20 @@ static void Handle_talk(int ind, char *str)
 	}
     }
     else if (strcasecmp(str, "god") == 0) {
-	FILE *fp = fopen(LOGFILE, "a");
-	if (fp) {
+	/*
+	 * Only log the message if logfile already exists,
+	 * is writable and less than some KBs in size.
+	 */
+	char		*logfilename = Conf_logfile();
+	const int	logfile_size_limit = 100*1024;
+	FILE		*fp;
+	struct stat	st;
+
+	if (access(logfilename, 2) == 0 &&
+	    stat(logfilename, &st) == 0 &&
+	    (st.st_size < logfile_size_limit) &&
+	    (fp = fopen(logfilename, "a")) != NULL)
+	{
 	    fprintf(fp,
 		    "%s[%s]{%s@%s(%s)|%s}:\n"
 		    "\t%s\n",
@@ -2425,6 +2598,9 @@ static void Handle_talk(int ind, char *str)
 	    fclose(fp);
 	    sprintf(msg + strlen(msg), ":[%s]", "GOD");
 	    Set_player_message(pl, msg);
+	}
+	else {
+	    Set_player_message(pl, "Can't log to GOD.");
 	}
     }
     else {						/* Player message */
@@ -2488,7 +2664,12 @@ static int Receive_talk(int ind)
 	    return n;
 	}
 	connp->talk_sequence_num = seq;
-	Handle_talk (ind, str);
+	if (*str == '/') {
+	    Handle_player_command(Players[GetInd[connp->id]], str + 1);
+	}
+	else {
+	    Handle_talk(ind, str);
+	}
     }
     return 1;
 }
@@ -2684,7 +2865,7 @@ static int Receive_motd(int ind)
  * If this MOTD buffer hasn't been accessed for a while
  * then on the next access the MOTD file is checked for changes.
  */
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
 #define	close(__a)	_close(__a)
 #endif
 int Get_motd(char *buf, int offset, int maxlen, int *size_ptr)
@@ -2710,7 +2891,7 @@ int Get_motd(char *buf, int offset, int maxlen, int *size_ptr)
 
 	motd_loops = main_loops;
 
-	if ((fd = open(SERVERMOTDFILE, O_RDONLY)) == -1) {
+	if ((fd = open(Conf_servermotdfile(), O_RDONLY)) == -1) {
 	    motd_size = 0;
 	    return -1;
 	}
@@ -2822,8 +3003,11 @@ static int Receive_pointer_move(int ind)
 	return n;
     }
     pl = Players[GetInd[connp->id]];
+    if (BIT(pl->status, HOVERPAUSE))
+	return 1;
+
     if (BIT(pl->used, OBJ_AUTOPILOT))
-	Autopilot(ind, 0);
+	Autopilot(GetInd[connp->id], 0);
     turnspeed = movement * pl->turnspeed / MAX_PLAYER_TURNSPEED;
     if (turnspeed < 0) {
 	turndir = -1.0;
@@ -2832,7 +3016,19 @@ static int Receive_pointer_move(int ind)
     else {
 	turndir = 1.0;
     }
-    LIMIT(turnspeed, MIN_PLAYER_TURNSPEED, MAX_PLAYER_TURNSPEED);
+    if (pl->turnresistance)
+	LIMIT(turnspeed, MIN_PLAYER_TURNSPEED, MAX_PLAYER_TURNSPEED);
+      /* Minimum amount of turning if you want to turn at all?
+	And the only effect of that maximum is making
+        finding the correct settings harder for new mouse players,
+        because the limit is checked BEFORE multiplying by turnres!
+        Kept here to avoid changing the feeling for old players who
+        are already used to this odd behavior. New players should set
+        turnresistance to 0.
+      */
+    else
+	LIMIT(turnspeed, 0, 5*RES);
+
     pl->turnvel -= turndir * turnspeed;
 
     return 1;
@@ -2856,8 +3052,9 @@ static int Receive_fps_request(int ind)
 	pl = Players[GetInd[connp->id]];
 	pl->player_fps = fps;
 	if (fps > FPS) pl->player_fps = FPS;
-	if (fps < (FPS / 2)) pl->player_fps = FPS / 2;
+	if (fps < (FPS / 2)) pl->player_fps = (FPS+1) / 2;
 	if (fps == 0) pl->player_fps = FPS;
+	if ((fps == 20) && ignore20MaxFPS) pl->player_fps = FPS;
 	n = FPS - pl->player_fps;
 	if (n <= 0) {
 	    pl->player_count = 0;

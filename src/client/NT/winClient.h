@@ -1,6 +1,6 @@
-/* $Id: winClient.h,v 1.1 2001/04/02 16:29:27 bertg Exp $
+/* $Id: winClient.h,v 2.0 2001/04/04 18:51:23 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -27,7 +27,7 @@
 *																			*
 *  interface from the MFC poo to the xpilot "C" source.						*
 *																			*
-*  $Id: winClient.h,v 1.1 2001/04/02 16:29:27 bertg Exp $						*
+*  $Id: winClient.h,v 2.0 2001/04/04 18:51:23 bertg Exp $						*
 \***************************************************************************/
 
 #ifndef	_INC_WINDOWS

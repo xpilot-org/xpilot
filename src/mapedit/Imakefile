@@ -1,3 +1,5 @@
+/* $Id: Imakefile,v 2.0 2001/04/04 18:51:24 bertg Exp $ */
+
 TOP=../..
 
 #include "Local.config"
@@ -9,8 +11,8 @@ SRCS = main.c expose.c events.c tools.c file.c round.c help.c grow.c \
 
 OBJS = $(SRCS:.c=.o)
 
-#if !defined(sgiCCoptions)		/* A hack that should mack everyone */
-					/* that doesn't have XLIBONLY. */
+#if !defined(sgiCCoptions)/* A hack that should mack everyone */
+/* that doesn't have XLIBONLY. */
 X_LIB = $(XLIB)
 #else
 X_LIB = $(XLIBONLY)

@@ -1,6 +1,6 @@
-/* $Id: winNet.h,v 1.1 2001/04/02 16:28:36 bertg Exp $
+/* $Id: winNet.h,v 2.0 2001/04/04 18:51:24 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -25,7 +25,7 @@
 /***************************************************************************\
 *  winNet.h - X11 to Windoze converter										*
 *																			*
-*  $Id: winNet.h,v 1.1 2001/04/02 16:28:36 bertg Exp $					*
+*  $Id: winNet.h,v 2.0 2001/04/04 18:51:24 bertg Exp $					*
 \***************************************************************************/
 
 #ifndef	_WINNET_H_

@@ -1,6 +1,6 @@
-/* $Id: sched.h,v 1.1 2001/04/02 16:30:22 bertg Exp $
+/* $Id: sched.h,v 2.0 2001/04/04 18:51:25 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -27,7 +27,7 @@
 
 void block_timer(void);
 void allow_timer(void);
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 void install_timer_tick(void (*func)(void), int freq);
 #else
 extern	void install_timer_tick(void (__stdcall *func)(void *,unsigned int ,unsigned int ,unsigned long ), int freq);

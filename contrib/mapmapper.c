@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: mapmapper.c,v 1.1 2001/04/02 16:25:54 bertg Exp $";
+    "@(#)$Id: mapmapper.c,v 2.0 2001/04/04 18:51:20 bertg Exp $";
 static char versionid[] =
     "@(#)Version 1.2";
 #endif

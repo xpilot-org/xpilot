@@ -1,6 +1,6 @@
-/* $Id: objpos.c,v 1.1 2001/04/02 16:30:50 bertg Exp $
+/* $Id: objpos.c,v 2.0 2001/04/04 18:51:25 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -22,11 +22,11 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-#ifdef	_WINDOWS
-#include <windows.h>
-#else
 #include <stdlib.h>
 #include <stdio.h>
+
+#ifdef _WINDOWS
+# include <windows.h>
 #endif
 
 #define SERVER
@@ -43,7 +43,7 @@ char objpos_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: objpos.c,v 1.1 2001/04/02 16:30:50 bertg Exp $";
+    "@(#)$Id: objpos.c,v 2.0 2001/04/04 18:51:25 bertg Exp $";
 #endif
 
 void Object_position_set_clicks(object *obj, int cx, int cy)

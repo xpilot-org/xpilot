@@ -1,6 +1,6 @@
-/* $Id: portability.c,v 1.1 2001/04/02 16:28:19 bertg Exp $
+/* $Id: portability.c,v 2.0 2001/04/04 18:51:23 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -26,18 +26,17 @@
  * This file contains function wrappers around OS specific services.
  */
 
-#if !defined(_WINDOWS) && !defined(VMS)
-#include <unistd.h>
-#include <pwd.h>
-#endif
-
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 
-/* KOERBER */
+#if !defined(_WINDOWS) && !defined(VMS)
+# include <unistd.h>
+# include <pwd.h>
+#endif
+
 #ifdef VMS
-#include "username.h"
+# include "username.h"
 #endif
 
 #ifdef PLOCKSERVER
@@ -48,14 +47,14 @@
 # endif
 #endif
 
+#ifdef _WINDOWS
+# include <windows.h>
+# include <process.h>
+#endif
+
 #include "version.h"
 #include "config.h"
 #include "portability.h"
-
-#ifdef	_WINDOWS
-#include <windows.h>
-#include <process.h>
-#endif
 
 
 char portability_version[] = VERSION;
@@ -111,4 +110,23 @@ int sigprocmask(int how, const sigset_t *set, sigset_t *oset)
     return 0;
 }
 #endif	/* sony_news */
+
+void move_memory(void *dst, void *src, size_t len)
+{
+#if defined(__hpux) || defined(VMS) || defined(__apollo) || defined(SVR4) || defined(_SEQUENT_) || defined(SYSV) || defined(_WINDOWS)
+        memmove(dst, src, len);
+#else
+        bcopy(src, dst, len);
+#endif
+}
+
+
+int is_this_windows()
+{
+#ifdef _WINDOWS
+    return 1;
+#else
+    return 0;
+#endif
+}
 

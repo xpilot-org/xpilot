@@ -1,6 +1,6 @@
-/* $Id: sched.c,v 1.1 2001/04/02 16:30:21 bertg Exp $
+/* $Id: sched.c,v 2.0 2001/04/04 18:51:25 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -22,22 +22,22 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-#ifdef	_WINDOWS
-#include "NT/winServer.h"
-#include "NT/winSvrThread.h"
-#include <signal.h>
-#include <time.h>
-#else
-#include <unistd.h>
-#include <sys/time.h>
-#include <sys/types.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 #include <signal.h>
 #include <errno.h>
-#ifdef _AIX
-#include <sys/select.h> /* _BSD not defined in <sys/types.h>, so done by hand */
+#include <time.h>
+#include <sys/types.h>
+
+#ifndef _WINDOWS
+# include <unistd.h>
+# ifndef __hpux
+#  include <sys/time.h>
+# endif
+# ifdef _AIX
+#  include <sys/select.h> /* _BSD not defined in <sys/types.h>, so done by hand */
+# endif
 #endif
 
 #ifdef _OS2_
@@ -47,6 +47,9 @@
 	#include <os2emx.h>
 #endif
 
+#ifdef _WINDOWS
+# include "NT/winServer.h"
+# include "NT/winSvrThread.h"
 #endif
 
 #define	SERVER
@@ -67,7 +70,7 @@ int sched_running = false;
 volatile long	timer_ticks;	/* SIGALRMs that have occurred */
 static long		timers_used;	/* SIGALRMs that have been used */
 static long		timer_freq;	/* rate at which timer ticks. (in FPS) */
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 static void		(*timer_handler)(void);
 #else
 static	TIMERPROC	timer_handler;
@@ -76,7 +79,7 @@ static time_t		current_time;
 static int		ticks_till_second;
 
 /* Windows incorrectly uses u_int in FD_CLR */
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
 typedef	u_int	FDTYPE;
 #else
 typedef	int		FDTYPE;
@@ -105,7 +108,7 @@ static void sig_ok(int signum, int flag)
  */
 void block_timer(void)
 {
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
     sig_ok(SIGALRM, 0);
 #endif
 }
@@ -116,29 +119,37 @@ void block_timer(void)
  */
 void allow_timer(void)
 {
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
     sig_ok(SIGALRM, 1);
 #endif
 }
 
+
 /*
  * Catch SIGALRM.
+ * Simple timer ticker.
  */
-static void catch_timer(int signum)
+static void catch_timer_ticks(int signum)
 {
-#ifdef OS2DEBUG
-    static int counter = 0;
-
-    /*  Should get one dot per second for 14 FPS  */
-    if( (++counter) > 13 )
-    {
-	counter = 0;
-    	printf( "." );
-	fflush( stdout );
-    }
-#endif
     timer_ticks++;
 }
+
+
+/*
+ * Catch SIGALRM.
+ * Use timerResolution to increment timer_ticks.
+ */
+static void catch_timer_counts(int signum)
+{
+    static unsigned int		timer_count = 0;
+
+    timer_count += FPS;
+    if (timer_count >= timerResolution) {
+	timer_count -= timerResolution;
+	timer_ticks++;
+    }
+}
+
 
 #ifdef _OS2_
 /*
@@ -227,13 +238,14 @@ void timerThread( void *arg )
 
 #endif
 
+
 /*
  * Setup the handling of the SIGALRM signal
  * and setup the real-time interval timer.
  */
 static void setup_timer(void)
 {
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 
 #ifndef _OS2_
     struct itimerval itv;
@@ -248,7 +260,9 @@ static void setup_timer(void)
     /*
      * Install a signal handler for the alarm signal.
      */
-    act.sa_handler = catch_timer;
+    act.sa_handler = (timerResolution > 0)
+		    ? (catch_timer_counts)
+		    : (catch_timer_ticks);
     act.sa_flags = 0;
     sigemptyset(&act.sa_mask);
     sigaddset(&act.sa_mask, SIGALRM);
@@ -297,10 +311,10 @@ static void setup_timer(void)
     ticks_till_second = timer_freq;
 #else
 /*
-	UINT cr = SetTimer(NULL, 0, 1000/timer_freq, timer_handler);
-	UINT cr = SetTimer(NULL, 0, 20, (TIMERPROC)ServerThreadTimerProc);
-	if (!cr)
-		error("Can't create timer");
+    UINT cr = SetTimer(NULL, 0, 1000/timer_freq, timer_handler);
+    UINT cr = SetTimer(NULL, 0, 20, (TIMERPROC)ServerThreadTimerProc);
+    if (!cr)
+	error("Can't create timer");
 */
 #endif
     /*
@@ -312,7 +326,7 @@ static void setup_timer(void)
 /*
  * Configure timer tick callback.
  */
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 void install_timer_tick(void (*func)(void), int freq)
 {
     timer_handler = func;
@@ -320,13 +334,17 @@ void install_timer_tick(void (*func)(void), int freq)
     setup_timer();
 } 
 #else
-void install_timer_tick(void (__stdcall *func)(void *,unsigned int ,unsigned int ,unsigned long ), int freq)
+
+typedef void (__stdcall *windows_timer_t)(void *, unsigned int, unsigned int, unsigned long);
+
+void install_timer_tick(windows_timer_t func, int freq)
 {
     timer_handler = (TIMERPROC)func;
     timer_freq = freq;
     setup_timer();
 }
 #endif
+
 
 /*
  * Linked list of timeout callbacks.
@@ -448,7 +466,7 @@ static void timeout_chime(void)
     }
 }
 
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 #define NUM_SELECT_FD		((int)sizeof(int) * 8)
 #else
 /*
@@ -487,7 +505,7 @@ void install_input(void (*func)(int, void *), int fd, void *arg)
     if (input_inited == false) {
 	input_inited = true;
 	FD_ZERO(&input_mask);
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 	min_fd = fd;
 #else
 	min_fd = 0;
@@ -499,7 +517,7 @@ void install_input(void (*func)(int, void *), int fd, void *arg)
 	    input_handlers[i].arg = 0;
 	}
     }
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
 	xpprintf("install_input: fd %d min_fd=%d\n", fd, min_fd);
 #endif
     if (fd < min_fd || fd >= min_fd + NUM_SELECT_FD) {
@@ -562,7 +580,7 @@ void sched(void)
     int			i, n, io_todo = 3;
     struct timeval	tv, *tvp = &tv;
 
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
     if (sched_running) {
 	error("sched already running");
 	exit(1);
@@ -596,9 +614,11 @@ void sched(void)
 	if (io_todo == 0 && timers_used < timer_ticks) {
 	    io_todo = 1 + (timer_ticks - timers_used);
 	    tvp = &tv;
+#ifndef _WINDOWS
 	    if (timer_handler) {
 		(*timer_handler)();
 	    }
+#endif
 	    do {
 		++timers_used;
 		if (--ticks_till_second <= 0) {
@@ -614,7 +634,7 @@ void sched(void)
 	    n = select(max_fd + 1, &readmask, 0, 0, tvp);
 	    if (n <= 0) {
 		if (n == -1 && errno != EINTR) {
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 		    error("sched select error");
 #else
 			char	s[80];
@@ -646,7 +666,7 @@ void sched(void)
 	    }
 #endif
 	}
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
     }
 #endif
 }
