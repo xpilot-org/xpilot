@@ -1,4 +1,4 @@
-/* $Id: default.c,v 1.6 1993/04/18 16:46:16 kenrsc Exp $
+/* $Id: default.c,v 1.7 1993/05/02 20:06:00 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -15,7 +15,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 1.6 1993/04/18 16:46:16 kenrsc Exp $";
+    "@(#)$Id: default.c,v 1.7 1993/05/02 20:06:00 bjoerns Exp $";
 #endif
 
 
@@ -150,9 +150,10 @@ void Get_defaults(int ind)
      */
     if (pl->name[0] == '\0') {
 	if ((pl->disp != NULL)
-	    && (str = XGetDefault(pl->disp, "xpilot", "name")) != NULL)
+	    && (str = XGetDefault(pl->disp, "xpilot", "name")) != NULL) {
 	    strncpy(pl->name, str, MAX_NAME_LEN);
-	else
+	    pl->name[MAX_NAME_LEN] = '\0';
+	} else
 	    strcpy(pl->name, pl->realname);
     }
     CAP_LETTER(pl->name[0]);
