@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.21 1993/08/03 21:09:13 bjoerns Exp $
+/* $Id: client.h,v 3.22 1993/08/16 17:03:15 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -123,6 +123,7 @@ extern short	destruct;		/* If self destructing */
 extern short	shutdown_delay;
 extern short	shutdown_count;
 
+extern int	RadarHeight;
 extern int	map_point_distance;	/* spacing of navigation points */
 extern long	control_count;		/* Display control for how long? */
 

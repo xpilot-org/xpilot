@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.24 1993/08/02 12:55:09 bjoerns Exp $
+/* $Id: netclient.c,v 3.25 1993/08/16 17:03:25 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -91,6 +91,7 @@ static void Receive_init(void)
 	reliable_tbl[i] = NULL;
     }
 
+    receive_tbl[PKT_TIME_LEFT]	= Receive_time_left;
     receive_tbl[PKT_AUDIO]	= Receive_audio;
     receive_tbl[PKT_START]	= Receive_start;
     receive_tbl[PKT_END]	= Receive_end;
@@ -1161,6 +1162,24 @@ int Receive_message(void)
 	return n;
     }
     if ((n = Handle_message(msg)) == -1) {
+	return -1;
+    }
+    return 1;
+}
+
+/*
+ * Receive the remaining playing time.
+ */
+int Receive_time_left(void)
+{
+    int		n;
+    u_byte	ch;
+    long	sec;
+
+    if ((n = Packet_scanf(&rbuf, "%c%ld", &ch, &sec)) <= 0) {
+	return n;
+    }
+    if ((n = Handle_time_left(sec)) == -1) {
 	return -1;
     }
     return 1;

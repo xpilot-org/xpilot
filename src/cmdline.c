@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 3.15 1993/08/02 12:54:52 bjoerns Exp $
+/* $Id: cmdline.c,v 3.16 1993/08/16 17:03:16 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 3.15 1993/08/02 12:54:52 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 3.16 1993/08/16 17:03:16 kenrsc Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -93,11 +93,13 @@ float		itemWideangleProb;
 float		itemRearshotProb;
 float		itemAfterburnerProb;
 float		itemTransporterProb;
+float		itemProbMult;
 float		maxItemDensity;
 bool		allowNukes;
 bool		playersOnRadar;		/* Are players visible on radar? */
 bool		missilesOnRadar;	/* Are missiles visible on radar? */
 bool		targetKillTeam;		/* if your target explodes, you die */
+float		gameDuration;		/* total duration of game in minutes */
 
 static optionDesc options[] = {
   { "help", "help", "Print out this message", "0", NULL, valInt },
@@ -248,9 +250,15 @@ static optionDesc options[] = {
   { "itemTransporterProb", "itemTransporterProb",
 	"Probability for a transporter item to appear",
 	"0", &itemTransporterProb, valReal },
+  { "itemProbMult", "itemProbFact",
+	"Item Probability Multiplication Factor scales all item probabilities",
+	"1.0", &itemProbMult, valReal },
   { "maxItemDensity", "maxItemDensity",
 	"Maximum density [0.0-1.0] for items (max items per block)",
 	"0.00012", &maxItemDensity, valReal },
+  { "gameDuration", "time",
+	"Duration of game in minutes (aka. pizza mode)",
+	"0.0", &gameDuration, valReal },
 };
   
 

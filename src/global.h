@@ -1,4 +1,4 @@
-/* $Id: global.h,v 3.13 1993/08/02 12:55:00 bjoerns Exp $
+/* $Id: global.h,v 3.14 1993/08/16 17:03:22 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -50,7 +50,6 @@ extern int		robotsLeave, robotLeaveLife;
 extern int		robotLeaveScore, robotLeaveRatio;
 extern World_map	World;
 extern server		Server;
-extern int		RadarHeight;
 extern float		ShotsMass, ShipPower, ShipMass, ShotsSpeed, Gravity;
 extern int		ShotsMax, ShotsLife;
 extern bool		ShotsGravity;
@@ -109,6 +108,9 @@ extern float		itemWideangleProb;
 extern float		itemRearshotProb;
 extern float		itemAfterburnerProb;
 extern float		itemTransporterProb;
+extern float		itemProbMult;
 extern float		maxItemDensity;
+extern float		gameDuration;
+extern time_t		gameOverTime;
 
 #endif /* GLOBAL_H */

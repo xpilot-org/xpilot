@@ -1,4 +1,4 @@
-/* $Id: xevent.c,v 3.12 1993/08/02 12:55:43 bjoerns Exp $
+/* $Id: xevent.c,v 3.13 1993/08/16 17:03:45 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -25,6 +25,7 @@
 #include "bit.h"
 #include "setup.h"
 #include "netclient.h"
+#include "widget.h"
 
 extern int		scoresChanged;
 extern setup_t		*Setup;
@@ -163,36 +164,41 @@ int xevent(int new_input)
 
 	case KeyPress:
 	case KeyRelease:
-	    if (event.xkey.window == talk_w) {
-		Talk_event(&event);
-	    } else {
+	    if (event.xkey.window == top) {
 		Key_event(&event);
+	    }
+	    else if (event.xkey.window == talk_w) {
+		Talk_event(&event);
 	    }
 	    break;
 
 	case ButtonPress:
+	    if (Widget_event(&event) != 0) {
+		break;
+	    }
 	    Expose_button_window(BLACK, event.xbutton.window);
 	    break;
 
 	case ButtonRelease:
-	    Expose_button_window(RED, event.xbutton.window);
-	    if (event.xbutton.window == quit_b) {
-		errno = 0;
-		error("Quit");
-		return -1;
+	    if (Widget_event(&event) != 0) {
+		extern int quitting;
+		if (quitting == true) {
+		    quitting = false;
+		    errno = 0;
+		    error("Quit");
+		    return -1;
+		}
+		break;
 	    }
-	    else if (event.xbutton.window == about_b)
-		About(about_b);
-	    else if (event.xbutton.window == help_b)
-		Help(help_b);
-	    else if (event.xbutton.window == about_close_b)
+	    Expose_button_window(RED, event.xbutton.window);
+	    if (event.xbutton.window == about_close_b)
 		About(about_close_b);
 	    else if (event.xbutton.window == about_next_b)
 		About(about_next_b);
 	    else if (event.xbutton.window == about_prev_b)
 		About(about_prev_b);
-	    else if (event.xbutton.window == help_close_b)
-		Help(help_close_b);
+	    else if (event.xbutton.window == keys_close_b)
+		Keys(keys_close_b);
 	    break;
 
 	case Expose:
@@ -205,16 +211,21 @@ int xevent(int new_input)
 	    }
 	    else if (event.xexpose.window == about_w)
 		Expose_about_window();
-	    else if (event.xexpose.window == help_w)
-		Expose_help_window();
+	    else if (event.xexpose.window == keys_w)
+		Expose_keys_window();
 	    else  if (event.xexpose.window == radar) {
 		radar_exposed = true;
 		Paint_world_radar();
 	    }
 	    else if (event.xexpose.window == talk_w)
 		Talk_event(&event);
-	    else
+	    else if (Widget_event(&event) == 0)
 		Expose_button_window(RED, event.xexpose.window);
+	    break;
+
+	case EnterNotify:
+	case LeaveNotify:
+	    Widget_event(&event);
 	    break;
 
 	    /* Back in play */

@@ -1,4 +1,4 @@
-/* $Id: pack.h,v 3.10 1993/08/02 12:55:19 bjoerns Exp $
+/* $Id: pack.h,v 3.11 1993/08/16 17:03:30 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -15,6 +15,7 @@
 #include "socklib.h"
 #include "const.h"
 #include "types.h"
+#include "version.h"
 
 #define CAP_LETTER(c)	(c = (c>='a' && c<='z') ? c-'a'+'A' : c)
 
@@ -31,6 +32,7 @@
  * Bits 19-16 are free to mean beta release or so.
  * These high bits only need to be changed when a new
  * client can't talk to an old server or vise versa.
+ * Please don't change it more often then strictly necessary.
  *
  * Reasons why it changed in the past:
  * 3.0.1: rewrite of contact pack protocol, because of
@@ -46,8 +48,9 @@
  * the version of the server it has joined and the server
  * maintains for each connection a `connection_t->version'
  * and a `player->version' variable.
+ * 3.0.4: the so-called `pizza-mode' introduced a new packet type.
  */
-#define	MAGIC		0x3030F4ED
+#define	MAGIC		0x3040F4ED
 
 #define MAGIC2VERSION(M)	(((M) >> 16) & 0xFFFF)
 #define VERSION2MAGIC(V)	((((V) & 0xFFFF) << 16) | (MAGIC & 0xFFFF))
@@ -88,11 +91,10 @@
  */
 #define	SUCCESS		0x00		/* Operation successful */
 #define	E_NOT_OWNER	0x01		/* Permission denied, not owner */
-#define	E_GAME_FULL	0x02		/* Game is full, entry denied */
-#define	E_TEAM_FULL	0x03		/* Team is full, entry denied */
-#define	E_TEAM_NOT_SET	0x04		/* Team is full, entry denied */
+#define	E_GAME_FULL	0x02		/* Game is full, play denied */
+#define	E_TEAM_FULL	0x03		/* Team is full, play denied */
+#define	E_TEAM_NOT_SET	0x04		/* Need to specify a team */
 #define	E_GAME_LOCKED	0x05		/* Game is locked, entry denied */
-#define	E_DBUFF		0x06		/* Couldn't init. double buffering */
 #define	E_NOT_FOUND	0x07		/* Player was not found */
 #define	E_IN_USE	0x08		/* Name is already in use */
 #define	E_SOCKET	0x09		/* Can't setup socket */

@@ -25,11 +25,14 @@
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 3.10 1993/08/15 00:33:34 kenrsc Exp $
+ * RCS:      $Id: socklib.c,v 3.11 1993/08/16 17:03:42 kenrsc Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 3.10  1993/08/15 00:33:34  kenrsc
- * Log:      Changed back soem of the code for the meta server. Fixed a small bug.
+ * Log:      Revision 3.11  1993/08/16 17:03:42  kenrsc
+ * Log:      Changes by Bert (see patch 3a4 for more info
  * Log:
+ * Revision 3.10  1993/08/15  00:33:34  kenrsc
+ * Changed back soem of the code for the meta server. Fixed a small bug.
+ *
  * Revision 3.9  1993/08/07  02:23:45  kenrsc
  * Made the extra fields reported to the meta server.
  * Made the readable address available to the meta server and the server.
@@ -293,6 +296,11 @@ static char sourceid[] =
 #include <sys/ioctl.h>
 #if (SVR4)
 #include <sys/filio.h>
+#endif
+#if (_SEQUENT_)
+#include <sys/fcntl.h>
+#else
+#include <fcntl.h>
 #endif
 #if (__hpux)
 #include <time.h>
@@ -750,10 +758,9 @@ SocketLinger(fd)
 int	fd;
 #endif /* __STDC__ */
 {
-#ifdef LINUX
+#if defined(LINUX) || defined(__linux__)
     /*
-     * As of 0.99.9 Linux doesn't have LINGER stuff.
-     * This is likely to be improved in later versions however.
+     * As of 0.99.12 Linux doesn't have LINGER stuff.
      */
     return 0;
 #else
@@ -941,7 +948,7 @@ int	flag;
 #endif /* __STDC__ */
 {
 #if (_SEQUENT_) || defined(__sun__)
-    return (fcntl(fd, F_SETFL, (flag * O_NDELAY)));
+    return (fcntl(fd, F_SETFL, (flag != 0) ? O_NDELAY: 0 ));
 #else
     return (ioctl(fd, FIONBIO, &flag));
 #endif

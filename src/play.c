@@ -1,4 +1,4 @@
-/* $Id: play.c,v 3.11 1993/08/02 12:55:28 bjoerns Exp $
+/* $Id: play.c,v 3.12 1993/08/16 17:03:38 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,7 +21,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 3.11 1993/08/02 12:55:28 bjoerns Exp $";
+    "@(#)$Id: play.c,v 3.12 1993/08/16 17:03:38 kenrsc Exp $";
 #endif
 
 
@@ -131,6 +131,7 @@ void Recoil(object *ship, object *shot)
 /* Calculates the effect of a collision between to objects */
 void Delta_mv(object *ship, object *obj)
 {
+#if OLD_DELTA_MV
     float	dvx, dvy;
     int		ship_theta, obj_theta;
     float	dm;
@@ -161,6 +162,17 @@ void Delta_mv(object *ship, object *obj)
 
     obj->vel.x += tcos(ship_theta) * dvx / dm;
     obj->vel.y += tsin(ship_theta) * dvy / dm;
+#else
+    float	vx, vy, m;
+
+    m = ship->mass + obj->mass;
+    vx = (ship->vel.x * ship->mass + obj->vel.x * obj->mass) / m;
+    vy = (ship->vel.y * ship->mass + obj->vel.y * obj->mass) / m;
+    ship->vel.x = vx;
+    ship->vel.y = vy;
+    obj->vel.x = vx;
+    obj->vel.y = vy;
+#endif
 }
 
 

@@ -1,4 +1,4 @@
-/* $Id: update.c,v 3.12 1993/08/02 12:55:40 bjoerns Exp $
+/* $Id: update.c,v 3.13 1993/08/16 17:03:44 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,7 +20,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 3.12 1993/08/02 12:55:40 bjoerns Exp $";
+    "@(#)$Id: update.c,v 3.13 1993/08/16 17:03:44 kenrsc Exp $";
 #endif
 
 
@@ -48,100 +48,11 @@ static char sourceid[] =
 	    (obj).pos.x += (obj).vel.x += (obj).acc.x;			\
 	    (obj).pos.y += (obj).vel.y += (obj).acc.y;			\
 	}								\
-	if (!BIT(World.rules->mode, WRAP_PLAY)) {			\
-	    if ((obj).pos.x < 0) {					\
-		if (edgeBounce) {					\
-		    (obj).pos.x = -(obj).pos.x;				\
-		    if ((obj).vel.x < 0) {				\
-			(obj).vel.x = -(obj).vel.x;			\
-			if ((obj).type != OBJ_PLAYER) {			\
-			    (obj).dir = MOD2(RES / 2 - (obj).dir, RES);	\
-			}						\
-		    }							\
-		} else {						\
-		    (obj).pos.x = 0;					\
-		    if ((obj).vel.x < 0) {				\
-			(obj).vel.x = 0;				\
-			if ((obj).type != OBJ_PLAYER) {			\
-			    (obj).dir = ((obj).vel.y<0)?(3*RES/4):RES/4;\
-			}						\
-		    }							\
-		}							\
-	    }								\
-	    if ((obj).pos.x >= World.x * BLOCK_SZ) {			\
-		if (edgeBounce) {					\
-		    (obj).pos.x = 2 * World.x * BLOCK_SZ - (obj).pos.x; \
-		    if ((obj).vel.x > 0) {				\
-			(obj).vel.x = -(obj).vel.x;			\
-			if ((obj).type != OBJ_PLAYER) {			\
-			    (obj).dir = MOD2(RES / 2 - (obj).dir, RES);	\
-			}						\
-		    }							\
-		} else {						\
-		    (obj).pos.x = World.x * BLOCK_SZ - 1;    		\
-		    if ((obj).vel.x > 0) {				\
-			(obj).vel.x = 0;				\
-			if ((obj).type != OBJ_PLAYER) {			\
-			    (obj).dir = ((obj).vel.y<0)?(3*RES/4):RES/4;\
-			}						\
-		    }							\
-		}							\
-	    }								\
-	    if ((obj).pos.y < 0) {					\
-		if (edgeBounce) {					\
-		    (obj).pos.y = -(obj).pos.y;				\
-		    if ((obj).vel.y < 0) {				\
-			(obj).vel.y = -(obj).vel.y;			\
-			if ((obj).type != OBJ_PLAYER) {			\
-			    (obj).dir = MOD2(RES - (obj).dir, RES);	\
-			}						\
-		    }							\
-		} else {						\
-		    (obj).pos.y = 0;					\
-		    if ((obj).vel.y < 0) {				\
-			(obj).vel.y = 0;				\
-			if ((obj).type != OBJ_PLAYER) {			\
-			    (obj).dir = ((obj).vel.x<0)?(RES/2):0;	\
-			}						\
-		    }							\
-		}							\
-	    }								\
-	    if ((obj).pos.y >= World.y * BLOCK_SZ) {			\
-		if (edgeBounce) {					\
-		    (obj).pos.y = 2 * World.y * BLOCK_SZ - (obj).pos.y;	\
-		    if ((obj).vel.y > 0) {				\
-			(obj).vel.y = -(obj).vel.y;			\
-			if ((obj).type != OBJ_PLAYER) {			\
-			    (obj).dir = MOD2(RES - (obj).dir, RES);	\
-			}						\
-		    }							\
-		} else {						\
-		    (obj).pos.y = World.y * BLOCK_SZ - 1;		\
-		    if ((obj).vel.y > 0) {				\
-			(obj).vel.y = 0;				\
-			if ((obj).type != OBJ_PLAYER) {			\
-			    (obj).dir = ((obj).vel.x<0)?(RES/2):0;	\
-			}						\
-		    }							\
-		}							\
-	    }								\
-	} else {							\
-	    if ((obj).pos.x < 0) {					\
-		(obj).pos.x += World.x * BLOCK_SZ;	    		\
-		(obj).wrapped |= 1;					\
-	    }								\
-	    if ((obj).pos.x >= World.x * BLOCK_SZ) {			\
-		(obj).pos.x -= World.x * BLOCK_SZ;			\
-		(obj).wrapped |= 1;					\
-	    }								\
-	    if ((obj).pos.y < 0) {					\
-		(obj).pos.y += World.y * BLOCK_SZ;			\
-		(obj).wrapped |= 2;					\
-	    }								\
-	    if ((obj).pos.y >= World.y * BLOCK_SZ) {			\
-		(obj).pos.y -= World.y * BLOCK_SZ;			\
-		(obj).wrapped |= 2;					\
-	    }								\
+	if ((obj).pos.x < 0 ||						\
+	    (obj).pos.x >= World.x * BLOCK_SZ ||			\
+	    (obj).pos.y < 0 ||						\
+	    (obj).pos.y >= World.y * BLOCK_SZ) {			\
+	    Limit_object_pos((object *)&(obj));				\
 	}								\
     }									\
     /*  speed_limit(obj); */						\
@@ -150,6 +61,112 @@ static char sourceid[] =
 
 
 static char msg[MSG_LEN];
+
+
+/*
+ * This was part of the update_object_pos() macro first, but
+ * some C preprocessor couldn't handle the length.
+ * Because objects only very infrequently traverse the edge the
+ * speed loss of moving this to a function is negligible.
+ */
+static void Limit_object_pos(object *obj)
+{
+    if (!BIT(World.rules->mode, WRAP_PLAY)) {
+	if (obj->pos.x < 0) {
+	    if (edgeBounce) {
+		obj->pos.x = -obj->pos.x;
+		if (obj->vel.x < 0) {
+		    obj->vel.x = -obj->vel.x;
+		    if (obj->type != OBJ_PLAYER) {
+			obj->dir = MOD2(RES / 2 - obj->dir, RES);
+		    }
+		}
+	    } else {
+		obj->pos.x = 0;
+		if (obj->vel.x < 0) {
+		    obj->vel.x = 0;
+		    if (obj->type != OBJ_PLAYER) {
+			obj->dir = (obj->vel.y < 0) ? (3*RES/4) : RES/4;
+		    }
+		}
+	    }
+	}
+	if (obj->pos.x >= World.x * BLOCK_SZ) {
+	    if (edgeBounce) {
+		obj->pos.x = 2 * World.x * BLOCK_SZ - obj->pos.x;
+		if (obj->vel.x > 0) {
+		    obj->vel.x = -obj->vel.x;
+		    if (obj->type != OBJ_PLAYER) {
+			obj->dir = MOD2(RES / 2 - obj->dir, RES);
+		    }
+		}
+	    } else {
+		obj->pos.x = World.x * BLOCK_SZ - 1;    
+		if (obj->vel.x > 0) {
+		    obj->vel.x = 0;
+		    if (obj->type != OBJ_PLAYER) {
+			obj->dir = (obj->vel.y < 0) ? (3*RES/4) : RES/4;
+		    }
+		}
+	    }
+	}
+	if (obj->pos.y < 0) {
+	    if (edgeBounce) {
+		obj->pos.y = -obj->pos.y;
+		if (obj->vel.y < 0) {
+		    obj->vel.y = -obj->vel.y;
+		    if (obj->type != OBJ_PLAYER) {
+			obj->dir = MOD2(RES - obj->dir, RES);
+		    }
+		}
+	    } else {
+		obj->pos.y = 0;
+		if (obj->pos.y < 0) {
+		    obj->vel.y = 0;
+		    if (obj->type != OBJ_PLAYER) {
+			obj->dir = (obj->vel.x < 0) ? (RES/2) : 0;
+		    }
+		}
+	    }
+	}
+	if (obj->pos.y >= World.y * BLOCK_SZ) {
+	    if (edgeBounce) {
+		obj->pos.y = 2 * World.y * BLOCK_SZ - obj->pos.y;
+		if (obj->vel.y > 0) {
+		    obj->vel.y = -obj->vel.y;
+		    if (obj->type != OBJ_PLAYER) {
+			obj->dir = MOD2(RES - obj->dir, RES);
+		    }
+		}
+	    } else {
+		obj->pos.y = World.y * BLOCK_SZ - 1;
+		if (obj->vel.y > 0) {
+		    obj->vel.y = 0;
+		    if (obj->type != OBJ_PLAYER) {
+			obj->dir = (obj->vel.x < 0) ? (RES/2) : 0;
+		    }
+		}
+	    }
+	}
+    } else {
+	if (obj->pos.x < 0) {
+	    obj->pos.x += World.x * BLOCK_SZ;	    
+	    obj->wrapped |= 1;
+	}
+	if (obj->pos.x >= World.x * BLOCK_SZ) {
+	    obj->pos.x -= World.x * BLOCK_SZ;
+	    obj->wrapped |= 1;
+	}
+	if (obj->pos.y < 0) {
+	    obj->pos.y += World.y * BLOCK_SZ;
+	    obj->wrapped |= 2;
+	}
+	if (obj->pos.y >= World.y * BLOCK_SZ) {
+	    obj->pos.y -= World.y * BLOCK_SZ;
+	    obj->wrapped |= 2;
+	}
+    }
+}
 
 
 #ifndef OLD_TRANSPORT_TO_HOME
@@ -324,7 +341,8 @@ void Update_objects(void)
 	/* Limits. */
 	LIMIT(pl->power, MIN_PLAYER_POWER, MAX_PLAYER_POWER);
 	LIMIT(pl->turnspeed, MIN_PLAYER_TURNSPEED, MAX_PLAYER_TURNSPEED);
-	LIMIT(pl->turnresistance, 0.0, 1.0);
+	LIMIT(pl->turnresistance, MIN_PLAYER_TURNRESISTANCE,
+				  MAX_PLAYER_TURNRESISTANCE);
 
 	if (pl->fuel.count > 0)
 	    pl->fuel.count--;
@@ -700,8 +718,11 @@ void Update_objects(void)
 
     /*
      * Compute general game status, do we have a winner?
+     * (not called after Game_Over() )
      */
-    Compute_game_status();
+    if (gameDuration >= 0.0) {
+	Compute_game_status();
+    }
 
     /*
      * Now update labels if need be.

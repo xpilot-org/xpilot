@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 3.11 1993/08/02 12:41:13 bjoerns Exp $
+/* $Id: frame.c,v 3.12 1993/08/16 17:03:21 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,7 +23,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 3.11 1993/08/02 12:41:13 bjoerns Exp $";
+    "@(#)$Id: frame.c,v 3.12 1993/08/16 17:03:21 kenrsc Exp $";
 #endif
 
 #define BLOCK_FULL	((FULL + (BLOCK_SZ - 1)) / BLOCK_SZ)
@@ -531,10 +531,28 @@ void Frame_update(void)
 			conn,
 			ind;
     player		*pl;
-    static int		firstTime = 1, startOfFrameRet = 0;
-
+    bool		sendTimeLeft = false;
+    time_t		newTimeLeft;
+    static time_t	oldTimeLeft = -1;
+    static bool		game_over_called = false;
+    
     if (++loops >= LONG_MAX)	/* Used for misc. timing purposes */
 	loops = 0;
+
+    if (gameDuration > 0.0
+	&& game_over_called == false
+	&& oldTimeLeft != (newTimeLeft = gameOverTime - time(NULL))) {
+	/*
+	 * Do this once a second.
+	 */
+	oldTimeLeft = newTimeLeft;
+	sendTimeLeft = true;
+	if (newTimeLeft == 0) {
+	    Game_Over();
+	    Shutdown = 30 * FPS;	/* Shutdown in 30 seconds */
+	    game_over_called = true;
+	}
+    }
 
     for (i = 0; i < NumPlayers; i++) {
 	pl = Players[i];
@@ -544,6 +562,9 @@ void Frame_update(void)
 	}
 	if (Send_start_of_frame(conn) == -1) {
 	    continue;
+	}
+	if (sendTimeLeft) {
+	    Send_time_left(conn, (long)newTimeLeft);
 	}
 	/*
 	 * If status is GAME_OVER, the user may look through the other
@@ -573,6 +594,8 @@ void Frame_update(void)
 #endif /* SOUND */
 	Send_end_of_frame(conn);
     }
+
+    sendTimeLeft = false;
 }
 
 void Set_message(char *message)

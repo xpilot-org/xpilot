@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.25 1993/08/03 11:53:42 bjoerns Exp $
+/* $Id: xinit.c,v 3.26 1993/08/16 17:03:47 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,6 +21,7 @@
 #    include <string.h>
 #endif
 #include <limits.h>
+#include <errno.h>
 
 #include "version.h"
 #include "icon.h"
@@ -29,10 +30,12 @@
 #include "draw.h"
 #include "xinit.h"
 #include "bit.h"
+#include "widget.h"
+#include "configure.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.25 1993/08/03 11:53:42 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.26 1993/08/16 17:03:47 kenrsc Exp $";
 #endif
 
 extern message_t	*Msg[];
@@ -44,15 +47,21 @@ extern int		RadarHeight;
 int	ButtonHeight;
 Atom	ProtocolAtom, KillAtom;
 bool	talk_mapped;
+int	buttonColor, windowColor, borderColor;
+int	quitting = false;
+char	visualName[MAX_VISUAL_NAME];
+Visual	*visual;
+int	dispDepth;
+bool	mono;
+bool	doubleBuffer;
 
 
 static XFontStruct	*font;
 static message_t	*MsgBlock;
 static char		*keyHelpList = NULL, *keyHelpDesc = NULL;
-static int		buttonColor, windowColor;
 static int		KeyDescOffset;
 static bool		about_created;
-static bool		help_created;
+static bool		keys_created;
 static bool		talk_created;
 static char		talk_str[MAX_CHARS];
 static struct {
@@ -80,7 +89,7 @@ static struct {
 /* NB!  Is dependent on the order of the items in item.h */
 static struct {
     char*	data;
-    char*	helpText;
+    char*	keysText;
 } itemBitmapData[NUM_ITEMS] = {
     {	itemEnergyPack_bits,
 	    "Extra energy/fuel"					},
@@ -140,9 +149,25 @@ char dashes[NUM_DASHES] = { 8, 4 };
 
 #define CTRL(c)			((c) & 0x1F)
 
+/*
+ * Default colors.
+ */
+#define COLOR_BLACK		"#000000"
+#define COLOR_WHITE		"#FFFFFF"
+#define COLOR_BLUE		"#4E7CFF"
+#define COLOR_RED		"#FF3A27"
+#define GRAY_BLACK		"#000000"
+#define GRAY_WHITE		"#FFFFFF"
+#define GRAY_BLUE		"#999999"
+#define GRAY_RED		"#BBBBBB"
+
 static void createAboutWindow(void);
-static void createHelpWindow(void);
+static void createKeysWindow(void);
 static void createTalkWindow(void);
+static int Quit_callback(int, void *, char **);
+static int About_callback(int, void *, char **);
+static int Keys_callback(int, void *, char **);
+static int Config_callback(int, void *, char **);
 
 
 /*
@@ -186,6 +211,137 @@ int Parse_colors(Colormap cmap)
 }
 
 
+static char *Visual_class_name(int visual_class)
+{
+    return  (visual_class == StaticGray)  ? "StaticGray"  :
+	    (visual_class == GrayScale)   ? "GrayScale"   :
+	    (visual_class == StaticColor) ? "StaticColor" :
+	    (visual_class == PseudoColor) ? "PseudoColor" :
+	    (visual_class == TrueColor)   ? "TrueColor"   :
+	    (visual_class == DirectColor) ? "DirectColor" :
+	    "UnknownVisual";
+}
+
+
+void List_visuals(void)
+{
+    int				i,
+				num;
+    XVisualInfo			*vinfo_ptr,
+				my_vinfo;
+    long			mask;
+
+    num = 0;
+    mask = 0;
+    my_vinfo.screen = DefaultScreen(dpy);
+    mask |= VisualScreenMask;
+    vinfo_ptr = XGetVisualInfo(dpy, mask, &my_vinfo, &num);
+    printf("Listing all visuals:\n");
+    for (i = 0; i < num; i++) {
+	printf("Visual class       %12s\n",
+	       Visual_class_name(vinfo_ptr[i].class));
+	printf("    id                 %8d\n", vinfo_ptr[i].visualid);
+	printf("    screen             %8d\n", vinfo_ptr[i].screen);
+	printf("    depth              %8d\n", vinfo_ptr[i].depth);
+	printf("    red_mask           0x%06x\n", vinfo_ptr[i].red_mask);
+	printf("    green_mask         0x%06x\n", vinfo_ptr[i].green_mask);
+	printf("    blue_mask          0x%06x\n", vinfo_ptr[i].blue_mask);
+	printf("    colormap_size      %8d\n", vinfo_ptr[i].colormap_size);
+	printf("    bits_per_rgb       %8d\n", vinfo_ptr[i].bits_per_rgb);
+    }
+    XFree(vinfo_ptr);
+}
+
+
+static void Get_visual_info(void)
+{
+    int				i,
+				num,
+				visual_id,
+				visual_class;
+    XVisualInfo			*vinfo_ptr,
+				my_vinfo,
+				*best_vinfo;
+    long			mask;
+
+    /*
+     * Attempt to support different visuals.
+     */
+    visual_id = -1;
+    visual_class = -1;
+    if (visualName[0] != '\0') {
+	if (strncasecmp(visualName, "StaticGray", 10) == 0) {
+	    visual_class = StaticGray;
+	}
+	else if (strncasecmp(visualName, "GrayScale", 9) == 0) {
+	    visual_class = GrayScale;
+	}
+	else if (strncasecmp(visualName, "StaticColor", 11) == 0) {
+	    visual_class = StaticColor;
+	}
+	else if (strncasecmp(visualName, "PseudoColor", 11) == 0) {
+	    visual_class = PseudoColor;
+	}
+	else if (strncasecmp(visualName, "TrueColor", 9) == 0) {
+	    visual_class = TrueColor;
+	}
+	else if (strncasecmp(visualName, "DirectColor", 11) == 0) {
+	    visual_class = DirectColor;
+	}
+	else if (strncmp(visualName, "0x", 2) == 0
+	    && sscanf(visualName + 2, "%x", &visual_id) == 1) {
+	}
+	else {
+	    errno = 0;
+	    error("Unknown visual class named \"%s\", using default\n",
+		visualName);
+	}
+    }
+    if (visual_class >= 0 || visual_id >= 0) {
+	mask = 0;
+	my_vinfo.screen = DefaultScreen(dpy);
+	mask |= VisualScreenMask;
+	if (visual_class >= 0) {
+	    my_vinfo.class = visual_class;
+	    mask |= VisualClassMask;
+	}
+	if (visual_id >= 0) {
+	    my_vinfo.visualid = visual_id;
+	    mask |= VisualIDMask;
+	}
+	num = 0;
+	if ((vinfo_ptr = XGetVisualInfo(dpy, mask, &my_vinfo, &num)) == NULL
+	    || num <= 0) {
+	    errno = 0;
+	    error("No visuals available with class name \"%s\", using default",
+		visualName);
+	    visual_class = -1;
+	}
+	else {
+	    best_vinfo = vinfo_ptr;
+	    for (i = 1; i < num; i++) {
+		if (vinfo_ptr[i].colormap_size > best_vinfo->colormap_size) {
+		    best_vinfo = &vinfo_ptr[i];
+		}
+	    }
+	    visual = best_vinfo->visual;
+	    visual_class = best_vinfo->class;
+	    dispDepth = best_vinfo->depth;
+	    colormap = XCreateColormap(dpy, DefaultRootWindow(dpy),
+				       visual, AllocNone);
+	    XFree(vinfo_ptr);
+	    printf("using visual %s with depth %d and %d colors\n",
+		   Visual_class_name(visual->class), dispDepth,
+		   visual->map_entries);
+	}
+    }
+    if (visual_class < 0) {
+	visual = DefaultVisual(dpy, DefaultScreen(dpy));
+	dispDepth = DefaultDepth(dpy, DefaultScreen(dpy));
+	colormap = 0;
+    }
+}
+
 /*
  * The following function initializes a player window.
  * It returns 0 if the initialization was successful, 
@@ -193,64 +349,103 @@ int Parse_colors(Colormap cmap)
  */
 int Init_window(void)
 {
-    int			i, p, values;
-    XGCValues		xgc;
-    char		msg[256];
-
-
-    /*
-     * Get misc. display info.
-     */
-    dpy_type = DT_IS_DISPLAY;
-    if (HavePlanes(dpy))
-	SET_BIT(dpy_type, DT_HAVE_PLANES | DT_HAVE_COLOR);
+    int				i, p, values;
+    XGCValues			xgc;
+    char			msg[256];
+    int				button_form,
+				menu_button;
+    XSetWindowAttributes	sattr;
+    unsigned long		mask;
 
 
     colormap = 0;
 
+    Get_visual_info();
+
+    /*
+     * Get the color definitions.
+     */
+    if (visual->class == StaticGray || visual->class == GrayScale) {
+	color_defaults[BLACK] = GRAY_BLACK;
+	color_defaults[WHITE] = GRAY_WHITE;
+	color_defaults[BLUE] = GRAY_BLUE;
+	color_defaults[RED] = GRAY_RED;
+    } else {
+	color_defaults[BLACK] = COLOR_BLACK;
+	color_defaults[WHITE] = COLOR_WHITE;
+	color_defaults[BLUE] = COLOR_BLUE;
+	color_defaults[RED] = COLOR_RED;
+    }
+    for (i = 0; i < NUM_COLORS; i++) {
+	if (color_names[i][0] == '\0') {
+	    strncpy(color_names[i], color_defaults[i], sizeof(color_names[0]));
+	}
+    }
     if (Parse_colors(DefaultColormap(dpy, DefaultScreen(dpy))) == -1) {
 	return -1;
     }
 
     /*
-     * Initializes the double buffering routine.
+     * Get misc. display info.
+     */
+    if (visual->map_entries < 8) {
+	mono = true;
+	doubleBuffer = false;
+    }
+    if (visual->map_entries < (1 << 4)) {
+	doubleBuffer = false;
+    }
+    if (visual->class == StaticGray ||
+	visual->class == StaticColor ||
+	visual->class == TrueColor) {
+	doubleBuffer = false;
+    }
+    if (mono == true) {
+	doubleBuffer = false;
+    }
+
+
+    /*
+     * Initialize the double buffering routine.
      */
     dbuf_state = start_dbuff(dpy,
-			     DefaultColormap(dpy,
-					     DefaultScreen(dpy)),
-			     BIT(dpy_type, DT_HAVE_COLOR)
-			     ? COLOR_SWITCH : PIXMAP_COPY,
-			     BIT(dpy_type, DT_HAVE_COLOR) ? 2 : 1,
+			     (colormap != 0)
+				 ? colormap
+				 : DefaultColormap(dpy,
+						   DefaultScreen(dpy)),
+			     (doubleBuffer) ? COLOR_SWITCH : PIXMAP_COPY,
+			     (mono) ? 1 : 2,
 			     colors);
 
-    if (dbuf_state == NULL) {
+    if (dbuf_state == NULL && colormap == 0 && mono == false) {
 
-	error("Short of colors, creating private cmap for '%s'", name);
+	error("Short of colors, creating private colormap");
 	/*
 	 * Create a private colormap if we can't allocate enough colors.
 	 */
 	colormap = XCreateColormap(dpy, DefaultRootWindow(dpy),
-				   DefaultVisual(dpy,
-						 DefaultScreen(dpy)),
+				   visual,
 				   AllocNone);
 	/*
 	 * Try to initialize the double buffering again.
 	 */
 	dbuf_state = start_dbuff(dpy, colormap,
-				 BIT(dpy_type, DT_HAVE_COLOR)
-				 ? COLOR_SWITCH : PIXMAP_COPY,
-				 BIT(dpy_type, DT_HAVE_COLOR) ? 2 : 1,
+				 (doubleBuffer) ? COLOR_SWITCH : PIXMAP_COPY,
+				 (mono) ? 1 : 2,
 				 colors);
     }
 
     if (dbuf_state == NULL) {
 	/* Can't setup double buffering */
+	errno = 0;
+	error("Can't setup colors with visual %s and %d colormap entries",
+	    Visual_class_name(visual->class), visual->map_entries);
 	return -1;
     }
 
 
     about_created = false;
-    help_created = false;
+    keys_created = false;
     talk_created = false;
     talk_mapped = false;
     talk_str[0] = '\0';
@@ -259,10 +454,22 @@ int Init_window(void)
     /*
      * Create toplevel window (we need this first so that we can create GCs)
      */
-    top = XCreateSimpleWindow(dpy, DefaultRootWindow(dpy), 0, 0,
-			      1026, 768, 0, 0, colors[WHITE].pixel);
-    if (colormap)
-	XSetWindowColormap(dpy, top, colormap);
+    mask = 0;
+    sattr.background_pixel = colors[WHITE].pixel;
+    mask |= CWBackPixel;
+    sattr.border_pixel = colors[WHITE].pixel;
+    mask |= CWBorderPixel;
+    sattr.colormap = (colormap != 0)
+	? colormap
+	: DefaultColormap(dpy, DefaultScreen(dpy));
+    mask |= CWColormap;
+    top = XCreateWindow(dpy,
+			DefaultRootWindow(dpy),
+			0, 0,
+			1026, 768,
+			0, dispDepth,
+			InputOutput, visual,
+			mask, &sattr);
 
 
     /*
@@ -338,7 +545,7 @@ int Init_window(void)
 	      GXcopy, AllPlanes);
 
     
-    if (BIT(dpy_type, DT_HAVE_PLANES))
+    if (doubleBuffer)
 	XSetPlaneMask(dpy, gc, dbuf_state->drawing_planes);
 
 
@@ -361,12 +568,14 @@ int Init_window(void)
     /*
      * Creates the windows.
      */
-    if (BIT(dpy_type, DT_HAVE_COLOR)) {
-	windowColor = BLUE;
-	buttonColor = RED;
-    } else {
+    if (mono) {
 	buttonColor = BLACK;
 	windowColor = BLACK;
+	borderColor = WHITE;
+    } else {
+	windowColor = BLUE;
+	buttonColor = RED;
+	borderColor = WHITE;
     }
 
     draw = XCreateSimpleWindow(dpy, top, 258, 0,
@@ -380,21 +589,31 @@ int Init_window(void)
     ButtonHeight
 	= buttonFont->ascent + buttonFont->descent + 2*BTN_BORDER;
 
-    quit_b
-	= XCreateSimpleWindow(dpy, top,
-			      1 + 0*BUTTON_WIDTH, RadarHeight+1,
-			      BUTTON_WIDTH, ButtonHeight, 0, 0,
-			      colors[buttonColor].pixel);
-    about_b
-	= XCreateSimpleWindow(dpy, top,
-			      2 + 1*BUTTON_WIDTH, RadarHeight+1,
-			      BUTTON_WIDTH, ButtonHeight, 0, 0,
-			      colors[buttonColor].pixel);
-    help_b
-	= XCreateSimpleWindow(dpy, top,
-			      3 + 2*BUTTON_WIDTH, RadarHeight+1,
-			      BUTTON_WIDTH, ButtonHeight, 0, 0,
-			      colors[buttonColor].pixel);
+    button_form
+	= Widget_create_form(0, top,
+			     0, RadarHeight,
+			     256, ButtonHeight + 2,
+			     0);
+    Widget_create_activate(button_form,
+			   0 + 0*BUTTON_WIDTH, 0,
+			   BUTTON_WIDTH, ButtonHeight,
+			   1, "QUIT",
+			   Quit_callback, NULL);
+    Widget_create_activate(button_form,
+			   1 + 1*BUTTON_WIDTH, 0,
+			   BUTTON_WIDTH, ButtonHeight,
+			   1, "ABOUT",
+			   About_callback, NULL);
+    menu_button
+	= Widget_create_menu(button_form,
+			     2 + 2*BUTTON_WIDTH, 0,
+			     BUTTON_WIDTH, ButtonHeight,
+			     1, "MENU");
+    Widget_add_pulldown_entry(menu_button,
+			      "KEYS", Keys_callback, NULL);
+    Widget_add_pulldown_entry(menu_button,
+			      "CONFIG", Config_callback, NULL);
+    Widget_map_sub(button_form);
 
     /* Create score list window */
     players
@@ -409,12 +628,6 @@ int Init_window(void)
     XSelectInput(dpy, top,
 		 KeyPressMask | KeyReleaseMask
 		 | FocusChangeMask | StructureNotifyMask);
-    XSelectInput(dpy, quit_b,
-		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
-    XSelectInput(dpy, about_b,
-		 ButtonPressMask | ButtonReleaseMask| ExposureMask);
-    XSelectInput(dpy, help_b,
-		 ButtonPressMask | ButtonReleaseMask | ExposureMask);
     XSelectInput(dpy, radar, ExposureMask);
     XSelectInput(dpy, players, ExposureMask);
     XSelectInput(dpy, draw, 0);
@@ -474,12 +687,12 @@ int Init_window(void)
 
 
     /*
-     * Initialize misc. pixmaps if this is monochrome.
+     * Initialize misc. pixmaps if we're not double buffering.
      */
-    if (!BIT(dpy_type, DT_HAVE_PLANES)) {
-	p_radar = XCreatePixmap(dpy, radar, 256, RadarHeight, 1);
-	s_radar = XCreatePixmap(dpy, radar, 256, RadarHeight, 1);
-	p_draw  = XCreatePixmap(dpy, draw, 768, 768, 1);
+    if (doubleBuffer == false) {
+	p_radar = XCreatePixmap(dpy, radar, 256, RadarHeight, dispDepth);
+	s_radar = XCreatePixmap(dpy, radar, 256, RadarHeight, dispDepth);
+	p_draw  = XCreatePixmap(dpy, draw, 768, 768, dispDepth);
     }
     else {
 	if (BIT(instruments, SHOW_SLIDING_RADAR) != 0) {
@@ -499,16 +712,15 @@ int Init_window(void)
     /*
      * Maps the windows, makes the visible. Voila!
      */
-    XMapWindow(dpy, draw);
-    XMapWindow(dpy, radar);
-    XMapWindow(dpy, quit_b);
-    XMapWindow(dpy, about_b);
-    XMapWindow(dpy, help_b);
-    XMapWindow(dpy, players);
+    XMapSubwindows(dpy, top);
     XMapWindow(dpy, top);
 
 
+#if defined(__apollo)
+    XFlush(dpy);
+#else
     XSync(dpy, False);
+#endif
 
     return 0;
 }
@@ -644,7 +856,7 @@ void Expose_about_window(void)
 	    /* Draw description text */
 	    y = DrawShadowText(dpy, about_w, textGC,
 			       5*BORDER + 2*ITEM_SIZE, y,
-			       itemBitmapData[i].helpText,
+			       itemBitmapData[i].keysText,
 			       colors[WHITE].pixel, colors[BLACK].pixel);
 
 	    /* Paint the item on the left side */
@@ -718,28 +930,36 @@ static void createAboutWindow(void)
 				    + buttonFont->ascent + buttonFont->descent,
 				windowHeight = ABOUT_WINDOW_HEIGHT;
     int				textWidth;
-    XSetWindowAttributes	setAttr;
+    XSetWindowAttributes	sattr;
+    unsigned long		mask;
 
 
     /*
      * Create the window and initialize window name.
      */
+    mask = 0;
+    sattr.background_pixel = colors[windowColor].pixel;
+    mask |= CWBackPixel;
+    sattr.border_pixel = colors[borderColor].pixel;
+    mask |= CWBorderPixel;
+    sattr.colormap = (colormap != 0)
+	? colormap
+	: DefaultColormap(dpy, DefaultScreen(dpy));
+    mask |= CWColormap;
+    sattr.backing_store = Always;
+    mask |= CWBackingStore;
+
     about_w
-	= XCreateSimpleWindow(dpy, DefaultRootWindow(dpy),
-			      0, 0,
-			      windowWidth, windowHeight,
-			      2, colors[WHITE].pixel, 
-			      colors[windowColor].pixel);
-    if (colormap)
-	XSetWindowColormap(dpy, about_w, colormap);
+	= XCreateWindow(dpy,
+			DefaultRootWindow(dpy),
+			0, 0,
+			windowWidth, windowHeight,
+			2, dispDepth,
+			InputOutput, visual,
+			mask, &sattr);
     XStoreName(dpy, about_w, "XPilot - information");
     XSetIconName(dpy, about_w, "XPilot/info");
-
-    /*
-     * Enable backing store if possible.
-     */
-    setAttr.backing_store = Always;
-    XChangeWindowAttributes(dpy, about_w, CWBackingStore, &setAttr);
+    XSetTransientForHint(dpy, about_w, top);
 
     textWidth = XTextWidth(buttonFont, "CLOSE", 5);
     about_close_b
@@ -780,10 +1000,12 @@ static void createAboutWindow(void)
     XSelectInput(dpy, about_w, ExposureMask);
 
     Expose_about_window();
+
+    XMapSubwindows(dpy, about_w);
 }
 
 
-static void createHelpWindow(void)
+static void createKeysWindow(void)
 {
     const int			buttonWindowHeight = 2*BTN_BORDER
 				    + buttonFont->ascent + buttonFont->descent;
@@ -791,8 +1013,9 @@ static void createHelpWindow(void)
 				windowHeight = 0,
 				maxKeyNameLen = 0,
 				maxKeyDescLen = 0;
-    XSetWindowAttributes	setAttr;
-    extern char* Get_keyhelpstring(keys_t);
+    XSetWindowAttributes	sattr;
+    unsigned long		mask;
+    extern char*		Get_keyhelpstring(keys_t);
 
     if (keyHelpList == NULL) {
 	int	sizeList = 1, sizeDesc = 1, i = 0;
@@ -856,30 +1079,37 @@ static void createHelpWindow(void)
     KeyDescOffset = 3*BORDER + maxKeyNameLen;
 
     /*
-     * Create main window.
+     * Create the window and initialize window name.
      */
-    help_w
-	= XCreateSimpleWindow(dpy, DefaultRootWindow(dpy),
-			      0, 0,
-			      windowWidth, windowHeight,
-			      2, colors[WHITE].pixel,
-			      colors[windowColor].pixel);
-    if (colormap)
-	XSetWindowColormap(dpy, help_w, colormap);
-    XStoreName(dpy, help_w, "XPilot - key reference");
-    XSetIconName(dpy, help_w, "XPilot/keys");
+    mask = 0;
+    sattr.background_pixel = colors[windowColor].pixel;
+    mask |= CWBackPixel;
+    sattr.border_pixel = colors[borderColor].pixel;
+    mask |= CWBorderPixel;
+    sattr.colormap = (colormap != 0)
+	? colormap
+	: DefaultColormap(dpy, DefaultScreen(dpy));
+    mask |= CWColormap;
+    sattr.backing_store = Always;
+    mask |= CWBackingStore;
 
-    /*
-     * Enable backing store if possible.
-     */
-    setAttr.backing_store = Always;
-    XChangeWindowAttributes(dpy, help_w, CWBackingStore, &setAttr);
+    keys_w
+	= XCreateWindow(dpy,
+			DefaultRootWindow(dpy),
+			0, 0,
+			windowWidth, windowHeight,
+			2, dispDepth,
+			InputOutput, visual,
+			mask, &sattr);
+    XStoreName(dpy, keys_w, "XPilot - key reference");
+    XSetIconName(dpy, keys_w, "XPilot/keys");
+    XSetTransientForHint(dpy, keys_w, top);
 
     /*
      * Create buttons.
      */
-    help_close_b
-	= XCreateSimpleWindow(dpy, help_w,
+    keys_close_b
+	= XCreateSimpleWindow(dpy, keys_w,
 			      BORDER,
 			      (windowHeight - BORDER - buttonWindowHeight - 4),
 			      (XTextWidth(buttonFont,
@@ -887,22 +1117,24 @@ static void createHelpWindow(void)
 			      buttonWindowHeight,
 			      0, 0,
 			      colors[buttonColor].pixel);
-    XSelectInput(dpy, help_close_b,
+    XSelectInput(dpy, keys_close_b,
 		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
-    XSelectInput(dpy, help_w, ExposureMask);
+    XSelectInput(dpy, keys_w, ExposureMask);
 
-    Expose_help_window();
+    Expose_keys_window();
+
+    XMapSubwindows(dpy, keys_w);
 }
 
     
-void Expose_help_window(void)
+void Expose_keys_window(void)
 {
-    XClearWindow(dpy, help_w);
+    XClearWindow(dpy, keys_w);
 
-    DrawShadowText(dpy, help_w, textGC,
+    DrawShadowText(dpy, keys_w, textGC,
 		   BORDER, BORDER, keyHelpList,
 		   colors[WHITE].pixel, colors[BLACK].pixel);
-    DrawShadowText(dpy, help_w, textGC,
+    DrawShadowText(dpy, keys_w, textGC,
 		   KeyDescOffset, BORDER, keyHelpDesc,
 		   colors[WHITE].pixel, colors[BLACK].pixel);
 }
@@ -910,7 +1142,14 @@ void Expose_help_window(void)
 
 void Expose_button_window(int color, Window w)
 {
-    if (BIT(dpy_type, DT_HAVE_COLOR)) {
+    if (w != about_close_b
+	&& w != about_next_b
+	&& w != about_prev_b
+	&& w != keys_close_b) {
+	return;
+    }
+
+    if (mono == false) {
 	XWindowAttributes	wattr;			/* Get window height */
 	XGetWindowAttributes(dpy, w, &wattr);	/* and width */
 
@@ -920,21 +1159,6 @@ void Expose_button_window(int color, Window w)
     } else
 	XClearWindow(dpy, w);
 
-    if (w == quit_b)
-	ShadowDrawString(dpy, w, buttonGC,
-			 (BUTTON_WIDTH
-			  - XTextWidth(buttonFont, "QUIT", 4)) / 2,
-			 BTN_BORDER + buttonFont->ascent,
-			 "QUIT",
-			 colors[WHITE].pixel, colors[BLACK].pixel);
-
-    if (w == about_b)
-	ShadowDrawString(dpy, w, buttonGC,
-			 (BUTTON_WIDTH
-			  - XTextWidth(buttonFont, "ABOUT", 5)) / 2,
-			 BTN_BORDER + buttonFont->ascent,
-			 "ABOUT", 
-			 colors[WHITE].pixel, colors[BLACK].pixel);
     if (w == about_close_b)
 	ShadowDrawString(dpy, w, buttonGC,
 			 BTN_BORDER, buttonFont->ascent + BTN_BORDER,
@@ -951,14 +1175,7 @@ void Expose_button_window(int color, Window w)
 			 "PREV",
 			 colors[WHITE].pixel, colors[BLACK].pixel);
 
-    if (w == help_b)
-	ShadowDrawString(dpy, w, buttonGC,
-			 (BUTTON_WIDTH
-			  - XTextWidth(buttonFont, "KEYS", 4)) / 2,
-			 BTN_BORDER + buttonFont->ascent,
-			 "KEYS",
-			 colors[WHITE].pixel, colors[BLACK].pixel);
-    if (w == help_close_b)
+    if (w == keys_close_b)
 	ShadowDrawString(dpy, w, buttonGC,
 			 BTN_BORDER, buttonFont->ascent + BTN_BORDER,
 			 "CLOSE",
@@ -972,12 +1189,8 @@ void About(Window w)
 	createAboutWindow();
 	about_created = true;
     }
-    if (w == about_b) {
-	XMapWindow(dpy, about_w);
-	XMapSubwindows(dpy, about_w);
-    } else if (w == about_close_b) {
+    if (w == about_close_b) {
 	about_page = 0;
-	XUnmapSubwindows(dpy, about_w);
 	XUnmapWindow(dpy, about_w);
     } else if (w == about_next_b) {
 	about_page++;
@@ -993,19 +1206,55 @@ void About(Window w)
 }
 
 
-void Help(Window w)
+static int About_callback(int widget_desc, void *data, char **str)
 {
-    if (help_created == false) {
-	createHelpWindow();
-	help_created = true;
+    if (about_created == false) {
+	createAboutWindow();
+	about_created = true;
     }
-    if (w == help_b) {
-	XMapWindow(dpy, help_w);
-	XMapSubwindows(dpy, help_w);
-    } else if (w == help_close_b) {
-	XUnmapSubwindows(dpy, help_w);
-	XUnmapWindow(dpy, help_w);
+    XMapWindow(dpy, about_w);
+    return 0;
+}
+
+
+void Keys(Window w)
+{
+    if (keys_created == false) {
+	createKeysWindow();
+	keys_created = true;
     }
+    if (w == keys_close_b) {
+	XUnmapWindow(dpy, keys_w);
+    }
+}
+
+
+static int Keys_callback(int widget_desc, void *data, char **str)
+{
+    if (keys_created == false) {
+	createKeysWindow();
+	keys_created = true;
+    }
+    XMapWindow(dpy, keys_w);
+    return 0;
+}
+
+
+static int Config_callback(int widget_desc, void *data, char **str)
+{
+    if (Config() != 0) {
+	*str = "SCORE";
+    } else {
+	*str = "CONFIG";
+    }
+    return 0;
+}
+
+
+static int Quit_callback(int widget_desc, void *data, char **str)
+{
+    quitting = true;
+    return 0;
 }
 
 
@@ -1174,10 +1423,6 @@ void Quit(void)
 {
     if (dpy != NULL) {
 	XAutoRepeatOn(dpy);
-	if (quit_b) {
-	    Expose_button_window(RED, quit_b);
-	    quit_b = 0;
-	}
 	if (dbuf_state) {
 	    end_dbuff(dbuf_state);
 	    dbuf_state = NULL;

@@ -1,4 +1,4 @@
-/* $Id: paint.h,v 3.14 1993/08/02 12:55:26 bjoerns Exp $
+/* $Id: paint.h,v 3.15 1993/08/16 17:03:36 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -79,21 +79,13 @@ extern bool	radar_exposed;		/* Is radar window exposed? */
 
 #define MAX_COLOR_LEN		32
 
-/* Display type */
-#define	DT_NONE			0
-#define	DT_HAVE_COLOR		1
-#define	DT_HAVE_PLANES		2
-#define	DT_IS_DISPLAY		4
-extern u_byte	dpy_type;
-
 extern GC	gc, messageGC, radarGC, buttonGC, scoreListGC, textGC;
 extern Window	top, draw, radar, players;
 extern Pixmap	p_draw, p_radar, s_radar;
 extern Pixmap	itemBitmaps[];
 extern long	dpl_1[2], dpl_2[2];	/* Used by radar hack */
-extern Window	quit_b, about_b, help_b,
-		about_w, about_close_b, about_next_b, about_prev_b,
-		help_w, help_close_b, talk_w;
+extern Window	about_w, about_close_b, about_next_b, about_prev_b,
+		keys_w, keys_close_b, talk_w;
 extern XColor	colors[4];		/* Colors */
 extern Colormap	colormap;		/* Private colormap */
 extern bool	gotFocus;

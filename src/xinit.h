@@ -1,4 +1,4 @@
-/* $Id: xinit.h,v 3.9 1993/08/02 12:55:47 bjoerns Exp $
+/* $Id: xinit.h,v 3.10 1993/08/16 17:03:49 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,20 +19,30 @@
 
 #include "client.h"
 
+#define MAX_VISUAL_NAME	12
+
 extern Atom		ProtocolAtom, KillAtom;
+extern int		buttonColor, windowColor, borderColor;
+extern int		ButtonHeight;
+extern char		visualName[MAX_VISUAL_NAME];
+extern Visual		*visual;
+extern int		dispDepth;
+extern bool		mono;
+extern bool		doubleBuffer;
 
 /*
  * Prototypes for xinit.c
  */
 extern int Parse_colors(Colormap cmap);
+extern void List_visuals(void);
 extern int Init_window(void);
 extern int Alloc_msgs(int number);
 extern void Free_msgs(void);
 extern void Expose_info_window(void);
-extern void Expose_help_window(void);
+extern void Expose_keys_window(void);
 extern void Expose_button_window(int color, Window w);
 extern void Info(Window w);
-extern void Help(Window w);
+extern void Keys(Window w);
 extern void Talk_cursor(bool visible);
 extern void Talk_map_window(bool map);
 extern void Talk_event(XEvent *event);

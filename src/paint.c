@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.35 1993/08/06 21:20:56 bjoerns Exp $
+/* $Id: paint.c,v 3.36 1993/08/16 17:03:34 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -70,14 +70,12 @@ Display	*dpy;			/* Display of player (pointer) */
 short	about_page;		/* Which page is the player on? */
 u_short	team;			/* What team is the player on? */
 
-u_byte	dpy_type;		/* Display type */
-
 GC	gc;			/* GC for the game area */
 GC	messageGC;		/* GC for messages in the game area */
 GC	radarGC;		/* GC for the radar */
 GC	buttonGC;		/* GC for the buttons */
 GC	scoreListGC;		/* GC for the player list */
-GC	textGC;			/* GC for the info/help text */
+GC	textGC;			/* GC for the info/keys text */
 
 Window	top;			/* Top-level window (topshell) */
 Window	draw;			/* Main play window */
@@ -89,15 +87,12 @@ Pixmap	p_radar, s_radar;	/* Pixmaps for the radar (implements */
 				/* the planes hack on the radar for */
 				/* monochromes) */
 long	dpl_1[2], dpl_2[2];	/* Used by radar hack */
-Window	quit_b;			/* Quit button */
-Window	help_b;			/* Help window button */
-Window	about_b;		/* About button */
-Window	help_w;			/* Help window */
+Window	keys_w;			/* Help window */
 Window	about_w;		/* About window */
 Window	about_close_b;		/* About window's close button */
 Window	about_next_b;		/* About window's next button */
 Window	about_prev_b;		/* About window's previous button */
-Window	help_close_b;		/* Help window's close button */
+Window	keys_close_b;		/* Help window's close button */
 Window	talk_w;			/* Talk window */
 XColor	colors[4];		/* Colors */
 Colormap	colormap;	/* Private colormap */
@@ -239,7 +234,8 @@ static int		 num_debris[DEBRIS_TYPES],
 
 static long		loops = 0,
 			start_loops,
-			end_loops;
+			end_loops,
+			time_left = -1;
 
 static XPoint		points[5];
 static XGCValues	gcv;
@@ -630,7 +626,7 @@ static void Paint_shots(void)
 	RELEASE(mine_ptr, num_mine, max_mine);
     }
 
-    size = BIT(dpy_type, DT_HAVE_COLOR) ? 2 : 1;
+    size = (mono) ? 1 : 2;
     for (i = 0; i < DEBRIS_TYPES; i++) {
 	if (num_debris[i] > 0) {
 	    x = ((i % 3) << 8);
@@ -704,8 +700,8 @@ static void Paint_ships(void)
 				"P", 1);
 		}
 	    }
-	    RELEASE(paused_ptr, num_paused, max_paused);
 	}
+	RELEASE(paused_ptr, num_paused, max_paused);
     }
 
     if (num_ecm > 0) {
@@ -1128,9 +1124,20 @@ static void Paint_HUD(void)
 	}
     }
 
+    if (time_left >= 0) {
+	sprintf(str, "%3d:%02d", time_left / 60, time_left % 60);
+	size = XTextWidth(gameFont, str, strlen(str));
+	XDrawString(dpy, p_draw, gc,
+		    hud_pos_x - HUD_SIZE+HUD_OFFSET - BORDER - size,
+		    hud_pos_y - HUD_SIZE+HUD_OFFSET - BORDER
+			- gameFont->descent,
+		    str, strlen(str));
+    }
+
     /* Fuel gauge, must be last */
-    if (!((fuelCount)
-	  || (fuelSum < fuelLevel3
+    if (BIT(instruments, SHOW_FUEL_GAUGE) == 0
+	|| !((fuelCount)
+	   || (fuelSum < fuelLevel3
 	      && ((fuelSum < fuelLevel1 && (loops%4) < 2)
 		  || (fuelSum < fuelLevel2
 		      && fuelSum > fuelLevel1
@@ -2268,7 +2275,7 @@ void Paint_frame(void)
 
     dbuff_switch(dbuf_state);
 
-    if (BIT(dpy_type, DT_HAVE_PLANES)) {
+    if (doubleBuffer) {
 	XSetPlaneMask(dpy, gc, dbuf_state->drawing_planes);
 	XSetPlaneMask(dpy, messageGC, dbuf_state->drawing_planes);
     }
@@ -2288,7 +2295,7 @@ void Paint_frame(void)
 	static bool toggle;
 	static long last_toggled;
 
-	if (loops > last_toggled + FPS / 2 || loops < last_toggled) {
+	if (loops >= last_toggled + FPS / 2 || loops < last_toggled) {
 	    toggle = (toggle == false) ? true : false;
 	    last_toggled = loops;
 	}
@@ -2606,6 +2613,16 @@ int Handle_radar(int x, int y)
 int Handle_message(char *msg)
 {
     Add_message(msg);
+    return 0;
+}
+
+int Handle_time_left(long sec)
+{
+    if (sec >= 0 && sec < 10 && (time_left > sec || sec == 0)) {
+	XBell(dpy, 0);
+	XFlush(dpy);
+    }
+    time_left = (sec >= 0) ? sec : 0;
     return 0;
 }
 

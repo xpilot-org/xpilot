@@ -1,4 +1,4 @@
-/* $Id: packet.h,v 3.8 1993/08/02 12:55:21 bjoerns Exp $
+/* $Id: packet.h,v 3.9 1993/08/16 17:03:30 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -72,6 +72,7 @@
 #define PKT_AUDIO		50
 #define PKT_TALK		51
 #define PKT_TALK_ACK		52
+#define PKT_TIME_LEFT		53
 #define PKT_SHOT		60		/* + color number */
 #define PKT_FAILURE		101
 #define PKT_SUCCESS		102

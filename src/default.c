@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.22 1993/08/06 21:20:53 bjoerns Exp $
+/* $Id: default.c,v 3.23 1993/08/16 17:03:19 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -33,10 +33,15 @@
 #include "pack.h"
 #include "bit.h"
 #include "netclient.h"
+#include "xinit.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.22 1993/08/06 21:20:53 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.23 1993/08/16 17:03:19 kenrsc Exp $";
+#endif
+
+#ifndef PATH_MAX
+#define PATH_MAX	1024
 #endif
 
 /*
@@ -47,14 +52,6 @@ static char sourceid[] =
 #define SCORE_LIST_FONT		"-*-fixed-bold-*-*-*-15-*-*-*-c-*-iso8859-1"
 #define BUTTON_FONT		"-*-*-bold-o-*-*-14-*-*-*-*-*-iso8859-1"
 #define TEXT_FONT		"-*-*-bold-i-*-*-14-*-*-*-p-*-iso8859-1"
-
-/*
- * Default colors.
- */
-#define COLOR_BLACK		"#000000"
-#define COLOR_WHITE		"#FFFFFF"
-#define COLOR_BLUE		"#4E7CFF"
-#define COLOR_RED		"#FF3A27"
 
 static struct _keyResources
 {
@@ -219,6 +216,12 @@ static XrmOptionDescRec opts[] = {
 	XrmoptionSepArg,			NULL },
     { "-receiveWindowSize",		".receiveWindowSize",
     	XrmoptionSepArg,			NULL },
+    { "-visual",			".visual",
+    	XrmoptionSepArg,			NULL },
+    { "-mono",				".mono",
+    	XrmoptionNoArg,				"True" },
+    { "-doubleBuffer",			".doubleBuffer",
+    	XrmoptionSepArg,			NULL },
     { "-black",				".black",
     	XrmoptionSepArg,			NULL },
     { "-white",				".white",
@@ -335,8 +338,8 @@ void Usage(void)
 	printf("\t%s%s\n", opts[i].option,
 	       (opts[i].argKind == XrmoptionSepArg) ?  " <value>" : "");
     }
-    printf("If no server is specified then the command will affect\n");
-    printf("the servers on your local network\n");
+    printf("If no server is specified then xpilot will search\n");
+    printf("for servers on your local network\n");
     printf("Try: `telnet xpilot.cs.uit.no 4400' to see some remote servers\n");
 
     exit(1);
@@ -515,6 +518,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 {
     int			i,
 			j,
+			firstKeyDef,
 			num;
     keys_t		key;
     KeySym		ks;
@@ -528,7 +532,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
     XrmInitialize();
 
     argDB = 0;
-    XrmParseCommand(&argDB, opts, NELEM(opts), myClass, argcp, argvp);
+    XrmParseCommand(&argDB, opts, NELEM(opts), myName, argcp, argvp);
 
     /*
      * Check for bad arguments.
@@ -565,7 +569,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 	    strcpy(dispName, ":0.0");
 	}
     }
-#ifndef LINUX
+/* #ifndef LINUX
     if (dispName[0] == '\0'
 	|| strstr(dispName, "unix:0") != NULL
 	|| strstr(dispName, "local:0") != NULL
@@ -574,10 +578,16 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 	|| strcmp(dispName, ":0") == 0) {
 	sprintf(dispName, "%s:0", host);
     }
-#endif
+#endif */
     if ((dpy = XOpenDisplay(dispName)) == NULL) {
 	error("Can't open display '%s'", dispName);
 	exit(1);
+    }
+    Get_resource(argDB, myName, myClass, "visual", "",
+		 visualName, sizeof visualName);
+    if (strncasecmp(visualName, "list", 4) == 0) {
+	List_visuals();
+	exit(0);
     }
 
     Get_file_defaults(&rDB, myName, myClass);
@@ -618,17 +628,19 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
     Get_int_resource(rDB, myName, myClass, "backgroundPointDist", 8,
 		     &map_point_distance);
 
-    color_defaults[BLACK] = COLOR_BLACK;
-    color_defaults[WHITE] = COLOR_WHITE;
-    color_defaults[BLUE] = COLOR_BLUE;
-    color_defaults[RED] = COLOR_RED;
-    Get_resource(rDB, myName, myClass, "black", color_defaults[BLACK],
+    Get_resource(rDB, myName, myClass, "visual", "",
+		 visualName, sizeof visualName);
+    Get_bool_resource(rDB, myName, myClass, "mono", "False", &i);
+    mono = (i != 0) ? true : false;
+    Get_bool_resource(rDB, myName, myClass, "doubleBuffer", "True", &i);
+    doubleBuffer = (i != 0) ? true : false;
+    Get_resource(rDB, myName, myClass, "black", "",
 		 color_names[BLACK], sizeof(color_names[BLACK]));
-    Get_resource(rDB, myName, myClass, "white", color_defaults[WHITE],
+    Get_resource(rDB, myName, myClass, "white", "",
 		 color_names[WHITE], sizeof(color_names[WHITE]));
-    Get_resource(rDB, myName, myClass, "blue", color_defaults[BLUE],
+    Get_resource(rDB, myName, myClass, "blue", "",
 		 color_names[BLUE], sizeof(color_names[BLUE]));
-    Get_resource(rDB, myName, myClass, "red", color_defaults[RED],
+    Get_resource(rDB, myName, myClass, "red", "",
 		 color_names[RED], sizeof(color_names[RED]));
 
     instruments = 0;
@@ -648,11 +660,11 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
     if (i) {
 	SET_BIT(instruments, SHOW_HUD_HORIZONTAL);
     }
-    Get_bool_resource(rDB, myName, myClass, "fuelMeter", "True", &i);
+    Get_bool_resource(rDB, myName, myClass, "fuelMeter", "False", &i);
     if (i) {
 	SET_BIT(instruments, SHOW_FUEL_METER);
     }
-    Get_bool_resource(rDB, myName, myClass, "fuelGauge", "False", &i);
+    Get_bool_resource(rDB, myName, myClass, "fuelGauge", "True", &i);
     if (i) {
 	SET_BIT(instruments, SHOW_FUEL_GAUGE);
     }
@@ -733,6 +745,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 		     keyResources[i].resource, keyResources[i].fallback,
 		     resValue, sizeof resValue);
 
+	firstKeyDef = num;
 	for (str = strtok(resValue, " \t\r\n");
 	    str != NULL;
 	    str = strtok(NULL, " \t\r\n")) {
@@ -742,7 +755,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 		continue;
 	    }
 
-	    for (j = 0; j < num; j++) {
+	    for (j = firstKeyDef; j < num; j++) {
 		if (keyDefs[j].keysym == ks
 		    && keyDefs[j].key == key) {
 		    break;

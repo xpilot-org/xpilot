@@ -1,4 +1,4 @@
-/* $Id: net.c,v 3.8 1993/08/02 12:55:07 bjoerns Exp $
+/* $Id: net.c,v 3.9 1993/08/16 17:03:23 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -188,7 +188,7 @@ int Sockbuf_flush(sockbuf_t *sbuf)
 	    }
 #endif
 	    if (++i > MAX_SOCKBUF_RETRIES) {
-		error("Can't send on socket");
+		error("Can't send on socket (%d,%d)", sbuf->sock, sbuf->len);
 		Sockbuf_clear(sbuf);
 		return -1;
 	    }

@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 3.12 1993/08/07 02:23:47 kenrsc Exp $
+/* $Id: xpilot.c,v 3.13 1993/08/16 17:03:50 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -41,7 +41,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 3.12 1993/08/07 02:23:47 kenrsc Exp $";
+    "@(#)$Id: xpilot.c,v 3.13 1993/08/16 17:03:50 kenrsc Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -188,7 +188,8 @@ static int Get_reply_message(sockbuf_t *ibuf)
     if (SocketReadable(ibuf->sock)) {
 	Sockbuf_clear(ibuf);
 	if ((len = read(ibuf->sock, ibuf->buf, ibuf->size)) == -1) {
-	    error("Can't read reply message");
+	    error("Can't read reply message from %s/%d",
+		server_host, server_port);
 	    exit(-1);
 	}
 
@@ -440,9 +441,6 @@ static bool Process_commands(sockbuf_t *ibuf)
 	case E_GAME_LOCKED:
 	    error("Sorry, game locked");
 	    break;
-	case E_DBUFF:
-	    error("Couldn't initialize double buffering");
-	    break;
 	case E_NOT_FOUND:
 	    error("That player is not logged on this server");
 	    break;
@@ -626,7 +624,8 @@ int main(int argc, char *argv[])
     if (server_host[0] != '\0') {	/* Server specified on command line? */
 	if (DgramSend(sbuf.sock, server_host, contact_port,
 		      sbuf.buf, sbuf.len) == -1) {
-	    error("Can't send contact request");
+	    error("Can't send contact request to server at %s port %d",
+		server_host, contact_port);
 	    exit(1);
 	}
 
@@ -792,7 +791,7 @@ static int Query_all(int sockfd, int port, char *msg, int msglen)
     /*
      * Create an unbound datagram socket.  Only used for ioctls.
      */
-    if ((fd = socket(AF_INET, SOCK_DGRAM, PF_UNSPEC)) == -1) {
+    if ((fd = socket(AF_INET, SOCK_DGRAM, 0)) == -1) {
 	error("socket");
 	return (-1);
     }
@@ -949,7 +948,8 @@ static int Query_all(int sockfd, int port, char *msg, int msglen)
 	/*
 	 * We didn't reach the localhost yet.
 	 */
-	addr = loopback;
+	memset(&addr, 0, sizeof(addr));
+	addr.sin_addr = loopback.sin_addr;
 	addr.sin_port = htons(port);
 	if (sendto(sockfd, msg, msglen, 0,
 		   (struct sockaddr *)&addr, sizeof addr) == msglen) {
@@ -961,6 +961,11 @@ static int Query_all(int sockfd, int port, char *msg, int msglen)
     }
 
     close(fd);
+
+    if (count == 0) {
+	errno = 0;
+	count = -1;
+    }
 
     return count;
 }

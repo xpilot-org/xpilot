@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.24 1993/08/15 00:33:31 kenrsc Exp $
+/* $Id: netserver.c,v 3.25 1993/08/16 17:03:28 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -388,6 +388,7 @@ void Init_receive(void)
     drain_receive[PKT_QUIT]			= Receive_quit;
     drain_receive[PKT_ACK]			= Receive_ack;
     drain_receive[PKT_VERIFY]			= Receive_discard;
+    drain_receive[PKT_PLAY]			= Receive_discard;
 
     login_receive[PKT_PLAY]			= Receive_play;
     login_receive[PKT_QUIT]			= Receive_quit;
@@ -581,11 +582,11 @@ int Setup_connection(char *real, char *nick, char *dpy,
 	close(sock);
 	return -1;
     }
-    if (SetSocketSendBufferSize(sock, SERVER_SEND_SIZE + 16) == -1) {
-	error("Can't set send buffer size to %d", SERVER_SEND_SIZE + 16);
-    }
     if (SetSocketReceiveBufferSize(sock, SERVER_RECV_SIZE + 16) == -1) {
 	error("Can't set receive buffer size to %d", SERVER_RECV_SIZE + 16);
+    }
+    if (SetSocketSendBufferSize(sock, SERVER_SEND_SIZE + 16) == -1) {
+	error("Can't set send buffer size to %d", SERVER_SEND_SIZE + 16);
     }
 
     Sockbuf_init(&connp->w, sock, SERVER_SEND_SIZE,
@@ -1620,6 +1621,19 @@ int Send_damaged(int ind, int damaged)
 int Send_audio(int ind, int type, int vol)
 {
     return Packet_printf(&Conn[ind].w, "%c%c%c", PKT_AUDIO, type, vol);
+}
+
+int Send_time_left(int ind, long sec)
+{
+  connection_t *connp = &Conn[ind];
+
+  /*
+   * Send only to clients that support this packet type.
+   */
+  if (connp->version < 0x3040) {
+      return 0; 
+  }
+  return Packet_printf(&connp->w, "%c%ld", PKT_TIME_LEFT, sec);
 }
 
 int Send_message(int ind, char *msg)

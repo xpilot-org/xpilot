@@ -1,4 +1,4 @@
-/* $Id: const.h,v 3.10 1993/08/02 12:54:56 bjoerns Exp $
+/* $Id: const.h,v 3.11 1993/08/16 17:03:17 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -130,6 +130,8 @@
 #define MIN_PLAYER_TURNSPEED	4.0
 #define MAX_PLAYER_POWER	55.0
 #define MIN_PLAYER_POWER	5.0
+#define MAX_PLAYER_TURNRESISTANCE	1.0
+#define MIN_PLAYER_TURNRESISTANCE	0.0
 
 #define FUEL_SCALE_BITS         8
 #define FUEL_SCALE_FACT         (1<<FUEL_SCALE_BITS)

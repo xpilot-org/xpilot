@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.20 1993/08/09 14:12:06 kenrsc Exp $
+/* $Id: server.c,v 3.21 1993/08/16 17:03:41 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -44,7 +44,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.20 1993/08/09 14:12:06 kenrsc Exp $";
+    "@(#)$Id: server.c,v 3.21 1993/08/16 17:03:41 kenrsc Exp $";
 #endif
 
 
@@ -69,10 +69,11 @@ char			**Argv;
 static int		Socket;
 static sockbuf_t	ibuf;
 static char		msg[MSG_LEN];
-static bool		Log = false;
+static bool		Log = true;
 static bool		NoPlayersEnteredYet = true;
 static bool		lock = false;
 static void		Wait_for_new_players(void);
+time_t			gameOverTime;
 
 extern int		login_in_progress;
 
@@ -180,6 +181,11 @@ int main(int argc, char *argv[])
     signal(SIGHUP, Handle_signal);
     signal(SIGTERM, Handle_signal);
     signal(SIGINT, Handle_signal);
+ 
+    if (gameDuration > 0.0) {
+      printf("Server will stop in %g minutes.\n", gameDuration);
+      gameOverTime = (time_t)(gameDuration * 60) + time((time_t *)NULL);
+    }
     
     Main_Loop();			    /* Entering main loop. */
     /* NEVER REACHED */
@@ -471,12 +477,12 @@ bool Check_new_players(void)
 
 	return (new_players);
     }
-    if (version == 0x3020) {
-	/*
-	 * Support some older clients, which don't know
-	 * that they can join the current version.
-	 */
-	my_magic = VERSION2MAGIC(0x3020);
+    /*
+     * Support some older clients, which don't know
+     * that they can join the current version.
+     */
+    if (version == 0x3020 || version == 0x3030) {
+	my_magic = VERSION2MAGIC(version);
     } else {
 	my_magic = MAGIC;
     }
@@ -883,6 +889,8 @@ void Handle_signal(int sig_no)
 	break;
     }
 
+    Log_game("END");			    /* Log end */
+
     exit(sig_no);
 }
 
@@ -918,4 +926,81 @@ void Log_game(char *heading)
     fputs(str, fp);
     fclose(fp);
 #endif
+}
+
+void Game_Over(void)
+{
+    long		maxsc, minsc, sc;
+    int			i, win, loose;
+    char		msg[128];
+	
+    Set_message("Game over...");
+
+    /*
+     * Hack to prevent Compute_Game_Status from starting over again...
+     */
+    gameDuration = -1.0;
+    
+    if (BIT(World.rules->mode, TEAM_PLAY)) {
+	int team[MAX_TEAMS];
+	maxsc = -32767;
+	minsc = 32767;
+	win = loose = -1;
+	
+	for (i=0; i < MAX_TEAMS; i++) {
+	    team[i] = 0;
+	}
+	for (i=0; i < NumPlayers; i++) {
+	    if (Players[i]->robot_mode == RM_NOT_ROBOT) {
+		sc = (team[Players[i]->team] += Players[i]->score);
+		if (sc > maxsc) {
+		    maxsc = sc;
+		    win = Players[i]->team;
+		}
+		if (sc < minsc) {
+		    minsc = sc;
+		    loose = Players[i]->team;
+		}
+	    }
+	}
+	if (win != -1) {
+	    sprintf(msg,"Best team (%d Pts): Team %d", maxsc, win);
+	    Set_message(msg);
+	    printf("%s\n", msg);
+	}
+	
+	if (loose != -1 && loose != win) {
+	    sprintf(msg,"Worst team (%d Pts): Team %d", minsc, loose);
+	    Set_message(msg);
+	    printf("%s\n", msg);
+	}
+    }
+
+    maxsc = -32767;
+    minsc = 32767;
+    win = loose = -1;
+
+    for (i = 0; i < NumPlayers; i++) {
+	SET_BIT(Players[i]->status, GAME_OVER);
+	if (Players[i]->robot_mode == RM_NOT_ROBOT) {
+	    if (Players[i]->score > maxsc) {
+		maxsc = Players[i]->score;
+		win = i;
+	    }
+	    if (Players[i]->score < minsc) {
+		minsc = Players[i]->score;
+		loose = i;
+	    }
+	}
+    }
+    if (win != -1) {
+	sprintf(msg,"Best human player: %s", Players[win]->name);
+	Set_message(msg);
+	printf("%s\n", msg);
+    }
+    if (loose != -1 && loose != win) {
+	sprintf(msg,"Worst human player: %s", Players[loose]->name);
+	Set_message(msg);
+	printf("%s\n", msg);
+    }
 }

@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 3.8 1993/08/07 15:17:08 bjoerns Exp $
+/* $Id: Imakefile,v 3.9 1993/08/16 17:03:13 kenrsc Exp $
  *
  *      This file is part of the XPilot project, written by
  *
@@ -101,6 +101,7 @@ USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
 /* CCOPTIONS = -I/usr/local/include	/* You might need this one */
 /* CCOPTIONS = -xansi -prototypes -D__STDC__	/* For SGI (needed!) SGI */
 
+/* TOP_INCLUDES =			/* Sun users with GCC need this */
 /* EXTRALIB = -ldnet_stub		/* DEC/OSF1 DECnet library required */
 /* EXTRALIB =				/* normal */
 
@@ -156,10 +157,10 @@ SRCS1 = server.c event.c map.c math.c cmdline.c net.c netserver.c \
 #
 OBJS2 = xpilot.o client.o join.o net.o netclient.o paint.o dbuff.o xinit.o \
         default.o math.o xevent.o syslimit.o error.o socklib.o caudio.o \
-        $(USLEEP_OBJ) $(AUDIOOBJ)
+	widget.o configure.o $(USLEEP_OBJ) $(AUDIOOBJ)
 SRCS2 = xpilot.c client.c join.c net.c netclient.c paint.c dbuff.c xinit.c \
         default.c math.c xevent.c syslimit.c error.c socklib.c caudio.c \
-        $(AUDIOSRC)
+	widget.c configure.c $(AUDIOSRC)
 
 #
 # Make handshake and server program
