@@ -222,6 +222,7 @@ very complicated, but it will be easy to understand with an example:
         defaults file or on the command line.
 
 
+Ben Armstrong updated the xpilots manual page.
 
 ===============================================================================
 
@@ -1386,6 +1387,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.21 2001/06/04 10:57:52 bertg Exp $
+==== $Id: ChangeLog,v 5.22 2001/06/12 10:34:59 bertg Exp $
 ===============================================================================
 
