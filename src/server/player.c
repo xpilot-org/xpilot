@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.24 2002/03/05 22:49:32 bertg Exp $
+/* $Id: player.c,v 5.25 2002/03/15 20:04:24 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -727,7 +727,7 @@ void Reset_all_players(void)
 	    object *obj = Obj[i];
 	    if (BIT(obj->type, OBJ_SHOT|OBJ_MINE|OBJ_DEBRIS|OBJ_SPARK
 			       |OBJ_CANNON_SHOT|OBJ_TORPEDO|OBJ_SMART_SHOT
-			       |OBJ_HEAT_SHOT)) {
+			       |OBJ_HEAT_SHOT|OBJ_ITEM)) {
 		obj->life = 0;
 		if (BIT(obj->type, OBJ_TORPEDO|OBJ_SMART_SHOT|OBJ_HEAT_SHOT
 				   |OBJ_CANNON_SHOT|OBJ_MINE)) {
