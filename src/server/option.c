@@ -1,4 +1,4 @@
-/* $Id: option.c,v 5.6 2001/05/27 05:33:00 bertg Exp $
+/* $Id: option.c,v 5.7 2001/05/27 06:32:32 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -442,7 +442,7 @@ char *getOption(const char *name)
 /*
  * Free all option related dynamically allocated memory.
  */
-void Options_free(void)
+void Options_hash_free(void)
 {
     int		i;
     hash_node	*np;
@@ -655,7 +655,7 @@ void Options_parse(void)
     }
 
     Options_hash_performance();
-    Options_free();
+    Options_hash_free();
 }
 
 
