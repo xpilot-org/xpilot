@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 5.9 2001/06/17 10:18:51 bertg Exp $
+/* $Id: parser.c,v 5.10 2001/06/24 18:59:33 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -211,6 +211,7 @@ static void Parser_dump_config(char *progname)
     xpprintf("# \n");
     xpprintf("# LIBDIR = %s\n", Conf_libdir());
     xpprintf("# DEFAULTS_FILE_NAME = %s\n", Conf_defaults_file_name());
+    xpprintf("# PASSWORD_FILE_NAME = %s\n", Conf_password_file_name());
     xpprintf("# MAPDIR = %s\n", Conf_mapdir());
     xpprintf("# DEFAULT_MAP = %s\n", Conf_default_map());
     xpprintf("# SERVERMOTDFILE = %s\n", Conf_servermotdfile());
@@ -395,6 +396,16 @@ bool Parser(int argc, char **argv)
     }
     else {
 	parseDefaultsFile(Conf_defaults_file_name());
+    }
+
+    /*
+     * Read local password file
+     */
+    if ((fname = Option_get_value("passwordFileName", NULL)) != NULL) {
+	parseDefaultsFile(fname);
+    }
+    else {
+	parseDefaultsFile(Conf_password_file_name());
     }
 
     /*

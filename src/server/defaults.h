@@ -1,4 +1,4 @@
-/* $Id: defaults.h,v 5.7 2001/06/04 10:42:04 bertg Exp $
+/* $Id: defaults.h,v 5.8 2001/06/24 18:59:33 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -42,6 +42,7 @@ enum _optOrigin {
     OPT_MAP		= 1,
     OPT_DEFAULTS	= 2,
     OPT_COMMAND		= 4,
+    OPT_PASSWORD	= 5,
 };
 typedef enum _optOrigin optOrigin;
 
