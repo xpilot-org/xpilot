@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.14 2001/05/17 17:01:19 bertg Exp $
+/* $Id: shot.c,v 5.15 2001/05/18 13:49:31 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -58,12 +58,6 @@ char shot_version[] = VERSION;
 #define MINI_MINE_SPREAD_TIME		18
 #define MINI_MINE_SPREAD_SPEED		8
 #define MINI_MISSILE_SPREAD_ANGLE	45
-
-#if 0
-extern unsigned SPACE_BLOCKS;
-
-extern int Rate(int winner, int loser);
-#endif
 
 #define CONFUSED_UPDATE_GRANULARITY	10
 #define CONFUSED_TIME			3
