@@ -1,4 +1,4 @@
-/* $Id: winConfig.c,v 1.1 2001/04/24 20:35:20 bertg Exp $
+/* $Id: winConfig.c,v 1.2 2001/05/04 08:41:07 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -21,6 +21,7 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
+#include <windows.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -31,16 +32,23 @@
 #include "config.h"
 #include "const.h"
 #include "error.h"
-
-
+#include "commonproto.h"
+#include "../paint.h"
+#include "keys.h"
+#include "../default.h"
+#include "winConfig.h"
+#include "winClient.h"
+#include "winXXPilot.h"
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: winConfig.c,v 1.1 2001/04/24 20:35:20 bertg Exp $";
+    "@(#)$Id: winConfig.c,v 1.2 2001/05/04 08:41:07 dik Exp $";
 #endif
 
 
 extern  char    **Argv;
 extern  int     Argc;
+
+const char*	winHelpFile;
 
 
 void Config_get_name(char *name)
@@ -128,24 +136,28 @@ void Config_get_profile_string(
 
 void Config_get_resource(
 	const char *resource,
-	const char *fallback,
 	char *result,
-	unsigned size)
+	unsigned size,
+	int* index)
 {
     unsigned		hash = String_hash(resource);
+	int	i;
 
-    for (i = 0;;) {
-	if (!strcmp(resource, options[i].name)) {
-	    *index = i;
-	    break;
-	}
-	if (++i >= NELEM(options)) {
-	    errno = 0;
-	    error("BUG: Can't find option \"%s\"", resource);
-	    exit(1);
-	}
+    for (i = 0;;)
+	{
+		if (!strcmp(resource, options[i].name))
+		{
+			*index = i;
+			break;
+		}
+		if (++i >= optionsCount)
+		{
+			errno = 0;
+			error("BUG: Can't find option \"%s\"", resource);
+			exit(1);
+		}
     }
-    Config_get_profile_string(resource, fallback, result, size);
+    Config_get_profile_string(resource, options[i].fallback, result, size);
 
 #if 0
     GetPrivateProfileString("Settings", resource, "", result, size, 

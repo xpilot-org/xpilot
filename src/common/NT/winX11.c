@@ -1,4 +1,4 @@
-/* $Id: winX11.c,v 5.1 2001/05/01 13:16:25 bertg Exp $
+/* $Id: winX11.c,v 5.2 2001/05/04 08:41:07 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -883,12 +883,6 @@ XDefineCursor(Display* d, Window w, Cursor c)
 int	DefaultDepth(Display* d, int screen)
 {
 	return(8);		// assume 256 colors (bad assumption but OK for now)
-}
-
-/*****************************************************************************/
-int XFlush(Display *display)
-{
-	return 0;
 }
 
 /*****************************************************************************/

@@ -1,4 +1,4 @@
-/* $Id: default.c,v 5.5 2001/04/25 17:53:10 bertg Exp $
+/* $Id: default.c,v 5.6 2001/05/04 08:41:06 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -64,6 +64,7 @@
 #include "commonproto.h"
 #include "portability.h"
 #include "talk.h"
+#include "default.h"
 
 
 char default_version[] = VERSION;
@@ -71,7 +72,7 @@ char default_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 5.5 2001/04/25 17:53:10 bertg Exp $";
+    "@(#)$Id: default.c,v 5.6 2001/05/04 08:41:06 dik Exp $";
 #endif
 
 #define DISPLAY_ENV	"DISPLAY"
@@ -128,14 +129,7 @@ extern char conf_soundfile_string[];
  * Help lines can span multiple lines, but for
  * the key help window only the first line is used.
  */
-struct option {
-    const char		*name;		/* option name */
-    const char		*noArg;		/* value for non-argument options */
-    const char		*fallback;	/* default value */
-    keys_t		key;		/* key if not KEY_DUMMY */
-    const char		*help;		/* user help (multiline) */
-    unsigned		hash;		/* option name hashed. */
-} options[] = {
+option options[] = {
     {
 	"help",
 	"Yes",
@@ -2044,8 +2038,9 @@ struct option {
     },
 };
 
+int optionsCount = NELEM(options);
 
-static unsigned String_hash(const char *s)
+unsigned String_hash(const char *s)
 {
     unsigned		hash = 0;
 
@@ -2184,7 +2179,7 @@ static int Find_resource(XrmDatabase db, const char *resource,
     return 0;
 
 #else	/* _WINDOWS */
-    Config_get_resource(resource, result, options[*index].fallback, size);
+    Config_get_resource(resource, result, size, index);
 
     return 1;
 #endif

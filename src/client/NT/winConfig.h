@@ -1,4 +1,4 @@
-/* $Id: winConfig.h,v 1.1 2001/04/24 20:35:20 bertg Exp $
+/* $Id: winConfig.h,v 1.2 2001/05/04 08:41:07 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -25,7 +25,7 @@
 /***************************************************************************\
 *  winConfig.h - Resources, defaults and stored configuration.
 * 
-*  $Id: winConfig.h,v 1.1 2001/04/24 20:35:20 bertg Exp $	
+*  $Id: winConfig.h,v 1.2 2001/05/04 08:41:07 dik Exp $	
 \***************************************************************************/
 
 #ifndef WIN_CONFIG_H
@@ -42,9 +42,9 @@ void Config_get_profile_string(
 	int size);
 void Config_get_resource(
 	const char *resource,
-	const char *fallback,
 	char *result,
-	unsigned size);
+	unsigned size,
+	int* index);
 char *Get_xpilotini_file(int level);
 
 #endif
