@@ -27,9 +27,10 @@
 #include "bit.h"
 #include "socklib.h"
 
+#define MAX_SELECT_FD	(sizeof(int) * 8 - 1)
+
 static connection_t	*Conn = NULL;
 static int		max_connections = 0;
-static const int	max_select_fd = sizeof(int) * 8 - 1;
 static setup_t		*Setup = NULL;
 static int		(*playing_receive[256])(int ind),
 			(*login_receive[256])(int ind);
@@ -81,6 +82,7 @@ static int Init_setup(void)
     }
     memset(mapdata, SETUP_SPACE, World.x * World.y);
     mapptr = mapdata;
+    errno = 0;
     for (x = 0; x < World.x; x++) {
 	for (y = 0; y < World.y; y++, mapptr++) {
 	    type = World.block[x][y];
@@ -108,14 +110,15 @@ static int Init_setup(void)
 		    case WORM_IN:     *mapptr = SETUP_WORM_IN; break;
 		    case WORM_OUT:    *mapptr = SETUP_WORM_OUT; break;
 		    default:
-			error("Wrong type of wormhole.");
+			error("Wrong type of wormhole (%d) at (%d,%d).",
+			    World.wormHoles[i].type, x, y);
 			free(mapdata);
 			return -1;
 		    }
 		    break;
 		}
 		if (i >= World.NumWormholes) {
-		    error("No wormhole for position %d,%d", x, y);
+		    error("No wormhole for position (%d,%d).", x, y);
 		    free(mapdata);
 		    return -1;
 		}
@@ -131,7 +134,7 @@ static int Init_setup(void)
 		    break;
 		}
 		if (i >= World.NumTreasures) {
-		    error("No treasure for position %d,%d", x, y);
+		    error("No treasure for position (%d,%d).", x, y);
 		    free(mapdata);
 		    return -1;
 		}
@@ -153,14 +156,15 @@ static int Init_setup(void)
 		    case DIR_DOWN:  *mapptr = SETUP_BASE_DOWN + team; break;
 		    case DIR_LEFT:  *mapptr = SETUP_BASE_LEFT + team; break;
 		    default:
-			error("Wrong direction of base.");
+			error("Wrong direction of base (%d) at (%d,%d).",
+			    World.base[i].dir, x, y);
 			free(mapdata);
 			return -1;
 		    }
 		    break;
 		}
 		if (i >= World.NumBases) {
-		    error("No treasure for position %d,%d", x, y);
+		    error("No treasure for position (%d,%d).", x, y);
 		    free(mapdata);
 		    return -1;
 		}
@@ -177,14 +181,15 @@ static int Init_setup(void)
 		    case DIR_DOWN:	*mapptr = SETUP_CANNON_DOWN; break;
 		    case DIR_LEFT:	*mapptr = SETUP_CANNON_LEFT; break;
 		    default:
-			error("Wrong direction of cannon.");
+			error("Wrong direction of cannon (%d) at (%d,%d).",
+			    World.cannon[i].dir, x, y);
 			free(mapdata);
 			return -1;
 		    }
 		    break;
 		}
 		if (i >= World.NumCannons) {
-		    error("No cannon for position %d,%d", x, y);
+		    error("No cannon for position (%d,%d).", x, y);
 		    free(mapdata);
 		    return -1;
 		}
@@ -199,13 +204,13 @@ static int Init_setup(void)
 		    break;
 		}
 		if (i >= World.NumChecks) {
-		    error("No check point for position %d,%d", x, y);
+		    error("No check point for position (%d,%d).", x, y);
 		    free(mapdata);
 		    return -1;
 		}
 		break;
 	    default:
-		error("Unknown map type (%d) at (%d,%d)", type, x, y);
+		error("Unknown map type (%d) at (%d,%d).", type, x, y);
 		*mapptr = SETUP_SPACE;
 		break;
 	    }
@@ -219,7 +224,7 @@ static int Init_setup(void)
 	size = Compress_map(mapdata, World.x * World.y);
 	if (size <= 0 || size >= World.x * World.y) {
 	    errno = 0;
-	    error("Map compression error");
+	    error("Map compression error (%d)", size);
 	    free(mapdata);
 	    return -1;
 	}
@@ -252,18 +257,28 @@ static int Init_setup(void)
     Setup->x = htons(World.x);
     Setup->y = htons(World.y);
     strncpy(Setup->name, World.name, sizeof(Setup->name) - 1);
+    Setup->name[sizeof(Setup->name) - 1] = '\0';
     strncpy(Setup->author, World.author, sizeof(Setup->author) - 1);
+    Setup->author[sizeof(Setup->author) - 1] = '\0';
 
     return 0;
 }
 
 void Init_receive(void)
 {
+    int			i;
+
+    for (i = 0; i < 256; i++) {
+	login_receive[i] = NULL;
+	playing_receive[i] = NULL;
+    }
+
     login_receive[PKT_PLAY]			= Receive_play;
     login_receive[PKT_QUIT]			= Receive_quit;
     login_receive[PKT_SEND_BUFSIZE]		= Receive_send_bufsize;
     login_receive[PKT_ACK]			= Receive_ack;
     login_receive[PKT_VERIFY]			= Receive_discard;
+
     playing_receive[PKT_PLAY]			= Receive_play;
     playing_receive[PKT_QUIT]			= Receive_quit;
     playing_receive[PKT_KEYBOARD]		= Receive_keyboard;
@@ -282,6 +297,10 @@ int Setup_net_server(int maxconn)
 {
     size_t	size;
 
+    signal(SIGPIPE, SIG_IGN);
+
+    Init_receive();
+
     if (Init_setup() == -1) {
 	return -1;
     }
@@ -291,17 +310,13 @@ int Setup_net_server(int maxconn)
      * the select(2) call minus those for stdin, stdout, stderr
      * and the contact socket.
      */
-    max_connections = MIN(max_select_fd - 4, maxconn);
+    max_connections = MIN(MAX_SELECT_FD - 4, maxconn);
     size = max_connections * sizeof(*Conn);
     if ((Conn = (connection_t *) malloc(size)) == NULL) {
 	error("Can't allocate memory for connections");
 	return -1;
     }
     memset(Conn, 0, size);
-
-    signal(SIGPIPE, SIG_IGN);
-
-    Init_receive();
 
     return 0;
 }
@@ -320,10 +335,6 @@ void Destroy_connection(int ind, char *file, int line)
     sock = connp->w.sock;
     ch = PKT_QUIT;
     write(sock, &ch, 1);
-    if (connp->state != CONN_CLOSING) {
-	connp->state = CONN_CLOSING;
-	shutdown(connp->w.sock, 0);
-    }
 #ifndef SILENT
     printf("Destroying connection (%s,%d) for %s=%s@%s|%s\n",
 	    file, line, connp->nick, connp->real, connp->host, connp->disp);
@@ -332,6 +343,7 @@ void Destroy_connection(int ind, char *file, int line)
     if (connp->id != -1) {
 	id = connp->id;
 	connp->id = -1;
+	Players[GetInd[id]]->conn = NOT_CONNECTED;
 	Delete_player(GetInd[id]);
     }
     if (connp->real != NULL) {
@@ -355,9 +367,7 @@ void Destroy_connection(int ind, char *file, int line)
     memset(connp, 0, sizeof(*connp));
     ch = PKT_QUIT;
     write(sock, &ch, 1);
-    if (SocketClose(sock) == -1) {
-	error("Error closing connection");
-    }
+    close(sock);
 }
 
 static int Make_port(void)
@@ -398,8 +408,16 @@ int Setup_connection(char *real, char *nick, char *disp, int team, char *host)
 		&& team == connp->team
 		&& strcmp(real, connp->real) == 0
 		&& strcmp(disp, connp->disp) == 0) {
+		/*
+		 * May happen for multi-homed hosts
+		 * and if previous packet got lost.
+		 */
+		login_in_progress = 1; 
 		return connp->my_port;
 	    } else {
+		/*
+		 * Nick already in use.
+		 */
 		return -1;
 	    }
 	}
@@ -444,12 +462,17 @@ int Setup_connection(char *real, char *nick, char *disp, int team, char *host)
 		return -1;
 	    }
 	}
-	if (sock >= max_select_fd) {
+	if (SetSocketNonBlocking(sock, 1) == -1) {
+	    error("Can't make socket non-blocking");
+	    close(sock);
+	    return -1;
+	}
+	if (sock >= MAX_SELECT_FD) {
 	    /* Not handled with our current oldfashioned use of select(2).
 	     * Tell the client that we're old and lazy. */
 	    errno = 0;
 	    error("Socket filedescriptor too big");
-	    SocketClose(sock);
+	    close(sock);
 	    return -1;
 	}
 #if SERVER_SEND_SIZE > 8 * 1024
@@ -462,41 +485,42 @@ int Setup_connection(char *real, char *nick, char *disp, int team, char *host)
 	    error("Can't set receive buffer size to %d", SERVER_RECV_SIZE + 16);
 	}
 #endif
-	if (SetSocketNonBlocking(sock, 1) == -1) {
-	    error("Can't make socket non-blocking");
-	    SocketClose(sock);
-	    return -1;
-	}
 	break;
     }
+
     connp->my_port = my_port;
+
     connp->w.sock = sock;
     connp->w.size = SERVER_SEND_SIZE;
     connp->w.buf = malloc(connp->w.size);
     connp->w.ptr = connp->w.buf;
     connp->w.len = 0;
     connp->w.state = SOCKBUF_WRITE | SOCKBUF_DGRAM;
+
     connp->r.sock = sock;
     connp->r.size = SERVER_RECV_SIZE;
     connp->r.buf = malloc(connp->r.size);
     connp->r.ptr = connp->r.buf;
     connp->r.len = 0;
     connp->r.state = SOCKBUF_READ | SOCKBUF_DGRAM;
+
     connp->c.sock = sock;
     connp->c.size = MAX_SOCKBUF_SIZE;
     connp->c.buf = malloc(connp->c.size);
     connp->c.ptr = connp->c.buf;
     connp->c.len = 0;
     connp->c.state = SOCKBUF_WRITE | SOCKBUF_READ | SOCKBUF_LOCK;
+
     connp->real = strdup(real);
     connp->nick = strdup(nick);
     connp->disp = strdup(disp);
     connp->team = team;
     connp->state = CONN_LISTENING;
     connp->start = loops;
-    connp->magic = rand() + my_port + sock;
+    connp->magic = rand() + my_port + sock + team + loops;
     connp->id = -1;
     connp->reliable_offset = 0;
+    connp->last_key_change = 0;
     connp->acks = 0;
     connp->setup = 0;
     strncpy(connp->host, host, sizeof(connp->host) - 1);
@@ -525,18 +549,19 @@ static int Handle_listening(int ind)
 			disp[MAX_DISP_LEN];
 
     if (connp->state != CONN_LISTENING) {
+	errno = 0;
 	error("Connection not in listening state");
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
     }
-    SetTimeout(0, 0);
-    if (SocketReadable(connp->r.sock) == 0) {
-	return 0;
-    }
     Sockbuf_clear(&connp->r);
+    errno = 0;
     n = DgramReceiveAny(connp->r.sock, connp->r.buf, connp->r.size);
     if (n <= 0) {
-	if (n != 0) {
+	if (errno == EWOULDBLOCK) {
+	    n = 0;
+	}
+	else if (n != 0) {
 	    error("Can't read first client packet");
 	    Destroy_connection(ind, __FILE__, __LINE__);
 	}
@@ -551,6 +576,8 @@ static int Handle_listening(int ind)
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
     }
+    errno = 0;
+    error("Connected to %s/%d", connp->host, connp->his_port);
     if (connp->r.ptr[0] != PKT_VERIFY) {
 	errno = 0;
 	error("First datagram not connecting (%d)", connp->r.ptr[0]);
@@ -601,6 +628,7 @@ static int Handle_accepted(int ind)
 			n;
 
     if (connp->state != CONN_ACCEPTED) {
+	errno = 0;
 	error("Connection not in accepted state");
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
@@ -614,15 +642,18 @@ static int Handle_accepted(int ind)
     }
     if (connp->r.buf[0] == PKT_VERIFY) {
 	if ((n = Send_reliable(ind)) <= 0) {
-	    error("Can't send verify reply (n=%d,state=%d)", n, connp->state);
+	    error("Can't send verify reply (n=%d,state=%02x)",
+		n, connp->state);
 	    return -1;
 	}
 	return 0;
     }
     if (connp->r.buf[0] != PKT_ACK) {
-	errno = 0;
-	error("Wrong packet type from client while in accepted state (%d)",
-	    connp->r.buf[0]);
+	if (connp->r.buf[0] != PKT_QUIT) {
+	    errno = 0;
+	    error("Bad packet from client while in accepted state (%d)",
+		connp->r.buf[0]);
+	}
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
     }
@@ -652,6 +683,7 @@ static int Handle_setup(int ind)
 			done;
 
     if (connp->state != CONN_SETUP) {
+	errno = 0;
 	error("Connection not in setup state");
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
@@ -665,8 +697,10 @@ static int Handle_setup(int ind)
     if (connp->r.len > 0) {
 	if (connp->r.buf[0] == PKT_VERIFY) {
 	    len = Send_reliable(ind);
-	    if (len <= 0) {
-		error("Can't send verify reply (len=%d,state=%d)", len, connp->state);
+	    if (len == -1) {
+		errno = 0;
+		error("Can't send verify reply (len=%d,state=%02x)",
+		    len, connp->state);
 	    }
 	    return (len > 0) ? 0 : len;
 	}
@@ -675,6 +709,10 @@ static int Handle_setup(int ind)
 	    if (len == -1) {
 		return -1;
 	    }
+	}
+	if (connp->r.buf[0] == PKT_QUIT) {
+	    Destroy_connection(ind, __FILE__, __LINE__);
+	    return -1;
 	}
     }
     if (connp->setup < Setup->setup_size) {
@@ -698,7 +736,8 @@ static int Handle_setup(int ind)
 	}
 	len = Send_reliable(ind);
 	if (len <= 0) {
-	    error("Can't send setup (len=%d,state=%d)", len, connp->state);
+	    error("Can't send setup (len=%d,state=%02x)",
+		len, connp->state);
 	}
 	return (len > 0) ? 0 : len;
     }
@@ -714,13 +753,15 @@ static int Handle_setup(int ind)
     if (connp->c.len != 0) {
 	len = Send_reliable(ind);
 	if (len <= 0) {
-	    error("Can't resend setup (len=%d,state=%d)", len, connp->state);
+	    error("Can't resend setup (len=%d,state=%02x)",
+		len, connp->state);
 	}
 	return (len > 0) ? 0 : len;
     }
 
     connp->state = CONN_LOGIN;
     connp->start = loops;
+
     return 0;
 }
 
@@ -770,7 +811,6 @@ static int Handle_login(int ind)
     strcpy(pl->name, connp->nick);
     strcpy(pl->realname, connp->real);
     strcpy(pl->dispname, connp->host);
-    pl->disp_type = (DT_IS_DISPLAY | DT_HAVE_COLOR | DT_HAVE_PLANES);
     if (connp->team != TEAM_NOT_SET) {
 	pl->team = connp->team;
     }
@@ -783,7 +823,7 @@ static int Handle_login(int ind)
     connp->id = Id++;
     pl->conn = ind;
     memset(pl->last_keyv, 0, sizeof(pl->last_keyv));
-    memset(pl->prev_keyv, 0, sizeof(pl->last_keyv));
+    memset(pl->prev_keyv, 0, sizeof(pl->prev_keyv));
     pl->key_changed = 0;
 
     connp->state = CONN_PLAYING;
@@ -792,14 +832,15 @@ static int Handle_login(int ind)
     Send_reply(ind, PKT_PLAY, PKT_SUCCESS);
     if ((n = Send_reliable(ind)) <= 0) {
 	if (n <= 0) {
-	    error("Can't send play reply (n=%d,state=%d)", n, connp->state);
+	    error("Can't send play reply (n=%d,state=%02x)",
+		n, connp->state);
 	}
 	return -1;
     }
 
 #ifndef	SILENT
-    printf("%s (%d, %s) starts at startpos %d.\n",
-	   pl->name, NumPlayers, pl->realname, pl->home_base);
+    printf("%s (%d, %s@%s|%s) starts at startpos %d.\n", pl->name,
+	NumPlayers, pl->realname, connp->host, connp->disp, pl->home_base);
 #endif
 
     /* Tell him about all the others. */
@@ -829,10 +870,7 @@ static int Handle_login(int ind)
     }
     Set_message(msg);
 
-    if ((n = Send_reliable(ind)) <= 0) {
-	if (n <= 0) {
-	    error("Can't send play reply (n=%d,state=%d)", n, connp->state);
-	}
+    if (Send_reliable(ind) == -1) {
 	return -1;
     }
 
@@ -846,45 +884,113 @@ static int Handle_input(int ind)
 			type,
 			result;
 
-    if (connp->state == CONN_LOGIN) {
-	receive_tbl = &login_receive[0];
-    }
-    else if (connp->state == CONN_PLAYING) {
+    if (connp->state == CONN_PLAYING) {
 	receive_tbl = &playing_receive[0];
+    }
+    else if (connp->state == CONN_LOGIN) {
+	receive_tbl = &login_receive[0];
     } else {
-	error("Connection not ready for packet input");
+	errno = 0;
+	error("Connection not ready for input (%02x)", connp->state);
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
     }
-    for (;;) {
-	Sockbuf_clear(&connp->r);
-	if (Sockbuf_read(&connp->r) == -1) {
+    Sockbuf_clear(&connp->r);
+    if (Sockbuf_read(&connp->r) == -1) {
+	Destroy_connection(ind, __FILE__, __LINE__);
+	return -1;
+    }
+    while (connp->r.ptr < connp->r.buf + connp->r.len) {
+	type = (connp->r.ptr[0] & 0xFF);
+	if (receive_tbl[type] == NULL) {
+	    error("Unknown packet type (%d)", type);
 	    Destroy_connection(ind, __FILE__, __LINE__);
 	    return -1;
 	}
-	if (connp->r.len <= 0) {
+	result = (*receive_tbl[type])(ind);
+	if (result == -1) {
+	    return -1;
+	}
+	if (result == 2) {
+	    return 1;
+	}
+	if (result == 0) {
+	    /* Incomplete client packet */
+	    /* Drop rest of packet */
+	    Sockbuf_clear(&connp->r);
 	    break;
 	}
-	while (connp->r.ptr < connp->r.buf + connp->r.len) {
-	    type = (*connp->r.ptr & 0xFF);
-	    if (receive_tbl[type] == NULL) {
-		error("Unknown packet type %d from %s=%s@%s|%s", type,
-		    connp->nick, connp->real, connp->host, connp->disp);
-		Destroy_connection(ind, __FILE__, __LINE__);
-		return -1;
-	    } else {
-		result = (*receive_tbl[type])(ind);
-		if (result == -1) {
-		    return -1;
-		}
-		if (result == 2) {
-		    return 1;
-		}
-		if (result == 0) {
-		    /* Drop rest of packet */
-		    break;
+    }
+    return 0;
+}
+
+int Check_for_connection_bugs(void)
+{
+    int			i;
+    connection_t	*connp;
+    player		*pl;
+
+    /*
+     * Check for some nasty bugs that occur only infrequently.
+     */
+    for (i = 0; i < max_connections; i++) {
+	connp = &Conn[i];
+	if (connp->state == CONN_FREE) {
+	    continue;
+	}
+	if (connp->r.size != SERVER_RECV_SIZE
+	    || connp->w.size != SERVER_SEND_SIZE
+	    || connp->c.size != MAX_SOCKBUF_SIZE) {
+	    errno = 0;
+	    error("Bad socket buffer size (%d,%d,%d)",
+		connp->r.size, connp->w.size, connp->c.size);
+	    Destroy_connection(i, __FILE__, __LINE__);
+	    continue;
+	}
+	if (connp->state == CONN_PLAYING) {
+	    pl = Players[GetInd[connp->id]];
+	    if (pl->conn != i) {
+		if (pl->conn == NOT_CONNECTED) {
+		    errno = 0;
+		    error("Player not connected");
+		    Destroy_connection(i, __FILE__, __LINE__);
+		    continue;
+		} else {
+		    errno = 0;
+		    error("Player badly connected (%d,%d)",
+			connp->id, pl->conn);
+		    connp->id = -1;
+		    Destroy_connection(i, __FILE__, __LINE__);
+		    continue;
 		}
 	    }
+	}
+    }
+    for (i = NumPlayers - 1; i >= 0; i--) {
+	pl = Players[i];
+	if (pl->conn == NOT_CONNECTED) {
+	    continue;
+	}
+	if (pl->conn < 0 || pl->conn >= max_connections) {
+	    errno = 0;
+	    error("Bad player connection index (%d,%d)", i, pl->conn);
+	    pl->conn = NOT_CONNECTED;
+	    continue;
+	}
+	connp = &Conn[pl->conn];
+	if (connp->state != CONN_PLAYING) {
+	    errno = 0;
+	    error("Bad player connection state (%d,%d)",
+		i, connp->state);
+	    Destroy_connection(pl->conn, __FILE__, __LINE__);
+	    continue;
+	}
+	if (connp->id != pl->id) {
+	    errno = 0;
+	    error("Bad player id (%d,%d,%d)", i, pl->id, connp->id);
+	    pl->conn = NOT_CONNECTED;
+	    Destroy_connection(pl->conn, __FILE__, __LINE__);
+	    continue;
 	}
     }
     return 0;
@@ -895,43 +1001,81 @@ int Check_client_input(void)
     int			i,
 			n,
 			max,
-			rfds;
+			sock,
+			fd_mask,
+			save_mask,
+			num_input = 0,
+			input_fd[MAX_SELECT_FD + 1],
+			input_ind[MAX_SELECT_FD + 1];
     connection_t	*connp;
     struct timeval	tv;
+    char		msg[MSG_LEN];
+
+    Check_for_connection_bugs();
 
     max = -1;
-    rfds = 0;
+    fd_mask = 0;
     for (i = 0; i < max_connections; i++) {
 	connp = &Conn[i];
-	if (connp->state == CONN_PLAYING) {
-	    rfds |= (1 << connp->r.sock);
-	    if (connp->r.sock > max) {
-		max = connp->r.sock;
-	    }
+	if (connp->state != CONN_PLAYING) {
+	    continue;
 	}
-	else if (connp->state == CONN_CLOSING) {
+	if (loops - connp->start > CONNECTION_TIMEOUT) {
+	    /*
+	     * Timeout this fellow if we haven't heard a single thing
+	     * from him for a long time.
+	     */
+	    sprintf(msg, "%s mysteriously disappeared!?", connp->nick);
+	    Set_message(msg);
 	    Destroy_connection(i, __FILE__, __LINE__);
+	    continue;
 	}
-    }
-    tv.tv_sec = 0;
-    tv.tv_usec = 0;
-    while ((n = select(max + 1, &rfds, NULL, NULL, &tv)) == -1) {
-	if (errno != EINTR) {
-	    error("Select error checking input");
-	    return -1;
+	sock = connp->r.sock;
+	SET_BIT(fd_mask, 1 << sock);
+	if (sock > max) {
+	    max = sock;
 	}
+	input_fd[num_input] = sock;
+	input_ind[num_input] = i;
+	num_input++;
     }
-    if (n == 0) {
+    if (num_input == 0) {
+	/* Possible if server is in RawMode */
 	return 0;
     }
-    for (i = 0; n > 0 && i < max_connections; i++) {
-	connp = &Conn[i];
-	if (connp->state == CONN_PLAYING) {
-	    if ((rfds & (1 << connp->r.sock)) != 0) {
-		Handle_input(i);
-		n--;
-		if (Players[GetInd[connp->id]]->key_changed) {
-		    Handle_keyboard(GetInd[connp->id]);
+    for (save_mask = fd_mask;; fd_mask = save_mask) {
+	tv.tv_sec = 0;
+	tv.tv_usec = 0;
+	n = select(max + 1, &fd_mask, NULL, NULL, &tv);
+	if (n == -1) {
+	    if (errno != EINTR) {
+		error("Select error checking input");
+		return -1;
+	    }
+	    /* Interrupted */
+	    continue;
+	}
+	if (n == 0) {
+	    /* No input */
+	    break;
+	}
+	for (i = 0; i < num_input; i++) {
+	    if (BIT(fd_mask, 1 << input_fd[i])) {
+		CLR_BIT(fd_mask, 1 << input_fd[i]);
+		connp = &Conn[input_ind[i]];
+		connp->start = loops;
+		if (Handle_input(input_ind[i]) == -1
+		    || connp->state != CONN_PLAYING) {
+		    CLR_BIT(save_mask, 1 << input_fd[i]);
+		    if (i < num_input - 1) {
+			input_fd[i] = input_fd[num_input - 1];
+			input_ind[i] = input_ind[num_input - 1];
+			i--;
+		    }
+		    num_input--;
+		}
+		if (--n <= 0) {
+		    break;
 		}
 	    }
 	}
@@ -941,7 +1085,8 @@ int Check_client_input(void)
 
 int Check_new_connections(void)
 {
-    int			i;
+    int			i,
+			num_logins = 0;
     connection_t	*connp;
 
     login_in_progress = 0;
@@ -956,13 +1101,11 @@ int Check_new_connections(void)
 	}
 	if (loops - connp->start > CONNECTION_TIMEOUT) {
 	    errno = 0;
-	    error("Connection timed out (%d) for %s=%s@%s|%s", connp->state,
+	    error("Connection timed out (%02x) for %s=%s@%s|%s", connp->state,
 		connp->nick, connp->real, connp->host, connp->disp);
 	    Destroy_connection(i, __FILE__, __LINE__);
 	    continue;
 	}
-
-	login_in_progress = 1;
 
 	if (connp->state == CONN_SETUP) {
 	    Handle_setup(i);
@@ -974,20 +1117,40 @@ int Check_new_connections(void)
 	    Handle_accepted(i);
 	}
 	else if (connp->state == CONN_LOGIN) {
-	    if (Handle_input(i) > 0) {
-		/* no more than one login per timeframe in order
-		 * to prevent noticeable delay in the game. */
-		return 2;
+	    /*
+	     * No more than one login per timeframe in order
+	     * to prevent noticeable delay in the game.
+	     */
+	    if (num_logins == 0
+		&& Handle_input(i) > 0) {
+		num_logins++;
 	    }
+	} else {
+	    errno = 0;
+	    error("Unknown connection state (%02x) for %s=%s@%s|%s",
+		connp->state,
+		connp->nick, connp->real, connp->host, connp->disp);
+	    Destroy_connection(i, __FILE__, __LINE__);
+	    continue;
 	}
 
-	if (connp->c.len > 0
-	    && loops - connp->last_send_loops >= FPS) {
-	    Send_reliable(i);
+	/*
+	 * If this player is still trying to log in
+	 * and either he doesn't have any pending reliable data
+	 * or it isn't time to send it yet
+	 * or the send doesn't fail
+	 * then we have a pending log in going on.  Phew!
+	 */
+	if (connp->state != CONN_FREE
+	    && connp->state != CONN_PLAYING
+	    && (connp->c.len <= 0
+	    || loops - connp->last_send_loops < FPS
+	    || Send_reliable(i) != -1)) {
+	    login_in_progress = 1;
 	}
     }
 
-    return 0;
+    return (num_logins > 0) ? 1 : 0;
 }
 
 int Send_reply(int ind, int replyto, int result)
@@ -1000,10 +1163,7 @@ int Send_reply(int ind, int replyto, int result)
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
     }
-    if (n == 0) {
-	return -1;
-    }
-    return 0;
+    return n;
 }
 
 int Send_self(int ind,
@@ -1034,16 +1194,41 @@ int Send_self(int ind,
 
 int Send_leave(int ind, int id)
 {
+    connection_t	*connp = &Conn[ind];
+
+    if (connp->state != CONN_PLAYING) {
+	errno = 0;
+	error("Connection not ready for leave info (%d,%d)",
+	    connp->state, connp->id);
+	return 0;
+    }
     return Packet_printf(&Conn[ind].c, "%c%hd", PKT_LEAVE, id);
 }
 
 int Send_war(int ind, int robot_id, int killer_id)
 {
-    return Packet_printf(&Conn[ind].c, "%c%hd%hd", PKT_WAR, robot_id, killer_id);
+    connection_t	*connp = &Conn[ind];
+
+    if (connp->state != CONN_PLAYING) {
+	errno = 0;
+	error("Connection not ready for war declaration (%d,%d)",
+	    connp->state, connp->id);
+	return 0;
+    }
+    return Packet_printf(&Conn[ind].c, "%c%hd%hd",
+	PKT_WAR, robot_id, killer_id);
 }
 
 int Send_player(int ind, int id, int team, int mychar, char *name)
 {
+    connection_t	*connp = &Conn[ind];
+
+    if (connp->state != CONN_PLAYING) {
+	errno = 0;
+	error("Connection not ready for player info (%d,%d)",
+	    connp->state, connp->id);
+	return 0;
+    }
     return Packet_printf(&Conn[ind].c, "%c%hd%c%c%s", PKT_PLAYER,
 	id, team, mychar, name);
 }
@@ -1056,6 +1241,14 @@ int Send_score(int ind, int id, int score, int life)
 
 int Send_base(int ind, int id, int num)
 {
+    connection_t	*connp = &Conn[ind];
+
+    if (connp->state != CONN_PLAYING) {
+	errno = 0;
+	error("Connection not ready for base info (%d,%d)",
+	    connp->state, connp->id);
+	return 0;
+    }
     return Packet_printf(&Conn[ind].c, "%c%hd%hu", PKT_BASE, id, num);
 }
 
@@ -1162,6 +1355,14 @@ int Send_damaged(int ind, int damaged)
 
 int Send_message(int ind, char *msg)
 {
+    connection_t	*connp = &Conn[ind];
+
+    if (connp->state != CONN_PLAYING) {
+	errno = 0;
+	error("Connection not ready for message (%d,%d)",
+	    connp->state, connp->id);
+	return 0;
+    }
     if (strlen(msg) >= MSG_LEN) {
 	errno = 0;
 	error("Output message too big (%s)", msg);
@@ -1183,17 +1384,21 @@ int Send_message(int ind, char *msg)
 int Send_start_of_frame(int ind)
 {
     connection_t	*connp = &Conn[ind];
-    int			n;
 
     if (connp->state != CONN_PLAYING) {
+	errno = 0;
+	error("Connection not ready for frame (%d,%d)",
+	    connp->state, connp->id);
 	return -1;
     }
+    /*
+     * We tell the client which frame number this is and
+     * which keyboard update we have last received.
+     */
     Sockbuf_clear(&connp->w);
-    if ((n = Packet_printf(&connp->w, "%c%ld", PKT_START, loops)) == -1) {
+    if (Packet_printf(&connp->w, "%c%ld%c", PKT_START,
+		      loops, connp->last_key_change) <= 0) {
 	Destroy_connection(ind, __FILE__, __LINE__);
-	return -1;
-    }
-    if (n == 0) {
 	return -1;
     }
 
@@ -1204,28 +1409,19 @@ int Send_end_of_frame(int ind)
 {
     connection_t	*connp = &Conn[ind];
     int			n;
-    static int		max = 1024, avg, count;
 
     if ((n = Packet_printf(&connp->w, "%c%ld", PKT_END, loops)) == -1) {
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
     }
-
-#ifndef SILENT
-    /* maintain a few statistics */
-    avg += connp->w.len;
-    count++;
-    if (connp->w.len > max) {
-	max = connp->w.len;
-	/* just curious */
-	errno = 0;
-	error("Max frame size = %d, avg = %d", max, avg / count);
+    if (n == 0) {
+	/*
+	 * Frame update size exceeded buffer size.
+	 * Drop this packet.
+	 */
+	Sockbuf_clear(&connp->w);
+	return 0;
     }
-    else if (max > 1024) {
-	max--;
-    }
-#endif
-
     if (connp->c.len > 0) {
 	if (Send_reliable(ind) == -1) {
 	    return -1;
@@ -1274,20 +1470,36 @@ int Receive_keyboard(int ind)
 {
     connection_t	*connp = &Conn[ind];
     player		*pl;
+    unsigned char	change;
 
-    if (connp->r.ptr - connp->r.buf > connp->r.len - (KEYBOARD_SIZE + 1)) {
+    if (connp->r.ptr + KEYBOARD_SIZE + 2 - connp->r.buf > connp->r.len) {
+	/*
+	 * Incomplete client packet.
+	 */
 	return 0;
     }
     connp->r.ptr++;
-    pl = Players[GetInd[connp->id]];
-    memcpy(pl->last_keyv, connp->r.ptr, sizeof(pl->last_keyv));
+    change = *connp->r.ptr++;
+    if (change > connp->last_key_change
+	|| connp->last_key_change - change > 128) {
+	connp->last_key_change = change;
+	pl = Players[GetInd[connp->id]];
+	memcpy(pl->last_keyv, connp->r.ptr, sizeof(pl->last_keyv));
+	pl->key_changed = 1;
+	Handle_keyboard(GetInd[connp->id]);
+    }
     connp->r.ptr += sizeof(pl->last_keyv);
-    pl->key_changed = 1;
+
     return 1;
 }
 
 int Receive_quit(int ind)
 {
+    connection_t	*connp = &Conn[ind];
+
+    errno = 0;
+    error("Got quit packet from %s=%s@%s|%s",
+	connp->nick, connp->real, connp->host, connp->disp);
     Destroy_connection(ind, __FILE__, __LINE__);
     return -1;
 }
@@ -1335,6 +1547,7 @@ int Receive_play(int ind)
 	errno = 0;
 	error("Erroneous data in w buffer");
 	if (Sockbuf_flush(&connp->w) == -1) {
+	    Destroy_connection(ind, __FILE__, __LINE__);
 	    return -1;
 	}
     }
@@ -1391,6 +1604,16 @@ int Receive_power(int ind)
 
 int Send_reliable(int ind)
 {
+    /*
+     * Things to do:
+     * Make an estimated roundtrip time with backoff mechanism.
+     * Use the following formula for estimating the rountrip deviation:
+     *		n = 3;
+     *		diff = sample - old_rtt;
+     *		rtt = old_rtt - (diff >> n);
+     *		dev = old_dev + ((|diff| - old_dev) >> n);
+     * See Comer's "Internetworking with TCP/IP" for details.
+     */
     connection_t	*connp = &Conn[ind];
     char		*read_buf;
     int			i,
@@ -1520,7 +1743,7 @@ int Receive_discard(int ind)
     connection_t	*connp = &Conn[ind];
 
     errno = 0;
-    error("Discarding packet %d while in state %d",
+    error("Discarding packet %d while in state %02x",
 	connp->r.ptr[0], connp->state);
     connp->r.ptr = connp->r.buf + connp->r.len;
 

@@ -82,7 +82,11 @@ int Sockbuf_advance(sockbuf_t *sbuf, int len)
 	sbuf->len = 0;
 	sbuf->ptr = sbuf->buf;
     } else {
+#if __sun__
+	bcopy(sbuf->buf + len, sbuf->buf, sbuf->len - len);
+#else
 	memmove(sbuf->buf, sbuf->buf + len, sbuf->len - len);
+#endif
 	sbuf->len -= len;
 	if (sbuf->ptr - sbuf->buf <= len) {
 	    sbuf->ptr = sbuf->buf;
@@ -100,7 +104,10 @@ int Sockbuf_flush(sockbuf_t *sbuf)
 
     if (BIT(sbuf->state, SOCKBUF_WRITE) == 0) {
 	errno = 0;
-	error("No flush on non-writable socket buffer (0x%02x)", sbuf->state);
+	error("No flush on non-writable socket buffer");
+	error("(state=%02x,buf=%08x,ptr=%08x,size=%d,len=%d,sock=%d)",
+	    sbuf->state, sbuf->buf, sbuf->ptr, sbuf->size, sbuf->len,
+	    sbuf->sock);
 	return -1;
     }
     if (BIT(sbuf->state, SOCKBUF_LOCK) != 0) {
@@ -117,6 +124,24 @@ int Sockbuf_flush(sockbuf_t *sbuf)
 	}
 	return 0;
     }
+
+#ifndef SILENT
+    /* maintain a few statistics */
+    {
+	static int		max = 1024, avg, count;
+
+	avg += sbuf->len;
+	count++;
+	if (sbuf->len > max) {
+	    max = sbuf->len;
+	    printf("Max packet = %d, avg = %d\n", max, avg / count);
+	}
+	else if (max > 1024 && (count & 0x03) == 0) {
+	    max--;
+	}
+    }
+#endif
+
     if (BIT(sbuf->state, SOCKBUF_DGRAM) != 0) {
 	errno = 0;
 	i = 0;
@@ -131,13 +156,19 @@ int Sockbuf_flush(sockbuf_t *sbuf)
 		continue;
 	    }
 	    if (errno == EWOULDBLOCK) {
+		Sockbuf_clear(sbuf);
 		return 0;
 	    }
+#if 0
 	    if (errno == ECONNREFUSED) {
+		error("Send refused");
+		Sockbuf_clear(sbuf);
 		return -1;
 	    }
+#endif
 	    if (++i > MAX_SOCKBUF_RETRIES) {
 		error("Can't send on socket");
+		Sockbuf_clear(sbuf);
 		return -1;
 	    }
 	    error("send (%d)", i);
@@ -214,9 +245,12 @@ int Sockbuf_read(sockbuf_t *sbuf)
 	Sockbuf_advance(sbuf, sbuf->ptr - sbuf->buf);
     }
     if ((max = sbuf->size - sbuf->len) <= 0) {
-	errno = 0;
-	error("Read socket buffer not big enough (%d,%d)",
-	    sbuf->size, sbuf->len);
+	static int before;
+	if (before++ == 0) {
+	    errno = 0;
+	    error("Read socket buffer not big enough (%d,%d)",
+		sbuf->size, sbuf->len);
+	}
 	return -1;
     }
     if (BIT(sbuf->state, SOCKBUF_DGRAM) != 0) {
@@ -235,9 +269,12 @@ int Sockbuf_read(sockbuf_t *sbuf)
 	    if (errno == EWOULDBLOCK) {
 		return 0;
 	    }
+#if 0
 	    if (errno == ECONNREFUSED) {
+		error("Receive refused");
 		return -1;
 	    }
+#endif
 	    if (++i > MAX_SOCKBUF_RETRIES) {
 		error("Can't recv on socket");
 		return -1;
@@ -328,11 +365,12 @@ int Packet_printf(va_alist)
 	    failure = 2;
 	}
 	if (sbuf->size < sbuf->len + MAX_PACKET_SIZE) {
-#ifndef SILENT
-	    errno = 0;
-	    error("Write socket buffer not big enough (%d,%d,%s)",
-		sbuf->size, sbuf->len, fmt);
-#endif
+	    static int before;
+	    if (before++ == 0) {
+		errno = 0;
+		error("Write socket buffer not big enough (%d,%d,\"%s\")",
+		    sbuf->size, sbuf->len, fmt);
+	    }
 	    fmt = "";
 	}
     }

@@ -25,7 +25,7 @@
 
 int			scoresChanged = 0;
 int			RadarHeight = 0;
-extern setup_t		*Setup = 0;
+setup_t			*Setup = 0;
 
 client_t		client;
 
@@ -454,14 +454,12 @@ int Handle_war(int robot_id, int killer_id)
 
     if ((robot = Other_by_id(robot_id)) == NULL) {
 	errno = 0;
-	error("Can't update war for non-existing player (%d,%d)",
-	      robot_id, killer_id);
+	error("Can't update war for non-existing player (%d,%d)", robot_id, killer_id);
 	return 0;
     }
     if ((killer = Other_by_id(killer_id)) == NULL) {
 	errno = 0;
-	error("Can't update war against non-existing player (%d,%d)",
-	      robot_id, killer_id);
+	error("Can't update war against non-existing player (%d,%d)", robot_id, killer_id);
 	return 0;
     }
     robot->war_id = killer_id;
@@ -477,8 +475,7 @@ int Handle_score(int id, int score, int life)
 
     if ((other = Other_by_id(id)) == NULL) {
 	errno = 0;
-	error("Can't update score for non-existing player %d,%d,%d",
-	      id, score, life);
+	error("Can't update score for non-existing player %d,%d,%d", id, score, life);
 	return 0;
     }
     else if (other->score != score
@@ -551,18 +548,28 @@ void Client_score_table()
     scoresChanged = 0;
 }
 
-int Client_init(char *server, char *real, char *nick, char *display, int team)
+int Client_defaults(char *display, char *real, char *nick, int *team)
 {
     memset(&client, 0, sizeof client);
+    strncpy(client.realname, real, sizeof(client.realname) - 1);
+    strncpy(client.name, nick, sizeof(client.name) - 1);
+    client.team = *team;
     if ((client.disp = XOpenDisplay(display)) == NULL) {
 	error("Can't open display %s", display);
 	return -1;
     }
     Get_defaults(&client);
-    strncpy(client.servername, server, sizeof(client.servername));
-    strncpy(client.realname, real, sizeof(client.realname));
-    strncpy(client.name, nick, sizeof(client.name));
-    client.team = team;
+    strcpy(nick, client.name);
+    *team = client.team;
+    return 0;
+}
+
+int Client_init(char *server)
+{
+    Make_table();
+    Make_ships();
+
+    strncpy(client.servername, server, sizeof(client.servername) - 1);
 
     return 0;
 }

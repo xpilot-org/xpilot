@@ -1,5 +1,6 @@
 #include <unistd.h>
 #include <sys/types.h>
+#include <sys/param.h>
 #if defined(__hpux)
 #include <time.h>
 #else
@@ -22,21 +23,38 @@
 #include "pack.h"
 #include "draw.h"
 
+/*
+ * Exported variables.
+ */
+setup_t			*Setup;
+
+/*
+ * Local variables.
+ */
 static sockbuf_t	rbuf,
 			cbuf,
 			wbuf;
-static unsigned long	reliable_offset;
-setup_t			*Setup;
 static int		ack_pending,
+			ignore_frame,
 			(*receive_tbl[256])(void),
 			(*reliable_tbl[256])(void);
 static unsigned		magic;
 static long		last_loops,
+			last_key_change,
+			last_key_ack,
 			last_keyboard_update,
-			ignore_frame;
+			last_send_anything;
+static unsigned long	reliable_offset;
 
 static void Receive_init(void)
 {
+    int			i;
+
+    for (i = 0; i < 256; i++) {
+	receive_tbl[i] = NULL;
+	reliable_tbl[i] = NULL;
+    }
+
     receive_tbl[PKT_START]	= Receive_start;
     receive_tbl[PKT_END]	= Receive_end;
     receive_tbl[PKT_SELF]	= Receive_self;
@@ -110,12 +128,12 @@ static int Uncompress_map(void)
 	}
 	while (p < cmp) {
 	    count = *cmp--;
-	    *cmp &= ~SETUP_COMPRESSED;
-	    if (count < 2 || count > 255) {
+	    if (count < 2) {
 		errno = 0;
 		error("Map compress count error %d", count);
 		return -1;
 	    }
+	    *cmp &= ~SETUP_COMPRESSED;
 	    for (i = 0; i < count; i++) {
 		*ump-- = *cmp;
 	    }
@@ -129,6 +147,7 @@ static int Uncompress_map(void)
 	}
     }
     if (ump != cmp) {
+	errno = 0;
 	error("map uncompress error (%d,%d)",
 	    cmp - Setup->map_data, ump - Setup->map_data);
 	return -1;
@@ -139,17 +158,24 @@ static int Uncompress_map(void)
 
 static int Check_packet_type(sockbuf_t *sbuf)
 {
-    if (sbuf->len >= sizeof(core_pack_t)
-	&& ((core_pack_t *)sbuf->ptr)->magic == MAGIC) {
+    if (sbuf->ptr != sbuf->buf) {
 	errno = 0;
-	error("Got PACK packet (type=0x%x,status=%d)",
-	    ((core_pack_t *)sbuf->ptr)->type,
-	    ((core_pack_t *)sbuf->ptr)->status);
-	/*
-	 * Drop packet.
-	 */
+	error("Check packet type bad pointers (%d)", sbuf->ptr - sbuf->buf);
+	/* Clear buffer and drop packet too. */
 	Sockbuf_clear(sbuf);
 	return 0;
+    }
+    if (sbuf->len >= sizeof(core_pack_t)) {
+	core_pack_t *core = (core_pack_t *) sbuf->buf;
+	if (ntohl(core->magic) == MAGIC) {
+	    errno = 0;
+	    error("Got PACK packet (type=0x%x,status=%d)",
+		core->type,
+		core->status);
+	    /* Drop packet. */
+	    Sockbuf_clear(sbuf);
+	    return 0;
+	}
     }
     return (sbuf->len > 0);
 }
@@ -164,7 +190,6 @@ int Net_setup(void)
 			retries;
     char		*ptr;
 
-    printf("Net setup\n");
     if ((Setup = (setup_t *) malloc(sizeof(setup_t))) == NULL) {
 	error("No memory for setup data");
 	return -1;
@@ -191,14 +216,21 @@ int Net_setup(void)
 	    }
 	    if (rbuf.len > 0) {
 		if (rbuf.ptr[0] != PKT_RELIABLE) {
-		    errno = 0;
-		    error("Not a reliable packet (%d) in setup",
-			rbuf.ptr[0]);
-		    return -1;
+		    if (rbuf.ptr[0] == PKT_QUIT) {
+			errno = 0;
+			error("Server closed connection");
+			return -1;
+		    } else {
+			errno = 0;
+			error("Not a reliable packet (%d) in setup",
+			    rbuf.ptr[0]);
+			return -1;
+		    }
 		}
 		if (Receive_reliable() == -1) {
-		    errno = 0;
-		    error("Can't receive reliable data in setup");
+		    return -1;
+		}
+		if (Sockbuf_flush(&wbuf) == -1) {
 		    return -1;
 		}
 	    }
@@ -208,90 +240,89 @@ int Net_setup(void)
 	    if (cbuf.len > 0) {
 		continue;
 	    }
-	    for (retries = 0;;) {
-		if (++retries > 10) {
+	    for (retries = 0;; retries++) {
+		if (retries >= 10) {
 		    errno = 0;
 		    error("Can't read setup after %d retries (todo=%d,left=%d)",
 			retries, todo, cbuf.len - (cbuf.ptr - cbuf.buf));
 		    return -1;
 		}
-		SetTimeout(1, 0);
-		if (SocketReadable(rbuf.sock) == 0) {
-		    continue;
-		}
-		if (Sockbuf_read(&rbuf) == -1) {
-		    error("Can't read all setup data");
-		    return -1;
-		}
-		Check_packet_type(&rbuf);
-		if (rbuf.len == 0) {
-		    continue;
-		}
-		break;
-	    }
-	    continue;
-	}
-	if (todo == 0) {
-	    if (state == 0) {
-		Setup->setup_size = ntohl(Setup->setup_size);
-		Setup->map_data_len = ntohl(Setup->map_data_len);
-		Setup->map_order = ntohs(Setup->map_order);
-		Setup->frames_per_second = ntohs(Setup->frames_per_second);
-		Setup->lives = ntohs(Setup->lives);
-		Setup->mode = ntohl(Setup->mode);
-		Setup->x = ntohs(Setup->x);
-		Setup->y = ntohs(Setup->y);
-		if (Setup->setup_size <= sizeof(setup_t)) {
-		    error("Got bad setup size from server");
-		    return -1;
-		}
-		if (Setup->map_data_len != Setup->setup_size - sizeof(setup_t)) {
-		    error("Got bad map length from server (%d,%d,%d,%d)",
-			Setup->map_data_len, Setup->setup_size,
-			sizeof(setup_t), sizeof(Setup->map_data));
-		    free(Setup);
-		    return -1;
-		}
-		if (Setup->map_data_len > Setup->x * Setup->y) {
-		    error("Map is compressed bigger than uncompressed"
-			" (%d,%d,%d)",
-			Setup->map_data_len, Setup->x, Setup->y);
-		    free(Setup);
-		    return -1;
-		}
-		if (Setup->map_order != SETUP_MAP_ORDER_XY
-		    && Setup->map_order != SETUP_MAP_ORDER_YX
-		    && Setup->map_order != SETUP_MAP_UNCOMPRESSED) {
-		    error("Unknown map order type (%d)",
-			Setup->map_order);
-		    free(Setup);
-		    return -1;
-		}
-		size = sizeof(setup_t) + Setup->x * Setup->y;
-		if ((ptr = (char *) realloc(ptr, size)) == NULL) {
-		    error("No memory for setup and map");
-		    return -1;
-		}
-		Setup = (setup_t *) ptr;
-		todo = Setup->setup_size - sizeof(setup_t);
-		state = 1;
-	    }
-	    else if (state == 1) {
-		if (Setup->map_order != SETUP_MAP_UNCOMPRESSED) {
-		    if (Uncompress_map() == -1) {
-			free(Setup);
+		SetTimeout(2, 0);
+		while (SocketReadable(rbuf.sock) > 0) {
+		    Sockbuf_clear(&rbuf);
+		    if (Sockbuf_read(&rbuf) == -1) {
+			error("Can't read all setup data");
 			return -1;
 		    }
-#ifndef SILENT
-		    printf("Map compression ratio is %-5.2f%%\n",
-			100.0 * Setup->map_data_len / (Setup->x * Setup->y));
-#endif
+		    Check_packet_type(&rbuf);
+		    if (rbuf.len > 0) {
+			break;
+		    }
+		    SetTimeout(0, 0);
 		}
-		state = 2;
-	    } else {
-		error("Unknown setup state (%d)", state);
+		if (rbuf.len > 0) {
+		    break;
+		}
+	    }
+	}
+	else if (state == 0) {
+	    Setup->setup_size = ntohl(Setup->setup_size);
+	    Setup->map_data_len = ntohl(Setup->map_data_len);
+	    Setup->map_order = ntohs(Setup->map_order);
+	    Setup->frames_per_second = ntohs(Setup->frames_per_second);
+	    Setup->lives = ntohs(Setup->lives);
+	    Setup->mode = ntohl(Setup->mode);
+	    Setup->x = ntohs(Setup->x);
+	    Setup->y = ntohs(Setup->y);
+	    if (Setup->setup_size <= sizeof(setup_t)) {
+		error("Got bad setup size from server");
+		free(Setup);
 		return -1;
 	    }
+	    if (Setup->map_data_len != Setup->setup_size - sizeof(setup_t)) {
+		errno = 0;
+		error("Got bad map length from server (%d,%d,%d,%d)",
+		    Setup->map_data_len, Setup->setup_size,
+		    sizeof(setup_t), sizeof(Setup->map_data));
+		free(Setup);
+		return -1;
+	    }
+	    if (Setup->map_data_len > Setup->x * Setup->y) {
+		errno = 0;
+		error("Map is compressed bigger than uncompressed"
+		    " (%d,%d,%d)",
+		    Setup->map_data_len, Setup->x, Setup->y);
+		free(Setup);
+		return -1;
+	    }
+	    if (Setup->map_order != SETUP_MAP_ORDER_XY
+		&& Setup->map_order != SETUP_MAP_UNCOMPRESSED) {
+		errno = 0;
+		error("Unknown map order type (%d)",
+		    Setup->map_order);
+		free(Setup);
+		return -1;
+	    }
+	    size = sizeof(setup_t) + Setup->x * Setup->y;
+	    if ((ptr = (char *) realloc(ptr, size)) == NULL) {
+		error("No memory for setup and map");
+		return -1;
+	    }
+	    Setup = (setup_t *) ptr;
+	    todo = Setup->setup_size - sizeof(setup_t);
+	    state = 1;
+	}
+	else if (state == 1) {
+	    if (Setup->map_order != SETUP_MAP_UNCOMPRESSED) {
+		if (Uncompress_map() == -1) {
+		    free(Setup);
+		    return -1;
+		}
+	    }
+	    state = 2;
+	} else {
+	    error("Unknown setup state (%d)", state);
+	    return -1;
 	}
     }
     return 0;
@@ -300,112 +331,120 @@ int Net_setup(void)
 int Net_verify(char *real, char *nick, char *disp)
 {
     int			n,
+			i,
 			rfds,
 			type,
 			result,
 			retries;
+    time_t		last;
 
-    for (retries = 0;; retries++) {
-	if (retries > 12) {
-	    errno = 0;
-	    error("Can't connect to server after %d retries", retries);
+    for (retries = 0;;) {
+	if (retries == 0
+	    || time(NULL) - last >= 3) {
+	    if (retries++ >= 10) {
+		errno = 0;
+		error("Can't connect to server after %d retries", retries);
+		return -1;
+	    }
+	    Sockbuf_clear(&wbuf);
+	    n = Packet_printf(&wbuf, "%c%s%s%s", PKT_VERIFY, real, nick, disp);
+	    if (n <= 0
+		|| Sockbuf_flush(&wbuf) <= 0) {
+		error("Can't send verify packet");
+		return -1;
+	    }
+	    time(&last);
+	    printf("waiting for verify response\n");
+	}
+	SetTimeout(1, 0);
+	if (SocketReadable(rbuf.sock) == 0) {
+	    continue;
+	}
+	Sockbuf_clear(&rbuf);
+	if (Sockbuf_read(&rbuf) == -1) {
+	    error("Can't read verify reply packet");
 	    return -1;
 	}
-	Sockbuf_clear(&wbuf);
-	if (Packet_printf(&wbuf, "%c", PKT_VERIFY) <= 0
-	    || Sockbuf_write(&wbuf, real, strlen(real) + 1) <= 0
-	    || Sockbuf_write(&wbuf, nick, strlen(nick) + 1) <= 0
-	    || Sockbuf_write(&wbuf, disp, strlen(disp) + 1) <= 0
-	    || Sockbuf_flush(&wbuf) <= 0
-	    || wbuf.len != 0) {
-	    error("Can't write names to socket");
+	if (Check_packet_type(&rbuf) == 0) {
+	    continue;
+	}
+	if (rbuf.ptr[0] != PKT_RELIABLE) {
+	    if (rbuf.ptr[0] == PKT_QUIT) {
+		errno = 0;
+		error("Server closed connection");
+		return -1;
+	    } else {
+		errno = 0;
+		error("Bad packet type when verifying (%d)", rbuf.ptr[0]);
+		return -1;
+	    }
+	}
+	if (Receive_reliable() == -1) {
 	    return -1;
 	}
-	SetTimeout(2, 0);
-	printf("waiting for verify response\n");
-	while (SocketReadable(rbuf.sock) != 0) {
-	    Sockbuf_clear(&rbuf);
-	    if ((n = Sockbuf_read(&rbuf)) <= 0) {
-		error("Can't read connecting reply packet");
-		return -1;
-	    }
-	    if (Check_packet_type(&rbuf) == 0) {
-		continue;
-	    }
-	    if (rbuf.ptr[0] != PKT_RELIABLE) {
-		errno = 0;
-		error("Bad packet type when verifying (len=%d,data=%02x%02x%02x%02x)",
-		    rbuf.len, rbuf.ptr[0], rbuf.ptr[1], rbuf.ptr[2], rbuf.ptr[3]);
-		break;
-	    }
-	    if (Receive_reliable() == -1) {
-		errno = 0;
-		error("Verify bad reliable data packet");
-		continue;
-	    }
-	    if (cbuf.len == 0) {
-		errno = 0;
-		error("Empty reliable data packet");
-		continue;
-	    }
-	    if ((n = Receive_reply(&type, &result)) <= 0) {
-		errno = 0;
-		error("Can't receive verify reply packet from socket");
-		return -1;
-	    }
-	    if (type != PKT_VERIFY) {
-		errno = 0;
-		error("Verify wrong reply type (%d)", type);
-		return -1;
-	    }
-	    if (result != PKT_SUCCESS) {
-		errno = 0;
-		error("Verification failed (%d)", result);
-		return -1;
-	    }
-	    if (cbuf.len <= cbuf.ptr - cbuf.buf
-		|| cbuf.ptr[0] != PKT_MAGIC) {
-		errno = 0;
-		error("No magic packet after verify");
-		return -1;
-	    }
-	    if (Receive_magic() <= 0) {
-		error("Can't receive magic packet after verify");
-		return -1;
-	    }
-	    errno = 0;
-	    error("Verified correctly");
-	    return 0;
+	if (Sockbuf_flush(&wbuf) == -1) {
+	    return -1;
 	}
+	if (cbuf.len == 0) {
+	    continue;
+	}
+	if (Receive_reply(&type, &result) <= 0) {
+	    errno = 0;
+	    error("Can't receive verify reply packet");
+	    return -1;
+	}
+	if (type != PKT_VERIFY) {
+	    errno = 0;
+	    error("Verify wrong reply type (%d)", type);
+	    return -1;
+	}
+	if (result != PKT_SUCCESS) {
+	    errno = 0;
+	    error("Verification failed (%d)", result);
+	    return -1;
+	}
+	if (Receive_magic() <= 0) {
+	    error("Can't receive magic packet after verify");
+	    return -1;
+	}
+	break;
     }
+    printf("Verified correctly\n");
+    return 0;
 }
 
-int Net_init(int sock, char *server, int port)
+int Net_init(char *server, int port)
 {
-    wbuf.sock = sock;
+    int			sock;
+
+    signal(SIGPIPE, SIG_IGN);
 
     Receive_init();
 
-    if (DgramConnect(sock, server, port) == -1) {
-	error("Can't connect to server %s on port %d", server, port);
+    if ((sock = CreateDgramSocket(0)) == -1) {
+	error("Can't create datagram socket");
 	return -1;
     }
+    if (DgramConnect(sock, server, port) == -1) {
+	error("Can't connect to server %s on port %d", server, port);
+	close(sock);
+	return -1;
+    }
+    wbuf.sock = sock;
     if (SetSocketNonBlocking(sock, 1) == -1) {
 	error("Can't make socket non-blocking");
 	return -1;
     }
 #if CLIENT_SEND_SIZE > 8 * 1024
-	if (SetSocketSendBufferSize(sock, CLIENT_SEND_SIZE + 16) == -1) {
-	    error("Can't set send buffer size to %d", CLIENT_SEND_SIZE + 16);
-	}
+    if (SetSocketSendBufferSize(sock, CLIENT_SEND_SIZE + 16) == -1) {
+	error("Can't set send buffer size to %d", CLIENT_SEND_SIZE + 16);
+    }
 #endif
 #if CLIENT_RECV_SIZE > 8 * 1024
-	if (SetSocketReceiveBufferSize(sock, CLIENT_RECV_SIZE + 16) == -1) {
-	    error("Can't set receive buffer size to %d", CLIENT_RECV_SIZE + 16);
-	}
+    if (SetSocketReceiveBufferSize(sock, CLIENT_RECV_SIZE + 16) == -1) {
+	error("Can't set receive buffer size to %d", CLIENT_RECV_SIZE + 16);
+    }
 #endif
-
-    signal(SIGPIPE, SIG_IGN);
 
     rbuf.size = CLIENT_RECV_SIZE;
     cbuf.size = CLIENT_RECV_SIZE;
@@ -444,41 +483,45 @@ void Net_cleanup(void)
     int			sock = wbuf.sock;
     unsigned char	ch;
 
-    if (sock != -1) {
+    if (sock > 2) {
 	ch = PKT_QUIT;
-	write(wbuf.sock, &ch, 1);
+	write(sock, &ch, 1);
     }
     if (rbuf.buf != NULL) {
 	free(rbuf.buf);
-	rbuf.buf = NULL;
     }
     if (cbuf.buf != NULL) {
 	free(cbuf.buf);
-	cbuf.buf = NULL;
     }
     if (wbuf.buf != NULL) {
 	free(wbuf.buf);
-	wbuf.buf = NULL;
     }
     memset(&rbuf, 0, sizeof rbuf);
     memset(&wbuf, 0, sizeof wbuf);
-    if (sock != -1) {
+    memset(&cbuf, 0, sizeof cbuf);
+    if (sock > 2) {
 	ch = PKT_QUIT;
-	write(wbuf.sock, &ch, 1);
-	SocketClose(sock);
+	write(sock, &ch, 1);
+	close(sock);
     }
+}
+
+void Net_key_change(void)
+{
+    last_key_change = (last_key_change + 1 & 0xFF);
+    Key_update();
 }
 
 int Net_flush(void)
 {
-    int			n;
-
-    if (wbuf.len <= 0) {
+    if (wbuf.len == 0) {
 	return 0;
     }
-    if ((n = Sockbuf_flush(&wbuf)) == -1) {
+    if (Sockbuf_flush(&wbuf) == -1) {
 	return -1;
     }
+    Sockbuf_clear(&wbuf);
+    last_send_anything = last_loops;
     return 1;
 }
 
@@ -499,65 +542,54 @@ int Net_start(void)
     for (retries = 0;;) {
 	if (retries == 0
 	    || (time(NULL) - last) > 1) {
-	    if (++retries > 19) {
+	    if (retries++ >= 10) {
 		errno = 0;
 		error("Can't start play after %d retries", retries);
 		return -1;
 	    }
 	    Sockbuf_clear(&wbuf);
-	    if (Packet_printf(&wbuf, "%c", PKT_PLAY) <= 0) {
-		error("Can't send play packet");
+	    if (Packet_printf(&wbuf, "%c", PKT_PLAY) <= 0
+	    	|| Sockbuf_flush(&wbuf) == -1) {
+		error("Can't send start play packet");
 		return -1;
-	    }
-	    if ((n = Sockbuf_flush(&wbuf)) == -1) {
-		error("Can't flush play packet");
-		return -1;
-	    }
-	    if (n != 1) {
-		error("Can't send play packet (%d)", n);
-	    } else {
-		error("Sending play packet");
 	    }
 	    time(&last);
 	}
-	Sockbuf_clear(&rbuf);
 	if (cbuf.ptr > cbuf.buf) {
 	    Sockbuf_advance(&cbuf, cbuf.ptr - cbuf.buf);
 	}
-	if (cbuf.len <= 0) {
-	    if (rbuf.len <= 0) {
-		SetTimeout(1, 0);
-		if (SocketReadable(rbuf.sock) == 0) {
-		    continue;
-		}
-		if (Sockbuf_read(&rbuf) == -1) {
-		    error("Error reading play reply");
-		    continue;
-		}
-		Check_packet_type(&rbuf);
-		if (rbuf.len == 0) {
-		    continue;
-		}
-	    }
-	    if (rbuf.ptr[0] != PKT_RELIABLE) {
-		errno = 0;
-		error("Unknown read packet type after play (%d)", rbuf.ptr[0]);
+	SetTimeout(2, 0);
+	while (cbuf.len <= 0
+	    && SocketReadable(rbuf.sock) != 0) {
+	    Sockbuf_clear(&rbuf);
+	    if (Sockbuf_read(&rbuf) == -1) {
+		error("Error reading play reply");
 		return -1;
 	    }
-	    if (Receive_reliable() == -1) {
-		errno = 0;
-		error("No reliable data after play");
-		return -1;
-	    }
-	    if (cbuf.len <= 0) {
+	    if (Check_packet_type(&rbuf) == 0) {
 		continue;
 	    }
+	    if (rbuf.ptr[0] != PKT_RELIABLE) {
+		if (rbuf.ptr[0] == PKT_QUIT) {
+		    errno = 0;
+		    error("Server closed connection");
+		    return -1;
+		} else {
+		    errno = 0;
+		    error("Unknown read packet type after play (%d)",
+			rbuf.ptr[0]);
+		    return -1;
+		}
+	    }
+	    if (Receive_reliable() == -1) {
+		return -1;
+	    }
+	    if (Sockbuf_flush(&wbuf) == -1) {
+		return -1;
+	    }
 	}
-	if (cbuf.ptr != cbuf.buf) {
-	    errno = 0;
-	    error("Reliable data buffer not correct after play (%d,%d)",
-		cbuf.ptr - cbuf.buf, cbuf.len);
-	    return -1;
+	if (cbuf.ptr - cbuf.buf >= cbuf.len) {
+	    continue;
 	}
 	if (cbuf.ptr[0] != PKT_REPLY) {
 	    errno = 0;
@@ -592,9 +624,6 @@ int Net_input(void)
 			replyto,
 			status;
 
-    if (last_keyboard_update < last_loops) {
-	Key_update();
-    }
     Sockbuf_clear(&rbuf);
     if (Sockbuf_read(&rbuf) == -1) {
 	error("Net input error");
@@ -613,10 +642,13 @@ int Net_input(void)
 	}
 	else if ((result = (*receive_tbl[type])()) <= 0) {
 	    if (result == -1) {
+		if (type != PKT_QUIT) {
+		    errno = 0;
+		    error("Processing packet type (%d) failed", type);
+		}
 		return -1;
 	    }
-	    /* Drop rest of packet */
-	    error("Dropping packet (%d)", type);
+	    /* Drop rest of incomplete packet */
 	    Sockbuf_clear(&rbuf);
 	    break;
 	}
@@ -625,9 +657,12 @@ int Net_input(void)
 	type = *cbuf.ptr;
 	if (type == PKT_REPLY) {
 	    if ((result = Receive_reply(&replyto, &status)) <= 0) {
-		return result;
+		if (result == 0) {
+		    break;
+		}
+		return -1;
 	    }
-	    /* do something with the reply */
+	    /* should do something more appropriate than this with the reply */
 	    errno = 0;
 	    error("Got reply packet (%d,%d)", replyto, status);
 	}
@@ -637,8 +672,23 @@ int Net_input(void)
 	    return -1;
 	}
 	else if ((result = (*reliable_tbl[type])()) <= 0) {
-	    return result;
+	    if (result == 0) {
+		break;
+	    }
+	    return -1;
 	}
+    }
+    /*
+     * If the server hasn't yet acked our last keyboard change
+     * and we haven't updated it in this time frame already
+     * or we haven't send anything for a while (keepalive)
+     * then we send our current keyboard state.
+     */
+    if (last_key_ack != last_key_change
+	&& last_keyboard_update < last_loops
+	|| last_loops - last_send_anything > 5 * Setup->frames_per_second) {
+	last_send_anything = last_loops;
+	Key_update();
     }
 
     return 0;
@@ -648,27 +698,21 @@ int Receive_start(void)
 {
     int			n;
     long		loops;
-    unsigned char	ch;
+    unsigned char	ch,
+			key_ack;
 
-    if ((n = Packet_scanf(&rbuf, "%c%ld", &ch, &loops)) <= 0) {
+    if ((n = Packet_scanf(&rbuf, "%c%ld%c", &ch, &loops, &key_ack)) <= 0) {
 	return n;
     }
-#if  1
-    if (loops <= last_loops) {
-	printf("current loop (%d) smaller than last loop (%d)\n",
-	    loops, last_loops);
-    } else {
-	last_loops = loops;
-    }
-#else
     if (last_loops < loops) {
 	last_loops = loops;
+	last_key_ack = key_ack;
 	ignore_frame = 0;
     } else {
+	printf("ignoring frame (%ld,%ld)\n", loops, last_loops);
 	ignore_frame = 1;
 	return 1;
     }
-#endif
     if ((n = Handle_start(loops)) == -1) {
 	return -1;
     }
@@ -1169,12 +1213,6 @@ int Send_ack(void)
 	error("Can't ack reliable data");
 	return -1;
     }
-    if ((n = Sockbuf_flush(&wbuf)) == -1) {
-	error("Can't flush ack");
-	if (n == -1) {
-	    return -1;
-	}
-    }
     ack_pending = 0;
     return 1;
 }
@@ -1196,20 +1234,13 @@ int Receive_reliable(void)
 	error("Incomplete reliable data packet");
 	return -1;
     }
-    if (reliable_offset != rel) {
+    if (reliable_offset >= rel + len) {
 	printf("Reliable my=%d pkt=%d len=%d remain=%d\n",
 	    reliable_offset, rel, len, remain);
     }
     if (len <= 0) {
 	errno = 0;
 	error("Bad reliable data length (%d)", len);
-	return -1;
-    }
-    if (remain < 0) {
-	errno = 0;
-	error("Bad reliable data remaining packets (%d)", remain);
-	rbuf.ptr += len;
-	Sockbuf_advance(&rbuf, rbuf.ptr - rbuf.buf);
 	return -1;
     }
     if (rbuf.ptr + len > rbuf.buf + rbuf.len) {
@@ -1308,15 +1339,20 @@ int Receive_reply(int *replyto, int *result)
 
 int Send_keyboard(unsigned char *keyboard)
 {
-    if (wbuf.size - wbuf.len < KEYBOARD_SIZE + 1) {
+    if (wbuf.size - wbuf.len < KEYBOARD_SIZE + 2) {
 	errno = 0;
 	error("Not enough write buffer space for keyboard state");
 	return -1;
     }
     wbuf.buf[wbuf.len++] = PKT_KEYBOARD;
+    wbuf.buf[wbuf.len++] = last_key_change;
     memcpy(&wbuf.buf[wbuf.len], keyboard, KEYBOARD_SIZE);
     wbuf.len += KEYBOARD_SIZE;
     last_keyboard_update = last_loops;
+    if (Sockbuf_flush(&wbuf) == -1) {
+	error("Can't send keyboard update");
+	return -1;
+    }
 
     return 0;
 }

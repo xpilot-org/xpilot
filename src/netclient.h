@@ -13,8 +13,9 @@
 
 int Net_setup(void);
 int Net_verify(char *real, char *nick, char *disp);
-int Net_init(int socket, char *server, int port);
+int Net_init(char *server, int port);
 void Net_cleanup(void);
+void Net_key_change(void);
 int Net_flush(void);
 int Net_fd(void);
 int Net_start(void);

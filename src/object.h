@@ -1,4 +1,4 @@
-/* $Id: object.h,v 1.1 1993/05/18 13:05:17 kenrsc Exp $
+/* $Id: object.h,v 1.2 1993/05/18 16:49:17 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -229,13 +229,6 @@ typedef struct {
     int		robot_lock;
     int		robot_lock_id;
      
-    /* Miscellaneous graphic variables */
-    u_byte	disp_type;		/* Display type */
-#define	DT_NONE			0
-#define	DT_HAVE_COLOR		1
-#define	DT_HAVE_PLANES		2
-#define	DT_IS_DISPLAY		4
-
     struct _visibility {
 	int	canSee;
 	long	lastChange;

@@ -18,7 +18,7 @@ static char sccsid[] = "@(#)usleep.c	1.3 91/05/24 XLOCK";
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: usleep.c,v 1.1 1993/05/18 13:05:43 kenrsc Exp $";
+    "@(#)$Id: usleep.c,v 1.2 1993/05/18 16:49:36 kenrsc Exp $";
 #endif
 
 

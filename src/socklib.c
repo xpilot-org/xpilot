@@ -21,10 +21,10 @@
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 1.1 1993/05/18 13:05:35 kenrsc Exp $
+ * RCS:      $Id: socklib.c,v 1.2 1993/05/18 16:49:30 kenrsc Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 1.1  1993/05/18 13:05:35  kenrsc
- * Log:      client server version of xpilot
+ * Log:      Revision 1.2  1993/05/18 16:49:30  kenrsc
+ * Log:      Berts few changes !
  * Log:
  * Revision 1.1  1993/04/22  10:21:32  bjoerns
  * Moved socklib from lib to src.
@@ -363,7 +363,6 @@ int	namelen;
     else
     {
 	strncpy(name, inet_ntoa(addr.sin_addr), namelen);
-	herror(name);
     }
     name[namelen - 1] = '\0';
 

@@ -1,4 +1,4 @@
-/* $Id: dbuff.c,v 1.1 1993/05/18 13:04:52 kenrsc Exp $
+/* $Id: dbuff.c,v 1.2 1993/05/18 16:48:54 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -9,11 +9,7 @@
  */
 
 #include <stdio.h>
-#ifdef	apollo
-#    include <stdlib.h>
-#else
-#    include <malloc.h>
-#endif
+#include <stdlib.h>
 
 #include <X11/Xproto.h>
 #include <X11/Xlib.h>
@@ -25,7 +21,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: dbuff.c,v 1.1 1993/05/18 13:04:52 kenrsc Exp $";
+    "@(#)$Id: dbuff.c,v 1.2 1993/05/18 16:48:54 kenrsc Exp $";
 #endif
 
 

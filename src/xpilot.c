@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 1.1 1993/05/18 13:05:48 kenrsc Exp $
+/* $Id: xpilot.c,v 1.2 1993/05/18 16:49:41 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -33,7 +33,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 1.1 1993/05/18 13:05:48 kenrsc Exp $";
+    "@(#)$Id: xpilot.c,v 1.2 1993/05/18 16:49:41 kenrsc Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -495,7 +495,7 @@ bool Connect_to_server(void)
 int main(int argc, char *argv[])
 {
     char		machine[MAX_LINE], *disp;
-    int			i;
+    int			i, tmpteam;
     struct passwd	*pwent;
     bool		connected = false;
 #ifdef	LIMIT_ACCESS
@@ -538,8 +538,7 @@ int main(int argc, char *argv[])
     core->type = CONTACT_pack;
     pwent = getpwuid(geteuid());
     strcpy(core->realname, pwent->pw_name);
-    strcpy(name, pwent->pw_name);
-    CAP_LETTER(name[0]);
+    name[0] = '\0';
     core->port = htonl(GetPortNum(socket_c));
     core->status = SUCCESS;
 
@@ -614,14 +613,6 @@ int main(int argc, char *argv[])
     }
 
     /*
-     * --- Message of the Day ---
-     */
-    if (!auto_connect)
-	printfile(MOTDFILE);
-    if (list_servers)
-	printf("LISTING AVAILABLE SERVERS:\n");
-
-    /*
      * --- Correct the display --- May need modification
      */
     if (display[0] == '\0'
@@ -630,7 +621,21 @@ int main(int argc, char *argv[])
 	|| strcmp(display, ":0.0") == 0
 	|| strcmp(display, ":0") == 0)
 	sprintf(display, "%s:0", hostname);
+    tmpteam = team;
+    if (Client_defaults(display, core->realname, name, &tmpteam) == -1) {
+	/* Can't open display */
+	return(1);
+    }
+    team = tmpteam;
 
+
+    /*
+     * --- Message of the Day ---
+     */
+    if (!auto_connect)
+	printfile(MOTDFILE);
+    if (list_servers)
+	printf("LISTING AVAILABLE SERVERS:\n");
 
 #ifdef	LIMIT_ACCESS
     /*
@@ -670,11 +675,10 @@ int main(int argc, char *argv[])
     }
 
     close(socket_c);
-    if (connected) {
-	Join(socket_i, server_host, login_port,
-	    display, core->realname, name, team);
-    }
     close(socket_i);
+    if (connected) {
+	Join(server_host, login_port, core->realname, name, display);
+    }
 
     exit(connected==true ? 0 : -1);
 }

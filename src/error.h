@@ -1,4 +1,4 @@
-/* $Id: error.h,v 1.1 1993/05/18 13:04:59 kenrsc Exp $
+/* $Id: error.h,v 1.2 1993/05/18 16:49:01 kenrsc Exp $
  *
  * Adapted from 'The UNIX Programming Environment' by Kernighan & Pike
  * and an example from the manualpage for vprintf by

@@ -1,4 +1,4 @@
-/* $Id: score.h,v 1.1 1993/05/18 13:05:32 kenrsc Exp $
+/* $Id: score.h,v 1.2 1993/05/18 16:49:26 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *

@@ -18,13 +18,13 @@
 /*
  * Different states a connection can be in.
  */
-#define CONN_FREE	0	/* free for use */
-#define CONN_LISTENING	1	/* after listen() */
-#define CONN_ACCEPTED	2	/* after accept() */
-#define CONN_SETUP	3	/* after verification */
-#define CONN_LOGIN	4	/* after setup info transferred */
-#define CONN_PLAYING	5	/* when actively playing */
-#define CONN_CLOSING	6	/* closing down after output gone */
+#define CONN_FREE	0x00	/* free for use */
+#define CONN_LISTENING	0x01	/* after listen() */
+#define CONN_ACCEPTED	0x02	/* after accept() */
+#define CONN_SETUP	0x04	/* after verification */
+#define CONN_LOGIN	0x08	/* after setup info transferred */
+#define CONN_PLAYING	0x10	/* when actively playing */
+#define CONN_CLOSING	0x20	/* closing down after output gone */
 
 /*
  * In order to not let the server be locked by a collection
@@ -47,19 +47,21 @@ typedef struct {
     sockbuf_t		w;			/* output buffer */
     sockbuf_t		c;			/* reliable data buffer */
     unsigned		magic;			/* magic cookie */
+    long		start;			/* time of last state change */
+    long		last_send_loops;	/* last update of reliable */
+    long		last_send_offset;	/* next unsend reliable byte */
     unsigned long	reliable_offset;	/* amount of data acked */
     int			acks;			/* good acknowledgements */
     int			setup;			/* amount of setup done */
-    long		last_send_loops;	/* last update of reliable */
-    long		start;			/* time of last state change */
     int			my_port;		/* server port for this player */
     int			his_port;		/* client port for this player */
     int			id;			/* index into GetInd[] or -1 */
+    int			team;			/* team of player */
     char		*real;			/* real login name of player */
     char		*nick;			/* nickname of player */
     char		*disp;			/* display of player */
-    int			team;			/* team of player */
     char		host[MAXHOSTNAMELEN];	/* hostname of players host */
+    unsigned char	last_key_change;	/* last keyboard change */
 } connection_t;
 
 #endif	/* NETSERVER_C */

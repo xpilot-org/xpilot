@@ -1,4 +1,4 @@
-/* $Id: event.c,v 1.1 1993/05/18 13:05:00 kenrsc Exp $
+/* $Id: event.c,v 1.2 1993/05/18 16:49:01 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 1.1 1993/05/18 13:05:00 kenrsc Exp $";
+    "@(#)$Id: event.c,v 1.2 1993/05/18 16:49:01 kenrsc Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -65,11 +65,16 @@ int Handle_keyboard(int ind)
 
     for (key = 0; key < NUM_KEYS; key++) {
 	if (pl->last_keyv[key / BITV_SIZE] == pl->prev_keyv[key / BITV_SIZE]) {
-	    key = key - key % BITV_SIZE + BITV_SIZE - 1;
+	    key |= (BITV_SIZE - 1);
 	    continue;
 	}
 	while (BITV_ISSET(pl->last_keyv, key) == BITV_ISSET(pl->prev_keyv, key)) {
-	    key++;
+	    if (++key >= NUM_KEYS) {
+		break;
+	    }
+	}
+	if (key >= NUM_KEYS) {
+	    break;
 	}
 	pressed = BITV_ISSET(pl->last_keyv, key) != 0;
 	BITV_TOGGLE(pl->prev_keyv, key);
@@ -243,8 +248,6 @@ int Handle_keyboard(int ind)
 		if (BIT(World.rules->mode, ALLOW_NUKES)
 		    && pl->missiles > NUKE_MIN_SMART) {
 		    Fire_shot(ind, OBJ_NUKE, pl->dir);
-		    sprintf(msg, "%s has launched a nuke!", pl->name);
-		    Set_message(msg);
 		}
 		break;
 

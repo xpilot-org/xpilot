@@ -178,7 +178,7 @@ int Handle_player(int id, int team, int mychar, char *name);
 int Handle_score(int id, int score, int life);
 int Handle_war(int robot_id, int killer_id);
 void Client_score_table(void);
-int Client_init(char *server, char *real, char *nick, char *display, int team);
+int Client_init(char *server);
 int Client_setup(void);
 void Client_cleanup(void);
 int Client_fd(void);

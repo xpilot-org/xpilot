@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.1 1993/05/18 13:05:23 kenrsc Exp $
+/* $Id: play.c,v 1.2 1993/05/18 16:49:20 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,7 +20,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.1 1993/05/18 13:05:23 kenrsc Exp $";
+    "@(#)$Id: play.c,v 1.2 1993/05/18 16:49:20 kenrsc Exp $";
 #endif
 
 
@@ -621,6 +621,12 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
     Recoil((object *)pl, shot);
 
     NumObjs++; pl->shots++;
+
+    if (shot->type == OBJ_NUKE) {
+	char msg[MSG_LEN];
+	sprintf(msg, "%s has launched a nuke!", pl->name);
+	Set_message(msg);
+    }
 }
 
 
@@ -1268,7 +1274,6 @@ void Tank_handle_detach(player *pl)
     strcat(dummy->name, "'s tank");
     dummy->robot_mode   = RM_OBJECT;
     dummy->mychar       = 'T';
-    dummy->disp_type    = DT_NONE;
     dummy->score	-= 500;		/* It'll hurt to be hit by this */
     updateScores	= true;
     dummy->count	= -1;		/* Don't commit suicide :) */

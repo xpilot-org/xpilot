@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.1 1993/05/18 13:04:49 kenrsc Exp $
+/* $Id: collision.c,v 1.2 1993/05/18 16:48:51 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.1 1993/05/18 13:04:49 kenrsc Exp $";
+    "@(#)$Id: collision.c,v 1.2 1993/05/18 16:48:51 kenrsc Exp $";
 #endif
 
 #define in_range(o1, o2, r)	\

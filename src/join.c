@@ -29,6 +29,7 @@ void Input_loop()
     struct timeval	tv;
 
     if (Net_input() == -1) {
+	error("Bad server input");
 	return;
     }
     if ((clientfd = Client_fd()) == -1) {
@@ -45,6 +46,7 @@ void Input_loop()
     max = (clientfd > netfd) ? clientfd : netfd;
     for (tfds = rfds; ; rfds = tfds) {
 	if (Net_flush() == -1) {
+	    error("Bad net flush before select");
 	    return;
 	}
 	if (scoresChanged) {
@@ -55,7 +57,10 @@ void Input_loop()
 	    tv.tv_usec = 0;
 	}
 	if ((n = select(max + 1, &rfds, NULL, NULL, &tv)) == -1) {
-	    error("Select");
+	    error("Select failed");
+	    if (errno == EINTR) {
+		continue;
+	    }
 	    return;
 	}
 	if (n == 0) {
@@ -72,34 +77,30 @@ void Input_loop()
 	    if (Client_input() == -1) {
 		return;
 	    }
+	    if (Net_flush() == -1) {
+		error("Bad net flush after X input");
+		return;
+	    }
 	}
 	if ((rfds & (1 << netfd)) != 0) {
 	    if (Net_input() == -1) {
+		error("Bad net flush after server input");
 		return;
 	    }
 	}
     }
 }
 
-int Join(int	 socket,
-    char	*servername,
-    int 	 port,
-    char	*displayname,
-    char	*realname,
-    char	*nickname,
-    int		 team)
+int Join(char *server, int port, char *real, char *nick, char *display)
 {
-    Make_table();
-    Make_ships();
-
-    if (Client_init(servername, realname, nickname, displayname, team) == -1) {
+    if (Client_init(server) == -1) {
 	return -1;
     }
-    if (Net_init(socket, servername, port) == -1) {
+    if (Net_init(server, port) == -1) {
 	Client_cleanup();
 	return -1;
     }
-    if (Net_verify(realname, nickname, displayname) == -1) {
+    if (Net_verify(real, nick, display) == -1) {
 	Net_cleanup();
 	Client_cleanup();
 	return -1;
@@ -128,13 +129,12 @@ int Join(int	 socket,
 	Client_cleanup();
 	return -1;
     }
-    errno = 0;
-    error("Play started");
+
     Input_loop();
-    errno = 0;
-    error("Play ended");
+
     Net_cleanup();
     Client_cleanup();
+
     return 0;
 }
 

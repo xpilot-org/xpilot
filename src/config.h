@@ -1,4 +1,4 @@
-/* $Id: config.h,v 1.1 1993/05/18 13:04:50 kenrsc Exp $
+/* $Id: config.h,v 1.2 1993/05/18 16:48:52 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
  * Configure these, that's what they're here for.
  */
 #ifndef LOCALGURU
-#    define LOCALGURU		"xpilot@cs.uit.no"
+#    define LOCALGURU		"bert@mc.bio.uva.nl"
 #endif
 
 #ifndef	DEFAULT_MAP
@@ -27,7 +27,7 @@
 #endif
 
 #ifndef LIBDIR
-#    define LIBDIR		"/usr/local/games/lib/xpilot/"
+#    define LIBDIR		"/mcb/games/xpilot/beta2/lib/"
 #endif
 
 #ifndef DEFAULTS_FILE_NAME
@@ -94,7 +94,7 @@
 /*
  * Leave these alone.
  */
-#define REPORT_ADDRESS	"xpilot@cs.uit.no"
+#define REPORT_ADDRESS	"bert@mc.bio.uva.nl"
 
 #ifdef	DEBUG
 #    define D(x)	{ {x}; fflush(stdout); }

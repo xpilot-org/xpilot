@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 1.1 1993/05/18 13:05:01 kenrsc Exp $
+/* $Id: frame.c,v 1.2 1993/05/18 16:49:03 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 1.1 1993/05/18 13:05:01 kenrsc Exp $";
+    "@(#)$Id: frame.c,v 1.2 1993/05/18 16:49:03 kenrsc Exp $";
 #endif
 
 
@@ -352,6 +352,11 @@ void Frame_update(void)
 	    continue;
 	}
 	if (Send_start_of_frame(conn) == -1) {
+	    if (pl->conn != NOT_CONNECTED) {
+		errno = 0;
+		error("player mistakenly connected");
+		pl->conn = NOT_CONNECTED;
+	    }
 	    continue;
 	}
 	/*

@@ -15,12 +15,14 @@
 #ifdef	apollo
 #    include <X11/ap_keysym.h>
 #endif
+#include <errno.h>
 #include "client.h"
 #include "xinit.h"
 #include "draw.h"
 #include "keys.h"
 #include "bit.h"
 #include "setup.h"
+#include "netclient.h"
 
 /*
  * The client needs a different definition of FPS than the server.
@@ -114,7 +116,7 @@ void Key_event(client_t *pl, XEvent *event)
 	    }
 	}
     }
-    Key_update();
+    Net_key_change();
 }
 
 int xevent(client_t *pl)
@@ -132,8 +134,11 @@ int xevent(client_t *pl)
 	case ClientMessage:
 	    cmev = (XClientMessageEvent *)&event;
 	    if (cmev->message_type == ProtocolAtom
-		&& cmev->data.l[0] == KillAtom)
+		&& cmev->data.l[0] == KillAtom) {
+		errno = 0;
+		error("WM Quit");
 		return -1;
+	    }
 	    break;
 
 	case KeyPress:
@@ -150,8 +155,11 @@ int xevent(client_t *pl)
 	    break;
 
 	case ButtonRelease:
-	    if (event.xbutton.window == pl->quit_b)
+	    if (event.xbutton.window == pl->quit_b) {
+		errno = 0;
+		error("Quit");
 		return -1;
+	    }
 	    else if (event.xbutton.window== pl->info_close_b)
 		Info(pl, pl->info_close_b);
 	    else if (event.xbutton.window == pl->help_close_b)

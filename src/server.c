@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.1 1993/05/18 13:05:33 kenrsc Exp $Id: server.c,v 1.1 1993/05/18 13:05:33 kenrsc Exp $
+/* $Id: server.c,v 1.2 1993/05/18 16:49:27 kenrsc Exp $Id: server.c,v 1.2 1993/05/18 16:49:27 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -12,6 +12,9 @@
 #include <stdio.h>
 #include <signal.h>
 #include <time.h>
+#ifndef __hpux
+#include <sys/time.h>
+#endif
 #include <pwd.h>
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -32,7 +35,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.1 1993/05/18 13:05:33 kenrsc Exp $";
+    "@(#)$Id: server.c,v 1.2 1993/05/18 16:49:27 kenrsc Exp $";
 #endif
 
 
@@ -62,6 +65,7 @@ static char	msg[MSG_LEN];
 static bool	Log = true;
 static bool	NoPlayersEnteredYet = true;
 static bool	lock = false;
+static void	Wait_for_new_players(void);
 
 extern int	login_in_progress;
 
@@ -142,18 +146,10 @@ int main(int argc, char *argv[])
      * there are players logged in.
      */
     if (!RawMode) {
-	const int socket_timeout_in_milliseconds = 200;
-	long start_time, start_loops, current_time;
-
 	signal(SIGALRM, Handle_signal);	/* Get first client, then proceed. */
 	alarm(5*60);			/* Signal me in 5 minutes. */
-	SetTimeout(0, socket_timeout_in_milliseconds * 1000);
-	time(&start_time);
-	start_loops = loops;
-	while (Check_new_players() == false) {
-	    time(&current_time);
-	    loops = start_loops + (current_time - start_time) * FPS;
-	}
+	Wait_for_new_players();
+	alarm(0);
 	signal(SIGALRM, SIG_IGN);
 	SetTimeout(0, 0);
     }
@@ -174,7 +170,7 @@ void Main_Loop()
 {
     extern void		Loop_delay(void);
     register int	i, x;
-    int			loops = 0, lastLoops;
+    int			main_loops = 0, lastLoops;
     time_t		currentTime, lastPlayerCheckTime = 0;
     time_t		lastMetaCheckTime = 0;
     bool		playerQuit;
@@ -190,7 +186,7 @@ void Main_Loop()
 	   || NoPlayersEnteredYet) {
 	
 	currentTime = time(NULL);
-	loops++;
+	main_loops++;
 
 #define CHECK_FOR_NEW_PLAYERS 5
 #define GIVE_META_SERVER_A_HINT 180
@@ -216,13 +212,12 @@ void Main_Loop()
 	}
 
 	if (NumPlayers == NumRobots
-	    || (login_in_progress && loops % 3 == 0)
+	    || (login_in_progress && main_loops % 3 == 0)
 	    || currentTime - lastPlayerCheckTime >= CHECK_FOR_NEW_PLAYERS) {
 	    lastPlayerCheckTime = currentTime;
 
 	    if (NumPlayers == NumRobots && !RawMode) {
-		while(Check_new_players() == false)
-		    sleep(CHECK_FOR_NEW_PLAYERS);
+		Wait_for_new_players();
 	    } else
 		Check_new_players();
 	}
@@ -235,7 +230,7 @@ void Main_Loop()
 	    if (Shutdown == 0)	/* counter is < 0 then now shutdown */
 		End_game();	/* is in progress. */
 	
-	if ((loops % UPDATES_PR_FRAME) == 0) {
+	if ((main_loops % UPDATES_PR_FRAME) == 0) {
 	    Frame_update();
 	    Loop_delay();
 	}
@@ -248,13 +243,42 @@ void Main_Loop()
 
 
 /*
+ * Wait for a player to show up.
+ */
+static void Wait_for_new_players(void)
+{
+    int			new_players = false;
+    time_t		start_time,
+			start_loops,
+			milli_delta;
+    struct timeval	tv;
+
+    gettimeofday(&tv, NULL);
+    start_time = tv.tv_sec;
+    start_loops = loops;
+    while (new_players == false) {
+	if (login_in_progress == 0) {
+	    SetTimeout(CHECK_FOR_NEW_PLAYERS, 0);
+	} else {
+	    SetTimeout(0, 200 * 1000);
+	}
+	if ((new_players = Check_new_players()) == false) {
+	    gettimeofday(&tv, NULL);
+	    milli_delta = (tv.tv_sec - start_time) * 1000 + tv.tv_usec / 1000;
+	    loops = start_loops + (FPS * milli_delta) / 1000;
+	}
+    }
+    SetTimeout(0, 0);
+}
+
+/*
  *  Last function, exit with grace.
  */
 void End_game(void)
 {
     int		i;
-    char	string[50];
     player	*pl;
+    char	string[50];
 
     if (Shutdown == 0) {
 	error("Shutting down...");
@@ -303,7 +327,9 @@ bool Check_new_players(void)
     			login_port,
     			bytes;
     char		*in_host;
-    bool		answer = false;
+    static bool		lock = false;
+    bool		answer = false,
+			new_players = false;
     char		*str;
     pack_t		in;
     player		*pl;
@@ -315,27 +341,25 @@ bool Check_new_players(void)
 	/* Some connection error */
 	break;
     case 0:
-	/* There was nothing to do */
+	/* Normal stuff */
 	break;
     case 1:
-	/* Some client had work for us to do */
-	return 0;
-    case 2:
 	/* New player entered the game */
 	NoPlayersEnteredYet = false;
 	updateScores = true;
-	return 1;
+	new_players = true;
+	break;
     }
 
     if (!SocketReadable(Socket))	/* No-one tried to connect. */
-	return (false);
+	return (new_players);
 
     /*
      * Someone connected to us, now try and deschiffer the message :)
      */
     if ((bytes = DgramReceiveAny(Socket, (char *)&in, sizeof(pack_t))) <= 0) {
 	error("SocketRead (pack from %s)", DgramLastaddr());
-	return (false);
+	return (new_players);
     }
 
     /*
@@ -350,7 +374,7 @@ bool Check_new_players(void)
 #ifndef	SILENT
 	error("Incompatible packet received from %s", in_host);
 #endif
-	return (false);
+	return (new_players);
     }
 
 
@@ -457,38 +481,7 @@ bool Check_new_players(void)
 #ifndef	SILENT
 	printf("%s asked for info about current game.\n", r->realname);
 #endif
-	sprintf(s->str,
-		"SERVER VERSION...: %s\n"
-		"STARTED BY.......: %s\n"
-		"STATUS...........: %s\n"
-		"MAX SPEED........: %d fps\n"
-		"WORLD (%3dx%3d)..: %s\n"
-		"      AUTHOR.....: %s\n"
-		"PLAYERS (%2d/%2d)..:\n",
-		TITLE,
-		Server.name,
-		lock && Shutdown == -1 ? "locked" :
-		!lock && Shutdown != -1 ? "shutting down" :
-		lock && Shutdown != -1 ? "locked and shutting down" : "ok",
-		FPS,
-		World.x, World.y, World.name, World.author,
-		NumPlayers, World.NumBases);
-
-	if (NumPlayers > 0)
-	    strcat(s->str,
-		   "\nNO:  TM: NAME:             LIFE:   SC:    PLAYER:\n"
-		   "-------------------------------------------------\n");
-	
-	for (i=0; i<NumPlayers; i++) {
-	    sprintf(msg, "%2d... %-36s%s@%s\n",
-		    i+1, Players[i]->name, Players[i]->realname,
-		    Players[i]->robot_mode == RM_NOT_ROBOT
-		    ? Players[i]->dispname
-		    : "noplace:0");
-	    if (strlen(msg) + strlen(s->str) >= MAX_STR_LEN)
-		break;
-	    strcat(s->str, msg);
-	}
+	Server_info(s->str);
 	out_size += strlen(s->str);
     }
 	break;
@@ -623,15 +616,18 @@ bool Check_new_players(void)
 	error("Could not send request to client at %s.", in_host);
     }
 
-    return 0;
+    return new_players;
 }
 
 /*
  * Return status for server 
- */
+*/
 void Server_info(char *str)
 {
     int i;
+    player *pl;
+    char name[MAX_CHARS];
+    char lblstr[MAX_CHARS];
 
     sprintf(str,
 	    "SERVER VERSION...: %s\n"
@@ -656,8 +652,22 @@ void Server_info(char *str)
 	       "-------------------------------------------------\n");
 	
     for (i=0; i<NumPlayers; i++) {
+	pl = Players[i];
+	strcpy(name, pl->name);
+	if (pl->robot_mode != RM_NOT_ROBOT
+	    && pl->robot_lock == LOCK_PLAYER) {
+	    sprintf(name + strlen(name), " (%s)",
+		Players[GetInd[pl->robot_lock_id]]->name);
+	    if (strlen(name) >= 19) {
+		strcpy(&name[17], ")");
+	    }
+	}
+	sprintf(lblstr, "%c%c %-19s%03d%6d",
+		pl->mychar,
+		(pl->team == TEAM_NOT_SET) ? ' ' : pl->team+'0',
+		name, pl->life, pl->score);
 	sprintf(msg, "%2d... %-36s%s@%s\n",
-		i+1, Players[i]->name, Players[i]->realname,
+		i+1, lblstr, Players[i]->realname,
 		Players[i]->robot_mode == RM_NOT_ROBOT
 		? Players[i]->dispname
 		: "noplace:0");

@@ -1,4 +1,4 @@
-/* $Id: default.c,v 1.1 1993/05/18 13:04:54 kenrsc Exp $
+/* $Id: default.c,v 1.2 1993/05/18 16:48:56 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,7 +21,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 1.1 1993/05/18 13:04:54 kenrsc Exp $";
+    "@(#)$Id: default.c,v 1.2 1993/05/18 16:48:56 kenrsc Exp $";
 #endif
 
 
@@ -143,7 +143,6 @@ void Get_defaults(client_t *pl)
     pl->power_s			= 35.0;
     pl->turnspeed_s		= 25.0;
     pl->turnresistance_s	= 0.12;
-    pl->team			= TEAM_NOT_SET;
     pl->fuel.l3			= 500;
     pl->fuel.l2			= 200;
     pl->fuel.l1			= 100;
@@ -158,7 +157,7 @@ void Get_defaults(client_t *pl)
 	if ((pl->disp != NULL)
 	    && (str = XGetDefault(pl->disp, "xpilot", "name")) != NULL) {
 	    strncpy(pl->name, str, MAX_NAME_LEN);
-	    pl->name[MAX_NAME_LEN-1];
+	    pl->name[MAX_NAME_LEN-1] = '\0';
 	} else
 	    strcpy(pl->name, pl->realname);
     }
@@ -191,9 +190,11 @@ void Get_defaults(client_t *pl)
     /*
      * Misc. data, fuel limits on HUD.
      */
-    str = XGetDefault(pl->disp, "xpilot", "team");
-    if (str)
-	pl->team = atoi(str);
+    if (pl->team == TEAM_NOT_SET) {
+	str = XGetDefault(pl->disp, "xpilot", "team");
+	if (str)
+	    pl->team = atoi(str);
+    }
     str = XGetDefault(pl->disp, "xpilot", "fuelNotify");
     if (str)
 	pl->fuel.l3 = atod(str);

@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 1.1 1993/05/18 13:05:28 kenrsc Exp $
+/* $Id: robot.c,v 1.2 1993/05/18 16:49:24 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -166,7 +166,6 @@ static void New_robot(void)
     strcpy(robot->name, rob->name);
     strcpy(robot->realname, "robot");
 
-    robot->disp_type = DT_NONE;
     robot->color = WHITE;
     robot->turnspeed = MAX_PLAYER_TURNSPEED;
     robot->turnspeed_s = MAX_PLAYER_TURNSPEED;

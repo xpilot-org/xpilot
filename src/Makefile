@@ -4,33 +4,54 @@
 #
 VERSION=3.0naughtPL0
 
+INSTALLDIR=/mcb/games/xpilot/bin
+
+#
+# Generic flags.  Probably won't work.  Use one of the specifics below.
+#
+CC = cc
+CFLAGS = $(DEFS) -O
+MLIB = -lm
+XLIB = -lX11
+
 #
 # Flags for Apollo's running Domain/OS 10.4 and using Apollo's C compiler 6.9.
 # Note that you MUST specify `-W0,-natural' to the Apollo C compiler.
-# Boy, did that cost me a *lot* of trouble to discover ... (Bert Gijsbers).
+# Boy, how that cost me a LOT of trouble to discover (Bert Gijsbers).
 # Apollo's don't need any of the normal system libraries as they are shared :)
 #
-APOLLO_CFLAGS = $(DEFINES) -D_APOLLO_SOURCE -D_MATH_BUILTINS -W0,-natural -A cpu,mathlib
+APOLLO_CC = /bin/cc
+APOLLO_CFLAGS = $(DEFS) -D_APOLLO_SOURCE -D_MATH_BUILTINS -W0,-natural -A cpu,mathlib
 APOLLO_OPT = -O
 APOLLO_DEBUG = -g
 APOLLO_MLIB =
 APOLLO_XLIB =
+
 #
-# Flags for the HP Precision Architecture.
+# Flags for the HP Precision Architecture using the native HP compiler.
 # We don't use +w1 as the XPilot source contains too much to complain about.
 #
-HPPA_CFLAGS = $(DEFINES) -Aa -D_HPUX_SOURCE +ESlit +w2 -z
+HPPA_CC = /bin/cc
+HPPA_CFLAGS = $(DEFS) -Aa -D_HPUX_SOURCE +ESlit +w2 -z
 #HPPA_OPT = +O3 +OS
-HPPA_OPT = -O -L/usr/lib/X11R5
+HPPA_OPT = -O
 HPPA_DEBUG = -g
 HPPA_PROF = -G
 HPPA_XLIB = -lX11
 HPPA_MLIB = -lm
 
-INSTALLDIR=/mcb/games/xpilot/bin
+#
+# Flags for Sun with GCC.
+#
+SUN_CC = gcc
+SUN_CFLAGS = $(DEFS)
+SUN_OPT = -O
+SUN_DEBUG = -g
+SUN_MLIB = -lm
+SUN_XLIB = -lX11
 
 #
-# DEFINES should be used for program specific defines.
+# DEFS should be used for program specific defines.
 # Currently supported flags are:
 #
 #  LIMIT_ACCESS    - extremely local, cannot be used without modification.
@@ -38,10 +59,11 @@ INSTALLDIR=/mcb/games/xpilot/bin
 #  SCROLL          - scroll a message in the window title, this is intended
 #                    for you people who really wanna burn CPU cycles.
 #  DRAW_GRAV_VECTORS   - slows the game down to an unbearable speed, you
-#                        might try it once, the effect is quite ... er...
-#  TURN_THRUST     - makes turning look a bit more, er... stupid actually!
+#                        might try it once, the effect is quite... er...
+#  TURN_THRUST     - makes turning drain fuel and gives you a nice spark...
 #  CHEAT           - define this for fun, but don't make it a habit... :)
 #  SILENT          - makes the server real silent.
+#  SOUND           - for sound support (requires rplay 3.0)
 #
 # You should also set these appropriately (see config.h):
 #
@@ -52,7 +74,13 @@ INSTALLDIR=/mcb/games/xpilot/bin
 #                        the server couldn't open your display. (see config.h)
 #  UPDATES_PR_FRAME=1  - number of 'ticks' per drawing (1 is default).
 #
-DEFINES = -DLOG
+DEFS = -DLOG
+
+#
+# For sound support (requires rplay 3.0), you must uncomment the
+# following line.
+#
+# RPLAYLIB = -L/usr/local/lib -lrplay
 
 #
 # Uncomment this line if your system doesn't have usleep().
@@ -85,22 +113,28 @@ SRCS2 = xpilot.c client.c join.c net.c netclient.c paint.c dbuff.c xinit.c \
 		default.c math.c xevent.c syslimit.c error.c socklib.c
 
 all:
-	@echo "Please specify the system you are building for."
+	@echo "Please specify the system you are building for (apollo/hppa/sun)."
 
 apollo:
-	@make targets "CFLAGS=$(APOLLO_CFLAGS) $(APOLLO_OPT)" "MLIB=$(APOLLO_MLIB)" "XLIB=$(APOLLO_XLIB)"
+	@make targets "CC=$(APOLLO_CC)" "CFLAGS=$(APOLLO_CFLAGS) $(APOLLO_OPT)" "MLIB=$(APOLLO_MLIB)" "XLIB=$(APOLLO_XLIB)"
 
 apollo-debug:
-	@make targets "CFLAGS=$(APOLLO_CFLAGS) $(APOLLO_DEBUG)" "MLIB=$(APOLLO_MLIB)"
+	@make targets "CC=$(APOLLO_CC)" "CFLAGS=$(APOLLO_CFLAGS) $(APOLLO_DEBUG)" "MLIB=$(APOLLO_MLIB)" "XLIB=$(APOLLO_XLIB)"
 
 hppa:
-	@make targets "CFLAGS=$(HPPA_CFLAGS) $(HPPA_OPT)" "MLIB=$(HPPA_MLIB)" "XLIB=$(HPPA_XLIB)"
+	@make targets "CC=$(HPPA_CC)" "CFLAGS=$(HPPA_CFLAGS) $(HPPA_OPT)" "MLIB=$(HPPA_MLIB)" "XLIB=$(HPPA_XLIB)"
 
 hppa-debug:
-	@make targets "CFLAGS=$(HPPA_CFLAGS) $(HPPA_DEBUG)" "MLIB=$(HPPA_MLIB)" "XLIB=$(HPPA_XLIB)"
+	@make targets "CC=$(HPPA_CC)" "CFLAGS=$(HPPA_CFLAGS) $(HPPA_DEBUG)" "MLIB=$(HPPA_MLIB)" "XLIB=$(HPPA_XLIB)"
 
 hppa-prof:
-	@make targets "CFLAGS=$(HPPA_CFLAGS) $(HPPA_OPT) $(HPPA_PROF)" "MLIB=$(HPPA_MLIB)" "XLIB=$(HPPA_XLIB)"
+	@make targets "CC=$(HPPA_CC)" "CFLAGS=$(HPPA_CFLAGS) $(HPPA_OPT) $(HPPA_PROF)" "MLIB=$(HPPA_MLIB)" "XLIB=$(HPPA_XLIB)"
+
+sun:
+	@make targets "CC=$(SUN_CC)" "CFLAGS=$(SUN_CFLAGS) $(SUN_OPT)" "MLIB=$(SUN_MLIB)" "XLIB=$(SUN_XLIB)"
+
+sun-debug:
+	@make targets "CC=$(SUN_CC)" "CFLAGS=$(SUN_CFLAGS) $(SUN_DEBUG)" "MLIB=$(SUN_MLIB)" "XLIB=$(SUN_XLIB)"
 
 targets: xpilot xpilots
 
@@ -113,7 +147,7 @@ xpilot: $(OBJS2)
 	$(CC) $(CFLAGS) -o $@ $(OBJS2) $(XLIB) $(MLIB)
 
 install:
-	@echo "Specify either install-apollo or install-hppa"
+	@echo "Specify either install-apollo, install-hppa or install-sun"
 
 install-apollo: apollo
 	cp xpilot $(INSTALLDIR)/xpilot-$(VERSION).apollo
@@ -123,9 +157,15 @@ install-hppa: hppa
 	cp xpilot $(INSTALLDIR)/xpilot-$(VERSION).hppa
 	cp xpilots $(INSTALLDIR)/xpilots-$(VERSION).hppa
 
+install-sun: sun
+	cp xpilot $(INSTALLDIR)/xpilot-$(VERSION).sun
+	cp xpilots $(INSTALLDIR)/xpilots-$(VERSION).sun
+
 install-apollo-debug: apollo-debug install-apollo
 
 install-hppa-debug: hppa-debug install-hppa
+
+install-sun-debug: sun-debug install-sun
 
 backup-apollo:
 	rm -f ../ap/*.o ../ap/xpilot ../ap/xpilots
@@ -149,5 +189,68 @@ clean:
 ctags:
 	ctags *.h *.c
 
-client.o dbuff.o default.o join.o paint.o xevent.o xinit.o: client.h
-client.o netclient.o netserver.o paint.o xevent.o: setup.h
+###############################################################################
+client.o : client.c version.h client.h const.h types.h keys.h dbuff.h \
+        setup.h error.h rules.h bit.h netclient.h paint.h 
+cmdline.o : cmdline.c global.h config.h types.h rules.h object.h const.h \
+        bit.h keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
+        robot.h defaults.h 
+collision.o : collision.c global.h config.h types.h rules.h object.h const.h \
+        bit.h keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
+        score.h robot.h sound.h 
+dbuff.o : dbuff.c client.h const.h types.h keys.h dbuff.h draw.h bit.h
+default.o : default.c const.h object.h types.h bit.h keys.h client.h dbuff.h \
+        pack.h socklib.h
+error.o : error.c error.h
+event.o : event.c global.h config.h types.h rules.h object.h const.h bit.h \
+        keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
+        score.h sound.h 
+frame.o : frame.c global.h config.h types.h rules.h object.h const.h bit.h \
+        keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
+        netserver.h 
+join.o : join.c version.h error.h client.h const.h types.h keys.h dbuff.h 
+map.o : map.c global.h config.h types.h rules.h object.h const.h bit.h \
+        keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h
+math.o : math.c global.h config.h types.h rules.h object.h const.h \
+        bit.h keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h
+net.o : net.c version.h error.h net.h socklib.h const.h packet.h bit.h 
+netclient.o : netclient.c version.h net.h socklib.h const.h netclient.h \
+        setup.h packet.h bit.h paint.h pack.h types.h draw.h 
+netserver.o : netserver.c global.h config.h types.h rules.h object.h const.h \
+        bit.h keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
+        netserver.h net.h setup.h packet.h 
+option.o : option.c global.h config.h types.h rules.h object.h const.h bit.h \
+        keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h robot.h defaults.h 
+paint.o : paint.c version.h client.h const.h types.h keys.h dbuff.h error.h \
+        draw.h setup.h rules.h bit.h paint.h netclient.h 
+play.o : play.c global.h config.h types.h rules.h object.h const.h bit.h \
+        keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
+        score.h robot.h sound.h 
+player.o : player.c global.h config.h types.h rules.h object.h const.h bit.h \
+        keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
+        score.h robot.h 
+robot.o : robot.c global.h config.h types.h rules.h object.h const.h bit.h \
+        keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
+        score.h robot.h 
+rules.o : rules.c global.h config.h types.h rules.h object.h const.h bit.h \
+        keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h
+server.o : server.c global.h config.h types.h rules.h object.h const.h bit.h \
+        keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
+        robot.h sound.h netserver.h 
+socklib.o : socklib.c socklib.h 
+sound.o : sound.c global.h config.h types.h rules.h object.h const.h bit.h \
+        keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
+        rplay.h sound.h 
+strcasecmp.o : strcasecmp.c 
+syslimit.o : syslimit.c
+timer.o : timer.c
+update.o : update.c global.h config.h types.h rules.h object.h const.h bit.h \
+        keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
+        score.h robot.h 
+usleep.o : usleep.c
+xevent.o : xevent.c client.h const.h types.h keys.h dbuff.h xinit.h draw.h \
+        bit.h setup.h netclient.h 
+xinit.o : xinit.c version.h icon.h client.h const.h types.h keys.h dbuff.h \
+        draw.h xinit.h bit.h 
+xpilot.o : xpilot.c config.h pack.h socklib.h const.h types.h bit.h version.h 
+
