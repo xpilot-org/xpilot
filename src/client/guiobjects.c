@@ -1,4 +1,4 @@
-/* $Id: guiobjects.c,v 5.12 2001/11/29 21:43:45 kimiko Exp $
+/* $Id: guiobjects.c,v 5.13 2002/01/17 18:15:41 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -65,6 +65,7 @@
 #include "wreckshape.h"
 #include "astershape.h"
 #include "guiobjects.h"
+#include "pack.h"
 
 
 char guiobjects_version[] = VERSION;
@@ -627,6 +628,37 @@ static void Gui_paint_ship_name(int x , int y, other_t *other)
 }
 
 
+static int Gui_is_my_tank(other_t *other)
+{
+    char	tank_name[MAX_NAME_LEN];
+    int		tank_name_len, other_len;
+
+    if (self == NULL
+	|| other == NULL
+	|| other->mychar != 'T'
+	|| (BIT(Setup->mode, TEAM_PLAY)
+	&& self->team != other->team)) {
+	    return 0;
+    }
+
+    if (strlcpy(tank_name, self->name, MAX_NAME_LEN) < MAX_NAME_LEN) {
+	strlcat(tank_name, "'s tank", MAX_NAME_LEN);
+    }
+
+    tank_name_len = strlen(tank_name);
+
+    if (tank_name_len != strlen(other->name)) {
+	return 0;
+    }
+
+    if (strcmp(tank_name, other->name)) {
+	return 0;
+    }
+
+    return 1;
+}
+
+
 static int Gui_calculate_ship_color(int id, other_t *other)
 {
     int ship_color = WHITE;
@@ -656,6 +688,10 @@ static int Gui_calculate_ship_color(int id, other_t *other)
 	&& self->alliance != ' '
 	&& self->alliance == other->alliance) {
 	    ship_color = BLUE;
+    }
+
+    if (Gui_is_my_tank(other)) {
+	ship_color = BLUE;
     }
 #endif
     if (roundDelay > 0 && ship_color == WHITE) {

@@ -126,6 +126,16 @@ Paul Alexander Drees submitted patch to improve the handling of maxRoundTime:
     gameDuration isn't, the time left clock displays how much time is left
     in the round.
 
+Paul Alexander Drees submitted patch:
+    I made a couple fixes to the alliance system, pertaining to tanks.
+      - Tanks that belong to you are shown on your radar as green.
+      - When one of your shots intersects one of your tanks, teamImmunity
+	is checked, instead of selfImmunity.  This way, it works the same
+	whether alliances are on or not.
+      - You cannot use KEY_LOCK_CLOSE and KEY_LOCK_NEXT to lock onto your
+	tanks.
+      - Your tanks show on your screen as blue.
+
 ===============================================================================
 
 This is a summary of changes of release 4.4.2 compared to release 4.4.1.
@@ -1634,6 +1644,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.51 2001/12/16 19:36:44 bertg Exp $
+==== $Id: ChangeLog,v 5.52 2002/01/17 18:15:41 bertg Exp $
 ===============================================================================
 

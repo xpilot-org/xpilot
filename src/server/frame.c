@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.37 2001/12/16 19:35:21 bertg Exp $
+/* $Id: frame.c,v 5.38 2002/01/17 18:15:41 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -409,7 +409,7 @@ static int Frame_status(int conn, int ind)
 	if ((!BIT(World.rules->mode, LIMITED_VISIBILITY)
 	     || pl->lock.distance <= pl->sensor_range)
 #ifndef SHOW_CLOAKERS_RANGE
-	    && (pl->visibility[lock_ind].canSee || TEAM(ind, lock_ind) || ALLIANCE(ind, lock_ind))
+	    && (pl->visibility[lock_ind].canSee || OWNS_TANK(ind, lock_ind) || TEAM(ind, lock_ind) || ALLIANCE(ind, lock_ind))
 #endif
 	    && BIT(Players[lock_ind]->status, PLAYING|GAME_OVER) == PLAYING
 	    && (playersOnRadar
@@ -1071,6 +1071,7 @@ static void Frame_radar(int conn, int ind)
 
     if (playersOnRadar
 	|| BIT(World.rules->mode, TEAM_PLAY)
+	|| NumPseudoPlayers > 0
 	|| NumAlliances > 0) {
 	for (k = 0; k < num_player_shuffle; k++) {
 	    i = player_shuffle_ptr[k];
@@ -1085,6 +1086,7 @@ static void Frame_radar(int conn, int ind)
 		|| BIT(Players[i]->status, PLAYING|PAUSE|GAME_OVER) != PLAYING
 		|| (!TEAM(i, ind)
 		    && !ALLIANCE(ind, i)
+		    && !OWNS_TANK(ind, i)
 		    && (!playersOnRadar || !pl->visibility[i].canSee))) {
 		continue;
 	    }
@@ -1102,7 +1104,7 @@ static void Frame_radar(int conn, int ind)
 		continue;
 	    }
 	    size = 3;
-	    if (TEAM(i, ind) || ALLIANCE(ind, i)) {
+	    if (TEAM(i, ind) || ALLIANCE(ind, i) || OWNS_TANK(ind, i)) {
 		size |= 0x80;
 	    }
 	    Frame_radar_buffer_add((int)x, (int)y, size);

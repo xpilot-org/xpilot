@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.50 2001/12/10 19:13:09 bertg Exp $
+/* $Id: collision.c,v 5.51 2002/01/17 18:15:41 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -637,7 +637,7 @@ static void PlayerObjectCollision(int ind)
 		else if (selfImmunity) {
 		    continue;
 		}
-	    } else if (selfImmunity &&
+	    } else if (teamImmunity &&
 		       IS_TANK_PTR(pl) &&
 		       (pl->lock.pl_id == obj->id)) {
 		continue;

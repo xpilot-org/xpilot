@@ -1,4 +1,4 @@
-/* $Id: serverconst.h,v 5.2 2001/11/30 17:23:12 bertg Exp $
+/* $Id: serverconst.h,v 5.3 2002/01/17 18:15:41 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -126,6 +126,14 @@
 #define ALLIANCE(i, j)	\
 	((Players[i]->alliance != ALLIANCE_NOT_SET) \
 	&& (Players[j]->alliance == Players[i]->alliance))
+
+/*
+ * Used where we wish to know if a player (i) owns a tank (j).
+ */
+#define OWNS_TANK(i, j) \
+	(IS_TANK_IND(j) \
+	&& (Players[j]->lock.pl_id != -1) \
+	&& (GetInd[Players[j]->lock.pl_id] == (i)))
 
 
 #define RECOVERY_DELAY		(FPS*3)

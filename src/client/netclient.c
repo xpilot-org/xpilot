@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 5.11 2001/11/28 21:59:58 kimiko Exp $
+/* $Id: netclient.c,v 5.12 2002/01/17 18:15:41 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2183,6 +2183,7 @@ int Receive_score(void)
 	n = Packet_scanf(&cbuf, "%c%hd%hd%hd%c", &ch,
 			 &id, &rcv_score, &life, &mychar);
 	score = rcv_score;
+	alliance = ' ';
     } else {
 	/* newer servers send scores with two decimals */
 	int	rcv_score;
