@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 5.9 2001/05/29 12:25:59 bertg Exp $
+/* $Id: asteroid.c,v 5.10 2001/05/31 15:57:07 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -226,6 +226,7 @@ static void Make_asteroid(DFLOAT x, DFLOAT y,
 {
     wireobject	*asteroid;
     DFLOAT	radius;
+    int		bx = x / BLOCK_SZ, by = y / BLOCK_SZ;
 
     if (NumObjs >= MAX_TOTAL_SHOTS) {
 	return;
@@ -243,6 +244,30 @@ static void Make_asteroid(DFLOAT x, DFLOAT y,
     }
     if (x < 0 || x >= World.width || y < 0 || y >= World.height) {
 	return;
+    }
+    if (BIT(World.block[bx][by], FILLED_BIT|FUEL_BIT|TARGET_BIT|TREASURE_BIT)) {
+	return;
+    } else if (BIT(World.block[bx][by], REC_LU|REC_RU|REC_LD|REC_RD)) {
+	DFLOAT	x_in_b = x - bx * BLOCK_SZ,
+		y_in_b = y - by * BLOCK_SZ;
+	switch (World.block[bx][by]) {
+	case REC_LU:
+	    if (x_in_b < y_in_b)
+		return;
+	    break;
+	case REC_RU:
+	    if (x_in_b + y_in_b > BLOCK_SZ)
+		return;
+	    break;
+	case REC_LD:
+	    if (x_in_b + y_in_b < BLOCK_SZ)
+		return;
+	    break;
+	case REC_RD:
+	    if (x_in_b > y_in_b)
+		return;
+	    break;
+	}
     }
 
     asteroid = WIRE_IND(NumObjs);
