@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.30 2001/11/26 21:22:24 bertg Exp $
+/* $Id: proto.h,v 5.31 2001/11/27 20:18:34 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -24,6 +24,11 @@
 
 #ifndef	PROTO_H
 #define	PROTO_H
+
+#ifndef OBJECT_H
+/* need player */
+#include "object.h"
+#endif
 
 /*
  * Prototypes for cell.c
