@@ -1,4 +1,4 @@
-/* $Id: guiobjects.c,v 5.7 2001/05/17 13:31:08 bertg Exp $
+/* $Id: guiobjects.c,v 5.8 2001/05/19 16:48:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -295,11 +295,8 @@ void Gui_paint_asteroid(int x, int y, int type, int rot, int size)
     static XPoint points[NUM_ASTEROID_POINTS+2];
 
     for (cnt = 0; cnt < NUM_ASTEROID_POINTS; cnt++) {
-	tx = (int)asteroidShapes[type][cnt][rot].x;
-	ty = (int)asteroidShapes[type][cnt][rot].y;
-
-	tx = tx * size * 1.4;
-	ty = ty * size * 1.4;
+	tx = (int)(asteroidShapes[type][cnt][rot].x * size * 1.4);
+	ty = (int)(asteroidShapes[type][cnt][rot].y * size * 1.4);
 
 	points[cnt].x = WINSCALE(X(x + tx));
 	points[cnt].y = WINSCALE(Y(y + ty));
