@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.20 2001/06/26 19:14:08 bertg Exp $
+/* $Id: netserver.c,v 5.21 2001/10/11 20:27:35 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -262,6 +262,10 @@ static int Init_setup(void)
 		if (!itemConcentratorVisible)
 		    type = SPACE;
 		break;
+	    case ASTEROID_CONCENTRATOR:
+		if (!asteroidConcentratorVisible)
+		    type = SPACE;
+		break;
 	    case FRICTION:
 		if (!blockFrictionVisible)
 		    type = SPACE;
@@ -288,6 +292,7 @@ static int Init_setup(void)
 	    case RIGHT_GRAV:	*mapptr = SETUP_RIGHT_GRAV; break;
 	    case LEFT_GRAV:	*mapptr = SETUP_LEFT_GRAV; break;
 	    case ITEM_CONCENTRATOR: *mapptr = SETUP_ITEM_CONCENTRATOR; break;
+	    case ASTEROID_CONCENTRATOR:	*mapptr = SETUP_ASTEROID_CONCENTRATOR; break;
 	    case DECOR_FILLED:	*mapptr = SETUP_DECOR_FILLED; break;
 	    case DECOR_RU:	*mapptr = SETUP_DECOR_RU; break;
 	    case DECOR_RD:	*mapptr = SETUP_DECOR_RD; break;

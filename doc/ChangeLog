@@ -3,6 +3,29 @@
 ====                         XPilot Change Log                             ====
 ===============================================================================
 
+This is a summary of changes of release 4.5.0 compared to release 4.4.2.
+
+Jarno van der Kolk submitted a fix for the server under NT:
+    When using the "Choose Map"-button in the WinServer the "current path"
+    is altered.
+    This means that XpilotServer can't find the configfiles, like
+    defaults.txt and robots.txt anymore.
+
+Paul Alexander Drees submitted a patch which adds asteroid concentrators:
+    This patch puts asteroid-concentrators into the game.  The
+    function of an asteroid concentrator is to control where
+    asteroids appear.  They have parameters similar to those for
+    item concentrators: -asteroidConcVisible, -asteroidConcRadius,
+    and -asteroidConcProb.  There is a function in guimap.c
+    called Gui_paint_setup_asteroid_concentrator() to paint asteroid
+    concentrators; currently, it does nothing, as I do not really
+    know how to do client programming.  When this function is
+    filled in by someone, it should appear as three rotating
+    squares.
+
+
+===============================================================================
+
 This is a summary of changes of release 4.4.2 compared to release 4.4.1.
 
 Paul Alexander Drees submitted a bugfix for the Windows version of XPilot.
@@ -1509,6 +1532,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.38 2001/09/24 22:48:08 bertg Exp $
+==== $Id: ChangeLog,v 5.39 2001/10/11 20:27:34 bertg Exp $
 ===============================================================================
 

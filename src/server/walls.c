@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.19 2001/09/21 18:20:49 gkoopman Exp $
+/* $Id: walls.c,v 5.20 2001/10/11 20:27:35 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -60,7 +60,7 @@ unsigned SPACE_BLOCKS = (
 	UP_GRAV_BIT | DOWN_GRAV_BIT | RIGHT_GRAV_BIT | LEFT_GRAV_BIT | 
 	DECOR_LU_BIT | DECOR_LD_BIT | DECOR_RU_BIT | DECOR_RD_BIT | 
 	DECOR_FILLED_BIT | CHECK_BIT | ITEM_CONCENTRATOR_BIT |
-	FRICTION_BIT
+	FRICTION_BIT | ASTEROID_CONCENTRATOR_BIT
     );
 
 static struct move_parameters mp;

@@ -1,4 +1,4 @@
-/* $Id: global.h,v 5.17 2001/09/18 18:20:06 bertg Exp $
+/* $Id: global.h,v 5.18 2001/10/11 20:27:35 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -156,6 +156,7 @@ extern bool		gravityAnticlockwise;
 extern bool		gravityVisible;
 extern bool		wormholeVisible;
 extern bool		itemConcentratorVisible;
+extern bool		asteroidConcentratorVisible;
 extern int		wormTime;
 extern int		nukeMinSmarts;
 extern int		nukeMinMines;
@@ -240,6 +241,8 @@ extern DFLOAT		maxItemDensity;
 extern DFLOAT		maxAsteroidDensity;
 extern int		itemConcentratorRadius;
 extern DFLOAT		itemConcentratorProb;
+extern int		asteroidConcentratorRadius;
+extern DFLOAT		asteroidConcentratorProb;
 extern DFLOAT		gameDuration;
 extern bool		allowViewing;
 extern int		game_lock;

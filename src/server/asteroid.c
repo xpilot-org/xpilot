@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 5.12 2001/09/18 18:20:06 bertg Exp $
+/* $Id: asteroid.c,v 5.13 2001/10/11 20:27:35 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -342,16 +342,24 @@ static void Make_asteroid(DFLOAT x, DFLOAT y,
  */
 static void Place_asteroid(void)
 {
-    int		place_count;
-    int		px = 0, py = 0;
-    int		bx, by;
-    unsigned	space;
-    int		okay;
+    int			place_count;
+    int			px = 0, py = 0;
+    int			bx, by;
+    int			dir, dist;
+    unsigned		space;
+    int			okay;
+    asteroid_concentrator_t	*con;
 
     space = SPACE_BLOCKS;
     space &= ~(BASE_BIT | WORMHOLE_BIT);
     space |= FRICTION_BIT;
     /* would be dubious: space |= CANNON_BIT; */
+
+    if (World.NumAsteroidConcs > 0 && rfrac() < asteroidConcentratorProb) {
+	con = &World.asteroidConcs[(int)(rfrac() * World.NumAsteroidConcs)];
+    } else {
+	con = NULL;
+    }
 
     /* we bail out after 8 unsuccessful attempts to avoid wasting
      * too much time on crowded maps */
@@ -360,8 +368,27 @@ static void Place_asteroid(void)
 	if (place_count >= 10) {
 	    return;
 	}
-	px = (int)(rfrac() * World.width);
-	py = (int)(rfrac() * World.height);
+
+	if (con) {
+	    dir = (int)(rfrac() * RES);
+	    dist = (int)(rfrac() * ((asteroidConcentratorRadius * BLOCK_SZ) + 1));
+	    px = (int)((con->pos.x + 0.5) * BLOCK_SZ + dist * tcos(dir));
+	    py = (int)((con->pos.y + 0.5) * BLOCK_SZ + dist * tsin(dir));
+
+	    if (BIT(World.rules->mode, WRAP_PLAY)) {
+		if (px < 0) px += World.width;
+		if (py < 0) py += World.height;
+		if (px > World.width) px -= World.width;
+		if (py > World.height) py -= World.height;
+	    }
+	    if (px < 0 || px > World.width
+		|| py < 0 || py > World.height) {
+		continue;
+	    }
+	} else {
+	    px = (int)(rfrac() * World.width);
+	    py = (int)(rfrac() * World.height);
+	}
 	bx = px / BLOCK_SZ;
 	by = py / BLOCK_SZ;
 

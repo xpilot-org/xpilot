@@ -1,4 +1,4 @@
-/* $Id: map.h,v 5.3 2001/06/05 16:57:11 bertg Exp $
+/* $Id: map.h,v 5.4 2001/10/11 20:27:35 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -66,6 +66,7 @@
 #define RIGHT_GRAV		25
 #define LEFT_GRAV		26
 #define FRICTION		27
+#define ASTEROID_CONCENTRATOR		28
 #define BASE_ATTRACTOR		127
 
 #define SPACE_BIT		(1 << SPACE)
@@ -96,6 +97,7 @@
 #define RIGHT_GRAV_BIT          (1 << RIGHT_GRAV)
 #define LEFT_GRAV_BIT           (1 << LEFT_GRAV)
 #define FRICTION_BIT		(1 << FRICTION)
+#define ASTEROID_CONCENTRATOR_BIT	(1 << ASTEROID_CONCENTRATOR)
 
 #define DIR_RIGHT		0
 #define DIR_UP			(RES/4)
@@ -202,7 +204,7 @@ typedef struct {
 
 typedef struct {
     ipos	pos;
-} item_concentrator_t;
+} item_concentrator_t, asteroid_concentrator_t;
 
 typedef struct {
     int			x, y;		/* Size of world in blocks */
@@ -247,6 +249,8 @@ typedef struct {
     target_t		*targets;
     int			NumItemConcentrators;
     item_concentrator_t	*itemConcentrators;
+    int			NumAsteroidConcs;
+    asteroid_concentrator_t	*asteroidConcs;
 } World_map;
 
 #endif

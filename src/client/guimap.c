@@ -1,4 +1,4 @@
-/* $Id: guimap.c,v 5.5 2001/06/10 17:36:58 bertg Exp $
+/* $Id: guimap.c,v 5.6 2001/10/11 20:27:34 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1060,6 +1060,12 @@ void Gui_paint_setup_item_concentrator(int x, int y)
 		    WINSCALE(BLOCK_SZ), WINSCALE(BLOCK_SZ), (loops + (x + x * y)) % 32);
 
     }
+}
+
+
+void Gui_paint_setup_asteroid_concentrator(int x, int y) 
+{
+    /* XXX Fill this in with code to draw an asteroid concentrator here! XXX */
 }
 
 

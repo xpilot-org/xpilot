@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.33 2001/09/18 18:20:06 bertg Exp $
+/* $Id: cmdline.c,v 5.34 2001/10/11 20:27:35 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -143,6 +143,7 @@ bool		gravityAnticlockwise;	/* If not clockwise, anticlockwise? */
 bool		gravityVisible;		/* Is gravity visible? */
 bool		wormholeVisible;	/* Are wormholes visible? */
 bool		itemConcentratorVisible;/* Are itemconcentrators visible? */
+bool		asteroidConcentratorVisible;	/* Are asteroid concentrators visible? */
 int		wormTime;
 char		*defaultsFileName;	/* Name of defaults file... */
 char		*passwordFileName;	/* Name of password file... */
@@ -192,6 +193,8 @@ DFLOAT		maxItemDensity;
 DFLOAT		maxAsteroidDensity;
 int		itemConcentratorRadius;
 DFLOAT		itemConcentratorProb;
+int		asteroidConcentratorRadius;
+DFLOAT		asteroidConcentratorProb;
 
 bool		allowSmartMissiles;
 bool		allowHeatSeekers;
@@ -1551,6 +1554,16 @@ static option_desc options[] = {
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
+	"asteroidConcentratorVisible",
+	"asteroidConcentratorVisible",
+	"true",
+	&asteroidConcentratorVisible,
+	valBool,
+	tuner_none,
+	"Are asteroidconcentrator mapsymbols visible to players?\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
 	"wormTime",
 	"wormTime",
 	"0",
@@ -2190,6 +2203,35 @@ static option_desc options[] = {
 	"The probability, if any item concentrators are present, that they will be\n"
 	"used.  This proportion of items will be placed near item concentrators,\n"
 	"within itemConcentratorRadius.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"asteroidConcentratorRadius",
+	"asteroidConcentratorRange",
+	"10",
+	&asteroidConcentratorRadius,
+	valInt,
+	Tune_asteroid_prob,
+	"The maximum distance from an asteroid concentrator for asteroids to\n"
+	"appear in.  Sensible values are in the range 1 to 20.\n"
+	"If no asteroid concentrators are defined in a map then asteroids can\n"
+	"popup anywhere.  If any are then asteroids popup in the vicinity of an\n"
+	"asteroid concentrator with probability asteroidConcentratorProb and anywhere\n"
+	"the remainder of the time.  An asteroid concentrator is drawn on the\n"
+	"screen as three rotating squares.  The map symbol is the ampersand\n"
+	"'&'.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"asteroidConcentratorProb",
+	"asteroidConcentratorProb",
+	"1.0",
+	&asteroidConcentratorProb,
+	valReal,
+	Tune_asteroid_prob,
+	"The probability, if any asteroid concentrators are present, that they will\n"
+	"be used.  This proportion of asteroids will be placed near asteroid\n"
+	"concentrators, within asteroidConcentratorRadius.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {

@@ -1,4 +1,4 @@
-/* $Id: map.c,v 5.15 2001/07/08 10:30:00 bertg Exp $
+/* $Id: map.c,v 5.16 2001/10/11 20:27:35 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -108,6 +108,7 @@ static void Init_map(void)
     World.NumTreasures	= 0;
     World.NumTargets	= 0;
     World.NumItemConcentrators	= 0;
+    World.NumAsteroidConcs	= 0;
 }
 
 
@@ -149,6 +150,10 @@ void Free_map(void)
 	free(World.itemConcentrators);
 	World.itemConcentrators = NULL;
     }
+    if (World.asteroidConcs) {
+	free(World.asteroidConcs);
+	World.asteroidConcs = NULL;
+    }
 }
 
 
@@ -174,6 +179,7 @@ static void Alloc_map(void)
     World.cannon = NULL;
     World.wormHoles = NULL;
     World.itemConcentrators = NULL;
+    World.asteroidConcs = NULL;
     if (World.block == NULL || World.itemID == NULL || World.gravity == NULL) {
 	Free_map();
 	error("Couldn't allocate memory for map (%d bytes)",
@@ -369,6 +375,9 @@ bool Grok_map(void)
 	case '%':
 	    World.NumItemConcentrators++;
 	    break;
+	case '&':
+	    World.NumAsteroidConcs++;
+	    break;
 	case '_':
 	case '0':
 	case '1':
@@ -458,6 +467,12 @@ bool Grok_map(void)
 	error("Out of memory - item concentrators");
 	exit(-1);
     }
+    if (World.NumAsteroidConcs > 0
+	&& (World.asteroidConcs = (asteroid_concentrator_t *)
+	    malloc(World.NumAsteroidConcs * sizeof(asteroid_concentrator_t))) == NULL) {
+	error("Out of memory - asteroid concentrators");
+	exit(-1);
+    }
     if (World.NumBases > 0) {
 	if ((World.base = (base_t *)
 	    malloc(World.NumBases * sizeof(base_t))) == NULL) {
@@ -481,6 +496,7 @@ bool Grok_map(void)
     World.NumTargets = 0;
     World.NumBases = 0;
     World.NumItemConcentrators = 0;
+    World.NumAsteroidConcs = 0;
 
     for (i = 0; i < MAX_TEAMS; i++) {
 	World.teams[i].NumMembers = 0;
@@ -650,6 +666,13 @@ bool Grok_map(void)
 		    World.itemConcentrators[World.NumItemConcentrators].pos.x = x;
 		    World.itemConcentrators[World.NumItemConcentrators].pos.y = y;
 		    World.NumItemConcentrators++;
+		    break;
+		case '&':
+		    line[y] = ASTEROID_CONCENTRATOR;
+		    itemID[y] = World.NumAsteroidConcs;
+		    World.asteroidConcs[World.NumAsteroidConcs].pos.x = x;
+		    World.asteroidConcs[World.NumAsteroidConcs].pos.y = y;
+		    World.NumAsteroidConcs++;
 		    break;
 		case '$':
 		    line[y] = BASE_ATTRACTOR;
