@@ -1,4 +1,4 @@
-$Id: BUGS,v 3.2 1993/06/23 03:09:14 bjoerns Exp $
+$Id: BUGS,v 3.3 1993/06/28 22:11:45 bjoerns Exp $
 
 Default visual is used, not proper one.  (I.e. someone with TrueColor as
 default visual cannot play the game, even if the X server supports
@@ -11,6 +11,3 @@ Ball should be affected by object collisions.
 
 Players can fly through walls at high speed, this isn't the case for
 objects (they use different collision detection methods).
-
-Some object may disappear if you're near the bottom or left edge when
-wrap around is enabled.

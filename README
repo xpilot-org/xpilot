@@ -6,18 +6,19 @@
  /   /  /         /    /       /    /     /
 /     / /         /    //////   ////      /
 
-////////  V e r s i o n   2 . 0  ////////////
+////////  R e l e a s e   3 . 0  ////////////
 
 
 
 COPYRIGHT & DISCLAIMER STUFF:
 \\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-Copyright (C) 1991-93 by Bjoern Stabell and Ken Ronny Schouten.
-                         University of Tromsoe, Norway.
-                         Email: bjoerns@staff.cs.uit.no,
-                                kenrsc@stud.cs.uit.no
+Copyright (C) 1991-93 by
 
+	Bjoern Stabell (bjoerns@staff.cs.uit.no),
+	Ken Ronny Schouten (kenrsc@stud.cs.uit.no) and
+	Bert Gijsbers (bert@mc.bio.uva.nl)
+                                
 Please see the LICENSE file for further details.  You may not
 distribute this project without this file (README) and the
 LICENSE file included.
@@ -41,8 +42,8 @@ INSTALLATION:
 \\\\\\\\\\\\\
 
 *   In the src directory, edit the config.h and Imakefile files to suit
-    your environment.  If you don't have Imake, you may have to hack a
-    bit on Makefile.std.
+    your environment.  If you don't have Imake, you can use Makefile.std
+    (just rename it to Makefile and type 'make' for more info).
 
 *   If you have Imake, issue the following command:
 
