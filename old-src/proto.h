@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 1.6 1993/03/24 03:24:12 bjoerns Exp $
+/* $Id: proto.h,v 1.7 1993/03/31 12:47:39 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -137,7 +137,7 @@ extern void Place_mine(int ind);
 extern void Place_moving_mine(int ind, double vx, double vy);
 extern void Cannon_fire(int ind);
 extern void Fire_shot(int ind, int type, int dir);
-extern void Make_ball(int ind, double x, double y);
+extern void Make_ball(int id, double x, double y, bool grav, int treasure);
 extern void Delete_shot(int ind);
 extern void Move_smart_shot(int ind);
 extern void Explode_object(double x, double y, int real_dir,

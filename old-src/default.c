@@ -1,4 +1,4 @@
-/* $Id: default.c,v 1.3 1993/03/31 08:09:10 bjoerns Exp $
+/* $Id: default.c,v 1.4 1993/03/31 12:47:29 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -15,7 +15,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 1.3 1993/03/31 08:09:10 bjoerns Exp $";
+    "@(#)$Id: default.c,v 1.4 1993/03/31 12:47:29 kenrsc Exp $";
 #endif
 
 
@@ -76,7 +76,8 @@ void Get_defaults(int ind)
         "keyTankDetach",        KEY_TANK_DETACH,
 	"keyThrust",		KEY_THRUST,
 	"keyCloak",		KEY_CLOAK,
-	"keyECM",		KEY_ECM,
+	"keyEcm",		KEY_ECM,
+	"keyDropBall",		KEY_DROP_BALL,
     };
     static struct _keyDefs keyDefs[MAX_KEY_DEFS] =
     {
@@ -109,6 +110,7 @@ void Get_defaults(int ind)
 	XK_f,			KEY_REFUEL,
 	XK_Control_L,		KEY_REFUEL,
 	XK_Control_L,		KEY_CONNECTOR,
+	XK_space,		KEY_CONNECTOR,
 	XK_KP_Multiply,		KEY_INCREASE_POWER,
 	XK_KP_Divide,		KEY_DECREASE_POWER,
 	XK_KP_Add,		KEY_INCREASE_TURNSPEED,
@@ -120,6 +122,7 @@ void Get_defaults(int ind)
 	XK_Shift_R,		KEY_THRUST,
 	XK_Delete,		KEY_CLOAK,
 	XK_BackSpace,		KEY_CLOAK,
+	XK_d,			KEY_DROP_BALL,
     };
 
 

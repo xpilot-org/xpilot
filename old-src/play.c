@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.17 1993/03/31 08:09:17 bjoerns Exp $
+/* $Id: play.c,v 1.18 1993/03/31 12:47:36 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.17 1993/03/31 08:09:17 bjoerns Exp $";
+    "@(#)$Id: play.c,v 1.18 1993/03/31 12:47:36 kenrsc Exp $";
 #endif
 
 
@@ -87,7 +87,6 @@ void Turn_thrust(int ind,int num_sparks)
     const int spreadoffset = (spread/2);
     int x, y;
     int rate = ABS(Players[ind]->turnacc);
-
 
     x = pl->pos.x + ships[pl->dir].pts[0].x;
     y = pl->pos.y + ships[pl->dir].pts[0].y;
@@ -456,12 +455,10 @@ void Cannon_fire(int ind)
 }
 
 
-void Make_ball(int ind, double x, double y)
+void Make_ball(int id, double x, double y, bool grav, int treasure)
 {
   object *ball;
-  player *pl;
-
-  pl = Players[ind];
+  
   ball = Obj[NumObjs];
 
   ball->length = BALL_STRING_LENGTH;
@@ -471,17 +468,22 @@ void Make_ball(int ind, double x, double y)
   ball->vel.y = 0;		/* longer to the ground */
   ball->pos.x = x;
   ball->pos.y = y;
-  ball->id = pl->id;
+  ball->id = ball->owner = id;	/* Who is the ball attached on */
   ball->type = OBJ_BALL;
   ball->color = WHITE;
-  ball->new_info = pl->treasure;
   ball->count = -1;
+  if (grav)
+      ball->status = GRAVITY;
+  else
+      ball->status = 0;	
+  ball->treasure = treasure;
   NumObjs++;
 }
 
 void Punish_team(int ind, int treasureNum)
 {
     u_short team = World.treasures[treasureNum].team;
+
     player *pl = Players[ind];
     int i;
 
@@ -612,6 +614,7 @@ void Delete_shot(int ind)
     object *shot = Obj[ind];	    /* Used when swapping places */
     int addMine = 0, x, y;
     int addHeat = 0, xh, yh;
+    int treasure;
 
     switch (shot->type) {
     case OBJ_MINE:
@@ -622,16 +625,17 @@ void Delete_shot(int ind)
     case OBJ_DEBRIS:
 	break;
     case OBJ_BALL:
+	treasure = shot->treasure;
+	if (shot->id != -1)
+	    CLR_BIT(Players[GetInd[shot->id]]->have, OBJ_BALL);
 	if (shot->count < 0) {
 	    Explode_object(shot->prevpos.x, shot->prevpos.y, 0, RES, 300);
-	    World.treasures[shot->new_info].have = true;
-	    World.block
-		[World.treasures[shot->new_info].pos.x]
-		[World.treasures[shot->new_info].pos.y] = TREASURE;
+	    Make_ball( -1 , 
+		      World.treasures[treasure].pos.x*BLOCK_SZ+(BLOCK_SZ/2),
+		      World.treasures[treasure].pos.y*BLOCK_SZ+10, 
+		      false, treasure);
+	    World.treasures[treasure].have = true;
 	}
-	if (shot->id != -1)
-	    CLR_BIT(Players[ GetInd[shot->id] ]->have, OBJ_BALL);
-	World.treasures[shot->new_info].id = -1;
 	break;
 	/* Shots related to a player. */
     case OBJ_HEAT_SHOT:

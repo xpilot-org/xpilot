@@ -1,4 +1,4 @@
-/* $Id: map.h,v 1.9 1993/03/24 03:24:04 bjoerns Exp $
+/* $Id: map.h,v 1.10 1993/03/31 12:47:34 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -112,7 +112,6 @@ typedef struct {
     bool	have;
     u_short	team;
     int 	count;
-    int		id;		/* Which player has attached to the ball */
 } treasure_t;
 
 typedef struct {

@@ -1,4 +1,4 @@
-/* $Id: object.h,v 1.7 1993/03/31 08:09:15 bjoerns Exp $
+/* $Id: object.h,v 1.8 1993/03/31 12:47:35 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -95,6 +95,9 @@ typedef struct {
     int		count;			/* Misc timings */
     long	status;
 
+    int 	owner;			/* Who's object is this ? */
+                                        /* (spare for id)*/
+    int		treasure;		/* Which treasure does ball belong */
     int		new_info;
     double	length;			/* Distance between ball and player */
 } object;
@@ -136,7 +139,8 @@ typedef enum {
     KEY_DECREASE_TURNSPEED,
     KEY_THRUST,
     KEY_CLOAK,
-    KEY_ECM
+    KEY_ECM,
+    KEY_DROP_BALL
 } keys_t;
 
 
@@ -262,8 +266,7 @@ typedef struct {
     u_short	team;			/* What team is the player on? */
     u_short	pseudo_team;		/* Which team is used for my tanks */
 					/* (detaching!) */
-    int		treasure;		/* Which treasure am I attached too */
-
+    object	*ball;
     /*
      * Robot variables
      */

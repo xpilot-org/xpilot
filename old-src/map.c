@@ -1,4 +1,4 @@
-/* $Id: map.c,v 1.11 1993/03/24 23:34:14 bjoerns Exp $
+/* $Id: map.c,v 1.12 1993/03/31 12:47:33 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.11 1993/03/24 23:34:14 bjoerns Exp $";
+    "@(#)$Id: map.c,v 1.12 1993/03/31 12:47:33 kenrsc Exp $";
 #endif
 
 
@@ -399,7 +399,6 @@ void Grok_map()
 		    World.treasures[World.NumTreasures].pos.y = y;
 		    World.treasures[World.NumTreasures].have = true;
 		    World.treasures[World.NumTreasures].count = 0;
-		    World.treasures[World.NumTreasures].id = -1;
 		    /*
 		     * Determining which team it belongs to is done later,
 		     * in Find_closest_team().

@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.15 1993/03/31 08:09:07 bjoerns Exp $
+/* $Id: collision.c,v 1.16 1993/03/31 12:47:27 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.15 1993/03/31 08:09:07 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 1.16 1993/03/31 12:47:27 kenrsc Exp $";
 #endif
 
 #define in_range(o1, o2, r)	( \
@@ -219,47 +219,33 @@ void Check_collision(void)
 		    pl->check = 0;
 	    }
 
-	/* Player picking up treasure */
+	/* Player picking up ball/treasure */
 	if (!BIT(pl->used, OBJ_CONNECTOR)) {
-	    if (pl->treasure != -1)
-		World.treasures[pl->treasure].id = -1;
-	    pl->treasure = -1;
+	    pl->ball = NULL;
 	} else {
-	    if (pl->treasure != -1) {
-		if ((LENGTH(pl->pos.x
-			    - (World.treasures[pl->treasure].pos.x 
-			       * BLOCK_SZ + BLOCK_SZ/2),
-			    pl->pos.y
-			    - (World.treasures[pl->treasure].pos.y
-			       * BLOCK_SZ + 10)) 
+	    if (pl->ball != NULL) {
+		if ((LENGTH(pl->pos.x - pl->ball->pos.x,
+			    pl->pos.y - pl->ball->pos.y) 
 		     > BALL_STRING_LENGTH)) {
-	
-		    World.treasures[pl->treasure].have = false;
-		    World.treasures[pl->treasure].id = -1;
-		    World.block
-			[World.treasures[pl->treasure].pos.x]
-			    [World.treasures[pl->treasure].pos.y] = SPACE;
+		    if (pl->ball->id != -1)
+			CLR_BIT(Players[GetInd[pl->ball->id]]->have, OBJ_BALL);
+		    pl->ball->id = pl->id;
+		    pl->ball->owner = pl->id;
+		    pl->ball->status = GRAVITY;
+		    if (pl->ball->treasure != -1)
+			World.treasures[pl->ball->treasure].have = false;
 		    SET_BIT(pl->have, OBJ_BALL);
-		    Make_ball(i, 
-			      (World.treasures[pl->treasure].pos.x
-			       *BLOCK_SZ + BLOCK_SZ/2),
-			      (World.treasures[pl->treasure].pos.y
-			       *BLOCK_SZ + 10));
-		    pl->treasure = -1;
+		    pl->ball = NULL;
 		}
 	    } else if (!BIT(pl->have, OBJ_BALL)) {
-		for (j=0 ; j < World.NumTreasures; j++) {
-		    if (((LENGTH(pl->pos.x
-				 - (World.treasures[j].pos.x 
-				    * BLOCK_SZ + BLOCK_SZ/2),
-				 pl->pos.y
-				 - (World.treasures[j].pos.y * BLOCK_SZ + 10)) 
-			  < BALL_STRING_LENGTH)) &&  
-			(World.treasures[j].id == -1) 
-			&& (World.treasures[j].have == true)) {
-			pl->treasure = j;
-			World.treasures[j].id = pl->id;
-			break;
+		for (j=0 ; j < NumObjs; j++) {
+		    if (BIT(Obj[j]->type, OBJ_BALL)) {
+			if (((LENGTH(pl->pos.x - Obj[j]->pos.x, 
+				     pl->pos.y - Obj[j]->pos.y) 
+			      < BALL_STRING_LENGTH))) {
+			    pl->ball = Obj[j];
+			    break;
+			}
 		    }
 		}
 	    }
@@ -321,7 +307,8 @@ void Check_collision(void)
 	    case OBJ_BALL_PACK:
 		if (!BIT(pl->have, OBJ_BALL)) {
 		    SET_BIT(pl->have, OBJ_BALL);
-		    Make_ball(i, pl->pos.x, pl->pos.y-BALL_STRING_LENGTH);
+		    Make_ball(pl->id, pl->pos.x, pl->pos.y-BALL_STRING_LENGTH,
+			      true, -1);
 		}
 		break;
 	    case OBJ_ECM:
@@ -519,8 +506,7 @@ void Check_collision(void)
 			    int t;
 
 			    for(t = 0; t < World.NumTreasures; t++) {
-				if (World.treasures[t].have == true
-				    && World.treasures[t].pos.x == x
+				if (World.treasures[t].pos.x == x
 				    && World.treasures[t].pos.y == y) {
 				    SET_BIT(pl->status, KILLED);
 				    sprintf(msg,
@@ -675,25 +661,27 @@ static void WallCollide(object *obj, int x, int y,
 	    ;
 	/* Simple and almost as common, so compute second... */
 	else if (type == TREASURE) {
+	    obj->life = 0;
 	    if (obj->type == OBJ_BALL) {
 		int t;
 		for (t = 0; t < World.NumTreasures; t++) {
-		    if (World.treasures[t].have == true
-			&& World.treasures[t].pos.x == x
-			&& World.treasures[t].pos.y == y
-			&& obj->id != -1
-			&& (World.treasures[t].team
-			    == Players[GetInd[obj->id]]->team)) {
-			/* Treasure have been stolen and brought back */
-			/* too home treasure. The team should be */
-			/* punished */
-			Punish_team(GetInd[obj->id], obj->new_info);
-			World.treasures[t].count = 10;
-			obj->count = 0;   			
-		    }
+		    if (World.treasures[t].pos.x == x
+			&& World.treasures[t].pos.y == y) {
+			if (t == obj->treasure)
+			    obj->life = LONG_MAX;
+			else if (obj->owner != -1 
+				 && World.treasures[t].team == 
+				 Players[GetInd[obj->owner]]->team) {
+			    /* Treasure have been stolen and brought back */
+			    /* too home treasure. The team should be */
+			    /* punished */
+			    Punish_team(GetInd[obj->owner], obj->treasure);
+			    World.treasures[t].count = 10;
+			    obj->count = 0;   			
+			}
+		    }	
 		}
 	    }
-	    obj->life = 0;
 	} else if (type == FUEL || type == FILLED || type == FILLED_NO_DRAW)
 	    obj->life = 0;
 	else {

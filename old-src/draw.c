@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.14 1993/03/31 08:09:12 bjoerns Exp $
+/* $Id: draw.c,v 1.15 1993/03/31 12:47:30 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.14 1993/03/31 08:09:12 bjoerns Exp $";
+    "@(#)$Id: draw.c,v 1.15 1993/03/31 12:47:30 kenrsc Exp $";
 #endif
 
 
@@ -337,16 +337,14 @@ void Draw_ships(int draw, int data)
 			     Y(data,pl_i->pos.y + 17),
 			     34, 34, 0, 64 * 360);
 	     
-	        /* Draw up line between player and treasure */
-		if (pl_i->treasure != -1) {
+		/* Draw dotted line while picking up ball */
+		if (pl_i->ball != NULL) {
 		    XDrawLine(dr->disp, dr->p_draw, dr->gc,
-			      X(data, World.treasures[pl_i->treasure].pos.x 
-				* BLOCK_SZ) + BLOCK_SZ/2,
-			      Y(data, World.treasures[pl_i->treasure].pos.y 
-				* BLOCK_SZ) - 10,
+			      X(data, pl_i->ball->pos.x), 
+			      Y(data, pl_i->ball->pos.y), 
 			      X(data, pl_i->pos.x),
 			      Y(data, pl_i->pos.y));  
-		}				    
+		}
 	    }
 	    
 	    gcv.line_style = LineSolid;
@@ -357,7 +355,7 @@ void Draw_ships(int draw, int data)
 		if (pl->lock.tagged==LOCK_PLAYER && GetInd[pl->lock.pl_id]==i)
 		    XFillPolygon(dr->disp, dr->p_draw, dr->gc, points, 4,
 				 Convex, CoordModeOrigin);
-		else
+		else 
 		    XDrawLines(dr->disp, dr->p_draw, dr->gc, points, 4, 0);
 	    }
 
@@ -1427,60 +1425,41 @@ void Draw_world(int draw, int data)
             }
 	    case BASE:
 		break;
+
 	    case TREASURE:
-		for(i=0; i<World.NumTreasures; i++)
+		for(i=0; i < World.NumTreasures; i++)
 		    if ((World.treasures[i].pos.x == xi) 
 			&& (World.treasures[i].pos.y == yi)) {
-			if (World.treasures[i].have == true) {
-			    if (pl->team == World.treasures[i].team)
-				XSetForeground(dr->disp, dr->gc, 
-					       dr->colors[BLUE].pixel);
-			    else
-				XSetForeground(dr->disp, dr->gc, 
-					       dr->colors[RED].pixel);
-			    XDrawLine(dr->disp, dr->p_draw, dr->gc,
-				      X(data, x),Y(data, y),
-				      X(data, x),Y(data, y + BLOCK_SZ/2));
-			    XDrawLine(dr->disp, dr->p_draw, dr->gc,
-				      X(data, x + BLOCK_SZ),Y(data, y),
-				      X(data, x + BLOCK_SZ),
-				      Y(data, y + BLOCK_SZ/2));
-			    XDrawLine(dr->disp, dr->p_draw, dr->gc,
-				      X(data, x),Y(data, y),
-				      X(data, x + BLOCK_SZ),Y(data, y));
-			    XDrawArc(dr->disp, dr->p_draw, dr->gc,
-				     X(data, x),
-				     Y(data, y + BLOCK_SZ),
-				     BLOCK_SZ, BLOCK_SZ, 0, 64*180);
-			    XSetForeground(dr->disp, dr->gc, 
-					   dr->colors[WHITE].pixel);
-			    XDrawArc(dr->disp, dr->p_draw, dr->gc,
-				     X(data, x + BLOCK_SZ / 2) - 10,
-				     Y(data, y + 10) - 10,
-				     20, 20, 0, 64*360);
-			    {
-				char s[2]; s[1] = '\0'; s[0]
-				    = '0' + World.treasures[i].team;
-				XDrawString(dr->disp, dr->p_draw, dr->gc,
-					    X(data, x+BLOCK_SZ/2),
-					    Y(data, y+BLOCK_SZ/2), s, 1);
-			    }
-
-			    if (World.treasures[i].count > 0) {
-				if (World.treasures[i].count <=
-				    World.diagonal * BLOCK_SZ) {
-				    int	radius = World.treasures[i].count += 4;
-
-				    XDrawArc(dr->disp, dr->p_draw, dr->gc,
-					     X(data, x - radius/2),
-					     Y(data, y + radius/2),
-					     radius, radius,
-					     0, 64*460);
-				}
-			    }
+			if (pl->team == World.treasures[i].team)
 			    XSetForeground(dr->disp, dr->gc, 
 					   dr->colors[BLUE].pixel);
+			else
+			    XSetForeground(dr->disp, dr->gc, 
+					   dr->colors[RED].pixel);
+			XDrawLine(dr->disp, dr->p_draw, dr->gc,
+				  X(data, x),Y(data, y),
+				  X(data, x),Y(data, y + BLOCK_SZ/2));
+			XDrawLine(dr->disp, dr->p_draw, dr->gc,
+				  X(data, x + BLOCK_SZ),Y(data, y),
+				  X(data, x + BLOCK_SZ),
+				  Y(data, y + BLOCK_SZ/2));
+			XDrawLine(dr->disp, dr->p_draw, dr->gc,
+				  X(data, x),Y(data, y),
+				  X(data, x + BLOCK_SZ),Y(data, y));
+			XDrawArc(dr->disp, dr->p_draw, dr->gc,
+				 X(data, x),
+				 Y(data, y + BLOCK_SZ),
+				 BLOCK_SZ, BLOCK_SZ, 0, 64*180);
+			{
+			    char s[2]; s[1] = '\0'; s[0]
+				= '0' + World.treasures[i].team;
+			    XDrawString(dr->disp, dr->p_draw, dr->gc,
+					X(data, x+BLOCK_SZ/2),
+					Y(data, y+BLOCK_SZ/2), s, 1);
 			}
+
+			XSetForeground(dr->disp, dr->gc, 
+				       dr->colors[BLUE].pixel);
 		    }		    
 		break;
 	    default:
