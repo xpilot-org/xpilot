@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.16 2001/09/21 12:00:36 gkoopman Exp $
+/* $Id: item.c,v 5.17 2001/09/24 10:27:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -131,8 +131,8 @@ void Item_damage(int ind, DFLOAT prob)
 
 int Choose_random_item(void)
 {
-    int i;
-    DFLOAT item_prob_sum = 0;
+    int		i;
+    DFLOAT	item_prob_sum = 0;
 
     for (i = 0; i < NUM_ITEMS; i++) {
 	item_prob_sum += World.items[i].prob;

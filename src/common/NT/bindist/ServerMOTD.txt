@@ -1,1 +1,1 @@
-This server is running XPilotServer 4.4.2alpha-NT13
+This server is running XPilotServer 4.4.2beta-NT13
