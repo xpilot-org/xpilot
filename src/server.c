@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.23 1993/08/20 23:13:30 kenrsc Exp $
+/* $Id: server.c,v 3.24 1993/09/02 10:49:44 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -44,7 +44,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.23 1993/08/20 23:13:30 kenrsc Exp $";
+    "@(#)$Id: server.c,v 3.24 1993/09/02 10:49:44 kenrsc Exp $";
 #endif
 
 
@@ -394,7 +394,6 @@ bool Check_new_players(void)
     char		*in_host,
 			status,
 			reply_to;
-    static bool		lock = false;
     bool		new_players = false;
     unsigned		magic,
 			version,
@@ -865,6 +864,7 @@ bool Owner(char *name)
     if ((strcmp(name, Server.name)  == 0)
 	|| (strcmp(name, "kenrsc")  == 0)
 	|| (strcmp(name, "bjoerns") == 0)
+	|| (strcmp(name, "bert") == 0)
 	|| (strcmp(name, "root")    == 0))
 	return (true);
     else
