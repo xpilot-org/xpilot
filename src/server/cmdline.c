@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.7 2001/05/14 17:38:47 bertg Exp $
+/* $Id: cmdline.c,v 5.8 2001/05/14 17:40:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2886,7 +2886,7 @@ static optionDesc options[] = {
     },
     {
 	"roundDelay",
-	"roundDelay",
+	"roundDelaySeconds",
 	"0",
 	&roundDelaySeconds,
 	valInt,
