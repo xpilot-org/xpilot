@@ -1,4 +1,4 @@
-/* $Id: option.c,v 5.9 2001/05/27 14:25:38 bertg Exp $
+/* $Id: option.c,v 5.10 2001/05/28 16:28:59 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -278,6 +278,25 @@ bool Option_add_desc(option_desc *desc)
 
 
 /*
+ * Convert an option origin enumerated constant
+ * to a character representation.
+ */
+static const char* Origin_name(optOrigin opt_origin)
+{
+    const char *source;
+
+    switch (opt_origin) {
+	case OPT_COMMAND: source = "command line"; break;
+	case OPT_DEFAULTS: source = "defaults file"; break;
+	case OPT_MAP: source = "map file"; break;
+	default: source = "unknow origin"; break;
+    }
+
+    return source;
+}
+
+
+/*
  * Modify the value for a hash node.
  */
 static void Option_change_node(
@@ -296,19 +315,12 @@ static void Option_change_node(
 	if (node->value->desc != NULL) {
 	    option_desc	*desc = node->value->desc;
 	    if ((desc->flags & opt_origin) == 0) {
-		const char *source = NULL;
-		switch (opt_origin) {
-		    case OPT_COMMAND: source = "command line"; break;
-		    case OPT_DEFAULTS: source = "defaults file"; break;
-		    case OPT_MAP: source = "map file"; break;
-		    default: source = "unknow origin"; break;
-		}
-		errno = 0;
-		error("Not allowed to change option '%s' from %s.",
-		      node->name, source);
+		warn("Not allowed to change option '%s' from %s.",
+		      node->name, Origin_name(opt_origin));
 		return;
 	    }
 	}
+
 	switch (opt_origin) {
 	    case OPT_COMMAND:
 		/* command line always overrides */
@@ -409,6 +421,12 @@ static void Option_change_node(
 	node->value->override = override;
 	node->value->origin = opt_origin;
     }
+#if DEVELOPMENT
+    else {
+	warn("Not modifying option '%s' set by '%s' by '%s'\n",
+	     node->name, Origin_name(node->value->origin), opt_origin);
+    }
+#endif
 }
 
 
