@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.5 2001/05/14 17:38:47 bertg Exp $
+/* $Id: netserver.c,v 5.6 2001/05/14 17:46:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1134,7 +1134,7 @@ static int Handle_login(int ind)
 
     if (resetOnHuman > 0
 	&& (NumPlayers - NumPseudoPlayers - NumRobots) <= resetOnHuman
-	&& !rdelay) {
+	&& !round_delay) {
 	if (BIT(World.rules->mode, TIMING)) {
 	    Race_game_over();
 	} else if (BIT(World.rules->mode, TEAM_PLAY)) {
@@ -1145,8 +1145,8 @@ static int Handle_login(int ind)
     }
 
     /* if the next round is delayed, delay it again */
-    if (rdelay > 0 || NumPlayers == 1) {
-	rdelay = roundDelaySeconds * FPS;
+    if (round_delay > 0 || NumPlayers == 1) {
+	round_delay = roundDelaySeconds * FPS;
 	roundtime = -1;
 	sprintf(msg, "Player entered. Delaying %d seconds until next %s.",
 		roundDelaySeconds, (BIT(World.rules->mode, TIMING) ?

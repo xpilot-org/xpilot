@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.4 2001/05/14 17:43:40 bertg Exp $
+/* $Id: update.c,v 5.5 2001/05/14 17:46:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -64,8 +64,8 @@ char update_version[] = VERSION;
 	(o_)->vel.y += (o_)->acc.y;					\
     }
 
-int	rdelay = 0;		/* delay until start of next round */
-int	round_delay_send = 0;	/* number of frames to send rdelay to client */
+int	round_delay = 0;	/* delay until start of next round */
+int	round_delay_send = 0;	/* number of frames to send round_delay */
 int	roundtime = -1;		/* time left this round */
 
 static char msg[MSG_LEN];
@@ -680,7 +680,7 @@ void Update_objects(void)
 	if (BIT(pl->status, PLAYING|GAME_OVER|PAUSE) != PLAYING)
 	    continue;
 
-	if (rdelay > 0)
+	if (round_delay > 0)
 	    continue;
 
 	if (!cloakedShield && BIT(pl->used, OBJ_CLOAKING_DEVICE)) {

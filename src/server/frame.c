@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.8 2001/05/14 17:43:40 bertg Exp $
+/* $Id: frame.c,v 5.9 2001/05/14 17:46:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -447,8 +447,7 @@ static int Frame_status(int conn, int ind)
     }
 
     if (round_delay_send > 0) {
-	    Send_rounddelay(conn, rdelay, roundDelaySeconds * FPS);
-	    /*xpprintf("rdelay=%d (%d)\n", rdelay, round_delay_send);*/
+	Send_rounddelay(conn, round_delay, roundDelaySeconds * FPS);
     }
 
     return 1;
