@@ -1,4 +1,4 @@
-/* $Id: paintdata.c,v 5.4 2001/05/25 00:22:50 bertg Exp $
+/* $Id: paintdata.c,v 5.5 2001/10/18 10:59:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -988,7 +988,8 @@ void paintdataCleanup(void)
 }
 
 #ifdef	WINDOWSCALING
-short	scaleArray[32768];
+#define SCALE_ARRAY_SIZE	32768
+short	scaleArray[SCALE_ARRAY_SIZE];
 
 void Init_scale_array(void)
 {
@@ -1031,5 +1032,21 @@ void Init_scale_array(void)
 	scaleArray[i] = (int)floor(i * scaleMultFactor + 0.5);
     }
 
+    /* verify correct calculations, because of reported gcc optimization bugs. */
+    for (i = 1; i < NELEM(scaleArray); i++) {
+	if (scaleArray[i] < 1) {
+	    break;
+	}
+    }
+
+    if (i != SCALE_ARRAY_SIZE) {
+	fprintf(stderr,
+		"Error: Illegal value %d in scaleArray[%d].\n"
+		"\tThis error may be due to a bug in your compiler.\n"
+		"\tEither try a lower optimization level,\n"
+		"\tor a different compiler version or vendor.\n",
+		scaleArray[i], i);
+	exit(1);
+    }
 }
 #endif
