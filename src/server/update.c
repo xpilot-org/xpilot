@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.6 2001/05/14 20:47:13 bertg Exp $
+/* $Id: update.c,v 5.7 2001/05/15 10:24:41 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1176,9 +1176,10 @@ void Update_objects(void)
 	    Kill_player(i);
 
 	    if (IS_HUMAN_PTR(pl)) {
-		if (frame_loops - pl->frame_last_busy > 60 * FPS
-		    && (NumPlayers - NumPseudoPlayers) > 1) {
-		    Pause_player(i, 1);
+		if (frame_loops - pl->frame_last_busy > 60 * FPS) {
+		    if ((NumPlayers - NumRobots - NumPseudoPlayers) > 1) {
+			Pause_player(i, 1);
+		    }
 		}
 	    }
 	}
