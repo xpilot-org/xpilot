@@ -1,5 +1,5 @@
 # XPilot.nsi - the script to NSIS, the NullSoft Install System.
-# $Id: XPilot.nsi,v 5.6 2002/02/13 17:10:48 dik Exp $
+# $Id: XPilot.nsi,v 5.7 2002/02/15 06:09:43 dik Exp $
 #              Copyright 2001 Jarno van der Kolk <jarno@j-a-r-n-o.nl>
 #              Released under GNU General Public License Version 2 
 # The NullSoft Install System can be found here http://www.nullsoft.com/free/nsis/
@@ -19,10 +19,12 @@ InstType "Typical"
 InstType "Compact"
 EnabledBitmap "xp_on.bmp"
 DisabledBitmap "xp_off.bmp"
+ComponentText "This will install [RELEASE] on your computer."
 
 # Directory selection page configuration commands
-DirShow show
 InstallDir "C:\XPilot"
+DirText "Select the directory to install [RELEASE] in"
+DirShow show
 InstallDirRegKey HKEY_LOCAL_MACHINE SOFTWARE\XPilot "Install_Dir"
 
 # Install page configuration commands
