@@ -1,4 +1,4 @@
-/* $Id: option.c,v 1.1 1993/03/09 14:31:34 kenrsc Exp $
+/* $Id: option.c,v 1.2 1993/03/24 23:34:15 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -48,7 +48,7 @@ static unsigned int hash(char *name)
  */
 static valPair *newOption(char *name, char *value)
 {
-    valPair    *tmp = (valPair *) malloc(sizeof(valPair));
+    valPair    *tmp = (valPair *)malloc(sizeof(valPair));
 
     if (!tmp)
 	return (valPair *) 0;
@@ -125,12 +125,14 @@ char *getOption(char *name)
     return (char *)0;
 }
 
+
 static char *FileName;
 static int  LineNumber;
 
-/* Skips to the end of the line... */
-
-static void toeol(FILE * ifile)
+/*
+ * Skips to the end of the line.
+ */
+static void toeol(FILE *ifile)
 {
     int         ich;
 
@@ -141,9 +143,11 @@ static void toeol(FILE * ifile)
 	}
 }
 
-/* Skips to the first non-whitespace character, returning that character. */
 
-static int skipspace(FILE * ifile)
+/*
+ * Skips to the first non-whitespace character, returning that character.
+ */
+static int skipspace(FILE *ifile)
 {
     int         ich;
 
@@ -159,9 +163,11 @@ static int skipspace(FILE * ifile)
     return EOF;
 }
 
-/* Read in a multiline value... */
 
-static char *getMultilineValue(char *delimiter, FILE * ifile)
+/*
+ * Read in a multiline value.
+ */
+static char *getMultilineValue(char *delimiter, FILE *ifile)
 {
     char       *s = malloc(32768);
     int         i = 0;
@@ -219,7 +225,7 @@ static char *getMultilineValue(char *delimiter, FILE * ifile)
     if (i == slen) {			\
         s = realloc(s, slen *= 2);	\
     }
-static void parseLine(FILE * ifile)
+static void parseLine(FILE *ifile)
 {
     int         ich;
     char       *value,
@@ -260,8 +266,8 @@ static void parseLine(FILE * ifile)
     }
     /* *** I18nize? *** */
     if (!isascii(ich) || !isalpha(ich)) {
-	fprintf(stderr, "%s line %d: Names must start with an alphabetic.\n",
-		FileName, LineNumber);
+	error("%s line %d: Names must start with an alphabetic.\n",
+	      FileName, LineNumber);
 	toeol(ifile);
 	free(s);
 	return;
@@ -270,8 +276,8 @@ static void parseLine(FILE * ifile)
     do {
 	ich = getc(ifile);
 	if (ich == '\n' || ich == '#' || ich == EOF) {
-	    fprintf(stderr, "%s line %d: No colon found on line.\n",
-		    FileName, LineNumber);
+	    error("%s line %d: No colon found on line.\n",
+		  FileName, LineNumber);
 	    if (ich == '#')
 		toeol(ifile);
 	    else
@@ -327,8 +333,8 @@ static void parseLine(FILE * ifile)
     while (*value && isascii(*value) && isspace(*value))
 	++value;
     if (!*value) {
-	fprintf(stderr, "%s line %s: no value specified.\n",
-		FileName, LineNumber);
+	error("%s line %s: no value specified.\n",
+	      FileName, LineNumber);
 	free(name);
 	free(head);
 	return;
@@ -350,7 +356,7 @@ static void parseLine(FILE * ifile)
 /*
  * Parse an old-style map file...
  */
-static int parseOldMapFile(FILE * ifile)
+static int parseOldMapFile(FILE *ifile)
 {
     char        ibuf[1024];
     char       *s;
@@ -360,8 +366,8 @@ static int parseOldMapFile(FILE * ifile)
 	return 0;
     s = strchr(ibuf, 'x');
     if (!s) {
-	fprintf(stderr, "%s line %d: invalid map dimensions.\n",
-		FileName, LineNumber);
+	error("%s line %d: invalid map dimensions.\n",
+	      FileName, LineNumber);
     }
     *s = 0;
     addOption("mapWidth", ibuf, 1, (optionDesc *) 0);
@@ -492,10 +498,8 @@ void parseOptions(void)
 				     || !strcasecmp(tmp->value, "false"))
 				*ptr = 0;
 			    else {
-				fprintf(stderr,
-					"Invalid boolean value for %s - %s\n",
-					desc->name, tmp->value);
-
+				error("Invalid boolean value for %s - %s\n",
+				      desc->name, tmp->value);
 			    }
 			    break;
 			}
@@ -507,9 +511,8 @@ void parseOptions(void)
 
 			    s = strchr(tmp->value, ',');
 			    if (!s) {
-				fprintf(stderr,
-				      "Invalid coordinate pair for %s - %s\n",
-					desc->name, tmp->value);
+				error("Invalid coordinate pair for %s - %s\n",
+				      desc->name, tmp->value);
 				break;
 			    }
 			    ptr->x = atoi(tmp->value);

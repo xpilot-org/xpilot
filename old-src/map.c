@@ -1,4 +1,4 @@
-/* $Id: map.c,v 1.10 1993/03/24 22:22:28 bjoerns Exp $
+/* $Id: map.c,v 1.11 1993/03/24 23:34:14 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.10 1993/03/24 22:22:28 bjoerns Exp $";
+    "@(#)$Id: map.c,v 1.11 1993/03/24 23:34:14 bjoerns Exp $";
 #endif
 
 
@@ -557,7 +557,7 @@ void Grok_map()
 	WantedNumRobots = 0;
 
 #ifndef	SILENT
-    printf("World....: %s\nBases....: %d\nMapsize..: %dx%d\nTeam mode: %s\n",
+    printf("World....: %s\nBases....: %d\nMapsize..: %dx%d\nTeam play: %s\n",
 	   World.name, World.NumBases, World.x, World.y,
 	   BIT(World.rules->mode, TEAM_PLAY) ? "on" : "off");
 #endif

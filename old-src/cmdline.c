@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 1.8 1993/03/24 22:22:24 bjoerns Exp $
+/* $Id: cmdline.c,v 1.9 1993/03/24 23:34:08 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 1.8 1993/03/24 22:22:24 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 1.9 1993/03/24 23:34:08 bjoerns Exp $";
 #endif
 
 double		Gravity;		/* Power of gravity */
@@ -38,7 +38,6 @@ bool		RawMode;		/* Let robots live even if there */
 bool		NoQuit;			/* Don't quit even if there are */
 					/* no human players playing */
 char		*mapFileName;		/* Name of mapfile... */
-int		mapRule;		/* Old map rule value... */
 char		*mapData;		/* Raw map data... */
 int		mapWidth;		/* Width of the universe */
 int		mapHeight;		/* Height of the universe */
@@ -114,7 +113,6 @@ static optionDesc options[] = {
 	"anonymous", &mapAuthor, valString },
   { "mapData", "mapData", "The map's topology",
 	"", &mapData, valString },
-  { "mapRule", "mapRule", "SHOULD BE REMOVED", "-1", &mapRule, valInt },
   { "crashWithPlayer", "crashWithPlayer", 
 	"Should crashes between players be allowed?",
 	"yes", &crashWithPlayer, valBool },
@@ -214,7 +212,7 @@ void Parser(int argc, char *argv[])
 		       options[j].type == valReal ? "<real>" :
 		       options[j].type == valString ? "<string>" :
 		       options[j].type == valIPos ? "<position>" :
-		       /* options[j].type == valBool ? "<yes/no>" : */
+	/*	       options[j].type == valBool ? "<true/false>" :	*/
 		       "", options[j].helpLine);
 	    }
 	    printf("\n    The probabilities are in the range [0.0-1.0] "
@@ -225,13 +223,16 @@ void Parser(int argc, char *argv[])
 	    exit(0);
 	}
 	
-	if (argv[i][0] == '-') {
+	if (argv[i][0] == '-' || argv[i][0] == '+') {
 	    for (j = 0; j < NUM_OPTIONS; j++) {
 		if (!strcasecmp(options[j].commandLineOption, argv[i] + 1)
 		    || !strcasecmp(options[j].name, argv[i] + 1)) {
-		    if (options[j].type == valBool)
-			addOption(options[j].name, "true", 0, (optionDesc *)0);
-		    else {
+		    if (options[j].type == valBool) {
+			if (argv[i][0] == '-')
+			    addOption(options[j].name, "true", 0, NULL);
+			else
+			    addOption(options[j].name, "false", 0, NULL);
+		    } else {
 			if (i + 1 == argc)
 			    printf("Option %s needs an argument!\n",
 				   options[j].commandLineOption);
@@ -244,7 +245,7 @@ void Parser(int argc, char *argv[])
 	    }
 	    continue;
 	}
-	printf("Unkown option \"%s\".\n", argv[i]);
+	error("Unkown option \"%s\".\n", argv[i]);
     }
     
     if (!(fname = getOption("mapData"))) {
@@ -275,16 +276,3 @@ void Parser(int argc, char *argv[])
     parseOptions();
     Grok_map();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

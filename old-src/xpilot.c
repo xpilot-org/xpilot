@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 1.8 1993/03/24 22:22:41 bjoerns Exp $
+/* $Id: xpilot.c,v 1.9 1993/03/24 23:34:22 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -24,15 +24,15 @@
 #    include <string.h>
 #endif
 
+#include "config.h"
 #include "pack.h"
 #include "bit.h"
 #include "version.h"
-#include "config.h"
 
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 1.8 1993/03/24 22:22:41 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 1.9 1993/03/24 23:34:22 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256

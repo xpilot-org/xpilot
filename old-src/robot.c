@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 1.8 1993/03/24 22:22:35 bjoerns Exp $
+/* $Id: robot.c,v 1.9 1993/03/24 23:34:19 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -455,7 +455,7 @@ static bool Check_robot_navigate(int ind, bool * num_evade)
 	best_dir = RES / 4;
 
     delta_dir = best_dir - pl->dir;
-    delta_dir = mod(delta_dir, RES);
+    delta_dir = MOD2(delta_dir, RES);
 
     if (delta_dir > RES / 8 && delta_dir < 7 * RES / 8) {
 	pl->turnacc = (delta_dir < RES / 2 ?
@@ -511,7 +511,7 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 	travel_dir = findDir(pl->vel.x, pl->vel.y);
     }
 
-    aux_dir = mod(travel_dir + RES / 4, RES);
+    aux_dir = MOD2(travel_dir + RES / 4, RES);
     px[0] = pl->pos.x;		/* ship center x */
     py[0] = pl->pos.y;		/* ship center y */
     px[1] = px[0] + safe_width * tcos(aux_dir);	/* ship left side x */
@@ -550,8 +550,8 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 		gravity_dir = findDir(gravity->x - pl->pos.x,
 				      gravity->y - pl->pos.y);
 
-		if (mod(gravity_dir - travel_dir, RES) <= RES / 4 ||
-		    mod(gravity_dir - travel_dir, RES) >= 3 * RES / 4) {
+		if (MOD2(gravity_dir - travel_dir, RES) <= RES / 4 ||
+		    MOD2(gravity_dir - travel_dir, RES) >= 3 * RES / 4) {
 		    evade = true;
 		    if (i == 1)
 			left_ok = false;
@@ -567,7 +567,7 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 	shot = Obj[mine_i];
 	aux_dir = findDir(shot->pos.x + shot->vel.x - pl->pos.x,
 			  shot->pos.y + shot->vel.y - pl->pos.y);
-	delta_dir = mod(aux_dir - travel_dir, RES);
+	delta_dir = MOD2(aux_dir - travel_dir, RES);
 	if (delta_dir < RES / 4) {
 	    left_ok = false;
 	    evade = true;
@@ -581,7 +581,7 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 	ship = Players[ship_i];
 	aux_dir = findDir(ship->pos.x - pl->pos.x + ship->vel.x * 2,
 			  ship->pos.y - pl->pos.y + ship->vel.y * 2);
-	delta_dir = mod(aux_dir - travel_dir, RES);
+	delta_dir = MOD2(aux_dir - travel_dir, RES);
 	if (delta_dir < RES / 4) {
 	    left_ok = false;
 	    evade = true;
@@ -602,7 +602,7 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 	delta_dir += RES / 16;
 
 	left_ok = true;
-	aux_dir = mod(travel_dir + delta_dir, RES);
+	aux_dir = MOD2(travel_dir + delta_dir, RES);
 	for (dist = 0; dist < stop_dist + BLOCK_SZ / 2; dist += BLOCK_SZ / 2) {
 	    dx = (px[0] + dist * tcos(aux_dir)) / BLOCK_SZ;
 	    dy = (py[0] + dist * tsin(aux_dir)) / BLOCK_SZ;
@@ -621,8 +621,8 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 	    if (LENGTH(gravity->x, gravity->y) >= 1.0) {
 		gravity_dir = findDir(gravity->x - pl->pos.x,
 				      gravity->y - pl->pos.y);
-		if (mod(gravity_dir - travel_dir, RES) <= RES / 4 ||
-		    mod(gravity_dir - travel_dir, RES) >= 3 * RES / 4) {
+		if (MOD2(gravity_dir - travel_dir, RES) <= RES / 4 ||
+		    MOD2(gravity_dir - travel_dir, RES) >= 3 * RES / 4) {
 
 		    left_ok = false;
 		    continue;
@@ -631,7 +631,7 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 	}
 
 	right_ok = true;
-	aux_dir = mod(travel_dir - delta_dir, RES);
+	aux_dir = MOD2(travel_dir - delta_dir, RES);
 	for (dist = 0; dist < stop_dist + BLOCK_SZ / 2; dist += BLOCK_SZ / 2) {
 	    dx = (px[0] + dist * tcos(aux_dir)) / BLOCK_SZ;
 	    dy = (py[0] + dist * tsin(aux_dir)) / BLOCK_SZ;
@@ -650,8 +650,8 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 	    if (LENGTH(gravity->x, gravity->y) >= 1.0) {
 		gravity_dir = findDir(gravity->x - pl->pos.x,
 				      gravity->y - pl->pos.y);
-		if (mod(gravity_dir - travel_dir, RES) <= RES / 4 ||
-		    mod(gravity_dir - travel_dir, RES) >= 3 * RES / 4) {
+		if (MOD2(gravity_dir - travel_dir, RES) <= RES / 4 ||
+		    MOD2(gravity_dir - travel_dir, RES) >= 3 * RES / 4) {
 
 		    right_ok = false;
 		    continue;
@@ -663,7 +663,7 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
     pl->turnspeed = MAX_PLAYER_TURNSPEED;
     pl->power = MAX_PLAYER_POWER;
 
-    delta_dir = mod(pl->dir - travel_dir, RES);
+    delta_dir = MOD2(pl->dir - travel_dir, RES);
 
     if (pl->robot_mode != RM_EVADE_LEFT && pl->robot_mode != RM_EVADE_RIGHT) {
 	if (left_ok && !right_ok)
@@ -753,11 +753,11 @@ static bool Check_robot_target(int ind,
     pl->turnspeed = MAX_PLAYER_TURNSPEED / 2;
     pl->power = MAX_PLAYER_POWER / 2;
 
-    delta_dir = mod(item_dir - travel_dir, RES);
+    delta_dir = MOD2(item_dir - travel_dir, RES);
     if (delta_dir >= RES/4 && delta_dir <= 3*RES/4) {
 
 	if (new_mode == RM_HARVEST) {	/* reverse direction of travel */
-	    item_dir = mod(travel_dir + RES / 2, RES);
+	    item_dir = MOD2(travel_dir + RES / 2, RES);
 	}
 	pl->turnspeed = MAX_PLAYER_TURNSPEED;
 	slowing = true;
@@ -771,14 +771,14 @@ static bool Check_robot_target(int ind,
 
 	/* too close, to move away */
 	pl->turnspeed = MAX_PLAYER_TURNSPEED;
-	item_dir = mod(item_dir + RES / 2, RES);
+	item_dir = MOD2(item_dir + RES / 2, RES);
 	slowing = true;
     } else {
 
 	slowing = false;
     }
 
-    delta_dir = mod(item_dir - pl->dir, RES);
+    delta_dir = MOD2(item_dir - pl->dir, RES);
 
     if (delta_dir > RES / 8 && delta_dir < 7 * RES / 8) {
 	pl->turnacc = (delta_dir < RES / 2 ?
@@ -849,13 +849,13 @@ static bool Check_robot_target(int ind,
 	    Fire_shot(ind, OBJ_SHOT, pl->dir);
 	    for (i = 0; i < pl->extra_shots; i++) {
 		Fire_shot(ind, OBJ_SHOT,
-			  mod(pl->dir + (1 + i) * SHOTS_ANGLE, RES));
+			  MOD2(pl->dir + (1 + i) * SHOTS_ANGLE, RES));
 		Fire_shot(ind, OBJ_SHOT,
-			  mod(pl->dir - (1 + i) * SHOTS_ANGLE, RES));
+			  MOD2(pl->dir - (1 + i) * SHOTS_ANGLE, RES));
 	    }
 	    for (i = 0; i < pl->rear_shots; i++) {
 		Fire_shot(ind, OBJ_SHOT,
-			  mod(pl->dir + RES / 2 +
+			  MOD2(pl->dir + RES / 2 +
 			(pl->rear_shots - 1 - 2 * i) * SHOTS_ANGLE / 2, RES));
 	    }
 	}
@@ -872,13 +872,13 @@ static bool Check_robot_target(int ind,
 	    Fire_shot(ind, OBJ_SHOT, pl->dir);
 	    for (i = 0; i < pl->extra_shots; i++) {
 		Fire_shot(ind, OBJ_SHOT,
-			  mod(pl->dir + (1 + i) * SHOTS_ANGLE, RES));
+			  MOD2(pl->dir + (1 + i) * SHOTS_ANGLE, RES));
 		Fire_shot(ind, OBJ_SHOT,
-			  mod(pl->dir - (1 + i) * SHOTS_ANGLE, RES));
+			  MOD2(pl->dir - (1 + i) * SHOTS_ANGLE, RES));
 	    }
 	    for (i = 0; i < pl->rear_shots; i++) {
 		Fire_shot(ind, OBJ_SHOT,
-			  mod(pl->dir + RES / 2 +
+			  MOD2(pl->dir + RES / 2 +
 			(pl->rear_shots - 1 - 2 * i) * SHOTS_ANGLE / 2, RES));
 	    }
 	}
@@ -920,7 +920,7 @@ static bool Check_robot_hunt(int ind)
 	travel_dir = findDir(pl->vel.x, pl->vel.y);
     }
 
-    delta_dir = mod(ship_dir - travel_dir, RES);
+    delta_dir = MOD2(ship_dir - travel_dir, RES);
     tooslow = (pl->velocity < ATTACK_ROBOT_SPEED/2);
     toofast = (pl->velocity > ATTACK_ROBOT_SPEED);
 
@@ -938,8 +938,8 @@ static bool Check_robot_hunt(int ind)
     if (tooslow) adj_dir = adj_dir/2;	/* point forwards more */
     if (toofast) adj_dir = 3*adj_dir/2;	/* point backwards more */
 
-    adj_dir = mod(travel_dir + adj_dir, RES);
-    delta_dir = mod(adj_dir - pl->dir, RES);
+    adj_dir = MOD2(travel_dir + adj_dir, RES);
+    delta_dir = MOD2(adj_dir - pl->dir, RES);
 
     if (delta_dir>=RES/16 && delta_dir<=15*RES/16) {
 	pl->turnspeed = MAX_PLAYER_TURNSPEED/4;

@@ -1,4 +1,4 @@
-/* $Id: event.c,v 1.5 1993/03/24 03:23:59 bjoerns Exp $
+/* $Id: event.c,v 1.6 1993/03/24 23:34:12 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 1.5 1993/03/24 03:23:59 bjoerns Exp $";
+    "@(#)$Id: event.c,v 1.6 1993/03/24 23:34:12 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {double _tmp = _a; _a = _b; _b = _tmp;}
@@ -206,13 +206,13 @@ void Key_event(int ind, XEvent *event)
 	    Fire_shot(ind, OBJ_SHOT, pl->dir);
 	    for (i=0; i<pl->extra_shots; i++) {
 		Fire_shot(ind, OBJ_SHOT,
-			  mod(pl->dir + (1+i)*SHOTS_ANGLE, RES));
+			  MOD2(pl->dir + (1+i)*SHOTS_ANGLE, RES));
 		Fire_shot(ind, OBJ_SHOT,
-			  mod(pl->dir - (1+i)*SHOTS_ANGLE, RES));
+			  MOD2(pl->dir - (1+i)*SHOTS_ANGLE, RES));
 	    }
 	    for (i=0; i<pl->rear_shots; i++) {
 		Fire_shot(ind, OBJ_SHOT,
-		      mod(pl->dir + RES/2
+		      MOD2(pl->dir + RES/2
 			  + (pl->rear_shots-1 - 2*i)*SHOTS_ANGLE/2, RES));
 	    }
 	    break;

@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 1.5 1993/03/24 03:24:15 bjoerns Exp $
+/* $Id: rules.c,v 1.6 1993/03/24 23:34:21 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,7 +14,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: rules.c,v 1.5 1993/03/24 03:24:15 bjoerns Exp $";
+    "@(#)$Id: rules.c,v 1.6 1993/03/24 23:34:21 bjoerns Exp $";
 #endif
 
 
@@ -34,13 +34,22 @@ long	USED_KILL = (OBJ_REFUEL);
  */
 void Init_item(int item, double prob)
 {
+    double	max = maxItemDensity * World.x * World.y;
+
     if (prob > 0) {
 	World.items[item].chance = 1.0 / (prob * World.x * World.y * FPS);
 	World.items[item].chance = MAX(World.items[item].chance, 1);
     } else {
 	World.items[item].chance = 0.0;
     }
-    World.items[item].max = maxItemDensity * World.x * World.y;
+    if (max > 0) {
+	if (max < 1)
+	    World.items[item].max = 1;
+	else
+	    World.items[item].max = max;
+    } else
+	World.items[item].max = 0;
+
     World.items[item].num = 0;
 }
 

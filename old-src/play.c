@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.11 1993/03/24 22:22:32 bjoerns Exp $
+/* $Id: play.c,v 1.12 1993/03/24 23:34:17 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.11 1993/03/24 22:22:32 bjoerns Exp $";
+    "@(#)$Id: play.c,v 1.12 1993/03/24 23:34:17 bjoerns Exp $";
 #endif
 
 
@@ -65,7 +65,7 @@ void Thrust(int ind)
 	spark->status	= GRAVITY;
 	spark->acc.x	= spark->acc.y = 0.0;
 	/* spark->dir	= mod(spark->dir, RES); */
-	spark->dir	= mod(dir, RES);
+	spark->dir	= MOD2(dir, RES);
 	spark->mass	= the_mass;
 	spark->type	= OBJ_SPARK;
 	spark->life	= 3 + (rand()%(int)(1+pl->power*0.3));
@@ -108,7 +108,7 @@ void Turn_thrust(int ind,int num_sparks)
 	spark->vel.y	= pl->vel.y + (tsin(dir) * (rand()&3));
 	spark->status	= GRAVITY;
 	spark->acc.x	= spark->acc.y = 0;
-	spark->dir	= mod(spark->dir, RES);
+	spark->dir	= MOD2(spark->dir, RES);
 	spark->mass	= THRUST_MASS;
 	spark->type	= OBJ_SPARK;
 	spark->life	= 1 + (rand()%(2*FPS));
@@ -446,7 +446,7 @@ void Cannon_fire(int ind)
 	break;
     }
 
-    shot->dir	= mod(shot->dir, RES);
+    shot->dir	= MOD2(shot->dir, RES);
     shot->vel.x	= speed*tcos(dir);
     shot->vel.y	= speed*tsin(dir);
 }
@@ -1061,7 +1061,7 @@ void Move_smart_shot(int ind)
     else
 	shot->dir -= angle < shot->turnspeed ? angle : shot->turnspeed;
 
-    shot->dir = mod(shot->dir, RES); /* NOTE!!!! */
+    shot->dir = MOD2(shot->dir, RES); /* NOTE!!!! */
 
     if (shot->velocity < shot->max_speed)
 	shot->velocity += acc;

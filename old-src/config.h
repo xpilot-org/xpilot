@@ -1,4 +1,4 @@
-/* $Id: config.h,v 1.1 1993/03/09 14:31:10 kenrsc Exp $
+/* $Id: config.h,v 1.2 1993/03/24 23:34:10 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -7,6 +7,13 @@
  *
  *	Copylefts are explained in the LICENSE file.
  */
+
+#ifndef CONFIG_H
+#define CONFIG_H
+
+#ifdef MOD2
+#  error MOD2 already defined - config.h should be included before const.h
+#endif
 
 /*
  * Configure these, that's what they're here for.
@@ -28,6 +35,12 @@
 #ifndef MAPDIR
 #    define MAPDIR		LIBDIR "maps/"
 #endif
+
+/*
+ * Uncomment this if your machine doesn't use
+ * two's complement negative numbers.
+ */
+/* #define MOD2(x, m)	mod(x, m)	/* */
 
 
 /*
@@ -82,3 +95,5 @@
 #else
 #    define D(x)	{ ; }
 #endif
+
+#endif /* CONFIG_H */
