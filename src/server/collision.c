@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.19 2001/05/17 19:33:52 bertg Exp $
+/* $Id: collision.c,v 5.20 2001/05/17 20:07:04 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1951,10 +1951,13 @@ static void LaserCollision(void)
 		     iter != List_end(ast_list);
 		     LI_FORWARD(iter))
 		{
+		    DFLOAT adx, ady;
 		    ast = LI_DATA(iter);
-		    dist = Wrap_length(x - ast->pos.x,
-				       y - ast->pos.y);
-		    if (dist <= ast->pl_radius) {
+		    adx = x - ast->pos.x;
+		    ady = y - ast->pos.y;
+		    adx = WRAP_DX(adx);
+		    ady = WRAP_DX(ady);
+		    if (sqr(adx) + sqr(ady) <= sqr(ast->pl_radius)) {
 			obj->life = 0;
 			ast->life -= ASTEROID_HIT(WIRE_PTR(ast)->size);
 			if (ast->life < 0)
