@@ -186,6 +186,9 @@ file to use for the MOTD which is displayed when clients join.
 Its default value is determined at compile time, or gotten from
 the environment variable XPILOTSERVERMOTD.
 
+When cannons were configured to use items this could crash a server
+when a full nuclear cluster mine would explode.
+
 ===============================================================================
 
 This is a summary of changes of release 4.3.2 compared to release 4.3.1.
@@ -1349,6 +1352,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.19 2001/05/27 14:30:10 bertg Exp $
+==== $Id: ChangeLog,v 5.20 2001/05/29 21:43:06 bertg Exp $
 ===============================================================================
 
