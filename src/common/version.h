@@ -31,9 +31,9 @@
 #   pragma VERSIONID		"XPilot 4.4.2alpha"
 #endif
 
-#define VERSION			"4.4.2alpha"
+#define VERSION			"4.4.2al-flak"
 #ifdef	_WINDOWS
-#define	TITLE			"4.4.2alpha-NT13"
+#define	TITLE			"4.4.2al-flak-NT13"
 #define	VERSION_WINDOWS	"13"
 #else
 #define TITLE			"XPilot 4.4.2alpha"

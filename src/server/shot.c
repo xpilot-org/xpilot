@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.21 2001/05/31 20:52:35 gkoopman Exp $
+/* $Id: shot.c,v 5.22 2001/07/13 19:19:32 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -418,6 +418,9 @@ char *Describe_shot(int type, long status, modifiers mods, int hit)
     case OBJ_HEAT_SHOT:
 	name = "heatseeker";
 	break;
+	case OBJ_AAA:
+		name = "flak";
+		break;
     default:
 	/*
 	 * Cluster shots are actual debris from a cluster explosion
@@ -601,6 +604,8 @@ void Fire_general_shot(int ind, unsigned short team, bool cannon, DFLOAT x, DFLO
 
     case OBJ_SHOT:
 	CLEAR_MODS(mods);	/* Shots can't be modified! */
+	/* fall through */
+	case OBJ_AAA:
 	pl_range = pl_radius = 0;
 	if (pl) {
 	    if (pl->fuel.sum < -ED_SHOT)
@@ -1228,6 +1233,7 @@ void Delete_shot(int ind)
     case OBJ_HEAT_SHOT:
     case OBJ_TORPEDO:
     case OBJ_SMART_SHOT:
+	case OBJ_AAA:
 	if (shot->mass == 0) {
 	    break;
 	}

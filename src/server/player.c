@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.16 2001/07/01 15:38:49 gkoopman Exp $
+/* $Id: player.c,v 5.17 2001/07/13 19:19:32 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -697,11 +697,11 @@ void Reset_all_players(void)
     if (endOfRoundReset) {
 	for (i = 0; i < NumObjs; i++) {
 	    object *obj = Obj[i];
-	    if (BIT(obj->type, OBJ_SHOT|OBJ_MINE|OBJ_DEBRIS|OBJ_SPARK
+	    if (BIT(obj->type, OBJ_SHOT|OBJ_MINE|OBJ_DEBRIS|OBJ_SPARK|OBJ_AAA
 			       |OBJ_TORPEDO|OBJ_SMART_SHOT|OBJ_HEAT_SHOT)) {
 		obj->life = 0;
 		if (BIT(obj->type, OBJ_TORPEDO|OBJ_SMART_SHOT|OBJ_HEAT_SHOT
-				   |OBJ_MINE)) {
+				   |OBJ_AAA|OBJ_MINE)) {
 		    /* Take care that no new explosions are made. */
 		    obj->mass = 0;
 		}
@@ -1664,7 +1664,7 @@ void Delete_player(int ind)
 		if (!keepShots) {
 		    obj->life = 0;
 		    if (BIT(obj->type,
-			OBJ_MINE|OBJ_SMART_SHOT|OBJ_HEAT_SHOT|OBJ_TORPEDO)) {
+			OBJ_AAA|OBJ_MINE|OBJ_SMART_SHOT|OBJ_HEAT_SHOT|OBJ_TORPEDO)) {
 			obj->mass = 0;
 		    }
 		}
@@ -1685,6 +1685,12 @@ void Delete_player(int ind)
 		    }
 		}
 	    }
+		else if (BIT(obj->type, OBJ_AAA)) {
+			if (!keepShots) {
+				obj->life = 0;
+				obj->mass = 0;
+			}
+		}
 	    else if (BIT(obj->type, OBJ_BALL)) {
 		ballobject *ball = BALL_PTR(obj);
 		if (ball->owner == id) {

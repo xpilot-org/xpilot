@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.28 2001/06/05 17:28:13 gkoopman Exp $
+/* $Id: frame.c,v 5.29 2001/07/13 19:19:32 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -745,6 +745,7 @@ static void Frame_shots(int conn, int ind)
 	    break;
 
 	case OBJ_SHOT:
+	case OBJ_AAA:
 	    if (BIT(World.rules->mode, TEAM_PLAY)
 		&& teamImmunity
 		&& shot->team == pl->team

@@ -1,4 +1,4 @@
-/* $Id: cannon.c,v 5.8 2001/07/08 10:14:11 bertg Exp $
+/* $Id: cannon.c,v 5.9 2001/07/13 19:19:32 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -527,6 +527,7 @@ void Cannon_fire(int ind, int weapon, int target, int dir)
 	break;
     case CW_SHOT:
     default:
+		mods.warhead = CLUSTER;
 	/* smarter cannons fire more accurately and
 	   can therefore narrow their bullet streams */
 	for (i = 0; i < (1 + 2 * c->item[ITEM_WIDEANGLE]); i++) {
@@ -534,7 +535,7 @@ void Cannon_fire(int ind, int weapon, int target, int dir)
 			+ (4 - cannonSmartness)
 			* (-c->item[ITEM_WIDEANGLE] +  i);
 	    a_dir = MOD2(a_dir, RES);
-	    Fire_general_shot(-1, c->team, 1, cpx, cpy, OBJ_SHOT,
+        Fire_general_shot(-1, c->team, 1, cpx, cpy, OBJ_AAA,
 			      a_dir, speed, mods, -1);
 	}
 	/* I'm not sure cannons should use rearshots.
@@ -545,7 +546,7 @@ void Cannon_fire(int ind, int weapon, int target, int dir)
 			+ (4 - cannonSmartness)
 			* (-((c->item[ITEM_REARSHOT] - 1) * 0.5) + i));
 	    a_dir = MOD2(a_dir, RES);
-	    Fire_general_shot(-1, c->team, 1, cpx, cpy, OBJ_SHOT,
+        Fire_general_shot(-1, c->team, 1, cpx, cpy, OBJ_AAA,
 			      a_dir, speed, mods, -1);
 	}
     }

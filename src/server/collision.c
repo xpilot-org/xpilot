@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.36 2001/07/08 10:14:11 bertg Exp $
+/* $Id: collision.c,v 5.37 2001/07/13 19:19:32 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -691,7 +691,7 @@ static void PlayerObjectCollision(int ind)
 	    }
 	}
 	else if (BIT(obj->type, OBJ_HEAT_SHOT | OBJ_SMART_SHOT | OBJ_TORPEDO
-				| OBJ_SHOT)) {
+				| OBJ_SHOT | OBJ_AAA)) {
 	    if (pl->id == obj->id && obj->life > obj->fuselife) {
 		continue;
 	    }
@@ -1258,6 +1258,7 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
 	    break;
 
 	case OBJ_SHOT:
+	case OBJ_AAA:
 	    sound_play_sensors(pl->pos.x, pl->pos.y,
 			       PLAYER_EAT_SHOT_SOUND);
 	    if (BIT(pl->used, (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
@@ -1293,6 +1294,7 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
 	case OBJ_SMART_SHOT:
 	case OBJ_HEAT_SHOT:
 	case OBJ_SHOT:
+	case OBJ_AAA:
 	    if (BIT(obj->status, FROMCANNON)) {
 		sound_play_sensors(pl->pos.x, pl->pos.y,
 				   PLAYER_HIT_CANNONFIRE_SOUND);
