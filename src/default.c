@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.2 1993/06/13 21:20:07 bjoerns Exp $
+/* $Id: default.c,v 3.3 1993/06/14 07:25:51 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,8 +21,51 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.2 1993/06/13 21:20:07 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.3 1993/06/14 07:25:51 bjoerns Exp $";
 #endif
+
+
+static struct _keyResources
+{
+    char    *resource;
+    keys_t	key;
+    char	*helpLine;
+} keyResources[] = {
+    "keyTurnLeft",		KEY_TURN_LEFT,	"Turn left (anti-clockwise)",
+    "keyTurnRight",		KEY_TURN_RIGHT,	"Turn right (clockwise)",
+    "keyThrust",		KEY_THRUST,	"Thrust",
+    "keyShield",		KEY_SHIELD,	"Raise shield",
+    "keyFireShot",		KEY_FIRE_SHOT,	"Fire shot",
+    "keyFireMissile",	KEY_FIRE_MISSILE,	"Fire missile",
+    "keyFireTorpedo",       KEY_FIRE_TORPEDO,	"Fire torpedo",
+    "keyFireHeat",          KEY_FIRE_HEAT,	"Fire heat seaking missile",
+    "keyFireNuke",          KEY_FIRE_NUKE,	"Fire nuclear missile",
+    "keyDropMine",		KEY_DROP_MINE,	"Drop a mine (bomb)",
+    "keyDetachMine",	KEY_DETACH_MINE,	"Detach a mine",
+    "keyLockClose", 	KEY_LOCK_CLOSE,	"Lock on closest player",
+    "keyLockNext", 		KEY_LOCK_NEXT,	"Lock on next player",
+    "keyLockPrev", 		KEY_LOCK_PREV,	"Lock on previous player",
+    "keyRefuel",		KEY_REFUEL,	"Refuel",
+    "keyCloak",		KEY_CLOAK,	"Toggle cloakdevice",
+    "keyEcm",		KEY_ECM,	"Use ECM",
+    "keySelfDestruct",	KEY_SELF_DESTRUCT,	"Toggle self destruct",
+    "keyIdMode",		KEY_ID_MODE,	"Toggle ID mode",
+    "keyPause",		KEY_PAUSE,	"Toggle pause mode",
+    "keySwapSettings",	KEY_SWAP_SETTINGS,"Swap control settings",
+    "keyChangeHome",	KEY_CHANGE_HOME,"Change home base",
+    "keyConnector",		KEY_CONNECTOR,	"Use connector (pick up ball)",
+    "keyDropBall",		KEY_DROP_BALL,	"Drop a ball",
+    "keyTankNext",          KEY_TANK_NEXT,	"Shift to next tank",
+    "keyTankPrev",          KEY_TANK_PREV,	"Shift to previous tank",
+    "keyTankDetach",        KEY_TANK_DETACH,	"Detach tank",
+    "keyIncreasePower",	KEY_INCREASE_POWER,	"Increase power",
+    "keyDecreasePower",	KEY_DECREASE_POWER,	"Decrease power",
+    "keyIncreaseTurnspeed",	KEY_INCREASE_TURNSPEED,	"Increase turnspeed",
+    "keyDecreaseTurnspeed",	KEY_DECREASE_TURNSPEED,	"Decrease turnspeed",
+    "keyTransporter",	KEY_TRANSPORTER,	"Use transporter",
+    "keyToggleVelocity",	KEY_TOGGLE_VELOCITY,	"N/A",
+    "keyToggleCompass",	KEY_TOGGLE_COMPASS,	"N/A",
+};
 
 
 static int ON(char *optval)
@@ -42,97 +85,62 @@ static float atod(char *str)
 }
 
 
+char* Get_keyhelpstring(keys_t key)
+{
+    int i=0;
+    char* str = NULL;
+
+    for (i = 0; i < NELEM(keyResources); i++)
+	if (keyResources[i].key == key) {
+	    str = keyResources[i].helpLine;
+	    break;
+	}
+
+    return str;
+}
+
+
 void Get_defaults(client_t *pl)
 {
     char		*str;
     int			i;
-    static struct _keyResources
-    {
-	char    *resource;
-	keys_t	key;
-    } keyResources[] = {
-	"keyLockNext", 		KEY_LOCK_NEXT,
-	"keyLockPrev", 		KEY_LOCK_PREV,
-	"keyLockClose", 	KEY_LOCK_CLOSE,
-	"keyChangeHome",	KEY_CHANGE_HOME,
-	"keyShield",		KEY_SHIELD,
-	"keyFireShot",		KEY_FIRE_SHOT,
-	"keyFireMissile",	KEY_FIRE_MISSILE,
-        "keyFireTorpedo",       KEY_FIRE_TORPEDO,
-        "keyFireHeat",          KEY_FIRE_HEAT,
-	"keyFireNuke",          KEY_FIRE_NUKE,
-	"keyDropMine",		KEY_DROP_MINE,
-	"keyDetachMine",	KEY_DETACH_MINE,
-	"keyTurnLeft",		KEY_TURN_LEFT,
-	"keyTurnRight",		KEY_TURN_RIGHT,
-	"keySelfDestruct",	KEY_SELF_DESTRUCT,
-	"keyIdMode",		KEY_ID_MODE,
-	"keyPause",		KEY_PAUSE,
-	"keyToggleVelocity",	KEY_TOGGLE_VELOCITY,
-	"keyToggleCompass",	KEY_TOGGLE_COMPASS,
-	"keySwapSettings",	KEY_SWAP_SETTINGS,
-	"keyRefuel",		KEY_REFUEL,
-	"keyConnector",		KEY_CONNECTOR,
-	"keyIncreasePower",	KEY_INCREASE_POWER,
-	"keyDecreasePower",	KEY_DECREASE_POWER,
-	"keyIncreaseTurnspeed",	KEY_INCREASE_TURNSPEED,
-	"keyDecreaseTurnspeed",	KEY_DECREASE_TURNSPEED,
-        "keyTankNext",          KEY_TANK_NEXT,
-        "keyTankPrev",          KEY_TANK_PREV,
-        "keyTankDetach",        KEY_TANK_DETACH,
-	"keyThrust",		KEY_THRUST,
-	"keyCloak",		KEY_CLOAK,
-	"keyEcm",		KEY_ECM,
-	"keyDropBall",		KEY_DROP_BALL,
-	"keyTransporter",	KEY_TRANSPORTER,
-    };
     static struct _keyDefs keyDefs[MAX_KEY_DEFS] =
-    {
-	XK_Left,		KEY_LOCK_PREV,
-	XK_Right,		KEY_LOCK_NEXT,
-	XK_Next,		KEY_LOCK_NEXT,
-	XK_Prior,		KEY_LOCK_PREV,
-	XK_Up,			KEY_LOCK_CLOSE,
-	XK_Down,		KEY_LOCK_CLOSE,
-	XK_Select,		KEY_LOCK_CLOSE,
-	XK_Home,		KEY_CHANGE_HOME,
-	XK_Meta_R,		KEY_SHIELD,
-	XK_space,		KEY_SHIELD,
-	XK_Return,		KEY_FIRE_SHOT,
-	XK_backslash,		KEY_FIRE_MISSILE,
-	XK_Linefeed,		KEY_ECM,
- 	XK_bracketleft,		KEY_ECM,
-        XK_quoteright,          KEY_FIRE_TORPEDO,
-        XK_semicolon,           KEY_FIRE_HEAT,
-	XK_n,                   KEY_FIRE_NUKE,
-	XK_Tab,			KEY_DROP_MINE,
- 	XK_bracketright,	KEY_DETACH_MINE,
-	XK_a,			KEY_TURN_LEFT,
-	XK_s,			KEY_TURN_RIGHT,
-	XK_q,			KEY_SELF_DESTRUCT,
-	XK_i,			KEY_ID_MODE,
-	XK_p,			KEY_PAUSE,
-	XK_v,			KEY_TOGGLE_VELOCITY,
-	XK_c,			KEY_TOGGLE_COMPASS,
-	XK_Escape,		KEY_SWAP_SETTINGS,
-	XK_f,			KEY_REFUEL,
-	XK_Control_L,		KEY_REFUEL,
-	XK_Control_L,		KEY_CONNECTOR,
-	XK_space,		KEY_CONNECTOR,
-	XK_KP_Multiply,		KEY_INCREASE_POWER,
-	XK_KP_Divide,		KEY_DECREASE_POWER,
-	XK_KP_Add,		KEY_INCREASE_TURNSPEED,
-	XK_KP_Subtract,		KEY_DECREASE_TURNSPEED,
-        XK_w,                   KEY_TANK_PREV,
-        XK_e,                   KEY_TANK_NEXT,
-        XK_r,                   KEY_TANK_DETACH,
-	XK_Shift_L,		KEY_THRUST,
-	XK_Shift_R,		KEY_THRUST,
-	XK_Delete,		KEY_CLOAK,
-	XK_BackSpace,		KEY_CLOAK,
-	XK_d,			KEY_DROP_BALL,
-	XK_t,			KEY_TRANSPORTER,
-    };
+	{
+	    XK_a,			KEY_TURN_LEFT,
+	    XK_s,			KEY_TURN_RIGHT,
+	    XK_Shift_R,		KEY_THRUST,
+	    XK_space,		KEY_SHIELD,
+	    XK_Return,		KEY_FIRE_SHOT,
+	    XK_backslash,		KEY_FIRE_MISSILE,
+	    XK_quoteright,          KEY_FIRE_TORPEDO,
+	    XK_semicolon,           KEY_FIRE_HEAT,
+	    XK_n,                   KEY_FIRE_NUKE,
+	    XK_Tab,			KEY_DROP_MINE,
+	    XK_bracketright,	KEY_DETACH_MINE,
+	    XK_Select,		KEY_LOCK_CLOSE,
+	    XK_Next,		KEY_LOCK_NEXT,
+	    XK_Prior,		KEY_LOCK_PREV,
+	    XK_Home,		KEY_CHANGE_HOME,
+	    XK_Control_L,		KEY_REFUEL,
+	    XK_bracketleft,		KEY_ECM,
+	    XK_Delete,		KEY_CLOAK,
+	    XK_t,			KEY_TRANSPORTER,
+	    XK_Control_L,		KEY_CONNECTOR,
+	    XK_d,			KEY_DROP_BALL,
+	    XK_q,			KEY_SELF_DESTRUCT,
+	    XK_i,			KEY_ID_MODE,
+	    XK_p,			KEY_PAUSE,
+	    XK_v,			KEY_TOGGLE_VELOCITY,
+	    XK_c,			KEY_TOGGLE_COMPASS,
+	    XK_Escape,		KEY_SWAP_SETTINGS,
+	    XK_KP_Multiply,		KEY_INCREASE_POWER,
+	    XK_KP_Divide,		KEY_DECREASE_POWER,
+	    XK_KP_Add,		KEY_INCREASE_TURNSPEED,
+	    XK_KP_Subtract,		KEY_DECREASE_TURNSPEED,
+	    XK_w,                   KEY_TANK_PREV,
+	    XK_e,                   KEY_TANK_NEXT,
+	    XK_r,                   KEY_TANK_DETACH,
+	};
 
 
     /*
@@ -207,9 +215,9 @@ void Get_defaults(client_t *pl)
     if (str)
 	pl->fuel.l1 = atod(str);
 
-   /*
-    * Visual appearance of objects on screen.
-    */
+    /*
+     * Visual appearance of objects on screen.
+     */
     str = XGetDefault(pl->disp, "xpilot", "mineDraw");
     if (str) {
 	pl->mine_draw = strdup(str);
@@ -310,43 +318,28 @@ void Get_defaults(client_t *pl)
 
     /* key bindings */
     for (i = 0; i < NELEM(keyResources); i++)
-	if (str = XGetDefault(pl->disp, "xpilot", keyResources[i].resource))
-	{
+	if (str = XGetDefault(pl->disp, "xpilot", keyResources[i].resource)) {
 	    KeySym ks;
-	    char *p, *p1;
 	    int j;
 
-	    if ((p1 = (char *)malloc(sizeof(char) * (strlen(str) + 1)))
-		== NULL) {
-		error("No memory for key bindings");
-		continue;
+	    if ((ks = XStringToKeysym(str)) == NoSymbol) {
+		printf("%s is not a valid keysym.\n", str);
+		break;
 	    }
-	    strcpy(p1, str);
-	    p = strtok(p1, " \t\n");
 
-	    while (p) {
-		if ((ks = XStringToKeysym(p)) == NoSymbol) {
-		    printf("%s is not a valid keysym.\n", p);
+	    for (j = 0; j < MAX_KEY_DEFS; j++)
+		if (!pl->keyDefs[j].keysym
+		    || pl->keyDefs[j].key == keyResources[i].key) {
+		    pl->keyDefs[j].keysym = ks;
+		    pl->keyDefs[j].key = keyResources[i].key;
 		    break;
 		}
 
-		for (j = 0; j < MAX_KEY_DEFS; j++)
-		    if (!pl->keyDefs[j].keysym || pl->keyDefs[j].keysym == ks) {
-			pl->keyDefs[j].keysym = ks;
-			pl->keyDefs[j].key = keyResources[i].key;
-			break;
-		    }
-
-		if (j >= MAX_KEY_DEFS) {
-		    printf("Too may key definitions.  Only %d allowed.\n",
-			   MAX_KEY_DEFS);
-		    i = NELEM(keyResources);
-		    break;
-		}
-
-		p = strtok(NULL, " \t\n");
+	    if (j >= MAX_KEY_DEFS) {
+		printf("Too may key definitions.  Only %d allowed.\n",
+		       MAX_KEY_DEFS);
+		i = NELEM(keyResources);
+		break;
 	    }
-
-	    free(p1);
 	}
 }
