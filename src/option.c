@@ -1,4 +1,4 @@
-/* $Id: option.c,v 3.0 1993/05/21 18:36:02 bjoerns Exp $
+/* $Id: option.c,v 3.1 1993/06/20 16:24:31 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -425,6 +425,7 @@ bool parseDefaultsFile(char *filename)
     if (ifile == NULL) {
 	ifname = malloc(strlen(filename) + strlen(MAPDIR) + 5);
 	FileName = ifname;
+	strcpy(ifname, filename);
 	strcat(ifname, ".map");				/* "FILE.map" */
 	ifile = fopen(ifname, "r");
 
