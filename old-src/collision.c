@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.7 1993/03/21 02:56:39 bjoerns Exp $
+/* $Id: collision.c,v 1.8 1993/03/22 21:02:18 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.7 1993/03/21 02:56:39 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 1.8 1993/03/22 21:02:18 kenrsc Exp $";
 #endif
 
 #define in_range(o1, o2, r)	( \
@@ -75,7 +75,7 @@ void Check_collision(void)
 	    }
 	} else {
 	    if (ABS(dx) > ABS(dy)) {
-		if (dx > 0) {
+p		if (dx > 0) {
 		    if (wrapped)
 			start = dx;
 		    else
@@ -160,7 +160,7 @@ void Check_collision(void)
 			    SET_BIT(Players[j]->status, KILLED);
 
 			if (BIT(Players[j]->status, KILLED)) {
-			    /* Left to do: ADD SCORES */
+p			    /* Left to do: ADD SCORES */
 			    if (BIT(pl->status, KILLED)) {
 				sprintf(msg, "%s and %s crashed.",
 					pl->name, Players[j]->name);
@@ -705,7 +705,6 @@ static void WallCollide(object *obj, int x, int y,
 			(World.treasures[t].have == true) &&
 			(World.treasures[t].team == 
 			 Players[GetInd[obj->id]]->team)) {
-			printf("Hurra!\n");
 			World.treasures[t].count = 10;
 			CLR_BIT(Players[GetInd[obj->id]]->have, OBJ_BALL);
 			obj->count = 0;
