@@ -4,7 +4,7 @@
 .\"
 .TH XPILOTS 6 "Requires UDP and X11"
 .ds )H GNU Public License 2.0 applies
-.ds ]W XPilot 4.5.4alpha: unreleased
+.ds ]W XPilot 4.5.4alpha2: unreleased
 .if n .ad l	\" If nroff formatter, adjust left margin only
 .if t .ad b	\" If troff formatter, adjust both margins
 
@@ -124,7 +124,7 @@ or the equivalent
 .B -map fuzz2.xp
 is passed as command line arguments, the server will try to locate a file
 called \fBfuzz2.xp\fP in the current directory, or in a predefined
-directory (default is /root/sf/xpilot/lib/maps/).
+directory (default is /home/bert/sf/xpilot/lib/maps/).
 
 .TP 15
 .B -contactPort or port \fIinteger\fP
@@ -376,16 +376,16 @@ for details see the provided LICENSE file.
 
 .PD 0
 .TP 40
-.B /root/sf/xpilot/lib/maps/
+.B /home/bert/sf/xpilot/lib/maps/
 Miscellaneous maps.
 .TP 40
-.B /root/sf/xpilot/lib/log
+.B /home/bert/sf/xpilot/lib/log
 Log file.
 .TP 40
-.B /root/sf/xpilot/lib/defaults
+.B /home/bert/sf/xpilot/lib/defaults
 Defaults file.
 .TP 40
-.B /root/sf/xpilot/lib/password
+.B /home/bert/sf/xpilot/lib/password
 Password file.
 .PD
 

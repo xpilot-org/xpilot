@@ -12,6 +12,8 @@ one FNC.  This results in packet buffer overflows and slow updates.
 To overcome this a smarter map update algorithm is implemented
 while map updates won't take more than 2 KB of one packet.
 
+The default score font was reduced from 15 to 13.
+
 ===============================================================================
 
 This is a summary of changes of release 4.5.3 compared to release 4.5.2.
@@ -1767,6 +1769,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.76 2002/05/13 20:41:14 bertg Exp $
+==== $Id: ChangeLog,v 5.77 2002/05/18 22:31:37 bertg Exp $
 ===============================================================================
 
