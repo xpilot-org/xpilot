@@ -1,4 +1,4 @@
-/* $Id: cell.c,v 1.8 2001/05/24 12:37:08 bertg Exp $
+/* $Id: cell.c,v 1.9 2001/05/24 18:53:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -27,6 +27,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <limits.h>
+#include <assert.h>
 
 #ifdef _WINDOWS
 # include "NT/winServer.h"
@@ -105,15 +106,27 @@ static void Init_cell_dist(void)
     int		x, y;
     int		cell_dist_width;
     int		cell_dist_height;
-    int		cell_max_x_range;
-    int		cell_max_y_range;
+    int		cell_max_left;
+    int		cell_max_right;
+    int		cell_max_up;
+    int		cell_max_down;
 
     Free_cell_dist();
 
-    cell_max_x_range = MAX(MAX_CELL_DIST, ((World.x - 1) / 2));
-    cell_max_y_range = MAX(MAX_CELL_DIST, ((World.y - 1) / 2));
-    cell_dist_width = 1 + 2 * cell_max_x_range;
-    cell_dist_height = 1 + 2 * cell_max_y_range;
+    if (BIT(World.rules->mode, WRAP_PLAY)) {
+	cell_max_right = MIN(MAX_CELL_DIST, (World.x / 2));
+	cell_max_left = MIN(MAX_CELL_DIST, ((World.x - 1) / 2));
+	cell_max_up = MIN(MAX_CELL_DIST, (World.y / 2));
+	cell_max_down = MIN(MAX_CELL_DIST, ((World.y - 1) / 2));
+    }
+    else {
+	cell_max_right = MIN(MAX_CELL_DIST, (World.x - 1));
+	cell_max_left = MIN(MAX_CELL_DIST, (World.x - 1));
+	cell_max_up = MIN(MAX_CELL_DIST, (World.y - 1));
+	cell_max_down = MIN(MAX_CELL_DIST, (World.y - 1));
+    }
+    cell_dist_width = cell_max_left + 1 + cell_max_right;
+    cell_dist_height = cell_max_down + 1 + cell_max_up;
     cell_dist_size = cell_dist_width * cell_dist_height;
 
     cell_dist = (cell_dist_t *)malloc(cell_dist_size * sizeof(cell_dist_t));
@@ -123,8 +136,8 @@ static void Init_cell_dist(void)
     }
 
     dists = cell_dist;
-    for (y = -cell_max_y_range; y <= cell_max_y_range; y++) {
-	for (x = -cell_max_x_range; x <= cell_max_x_range; x++) {
+    for (y = -cell_max_down; y <= cell_max_up; y++) {
+	for (x = -cell_max_left; x <= cell_max_right; x++) {
 	    dists->x = x;
 	    dists->y = y;
 	    dists->dist = (float) LENGTH(x, y);
@@ -201,14 +214,8 @@ void Cell_add_object(object *obj)
     next = obj_node_ptr->next;
     prev = obj_node_ptr->prev;
 
-    if (next->prev != obj_node_ptr) {
-	printf("obj next prev != obj node\n");
-	abort();
-    }
-    if (prev->next != obj_node_ptr) {
-	printf("obj prev next != obj node\n");
-	abort();
-    }
+    assert(next->prev == obj_node_ptr);
+    assert(prev->next == obj_node_ptr);
 
     /* remove obj from current list */
     next->prev = prev;
@@ -239,14 +246,8 @@ void Cell_remove_object(object *obj)
     next = obj_node_ptr->next;
     prev = obj_node_ptr->prev;
 
-    if (next->prev != obj_node_ptr) {
-	printf("obj next prev != obj node\n");
-	abort();
-    }
-    if (prev->next != obj_node_ptr) {
-	printf("obj prev next != obj node\n");
-	abort();
-    }
+    assert(next->prev == obj_node_ptr);
+    assert(prev->next == obj_node_ptr);
 
     /* remove obj from current list */
     next->prev = prev;
