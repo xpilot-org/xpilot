@@ -83,6 +83,16 @@ Juha Lindström submitted a patch for the client:
     behind some cover and BANG the world is again a bit better place
     to play xpilot :)
 
+Jarno van der Kolk submitted a version of xp-replay for Windows:
+    Finally, it works. (i.e. it doesn't crash all the time) :-)
+    This ZIP contains the source and an executable in the Release-dir.
+    The files should be unzipped into src/replay/NT, since the project uses
+    "src/client/recordfmt.h".
+    Beware that XPreplay loads the entire XPilot recording into memory, so
+    it doesn't really like the 80 Mb recordings from the summercamp. It CAN
+    handle the ballrunrecordings from the various ballrunsites just fine
+    though.
+
 ===============================================================================
 
 This is a summary of changes of release 4.4.1 compared to release 4.4.0.
@@ -1499,6 +1509,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.37 2001/09/18 18:31:25 bertg Exp $
+==== $Id: ChangeLog,v 5.38 2001/09/24 22:48:08 bertg Exp $
 ===============================================================================
 
