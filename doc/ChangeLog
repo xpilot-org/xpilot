@@ -18,6 +18,13 @@ This makes your ship really heavy when carrying lots of items.
 Therefore player must become careful which items they pick up
 and which ones to drop when they become too heavy.
 
+Jarno van der Kolk submitted a new server option -maxClientsPerIP
+which limits the number of clients for one IP address to 2.
+
+Now there is a pause tax of 0.01 point per frame.  This is
+to discourage the long pausing of players who have accumulated
+a high score.
+
 ===============================================================================
 
 This is a summary of changes of release 4.5.4 compared to release 4.5.3.
@@ -1807,6 +1814,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.84 2002/08/21 14:11:43 bertg Exp $
+==== $Id: ChangeLog,v 5.85 2002/08/21 14:42:29 bertg Exp $
 ===============================================================================
 

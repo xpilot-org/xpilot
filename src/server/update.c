@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.31 2002/08/21 14:11:44 bertg Exp $
+/* $Id: update.c,v 5.32 2002/08/21 14:42:45 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -785,8 +785,17 @@ void Update_objects(void)
 	}
 
 
-	if (BIT(pl->status, PLAYING|GAME_OVER|PAUSE) != PLAYING)
+	if (BIT(pl->status, PLAYING|GAME_OVER|PAUSE) != PLAYING) {
+	    if (BIT(pl->status, PAUSE)) {
+		/* reduce paused player's score a little. */
+		pl->score -= 0.01;
+		/* only update paused score every 4 or 5 seconds. */
+		if ((frame_loops & 63) == 0) {
+		    updateScores = true;
+		}
+	    }
 	    continue;
+	}
 
 	if (round_delay > 0)
 	    continue;
