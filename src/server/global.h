@@ -1,4 +1,4 @@
-/* $Id: global.h,v 5.5 2001/05/14 17:38:47 bertg Exp $
+/* $Id: global.h,v 5.6 2001/05/14 17:43:40 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -258,7 +258,7 @@ extern int		timerResolution;
 
 extern int		roundDelaySeconds;
 extern int		rdelay;
-extern int		rdelaySend;
+extern int		round_delay_send;
 extern int		maxRoundTime;
 extern int		roundtime;
 extern int		roundsToPlay;

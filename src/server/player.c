@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.4 2001/05/14 17:38:47 bertg Exp $
+/* $Id: player.c,v 5.5 2001/05/14 17:43:40 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -713,14 +713,14 @@ void Reset_all_players(void)
 	}
     }
 
-    if (rdelaySend > 0) {
-	rdelaySend--;
+    if (round_delay_send > 0) {
+	round_delay_send--;
     }
     if (roundDelaySeconds) {
 	/* Hold your horses! The next round will start in a few moments. */
 	rdelay = roundDelaySeconds * FPS;
 	/* Send him an extra seconds worth to be sure he gets the 0. */
-	rdelaySend = rdelay+FPS;
+	round_delay_send = rdelay+FPS;
 	roundtime = -1;
 	sprintf(msg, "Delaying %d seconds until start of next %s.",
 		roundDelaySeconds,
@@ -1200,8 +1200,8 @@ void Compute_game_status(void)
     player		*pl;
     char		msg[MSG_LEN];
 
-    if (rdelaySend > 0) {
-	rdelaySend--;
+    if (round_delay_send > 0) {
+	round_delay_send--;
     }
     if (rdelay > 0) {
 	if (!--rdelay) {

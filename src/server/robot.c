@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 5.5 2001/05/14 17:38:47 bertg Exp $
+/* $Id: robot.c,v 5.6 2001/05/14 17:43:40 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -824,7 +824,7 @@ static void Robot_create(void)
 
     if (rdelay > 0 || NumPlayers == 1) {
 	rdelay = roundDelaySeconds * FPS;
-	rdelaySend = rdelay + FPS;	/* send him an extra second of 0's */
+	round_delay_send = rdelay + FPS;  /* send him an extra second of 0's */
 	roundtime = -1;
 	sprintf(msg, "Player entered. Delaying %d seconds until next %s.",
 		roundDelaySeconds,

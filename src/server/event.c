@@ -1,4 +1,4 @@
-/* $Id: event.c,v 5.1 2001/05/08 11:35:29 bertg Exp $
+/* $Id: event.c,v 5.2 2001/05/14 17:43:40 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -314,7 +314,7 @@ int Handle_keyboard(int ind)
 	/*
 	 * Allow these functions before a round has started.
 	 */
-	if (rdelay > 0 && pressed) {
+	if (round_delay > 0 && pressed) {
 	    switch (key) {
 	    case KEY_LOCK_NEXT:
 	    case KEY_LOCK_PREV:
@@ -1047,7 +1047,7 @@ int Handle_keyboard(int ind)
 		break;
 
 	    case KEY_SHIELD:
-		if (BIT(pl->used, OBJ_SHIELD) && rdelay == 0) {
+		if (BIT(pl->used, OBJ_SHIELD) && round_delay == 0) {
 		    CLR_BIT(pl->used, OBJ_SHIELD|OBJ_LASER);
 		    /*
 		     * Insert the default fireRepeatRate between lowering

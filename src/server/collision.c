@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.7 2001/05/14 17:38:47 bertg Exp $
+/* $Id: collision.c,v 5.8 2001/05/14 17:43:40 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -462,7 +462,7 @@ static void Score_players(int winner, int winner_score, char *winner_msg,
 
 void Check_collision(void)
 {
-    if (rdelay == 0) {
+    if (round_delay == 0) {
 	Cell_objects_init();
 	PlayerCollision();
     }
@@ -1804,7 +1804,7 @@ static void LaserCollision(void)
 		}
 	    }
 
-	    if (rdelay == 0) {
+	    if (round_delay == 0) {
 	    	num_victims = 0;
 	    	for (i = 0; i < NumPlayers; i++) {
 		    vic = Players[i];
@@ -1920,7 +1920,7 @@ static void LaserCollision(void)
 		if (obj->life == 0) {
 		    break;
 		}
-		if (rdelay > 0)
+		if (round_delay > 0)
 		    continue;	/* don't check collision with players */
 		for (j = 0; j < num_victims; j++) {
 		    dist = Wrap_length(x - victims[j].pos.x,
