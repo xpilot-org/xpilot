@@ -65,6 +65,24 @@ Austin Donelly submitted a patch, which adds two new options:
     One of the cute things I've found is that you can blow a ball by
     placing and detonating a mine close to it :)
 
+Paul Alexander Drees submitted a patch for the server:
+    It makes asteroids release items when they are broken.
+    The probability that an asteroid releases items is given
+    by the option asteroidItemProb, while the number of items
+    that are released is between 1 and asteroidMaxItems.
+    I also streamlined some code in frame.c using a function I
+    created for the asteroid item determination.
+
+Juha Lindström submitted a patch for the client:
+    The attached patch draws the object information of the radar to the
+    map on an area three times the size of the radar. The information
+    is drawn in the sliding radar way so that you sit in the center
+    of the radar and the circles show where the opponents are relative
+    to you. Now if one of the circles suddenly moves quickly towards
+    you, just drop a few bullets to the direction of the circle, move
+    behind some cover and BANG the world is again a bit better place
+    to play xpilot :)
+
 ===============================================================================
 
 This is a summary of changes of release 4.4.1 compared to release 4.4.0.
@@ -1481,6 +1499,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.36 2001/09/10 06:42:30 bertg Exp $
+==== $Id: ChangeLog,v 5.37 2001/09/18 18:31:25 bertg Exp $
 ===============================================================================
 

@@ -13,8 +13,9 @@ Release 4.4 credits:
 	Austin Donnelly			OSF/1 fixes, ball string & collisions.
 	Ben Armstrong			Documentation, bugfixes.
 	Joe Groff			Multiple keys per mouse button.
-	Jarno van der Kolk		More server tuning.
+	Jarno van der Kolk		More server tuning, Windows XPreplay.
 	Bob Glickstein			Flak.
+	Juha Lindström			radar on HUD.
 
 Release 4.3 credits:
 
