@@ -1,4 +1,4 @@
-/* $Id: global.h,v 3.2 1993/05/31 20:58:58 bjoerns Exp $
+/* $Id: global.h,v 3.3 1993/06/04 17:13:20 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -108,6 +108,7 @@ extern float		itemWideangleProb;
 extern float		itemRearshotProb;
 extern float		itemAfterburnerProb;
 extern float		itemTransporterProb;
+extern float		itemDestroyedInCollisionProb;
 extern float		maxItemDensity;
 
 #endif /* GLOBAL_H */

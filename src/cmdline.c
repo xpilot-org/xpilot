@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 3.3 1993/05/31 20:58:47 bjoerns Exp $
+/* $Id: cmdline.c,v 3.4 1993/06/04 17:13:19 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 3.3 1993/05/31 20:58:47 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 3.4 1993/06/04 17:13:19 kenrsc Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -85,6 +85,7 @@ float		itemRearshotProb;
 float		itemAfterburnerProb;
 float		itemTransporterProb;
 float		maxItemDensity;
+float		itemDestroyedInCollisionProb;
 bool		allowNukes;
 bool		playersOnRadar;		/* Are players visible on radar? */
 bool		missilesOnRadar;	/* Are missiles visible on radar? */
@@ -211,6 +212,9 @@ static optionDesc options[] = {
   { "maxItemDensity", "maxItemDensity",
 	"Maximum density [0.0-1.0] for items (max items per block)",
 	"0.00012", &maxItemDensity, valReal },
+  { "itemDestroyedInCollisionProb", "itemDestroyedInCollisionProb",
+	"Probability for an item to be destryed in an collision",
+	"0.0", &itemDestroyedInCollisionProb, valReal },
 };
   
 

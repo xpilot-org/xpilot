@@ -9,6 +9,7 @@ mapHeight:	80
 mapName:	Team Warfare
 mapAuthor:	Andy Skinner
 teamPlay:	yes
+edgeWrap:	yes
 mapData: \multiline: EndofMapdata
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 x                                                                                                                      x
