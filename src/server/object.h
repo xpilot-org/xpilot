@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.13 2001/05/18 21:37:54 bertg Exp $
+/* $Id: object.h,v 5.14 2001/05/20 20:44:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -189,7 +189,8 @@ struct _objposition {
 /* up to here all object types are the same as all player types. */
 
 #define OBJECT_EXTEND	\
-    object		*cell_list;	/* cell lookup list */		\
+    object		*cell_next;	/* next object in cell list */	\
+    object		*cell_prev;	/* prev object in cell list */	\
     long		info;		/* Miscellaneous info */	\
     long		fuselife;	/* fuse duration ticks */	\
     int			pl_range;	/* distance for collision */	\

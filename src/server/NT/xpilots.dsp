@@ -106,6 +106,10 @@ SOURCE=..\cannon.c
 # End Source File
 # Begin Source File
 
+SOURCE=..\cell.c
+# End Source File
+# Begin Source File
+
 SOURCE=..\cmdline.c
 # End Source File
 # Begin Source File

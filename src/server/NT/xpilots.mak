@@ -47,6 +47,8 @@ CLEAN :
 	-@erase "$(INTDIR)\cannon.sbr"
 	-@erase "$(INTDIR)\checknames.obj"
 	-@erase "$(INTDIR)\checknames.sbr"
+	-@erase "$(INTDIR)\cell.obj"
+	-@erase "$(INTDIR)\cell.sbr"
 	-@erase "$(INTDIR)\cmdline.obj"
 	-@erase "$(INTDIR)\cmdline.sbr"
 	-@erase "$(INTDIR)\collision.obj"
@@ -159,6 +161,7 @@ BSC32_FLAGS=/nologo /o"$(OUTDIR)\xpilots.bsc"
 BSC32_SBRS= \
 	"$(INTDIR)\asteroid.sbr" \
 	"$(INTDIR)\cannon.sbr" \
+	"$(INTDIR)\cell.sbr" \
 	"$(INTDIR)\cmdline.sbr" \
 	"$(INTDIR)\collision.sbr" \
 	"$(INTDIR)\command.sbr" \
@@ -219,6 +222,7 @@ LINK32_FLAGS=/nologo /subsystem:windows /incremental:no /pdb:"$(OUTDIR)\XPilotSe
 LINK32_OBJS= \
 	"$(INTDIR)\asteroid.obj" \
 	"$(INTDIR)\cannon.obj" \
+	"$(INTDIR)\cell.obj" \
 	"$(INTDIR)\cmdline.obj" \
 	"$(INTDIR)\collision.obj" \
 	"$(INTDIR)\command.obj" \
