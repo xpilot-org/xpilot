@@ -412,6 +412,14 @@ void CXPreplayView::DrawFrame(CXPreplayDoc::frame *frame)
 		if(shapes->gc->color >= 0)
 		{
 			currentcolor = shapes->gc->color;
+		}
+
+		if(shapes->gc->dashes)
+		{
+			bgDC.SelectObject(&pencolordashed[currentcolor]);
+		}
+		else
+		{
 			bgDC.SelectObject(&pencolor[currentcolor]);
 		}
 
@@ -421,11 +429,6 @@ void CXPreplayView::DrawFrame(CXPreplayDoc::frame *frame)
 			otherpen.DeleteObject();
 			otherpen.CreatePen(PS_SOLID, shapes->gc->width - 1, pDoc->rc.colors[currentcolor].color);
 			bgDC.SelectObject(&otherpen);
-		}
-
-		if(shapes->gc->dashes)
-		{
-			bgDC.SelectObject(&pencolordashed[currentcolor]);
 		}
 
 		switch(shapes->type)
