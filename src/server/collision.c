@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.11 2001/05/15 09:00:18 bertg Exp $
+/* $Id: collision.c,v 5.12 2001/05/15 10:30:54 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -55,13 +55,6 @@
 char collision_version[] = VERSION;
 
 
-#if 0
-/* this macro doesn't work for edgewrap: */
-#define in_range_old(o1, o2, r)			\
-    (DELTA((o1)->pos.x, (o2)->pos.x) < (r)	\
-     && DELTA((o1)->pos.y, (o2)->pos.y) < (r))
-#else
-/* proposed edgewrap version: */
 #define in_range_old(o1, o2, r)						\
     (BIT(World.rules->mode, WRAP_PLAY)					\
 	? ((((o1)->pos.x > (o2)->pos.x)					\
@@ -80,7 +73,6 @@ char collision_version[] = VERSION;
 		: ((o2)->pos.y - (o1)->pos.y < (r)))))			\
 	: (DELTA((o1)->pos.x, (o2)->pos.x) < (r)			\
 	&& DELTA((o1)->pos.y, (o2)->pos.y) < (r)))
-#endif
 
 /*
  * The very first "analytical" collision patch, XPilot 3.6.2
@@ -514,8 +506,10 @@ static void PlayerCollision(void)
 			continue;
 		    }
 		} else {
-		    if (!in_range_acd(pl->prevpos.x, pl->prevpos.y, pl->pos.x, pl->pos.y, 
-				      Players[j]->prevpos.x, Players[j]->prevpos.y, 
+		    if (!in_range_acd(pl->prevpos.x, pl->prevpos.y,
+				      pl->pos.x, pl->pos.y, 
+				      Players[j]->prevpos.x,
+				      Players[j]->prevpos.y, 
 				      Players[j]->pos.x, Players[j]->pos.y, 
 				      2*SHIP_SZ-6)) {
 			continue;
