@@ -1,4 +1,4 @@
-/* $Id: guiobjects.c,v 5.2 2001/04/10 23:50:12 dik Exp $
+/* $Id: guiobjects.c,v 5.3 2001/04/16 15:41:39 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -696,8 +696,9 @@ void Gui_paint_shields_deflectors(int x, int y, int radius, int shield,
     int		scolor = -1;
     int		ecolor = -1;
 
-    IFWINDOWS(Trace("shield=%d deflector=%d eshield=%d\n",
+/*    IFWINDOWS(Trace("shield=%d deflector=%d eshield=%d\n",
 	shield, deflector, eshield);)
+*/
     if (shield) 
 	scolor = ship_color;
     if (deflector)

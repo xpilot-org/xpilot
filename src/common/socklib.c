@@ -1,4 +1,4 @@
-/* $Id: socklib.c,v 5.0 2001/04/07 20:00:59 dik Exp $
+/* $Id: socklib.c,v 5.1 2001/04/16 15:41:39 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -99,7 +99,7 @@
 
 #ifndef lint
 static char sourceid[] =
-    "@(#)$Id: socklib.c,v 5.0 2001/04/07 20:00:59 dik Exp $";
+    "@(#)$Id: socklib.c,v 5.1 2001/04/16 15:41:39 bertg Exp $";
 #endif
 
 
@@ -133,7 +133,7 @@ static void sock_flags_remove(sock_t *sock, unsigned bits)
 
 static int sock_flags_test_all(sock_t *sock, unsigned bits)
 {
-    return (sock->flags & bits) == bits;
+    return (sock->flags & bits) == (unsigned)bits;
 }
 
 static int sock_flags_test_any(sock_t *sock, unsigned bits)
