@@ -1,4 +1,4 @@
-/* $Id: ship.c,v 5.4 2001/05/14 19:32:02 bertg Exp $
+/* $Id: ship.c,v 5.5 2001/05/15 14:19:31 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -167,6 +167,10 @@ void Record_shove(player *pl, player *pusher, long time)
 }
 
 /* Calculates the effect of a collision between two objects */
+/* This calculates a completely inelastic collision. Ie. the
+ * objects remain stuck together (same velocity and direction.
+ * Use this function if one of the objects will die in the
+ * collision. */
 void Delta_mv(object *ship, object *obj)
 {
     DFLOAT	vx, vy, m;
@@ -187,6 +191,39 @@ void Delta_mv(object *ship, object *obj)
     ship->vel.y = vy;
     obj->vel.x = vx;
     obj->vel.y = vy;
+}
+
+/* Calculates the effect of a collision between two objects */
+/* And now for a completely elastic collision. Ie. the objects
+ * will bounce off of eachother. Use this function if both
+ * objects stay alive after the collision. */
+void Delta_mv_elastic(object *obj1, object *obj2)
+{
+    DFLOAT	m1 = (DFLOAT)obj1->mass,
+		m2 = (DFLOAT)obj2->mass,
+		ms = m1 + m2;
+    DFLOAT	v1x = obj1->vel.x,
+		v1y = obj1->vel.y,
+		v2x = obj2->vel.x,
+		v2y = obj2->vel.y;
+
+    obj1->vel.x = (m1 - m2) / ms * v1x
+		  + 2 * m2 / ms * v2x;
+    obj1->vel.y = (m1 - m2) / ms * v1y
+		  + 2 * m2 / ms * v2y;
+    obj2->vel.x = 2 * m1 / ms * v1x
+		  + (m2 - m1) / ms * v2x;
+    obj2->vel.y = 2 * m1 / ms * v1y
+		  + (m2 - m1) / ms * v2y;
+    if (obj1->type == OBJ_PLAYER
+	&& obj2->id != -1
+	&& BIT(obj2->status, COLLISIONSHOVE)) {
+	player *pl = (player *)obj1;
+	player *pusher = Players[GetInd[obj2->id]];
+	if (pusher != pl) {
+	    Record_shove(pl, pusher, frame_loops);
+	}
+    }
 }
 
 

@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.12 2001/05/15 10:30:54 bertg Exp $
+/* $Id: collision.c,v 5.13 2001/05/15 14:19:31 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -295,6 +295,19 @@ void Alloc_cells(void)
 }
 
 
+static void Cell_objects_reset(void)
+{
+    register object	***cell_used;
+    register object	***max_cell_used;
+
+    max_cell_used = &CellsUsed[cells_used_count];
+    for (cell_used = CellsUsed; cell_used < max_cell_used; cell_used++) {
+	**cell_used = NULL;
+    }
+    cells_used_count = 0;
+}
+
+
 static void Cell_objects_init(void)
 {
     int			i,
@@ -303,15 +316,10 @@ static void Cell_objects_init(void)
     object		*obj,
 			**cell;
 
-    for (i = 0; i < cells_used_count; i++) {
-	*CellsUsed[i] = NULL;
-    }
-    cells_used_count = 0;
+    Cell_objects_reset();
+
     for (i = 0; i < NumObjs; i++) {
 	obj = Obj[i];
-	if (obj->life <= 0) {
-	    continue;
-	}
 	x = OBJ_X_IN_BLOCKS(obj);
 	y = OBJ_Y_IN_BLOCKS(obj);
 	cell = &Cells[x][y];
@@ -1660,8 +1668,13 @@ static void AsteroidCollision(void)
 		    obj->life = 0;
 		}
 	    } else {
-		obj->life = 0;
-		Delta_mv(ast, obj);
+		if (BIT(obj->type, OBJ_ASTEROID)) {
+		    obj->life -= ASTEROID_HIT(obj->size);
+		    Delta_mv_elastic(ast, obj);
+		} else {
+		    obj->life = 0;
+		    Delta_mv(ast, obj);
+		}
 	    }
 	    ast->life -= ASTEROID_HIT(ast->size);
 	    if (ast->life < 0)

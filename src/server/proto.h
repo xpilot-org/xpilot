@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.8 2001/05/14 20:47:13 bertg Exp $
+/* $Id: proto.h,v 5.9 2001/05/15 14:19:31 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -102,6 +102,7 @@ void Turn_thrust(int ind,int num_sparks);
 void Recoil(object *ship, object *shot);
 void Record_shove(player *pl, player *pusher, long time);
 void Delta_mv(object *ship, object *obj);
+void Delta_mv_elastic(object *obj1, object *obj2);
 void Obj_repel(object *obj1, object *obj2, int repel_dist);
 void Item_damage(int ind, DFLOAT prob);
 void Alloc_shots(int number);
