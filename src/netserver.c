@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.14 1993/06/23 03:05:58 bjoerns Exp $
+/* $Id: netserver.c,v 3.15 1993/06/24 16:52:12 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -990,9 +990,9 @@ static int Handle_login(int ind)
 	 */
 	if (World.targets[i].dead_time == 0
 	    && World.targets[i].damage == TARGET_DAMAGE) {
-	    SET_BIT(World.cannon[i].conn_mask, conn_bit);
+	    SET_BIT(World.targets[i].conn_mask, conn_bit);
 	} else {
-	    CLR_BIT(World.cannon[i].conn_mask, conn_bit);
+	    CLR_BIT(World.targets[i].conn_mask, conn_bit);
 	}
     }
 
