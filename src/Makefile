@@ -1,4 +1,4 @@
-# $Id: Makefile,v 3.10 1993/06/24 18:09:36 bjoerns Exp $
+# $Id: Makefile,v 3.11 1993/06/24 18:17:28 bjoerns Exp $
 #
 # Set the version number here so that we can we use it when installing
 # the binaries in the destination directory.
@@ -113,13 +113,12 @@ LINUX_XLIB = -lX11
 #  UPDATES_PR_FRAME=1  - number of 'ticks' per drawing (1 is default).
 #
 DEFS = -DLOCALGURU=\\\"$(LOCALGURU)\\\" -DLIBDIR=\\\"$(LIBDIR)\\\"
-# add these for sound -DSOUND -I/usr/local/include
 
 #
 # For sound support (requires rplay 3.0), you must uncomment the
-# following line.
+# following line and add -DSOUND and -I<your-rplay.h-pathto> DEFS.
 #
-RPLAYLIB = -L/usr/local/lib/rplay -lrplay
+#RPLAYLIB = -L/usr/local/lib/rplay -lrplay
 
 #
 # Uncomment this line if your system doesn't have usleep().
