@@ -1,4 +1,4 @@
-/* $Id: const.h,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: const.h,v 5.2 2001/05/15 19:01:46 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -265,10 +265,8 @@ extern DFLOAT		tbl_cos[];
 #define AFTER_BURN_FUEL(f,n)    \
  (((f)*((MAX_AFTERBURNER+1)+(n)*(ALT_FUEL_FACT-1)))/(MAX_AFTERBURNER+1.0))
 
-#ifdef	TURN_THRUST
-#  define TURN_FUEL(acc)          (0.005*FUEL_SCALE_FACT*ABS(acc))
-#  define TURN_SPARKS(tf)         (5+((tf)>>((FUEL_SCALE_BITS)-6)))
-#endif
+#define TURN_FUEL(acc)          (0.005*FUEL_SCALE_FACT*ABS(acc))
+#define TURN_SPARKS(tf)         (5+((tf)>>((FUEL_SCALE_BITS)-6)))
 
 #define THRUST_MASS             0.7
 

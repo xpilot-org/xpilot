@@ -12,7 +12,6 @@ diff -u Local.config Local.config
  MANSUFFIX = 6
 @@ -47,9 +47,9 @@
  /* #define Log		/* Try to log every server start to log file */
- /* #define TurnThrust	/* Makes turning drain fuel and produce sparks */
  /* #define Silent	/* Makes the server real silent */
 -/* #define ServerSound	/* Turns on sound support in the server (not client) */
 +#define ServerSound	/* Turns on sound support in the server (not client) */
