@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.8 1993/06/23 03:06:23 bjoerns Exp $
+/* $Id: server.c,v 3.9 1993/06/23 17:46:22 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -36,7 +36,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.8 1993/06/23 03:06:23 bjoerns Exp $";
+    "@(#)$Id: server.c,v 3.9 1993/06/23 17:46:22 bjoerns Exp $";
 #endif
 
 
@@ -723,7 +723,7 @@ void Server_info(char *str)
 		i+1, lblstr, pl->realname,
 		pl->robot_mode == RM_NOT_ROBOT
 		? pl->dispname
-		: "noplace:0");
+		: "robots.org");
 	if (strlen(msg) + strlen(str) >= MAX_STR_LEN)
 	    break;
 	strcat(str, msg);
