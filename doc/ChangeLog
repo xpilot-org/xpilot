@@ -106,12 +106,14 @@ The order in which radar information about players is sent is now randomized.
 This is to prevent cheat hacks which take advantage of the fixed order
 some information is sent in.
 
-Applied -allowPlacedMines patch from Paul Forman.
-Paul Forman submitted code which adds an option +/-allowPlacedMines
-to the server.  When +allowPlacedMines is in effect then players
-are not allowed to place stationary mines.  His patch discarded the event.
-This has been changed to give the mine a little speed in the direction
-the player was moving or headed.
+Paul Forman submitted code which adds options to prevent players
+from placing stationary mines and prevent players from throwing
+mines of the speed at which they fly is below a limit.
+This patch was modified and simplified to only add one new option
+to the server -minMineSpeed which controls the minimum speed at which
+mines move.  The default is zero, which allows for stationary mines.
+Non-zero values will give the mine an initial speed based on the
+player velocity and direction.
 
 Fixed bug which caused lowering of number of robots not to work.
 
@@ -147,6 +149,9 @@ Guido Koopman submitted a really nice patch which implements asteroids:
     although they can still see them on the radar if asteroidsOnRadar is on.
 
 Asteroids still need more work.
+    In asteroid packet type and size could both be 4 bits and combined
+    into one byte.
+
 
 
 ===============================================================================
@@ -4301,6 +4306,6 @@ Changes in 3.0.5 compared to 3.0.4:
 * Several other small bug fixes
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.12 2001/05/14 13:07:03 bertg Exp $
+==== $Id: ChangeLog,v 5.13 2001/05/14 20:28:30 bertg Exp $
 ===============================================================================
 
