@@ -1,4 +1,4 @@
-/* $Id: cell.c,v 1.3 2001/05/21 10:54:29 bertg Exp $
+/* $Id: cell.c,v 1.4 2001/05/21 11:02:16 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -27,7 +27,6 @@
 #include <stdio.h>
 #include <math.h>
 #include <limits.h>
-#include <assert.h>
 
 #ifdef _WINDOWS
 # include "NT/winServer.h"
@@ -74,6 +73,7 @@ void Alloc_cells(void)
     for (x = 0; x < World.x; x++) {
 	Cells[x] = cell_ptr;
 	for (y = 0; y < World.y; y++) {
+	    /* init list to point to itself. */
 	    cell_ptr->next = cell_ptr;
 	    cell_ptr->prev = cell_ptr;
 	    cell_ptr++;
@@ -84,8 +84,10 @@ void Alloc_cells(void)
 
 void Cell_init_object(object *obj)
 {
+    /* put obj on list with only itself. */
     obj->cell.next = &(obj->cell);
     obj->cell.prev = &(obj->cell);
+
     if (object_node_offset == 0) {
 	object_node_offset = ((char *)&(obj->cell) - (char *)obj);
     }
@@ -100,32 +102,6 @@ void Cell_add_object_debug(object *obj, const char *file, int line)
 
     bx = obj->pos.bx;
     by = obj->pos.by;
-    if (bx < 0 || bx >= World.x || by < 0 || by >= World.y) {
-	return;
-    }
-
-    obj_node_ptr = &(obj->cell);
-    next = obj_node_ptr->next;
-    prev = obj_node_ptr->prev;
-    next->prev = prev;
-    prev->next = next;
-    cell_node_ptr = &Cells[bx][by];
-    obj_node_ptr->next = cell_node_ptr->next;
-    obj_node_ptr->prev = cell_node_ptr;
-    cell_node_ptr->next->prev = obj_node_ptr;
-    cell_node_ptr->next = obj_node_ptr;
-}
-
-
-void Cell_remove_object_debug(object *obj, const char *file, int line)
-{
-    cell_node		*obj_node_ptr;
-    cell_node		*next, *prev;
-
-    if (obj == NULL) {
-	printf("%s:%d: obj == NULL\n", file, line);
-	abort();
-    }
 
     obj_node_ptr = &(obj->cell);
     next = obj_node_ptr->next;
@@ -140,9 +116,49 @@ void Cell_remove_object_debug(object *obj, const char *file, int line)
 	abort();
     }
 
+    /* remove obj from current list */
     next->prev = prev;
     prev->next = next;
 
+    if (bx < 0 || bx >= World.x || by < 0 || by >= World.y) {
+	/* put obj on list with only itself. */
+	obj_node_ptr->next = obj_node_ptr;
+	obj_node_ptr->prev = obj_node_ptr;
+    }
+    else {
+	/* put obj in cell list. */
+	cell_node_ptr = &Cells[bx][by];
+	obj_node_ptr->next = cell_node_ptr->next;
+	obj_node_ptr->prev = cell_node_ptr;
+	cell_node_ptr->next->prev = obj_node_ptr;
+	cell_node_ptr->next = obj_node_ptr;
+    }
+}
+
+
+void Cell_remove_object_debug(object *obj, const char *file, int line)
+{
+    cell_node		*obj_node_ptr;
+    cell_node		*next, *prev;
+
+    obj_node_ptr = &(obj->cell);
+    next = obj_node_ptr->next;
+    prev = obj_node_ptr->prev;
+
+    if (next->prev != obj_node_ptr) {
+	printf("%s:%d: obj next prev != obj node\n", file, line);
+	abort();
+    }
+    if (prev->next != obj_node_ptr) {
+	printf("%s:%d: obj prev next != obj node\n", file, line);
+	abort();
+    }
+
+    /* remove obj from current list */
+    next->prev = prev;
+    prev->next = next;
+
+    /* put obj on list with only itself. */
     obj_node_ptr->next = obj_node_ptr;
     obj_node_ptr->prev = obj_node_ptr;
 
