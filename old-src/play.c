@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.15 1993/03/26 15:15:32 kenrsc Exp $
+/* $Id: play.c,v 1.16 1993/03/27 10:12:20 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.15 1993/03/26 15:15:32 kenrsc Exp $";
+    "@(#)$Id: play.c,v 1.16 1993/03/27 10:12:20 kenrsc Exp $";
 #endif
 
 
@@ -485,8 +485,8 @@ void Punish_team(int ind, int treasureNum)
 
     static char msg[MSG_LEN];
 
-    sprintf(msg, "%s's team has destroyed team %d treasure",
-	    pl->name, team);
+    sprintf(msg, "%s's (%d) team has destroyed team %d treasure",
+	    pl->name, pl->team, team);
     Set_message(msg);    
 
     for (i=0; i < NumPlayers; i++)
