@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 1.6 1993/04/18 18:56:14 bjoerns Exp $
+/* $Id: Imakefile,v 1.7 1993/04/22 16:13:44 bjoerns Exp $
  *
  *      This file is part of the XPilot project, written by
  *
@@ -10,7 +10,7 @@
 
 #
 # Imakefile - XPilot
-# $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/old-src/Imakefile,v 1.6 1993/04/18 18:56:14 bjoerns Exp $
+# $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/old-src/Imakefile,v 1.7 1993/04/22 16:13:44 bjoerns Exp $
 #
 
 /*
@@ -85,34 +85,22 @@ USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
 #endif
 
 MATHLIB = -lm
-SOCKLIB = lib/libsocklib.a
 
 #
 # 'Server' program, xpilots, object and source files
 #
 OBJS1 = server.o xinit.o dbuff.o draw.o event.o map.o math.o cmdline.o \
         play.o player.o rules.o update.o collision.o default.o error.o \
-        robot.o option.o timer.o $(RPLAY_OBJS) $(USLEEP_OBJ) $(STRCASECMP_OBJ)
+        robot.o option.o timer.o socklib.o                             \
+        $(RPLAY_OBJS) $(USLEEP_OBJ) $(STRCASECMP_OBJ)
 SRCS1 = server.c xinit.c dbuff.c draw.c event.c map.c math.c cmdline.c \
         play.c player.c rules.c update.c collision.c default.c error.c \
-        robot.c option.c timer.c
+        robot.c option.c timer.c socklib.c
 #
 # Hand-shake program, xpilot, object and source files
 #
-OBJS2 = xpilot.o syslimit.o error.o $(USLEEP_OBJ)
-SRCS2 = xpilot.c syslimit.c error.c
-
-#
-#
-# Make subdirectories, socklib...
-#
-SUBDIRS = lib
-
-#define IHaveSubdirs
-#define PassCDebugFlags 'CDEBUGFLAGS=$(CDEBUGFLAGS)'
-
-MakeSubdirs($(SUBDIRS))
-DependSubdirs($(SUBDIRS))
+OBJS2 = xpilot.o syslimit.o error.o socklib.o $(USLEEP_OBJ)
+SRCS2 = xpilot.c syslimit.c error.c socklib.c
 
 #
 #
@@ -120,8 +108,8 @@ DependSubdirs($(SUBDIRS))
 #
 AllTarget(xpilot xpilots)
 
-ComplexProgramTarget_1(xpilots, $(SOCKLIB), $(RPLAYLIB) $(MATHLIB) $(XLIB))
-ComplexProgramTarget_2(xpilot, $(SOCKLIB), )
+ComplexProgramTarget_1(xpilots, , $(RPLAYLIB) $(MATHLIB) $(XLIB))
+ComplexProgramTarget_2(xpilot, , )
 
 #
 #
