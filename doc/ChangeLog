@@ -140,6 +140,20 @@ Paul Alexander Drees submitted a patch which implements a lag meter:
     Here is a patch for a client-based lag meter.  The code is a kludge,
     but it works adequately well, that I know.
 
+Kimiko Koopman submitted a patch which changes the scoring of asteroids
+and cannons:
+    asteroidScoring has been replaced by asteroidPoints and asteroidMaxScore.
+    Players receive asteroidPoints points for every asteroid they break,
+    until their score is >= asteroidMaxScore. If no points are scored,
+    either because asteroidPoints is 0 or the player's score is too high,
+    no points are displayed on the HUD. cannonPoints and cannonMaxScore
+    work the same for cannons. The defaults are 1.0 and 100.0 for the
+    *Points and *MaxScore respectively, such that the scoring behaves
+    mostly the same as before.
+    BTW, I changed the displayed position of kill scores for the winner to
+    the position of the loser. This way, the displayed score reflects the
+    actual location of the kill.
+
 
 ===============================================================================
 
@@ -1649,6 +1663,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.53 2002/01/17 19:53:46 bertg Exp $
+==== $Id: ChangeLog,v 5.54 2002/01/21 22:17:43 kimiko Exp $
 ===============================================================================
 
