@@ -1,4 +1,4 @@
-$Id: TESTERS,v 1.8 1993/03/27 09:29:32 kenrsc Exp $
+$Id: TESTERS,v 1.9 1993/03/28 01:25:38 bjoerns Exp $
 
 			  TESTERS for XPilot v2.0
 
@@ -24,4 +24,4 @@ M	Maurice Abraham		maurice@hpopd.pwd.hp.com	// Robots etc.
 	Andy Skinner		skinner@stdavids.picker.com	// Map etc.
 	Stig Hemmer		stig@pvv.unit.no
 	Karthik P. Sheka 	karthik@shadow.cs.columbia.edu  // Sun X11R5
-								// tvtwm
+								// new features
