@@ -1,4 +1,4 @@
-/* $Id: ship.c,v 5.12 2001/05/24 11:27:54 bertg Exp $
+/* $Id: ship.c,v 5.13 2001/11/28 17:23:50 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -44,6 +44,7 @@
 #include "objpos.h"
 #include "netserver.h"
 #include "commonproto.h"
+#include "proto.h"
 
 char ship_version[] = VERSION;
 
@@ -449,6 +450,8 @@ void Tank_handle_detach(player *pl)
     dummy->home_base	= pl->home_base;
     dummy->team		= pl->team;
     dummy->pseudo_team	= pl->pseudo_team;
+    dummy->alliance	= pl->alliance;
+    dummy->invite	= NO_ID;
     dummy->mychar       = 'T';
     dummy->score	= pl->score - tankScoreDecrement;
     updateScores	= true;
@@ -521,7 +524,7 @@ void Tank_handle_detach(player *pl)
 	if (Players[i]->conn != NOT_CONNECTED) {
 	    Send_player(Players[i]->conn, dummy->id);
 	    Send_score(Players[i]->conn, dummy->id, dummy->score, dummy->life,
-		       dummy->mychar);
+		       dummy->mychar, dummy->alliance);
 	}
     }
 }

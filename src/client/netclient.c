@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 5.9 2001/06/22 05:27:42 dik Exp $
+/* $Id: netclient.c,v 5.10 2001/11/28 17:23:49 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -182,6 +182,7 @@ static void Receive_init(void)
 
     reliable_tbl[PKT_MOTD]	= Receive_motd;
     reliable_tbl[PKT_MESSAGE]	= Receive_message;
+    reliable_tbl[PKT_TEAM_SCORE] = Receive_team_score;
     reliable_tbl[PKT_PLAYER]	= Receive_player;
     reliable_tbl[PKT_SCORE]	= Receive_score;
     reliable_tbl[PKT_TIMING]	= Receive_timing;
@@ -2145,14 +2146,24 @@ int Receive_score_object(void)
 {
     int			n;
     unsigned short	x, y;
-    short		score;
+    DFLOAT		score = 0;
     char		msg[MAX_CHARS];
     u_byte		ch;
 
-    if ((n = Packet_scanf(&cbuf, "%c%hd%hu%hu%s",
-			  &ch, &score, &x, &y, msg)) <= 0) {
-	return n;
+    if (version < 0x4500) {
+	short	rcv_score;
+	n = Packet_scanf(&cbuf, "%c%hd%hu%hu%s",
+			 &ch, &rcv_score, &x, &y, msg);
+	score = rcv_score;
+    } else {
+	/* newer servers send scores with two decimals */
+	int	rcv_score;
+	n = Packet_scanf(&cbuf, "%c%d%hu%hu%s",
+			 &ch, &rcv_score, &x, &y, msg);
+	score = (DFLOAT)rcv_score / 100;
     }
+    if (n <= 0)
+	return n;
     if ((n = Handle_score_object(score, x, y, msg)) == -1) {
 	return -1;
     }
@@ -2163,15 +2174,44 @@ int Receive_score_object(void)
 int Receive_score(void)
 {
     int			n;
-    short		id, score, life;
-    u_byte		ch, mychar;
+    short		id, life;
+    DFLOAT		score = 0;
+    u_byte		ch, mychar, alliance;
 
-    n = Packet_scanf(&cbuf, "%c%hd%hd%hd%c", &ch,
-		     &id, &score, &life, &mychar);
+    if (version < 0x4500) {
+	short	rcv_score;
+	n = Packet_scanf(&cbuf, "%c%hd%hd%hd%c", &ch,
+			 &id, &rcv_score, &life, &mychar);
+	score = rcv_score;
+    } else {
+	/* newer servers send scores with two decimals */
+	int	rcv_score;
+	n = Packet_scanf(&cbuf, "%c%hd%d%hd%c%c", &ch,
+			 &id, &rcv_score, &life, &mychar, &alliance);
+	score = (DFLOAT)rcv_score / 100;
+    }
     if (n <= 0) {
 	return n;
     }
-    if ((n = Handle_score(id, score, life, mychar)) == -1) {
+    if ((n = Handle_score(id, score, life, mychar, alliance)) == -1) {
+	return -1;
+    }
+    return 1;
+}
+
+int Receive_team_score(void)
+{
+    int			n;
+    u_byte		ch;
+    short		team;
+    int			rcv_score;
+    DFLOAT		score;
+
+    if ((n = Packet_scanf(&cbuf, "%c%hd%d", &ch, &team, &rcv_score)) <= 0) {
+	return n;
+    }
+    score = (DFLOAT)rcv_score / 100;
+    if ((n = Handle_team_score(team, score)) == -1) {
 	return -1;
     }
     return 1;

@@ -1,4 +1,4 @@
-/* $Id: map.h,v 5.4 2001/10/11 20:27:35 bertg Exp $
+/* $Id: map.h,v 5.5 2001/11/28 17:23:49 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -200,6 +200,8 @@ typedef struct {
     int		NumEmptyTreasures;	/* Number of empty treasures owned */
     int		TreasuresDestroyed;	/* Number of destroyed treasures */
     int		TreasuresLeft;		/* Number of treasures left */
+    DFLOAT	score;
+    DFLOAT	prev_score;
 } team_t;
 
 typedef struct {

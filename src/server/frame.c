@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.31 2001/09/18 18:20:06 bertg Exp $
+/* $Id: frame.c,v 5.32 2001/11/28 17:23:49 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -745,10 +745,10 @@ static void Frame_shots(int conn, int ind)
 
 	case OBJ_SHOT:
 	case OBJ_CANNON_SHOT:
-	    if (BIT(World.rules->mode, TEAM_PLAY)
-		&& teamImmunity
-		&& shot->team == pl->team
-		&& shot->id != pl->id) {
+	    if (Team_immune(shot->id, pl->id)
+		|| (shot->id == NO_ID
+		    && BIT(World.rules->mode, TEAM_PLAY)
+		    && shot->team == pl->team)) {
 		color = BLUE;
 		teamshot = DEBRIS_TYPES;
 	    } else if (shot->id == pl->id
@@ -801,10 +801,7 @@ static void Frame_shots(int conn, int ind)
 		    if (BIT(mine->status, CONFUSED))
 			confused = 1;
 		}
-		laid_by_team = ((BIT(World.rules->mode, TEAM_PLAY)
-				 && teamImmunity
-				 && mine->team == pl->team
-				 && mine->id != pl->id)
+		laid_by_team = (Team_immune(mine->id, pl->id)
 				|| (BIT(mine->status, OWNERIMMUNE)
 				    && mine->owner == pl->id));
 		if (confused) {
@@ -889,10 +886,7 @@ static void Frame_ships(int conn, int ind)
 		continue;
 	    }
 	}
-	if (BIT(World.rules->mode, TEAM_PLAY)
-	    && teamImmunity
-	    && pulse->team == pl->team
-	    && pulse->id != pl->id) {
+	if (Team_immune(pulse->id, pl->id)) {
 	    color = BLUE;
 	} else if (pulse->id == pl->id
 	    && selfImmunity) {

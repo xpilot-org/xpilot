@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.43 2001/11/12 21:47:11 gkoopman Exp $
+/* $Id: collision.c,v 5.44 2001/11/28 17:23:49 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -255,7 +255,8 @@ void Check_collision(void)
 
 static void PlayerCollision(void)
 {
-    int			i, j, sc, sc2;
+    int			i, j;
+    DFLOAT		sc, sc2;
     player		*pl;
 
     /* Player - player, checkpoint, treasure, object and wall */
@@ -315,7 +316,8 @@ static void PlayerCollision(void)
 		 * The choosing of the first line may not be easy however.
 		 */
 
-		if (TEAM_IMMUNE(i, j) || PSEUDO_TEAM(i, j)) {
+		if (Team_immune(pl->id, Players[j]->id)
+		    || PSEUDO_TEAM(i, j)) {
 		    continue;
 		}
 		sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_PLAYER_SOUND);
@@ -366,24 +368,24 @@ static void PlayerCollision(void)
 				pl->name, Players[j]->name);
 			Set_message(msg);
 			if (!IS_TANK_IND(i) && !IS_TANK_IND(j)) {
-			    sc = (int)floor(Rate(Players[j]->score, pl->score)
-			 		    * crashScoreMult);
-			    sc2 = (int)floor(Rate(pl->score, Players[j]->score)
-					     * crashScoreMult);
+			    sc = Rate(Players[j]->score, pl->score)
+			 		    * crashScoreMult;
+			    sc2 = Rate(pl->score, Players[j]->score)
+					     * crashScoreMult;
 			    Score_players(i, -sc, Players[j]->name,
 					  j, -sc2, pl->name);
 			} else if (IS_TANK_IND(i)) {
 			    int i_tank_owner = GetInd[Players[i]->lock.pl_id];
-			    sc = (int)floor(Rate(Players[i_tank_owner]->score,
+			    sc = Rate(Players[i_tank_owner]->score,
 						 Players[j]->score)
-					    * tankKillScoreMult);
+					    * tankKillScoreMult;
 			    Score_players(i_tank_owner, sc, Players[j]->name,
 					  j, -sc, pl->name);
 			} else if (IS_TANK_IND(j)) {
 			    int j_tank_owner = GetInd[Players[j]->lock.pl_id];
-			    sc = (int)floor(Rate(Players[j_tank_owner]->score,
+			    sc = Rate(Players[j_tank_owner]->score,
 						 pl->score)
-					    * tankKillScoreMult);
+					    * tankKillScoreMult;
 			    Score_players(j_tank_owner, sc, pl->name,
 					  i, -sc, Players[j]->name);
 			} /* don't bother scoring two tanks */
@@ -403,12 +405,12 @@ static void PlayerCollision(void)
 					   PLAYER_RAN_OVER_PLAYER_SOUND);
 			pl->kills++;
 			if (IS_TANK_IND(i)) {
-			    sc = (int)floor(Rate(Players[i_tank_owner]->score,
+			    sc = Rate(Players[i_tank_owner]->score,
 						 Players[j]->score)
-					    * tankKillScoreMult);
+					    * tankKillScoreMult;
 			} else {
-			    sc = (int)floor(Rate(pl->score, Players[j]->score)
-					    * runoverKillScoreMult);
+			    sc = Rate(pl->score, Players[j]->score)
+					    * runoverKillScoreMult;
 			}
 			Score_players(i_tank_owner, sc, Players[j]->name,
 				      j, -sc, pl->name);
@@ -429,8 +431,8 @@ static void PlayerCollision(void)
 			sound_play_sensors(pl->pos.x, pl->pos.y,
 					   PLAYER_RAN_OVER_PLAYER_SOUND);
 			Players[j]->kills++;
-			sc = (int)floor(Rate(Players[j]->score, pl->score)
-				   * runoverKillScoreMult);
+			sc = Rate(Players[j]->score, pl->score)
+				   * runoverKillScoreMult;
 			Score_players(j_tank_owner, sc, pl->name,
 				      i, -sc, Players[j]->name);
 		    }
@@ -641,9 +643,7 @@ static void PlayerObjectCollision(int ind)
 		       IS_TANK_PTR(pl) &&
 		       (pl->lock.pl_id == obj->id)) {
 		continue;
-	    } else if (BIT(World.rules->mode, TEAM_PLAY)
-		       && teamImmunity
-		       && obj->team == pl->team) {
+	    } else if (Team_immune(obj->id, pl->id)) {
 		continue;
 	    }
 	}
@@ -753,7 +753,7 @@ static void PlayerObjectCollision(int ind)
 static void Player_collides_with_ball(int ind, object *obj, int radius)
 {
     player	*pl = Players[ind];
-    int		sc;
+    DFLOAT	sc;
     int		killer;
     ballobject	*ball = BALL_PTR(obj);
 
@@ -798,8 +798,8 @@ static void Player_collides_with_ball(int ind, object *obj, int radius)
 		  Players[killer]->name);
 	} else {
 	    Players[killer]->kills++;
-	    sc = (int)floor(Rate(Players[killer]->score, pl->score)
-		       * ballKillScoreMult);
+	    sc = Rate(Players[killer]->score, pl->score)
+		       * ballKillScoreMult;
 	    Score_players(killer, sc, pl->name,
 			  ind, -sc, Players[killer]->name);
 	    Robot_war(ind, killer);
@@ -1003,7 +1003,7 @@ static void Player_collides_with_item(int ind, object *obj)
 static void Player_collides_with_mine(int ind, object *obj)
 {
     player	*pl = Players[ind];
-    int		sc;
+    DFLOAT	sc;
     int		killer;
     mineobject	*mine = MINE_PTR(obj);
 
@@ -1052,8 +1052,8 @@ static void Player_collides_with_mine(int ind, object *obj)
 	 * for a low-scored-player hitting a high-scored-player's mine.
 	 * Maybe not.
 	 */
-	sc = (int)floor(Rate(Players[killer]->score, pl->score)
-		   * mineScoreMult);
+	sc = Rate(Players[killer]->score, pl->score)
+		   * mineScoreMult;
 	Score_players(killer, sc, pl->name,
 		      ind, -sc, Players[killer]->name);
     }
@@ -1068,7 +1068,7 @@ static void Player_collides_with_debris(int ind, object *obj)
     long		tmp = (long) (2 * obj->mass * v);
     long		cost = ABS(tmp);
     int			killer;
-    int			sc;
+    DFLOAT		sc;
 
     if (BIT(pl->used, (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
 	!= (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
@@ -1097,8 +1097,8 @@ static void Player_collides_with_debris(int ind, object *obj)
 		  (killer == -1) ? "[Explosion]" : pl->name);
 	} else {
 	    Players[killer]->kills++;
-	    sc = (int)floor(Rate(Players[killer]->score, pl->score)
-		       * explosionKillScoreMult);
+	    sc = Rate(Players[killer]->score, pl->score)
+		       * explosionKillScoreMult;
 	    Score_players(killer, sc, pl->name,
 			  ind, -sc, Players[killer]->name);
 	}
@@ -1120,13 +1120,13 @@ static void Player_collides_with_asteroid(int ind, wireobject *ast)
     DFLOAT	v = VECTOR_LENGTH(ast->vel);
     long	tmp = (long) (2 * ast->mass * v);
     long	cost = ABS(tmp);
-    int	sc;
+    DFLOAT	sc;
 
     ast->life += ASTEROID_FUEL_HIT(ED_PL_CRASH, ast->size);
     if (ast->life < 0)
 	ast->life = 0;
     if (ast->life == 0 && asteroidScoring) {
-	sc = (int)Rate(pl->score, ASTEROID_SCORE);
+	sc = Rate(pl->score, ASTEROID_SCORE);
 	SCORE(ind, sc, OBJ_X_IN_BLOCKS(ast),
 	      OBJ_Y_IN_BLOCKS(ast), "");
     }
@@ -1152,7 +1152,7 @@ static void Player_collides_with_asteroid(int ind, wireobject *ast)
 	      "[Asteroid]");
 	if (IS_TANK_PTR(pl) && asteroidScoring) {
 	    int owner = GetInd[pl->lock.pl_id];
-	    sc = (int)Rate(Players[owner]->score, ASTEROID_SCORE);
+	    sc = Rate(Players[owner]->score, ASTEROID_SCORE);
 	    SCORE(owner, sc,
 		  OBJ_X_IN_BLOCKS(ast), OBJ_Y_IN_BLOCKS(ast),
 		  "");
@@ -1170,7 +1170,7 @@ static void Player_collides_with_asteroid(int ind, wireobject *ast)
 static void Player_collides_with_killing_shot(int ind, object *obj)
 {
     player	*pl = Players[ind];
-    int		sc;
+    DFLOAT	sc;
     DFLOAT   	drainfactor;
     long	drain;
     int		killer;
@@ -1275,6 +1275,9 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
 		      OBJ_X_IN_BLOCKS(pl),
 		      OBJ_Y_IN_BLOCKS(pl),
 		      "Cannon");
+		if (BIT(World.rules->mode, TEAM_PLAY)
+		    && pl->team != obj->team)
+		    TEAM_SCORE(obj->team, sc);
 		SET_BIT(pl->status, KILLED);
 		return;
 	    }
@@ -1325,8 +1328,8 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
 			factor = shotKillScoreMult;
 			break;
 		    }
-		    sc = (int)floor(Rate(Players[killer]->score, pl->score)
-			       * factor);
+		    sc = Rate(Players[killer]->score, pl->score)
+			       * factor;
 		    Score_players(killer, sc, pl->name,
 				  ind, -sc, Players[killer]->name);
 		}
@@ -1536,7 +1539,7 @@ static void AsteroidCollision(void)
 					? BALL_PTR(obj)->owner
 					: obj->id);
 			int ind = GetInd[owner_id];
-			int sc = (int)Rate(Players[ind]->score,
+			DFLOAT sc = Rate(Players[ind]->score,
 					   ASTEROID_SCORE);
 			SCORE(ind, sc,
 			      OBJ_X_IN_BLOCKS(ast),

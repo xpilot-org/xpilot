@@ -1,4 +1,4 @@
-/* $Id: tuner.h,v 1.2 2001/08/26 19:27:26 gkoopman Exp $
+/* $Id: tuner.h,v 1.3 2001/11/28 17:23:50 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -43,5 +43,6 @@ void tuner_minelife(void);
 void tuner_missilelife(void);
 void tuner_gameduration(void);
 void tuner_racelaps(void);
+void tuner_allowalliances(void);
 
 #endif

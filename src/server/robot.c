@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 5.14 2001/08/26 19:27:26 gkoopman Exp $
+/* $Id: robot.c,v 5.15 2001/11/28 17:23:50 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -802,6 +802,9 @@ static void Robot_create(void)
     NumPlayers++;
     NumRobots++;
 
+    if (BIT(World.rules->mode, TEAM_PLAY) && teamShareScore)
+	TEAM_SCORE(robot->team, 0);
+
     for (i = 0; i < NumPlayers - 1; i++) {
 	if (Players[i]->conn != NOT_CONNECTED) {
 	    Send_player(Players[i]->conn, robot->id);
@@ -844,8 +847,8 @@ void Robot_destroy(int ind)
 void Robot_delete(int ind, int kicked)
 {
     long		i,
-			low_score = LONG_MAX,
 			low_i = -1;
+    DFLOAT		low_score = (DFLOAT)LONG_MAX;
     char		msg[MSG_LEN];
 
     if (ind == -1) {
@@ -877,6 +880,15 @@ void Robot_delete(int ind, int kicked)
     }
 }
 
+/*
+ * Ask a robot for an alliance
+ */
+void Robot_invite(int ind, int inv_ind)
+{
+    player	*pl = Players[ind];
+
+    (*robot_types[pl->robot_data_ptr->robot_types_ind].invite)(ind, inv_ind);
+}
 
 /*
  * Turn on a war lock.
@@ -953,13 +965,14 @@ void Robot_war(int ind, int killer)
 
     if (IS_ROBOT_PTR(pl)
 	&& (int)(rfrac() * 100) < kp->score - pl->score
-	&& !(BIT(World.rules->mode, TEAM_PLAY) && pl->team == kp->team)) {
+	&& !(BIT(World.rules->mode, TEAM_PLAY) && pl->team == kp->team)
+	&& !(pl->alliance >= 0 && pl->alliance == kp->alliance)) {
 
 	Robot_talks(ROBOT_TALK_WAR, pl->name, kp->name);
 
 	/*
 	 * Give fuel for offensive.
-	 * BD: unfair advantage.
+	 * KK: unfair advantage.
 	 */
 	/* pl->fuel.sum = MAX_PLAYER_FUEL; */
 

@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 5.3 2001/06/02 21:00:50 bertg Exp $
+/* $Id: paint.c,v 5.4 2001/11/28 17:23:49 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -446,10 +446,12 @@ void Paint_score_start(void)
 		strcat(headingStr, "LAP ");
 	    }
 	}
-	else if (BIT(Setup->mode, TEAM_PLAY)) {
+	if (BIT(Setup->mode, TEAM_PLAY)) {
 	    strlcpy(headingStr, " TM ", sizeof(headingStr));
+	} else {
+	    strlcpy(headingStr, " AL ", sizeof(headingStr));
 	}
-	strcat(headingStr, "SCORE ");
+	strcat(headingStr, "  SCORE  ");
 	if (BIT(Setup->mode, LIMITED_LIVES)) {
 	    strlcat(headingStr, "LIFE", sizeof(headingStr));
 	}
@@ -526,19 +528,21 @@ void Paint_score_entry(int entry_num,
 		}
 	    }
 	}
-	else if (BIT(Setup->mode, TEAM_PLAY)) {
+	if (BIT(Setup->mode, TEAM_PLAY)) {
 	    teamStr[0] = other->team + '0';
+	} else {
+	    sprintf(teamStr, "%c", other->alliance);
 	}
 
 	if (BIT(Setup->mode, LIMITED_LIVES))
 	    sprintf(lifeStr, " %3d", other->life);
 
 	if (war) {
-	    sprintf(label, "%c %s%s%5d%s  %s (%s)",
+	    sprintf(label, "%c %s%s%8.2f%s  %s (%s)",
 		    other->mychar, raceStr, teamStr, other->score, lifeStr,
 		    other->name, war->name);
 	} else {
-	    sprintf(label, "%c %s%s%5d%s  %s",
+	    sprintf(label, "%c %s%s%8.2f%s  %s",
 		    other->mychar, raceStr, teamStr, other->score, lifeStr,
 		    other->name);
 	}

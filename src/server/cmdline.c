@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.38 2001/11/21 16:01:46 gkoopman Exp $
+/* $Id: cmdline.c,v 5.39 2001/11/28 17:23:49 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -121,6 +121,8 @@ bool		limitedLives;		/* Are lives limited? */
 int		worldLives;		/* If so, what's the max? */
 bool		endOfRoundReset;	/* Reset the world when round ends? */
 int		resetOnHuman;		/* Last human to reset round for */
+bool		allowAlliances;		/* Are alliances allowed? */
+bool		announceAlliances;	/* Are changes in alliances broadcast? */
 bool		teamPlay;		/* Are teams allowed? */
 bool		teamFuel;		/* Do fuelstations belong to teams? */
 bool		teamCannons;		/* Do cannons belong to teams? */
@@ -230,6 +232,7 @@ bool		allowViewing;		/* Are players allowed to watch others? */
 
 bool		teamAssign;		/* Assign player to team if not set? */
 bool		teamImmunity;		/* Is team immune from player action */
+bool		teamShareScore;		/* Are scores shared between members? */
 
 bool		targetKillTeam;		/* if your target explodes, you die? */
 bool		targetTeamCollision;	/* Does team collide with target? */
@@ -1166,6 +1169,40 @@ static option_desc options[] = {
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
+	"allowAlliances",
+	"alliances",
+	"yes",
+	&allowAlliances,
+	valBool,
+	tuner_allowalliances,
+	"Are alliances between players allowed?\n"
+	"Alliances are like teams, except they can be formed and dissolved\n"
+	"at any time. Notably, teamImmunity and teamShareScore work for\n"
+	"alliances too. To manage alliances, use the '/ally' talk command:\n"
+	"'/ally invite <player name>' to invite another player to join you.\n"
+	"'/ally cancel' to cancel such an invitation.\n"
+	"'/ally refuse <player name>' to decline an invitation from a player.\n"
+	"'/ally refuse' to decline all the invitations you received.\n"
+	"'/ally accept <player name>' to join the other player.\n"
+	"'/ally accept' to accept all the invitations you received.\n"
+	"'/ally leave' to leave the alliance you are currently in.\n"
+	"If members from different alliances join, all their allies do so.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"announceAlliances",
+	"announceAlliances",
+	"no",
+	&announceAlliances,
+	valBool,
+	tuner_dummy,
+	"Are changes in alliances made public?\n"
+	"If this option is on, changes in alliances are sent to all players\n"
+	"and all alliances are shown in the score list. Invitations for\n"
+	"alliances are never sent to anyone but the invited players.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
 	"teamPlay",
 	"teams",
 	"no",
@@ -1267,7 +1304,19 @@ static option_desc options[] = {
 	&teamImmunity,
 	valBool,
 	tuner_dummy,
-	"Should other team members be immune to various shots thrust etc.?\n",
+	"Should other team members be immune to various shots thrust etc.?\n"
+	"This works for alliances too.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"teamShareScore",
+	"teamShareScore",
+	"no",
+	&teamShareScore,
+	valBool,
+	tuner_dummy,
+	"Are points gained or lost divided equally over all team members?\n"
+	"This works for alliances too.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {

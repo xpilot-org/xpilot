@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.18 2001/10/28 14:30:58 gkoopman Exp $
+/* $Id: item.c,v 5.19 2001/11/28 17:23:49 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -583,9 +583,7 @@ void Do_deflector(int ind)
 		|| selfImmunity)
 		continue;
 	} else {
-	    if (teamImmunity
-		&& BIT(World.rules->mode, TEAM_PLAY)
-		&& obj->team == pl->team)
+	    if (Team_immune(obj->id, pl->id))
 		continue;
 	}
 
@@ -638,7 +636,7 @@ void Do_transporter(int ind)
 	p = Players[i];
 	if (p == pl
 	    || BIT(p->status, PLAYING|PAUSE|GAME_OVER) != PLAYING
-	    || TEAM_IMMUNE(ind, i)
+	    || Team_immune(pl->id, p->id)
 	    || IS_TANK_PTR(p)
 	    || BIT(p->used, HAS_PHASING_DEVICE))
 	    continue;
@@ -1014,9 +1012,9 @@ void Fire_general_ecm(int ind, unsigned short team, DFLOAT x, DFLOAT y)
 			continue;
 		    }
 		}
-	    } else if (BIT(World.rules->mode, TEAM_PLAY)
-		       && teamImmunity
-		       && shot->team == team) {
+	    } else if ((pl && Team_immune(pl->id, owner))
+		       || (BIT(World.rules->mode, TEAM_PLAY)
+			   && team == shot->team)) {
 		continue;
 	    }
 	}
@@ -1196,7 +1194,7 @@ void Fire_general_ecm(int ind, unsigned short team, DFLOAT x, DFLOAT y)
 			|| !BIT(World.rules->mode, LIMITED_VISIBILITY))
 		    && pl->visibility[GetInd[pl->lock.pl_id]].canSee
 		    && pl->lock.pl_id != p->id
-		    && !TEAM_IMMUNE(ind, GetInd[pl->lock.pl_id])) {
+		    /*&& !TEAM_IMMUNE(ind, GetInd[pl->lock.pl_id])*/) {
 
 		    /*
 		     * Player programs robot to seek target.

@@ -1,4 +1,4 @@
-/* $Id: command.c,v 5.7 2001/11/26 21:21:41 bertg Exp $
+/* $Id: command.c,v 5.8 2001/11/28 17:23:49 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -44,6 +44,7 @@
 #include "error.h"
 #include "netserver.h"
 #include "commonproto.h"
+#include "score.h"
 
 
 char command_version[] = VERSION;
@@ -101,7 +102,7 @@ static void Send_info_about_player(player * pl)
 	if (Players[i]->conn != NOT_CONNECTED) {
 	    Send_player(Players[i]->conn, pl->id);
 	    Send_score(Players[i]->conn, pl->id, pl->score, pl->life,
-		       pl->mychar);
+		       pl->mychar, pl->alliance);
 	    Send_base(Players[i]->conn, pl->id, pl->home_base);
 	}
     }
@@ -116,6 +117,7 @@ static void Send_info_about_player(player * pl)
 
 static int Cmd_help(char *arg, player *pl, int oper, char *msg);
 static int Cmd_team(char *arg, player *pl, int oper, char *msg);
+static int Cmd_ally(char *arg, player *pl, int oper, char *msg);
 static int Cmd_version(char *arg, player *pl, int oper, char *msg);
 static int Cmd_lock(char *arg, player *pl, int oper, char *msg);
 static int Cmd_password(char *arg, player *pl, int oper, char *msg);
@@ -217,6 +219,14 @@ static Command_info commands[] = {
 	"/team <team number> swaps you to given team.",
 	0,
 	Cmd_team
+    },
+    {
+	"ally",
+	"ally",
+	"/ally {invite|cancel|refuse|accept|leave} [<player name>]. "
+	"Manages alliances and invitations for them.",
+	0,
+	Cmd_ally
     },
     {
 	"version",
@@ -399,8 +409,12 @@ static int Cmd_team(char *arg, player *pl, int oper, char *msg)
 	Detach_ball(GetInd[pl->id], -1);
     }
     World.teams[pl->team].NumMembers--;
+    if (teamShareScore)
+	TEAM_SCORE(pl->team, 0);
     pl->team = team;
     World.teams[pl->team].NumMembers++;
+    if (teamShareScore)
+	TEAM_SCORE(pl->team, 0);
     if (BIT(World.rules->mode, LIMITED_LIVES)) {
 	for (i = 0; i < NumPlayers; i++) {
 	    if (!TEAM(ind, i) && !BIT(Players[i]->status, PAUSE)) {
@@ -423,6 +437,72 @@ static int Cmd_team(char *arg, player *pl, int oper, char *msg)
     return CMD_RESULT_SUCCESS;
 }
 
+static int Cmd_ally(char *arg, player *pl, int oper, char *msg)
+{
+    char	*command;
+    int		result = CMD_RESULT_SUCCESS;
+
+    if (!allowAlliances) {
+	sprintf(msg, "Alliances are not allowed.");
+	result = CMD_RESULT_ERROR;
+    }
+    else if (!arg
+	     || !(command = strsep(&arg, " "))) {
+	sprintf(msg, "Usage: /ally {invite|cancel|refuse|accept|leave} [<player name>]");
+	result = CMD_RESULT_ERROR;
+    }
+    else {
+	if (arg) {
+	    /* a name is specified */
+	    int i = Get_player_index_by_name(arg);
+	    if (i >= 0) {
+		if (strcasecmp(command, "invite") == 0) {
+		    Invite_player(GetInd[pl->id], i);
+		}
+		else if (strcasecmp(command, "refuse") == 0) {
+		    Refuse_alliance(GetInd[pl->id], i);
+		}
+		else if (strcasecmp(command, "accept") == 0) {
+		    Accept_alliance(GetInd[pl->id], i);
+		}
+		else {
+		    sprintf(msg, "Usage: /ally {invite|cancel|refuse|accept|leave} [<player name>]");
+		    result = CMD_RESULT_ERROR;
+		}
+	    } else {
+		if (i == -1) {
+		    sprintf(msg, "Name does not match any player.");
+		}
+		else if (i == -2) {
+		    sprintf(msg, "Name matches several players.");
+		}
+		else {
+		    sprintf(msg, "Error.");
+		}
+		result = CMD_RESULT_ERROR;
+	    }
+	} else {
+	    /* no player name is specified */
+	    if (strcasecmp(command, "cancel") == 0) {
+		Cancel_invitation(GetInd[pl->id]);
+	    }
+	    else if (strcasecmp(command, "refuse") == 0) {
+		Refuse_all_alliances(GetInd[pl->id]);
+	    }
+	    else if (strcasecmp(command, "accept") == 0) {
+		Accept_all_alliances(GetInd[pl->id]);
+	    }
+	    else if (strcasecmp(command, "leave") == 0) {
+		Leave_alliance(GetInd[pl->id]);
+	    }
+	    else {
+		sprintf(msg, "Usage: /ally {invite|cancel|refuse|accept|leave} [<player name>]");
+		result = CMD_RESULT_ERROR;
+	    }
+	}
+    }
+    return result;
+}
 
 static int Cmd_kick(char *arg, player *pl, int oper, char *msg)
 {

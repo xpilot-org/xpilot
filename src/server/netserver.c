@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.23 2001/11/28 14:21:20 bertg Exp $
+/* $Id: netserver.c,v 5.24 2001/11/28 17:23:49 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -145,6 +145,7 @@
 #include "server.h"
 #include "commonproto.h"
 #include "asteroid.h"
+#include "score.h"
 
 char netserver_version[] = VERSION;
 
@@ -1024,6 +1025,8 @@ static int Handle_login(int ind, char *errmsg, int errsize)
     Go_home(NumPlayers);
     if (pl->team != TEAM_NOT_SET) {
 	World.teams[pl->team].NumMembers++;
+	if (teamShareScore)
+	    TEAM_SCORE(pl->team, 0);
     }
     NumPlayers++;
     request_ID();
@@ -1049,17 +1052,27 @@ static int Handle_login(int ind, char *errmsg, int errsize)
      * Tell him about himself first.
      */
     Send_player(pl->conn, pl->id);
-    Send_score(pl->conn, pl->id, pl->score, pl->life, pl->mychar);
+    Send_score(pl->conn, pl->id, pl->score, pl->life, pl->mychar, pl->alliance);
     Send_base(pl->conn, pl->id, pl->home_base);
     /*
      * And tell him about all the others.
      */
     for (i = 0; i < NumPlayers - 1; i++) {
 	Send_player(pl->conn, Players[i]->id);
-	Send_score(pl->conn, Players[i]->id,
-		   Players[i]->score, Players[i]->life, Players[i]->mychar);
+	Send_score(pl->conn, Players[i]->id, Players[i]->score,
+		   Players[i]->life, Players[i]->mychar, Players[i]->alliance);
 	if (!IS_TANK_IND(i)) {
 	    Send_base(pl->conn, Players[i]->id, Players[i]->home_base);
+	}
+    }
+    /*
+     * And about all the teams.
+     */
+    if (BIT(World.rules->mode, TEAM_PLAY)) {
+	for (i = 0; i < MAX_TEAMS; i++) {
+	    if (World.teams[i].NumMembers > 0) {
+		Send_team_score(pl->conn, i, World.teams[i].score);
+	    }
 	}
     }
     /*
@@ -1069,7 +1082,7 @@ static int Handle_login(int ind, char *errmsg, int errsize)
 	if (Players[i]->conn != NOT_CONNECTED) {
 	    Send_player(Players[i]->conn, pl->id);
 	    Send_score(Players[i]->conn, pl->id, pl->score,
-		       pl->life, pl->mychar);
+		       pl->life, pl->mychar, pl->alliance);
 	    Send_base(Players[i]->conn, pl->id, pl->home_base);
 	}
 	/*
@@ -1628,7 +1641,8 @@ int Send_player(int ind, int id)
 /*
  * Send the new score for some player to a client.
  */
-int Send_score(int ind, int id, int score, int life, int mychar)
+int Send_score(int ind, int id, DFLOAT score,
+	       int life, int mychar, int alliance)
 {
     connection_t	*connp = &Conn[ind];
 
@@ -1638,8 +1652,44 @@ int Send_score(int ind, int id, int score, int life, int mychar)
 	    connp->state, connp->id);
 	return 0;
     }
-    return Packet_printf(&connp->c, "%c%hd%hd%hd%c", PKT_SCORE,
-			 id, score, life, mychar);
+    if (connp->version < 0x4500) {
+	/* older clients don't get alliance info or decimals of the score */
+	return Packet_printf(&connp->c, "%c%hd%hd%hd%c", PKT_SCORE,
+			     id, (int)(score + (score > 0 ? 0.5 : -0.5)),
+			     life, mychar);
+    } else {
+	int allchar = ' ';
+	if (alliance >= 0) {
+	    if (announceAlliances)
+		allchar = alliance + '0';
+	    else
+		allchar = (Players[ind]->alliance == alliance ? '+' : ' ');
+	}
+	return Packet_printf(&connp->c, "%c%hd%d%hd%c%c", PKT_SCORE, id,
+			     (int)(score * 100 + (score > 0 ? 0.5 : -0.5)),
+			     life, mychar, allchar);
+    }
+}
+
+/*
+ * Send the new score for some team to a client.
+ */
+int Send_team_score(int ind, int team, DFLOAT score)
+{
+    connection_t	*connp = &Conn[ind];
+
+    if (!BIT(connp->state, CONN_PLAYING | CONN_READY)) {
+	errno = 0;
+	error("Connection not ready for team score(%d,%d)",
+	      connp->state, connp->id);
+	return 0;
+    }
+    if (connp->version < 0x4500) {
+	/* older clients don't know about team scores */
+	return 0;
+    }
+    return Packet_printf(&connp->c, "%c%hd%d", PKT_TEAM_SCORE,
+		         team, (int)(score * 100 + (score > 0 ? 0.5 : -0.5)));
 }
 
 /*
@@ -1687,7 +1737,7 @@ int Send_fuel(int ind, int num, int fuel)
 			 num, fuel >> FUEL_SCALE_BITS);
 }
 
-int Send_score_object(int ind, int score, int x, int y, const char *string)
+int Send_score_object(int ind, DFLOAT score, int x, int y, const char *string)
 {
     connection_t	*connp = &Conn[ind];
 
@@ -1697,8 +1747,16 @@ int Send_score_object(int ind, int score, int x, int y, const char *string)
 	    connp->state, connp->id);
 	return 0;
     }
-    return Packet_printf(&Conn[ind].c, "%c%hd%hu%hu%s",PKT_SCORE_OBJECT,
-			 score, x, y, string);
+    if (connp->version < 0x4500) {
+	/* older clients don't get decimals of the score */
+	return Packet_printf(&Conn[ind].c, "%c%hd%hu%hu%s",PKT_SCORE_OBJECT,
+			     (int)(score + (score > 0 ? 0.5 : -0.5)),
+			     x, y, string);
+    } else {
+	return Packet_printf(&Conn[ind].c, "%c%d%hu%hu%s",PKT_SCORE_OBJECT,
+			     (int)(score * 100 + (score > 0 ? 0.5 : -0.5)),
+			     x, y, string);
+    }
 }
 
 int Send_cannon(int ind, int num, int dead_time)

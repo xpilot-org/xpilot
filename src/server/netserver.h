@@ -1,4 +1,4 @@
-/* $Id: netserver.h,v 5.7 2001/11/28 14:21:20 bertg Exp $
+/* $Id: netserver.h,v 5.8 2001/11/28 17:23:49 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -79,8 +79,10 @@ int Send_leave(int ind, int id);
 int Send_war(int ind, int robot_id, int killer_id);
 int Send_seek(int ind, int programmer_id, int robot_id, int sought_id);
 int Send_player(int ind, int id);
-int Send_score(int ind, int id, int score, int life, int mychar);
-int Send_score_object(int ind, int score, int x, int y, const char *string);
+int Send_score(int ind, int id, DFLOAT score,
+	       int life, int mychar, int alliance);
+int Send_score_object(int ind, DFLOAT score, int x, int y, const char *string);
+int Send_team_score(int ind, int team, DFLOAT score);
 int Send_timing(int ind, int id, int check, int round);
 int Send_base(int ind, int id, int num);
 int Send_fuel(int ind, int num, int fuel);

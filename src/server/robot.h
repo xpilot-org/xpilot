@@ -1,4 +1,4 @@
-/* $Id: robot.h,v 5.3 2001/07/08 10:09:06 bertg Exp $
+/* $Id: robot.h,v 5.4 2001/11/28 17:23:50 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -110,6 +110,7 @@ typedef struct {
     int			(*war_on_player)(int ind);
     void		(*message)(int ind, const char *str);
     void		(*destroy)(int ind);
+    void		(*invite)(int ind, int inv_ind);
 } robot_type_t;
 
 /*

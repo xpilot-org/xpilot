@@ -1,4 +1,4 @@
-/* $Id: global.h,v 5.21 2001/11/21 16:01:47 gkoopman Exp $
+/* $Id: global.h,v 5.22 2001/11/28 17:23:49 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -56,6 +56,7 @@ extern object		*Obj[];
 extern pulse_t		*Pulses[];
 extern ecm_t		*Ecms[];
 extern trans_t		*Transporters[];
+extern alliance_t	*Alliances[];
 extern long		frame_loops;
 extern int		NumPlayers;
 extern int		NumPseudoPlayers;
@@ -64,6 +65,7 @@ extern int		NumObjs;
 extern int		NumPulses;
 extern int		NumEcms;
 extern int		NumTransporters;
+extern int		NumAlliances;
 extern int		NumRobots, maxRobots, minRobots;
 extern int		login_in_progress;
 
@@ -135,6 +137,8 @@ extern bool		limitedLives;
 extern int		worldLives;
 extern bool		endOfRoundReset;
 extern int		resetOnHuman;
+extern bool		allowAlliances;
+extern bool		announceAlliances;
 extern bool		teamPlay;
 extern bool		teamFuel;
 extern bool		teamCannons;
@@ -145,6 +149,7 @@ extern int		cannonDeadTime;
 extern bool		keepShots;
 extern bool		teamAssign;
 extern bool		teamImmunity;
+extern bool		teamShareScore;
 extern bool		timing;
 extern bool		ballrace;
 extern bool		ballrace_connect;

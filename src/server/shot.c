@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.25 2001/11/12 21:47:12 gkoopman Exp $
+/* $Id: shot.c,v 5.26 2001/11/28 17:23:50 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -224,7 +224,7 @@ void Place_general_mine(int ind, unsigned short team, long status,
 	if (baseMineRange) {
 	    for (i = 0; i < NumPlayers; i++) {
 		if (i != ind
-		    && !TEAM_IMMUNE(i, ind)
+		    && !Team_immune(Players[i]->id, pl->id)
 		    && !IS_TANK_IND(i)) {
 		    int dx = (int)(x/BLOCK_SZ - World.base[Players[i]->home_base].pos.x);
 		    int dy = (int)(y/BLOCK_SZ - World.base[Players[i]->home_base].pos.y);

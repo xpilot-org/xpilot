@@ -1,4 +1,4 @@
-/* $Id: play.c,v 5.7 2001/11/12 21:47:12 gkoopman Exp $
+/* $Id: play.c,v 5.8 2001/11/28 17:23:49 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -55,7 +55,7 @@ int Punish_team(int ind, int t_destroyed, int t_target)
     int			win_score = 0,lose_score = 0;
     int			win_team_members = 0, lose_team_members = 0;
     int			somebody_flag = 0;
-    int			sc, por;
+    DFLOAT		sc, por;
 
     Check_team_members (td->team);
     if (td->team == pl->team)

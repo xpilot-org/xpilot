@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.31 2001/11/27 20:18:34 bertg Exp $
+/* $Id: proto.h,v 5.32 2001/11/28 17:23:50 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -263,6 +263,7 @@ void Player_death_reset(int ind);
 void Team_game_over(int winning_team, const char *reason);
 void Individual_game_over(int winner);
 void Race_game_over(void);
+int Team_immune(int id1, int id2);
 
 /*
  * Prototypes for robot.c
@@ -272,6 +273,7 @@ void Robot_init(void);
 void Robot_delete(int ind, int kicked);
 void Robot_destroy(int ind);
 void Robot_update(void);
+void Robot_invite(int ind, int inv_ind);
 void Robot_war(int ind, int killer);
 void Robot_reset_war(int ind);
 int Robot_war_on_player(int ind);
@@ -367,5 +369,22 @@ bool parseMapFile(const char *filename);
  * Prototypes for laser.c
  */
 void Laser_pulse_collision(void);
+
+/*
+ * Prototypes for alliance.c
+ */
+int Invite_player(int ind, int ally_ind);
+int Cancel_invitation(int ind);
+int Refuse_alliance(int ind, int ally_ind);
+int Refuse_all_alliances(int ind);
+int Accept_alliance(int ind, int ally_ind);
+int Accept_all_alliances(int ind);
+alliance_t *Find_alliance(int id);
+void Set_alliance_message(alliance_t *alliance, const char *msg);
+int Create_alliance(int ind1, int ind2);
+void Player_join_alliance(int ind, int ally_ind);
+int Leave_alliance(int ind);
+void Dissolve_alliance(int id);
+void Merge_alliances(int id1, int id2);
 
 #endif

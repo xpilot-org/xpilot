@@ -1,4 +1,4 @@
-/* $Id: client.h,v 5.5 2001/09/18 18:19:19 bertg Exp $
+/* $Id: client.h,v 5.6 2001/11/28 17:23:49 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -107,13 +107,14 @@ typedef struct {
     DFLOAT	ratio;
     short	id;
     short	team;
-    short	score;
+    DFLOAT	score;
     short	check;
     short	round;
     short	timing;
     long	timing_loops;
     short	life;
     short	mychar;
+    short	alliance;
     short	war_id;
     short	name_width;	/* In pixels */
     short	name_len;	/* In bytes */
@@ -152,8 +153,8 @@ typedef struct {
 
 #define SCORE_OBJECT_COUNT	100
 typedef struct {
-    int		score,
-		x,
+    DFLOAT	score;
+    int		x,
 		y,
 		count,
 		hud_msg_len,
@@ -324,8 +325,9 @@ shipobj *Ship_by_id(int id);
 int Handle_leave(int id);
 int Handle_player(int id, int team, int mychar, char *player_name,
 		  char *real_name, char *host_name, char *shape);
-int Handle_score(int id, int score, int life, int mychar);
-int Handle_score_object(int score, int x, int y, char *msg);
+int Handle_score(int id, DFLOAT score, int life, int mychar, int alliance);
+int Handle_score_object(DFLOAT score, int x, int y, char *msg);
+int Handle_team_score(int team, DFLOAT score);
 int Handle_timing(int id, int check, int round);
 int Handle_war(int robot_id, int killer_id);
 int Handle_seek(int programmer_id, int robot_id, int sought_id);

@@ -1,4 +1,4 @@
-/* $Id: map.c,v 5.16 2001/10/11 20:27:35 bertg Exp $
+/* $Id: map.c,v 5.17 2001/11/28 17:23:49 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -506,6 +506,8 @@ bool Grok_map(void)
 	World.teams[i].NumEmptyTreasures = 0;
 	World.teams[i].TreasuresDestroyed = 0;
 	World.teams[i].TreasuresLeft = 0;
+	World.teams[i].score = 0;
+	World.teams[i].prev_score = 0;
     }
 
     /*

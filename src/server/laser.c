@@ -1,4 +1,4 @@
-/* $Id: laser.c,v 5.6 2001/06/03 17:28:09 bertg Exp $
+/* $Id: laser.c,v 5.7 2001/11/28 17:23:49 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -145,10 +145,7 @@ static void Laser_pulse_find_victims(
 	    vic->lock.pl_id == pulse->id) {
 	    continue;
 	}
-	if (BIT(World.rules->mode, TEAM_PLAY)
-	    && teamImmunity
-	    && vic->team == pulse->team
-	    && vic->id != pulse->id) {
+	if (Team_immune(vic->id, pulse->id)) {
 	    continue;
 	}
 	if (vic->id == pulse->id && !pulse->refl) {
@@ -192,7 +189,7 @@ static void Laser_pulse_hits_player(
     player		*pl;
     player		*vicpl;
     int			ind;
-    int			sc;
+    DFLOAT		sc;
     char		msg[MSG_LEN];
 
     if (pulse->id != NO_ID) {
@@ -272,9 +269,9 @@ static void Laser_pulse_hits_player(
 			  vicpl->name);
 		    strcat(msg, " How strange!");
 		} else {
-		    sc = (int)floor(Rate(pl->score,
+		    sc = Rate(pl->score,
 					 vicpl->score)
-			 * laserKillScoreMult);
+			 * laserKillScoreMult;
 		    Score_players(ind, sc, vicpl->name,
 				  victim->ind, -sc,
 				  pl->name);
@@ -285,6 +282,9 @@ static void Laser_pulse_hits_player(
 		      OBJ_X_IN_BLOCKS(vicpl),
 		      OBJ_Y_IN_BLOCKS(vicpl),
 		      "Cannon");
+		if (BIT(World.rules->mode, TEAM_PLAY)
+		    && vicpl->team != pulse->team)
+		    TEAM_SCORE(pulse->team, sc);
 		sprintf(msg,
 		    "%s got roasted alive by cannonfire.",
 		    vicpl->name);
@@ -417,7 +417,8 @@ void Laser_pulse_collision(void)
 {
     int				ind, i;
     int				p;
-    int				max, hits, sc = 0;
+    int				max, hits;
+    DFLOAT			sc = 0;
     int				objnum = -1;
     bool			refl;
     vicbuf_t			vicbuf;
@@ -612,7 +613,7 @@ void Laser_pulse_collision(void)
 			if (ast->life == 0
 			    && ind != -1
 			    && asteroidScoring) {
-			    sc = (int)Rate(Players[ind]->score, ASTEROID_SCORE);
+			    sc = Rate(Players[ind]->score, ASTEROID_SCORE);
 			    SCORE(ind, sc,
 				  OBJ_X_IN_BLOCKS(ast), OBJ_Y_IN_BLOCKS(ast),
 				  "");

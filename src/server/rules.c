@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 5.10 2001/10/11 20:27:35 bertg Exp $
+/* $Id: rules.c,v 5.11 2001/11/28 17:23:50 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -354,6 +354,8 @@ void Set_world_rules(void)
 		|OBJ_TORPEDO|OBJ_HEAT_SHOT|OBJ_PULSE);
     if (!BIT(World.rules->mode, PLAYER_SHIELDING))
 	CLR_BIT(DEF_HAVE, HAS_SHIELD);
+    if (BIT(World.rules->mode, TEAM_PLAY))
+	allowAlliances = 0;
 
     DEF_USED &= DEF_HAVE;
 }
