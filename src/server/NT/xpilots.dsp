@@ -314,6 +314,10 @@ SOURCE=..\..\common\NT\wsockerrs.c
 # PROP Default_Filter ""
 # Begin Source File
 
+SOURCE=..\asteroid.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\cannon.h
 # End Source File
 # Begin Source File
