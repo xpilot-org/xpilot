@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.24 1993/08/02 12:55:45 bjoerns Exp $
+/* $Id: xinit.c,v 3.25 1993/08/03 11:53:42 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -32,7 +32,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.24 1993/08/02 12:55:45 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.25 1993/08/03 11:53:42 bjoerns Exp $";
 #endif
 
 extern message_t	*Msg[];
@@ -1111,7 +1111,8 @@ void Talk_event(XEvent *event)
 	    talk_str[0] = '\0';
 	    Talk_map_window(false);
 	}
-	else if (ch == '\b' || ch == CTRL('W') || ch == CTRL('U')) {
+	else if (ch == '\b' || ch == '\177'
+		 || ch == CTRL('W') || ch == CTRL('U')) {
 	    Talk_cursor(false);
 	    oldlen = strlen(talk_str);
 	    newlen = oldlen;

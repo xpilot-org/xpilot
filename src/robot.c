@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 3.8 1993/08/02 12:55:32 bjoerns Exp $
+/* $Id: robot.c,v 3.9 1993/08/03 11:53:39 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -201,8 +201,8 @@ static void New_robot(void)
 
     for (i = 0; i < NumPlayers - 1; i++) {
 	if (Players[i]->conn != NOT_CONNECTED) {
-	    Send_player(Players[i]->conn, robot->id, robot->team, robot->mychar,
-		robot->name);
+	    Send_player(Players[i]->conn, robot->id, robot->team,
+			robot->mychar, robot->name);
 	    Send_base(Players[i]->conn, robot->id, robot->home_base);
 	}
     }
@@ -213,18 +213,19 @@ static void New_robot(void)
 	     * Insert your own witty messages here
 	     * and remove the silly ones.
 	     */
-	    "%s is not so friendly anymore.",
+	    "%s just can't stand you anymore.",
 	    "%s has come to give you a hard time.",
 	    "%s is looking for trouble.",
-	    "%s doesn't know what he's doing.",
-	    "%s is not in for a chat.",
-	    "%s is not amused.",
-	    "%s cannot be bribed.",
-	    "%s is in a bad mood.",
-	    "%s wants his dessert.",
-	    "%s is going to disturb your rest.",
-	    "%s has lost his sense of humour.",
-	    "%s is back."
+	    "%s has a very loose trigger finger.",
+	    "Have fear, %s is here.",
+	    "Prepare to die by the hands of %s.",
+	    "%s is untouchable.",
+	    "%s is in a gruesome mood.",
+	    "%s is in a killing mood.",
+	    "%s wants you for dessert.",
+	    "%s vows to torment you in this life and the next.",
+	    "%s has no sense of humour.",
+	    "%s is back from the Sirius wars, and he's in a violent mood."
 	};
 	static int	next_msg = -1;
 	char		msg[MSG_LEN];

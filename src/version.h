@@ -1,4 +1,4 @@
-/* $Id: version.h,v 3.17 1993/08/02 14:47:15 bjoerns Exp $
+/* $Id: version.h,v 3.18 1993/08/03 11:53:41 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
  */
 #define MAJOR		"3"
 #define MINOR		"0"
-#define PATCHLEVEL	"2"
+#define PATCHLEVEL	"3"
 
 /*
  * Don't change these

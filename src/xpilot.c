@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 3.10 1993/08/02 12:55:48 bjoerns Exp $
+/* $Id: xpilot.c,v 3.11 1993/08/03 11:53:44 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -41,7 +41,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 3.10 1993/08/02 12:55:48 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 3.11 1993/08/03 11:53:44 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -66,6 +66,9 @@ static sockbuf_t	sbuf;			/* contact buffer */
 
 char			**Argv;
 int			Argc;
+
+
+static int Query_all(int sockfd, int port, char *msg, int msglen);
 
 
 static void initaddr(void)
@@ -344,9 +347,8 @@ static bool Process_commands(sockbuf_t *ibuf)
 	    continue;
 	}
 
-	if (DgramSend(ibuf->sock, server_host, server_port,
-		      ibuf->buf, ibuf->len) == -1) {
-	    error("Couldn't send request to server (DgramSend)");
+	if (write(ibuf->sock, ibuf->buf, ibuf->len) != ibuf->len) {
+	    error("Couldn't send request to server (write)", ibuf->len);
 	    exit(-1);
 	}
 
@@ -635,8 +637,6 @@ int main(int argc, char *argv[])
 	printf("If you have LINUX defined during compilation than\n"
 	       "you need to specify which host to connect to.\n");
 #else
-	static int Query_all(int sockfd, int port, char *msg, int msglen);
-
 	SetTimeout(10, 0);
 	if (Query_all(sbuf.sock, contact_port, sbuf.buf, sbuf.len) == -1) {
 	    error("Couldn't send contact requests");

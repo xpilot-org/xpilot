@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.19 1993/08/02 12:54:57 bjoerns Exp $
+/* $Id: default.c,v 3.20 1993/08/03 11:53:35 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,6 +22,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <errno.h>
 #include "version.h"
 #include "config.h"
 #include "const.h"
@@ -35,7 +36,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.19 1993/08/02 12:54:57 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.20 1993/08/03 11:53:35 bjoerns Exp $";
 #endif
 
 /*

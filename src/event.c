@@ -1,4 +1,4 @@
-/* $Id: event.c,v 3.11 1993/08/02 12:54:59 bjoerns Exp $
+/* $Id: event.c,v 3.12 1993/08/03 11:53:37 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 3.11 1993/08/02 12:54:59 bjoerns Exp $";
+    "@(#)$Id: event.c,v 3.12 1993/08/03 11:53:37 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -203,8 +203,7 @@ int Handle_keyboard(int ind)
 			    sprintf(msg, "%s has taken over %s's home base.",
 				    pl->name, Players[i]->name);
 			}
-		    if (msg[0])
-		    {
+		    if (msg[0]) {
 			sound_play_all(CHANGE_HOME_SOUND);
 			Set_message(msg);
 		    }
