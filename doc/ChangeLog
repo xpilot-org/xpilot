@@ -24,6 +24,9 @@ Zemyla submitted a patch to fix a small bug in his old blockFriction patch.
 The problem was that the option -blockFrictionVisible would not work.
 This patch fixes it.
 
+Ben Armstrong fixed a bug where ball ownership for all connected balls
+would be reset whenever a player would leave.
+
 ===============================================================================
 
 This is a summary of changes of release 4.4.0 compared to release 4.3.2.
@@ -1414,6 +1417,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.27 2001/06/26 19:15:01 bertg Exp $
+==== $Id: ChangeLog,v 5.28 2001/07/02 08:10:49 bertg Exp $
 ===============================================================================
 
