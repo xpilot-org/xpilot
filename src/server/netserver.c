@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.12 2001/05/27 16:58:56 bertg Exp $
+/* $Id: netserver.c,v 5.13 2001/05/28 21:34:38 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1095,6 +1095,21 @@ static int Handle_login(int ind, char *errmsg, int errsize)
 		pl->name, pl->realname, World.name, World.author);
     }
     Set_message(msg);
+
+    if (connp->version < MY_VERSION) {
+	sprintf(msg, "Server runs version %s. [*XPilot*]", VERSION);
+	Set_player_message(pl, msg);
+	if (connp->version < 0x4401) {
+	    strlcpy(msg, "Server supports the fast radar packet. [*XPilot*]",
+		   sizeof(msg));
+	    Set_player_message(pl, msg);
+	}
+	if (connp->version < 0x4400 && maxAsteroidDensity > 0) {
+	    sprintf(msg, "Your client cannot see the %d asteroids. [*XPilot*]",
+		    (int)(maxAsteroidDensity * World.x * World.y));
+	    Set_player_message(pl, msg);
+	}
+    }
 
     conn_bit = (1 << ind);
     for (i = 0; i < World.NumCannons; i++) {
