@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.28 2001/05/24 11:25:59 bertg Exp $
+/* $Id: collision.c,v 5.29 2001/05/28 13:29:38 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1521,20 +1521,23 @@ static void AsteroidCollision(void)
 
 	    if (ast->life < 0)
 		ast->life = 0;
-	    if (ast->life == 0
-		&& asteroidScoring
-		&& (obj->id != NO_ID
-		    || (obj->type == OBJ_BALL
-			&& BALL_PTR(obj)->owner != NO_ID))) {
-		int owner_id = ((obj->type == OBJ_BALL)
-				? BALL_PTR(obj)->owner
-				: obj->id);
-		int ind = GetInd[owner_id];
-		int sc = (int)Rate(Players[ind]->score, ASTEROID_SCORE);
-		SCORE(ind, sc,
-		      OBJ_X_IN_BLOCKS(ast),
-		      OBJ_Y_IN_BLOCKS(ast),
-		      "");
+	    if (ast->life == 0) {
+		if (asteroidScoring
+		    && (obj->id != NO_ID
+			|| (obj->type == OBJ_BALL
+			    && BALL_PTR(obj)->owner != NO_ID))) {
+		    int owner_id = ((obj->type == OBJ_BALL)
+				    ? BALL_PTR(obj)->owner
+				    : obj->id);
+		    int ind = GetInd[owner_id];
+		    int sc = (int)Rate(Players[ind]->score, ASTEROID_SCORE);
+		    SCORE(ind, sc,
+			  OBJ_X_IN_BLOCKS(ast),
+			  OBJ_Y_IN_BLOCKS(ast),
+			  "");
+		}
+
+		break;
 	    }
 	}
     }
