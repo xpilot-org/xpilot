@@ -1,4 +1,4 @@
-# $Id: Makefile.std,v 5.21 2001/11/28 17:48:26 kimiko Exp $
+# $Id: Makefile.std,v 5.22 2001/12/11 15:32:14 bertg Exp $
 #
 # XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
 #
@@ -267,7 +267,7 @@ OBJS2 = alliance.o asteroid.o cannon.o cell.o cmdline.o \
 	event.o fileparser.o frame.o \
 	id.o item.o laser.o \
 	map.o metaserver.o netserver.o \
-	objpos.o option.o \
+	object.o objpos.o option.o \
 	parser.o play.o player.o \
 	robot.o  robotdef.o rules.o \
 	saudio.o sched.o score.o \
@@ -279,7 +279,7 @@ SRCS2 = alliance.c asteroid.c cannon.c cell.c cmdline.c \
 	event.c fileparser.c frame.c \
 	id.c item.c laser.c \
 	map.c metaserver.c netserver.c \
-	objpos.c option.c \
+	object.c objpos.c option.c \
 	parser.c play.c player.c \
 	robot.c  robotdef.c rules.c \
 	saudio.c sched.c score.c \
