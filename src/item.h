@@ -1,4 +1,4 @@
-/* $Id: item.h,v 3.2 1993/06/23 03:05:43 bjoerns Exp $
+/* $Id: item.h,v 3.3 1993/06/23 03:08:10 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -25,8 +25,7 @@
 #define ITEM_TRANSPORTER	10
 #define NUM_ITEMS		11
 
-/* Each item is ITEM_SIZE x ITEM_SIZE, and the diagonal is 2*ITEM_RANGE */
+/* Each item is ITEM_SIZE x ITEM_SIZE */
 #define ITEM_SIZE		16
-#define ITEM_RANGE		(ITEM_SIZE*1.41/2)
 
 #endif /* ITEM_H */
