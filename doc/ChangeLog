@@ -3,6 +3,15 @@
 ====                         XPilot Change Log                             ====
 ===============================================================================
 
+
+This is a summary of changes of release 4.3.2 compared to release 4.3.1.
+
+There is now a Visual C++ XPilot.dsp in the project root directory to
+allow easier building of Windows code.
+
+Nasty shots now use the shot_size variable.
+
+===============================================================================
 This is a summary of changes of release 4.3.1 compared to release 4.3.0.
 
 Some .mak files in the NT subdirectories were removed because it was too
@@ -4140,6 +4149,6 @@ Changes in 3.0.5 compared to 3.0.4:
 * Several other small bug fixes
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.0 2001/04/07 20:00:57 dik Exp $
+==== $Id: ChangeLog,v 5.1 2001/04/10 21:45:26 dik Exp $
 ===============================================================================
 
