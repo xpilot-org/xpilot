@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.5 2001/05/17 12:33:56 bertg Exp $
+/* $Id: robotdef.c,v 5.6 2001/05/17 13:44:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1449,8 +1449,7 @@ static bool Detect(int ind, int j)
 			HAS_REFUEL|
 			HAS_REPAIR|
 			HAS_CONNECTOR|
-			HAS_TRACTOR_BEAM|
-			OBJ_ECM))
+			HAS_TRACTOR_BEAM))
 	return true;
 
     if (BIT(ship->have, HAS_BALL))

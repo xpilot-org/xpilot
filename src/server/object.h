@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.5 2001/05/17 13:38:35 bertg Exp $
+/* $Id: object.h,v 5.6 2001/05/17 13:44:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -63,13 +63,12 @@
 #define OBJ_SHOT		(1U<<4)
 #define OBJ_SMART_SHOT		(1U<<5)
 #define OBJ_MINE		(1U<<6)
-#define OBJ_ECM			(1U<<7)
-#define OBJ_TORPEDO		(1U<<8)
-#define OBJ_HEAT_SHOT		(1U<<9)
-#define OBJ_PULSE		(1U<<10)
-#define OBJ_ITEM		(1U<<11)
-#define OBJ_WRECKAGE		(1U<<12)
-#define OBJ_ASTEROID		(1U<<13)
+#define OBJ_TORPEDO		(1U<<7)
+#define OBJ_HEAT_SHOT		(1U<<8)
+#define OBJ_PULSE		(1U<<9)
+#define OBJ_ITEM		(1U<<10)
+#define OBJ_WRECKAGE		(1U<<11)
+#define OBJ_ASTEROID		(1U<<12)
 
 
 /*
