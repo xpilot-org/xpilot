@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.10 1993/06/18 14:10:34 bjoerns Exp $
+/* $Id: netserver.c,v 3.11 1993/06/19 15:18:54 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -6,6 +6,73 @@
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
  *
  *	Copylefts are explained in the LICENSE file.
+ */
+
+/*
+ * This is the server side of the network connnection stuff.
+ *
+ * We try very hard to net let the game be disturbed by
+ * players logging in.  Therefore a new connection
+ * passes through several states before it is actively
+ * playing.
+ * First we make a new connection structure available
+ * with a new socket to listen on.  This socket port
+ * number is told to the client via the pack mechanism.
+ * In this state the client has to send a packet to this
+ * newly created socket with its name and playing parameters.
+ * If this succeeds the connection advances to its second state.
+ * In this second state the essential server configuration
+ * like the map and so on is transmitted to the client.
+ * If the client has acknowledged all this data then it
+ * advances to the third state, which is the
+ * ready-but-not-playing-yet state.  In this state the client
+ * has some time to do its final initialisations, like mapping
+ * its user interface windows and so on.
+ * When the client is ready to accept frame updates and process
+ * keyboard events then it sends the start-play packet.
+ * This play packet advances the connection state into the
+ * actively-playing state.  A player structure is allocated and
+ * initialised and the other human players are told about this new player.
+ * The newly started client is told about the already playing players and
+ * play has begun.
+ * Apart from these four states there are also two intermediate states.
+ * These intermediate states are entered when the previous state
+ * has filled the reliable data buffer and the client hasn't
+ * acknowledged all the data yet that's in this reliable data buffer.
+ * They are so called output drain states.  Not doing anything else
+ * then waiting until the buffer is empty.
+ * The difference between these two intermediate states is tricky.
+ * The second intermediate state is entered after the
+ * ready-but-not-playing-yet state and before the actively-playing state.
+ * The difference being that in this second intermediate state the client
+ * is already considered an active player by the rest of the server 
+ * but shouldn't get frame updates yet until it has acknowledged its last
+ * reliable data.
+ *
+ * Communication between the server and the clients is only done
+ * using UDP datagrams.  The first client/serverized version of XPilot
+ * was using TCP only, but this was too unplayable across the Internet,
+ * because TCP is a data stream always sending the next byte.
+ * If a packet gets lost then the server has to wait for a
+ * timeout before a retransmission can occur.  This is too slow
+ * for a real-time program like this game, which is more interested
+ * in recent events than in sequenced/reliable events.
+ * Therefore UDP is now used which gives more network control to the
+ * program.
+ * Because some data is considered crucial, like the names of
+ * new players and so on, there also had to be a mechanism which
+ * enabled reliable data transmission.  Here this is done by creating
+ * a data stream which is piggybacked on top of the unreliable data
+ * packets.  The client acknowledges this reliable data by sending
+ * its byte position in the reliable data stream.  So if the client gets
+ * a new reliable data packet and it hasn't had this data before and
+ * there is also no data packet missing inbetween, then it advances
+ * its byte position and acknowledges this new position to the server.
+ * Otherwise it discards the packet and sends its old byte position
+ * to the server meaning that it detected a packet loss.
+ * The server maintains an acknowledgement timeout timer for each
+ * connection so that it can retransmit a reliable data packet
+ * if the acknowledgement timer expires.
  */
 
 #include <unistd.h>
@@ -61,6 +128,14 @@ char *strdup(char *s)
 #endif
 
 
+/*
+ * Compress the map data using a simple Run Length Encoding algorithm.
+ * If there's more than one consecutive byte with the same type
+ * then we set the high bit of the byte and then the next byte
+ * gives the number of repetitions.
+ * This works well for most maps which have lots of series of the
+ * same map object and is simple enough to got implemented quickly.
+ */
 static int Compress_map(unsigned char *map, int size)
 {
     int			i, j, k;
@@ -86,6 +161,12 @@ static int Compress_map(unsigned char *map, int size)
     return j;
 }
 
+/*
+ * Initialise the structure that gives the client information
+ * about our setup.  Like the map and playing rules.
+ * We only setup this structure once to save time when new
+ * players log in during play.
+ */
 static int Init_setup(void)
 {
     int			i, x, y, team, type, size;
@@ -297,6 +378,10 @@ static int Init_setup(void)
     return 0;
 }
 
+/*
+ * Initialise the function dispatch tables for the various client
+ * connection states.  Some states use the same table.
+ */
 void Init_receive(void)
 {
     int			i;
@@ -340,6 +425,9 @@ void Init_receive(void)
     playing_receive[PKT_ACK_TARGET]		= Receive_ack_target;
 }
 
+/*
+ * Initialise the connection structures.
+ */
 int Setup_net_server(int maxconn)
 {
     size_t	size;
@@ -368,6 +456,14 @@ int Setup_net_server(int maxconn)
     return 0;
 }
 
+/*
+ * Cleanup a connection.  The client may not know yet that
+ * it's thrown out of the game so we send it a quit packet.
+ * We send it twice because of UDP it could get lost.
+ * Because there may be many reasons why a connection may
+ * need to be destroyed we print the source file and line
+ * number in order to be able to analyse any problems easily.
+ */
 void Destroy_connection(int ind, char *file, int line)
 {
     connection_t	*connp = &Conn[ind];
@@ -418,6 +514,11 @@ void Destroy_connection(int ind, char *file, int line)
     close(sock);
 }
 
+/*
+ * Generate a random port.  It's questionable if this has
+ * to be done this way.  Why can't we use the kernel
+ * port allocation mechanism?
+ */
 static int Make_port(void)
 {
     int			n = 0,
@@ -434,6 +535,13 @@ static int Make_port(void)
     return port;
 }
 
+/*
+ * A client has requested a playing connection with this server.
+ * See if we have room for one more player and if his name isn't
+ * already in use by some other player.  Because the confirmation
+ * may get lost we are willing to send it another time if the
+ * client connection is still in the CONN_LISTENING state.
+ */
 int Setup_connection(char *real, char *nick, char *disp, int team, char *host)
 {
     int			i,
@@ -594,6 +702,9 @@ int Setup_connection(char *real, char *nick, char *disp, int team, char *host)
     return my_port;
 }
 
+/*
+ * Handle a connection that's in the listening state.
+ */
 static int Handle_listening(int ind)
 {
     connection_t	*connp = &Conn[ind];
@@ -678,6 +789,9 @@ static int Handle_listening(int ind)
     return 0;	/* success! */
 }
 
+/*
+ * Handle a connection that's in the transmit-server-configuration-data state.
+ */
 static int Handle_setup(int ind)
 {
     connection_t	*connp = &Conn[ind];
@@ -732,6 +846,12 @@ static int Handle_setup(int ind)
     return 0;
 }
 
+/*
+ * A client has requested to start active play.
+ * See if we can allocate a player structure for it
+ * and if this succeeds update the player information
+ * to all connected players.
+ */
 static int Handle_login(int ind)
 {
     connection_t	*connp = &Conn[ind];
@@ -878,6 +998,13 @@ static int Handle_login(int ind)
     return 0;
 }
 
+/*
+ * Process a client packet.
+ * The client may be in one of several states,
+ * therefore we use function dispatch tables for easy processing.
+ * Some functions may process requests from clients being
+ * in different states.
+ */
 static int Handle_input(int ind)
 {
     connection_t	*connp = &Conn[ind];
@@ -1003,6 +1130,14 @@ int Check_for_connection_bugs(void)
     return 0;
 }
 
+/*
+ * Test if there's input available from clients who are
+ * actively playing.  It could be that there is more
+ * than one packet from the same client, but we don't
+ * allow this input processing to go on too long, so
+ * clients need to restrict the number of packets they transmit.
+ * We have to get back calculating another frame real soon.
+ */
 int Check_client_input(void)
 {
     int			i,
@@ -1099,6 +1234,9 @@ int Check_client_input(void)
 }
 
 /*
+ * Process packets from clients that are still busy trying to setup
+ * a connection.
+ *
  * This is silly.
  * We have two separate select loops for the same connection array.
  * Can't we combine them?
@@ -1210,6 +1348,12 @@ int Check_new_connections(void)
     return (num_logins > 0) ? 1 : 0;
 }
 
+/*
+ * Send a reply to a special client request.
+ * Not used consistently everywhere.
+ * It could be used to setup some form of reliable
+ * communication from the client to the server.
+ */
 int Send_reply(int ind, int replyto, int result)
 {
     connection_t	*connp = &Conn[ind];
@@ -1223,6 +1367,9 @@ int Send_reply(int ind, int replyto, int result)
     return n;
 }
 
+/*
+ * Send all frame data related to the player self and his HUD.
+ */
 int Send_self(int ind,
     int x, int y, int vx, int vy, int dir,
     float power, float turnspeed, float turnresistance,
@@ -1249,6 +1396,9 @@ int Send_self(int ind,
 	fuel_sum >> FUEL_SCALE_BITS, fuel_max >> FUEL_SCALE_BITS);
 }
 
+/*
+ * Somebody is leaving the game.
+ */
 int Send_leave(int ind, int id)
 {
     connection_t	*connp = &Conn[ind];
@@ -1263,6 +1413,9 @@ int Send_leave(int ind, int id)
     return Packet_printf(&connp->c, "%c%hd", PKT_LEAVE, id);
 }
 
+/*
+ * Somebody is declaring war.
+ */
 int Send_war(int ind, int robot_id, int killer_id)
 {
     connection_t	*connp = &Conn[ind];
@@ -1278,6 +1431,9 @@ int Send_war(int ind, int robot_id, int killer_id)
 	PKT_WAR, robot_id, killer_id);
 }
 
+/*
+ * Somebody is joining the game.
+ */
 int Send_player(int ind, int id, int team, int mychar, char *name)
 {
     connection_t	*connp = &Conn[ind];
@@ -1293,6 +1449,9 @@ int Send_player(int ind, int id, int team, int mychar, char *name)
 	id, team, mychar, name);
 }
 
+/*
+ * Send the new score for some player to a client.
+ */
 int Send_score(int ind, int id, int score, int life)
 {
     connection_t	*connp = &Conn[ind];
@@ -1308,6 +1467,9 @@ int Send_score(int ind, int id, int score, int life)
 	id, score, life);
 }
 
+/*
+ * Send info about a player having which base.
+ */
 int Send_base(int ind, int id, int num)
 {
     connection_t	*connp = &Conn[ind];
