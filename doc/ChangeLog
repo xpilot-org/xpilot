@@ -3,6 +3,12 @@
 ====                         XPilot Change Log                             ====
 ===============================================================================
 
+This is a summary of changes of release 4.5.1 compared to release 4.5.0.
+
+Zemyla submitted code to remove all items at the end-of-round reset.
+
+===============================================================================
+
 This is a summary of changes of release 4.5.0 compared to release 4.4.2.
 
 Kimiko Koopman submitted a patch which changes the way scores are kept
@@ -1687,6 +1693,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.62 2002/03/05 23:08:17 bertg Exp $
+==== $Id: ChangeLog,v 5.63 2002/03/15 20:05:51 bertg Exp $
 ===============================================================================
 
