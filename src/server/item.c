@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.9 2001/05/21 15:53:22 bertg Exp $
+/* $Id: item.c,v 5.10 2001/05/21 21:20:45 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -523,7 +523,8 @@ void Do_deflector(int ind)
     Add_fuel(&(pl->fuel), (long)ED_DEFLECTOR);
 
     Cell_get_objects(OBJ_X_IN_BLOCKS(pl), OBJ_Y_IN_BLOCKS(pl),
-		     (int)(range / BLOCK_SZ + 1), &obj_list, &obj_count);
+		     (int)(range / BLOCK_SZ + 1), 200,
+		     &obj_list, &obj_count);
     
     for (i = 0; i < obj_count; i++) {
 	obj = obj_list[i];

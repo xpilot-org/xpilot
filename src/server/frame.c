@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.17 2001/05/21 13:35:33 bertg Exp $
+/* $Id: frame.c,v 5.18 2001/05/21 21:20:45 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -180,12 +180,12 @@ static int block_inview(block_visibility_t *bv, int x, int y)
 	return;								  \
     }									  \
     if (num_ >= max_) {							  \
-	if (num_ == 0) {							  \
+	if (num_ == 0) {						  \
 	    ptr_ = (debris_t *) malloc((max_ = 16) * sizeof(*ptr_));	  \
 	} else {							  \
 	    ptr_ = (debris_t *) realloc(ptr_, (max_ += max_) * sizeof(*ptr_)); \
 	}								  \
-	if (ptr_ == 0) {							  \
+	if (ptr_ == 0) {						  \
 	    error("No memory for debris");				  \
 	    num_ = 0;							  \
 	    return;							  \
@@ -610,7 +610,7 @@ static void Frame_shots(int conn, int ind)
     hori_blocks = (view_width + (BLOCK_SZ - 1)) / (2 * BLOCK_SZ);
     vert_blocks = (view_height + (BLOCK_SZ - 1)) / (2 * BLOCK_SZ);
     Cell_get_objects(pl->pos.bx, pl->pos.by,
-		     MAX(hori_blocks, vert_blocks),
+		     MAX(hori_blocks, vert_blocks), 500,
 		     &obj_list,
 		     &obj_count);
     for (i = 0; i < obj_count; i++) {
