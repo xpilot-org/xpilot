@@ -1,4 +1,4 @@
-/* $Id: paintobjects.c,v 5.0 2001/04/07 20:00:58 dik Exp $
+/* $Id: paintobjects.c,v 5.1 2001/05/13 12:14:48 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -54,6 +54,7 @@
 #include "texture.h"
 #include "paint.h"
 #include "paintdata.h"
+#include "paintmacros.h"
 #include "record.h"
 #include "xinit.h"
 #include "protoclient.h"
@@ -64,12 +65,10 @@
 
 char paintobjects_version[] = VERSION;
 
-#define X(co)  ((int) ((co) - world.x))
-#define Y(co)  ((int) (world.y + view_height - (co)))
 
 #define COLOR(i)	(i / areas)
-#define BASE_X(i)	(((i % x_areas) << 8) + view_x_offset)
-#define BASE_Y(i)	((view_height - 1 - (((i / x_areas) % y_areas) << 8)) - view_y_offset)
+#define BASE_X(i)	(((i % x_areas) << 8) + ext_view_x_offset)
+#define BASE_Y(i)	((ext_view_height - 1 - (((i / x_areas) % y_areas) << 8)) - ext_view_y_offset)
 
 
 #define NUM_WRECKAGE_SHAPES 3
@@ -102,14 +101,14 @@ static int wrap(int *xp, int *yp)
 {
     int			x = *xp, y = *yp;
 
-    if (x < world.x || x > world.x + view_width) {
-	if (x < realWorld.x || x > realWorld.x + view_width) {
+    if (x < world.x || x > world.x + ext_view_width) {
+	if (x < realWorld.x || x > realWorld.x + ext_view_width) {
 	    return 0;
 	}
 	*xp += world.x - realWorld.x;
     }
-    if (y < world.y || y > world.y + view_height) {
-	if (y < realWorld.y || y > realWorld.y + view_height) {
+    if (y < world.y || y > world.y + ext_view_height) {
+	if (y < realWorld.y || y > realWorld.y + ext_view_height) {
 	    return 0;
 	}
 	*yp += world.y - realWorld.y;
@@ -448,8 +447,8 @@ void Paint_shots(void)
     Paint_balls();
     Paint_mines();
 
-    x_areas = (real_view_width + 255) >> 8;
-    y_areas = (real_view_height + 255) >> 8;
+    x_areas = (active_view_width + 255) >> 8;
+    y_areas = (active_view_height + 255) >> 8;
     areas = x_areas * y_areas;
     max_ = areas * (debris_colors >= 3 ? debris_colors : 4);
 
@@ -523,8 +522,8 @@ static void Paint_all_ships(void)
             /*
              * ship in the center? (svenska-hack)
              */
-	    if ( abs(X(x)-view_width/2) <= 1
-		&& abs(Y(y)-view_height/2) <= 1
+	    if ( abs(X(x)-ext_view_width/2) <= 1
+		&& abs(Y(y)-ext_view_height/2) <= 1
 		&& Other_by_id(ship_ptr[i].id) != NULL ) {
 		  eyesId = ship_ptr[i].id;
 	    }

@@ -1,4 +1,4 @@
-/* $Id: guiobjects.c,v 5.3 2001/04/16 15:41:39 bertg Exp $
+/* $Id: guiobjects.c,v 5.4 2001/05/13 12:14:48 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -56,6 +56,7 @@
 #include "texture.h"
 #include "paint.h"
 #include "paintdata.h"
+#include "paintmacros.h"
 #include "record.h"
 #include "xinit.h"
 #include "protoclient.h"
@@ -65,9 +66,6 @@
 
 char guiobjects_version[] = VERSION;
 
-
-#define X(co)  ((int) ((co) - world.x))
-#define Y(co)  ((int) (world.y + view_height - (co)))
 
 #define NUM_WRECKAGE_SHAPES	3
 #define NUM_WRECKAGE_POINTS	12
@@ -802,12 +800,22 @@ void Set_drawstyle_dashed(int ship_color, int cloak)
 }
 
 
-int set_shipshape(int x, int y, int dir, wireobj *ship, XPoint *points)
+int set_shipshape(int world_x, int world_y,
+		  int dir, wireobj *ship, XPoint *points)
 {
-    int cnt;
+    int			cnt;
+    register position	*ship_point_pos;
+    register XPoint	*xpts = points;
+    int			window_x;
+    int			window_y;
+
     for (cnt = 0; cnt < ship->num_points; cnt++) {
-	points[cnt].x = WINSCALE(X(x + ship->pts[cnt][dir].x));
-	points[cnt].y = WINSCALE(Y(y + ship->pts[cnt][dir].y));
+	ship_point_pos = &(ship->pts[cnt][dir]);
+	window_x = X(world_x + ship_point_pos->x);
+	window_y = Y(world_y + ship_point_pos->y);
+	xpts->x = WINSCALE(window_x);
+	xpts->y = WINSCALE(window_y);
+	xpts++;
     }
     points[cnt++] = points[0];
 

@@ -1,4 +1,4 @@
-/* $Id: paintdata.c,v 5.1 2001/05/07 15:23:27 bertg Exp $
+/* $Id: paintdata.c,v 5.2 2001/05/13 12:14:48 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -496,20 +496,20 @@ int Handle_self(int x, int y, int vx, int vy, int newHeading,
 	packet_size = newPacketSize;
     }
 
-    world.x = pos.x - (view_width / 2);
-    world.y = pos.y - (view_height / 2);
+    world.x = pos.x - (ext_view_width / 2);
+    world.y = pos.y - (ext_view_height / 2);
     realWorld = world;
     if (BIT(Setup->mode, WRAP_PLAY)) {
-	if (world.x < 0 && world.x + view_width < Setup->width) {
+	if (world.x < 0 && world.x + ext_view_width < Setup->width) {
 	    world.x += Setup->width;
 	}
-	else if (world.x > 0 && world.x + view_width >= Setup->width) {
+	else if (world.x > 0 && world.x + ext_view_width >= Setup->width) {
 	    realWorld.x -= Setup->width;
 	}
-	if (world.y < 0 && world.y + view_height < Setup->height) {
+	if (world.y < 0 && world.y + ext_view_height < Setup->height) {
 	    world.y += Setup->height;
 	}
-	else if (world.y > 0 && world.y + view_height >= Setup->height) {
+	else if (world.y > 0 && world.y + ext_view_height >= Setup->height) {
 	    realWorld.y -= Setup->height;
 	}
     }

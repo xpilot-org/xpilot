@@ -1,4 +1,4 @@
-/* $Id: guimap.c,v 5.2 2001/05/07 17:04:18 bertg Exp $
+/* $Id: guimap.c,v 5.3 2001/05/13 12:14:48 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -52,6 +52,7 @@
 #include "texture.h"
 #include "paint.h"
 #include "paintdata.h"
+#include "paintmacros.h"
 #include "record.h"
 #include "xinit.h"
 #include "protoclient.h"
@@ -59,10 +60,6 @@
 
 
 char guimap_version[] = VERSION;
-
-
-#define X(co)  ((int) ((co) - world.x))
-#define Y(co)  ((int) (world.y + view_height - (co)))
 
 
 /* XXX better include a header. */

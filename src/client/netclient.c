@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 5.2 2001/05/07 15:23:27 bertg Exp $
+/* $Id: netclient.c,v 5.3 2001/05/13 12:14:48 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1412,22 +1412,22 @@ static void Check_view_dimensions(void)
     srv_height = height_wanted;
     LIMIT(srv_height, MIN_VIEW_SIZE, MAX_VIEW_SIZE);
     LIMIT(srv_width, MIN_VIEW_SIZE, MAX_VIEW_SIZE);
-    if (view_width != srv_width ||
-	view_height != srv_height) {
+    if (ext_view_width != srv_width ||
+	ext_view_height != srv_height) {
 	Send_display();
     }
 
-    real_view_width = view_width;
-    real_view_height = view_height;
-    view_x_offset = 0;
-    view_y_offset = 0;
-    if (width_wanted > view_width) {
-	view_width = width_wanted;
-	view_x_offset = (width_wanted - real_view_width) / 2;
+    active_view_width = ext_view_width;
+    active_view_height = ext_view_height;
+    ext_view_x_offset = 0;
+    ext_view_y_offset = 0;
+    if (width_wanted > ext_view_width) {
+	ext_view_width = width_wanted;
+	ext_view_x_offset = (width_wanted - active_view_width) / 2;
     }
-    if (height_wanted > view_height) {
-	view_height = height_wanted;
-	view_y_offset = (height_wanted - real_view_height) / 2;
+    if (height_wanted > ext_view_height) {
+	ext_view_height = height_wanted;
+	ext_view_y_offset = (height_wanted - active_view_height) / 2;
     }
 }
   
@@ -1529,7 +1529,7 @@ int Receive_self(void)
 		     "%c%c"
 		     ,
 		     &currentTank, &fuelSum, &fuelMax,
-		     &view_width, &view_height, &debris_colors,
+		     &ext_view_width, &ext_view_height, &debris_colors,
 		     &stat, &autopilotLight
 		     );
     if (n <= 0) {
@@ -2545,8 +2545,8 @@ int Send_display(void)
     LIMIT(width_wanted, MIN_VIEW_SIZE, MAX_VIEW_SIZE);
     LIMIT(height_wanted, MIN_VIEW_SIZE, MAX_VIEW_SIZE);
 
-    if (width_wanted == view_width &&
-	height_wanted == view_height &&
+    if (width_wanted == ext_view_width &&
+	height_wanted == ext_view_height &&
 	debris_colors == num_spark_colors &&
 	spark_rand == old_spark_rand &&
 	last_loops != 0) {
@@ -2554,8 +2554,8 @@ int Send_display(void)
     }
 
     if (simulating) {
-	view_width = width_wanted;
-	view_height = height_wanted;
+	ext_view_width = width_wanted;
+	ext_view_height = height_wanted;
 	Check_view_dimensions();
     }
     else if (Packet_printf(&wbuf, "%c%hd%hd%c%c", PKT_DISPLAY,

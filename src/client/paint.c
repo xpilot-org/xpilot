@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 5.1 2001/05/07 15:23:27 bertg Exp $
+/* $Id: paint.c,v 5.2 2001/05/13 12:14:48 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -129,12 +129,12 @@ Colormap	colormap;	/* Private colormap */
 int	maxColors;		/* Max. number of colors to use */
 bool	gotFocus;
 bool	players_exposed;
-short	view_width;		/* Width of visible area according to server */
-short	view_height;		/* Height of visible area according to server */
-int	real_view_width;	/* Width of map area displayed. */
-int	real_view_height;	/* Height of map area displayed. */
-int	view_x_offset;		/* Offset of view_width wrt. real_view_width */
-int	view_y_offset;		/* Offset of view_height wrt. real_view_height */
+short	ext_view_width;		/* Width of extended visible area */
+short	ext_view_height;	/* Height of extended visible area */
+int	active_view_width;	/* Width of active map area displayed. */
+int	active_view_height;	/* Height of active map area displayed. */
+int	ext_view_x_offset;	/* Offset ext_view_width */
+int	ext_view_y_offset;	/* Offset ext_view_height */
 
 int	titleFlip;		/* Do special title bar flipping? */
 int	shieldDrawMode = -1;	/* Either LineOnOffDash or LineSolid */
@@ -340,7 +340,7 @@ void Paint_frame(void)
 #ifndef _WINDOWS
     if (dbuf_state->type == PIXMAP_COPY) {
 	XCopyArea(dpy, p_draw, draw, gc,
-		  0, 0, view_width, view_height, 0, 0);
+		  0, 0, ext_view_width, ext_view_height, 0, 0);
     }
 
     dbuff_switch(dbuf_state);
