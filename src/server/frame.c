@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.24 2001/05/28 19:22:09 bertg Exp $
+/* $Id: frame.c,v 5.25 2001/05/31 14:22:22 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -830,7 +830,7 @@ static void Frame_shots(int conn, int ind)
 			DFLOAT cum = item_prob_sum * rfrac();
 
 			for (item_type = 0; item_type < NUM_ITEMS; item_type++) {
-			    cum -= World.items[i].prob;
+			    cum -= World.items[item_type].prob;
 			    if (cum <= 0) {
 				break;
 			    }
