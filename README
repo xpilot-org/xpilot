@@ -18,8 +18,9 @@ Copyright (C) 1991-93 by Bjoern Stabell and Ken Ronny Schouten.
                          Email: bjoerns@staff.cs.uit.no,
                                 kenrsc@stud.cs.uit.no
 
-Please see the LICENSE file for further details, in addition you may not
-distribute this project without this file (README) included.
+Please see the LICENSE file for further details.  You may not
+distribute this project without this file (README) and the
+LICENSE file included.
 
 
 
@@ -73,6 +74,9 @@ INSTALLATION:
 
     Also note that the `motd' isn't included, you should make one yourself
     if you feel the need for it.
+
+*   If you want to use sound (rplay needed), copy the src/lib/sounds file
+    to LIBDIR+"sounds".
 
 *   Copy the manual pages to a suitable place.  If you don't know where to
     put them, don't bother.  You may still read them with the following
