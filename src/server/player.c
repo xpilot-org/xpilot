@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.13 2001/05/24 11:27:08 bertg Exp $
+/* $Id: player.c,v 5.14 2001/06/05 16:57:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1444,6 +1444,7 @@ void Compute_game_status(void)
 	    int		max_destroyed = 0;
 	    int		max_left = 0;
 	    int		max_score = 0;
+	    team_t	*team_ptr;
 
 	    /*
 	     * Game is not over if more than one team which have treasures
@@ -1459,10 +1460,14 @@ void Compute_game_status(void)
 		    continue;
 		}
 		team_win[i] = 1;
-		if (World.teams[i].TreasuresDestroyed > max_destroyed)
-		    max_destroyed = World.teams[i].TreasuresDestroyed;
-		if (World.teams[i].TreasuresLeft)
+		team_ptr = &(World.teams[i]);
+		if (team_ptr->TreasuresDestroyed > max_destroyed) {
+		    max_destroyed = team_ptr->TreasuresDestroyed;
+		}
+		if ((team_ptr->TreasuresLeft > 0) ||
+		    (team_ptr->NumTreasures == team_ptr->NumEmptyTreasures)) {
 		    teams_with_treasure++;
+		}
 	    }
 
 	    /*

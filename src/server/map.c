@@ -1,4 +1,4 @@
-/* $Id: map.c,v 5.10 2001/06/02 21:02:48 bertg Exp $
+/* $Id: map.c,v 5.11 2001/06/05 16:57:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -468,19 +468,27 @@ bool Grok_map(void)
     } else {
 	error("WARNING: map has no bases!");
     }
-    World.NumCannons = 0;		/* Now reset all counters since */
-    World.NumFuels = 0;			/* we will recount everything */
-    World.NumGravs = 0;			/* (and reuse these counters) */
-    World.NumWormholes = 0;		/* while inserting the objects */
-    World.NumTreasures = 0;		/* into structures. */
+
+    /*
+     * Now reset all counters since we will recount everything
+     * and reuse these counters while inserting the objects
+     * into structures.
+     */
+    World.NumCannons = 0;
+    World.NumFuels = 0;
+    World.NumGravs = 0;
+    World.NumWormholes = 0;
+    World.NumTreasures = 0;
     World.NumTargets = 0;
     World.NumBases = 0;
     World.NumItemConcentrators = 0;
-    for (i=0; i<MAX_TEAMS; i++) {
+
+    for (i = 0; i < MAX_TEAMS; i++) {
 	World.teams[i].NumMembers = 0;
 	World.teams[i].NumRobots = 0;
 	World.teams[i].NumBases = 0;
 	World.teams[i].NumTreasures = 0;
+	World.teams[i].NumEmptyTreasures = 0;
 	World.teams[i].TreasuresDestroyed = 0;
 	World.teams[i].TreasuresLeft = 0;
     }
@@ -823,7 +831,7 @@ bool Grok_map(void)
 	    int i;
 
 	    xpprintf("Inconsistent use of wormholes, removing them.\n");
-	    for (i=0; i<World.NumWormholes; i++)
+	    for (i = 0; i < World.NumWormholes; i++)
 		{
 			World.block
 				[World.wormHoles[i].pos.x]
@@ -855,7 +863,7 @@ bool Grok_map(void)
 	 */
 	if (BIT(World.rules->mode, TEAM_PLAY)) {
 	    unsigned short team = TEAM_NOT_SET;
-	    for (i=0; i<World.NumTreasures; i++) {
+	    for (i = 0; i < World.NumTreasures; i++) {
 		team = Find_closest_team(World.treasures[i].pos.x,
 					 World.treasures[i].pos.y);
 		World.treasures[i].team = team;
@@ -870,7 +878,7 @@ bool Grok_map(void)
 		    }
 		}
 	    }
-	    for (i=0; i<World.NumTargets; i++) {
+	    for (i = 0; i < World.NumTargets; i++) {
 		team = Find_closest_team(World.targets[i].pos.x,
 					 World.targets[i].pos.y);
 		if (team == TEAM_NOT_SET) {
@@ -879,7 +887,7 @@ bool Grok_map(void)
 		World.targets[i].team = team;
 	    }
 	    if (teamCannons) {
-		for (i=0; i<World.NumCannons; i++) {
+		for (i = 0; i < World.NumCannons; i++) {
 		    team = Find_closest_team(World.cannon[i].blk_pos.x,
 					     World.cannon[i].blk_pos.y);
 		    if (team == TEAM_NOT_SET) {
@@ -889,7 +897,7 @@ bool Grok_map(void)
 		}
 	    }
 	    if (teamFuel) {
-		for (i=0; i<World.NumFuels; i++) {
+		for (i = 0; i < World.NumFuels; i++) {
 		    team = Find_closest_team(World.fuel[i].blk_pos.x,
 					     World.fuel[i].blk_pos.y);
 		    if (team == TEAM_NOT_SET) {
@@ -956,7 +964,7 @@ void Find_base_direction(void)
 {
     int	i;
 
-    for (i=0; i<World.NumBases; i++) {
+    for (i = 0; i < World.NumBases; i++) {
 	int	x = World.base[i].pos.x,
 		y = World.base[i].pos.y,
 		dir,
@@ -1040,7 +1048,7 @@ static unsigned short Find_closest_team(int posx, int posy)
     int i;
     DFLOAT closest = FLT_MAX, l;
 
-    for (i=0; i<World.NumBases; i++) {
+    for (i = 0; i < World.NumBases; i++) {
 	if (World.base[i].team == TEAM_NOT_SET)
 	    continue;
 

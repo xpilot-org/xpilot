@@ -1,4 +1,4 @@
-/* $Id: map.h,v 5.2 2001/05/14 13:07:03 bertg Exp $
+/* $Id: map.h,v 5.3 2001/06/05 16:57:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -247,7 +247,6 @@ typedef struct {
     target_t		*targets;
     int			NumItemConcentrators;
     item_concentrator_t	*itemConcentrators;
-    long		nextEvent;
 } World_map;
 
 #endif
