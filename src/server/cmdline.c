@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.54 2002/08/21 14:11:44 bertg Exp $
+/* $Id: cmdline.c,v 5.55 2002/08/21 14:22:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -305,6 +305,7 @@ char		*defaultShipShape;	/* What ship shape is used for players */
 					/* who do not define their own? */
 char		*tankShipShape;		/* What ship shape is used for tanks? */
 int		maxPauseTime;		/* Max. time you can stay paused for */
+int		maxClientsPerIP;		/* Max. number of clients that can login from the same IP */
 
 
 extern char	conf_logfile_string[];	/* Default name of log file */
@@ -1113,6 +1114,18 @@ static option_desc options[] = {
 	Set_deny_hosts,
 	"List of network addresses of computers which are denied service.\n"
 	"Each address may optionally be followed by a slash and a network mask.\n",
+	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
+    },
+    {
+	"maxClientsPerIP",
+	"maxPerIP",
+	"2",
+	&maxClientsPerIP,
+	valInt,
+	tuner_dummy,
+	"Maximum number of clients per IP address that are allowed to connect.\n"
+	"This prevents unfriendly players from occupying all the bases"
+	", effectively \"kicking\" paused players and denying other players to join.\n",
 	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
     },
     {
