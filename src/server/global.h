@@ -1,4 +1,4 @@
-/* $Id: global.h,v 5.19 2001/10/14 08:19:21 gkoopman Exp $
+/* $Id: global.h,v 5.20 2001/11/12 21:47:11 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -78,6 +78,7 @@ extern DFLOAT		ShotsMass, ShipMass, ShotsSpeed, Gravity;
 extern DFLOAT		ballMass;
 extern int		ShotsMax, ShotsLife;
 extern bool		ShotsGravity;
+extern bool		shotHitFuelDrainUsesKineticEnergy;
 extern int		fireRepeatRate;
 extern long		DEF_BITS, KILL_BITS, DEF_HAVE, DEF_USED, USED_KILL;
 extern int		GetInd[];

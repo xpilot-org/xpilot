@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.20 2001/10/11 20:27:35 bertg Exp $
+/* $Id: walls.c,v 5.21 2001/11/12 21:47:12 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1643,13 +1643,13 @@ static void Object_hits_target(move_state_t *ms, long player_cost)
 
     switch(obj->type) {
     case OBJ_SHOT:
-#ifdef DRAINFACTOR
-/* BG: this is bad: one shot causes way too much damage. */
-	drainfactor = VECTOR_LENGTH(obj->vel);
-    	drainfactor = (drainfactor * drainfactor * ABS(obj->mass)) / (ShotsSpeed * ShotsSpeed * ShotsMass);
-#else
-	drainfactor = 1;
-#endif
+	if (shotHitFuelDrainUsesKineticEnergy) {
+	    drainfactor = VECTOR_LENGTH(obj->vel);
+	    drainfactor = (drainfactor * drainfactor * ABS(obj->mass))
+			  / (ShotsSpeed * ShotsSpeed * ShotsMass);
+	} else {
+	    drainfactor = 1.0f;
+	}
 	targ->damage += (int)(ED_SHOT_HIT * drainfactor * SHOT_MULT(obj));
 	break;
     case OBJ_PULSE:

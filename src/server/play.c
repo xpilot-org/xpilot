@@ -1,4 +1,4 @@
-/* $Id: play.c,v 5.6 2001/05/24 11:26:56 bertg Exp $
+/* $Id: play.c,v 5.7 2001/11/12 21:47:12 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -219,7 +219,14 @@ void Make_debris(
 	debris->vel.y = vely + dy * speed;
 	debris->acc.x = 0;
 	debris->acc.y = 0;
-	debris->mass = mass;
+	if (shotHitFuelDrainUsesKineticEnergy
+	    && type == OBJ_SHOT) {
+	    /* compensate so that m*v^2 is constant */
+	    DFLOAT sp_shotsp = speed / ShotsSpeed;
+	    debris->mass = mass / (sp_shotsp * sp_shotsp);
+	} else {
+	    debris->mass = mass;
+	}
 	debris->type = type;
 	life = (int)(min_life + rfrac() * (max_life - min_life) + 1);
 	if (life * speed > World.hypotenuse) {

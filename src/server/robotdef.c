@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.23 2001/11/02 13:19:56 gkoopman Exp $
+/* $Id: robotdef.c,v 5.24 2001/11/12 21:47:12 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -994,10 +994,8 @@ static void Choose_weapon_modifier(player *pl, int weapon_type)
 
     if (pl->fuel.sum > pl->fuel.l3) {
 	if ((my_data->robot_count % 2) == 0) {
-#ifndef DRAINFACTOR
 	    if ((my_data->robot_count % 8) == 0)
 		mods.velocity = (int)(rfrac() * MODS_VELOCITY_MAX) + 1;
-#endif
 	    SET_BIT(mods.warhead, CLUSTER);
 	}
     }

@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.24 2001/09/09 17:13:30 bertg Exp $
+/* $Id: shot.c,v 5.25 2001/11/12 21:47:12 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1325,13 +1325,8 @@ void Delete_shot(int ind)
 	    /* min,max debris */ (int)(0.20f * intensity * num_modv),
 				 (int)(0.30f * intensity * num_modv),
 	    /* min,max dir    */ 0, RES-1,
-#ifdef DRAINFACTOR
-	    /* min,max speed  */ ShotsSpeed * speed_modv,
-				 ShotsSpeed * 5 * speed_modv,
-#else
 	    /* min,max speed  */ 20 * speed_modv,
 				 (intensity >> 2) * speed_modv,
-#endif
 	    /* min,max life   */ (int)(8 * life_modv),
 				 (int)((intensity >> 1) * life_modv)
 	    );

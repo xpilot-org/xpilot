@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.42 2001/10/15 18:09:14 gkoopman Exp $
+/* $Id: collision.c,v 5.43 2001/11/12 21:47:11 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -725,20 +725,26 @@ static void PlayerObjectCollision(int ind)
 	    }
 	    continue;
 
+	case OBJ_CANNON_SHOT:
+	    /* don't explode cannon flak if it hits directly*/
+	    CLR_BIT(obj->mods.warhead, CLUSTER);
+	    break;
+
 	default:
 	    break;
 	}
 
 	obj->life = 0;
-	if (hit) {
-	    Delta_mv((object *)pl, (object *)obj);
-	}
 
 	if (BIT(obj->type, KILLING_SHOTS)) {
 	    Player_collides_with_killing_shot(ind, obj);
 	    if (BIT(pl->status, KILLED)) {
 		return;
 	    }
+	}
+
+	if (hit) {
+	    Delta_mv((object *)pl, (object *)obj);
 	}
     }
 }
@@ -1228,15 +1234,14 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
 			       PLAYER_EAT_SHOT_SOUND);
 	    if (BIT(pl->used, (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
 		!= (HAS_SHIELD|HAS_EMERGENCY_SHIELD)) {
-#ifdef DRAINFACTOR
-/* BG: this is bad: one shot causes way too much damage at higher speeds. */
-		DFLOAT rel_velocity = LENGTH(pl->vel.x - obj->vel.x,
-					     pl->vel.y - obj->vel.y);
-		drainfactor = (rel_velocity * rel_velocity * ABS(obj->mass))
-			      / (ShotsSpeed * ShotsSpeed * ShotsMass);
-#else
-		drainfactor = 1;
-#endif
+		if (shotHitFuelDrainUsesKineticEnergy) {
+		    DFLOAT rel_velocity = LENGTH(pl->vel.x - obj->vel.x,
+						 pl->vel.y - obj->vel.y);
+		    drainfactor = (rel_velocity * rel_velocity * ABS(obj->mass))
+				  / (ShotsSpeed * ShotsSpeed * ShotsMass);
+		} else {
+		   drainfactor = 1.0f;
+		}
 		drain = (long)(ED_SHOT_HIT * drainfactor * SHOT_MULT(obj));
 		Add_fuel(&(pl->fuel), drain);
 	    }
