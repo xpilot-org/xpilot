@@ -1,4 +1,4 @@
-# $Id: Makefile,v 3.13 1993/06/28 12:05:40 bjoerns Exp $
+# $Id: Makefile,v 3.14 1993/06/28 16:09:26 bjoerns Exp $
 #
 # Set the version number here so that we can we use it when installing
 # the binaries in the destination directory.
@@ -116,7 +116,7 @@ LINUX_XLIB = -lX11
 #                        the server couldn't open your display. (see config.h)
 #  UPDATES_PR_FRAME=1  - number of 'ticks' per drawing (1 is default).
 #
-DEFS = -DSOUND -DLOCALGURU=\\\"$(LOCALGURU)\\\" -DLIBDIR=\\\"$(LIBDIR)\\\"
+DEFS = -DLOCALGURU=\\\"$(LOCALGURU)\\\" -DLIBDIR=\\\"$(LIBDIR)\\\"
 
 INCS = $(AUDIOINC)
 
@@ -124,10 +124,10 @@ INCS = $(AUDIOINC)
 # For NCDaudio support, uncomment the following lines in addition to adding
 # -DSOUND to the DEFS line above
 #
-AUDIOINC = -I/usr/local/include
-AUDIOLIB = -L/usr/local/lib -laudio
-AUDIOSRC = ncdaudio.c
-AUDIOOBJ = ncdaudio.o
+#AUDIOINC = -I/usr/local/include
+#AUDIOLIB = -L/usr/local/lib -laudio
+#AUDIOSRC = ncdaudio.c
+#AUDIOOBJ = ncdaudio.o
 
 #
 # For rplay support, uncomment the following lines in addition to adding
