@@ -1,4 +1,4 @@
-/* $Id: alliance.c,v 1.3 2001/11/29 14:48:12 bertg Exp $
+/* $Id: alliance.c,v 1.4 2001/11/30 17:23:46 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -242,7 +242,7 @@ static int New_alliance_ID(void)
     if (try_id < MAX_TEAMS) {
 	return try_id;
     }
-    return -1;
+    return ALLIANCE_NOT_SET;
 }
 
 /* creates an alliance between two players */
@@ -259,7 +259,7 @@ int Create_alliance(int ind1, int ind2)
     }
 
     alliance->id = New_alliance_ID();
-    if (alliance->id == -1) {
+    if (alliance->id == ALLIANCE_NOT_SET) {
 	printf("Maximum number of alliances reached.\n");
 	free(alliance);
 	return 0;
@@ -354,7 +354,7 @@ int Leave_alliance(int ind)
 static int Alliance_remove_player(alliance_t *alliance, player *pl)
 {
     if (pl->alliance == alliance->id) {
-	pl->alliance = -1;
+	pl->alliance = ALLIANCE_NOT_SET;
 	alliance->NumMembers--;
 	updateScores = true;
 	return 1;
