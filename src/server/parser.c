@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 5.10 2001/06/24 18:59:33 bertg Exp $
+/* $Id: parser.c,v 5.11 2001/06/24 20:00:54 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -402,10 +402,10 @@ bool Parser(int argc, char **argv)
      * Read local password file
      */
     if ((fname = Option_get_value("passwordFileName", NULL)) != NULL) {
-	parseDefaultsFile(fname);
+	parsePasswordFile(fname);
     }
     else {
-	parseDefaultsFile(Conf_password_file_name());
+	parsePasswordFile(Conf_password_file_name());
     }
 
     /*

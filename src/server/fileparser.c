@@ -1,4 +1,4 @@
-/* $Id: fileparser.c,v 5.2 2001/06/24 18:59:33 bertg Exp $
+/* $Id: fileparser.c,v 5.3 2001/06/24 20:00:54 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -704,6 +704,7 @@ bool parseDefaultsFile(const char *filename)
 
     return true;
 }
+
 
 /*
  * Parse a file containing password.
