@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.47 2002/08/21 14:11:44 bertg Exp $
+/* $Id: proto.h,v 5.48 2003/09/16 21:01:48 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -109,7 +109,6 @@ int OFF(char *optval);
 int mod(int x, int y);
 int f2i(DFLOAT f);
 DFLOAT findDir(DFLOAT x, DFLOAT y);
-DFLOAT rfrac(void);
 void Make_table(void);
 
 

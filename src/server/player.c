@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.30 2002/08/21 14:11:44 bertg Exp $
+/* $Id: player.c,v 5.31 2003/09/16 21:01:39 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -46,6 +46,7 @@
 #include "error.h"
 #include "objpos.h"
 #include "draw.h"
+#include "commonproto.h"
 
 char player_version[] = VERSION;
 

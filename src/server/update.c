@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.33 2002/08/24 15:29:12 bertg Exp $
+/* $Id: update.c,v 5.34 2003/09/16 21:01:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1146,8 +1146,8 @@ void Update_objects(void)
 		    }
 		}
 		if (!counter) {
-		    w.x = OBJ_X_IN_BLOCKS(pl);
-		    w.y = OBJ_Y_IN_BLOCKS(pl);
+		    w.x = OBJ_X_IN_PIXELS(pl);
+		    w.y = OBJ_Y_IN_PIXELS(pl);
 		}
 		if (counter
 		    && wormTime
