@@ -3,14 +3,13 @@ Changes to xmapedit V4.2.1a to bring it up to V4.4.0a
 
 Completely reworked options dialog to make it useable.
 
-Added 33 new options
-searchDomainForXPilot, serverHost, clientPortStart, clientPortEnd,
+Added 28 new options
 minMineSpeed, defaultShipShape, tankShipShape, selfImmunity,
 turnThrust, tankScoreDecrement, robotRealName, robotHostName,
 tankRealName, tankHostName, coriolis, blockFriction, blockFrictionVisible,
 captureTheFlag, randomItemProb, targetDeadTime, cannonDeadTime,
 ballConnectorLength, maxBallConnectorRatio, ballConnectorDamping,
-ballConnectorSpringConstant, ballMass, logRobots, asteroidsWallBounce,
+ballConnectorSpringConstant, ballMass, asteroidsWallBounce,
 asteroidCollisionMayKill, asteroidsOnRadar, asteroidScoring,
 asteroidProb, maxAsteroidDensity
 
@@ -31,7 +30,11 @@ Commandline now works as xp-mapedit [options] [mapfile]
 Jarno submitted another patch to apply ".xp" when saving,
 if the user neglects to.
 
-Daedlaes (jlmiller@ctitech.com) May 23, 2001
+Removed onePlayerOnly and analyticalCollisionDetection as these were removed from
+the server.
+
+
+Daedlaes (jarrod@xpilot.org) June 1, 2001
 *********************************************************************
 Changes to xmapedit V4.2.0c to bring it up to V4.2.1a
 
@@ -138,5 +141,5 @@ Changes to xmapedit V1.00 to bring it up to V3.5.1b
 
   Robert Templeman, Jul 5, 1996.
 *********************************************************************
-$Id: README.UPDATE,v 5.2 2001/05/23 21:43:19 millerjl Exp $
+$Id: README.UPDATE,v 5.3 2001/06/01 21:46:08 millerjl Exp $
 
