@@ -1,4 +1,4 @@
-# $Id: Makefile.std,v 5.12 2001/05/20 20:44:08 bertg Exp $
+# $Id: Makefile.std,v 5.13 2001/05/22 11:46:40 bertg Exp $
 #
 # XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
 #
@@ -726,6 +726,10 @@ cannon.o: cannon.c ../common/version.h ../common/config.h \
  click.h map.h ../common/rules.h proto.h score.h saudio.h \
  ../common/error.h objpos.h walls.h cannon.h netserver.h \
  ../common/commonproto.h
+cell.o: cell.c ../common/version.h ../common/config.h \
+ ../common/const.h ../common/types.h global.h object.h \
+ ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
+ click.h map.h ../common/rules.h proto.h ../common/error.h
 cmdline.o: cmdline.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
@@ -767,6 +771,12 @@ item.o: item.c ../common/version.h ../common/config.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
  click.h map.h ../common/rules.h proto.h saudio.h score.h netserver.h \
  ../common/error.h objpos.h
+laser.o: laser.c ../common/version.h ../common/config.h \
+ ../common/const.h ../common/types.h ../common/list.h global.h \
+ object.h ../common/keys.h ../common/bit.h ../common/draw.h \
+ ../common/item.h click.h map.h ../common/rules.h proto.h score.h \
+ saudio.h ../common/error.h ../common/portability.h objpos.h \
+ asteroid.h
 map.o: map.c ../common/version.h ../common/config.h ../common/const.h \
  ../common/types.h global.h object.h ../common/keys.h ../common/bit.h \
  ../common/draw.h ../common/item.h click.h map.h ../common/rules.h \
@@ -827,6 +837,10 @@ sched.o: sched.c ../common/version.h ../common/config.h \
  global.h object.h ../common/keys.h ../common/bit.h ../common/draw.h \
  ../common/item.h click.h map.h ../common/rules.h \
  ../common/portability.h
+score.o: score.c ../common/version.h ../common/config.h \
+ ../common/const.h ../common/types.h global.h object.h \
+ ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
+ click.h map.h ../common/rules.h proto.h score.h netserver.h
 server.o: server.c ../common/version.h ../common/config.h \
  ../common/types.h ../common/const.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
