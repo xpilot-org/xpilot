@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: file.c,v 5.1 2001/05/23 21:43:20 millerjl Exp $
+ * $Id: file.c,v 5.2 2001/06/01 23:19:21 gkoopman Exp $
  */
 
 #include                 "main.h"
@@ -324,7 +324,7 @@ int LoadMap(char *file)
    map.maxRobots[0] = map.worldLives[0] = (char) NULL;
    map.view_zoom = DEFAULT_MAP_ZOOM;
    map.changed = map.edgeWrap = map.edgeBounce = map.teamPlay = 0;
-   map.onePlayerOnly = map.timing = 0;
+   map.timing = 0;
    map.limitedVisibility = map.allowShields = 0;
    for ( i=0; i<MAX_MAP_SIZE; i++) 
       for ( j=0; j<MAX_MAP_SIZE; j++)
