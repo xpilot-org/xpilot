@@ -1,4 +1,4 @@
-/* $Id: object.h,v 3.0 1993/05/21 18:36:00 bjoerns Exp $
+/* $Id: object.h,v 3.1 1993/05/28 18:03:49 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -148,7 +148,7 @@ typedef struct {
     long	used;			/** Items you use **/
     long	have;			/** Items you have **/
 
-    long	control_count;		/* Display control for how long? */
+    int		shield_time;		/* Shields if no playerShielding */
     pl_fuel_t	fuel;			/* ship tanks and the stored fuel */
     int		after_burners;		/* number of after burners, powerfull*/
 					/* and efficient engine		     */

@@ -1,4 +1,4 @@
-/* $Id: update.c,v 3.1 1993/05/21 19:54:25 kenrsc Exp $
+/* $Id: update.c,v 3.2 1993/05/28 18:04:05 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 3.1 1993/05/21 19:54:25 kenrsc Exp $";
+    "@(#)$Id: update.c,v 3.2 1993/05/28 18:04:05 bjoerns Exp $";
 #endif
 
 
@@ -78,6 +78,36 @@ static char sourceid[] =
 
 
 static char msg[MSG_LEN];
+
+
+#ifndef OLD_TRANSPORT_TO_HOME
+static void Transport_to_home(int ind)
+{
+    /*
+     * Transport a corpse from the place where it died back to its homebase.
+     * During the first part of the distance we give it a positive constant
+     * acceleration G, during the second part we make this a negative one -G.
+     * This results in a visually pleasing take off and landing.
+     */
+    player		*pl = Players[ind];
+    float		bx, by, dx, dy,	t, m;
+    const int		T = RECOVERY_DELAY;
+
+    bx = World.base[pl->home_base].pos.x * BLOCK_SZ + BLOCK_SZ/2;
+    by = World.base[pl->home_base].pos.y * BLOCK_SZ + BLOCK_SZ/2;
+    dx = WRAP_DX(bx - pl->pos.x);
+    dy = WRAP_DY(by - pl->pos.y);
+    t = pl->count + 0.5f;
+    if (2 * t <= T) {
+	m = 2 / t;
+    } else {
+	t = T - t;
+	m = (4 * t) / (T * T - 2 * t * t);
+    }
+    pl->vel.x = dx * m;
+    pl->vel.y = dy * m;
+}
+#endif
 
 
 /********** **********
@@ -177,18 +207,20 @@ void Update_objects(void)
 	LIMIT(pl->turnspeed, MIN_PLAYER_TURNSPEED, MAX_PLAYER_TURNSPEED);
 	LIMIT(pl->turnresistance, 0.0, 1.0);
 
-	if (pl->control_count > 0)
-	    pl->control_count--;
 	if (pl->fuel.count > 0)
 	    pl->fuel.count--;
 
 	if (pl->count > 0) {
 	    pl->count--;
 	    if (!BIT(pl->status, PLAYING)) {
+#ifdef OLD_TRANSPORT_TO_HOME
 		pl->vel.x = WRAP_DX(BLOCK_SZ * World.base[pl->home_base].pos.x
 			     + BLOCK_SZ/2 - pl->pos.x) / (pl->count + 1);
 		pl->vel.y = WRAP_DY(BLOCK_SZ * World.base[pl->home_base].pos.y
 			     + BLOCK_SZ/2 - pl->pos.y) / (pl->count + 1);
+#else
+		Transport_to_home(i);
+#endif
 		goto update;
 	    }
 	}
@@ -214,7 +246,16 @@ void Update_objects(void)
 	if ((!BIT(pl->status, PLAYING)) || BIT(pl->status, GAME_OVER))
 	    continue;
 
-        
+	if (pl->shield_time > 0) {
+	    if (--pl->shield_time == 0) {
+		CLR_BIT(pl->used, OBJ_SHIELD);
+	    }
+	    if (BIT(pl->used, OBJ_SHIELD) == 0) {
+		CLR_BIT(pl->have, OBJ_SHIELD);
+		pl->shield_time = 0;
+	    }
+	}
+
 	/*
 	 * Compute turn
 	 */
@@ -460,9 +501,9 @@ void Update_objects(void)
 
 	pl->world.x = pl->pos.x - CENTER;	/* Scroll */
 	pl->world.y = pl->pos.y - CENTER;
+	pl->wrappedWorld = 0;
 	if (BIT (World.rules->mode, WRAP_PLAY)) {
 	    pl->realWorld = pl->world;
-	    pl->wrappedWorld = 0;
 	    if (pl->world.x < 0) {
 		pl->wrappedWorld |= 1;
 		pl->world.x += World.x * BLOCK_SZ;

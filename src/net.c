@@ -82,7 +82,7 @@ int Sockbuf_advance(sockbuf_t *sbuf, int len)
 	sbuf->len = 0;
 	sbuf->ptr = sbuf->buf;
     } else {
-#if __sun__
+#if !defined(__hpux) && !defined(__apollo)
 	bcopy(sbuf->buf + len, sbuf->buf, sbuf->len - len);
 #else
 	memmove(sbuf->buf, sbuf->buf + len, sbuf->len - len);
@@ -155,7 +155,8 @@ int Sockbuf_flush(sockbuf_t *sbuf)
 		errno = 0;
 		continue;
 	    }
-	    if (errno == EWOULDBLOCK) {
+	    if (errno == EWOULDBLOCK
+		|| errno == EAGAIN) {
 		Sockbuf_clear(sbuf);
 		return 0;
 	    }
@@ -190,7 +191,8 @@ int Sockbuf_flush(sockbuf_t *sbuf)
 		errno = 0;
 		continue;
 	    }
-	    if (errno != EWOULDBLOCK) {
+	    if (errno != EWOULDBLOCK
+		&& errno != EAGAIN) {
 		error("Can't write on socket");
 		return -1;
 	    }
@@ -266,7 +268,8 @@ int Sockbuf_read(sockbuf_t *sbuf)
 		errno = 0;
 		continue;
 	    }
-	    if (errno == EWOULDBLOCK) {
+	    if (errno == EWOULDBLOCK
+		|| errno == EAGAIN) {
 		return 0;
 	    }
 #if 0
@@ -294,7 +297,8 @@ int Sockbuf_read(sockbuf_t *sbuf)
 		errno = 0;
 		continue;
 	    }
-	    if (errno != EWOULDBLOCK) {
+	    if (errno != EWOULDBLOCK
+		&& errno != EAGAIN) {
 		error("Can't read on socket");
 		return -1;
 	    }

@@ -80,6 +80,7 @@ typedef struct {
     short	lock_dir;		/* Direction of lock */
     short	lock_dist;		/* Distance to player locked onto */
 
+    short	self_visible;		/* Are we alive and playing? */
     short	damaged;		/* Damaged by ECM */
     short	destruct;		/* If self destructing */
     short	shutdown_delay;
@@ -194,6 +195,7 @@ int Client_setup(void);
 void Client_cleanup(void);
 int Client_fd(void);
 int Client_input(void);
+void Client_flush(void);
 dbuff_state_t *start_dbuff(client_t *pl, Display *display, Colormap cmap,
 			   unsigned long planes, XColor *colors);
 void dbuff_switch(client_t *pl, dbuff_state_t *state);

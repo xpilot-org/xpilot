@@ -1,4 +1,4 @@
-/* $Id: global.h,v 3.0 1993/05/21 18:35:25 bjoerns Exp $
+/* $Id: global.h,v 3.1 1993/05/28 18:03:36 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -61,7 +61,6 @@ extern long		DEF_BITS, KILL_BITS, DEF_HAVE, DEF_USED, USED_KILL;
 extern long		GetInd[];
 extern float		tbl_sin[];
 extern int		Shutdown, ShutdownDelay;
-extern int		RadarHeight;
 extern bool		RawMode;
 extern bool		NoQuit;
 extern int		framesPerSecond;
@@ -75,6 +74,7 @@ extern char		*mapAuthor;
 extern bool		crashWithPlayer;
 extern bool		playerKillings;
 extern bool		playerShielding;
+extern bool		playerStartsShielded;
 extern bool		limitedVisibility;
 extern bool		limitedLives;
 extern int		worldLives;
@@ -92,6 +92,8 @@ extern int		MovingItemsRand;
 extern int 		ThrowItemOnKillRand;
 extern bool		updateScores;
 extern bool 		allowNukes;
+extern bool		playersOnRadar;
+extern bool		missilesOnRadar;
 extern float 		dropItemOnKillProb;
 extern float 		movingItemProb;
 extern float 		itemEnergyPackProb;

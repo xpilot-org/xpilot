@@ -460,19 +460,6 @@ static void Paint_ships(client_t *pl)
 	RELEASE(ecm_ptr, num_ecm, max_ecm);
 
     if (num_ship > 0) {
-    if (num_trans > 0) {
-	SET_FG(pl->colors[WHITE].pixel);
-	for (i = 0; i < num_trans; i++) {
-	    x0 = trans_ptr[i].x1;
-	    y0 = trans_ptr[i].y1;
-	    x1 = trans_ptr[i].x2;
-	    y1 = trans_ptr[i].y2;
-	    if ((wrap(pl, &x0, &y0)) && wrap(pl, &x1, &y1))
-		XDrawLine(pl->disp, pl->p_draw, pl->gc, 
-			  X(x0), Y(y0), X(x1), Y(y1));
-	}
-    }
-
     SET_FG(pl->colors[WHITE].pixel);
     for (i = 0; i < num_ship; i++) {
 	x = ship_ptr[i].x;
@@ -543,7 +530,7 @@ static void Paint_ships(client_t *pl)
 	RELEASE(ship_ptr, num_ship, max_ship);
 
     if (num_refuel > 0 || num_connector > 0 || num_trans > 0) {
-    if (num_refuel > 0 || num_connector > 0) {
+	SET_FG(colors[WHITE].pixel);
 	SET_FG(pl->colors[WHITE].pixel);
 	    gcv.line_style = LineOnOffDash;
 	    mask = GCLineStyle;
@@ -581,6 +568,15 @@ static void Paint_ships(client_t *pl)
 			  Y(y1));
 	    RELEASE(trans_ptr, num_trans, max_trans);
     }
+	for (i = 0; i < num_trans; i++) {
+	    x0 = trans_ptr[i].x1;
+	    y0 = trans_ptr[i].y1;
+	    x1 = trans_ptr[i].x2;
+	    y1 = trans_ptr[i].y2;
+	    if (wrap(pl, &x0, &y0) && wrap(pl, &x1, &y1))
+		XDrawLine(pl->disp, pl->p_draw, pl->gc, 
+			  X(x0), Y(y0), X(x1), Y(y1));
+	}
 
     if (gcv.line_style != LineSolid) {
 	gcv.line_style = LineSolid;
@@ -598,6 +594,8 @@ static void Paint_meters(client_t *pl)
     if (BIT(pl->instruments, SHOW_TURNSPEED_METER) || pl->control_count)
 	Paint_meter(pl, 10, 60, "Turnspeed",
 		   pl->turnspeed, MAX_PLAYER_TURNSPEED);
+    if (pl->control_count > 0)
+	pl->control_count--;
     
     if (pl->destruct > 0)
 	Paint_meter(pl, (FULL-300)/2 -32, 3*FULL/4,
@@ -869,6 +867,8 @@ static void Paint_radar(client_t *pl)
     
     Msg[0] = tmp;
     
+    Msg[0]->life = MSG_DURATION;
+    strcpy(Msg[0]->txt, message);
     if (pl->s_radar != pl->p_radar) {
 }
 	XCopyArea(pl->disp, pl->s_radar, pl->p_radar, pl->gc,
@@ -885,25 +885,23 @@ static void Paint_radar()
 		  0, 0, 256, RadarHeight, 0, 0);
     } else {
 	Check_pos_by_index(pl->check, &x, &y);
-	diamond[0].x = 256 * x / Setup->x;
-	diamond[0].y = RadarHeight - RadarHeight * y / Setup->y + DSIZE;
+	XSetForeground(dpy, radarGC, colors[BLACK].pixel);
+	XFillRectangle(dpy, p_radar,
+		       radarGC, 0, 0, 256, RadarHeight);
+    }
 	XDrawLines(pl->disp, pl->p_radar,
 		   pl->gcr, diamond,
 
     /* Checkpoint */
-    if (loops % 16 < 13) {
-	x = pl->pos.x;
-	y = pl->pos.y;
-	x = 256 * x / (Setup->x * BLOCK_SZ);
-	y = RadarHeight - RadarHeight * y / (Setup->y * BLOCK_SZ);
+    if (pl->self_visible != 0 && loops % 16 < 13) {
+	x = (int)(pl->pos.x * xf + 0.5);
+	y = RadarHeight - (int)(pl->pos.y * yf + 0.5) - 1;
 	XDrawLine(pl->disp, pl->p_radar, pl->gcr,
 		  x, y, x + 8 * tcos(pl->dir), y - 8 * tsin(pl->dir));
 	diamond[0].y = RadarHeight - (int)(y * yf + 0.5) + DSIZE - 1;
 	XDrawLines(dpy, p_radar,
-	x = radar_ptr[i].x;
-	y = radar_ptr[i].y;
-	x = 256 * x / (Setup->x * BLOCK_SZ);
-	y = RadarHeight - RadarHeight * y / (Setup->y * BLOCK_SZ);
+		   radarGC, diamond,
+		   5, CoordModePrevious);
 	XFillRectangle(pl->disp, pl->p_radar, pl->gcr,
     if (selfVisible != 0 && loops % 16 < 13) {
 	x = (int)(pos.x * xf + 0.5);
@@ -1059,7 +1057,7 @@ static void Paint_world(client_t *pl)
 		
 	    case SETUP_CHECK:
 		SET_FG(colors[BLUE].pixel);
-		if (Check_index_by_pos(x, y) == pl->check) {
+		if (Check_index_by_pos(xi, yi) == pl->check) {
 		    XFillPolygon(pl->disp, pl->p_draw, pl->gc,
 		points[1].x = X(x);
 		points[1].y = Y(y+BLOCK_SZ/2);
@@ -1360,6 +1358,11 @@ static void Paint_world(client_t *pl)
 				   Y(y+3*BLOCK_SZ/4),
 				   BLOCK_SZ/2, BLOCK_SZ/2);
 		    SET_FG(colors[color].pixel);
+
+		    XDrawString(pl->disp, pl->p_draw, pl->gc,
+				X(x+3*BLOCK_SZ/4),
+				Y(y+BLOCK_SZ/2), s, 1);
+				  X(x+(BLOCK_SZ+2)/4),
 		    damage = Target_by_pos(xi,yi);
 				  Y(y+3*BLOCK_SZ/4),
 			f = (double) damage/TARGET_DAMAGE;
@@ -1368,6 +1371,12 @@ static void Paint_world(client_t *pl)
 			b1 = xi*BLOCK_SZ + (2.0-f)*BLOCK_SZ/2;
 			b2 = yi*BLOCK_SZ + (2.0-f)*BLOCK_SZ/2;
 			
+			if (pl->team == type - SETUP_TARGET) {
+			    SET_FG(pl->colors[RED].pixel);
+
+			    SET_FG(pl->colors[BLUE].pixel);
+			size = (damage * BLOCK_SZ) / (TARGET_DAMAGE * 2);
+			a1 = x + size;
 			XDrawLine(pl->disp, pl->p_draw, pl->gc,
 				  X(a1), Y(a2),
 				  X(b1), Y(b2));
@@ -1376,13 +1385,6 @@ static void Paint_world(client_t *pl)
 				  X(a1), Y(b2),
 				  X(b1), Y(a2));
 			    color = BLUE;
-		    {
-			char s[2]; s[0] 
-			    = '0' + type - SETUP_TARGET; s[1] = '\0';
-			XDrawString(pl->disp, pl->p_draw, pl->gc,
-				    X(x+3*BLOCK_SZ/4),
-				    Y(y+BLOCK_SZ/2), s, 1);
-		    }
 		    
 		    break;
 			}
@@ -1442,12 +1444,9 @@ static void Paint_world(client_t *pl)
 			    Y(y+BLOCK_SZ/2), s, 1);
 void Paint_world_radar(client_t *pl)
 
-    int			xi, yi;
+    int			xi, yi, xm, ym;
 		break;
 
-    xs = 256.0 / Setup->x;
-    ys = (float)RadarHeight / Setup->y;
-   
     if (pl->s_radar == pl->radar) 
 	XSetPlaneMask(pl->disp, pl->gcr, 
 		      AllPlanes&(~(pl->dpl_1[0]|pl->dpl_1[1])));
@@ -1458,24 +1457,52 @@ void Paint_world_radar(client_t *pl)
     XSegment		segments[256];
     XSetForeground(pl->disp, pl->gcr, pl->colors[BLUE].pixel);
 
-    for (xi=0; xi<Setup->x; xi++)
-	for (yi=0; yi<Setup->y; yi++)
-	    switch (Setup->map_data[xi * Setup->y + yi]) {
-	    case SETUP_FILLED:
-	    case SETUP_FILLED_NO_DRAW:
-	    case SETUP_REC_LU:
-	    case SETUP_REC_RU:
-	    case SETUP_REC_LD:
-	    case SETUP_REC_RD:
-	    case SETUP_FUEL:
-		XDrawPoint(pl->disp, pl->s_radar, pl->gcr,
-			   (int)((xi*xs)+(0.5*xs)),
-			   (int)(RadarHeight-((yi*ys)+(0.5*ys))));
-		break;
-	    default:
-		break;
+    visible[SETUP_FILLED_NO_DRAW] = 1;
+    visible[SETUP_REC_LU] = 1;
+    visible[SETUP_REC_RU] = 1;
+	for (xi=0; xi<Setup->x; xi++)
+	    for (yi=0; yi<Setup->y; yi++)
+		switch (Setup->map_data[xi * Setup->y + yi]) {
+		case SETUP_FILLED:
+		case SETUP_FILLED_NO_DRAW:
+		case SETUP_REC_LU:
+		case SETUP_REC_RU:
+		case SETUP_REC_LD:
+		case SETUP_REC_RD:
+		case SETUP_FUEL:
+		    XDrawPoint(pl->disp, pl->s_radar, pl->gcr,
+			       (int)((xi+0.5)*xs),
+			       RadarHeight - (int)((yi+0.5)*ys) - 1);
+		    break;
+		default:
+		    break;
+			points[npoint].x = xp;
+			if (npoint >= max || yi == Setup->y - 1) {
+			    XDrawPoints(dpy, s_radar, radarGC,
+					points, npoint, CoordModeOrigin);
+			    npoint = 0;
+			}
+		}
+	    }
+		switch (Setup->map_data[xm + ym]) {
+		case SETUP_FILLED:
+		case SETUP_FILLED_NO_DRAW:
+		case SETUP_REC_LU:
+		case SETUP_REC_RU:
+		case SETUP_REC_LD:
+		case SETUP_REC_RD:
+		case SETUP_FUEL:
+		    XDrawPoint(pl->disp, pl->s_radar, pl->gcr,
+			       xi,
+			       RadarHeight - yi - 1);
+		    break;
+		default:
+		    break;
+			points[npoint].x = xp;
 			points[npoint].y = RadarHeight - 1 - start;
-    
+			npoint++;
+			if (npoint >= max || yi == RadarHeight - 1) {
+	}
     if (pl->s_radar == pl->radar)
 	XSetPlaneMask(pl->disp, pl->gcr, 
 		      AllPlanes&(~(pl->dpl_2[0]|pl->dpl_2[1])));
@@ -1630,6 +1657,7 @@ int Handle_self(int x, int y, int vx, int vy, int dir,
     pl->fuel.current = current_tank;
     pl->fuel.sum = fuel_sum;
     pl->fuel.max = fuel_max;
+    pl->self_visible = 0;
 	fuelCount = FUEL_NOTIFY;
     pl->world.x = pl->pos.x - CENTER;
     pl->world.y = pl->pos.y - CENTER;
@@ -1735,8 +1763,9 @@ int Handle_ball(int x, int y, int id)
 
 int Handle_ship(int x, int y, int id, int dir, int shield, int cloak)
 {
-    if (x == client.pos.x
-	&& y == client.pos.y) {
+    if (client.self != NULL
+	&& client.self->id == id) {
+	client.self_visible = 1;
     t.x = x;
     t.y = y;
     t.id = id;

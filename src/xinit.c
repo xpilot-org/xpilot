@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.0 1993/05/21 18:37:01 bjoerns Exp $
+/* $Id: xinit.c,v 3.1 1993/05/28 18:04:07 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -27,7 +27,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.0 1993/05/21 18:37:01 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.1 1993/05/28 18:04:07 bjoerns Exp $";
 #endif
 
 /*
@@ -607,7 +607,7 @@ void Info(client_t *pl, Window w)
     if (pl->info_press && w != pl->info_close_b)
 	return;
     else if (w == pl->info_b) {
-	if (pl->help_press = true)
+	if (pl->help_press == true)
 	    Help(pl, pl->help_close_b);
 
 	pl->info_press = true;
@@ -628,7 +628,7 @@ void Help(client_t *pl, Window w)
     if (pl->help_press && w == pl->help_b) 
 	return;
     else if (w == pl->help_b) {
-	if (pl->info_press = true)
+	if (pl->info_press == true)
 	    Info(pl, pl->info_close_b);
 
 	pl->help_press = true;

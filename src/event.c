@@ -1,4 +1,4 @@
-/* $Id: event.c,v 3.1 1993/05/22 04:23:14 bjoerns Exp $
+/* $Id: event.c,v 3.2 1993/05/28 18:03:33 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 3.1 1993/05/22 04:23:14 bjoerns Exp $";
+    "@(#)$Id: event.c,v 3.2 1993/05/28 18:03:33 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -32,26 +32,23 @@ static char		msg[MSG_LEN];
 static void Refuel(int ind)
 {
     player *pl = Players[ind];
-    int i, min = -1;
-    float l, min_dist=FLT_MAX;
+    int i;
+    float l, dist;
 
 
     if (!BIT(pl->have, OBJ_REFUEL))
 	return;
 
+    CLR_BIT(pl->used, OBJ_REFUEL);
     for (i=0; i<World.NumFuels; i++) {
 	l = Wrap_length(pl->pos.x - World.fuel[i].pos.x, 
 			pl->pos.y - World.fuel[i].pos.y);
-	if (min_dist > l) {
-	    min_dist = l;
-	    min = i;
+	if (BIT(pl->used, OBJ_REFUEL) == 0
+	    || l < dist) {
+	    SET_BIT(pl->used, OBJ_REFUEL);
+	    pl->fs = i;
+	    dist = l;
 	}
-    }
-
-    if (min >= 0) {
-	sound_play_player(pl, REFUEL_SOUND);
-	SET_BIT(pl->used, OBJ_REFUEL);
-	pl->fs = min;
     }
 }
 
@@ -59,8 +56,8 @@ static void Refuel(int ind)
 int Handle_keyboard(int ind)
 {
     player  	*pl = Players[ind];
-    int	    	i, j, k, key, pressed, xi, yi, min_ind;
-    float  	min, l;
+    int	    	i, j, k, key, pressed, xi, yi;
+    float  	dist, l;
 
 
     for (key = 0; key < NUM_KEYS; key++) {
@@ -136,17 +133,19 @@ int Handle_keyboard(int ind)
 		break;
 
 	    case KEY_LOCK_CLOSE:
-		min = FLT_MAX;
+		dist = FLT_MAX;
 		pl->lock.tagged = LOCK_NONE;
 		for (i=0; i<NumPlayers; i++) {
 		    if (TEAM(ind, i) || !BIT(Players[i]->status, PLAYING))
 			continue;
 		    l = Wrap_length(Players[i]->pos.x - pl->pos.x,
 				    Players[i]->pos.y - pl->pos.y);
-		    if (l < min && i != ind) {
+		    if ((pl->lock.tagged == LOCK_NONE
+			 || dist > l)
+			&& i != ind) {
 			pl->lock.pl_id = Players[i]->id;
 			pl->lock.tagged = LOCK_PLAYER;
-			min = l;
+			dist = l;
 		    }
 		}
 		break;
@@ -329,7 +328,6 @@ int Handle_keyboard(int ind)
 		    SWAP(pl->turnspeed, pl->turnspeed_s);
 		    SWAP(pl->turnresistance, pl->turnresistance_s);
 		}
-		pl->control_count = CONTROL_DELAY;
 		break;
 
 	    case KEY_REFUEL:
@@ -345,27 +343,23 @@ int Handle_keyboard(int ind)
 	    case KEY_INCREASE_POWER:
 		pl->power *= 1.10;
 		pl->power = MIN(pl->power, MAX_PLAYER_POWER);
-		pl->control_count = CONTROL_DELAY;
 		break;
 
 	    case KEY_DECREASE_POWER:
 		pl->power *= 0.90;
 		pl->power=MAX(pl->power, MIN_PLAYER_POWER);
-		pl->control_count = CONTROL_DELAY;
 		break;
 
 	    case KEY_INCREASE_TURNSPEED:
 		if (pl->turnacc == 0.0)
 		    pl->turnspeed *= 1.05;
 		pl->turnspeed = MIN(pl->turnspeed, MAX_PLAYER_TURNSPEED);
-		pl->control_count = CONTROL_DELAY;
 		break;
 
 	    case KEY_DECREASE_TURNSPEED:
 		if (pl->turnacc == 0.0)
 		    pl->turnspeed *= 0.95;
 		pl->turnspeed = MAX(pl->turnspeed, MIN_PLAYER_TURNSPEED);
-		pl->control_count = CONTROL_DELAY;
 		break;
 
 	    case KEY_THRUST:

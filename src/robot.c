@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 3.0 1993/05/21 18:36:25 bjoerns Exp $
+/* $Id: robot.c,v 3.1 1993/05/28 18:03:58 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -1143,8 +1143,14 @@ void Update_robots(void)
 
 	/* Note: Only take time to navigate if not being shot at */
 	if (!BIT(pl->used, OBJ_SHIELD)
-	    && Check_robot_navigate(i, &evade_checked))
+	    && Check_robot_navigate(i, &evade_checked)) {
+	    if (playerShielding == 0
+		&& playerStartsShielded != 0
+		&& BIT(pl->have, OBJ_SHIELD)) {
+		SET_BIT(pl->used, OBJ_SHIELD);
+	    }
 	    continue;
+	}
 
 	ship_i = -1;
 	ship_dist = (pl->fuel.sum >= pl->fuel.l1 ? SHIP_SZ * 6 : 0);
@@ -1227,8 +1233,14 @@ void Update_robots(void)
 	    }
 	}
 	if (!evade_checked) {
-	    if (Check_robot_evade(i, mine_i, ship_i))
+	    if (Check_robot_evade(i, mine_i, ship_i)) {
+		if (playerShielding == 0
+		    && playerStartsShielded != 0
+		    && BIT(pl->have, OBJ_SHIELD)) {
+		    SET_BIT(pl->used, OBJ_SHIELD);
+		}
 		continue;
+	    }
 	}
 	if (item_i >= 0 && enemy_dist > /* 2* */ item_dist
 	    /* && enemy_dist > 12*BLOCK_SZ */ ) {
@@ -1260,8 +1272,14 @@ void Update_robots(void)
 		continue;
 	}
 
-	if (Check_robot_hunt(i))
+	if (Check_robot_hunt(i)) {
+	    if (playerShielding == 0
+		&& playerStartsShielded != 0
+		&& BIT(pl->have, OBJ_SHIELD)) {
+		SET_BIT(pl->used, OBJ_SHIELD);
+	    }
 	    continue;
+	}
 
 	cannon_i = -1;
 	cannon_dist = VISIBILITY_DISTANCE;
@@ -1334,6 +1352,12 @@ void Update_robots(void)
 	    Add_fuel(&(pl->fuel), (int)(FUEL_SCALE_FACT * 0.02));
 	if (pl->fuel.sum < MIN_PLAYER_FUEL)
 	    Add_fuel(&(pl->fuel), pl->fuel.sum - MIN_PLAYER_FUEL);
+
+	if (playerShielding == 0
+	    && playerStartsShielded != 0
+	    && BIT(pl->have, OBJ_SHIELD)) {
+	    SET_BIT(pl->used, OBJ_SHIELD);
+	}
 
 	if (pl->vel.y < (-NORMAL_ROBOT_SPEED) || (pl->robot_count % 64) < 32) {
 

@@ -1,4 +1,4 @@
-/* $Id: player.c,v 3.0 1993/05/21 18:36:21 bjoerns Exp $
+/* $Id: player.c,v 3.1 1993/05/28 18:03:56 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: player.c,v 3.0 1993/05/21 18:36:21 bjoerns Exp $";
+    "@(#)$Id: player.c,v 3.1 1993/05/28 18:03:56 bjoerns Exp $";
 #endif
 
 
@@ -112,7 +112,13 @@ void Go_home(int ind)
     memset(pl->prev_keyv, 0, sizeof(pl->prev_keyv));
     pl->key_changed = 0;
     CLR_BIT(pl->used, OBJ_CONNECTOR | OBJ_REFUEL);
-    SET_BIT(pl->used, OBJ_SHIELD);
+    if (playerStartsShielded != 0) {
+	SET_BIT(pl->used, OBJ_SHIELD);
+	if (playerShielding == 0) {
+	    pl->shield_time = 2 * FPS;
+	    SET_BIT(pl->have, OBJ_SHIELD);
+	}
+    }
     CLR_BIT(pl->status, THRUSTING);
 
     if (pl->robot_mode != RM_NOT_ROBOT)
@@ -168,8 +174,8 @@ void Init_player(int ind)
     pl->best_run	= 0;
     pl->best_lap	= 0;
     pl->count		= -1;
-    pl->control_count	= 0;
     pl->fuel.count	= 0;
+    pl->shield_time	= 0;
 
     pl->type		= OBJ_PLAYER;
     pl->shots		= 0;
@@ -400,7 +406,7 @@ void Compute_game_status(void)
 		ind = i; 	/* Tag player that's alive */
 	    }
 
-	if (num_players == 1) {
+	if (num_players == 1 && NumPlayers > 1) {
 	    sprintf(msg, "%s has won the game !", Players[ind]->name);
 	    Set_message(msg);
 	    /* Start up all player's again */

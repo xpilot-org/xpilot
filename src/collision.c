@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 3.0 1993/05/21 18:34:56 bjoerns Exp $
+/* $Id: collision.c,v 3.1 1993/05/28 18:03:28 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.0 1993/05/21 18:34:56 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 3.1 1993/05/28 18:03:28 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	\
@@ -36,8 +36,8 @@ static void WallCollide(object *obj, int x, int y,
 static bool Landing(int ind, int point, int blockdir);
 static int Rate(int winner, int looser);
 static void ObjectCollision(void);
-static void PlayerCollision(void);
-static void PlayerObjectCollision(int ind);
+static void PlayerCollision(int max_objs);
+static void PlayerObjectCollision(int ind, int max_objs);
 
 
 
@@ -55,7 +55,7 @@ static int Rate(int winner, int loser)
 void Check_collision(void)
 {
     object *obj;
-    int i;
+    int i, max_objs = NumObjs;
     player *pl;
 
     for (i=0; i<NumObjs; i++) {
@@ -69,7 +69,7 @@ void Check_collision(void)
 	pl->intpos.y = pl->pos.y;
     }
     ObjectCollision();
-    PlayerCollision();
+    PlayerCollision(max_objs);
 }
 
 
@@ -144,7 +144,7 @@ static void ObjectCollision(void)
 }
 
 
-static void PlayerCollision(void)
+static void PlayerCollision(int max_objs)
 {
     int		i, j, x, y, sc, t;
     player	*pl;
@@ -267,7 +267,7 @@ static void PlayerCollision(void)
 		    pl->ball = NULL;
 		}
 	    } else if (!BIT(pl->have, OBJ_BALL)) {
-		for (j=0 ; j < NumObjs; j++) {
+		for (j=0 ; j < max_objs; j++) {
 		    if (BIT(Obj[j]->type, OBJ_BALL) && Obj[j]->id == -1) {
 			if (Wrap_length(pl->pos.x - Obj[j]->pos.x, 
 					pl->pos.y - Obj[j]->pos.y) 
@@ -280,7 +280,7 @@ static void PlayerCollision(void)
 	    }
 	}
   
-	PlayerObjectCollision(i);
+	PlayerObjectCollision(i, max_objs);
 
 	/* Player - wall */
 	if (!(BIT(pl->used, OBJ_TRAINER) || BIT(pl->status, KILLED))) {
@@ -464,7 +464,7 @@ static void PlayerCollision(void)
 }
 
 
-static void PlayerObjectCollision(int i)
+static void PlayerObjectCollision(int i, int max_objs)
 {
     int		j, k, killer, range, sc;
     player	*pl;
@@ -479,7 +479,7 @@ static void PlayerObjectCollision(int i)
     if (BIT(pl->status, PLAYING|GAME_OVER|KILLED) != PLAYING)
 	return;
 
-    for (j=0; j<NumObjs; j++) {
+    for (j=0; j<max_objs; j++) {
 	obj = Obj[j];
 	if (obj->life <= 0)
 	    continue;

@@ -1,4 +1,4 @@
-/* $Id: play.c,v 3.0 1993/05/21 18:36:18 bjoerns Exp $
+/* $Id: play.c,v 3.1 1993/05/28 18:03:53 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,7 +20,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 3.0 1993/05/21 18:36:18 bjoerns Exp $";
+    "@(#)$Id: play.c,v 3.1 1993/05/28 18:03:53 bjoerns Exp $";
 #endif
 
 
@@ -1187,7 +1187,9 @@ void Move_smart_shot(int ind)
 	};
 
 #define BLOCK_PARTS 2
-	x = LENGTH(vx=shot->vel.x, vy=shot->vel.y) / (BLOCK_SZ*BLOCK_PARTS);
+	vx = shot->vel.x;
+	vy = shot->vel.y;
+	x = LENGTH(vx, vy) / (BLOCK_SZ*BLOCK_PARTS);
 	vx /= x; vy /= x;
 	x = shot->pos.x; y = shot->pos.y;
 	foundw = 0;

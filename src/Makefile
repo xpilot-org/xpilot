@@ -2,7 +2,7 @@
 # Set the version number here so that we can we use it when installing
 # the binaries in the destination directory.
 #
-VERSION=3.0naughtPL0
+VERSION=3.0betaPL0
 
 INSTALLDIR=/mcb/games/xpilot/bin
 
@@ -32,7 +32,7 @@ APOLLO_XLIB =
 # We don't use +w1 as the XPilot source contains too much to complain about.
 #
 HPPA_CC = cc
-HPPA_CFLAGS = -Aa -D_HPUX_SOURCE -g
+HPPA_CFLAGS = $(DEFS) -Aa -D_HPUX_SOURCE +ESlit +w2 -z
 #HPPA_OPT = +O3 +OS
 HPPA_OPT = 
 HPPA_DEBUG = -g
@@ -49,6 +49,26 @@ SUN_OPT = -O
 SUN_DEBUG = -g
 SUN_MLIB = -lm
 SUN_XLIB = -lX11
+
+#
+# Flags to use with SGI boxes.
+# 
+SGI_CC = cc
+SGI_CFLAGS = $(DEFS)
+SGI_OPT = -O2
+SGI_PROF = 
+SGI_XLIB = -lX11
+SGI_MLIB = -lm -lsun
+
+#
+# Flags for AIX on a 3090 Mainframe
+#
+AIX_CC = cc
+AIX_CFLAGS = -DAIX $(DEFS)
+AIX_OPT = -O -Hfsingle -w
+AIX_DEBUG = -g
+AIX_MLIB = -lm
+AIX_XLIB = -lX11
 
 #
 # DEFS should be used for program specific defines.
@@ -74,7 +94,7 @@ SUN_XLIB = -lX11
 #                        the server couldn't open your display. (see config.h)
 #  UPDATES_PR_FRAME=1  - number of 'ticks' per drawing (1 is default).
 #
-DEFS = -DLOG
+DEFS =
 
 #
 # For sound support (requires rplay 3.0), you must uncomment the
@@ -108,12 +128,12 @@ SRCS1 = server.c event.c map.c math.c cmdline.c net.c netserver.c \
 # Client program, xpilot...
 #
 OBJS2 = xpilot.o client.o join.o net.o netclient.o paint.o dbuff.o xinit.o \
-		default.o math.o xevent.o syslimit.o error.o socklib.o $(USLEEP_OBJ)
+	default.o math.o xevent.o syslimit.o error.o socklib.o $(USLEEP_OBJ)
 SRCS2 = xpilot.c client.c join.c net.c netclient.c paint.c dbuff.c xinit.c \
-		default.c math.c xevent.c syslimit.c error.c socklib.c
+	default.c math.c xevent.c syslimit.c error.c socklib.c
 
 all:
-	@echo "Please specify the system you are building for (apollo/hppa/sun)."
+	@echo "Please specify the system you are building for (apollo/hppa/sun/aix)."
 
 apollo:
 	@make targets "CC=$(APOLLO_CC)" "CFLAGS=$(APOLLO_CFLAGS) $(APOLLO_OPT)" "MLIB=$(APOLLO_MLIB)" "XLIB=$(APOLLO_XLIB)"
@@ -136,6 +156,9 @@ sun:
 sun-debug:
 	@make targets "CC=$(SUN_CC)" "CFLAGS=$(SUN_CFLAGS) $(SUN_DEBUG)" "MLIB=$(SUN_MLIB)" "XLIB=$(SUN_XLIB)"
 
+aix:
+	@make xpilots "CC=$(AIX_CC)" "CFLAGS=$(AIX_CFLAGS) $(AIX_OPT)" "MLIB=$(AIX_MLIB)" "XLIB=$(AIX_XLIB)"
+
 targets: xpilot xpilots
 
 xpilots: $(OBJS1)
@@ -153,9 +176,17 @@ install-apollo: apollo
 	cp xpilot $(INSTALLDIR)/xpilot-$(VERSION).apollo
 	cp xpilots $(INSTALLDIR)/xpilots-$(VERSION).apollo
 
+install-apollo-backup:
+	cp ../ap/xpilot $(INSTALLDIR)/xpilot-$(VERSION).apollo
+	cp ../ap/xpilots $(INSTALLDIR)/xpilots-$(VERSION).apollo
+
 install-hppa: hppa
 	cp xpilot $(INSTALLDIR)/xpilot-$(VERSION).hppa
 	cp xpilots $(INSTALLDIR)/xpilots-$(VERSION).hppa
+
+install-hppa-backup:
+	cp ../hp/xpilot $(INSTALLDIR)/xpilot-$(VERSION).hppa
+	cp ../hp/xpilots $(INSTALLDIR)/xpilots-$(VERSION).hppa
 
 install-sun: sun
 	cp xpilot $(INSTALLDIR)/xpilot-$(VERSION).sun
@@ -215,10 +246,10 @@ math.o : math.c global.h config.h types.h rules.h object.h const.h \
         bit.h keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h
 net.o : net.c version.h error.h net.h socklib.h const.h packet.h bit.h 
 netclient.o : netclient.c version.h net.h socklib.h const.h netclient.h \
-        setup.h packet.h bit.h paint.h pack.h types.h draw.h 
+        setup.h packet.h bit.h paint.h pack.h types.h draw.h client.h
 netserver.o : netserver.c global.h config.h types.h rules.h object.h const.h \
         bit.h keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
-        netserver.h net.h setup.h packet.h 
+        netserver.h net.h setup.h packet.h robot.h
 option.o : option.c global.h config.h types.h rules.h object.h const.h bit.h \
         keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h robot.h defaults.h 
 paint.o : paint.c version.h client.h const.h types.h keys.h dbuff.h error.h \

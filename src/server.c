@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.1 1993/05/21 19:54:24 kenrsc Exp $Id: server.c,v 3.1 1993/05/21 19:54:24 kenrsc Exp $
+/* $Id: server.c,v 3.2 1993/05/28 18:04:00 bjoerns Exp $Id: server.c,v 3.2 1993/05/28 18:04:00 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -35,7 +35,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.1 1993/05/21 19:54:24 kenrsc Exp $";
+    "@(#)$Id: server.c,v 3.2 1993/05/28 18:04:00 bjoerns Exp $";
 #endif
 
 
@@ -51,7 +51,6 @@ object		*Obj[MAX_TOTAL_SHOTS];
 long		Id = 1;		    /* Unique ID for each object */
 long		GetInd[MAX_ID];
 server		Server;
-int		RadarHeight;
 int		Shutdown = -1, ShutdownDelay = 1000;
 jmp_buf		SavedEnv;
 int 		framesPerSecond = 18;
@@ -83,7 +82,6 @@ int main(int argc, char *argv[])
     init_error(argv[0]);
     srand(time((time_t *)0));		/* Take seed from timer. */
     Parser(argc, argv);
-    RadarHeight = (256.0/World.x) * World.y;
     Make_table();			/* Make trigonometric tables */
     Compute_gravity();
     Find_base_direction();
@@ -175,6 +173,13 @@ void Send_meta_server()
 {
     char string[MAX_STR_LEN];
     char status[MAX_STR_LEN];	
+
+    if (strcmp(Server.host, "def.mc.bio.uva.nl") == 0) {
+	/*
+	 * Certain experimental (and instable:) servers are not listed.
+	 */
+	return;
+    }
 
     Server_info(status);	
 
@@ -279,11 +284,12 @@ static void Wait_for_new_players(void)
     gettimeofday(&tv, NULL);
     start_time = tv.tv_sec;
     start_loops = loops;
+    block_timer();
     while (new_players == false) {
 	if (login_in_progress == 0) {
 	    SetTimeout(CHECK_FOR_NEW_PLAYERS, 0);
 	} else {
-	    SetTimeout(0, 200 * 1000);
+	    SetTimeout(0, 100 * 1000);
 	}
 	if ((new_players = Check_new_players()) == false) {
 	    gettimeofday(&tv, NULL);
@@ -292,6 +298,7 @@ static void Wait_for_new_players(void)
 	}
     }
     SetTimeout(0, 0);
+    allow_timer();
 }
 
 /*

@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 3.0 1993/05/21 18:34:53 bjoerns Exp $
+/* $Id: cmdline.c,v 3.1 1993/05/28 18:03:26 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 3.0 1993/05/21 18:34:53 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 3.1 1993/05/28 18:03:26 bjoerns Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -47,6 +47,7 @@ char		*mapAuthor;		/* Name of the creator */
 bool		crashWithPlayer;	/* Can a player hit another player? */
 bool		playerKillings;		/* Can players kill each other? */
 bool		playerShielding;	/* Can players use shields? */
+bool		playerStartsShielded;	/* Players start with shields up? */
 bool		limitedVisibility;	/* Is visibility limited? */
 bool		limitedLives;		/* Are lives limited? */
 int		worldLives;		/* If so, what's the max? */
@@ -84,6 +85,8 @@ float		itemAfterburnerProb;
 float		itemTransporterProb;
 float		maxItemDensity;
 bool		allowNukes;
+bool		playersOnRadar;		/* Are players visible on radar? */
+bool		missilesOnRadar;	/* Are missiles visible on radar? */
 
 static optionDesc options[] = {
   { "help", "help", "Print out this message", "0", NULL, valInt },
@@ -124,6 +127,8 @@ static optionDesc options[] = {
 	"????????", "yes", &playerKillings, valBool },
   { "playerShielding", "playerShielding", "Should we allow shields",
 	"yes", &playerShielding, valBool },
+  { "playerStartsShielded", "playerStartShielded", "Players start with shields up",
+	"yes", &playerStartsShielded, valBool },
   { "limitedVisibility", "limitedVisibility",
 	"Should the players have a limited visibility?",
       "no", &limitedVisibility, valBool },
@@ -156,6 +161,10 @@ static optionDesc options[] = {
 	"18", &framesPerSecond, valInt },
   { "allowNukes", "nukes", "Should nukes be allowed",
 	"False", &allowNukes, valBool },
+  { "playersOnRadar", "playersRadar", "Are players visible on the radar",
+	"True", &playersOnRadar, valBool },
+  { "missilesOnRadar", "missilesRadar", "Are missiles visible on the radar",
+	"True", &missilesOnRadar, valBool },
   { "movingItemProb", "movingItemProb",
 	"Probability for an item to appear as moving",
 	"0.2", &movingItemProb, valReal },

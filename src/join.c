@@ -32,6 +32,7 @@ void Input_loop()
 	error("Bad server input");
 	return;
     }
+    Client_flush ();
     if ((clientfd = Client_fd()) == -1) {
 	error("Bad client filedescriptor");
 	return;
@@ -81,6 +82,7 @@ void Input_loop()
 		error("Bad net flush after X input");
 		return;
 	    }
+	    Client_flush ();
 	}
 	if ((rfds & (1 << netfd)) != 0) {
 	    if (Net_input() == -1) {

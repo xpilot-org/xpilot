@@ -14,6 +14,10 @@
  *
  * This software is provided "as is" without any express or implied warranty.
  *
+ * 1993/05/22 bert
+ * Changed SocketReadable to check for return value of select()
+ * and changed unused fd sets to NULL pointers.
+ *
  * Revision so-and-so, Id: bla-bla, Code: too.  Bert Gijsbers April/Mai 93
  * Added several interface calls to get/setsockopt/ioctl calls for use
  * in the client/server version of XPilot.
@@ -21,11 +25,121 @@
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 3.0 1993/05/21 18:36:39 bjoerns Exp $
+ * RCS:      $Id: socklib.c,v 3.1 1993/05/28 18:04:02 bjoerns Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 3.0  1993/05/21 18:36:39  bjoerns
- * Log:      New client server release.
+ * Log:      Revision 3.1  1993/05/28 18:04:02  bjoerns
+ * Log:      Applied new giant patch from Bert.  Here's a summary I got from him:
  * Log:
+ * Log:      changes to Makefile:
+ * Log:      	some AIX flags
+ * Log:      	new include file dependencies
+ * Log:      client.c:
+ * Log:      	Target test.
+ * Log:      	player info bug fix (already mailed to you).
+ * Log:      	More accurate RadarHeight calculation.
+ * Log:      client.h:
+ * Log:      	"self_visible" boolean flag in client structure.
+ * Log:      	new prototype for Client_flush().
+ * Log:      cmdline.c:
+ * Log:      	playerStartsShielded flag for PlayerShielding=false mode
+ * Log:      	playersOnRadar if players are visible on radar (default=true)
+ * Log:      	missilesOnRadar if missiles are visible on radar (default=true)
+ * Log:      collision.c:
+ * Log:      	new interesting experiment with collision detection for objects,
+ * Log:      	now only test objects that have already passed the ObjectCollision
+ * Log:      	function this timeframe (simple change, should be an improvement I hope)
+ * Log:      const.h:
+ * Log:      	Experiment with hypot() in LENGTH() macro, untested yet.
+ * Log:      	TARGET_DEAD_TIME is defined in some amount of FPS.
+ * Log:      	A little higher amount of TARGET_DAMAGE and TARGET_REPAIR_PER_FRAME.
+ * Log:      event.c:
+ * Log:      	Changes to  Refuel() and Player_lock_closest(), I did these because
+ * Log:      	I hadn't your changes available.  Might be skipped.
+ * Log:      	Removed pl->control_count stuff as these are only needed in the client.
+ * Log:      frame.c:
+ * Log:      	Added new visibility detection stuff for map data.
+ * Log:      	It didn't work in PL0 at the edges for cannons and fuelstations.
+ * Log:      	This one works perfect for cannons and fuelstations, but has a tough
+ * Log:      	to find bug for target info.  Target info is only correctly displayed
+ * Log:      	if the player ship is above the target, not below or equal.  Strange!
+ * Log:      	Changed radar stuff to incorporate the new playersOnRadar and
+ * Log:      	missilesOnRadar options.
+ * Log:      global.h:
+ * Log:      	New declarations for the new commandline options.
+ * Log:      join.c:
+ * Log:      	Flushing of display stuff, probably not necessary.
+ * Log:      	But David had some kind of strange problem.
+ * Log:      	May be removed.
+ * Log:      net.c:
+ * Log:      	Changed ifdefs for memmove as AIX doesn't have that either.
+ * Log:      	Also, AIX does not use EWOULDBLOCK but EAGAIN instead.
+ * Log:      netclient.c:
+ * Log:      	Removed Check_packet_type().  Not needed anymore.
+ * Log:      	Changed Kernel network buffer sizes ifdefs as AIX has smaller
+ * Log:      	socket buffers by default.
+ * Log:      	Added stuff for PKT_PLAY to also handle premature frames.
+ * Log:      	May evetually not be needed or in a different way.
+ * Log:      netserver.c:
+ * Log:      	Big changes in states a new connection can be in.
+ * Log:      	Removed duplicate code.  Other cleanups.
+ * Log:      	A little better retransmission code + bug fix which you already have.
+ * Log:      	AIX doesn't have strdup().
+ * Log:      	More different types of packet dispatch tables.
+ * Log:      	Removed the CONN_ACCEPTED state.  Added CONN_DRAIN and CONN_READY
+ * Log:      	to wait until client has acked all reliable data.
+ * Log:      	Added war stuff for new players.
+ * Log:      	Made an upper limit of 5 for maximum input packet reads per frame.
+ * Log:      	Some functions now are static.
+ * Log:      netserver.h:
+ * Log:      	See netserver.c.
+ * Log:      object.h:
+ * Log:      	Removed control_count.
+ * Log:      	Added shield_time which gives the time a player still has shields left
+ * Log:      	after restart if mode is playerShielding=false and
+ * Log:      	playerStartsShielded=true.
+ * Log:      paint.c:
+ * Log:      	Add drawing of transporter lines together with drawing of refuel lines
+ * Log:      	and connector lines.
+ * Log:      	Added proper control_count decrease.
+ * Log:      	New radar stuff.  Improved accuracy.  And better radar map drawing.
+ * Log:      	Changed drawing color of target damage, but I don't like it.  Damage lines
+ * Log:      	are now drawn in opposite color.  See if you dislike it as much as I do.
+ * Log:      	No more direction line of self on radar when dead, like Bjoern disliked.
+ * Log:      	I experimented somewhat with the drawing of a cross instead, but
+ * Log:      	removed it also again.  Now nothing is drawn when dead, just like 2.0.
+ * Log:      play.c:
+ * Log:      	Small fix to remove AIX compiler complaint, it improves code readability
+ * Log:      	too I think.  Unimportant.
+ * Log:      player.c:
+ * Log:      	New playerShielding code for playerStartsShielded option.
+ * Log:      	Bugfix for race mode when only one player is playing.
+ * Log:      robot.c:
+ * Log:      	New playerShielding code for playerStartsShielded option.
+ * Log:      server.c:
+ * Log:      	Removed RadarHeight stuff as this is only needed in the client.
+ * Log:      	Bugfix for Wait_for_new_players() to disable the real-time interval
+ * Log:      	timer when noone is playing.  Otherwise all selects() would have been
+ * Log:      	interrupted at a rate of FPS.
+ * Log:      socklib.c:
+ * Log:      	Changed SocketReadable() to check for select returning -1.
+ * Log:      timer.c:
+ * Log:      	Dummy routines if defined BUSYLOOP for block_timer() and allow_timer().
+ * Log:      update.c:
+ * Log:      	New transport to home stuff after death.  I really like this and
+ * Log:      	am curious to know if you do too.  You now are transported back to
+ * Log:      	home with a constant acceleration and deacceleration.  Try it!
+ * Log:      	The old code is preserved with an ifdef.
+ * Log:      xinit.c:
+ * Log:      	I think I fixed two syntax bugs, but please have a careful look yourself.
+ * Log:      	There were two statements like: if (a = b), instead of: if (a == b).
+ * Log:
+ * Log:      That's all sofar.
+ * Log:
+ * Log:      Bert
+ * Log:
+ * Revision 3.0  1993/05/21  18:36:39  bjoerns
+ * New client server release.
+ *
  * Revision 1.3  1993/05/20  17:33:53  kenrsc
  * Bert changes from M -> R version !!!!!
  *
@@ -790,7 +904,7 @@ int	fd;
  *	None
  *
  * Return Value
- *	TRUE (non-zero) or FALSE (zero).
+ *	TRUE (non-zero) or FALSE (zero) (or -1 if select() fails).
  *
  * Globals Referenced
  *	socket_timeout
@@ -811,7 +925,7 @@ SocketReadable(fd)
 int	fd;
 #endif /* __STDC__ */
 {
-    int			readfds = 0, writefds = 0, exceptfds = 0;
+    int			readfds;
     struct timeval	timeout;
 
     timerclear(&timeout); /* macro function */
@@ -819,7 +933,8 @@ int	fd;
     timeout.tv_usec = sl_timeout_us;
     readfds = (1 << fd);
 
-    (void) select(fd + 1, &readfds, &writefds, &exceptfds, &timeout);
+    if (select(fd + 1, &readfds, NULL, NULL, &timeout) == -1)
+	return ((errno == EINTR) ? 0 : -1);
     
     if (readfds & (1 << fd))
 	return (1);

@@ -148,6 +148,11 @@ int Handle_target(int num, int dead_time, int damage)
 	error("Bad target index (%d)", num);
 	return 0;
     }
+    if (dead_time == 0
+	&& (damage < 1
+	|| damage > TARGET_DAMAGE)) {
+	printf ("target %d, dead %d, damage %d\n", num, dead_time, damage);
+    }
     targets[num].dead_time = dead_time;
     targets[num].damage = damage;
     return 0;
@@ -445,6 +450,14 @@ int Handle_leave(int id)
 	sprintf(msg, "%s left the game.", other->name);
 	Add_message(msg);
 	num_others--;
+	if (client.self != NULL && client.self >= other) {
+	    if (client.self == other) {
+		/* I leave? */
+		client.self = NULL;
+	    } else {
+		client.self--;
+	    }
+	}
 	while (other < &Others[num_others]) {
 	    *other = other[1];
 	    other++;
@@ -647,7 +660,7 @@ int Client_setup(void)
     }
     Map_optimize();
 
-    RadarHeight = (256.0/Setup->x) * Setup->y;
+    RadarHeight = (256.0/Setup->x) * Setup->y + 0.5;
 
     if (Init_window(&client) == -1) {
 	return -1;
@@ -695,3 +708,7 @@ int Client_input(void)
     return xevent(&client);
 }
 
+void Client_flush(void)
+{
+    XFlush (client.disp);
+}

@@ -1,4 +1,4 @@
-/* $Id: config.h,v 3.0 1993/05/21 18:34:59 bjoerns Exp $
+/* $Id: config.h,v 3.1 1993/05/28 18:03:29 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -94,7 +94,7 @@
 /*
  * Leave these alone.
  */
-#define REPORT_ADDRESS	"bert@mc.bio.uva.nl"
+#define REPORT_ADDRESS	"xpilot@cs.uit.no"
 
 #ifdef	DEBUG
 #    define D(x)	{ {x}; fflush(stdout); }

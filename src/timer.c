@@ -1,4 +1,4 @@
-/* $Id: timer.c,v 3.0 1993/05/21 18:36:51 bjoerns Exp $
+/* $Id: timer.c,v 3.1 1993/05/28 18:04:04 bjoerns Exp $
  *
  *	This file is part of the XPilot project.
  *	Copylefts are explained in the LICENSE file.
@@ -45,6 +45,14 @@ void Loop_delay(void)
     } while (msec < last_msec + 1000/framesPerSecond);
 
     last_msec = msec;
+}
+
+void block_timer()
+{	/* dummy */
+}
+
+void allow_timer()
+{	/* dummy */
 }
 #else
 

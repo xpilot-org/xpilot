@@ -1,4 +1,4 @@
-/* $Id: const.h,v 3.1 1993/05/21 19:54:22 kenrsc Exp $
+/* $Id: const.h,v 3.2 1993/05/28 18:03:31 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -51,7 +51,7 @@
 #   define MAX(x, y)		( (x)>(y) ? (x) : (y) )
 #endif
 #define sqr(x)			( (x)*(x) )
-#define LENGTH(x, y)		( sqrt( (double) (sqr(x) + sqr(y)) ) )
+#define LENGTH(x, y)		( hypot( (double) (x), (double) (y) ) )
 #define LIMIT(val, lo, hi)	( val = val>hi ? hi : (val<lo ? lo : val) )
 
 /*
@@ -135,9 +135,9 @@
 #define DEFAULT_PLAYER_FUEL	(1000<<FUEL_SCALE_BITS)
 #define FUEL_NOTIFY             (16*FPS)
 
-#define TARGET_DEAD_TIME	1000
-#define TARGET_DAMAGE		(200*FUEL_SCALE_FACT)
-#define TARGET_REPAIR_PER_FRAME	(TARGET_DAMAGE / (FPS * 60 * 20))
+#define TARGET_DEAD_TIME	(FPS * 60)
+#define TARGET_DAMAGE		(250<<FUEL_SCALE_BITS)
+#define TARGET_REPAIR_PER_FRAME	(TARGET_DAMAGE / (FPS * 60 * 10))
 
 #define LG2_MAX_AFTER_BURNER    4
 #define ALT_SPARK_MASS_FACT     4.2

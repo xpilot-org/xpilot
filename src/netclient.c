@@ -158,30 +158,6 @@ static int Uncompress_map(void)
     return 0;
 }
 
-static int Check_packet_type(sockbuf_t *sbuf)
-{
-    if (sbuf->ptr != sbuf->buf) {
-	errno = 0;
-	error("Check packet type bad pointers (%d)", sbuf->ptr - sbuf->buf);
-	/* Clear buffer and drop packet too. */
-	Sockbuf_clear(sbuf);
-	return 0;
-    }
-    if (sbuf->len >= sizeof(core_pack_t)) {
-	core_pack_t *core = (core_pack_t *) sbuf->buf;
-	if (ntohl(core->magic) == MAGIC) {
-	    errno = 0;
-	    error("Got PACK packet (type=0x%x,status=%d)",
-		core->type,
-		core->status);
-	    /* Drop packet. */
-	    Sockbuf_clear(sbuf);
-	    return 0;
-	}
-    }
-    return (sbuf->len > 0);
-}
-
 int Net_setup(void)
 {
     int			len,
@@ -256,7 +232,6 @@ int Net_setup(void)
 			error("Can't read all setup data");
 			return -1;
 		    }
-		    Check_packet_type(&rbuf);
 		    if (rbuf.len > 0) {
 			break;
 		    }
@@ -367,7 +342,7 @@ int Net_verify(char *real, char *nick, char *disp)
 	    error("Can't read verify reply packet");
 	    return -1;
 	}
-	if (Check_packet_type(&rbuf) == 0) {
+	if (rbuf.len <= 0) {
 	    continue;
 	}
 	if (rbuf.ptr[0] != PKT_RELIABLE) {
@@ -437,16 +412,12 @@ int Net_init(char *server, int port)
 	error("Can't make socket non-blocking");
 	return -1;
     }
-#if CLIENT_SEND_SIZE > 8 * 1024
     if (SetSocketSendBufferSize(sock, CLIENT_SEND_SIZE + 16) == -1) {
 	error("Can't set send buffer size to %d", CLIENT_SEND_SIZE + 16);
     }
-#endif
-#if CLIENT_RECV_SIZE > 8 * 1024
     if (SetSocketReceiveBufferSize(sock, CLIENT_RECV_SIZE + 16) == -1) {
 	error("Can't set receive buffer size to %d", CLIENT_RECV_SIZE + 16);
     }
-#endif
 
     rbuf.size = CLIENT_RECV_SIZE;
     cbuf.size = CLIENT_RECV_SIZE;
@@ -576,7 +547,7 @@ int Net_start(void)
 		error("Error reading play reply");
 		return -1;
 	    }
-	    if (Check_packet_type(&rbuf) == 0) {
+	    if (rbuf.len <= 0) {
 		continue;
 	    }
 	    if (rbuf.ptr[0] != PKT_RELIABLE) {
@@ -584,11 +555,37 @@ int Net_start(void)
 		    errno = 0;
 		    error("Server closed connection");
 		    return -1;
+		}
+		else if (rbuf.ptr[0] == PKT_START) {
+		    /*
+		     * Packet out of order, drop it or...
+		     * Skip the frame and check for a Reliable Data Packet.
+		     * (HACK)
+		     * In a future version we may not want a reply to
+		     * the PKT_PLAY request and accept frames immediately.
+		     */
+		    while (++rbuf.ptr < rbuf.buf + rbuf.len) {
+			if (rbuf.ptr[0] == PKT_END
+			    && rbuf.ptr + 5 < rbuf.buf + rbuf.len
+			    && rbuf.ptr[5] == PKT_RELIABLE) {
+			    rbuf.ptr += 5;
+			    break;
+			}
+		    }
+		    if (rbuf.ptr + 11 >= rbuf.buf + rbuf.len) {
+			printf("skipping unexpected frame while starting\n");
+			continue;
+		    }
+		    printf("abusing unexpected frame while starting\n");
 		} else {
-		    errno = 0;
-		    error("Unknown read packet type after play (%d)",
+		    printf("strange packet type while starting (%d)\n",
 			rbuf.ptr[0]);
-		    return -1;
+		    /*
+		     * What the hack do we care when we wanna play.
+		     * Just drop the packet for now.
+		     */
+		    Sockbuf_clear(&rbuf);
+		    continue;
 		}
 	    }
 	    if (Receive_reliable() == -1) {
@@ -639,7 +636,6 @@ int Net_input(void)
 	error("Net input error");
 	return -1;
     }
-    Check_packet_type(&rbuf);
     if (rbuf.len <= 0) {
 	return 0;
     }
@@ -691,14 +687,14 @@ int Net_input(void)
     /*
      * If the server hasn't yet acked our last keyboard change
      * and we haven't updated it in this time frame already
-     * or we haven't send anything for a while (keepalive)
+     * or we haven't sent anything for a while (keepalive)
      * then we send our current keyboard state.
      */
     if (last_keyboard_ack != last_keyboard_change
 	&& last_keyboard_update < last_loops
 	|| last_loops - last_send_anything > 5 * Setup->frames_per_second) {
-	last_send_anything = last_loops;
 	Key_update();
+	last_send_anything = last_loops;
     }
 
     return 0;
@@ -722,8 +718,7 @@ int Receive_start(void)
 	/*
 	 * Packet is duplicate or out of order.
 	 */
-	errno = 0; 
-	error("ignoring frame (%ld,%ld)\n", loops, last_loops);
+	printf("ignoring frame (%ld)\n", last_loops - loops);
 	ignore_frame = 1;
 	return 1;
     }

@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 3.0 1993/05/21 18:35:22 bjoerns Exp $
+/* $Id: frame.c,v 3.1 1993/05/28 18:03:34 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,8 +22,21 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 3.0 1993/05/21 18:35:22 bjoerns Exp $";
+    "@(#)$Id: frame.c,v 3.1 1993/05/28 18:03:34 bjoerns Exp $";
 #endif
+
+#define BLOCK_FULL	((FULL + (BLOCK_SZ - 1)) / BLOCK_SZ)
+#define BLOCK_CENTER	((CENTER + (BLOCK_SZ - 1)) / BLOCK_SZ)
+
+/*
+ * Structure with player position info measured in blocks instead of pixels.
+ * Used for map state info updating.
+ */
+typedef struct {
+    ipos		world;
+    ipos		realWorld;
+    int			wrappedWorld;
+} block_visibility_t;
 
 
 long			loops = 0;
@@ -37,8 +50,7 @@ static int inview(player *pl, float x, float y)
 	&& y < pl->world.y + FULL) {
 	return 1;
     }
-    if (!BIT(World.rules->mode, WRAP_PLAY)
-	|| !pl->wrappedWorld) {
+    if (!pl->wrappedWorld) {
 	return 0;
     }
     if ((pl->wrappedWorld & 1) && x > FULL) {
@@ -51,6 +63,29 @@ static int inview(player *pl, float x, float y)
 	&& x < pl->realWorld.x + FULL
 	&& y > pl->realWorld.y
 	&& y < pl->realWorld.y + FULL);
+}
+
+static int block_inview(block_visibility_t *pl, int x, int y)
+{
+    if (x >= pl->world.x
+	&& x <= pl->world.x + BLOCK_FULL
+	&& y >= pl->world.y
+	&& y <= pl->world.y + BLOCK_FULL) {
+	return 1;
+    }
+    if (!pl->wrappedWorld) {
+	return 0;
+    }
+    if ((pl->wrappedWorld & 1) && x > BLOCK_FULL) {
+	x -= World.x;
+    }
+    if ((pl->wrappedWorld & 2) && y > BLOCK_FULL) {
+	y -= World.y;
+    }
+    return (x >= pl->realWorld.x
+	&& x <= pl->realWorld.x + BLOCK_FULL
+	&& y >= pl->realWorld.y
+	&& y <= pl->realWorld.y + BLOCK_FULL);
 }
 
 static void Frame_status(int conn, int ind)
@@ -111,44 +146,60 @@ static void Frame_status(int conn, int ind)
     }
 }
 
-static void Frame_fuel(int conn, int ind)
+static void Frame_map(int conn, int ind)
 {
     player		*pl = Players[ind];
-    int			i;
-    
+    int			i,
+			x,
+			y;
+    block_visibility_t	bv;
+
+    x = pl->pos.x / BLOCK_SZ;
+    y = pl->pos.y / BLOCK_SZ;
+    bv.world.x = x - BLOCK_CENTER;
+    bv.world.y = y - BLOCK_CENTER;
+    bv.wrappedWorld = 0;
+    if (BIT(World.rules->mode, WRAP_PLAY)) {
+	bv.realWorld = bv.world;
+	if (bv.world.x < 0) {
+	    bv.wrappedWorld |= 1;
+	    bv.world.x += World.x;
+	} else if (bv.world.x + BLOCK_FULL >= World.x) {
+	    bv.realWorld.x -= World.x;
+	    bv.wrappedWorld |= 1;
+	}
+	if (bv.world.y < 0) {
+	    bv.wrappedWorld |= 2;
+	    bv.world.y += World.y;
+	} else if (bv.world.y + BLOCK_FULL >= World.y) {
+	    bv.realWorld.y -= World.y;
+	    bv.wrappedWorld |= 2;
+	}
+    }
+
     for (i = 0; i < World.NumFuels; i++) {
-	if (inview(pl, World.fuel[i].pos.x, World.fuel[i].pos.y)) {
+	if (block_inview(&bv,
+			 World.fuel[i].pos.x / BLOCK_SZ,
+			 World.fuel[i].pos.y / BLOCK_SZ)) {
 	    Send_fuel(conn, i, (int) World.fuel[i].fuel);
 	}
     }
-}
 
-static void Frame_cannon(int conn, int ind)
-{
-    player		*pl = Players[ind];
-    int			i;
-    
     for (i = 0; i < World.NumCannons; i++) {
-	if (inview(pl,
-		   World.cannon[i].pos.x * BLOCK_SZ + BLOCK_SZ / 2,
-		   World.cannon[i].pos.y * BLOCK_SZ + BLOCK_SZ / 2)) {
+	if (block_inview(&bv,
+			 World.cannon[i].pos.x,
+			 World.cannon[i].pos.y)) {
 	    Send_cannon(conn, i, World.cannon[i].dead_time);
 	    if (World.cannon[i].dead_time <= 0) {
 		World.cannon[i].active = 1;
 	    }
 	}
     }
-}
 
-static void Frame_target(int conn, int ind)
-{
-    player		*pl = Players[ind];
-    int			i;
-    
     for (i = 0; i < World.NumTargets; i++) {
-	if (inview(pl,
-		   World.targets[i].pos.x * BLOCK_SZ + BLOCK_SZ / 2,
-		   World.targets[i].pos.y * BLOCK_SZ + BLOCK_SZ / 2)) {
+	if (block_inview(&bv,
+			 World.targets[i].pos.x,
+			 World.targets[i].pos.y)) {
 	    Send_target(conn, i, World.targets[i].dead_time,
 			World.targets[i].damage);
 	}
@@ -321,41 +372,45 @@ static void Frame_radar(int conn, int ind)
     float		x, y;
     
 #ifndef NO_SMART_MIS_RADAR
-    if (loops & 1) {
-	for (i = 0; i < NumObjs; i++) {
-	    shot = Obj[i];
-	    if (BIT(shot->type, (OBJ_SMART_SHOT|OBJ_TORPEDO|OBJ_NUKE
-				|OBJ_HEAT_SHOT))) {
-		x = shot->pos.x;
-		y = shot->pos.y;
-		if (Wrap_length(pl->pos.x - x,
-				pl->pos.y - y) <= pl->sensor_range) {
-		    Send_radar(conn, (int) (x + 0.5), (int) (y + 0.5));
+    if (missilesOnRadar) {
+	if (loops & 1) {
+	    for (i = 0; i < NumObjs; i++) {
+		shot = Obj[i];
+		if (BIT(shot->type, (OBJ_SMART_SHOT|OBJ_TORPEDO|OBJ_NUKE
+				    |OBJ_HEAT_SHOT))) {
+		    x = shot->pos.x;
+		    y = shot->pos.y;
+		    if (Wrap_length(pl->pos.x - x,
+				    pl->pos.y - y) <= pl->sensor_range) {
+			Send_radar(conn, (int) (x + 0.5), (int) (y + 0.5));
+		    }
 		}
 	    }
 	}
     }
 #endif
-    for (i = 0; i < NumPlayers; i++) {
-	if (i == ind
-	    || BIT(Players[i]->status, PLAYING|GAME_OVER) != PLAYING
-	    || !pl->visibility[i].canSee) {
-	    continue;
+    if (playersOnRadar) {
+	for (i = 0; i < NumPlayers; i++) {
+	    if (i == ind
+		|| BIT(Players[i]->status, PLAYING|GAME_OVER) != PLAYING
+		|| !pl->visibility[i].canSee) {
+		continue;
+	    }
+	    x = Players[i]->pos.x;
+	    y = Players[i]->pos.y;
+	    if (BIT(World.rules->mode, LIMITED_VISIBILITY)
+		&& Wrap_length(pl->pos.x - x,
+			       pl->pos.y - y) > pl->sensor_range) {
+		continue;
+	    }
+	    if (BIT(pl->used, OBJ_COMPASS)
+		&& pl->lock.tagged == LOCK_PLAYER
+		&& GetInd[pl->lock.pl_id] == i
+		&& loops % 5 >= 3) {
+		continue;
+	    }
+	    Send_radar(conn, (int) (x + 0.5), (int) (y + 0.5));
 	}
-	x = Players[i]->pos.x;
-	y = Players[i]->pos.y;
-	if (BIT(World.rules->mode, LIMITED_VISIBILITY)
-	    && Wrap_length(pl->pos.x - x,
-			   pl->pos.y - y) > pl->sensor_range) {
-	    continue;
-	}
-	if (BIT(pl->used, OBJ_COMPASS)
-	    && pl->lock.tagged == LOCK_PLAYER
-	    && GetInd[pl->lock.pl_id] == i
-	    && loops % 5 >= 3) {
-	    continue;
-	}
-	Send_radar(conn, (int) (x + 0.5), (int) (y + 0.5));
     }
 }
 
@@ -376,11 +431,6 @@ void Frame_update(void)
 	    continue;
 	}
 	if (Send_start_of_frame(conn) == -1) {
-	    if (pl->conn != NOT_CONNECTED) {
-		errno = 0;
-		error("player mistakenly connected");
-		pl->conn = NOT_CONNECTED;
-	    }
 	    continue;
 	}
 	/*
@@ -400,9 +450,7 @@ void Frame_update(void)
 	    Players[ind]->damaged--;
 	} else {
 	    Frame_status(conn, ind);
-	    Frame_fuel(conn, ind);
-	    Frame_cannon(conn, ind);
-	    Frame_target(conn, ind);
+	    Frame_map(conn, ind);
 	    Frame_shots(conn, ind);
 	    Frame_ships(conn, ind);
 	    Frame_radar(conn, ind);

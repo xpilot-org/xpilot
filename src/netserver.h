@@ -13,18 +13,17 @@
 
 #ifdef NETSERVER_C
 
-#include "net.h"
-
 /*
  * Different states a connection can be in.
  */
 #define CONN_FREE	0x00	/* free for use */
-#define CONN_LISTENING	0x01	/* after listen() */
-#define CONN_ACCEPTED	0x02	/* after accept() */
-#define CONN_SETUP	0x04	/* after verification */
-#define CONN_LOGIN	0x08	/* after setup info transferred */
-#define CONN_PLAYING	0x10	/* when actively playing */
-#define CONN_CLOSING	0x20	/* closing down after output gone */
+#define CONN_LISTENING	0x01	/* before connect() */
+#define CONN_SETUP	0x02	/* after verification */
+#define CONN_LOGIN	0x04	/* after setup info transferred */
+#define CONN_PLAYING	0x08	/* when actively playing */
+#define CONN_CLOSING	0x10	/* closing down after output gone */
+#define CONN_DRAIN	0x20	/* wait for all reliable data to be acked */
+#define CONN_READY	0x40	/* draining after LOGIN and before PLAYING */
 
 /*
  * In order to not let the server be locked by a collection
@@ -55,6 +54,7 @@
  */
 typedef struct {
     int			state;			/* state of connection */
+    int			drain_state;		/* state after draining done */
     unsigned		magic;			/* magic cookie */
     sockbuf_t		r;			/* input buffer */
     sockbuf_t		w;			/* output buffer */
@@ -67,6 +67,7 @@ typedef struct {
     int			rtt_smoothed;		/* smoothed roundtrip time */
     int			rtt_dev;		/* roundtrip time deviation */
     int			rtt_retransmit;		/* retransmission time */
+    int			rtt_timeouts;		/* how many timeouts */
     int			acks;			/* good acknowledgements */
     int			setup;			/* amount of setup done */
     int			my_port;		/* server port for this player */
@@ -79,6 +80,24 @@ typedef struct {
     char		*disp;			/* display of player */
     char		host[MAXHOSTNAMELEN];	/* hostname of players host */
 } connection_t;
+
+static int Compress_map(unsigned char *map, int size);
+static int Init_setup(void);
+static int Make_port(void);
+static int Handle_listening(int ind);
+static int Handle_setup(int ind);
+static int Handle_login(int ind);
+static int Handle_input(int ind);
+
+static int Receive_send_bufsize(int ind);
+static int Receive_nodelay(int ind);
+static int Receive_keyboard(int ind);
+static int Receive_quit(int ind);
+static int Receive_play(int ind);
+static int Receive_power(int ind);
+static int Receive_ack(int ind);
+static int Receive_discard(int ind);
+static int Receive_undefined(int ind);
 
 #endif	/* NETSERVER_C */
 
@@ -124,14 +143,6 @@ int Send_message(int ind, char *msg);
 int Send_start_of_frame(int ind);
 int Send_end_of_frame(int ind);
 int Send_reliable(int ind);
-int Receive_send_bufsize(int ind);
-int Receive_nodelay(int ind);
-int Receive_keyboard(int ind);
-int Receive_quit(int ind);
-int Receive_play(int ind);
-int Receive_power(int ind);
-int Receive_ack(int ind);
-int Receive_discard(int ind);
 
 #endif
 
