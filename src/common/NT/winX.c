@@ -1,4 +1,4 @@
-/* $Id: winX.c,v 1.1 2001/04/02 16:28:34 bertg Exp $
+/* $Id: winX.c,v 1.1.1.3 2001/04/02 18:11:16 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -28,7 +28,7 @@
 *  This file is mostly Win32 translations of the X calls that xpilot uses.	*
 *  Anything starting with WinX is a special wedge function that i needed	*
 *																			*
-*  $Id: winX.c,v 1.1 2001/04/02 16:28:34 bertg Exp $						*
+*  $Id: winX.c,v 1.1.1.3 2001/04/02 18:11:16 bertg Exp $						*
 \***************************************************************************/
 #include "winX.h"
 #include "windows.h"
@@ -97,7 +97,7 @@ static void WinXSetupRadarWindow()
 {
 	if (radar)
 	{
-		if (instruments & SHOW_SLIDING_RADAR)
+	/*	if (instruments & SHOW_SLIDING_RADAR)
 		{
 			if (xid[radar].hwnd.hSaveDC != NULL)
 			{
@@ -106,7 +106,7 @@ static void WinXSetupRadarWindow()
 				xid[radar].hwnd.hSaveDC = NULL;
 			}
 		}
-		else
+		else*/
 		{
 			if (xid[radar].hwnd.hSaveDC == NULL)
 			{
@@ -116,7 +116,7 @@ static void WinXSetupRadarWindow()
 				if (bHasPal)
 				{
 					SelectPalette(hNewDC, myPal, FALSE);
-					RealizePalette(myPal);
+					RealizePalette(hNewDC);
 				}
 			}
 		}

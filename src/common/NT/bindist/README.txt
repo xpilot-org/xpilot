@@ -1,8 +1,8 @@
-$Id: README.txt,v 1.1 2001/04/02 16:28:37 bertg Exp $
+$Id: README.txt,v 1.1.1.5 2001/04/02 18:11:21 bertg Exp $
 
-This is the README for XPilot.exe and XPilots.exe  4.0.0-NT12.
+This is the README for XPilot.exe and XPilots.exe  4.3.0-NT13.
 
-Copyright © 1991-1998 by Bjørn Stabell, Ken Ronny Schouten, Bert Gijsbers & Dick Balaska.
+Copyright © 1991-2000 by Bjørn Stabell, Ken Ronny Schouten, Bert Gijsbers & Dick Balaska.
 
 Following are notes for building the
 Windows version of XPilot.  See INSTALL in the XPilot root

@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 1.1 2001/04/02 16:31:06 bertg Exp $
+/* $Id: robotdef.c,v 1.1.1.5 2001/04/02 18:14:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -52,7 +52,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: robotdef.c,v 1.1 2001/04/02 16:31:06 bertg Exp $";
+    "@(#)$Id: robotdef.c,v 1.1.1.5 2001/04/02 18:14:03 bertg Exp $";
 #endif
 
 #define WITHIN(NOW,THEN,DIFF) (NOW<=THEN && (THEN-NOW)<DIFF)
@@ -74,6 +74,7 @@ static char sourceid[] =
 /* long term modes */
 #define FETCH_TREASURE		(1 << 0)
 #define TARGET_KILL		(1 << 1)
+#define NEED_FUEL		(1 << 2)
 
 /*
  * Map objects a robot can fly through without damage.
@@ -129,10 +130,9 @@ int Robot_default_setup(robot_type_t *type_ptr)
 /*
  * Private functions.
  */
-static bool Check_robot_navigate(int ind, bool * num_evade);
+/*static bool Check_robot_navigate(int ind, bool * num_evade);*/
 static bool Check_robot_evade(int ind, int mine_i, int ship_i);
-static bool Check_robot_target(int ind, int item_x, int item_y, int new_mode,
-			       int attack_level);
+static bool Check_robot_target(int ind, int item_x, int item_y, int new_mode);
 static bool Detect(int ind, int j);
 static int Importance(int ind, long itemtype);
 static bool Ball_handler(int ind);
@@ -171,7 +171,7 @@ static void Robot_default_create(int ind, char *str)
 	&& sscanf(str, " %d %d", &my_data->attack, &my_data->defense) != 2) {
 	if (str && *str) {
 	    xpprintf("%s invalid parameters for default robot: \"%s\"\n", showtime(), str);
-	    my_data->attack = (int)((rand() % 99) + 0.5);
+	    my_data->attack = (int)(rfrac() * 99.5f);
 	    my_data->defense = 100 - my_data->attack;
 	}
 	LIMIT(my_data->attack, 1, 99);
@@ -191,9 +191,9 @@ static void Robot_default_create(int ind, char *str)
 	my_data->robot_max_speed = 30.0 + (my_data->attack / 50) - (my_data->defense / 50);
     }
 
-    pl->fuel.l3 += my_data->defense - my_data->attack + (rand() % 20) - 10;
-    pl->fuel.l2 += 2 * (my_data->defense - my_data->attack) / 5 + (rand() % 8) - 4;
-    pl->fuel.l1 += (my_data->defense - my_data->attack) / 5 + (rand() % 4) - 2;
+    pl->fuel.l3 += my_data->defense - my_data->attack + (int)((rfrac() - 0.5f) * 20);
+    pl->fuel.l2 += 2 * (my_data->defense - my_data->attack) / 5 + (int)((rfrac() - 0.5f) * 8);
+    pl->fuel.l1 += (my_data->defense - my_data->attack) / 5 + (int)((rfrac() - 0.5f) * 4);
 
     my_data->last_used_ecm	= 0;
     my_data->last_dropped_mine	= 0;
@@ -297,10 +297,13 @@ static void Robot_default_destroy(int ind)
 }
 
 
+/* XXX looks like this is no longer used.  why? */
+#if 0
 static bool Check_robot_navigate(int ind, bool * num_evade)
 {
     int         i, j, k;
-    player     *pl;
+    player     *pl = Players[ind];
+    robot_default_data_t	*my_data = Robot_default_get_data(pl);
     int         area_val[10][10];
     int         calc_val[10][10];
     int         locn_block;
@@ -308,15 +311,12 @@ static bool Check_robot_navigate(int ind, bool * num_evade)
     int         di, dj;
     bool        found_wall;
     bool        found_grav;
-    bool	target_passable;
     bool        near_wall;
     int         best_val;
     int         best_i, best_j;
     DFLOAT      best_vx, best_vy;
     int         best_dir;
     int         delta_dir;
-
-    pl = Players[ind];
 
     if (pl->velocity > 2.0 || ABS(pl->vel.x) > 1.5)
 	return false;
@@ -352,12 +352,24 @@ static bool Check_robot_navigate(int ind, bool * num_evade)
 	    case SPACE:
 	    case BASE:
 	    case CHECK:
-	    case WORMHOLE:
 	    case ITEM_CONCENTRATOR:
 		area_val[i][j] = 1;
 		area_val[i + 1][j] = 1;
 		area_val[i + 1][j + 1] = 1;
 		area_val[i][j + 1] = 1;
+		break;
+
+	    case WORMHOLE:
+		k = World.itemID[dx][dy];
+		if (World.wormHoles[k].type == WORM_OUT
+		    || !wormholeVisible) {
+		    area_val[i][j] = 1;
+		    area_val[i + 1][j] = 1;
+		    area_val[i + 1][j + 1] = 1;
+		    area_val[i][j + 1] = 1;
+		} else {
+		    found_wall = true;
+		}
 		break;
 
 	    case REC_LU:
@@ -392,31 +404,32 @@ static bool Check_robot_navigate(int ind, bool * num_evade)
 		break;
 
 	    case TARGET:
-		if (!targetTeamCollision) {
-		    /*-BA Quicker way to do this
-		    * target_passable = false;
-		    * for (k = 0; ; k++) {
-			* if (World.targets[k].pos.x == dx
-			    * && World.targets[k].pos.y == dy) {
-			    * if (pl->team == World.targets[k].team) {
-				* target_passable = true;
-			    * }
-			    * break;
-			* }
-		    * }
-		    */
-		    k = World.itemID[dx][dy];
-		    target_passable = (World.targets[k].team == pl->team); 
-
-		    if (target_passable) {
-			area_val[i][j] = 1;
-			area_val[i + 1][j] = 1;
-			area_val[i + 1][j + 1] = 1;
-			area_val[i][j + 1] = 1;
-			break;
-		    }
+		k = World.itemID[dx][dy];
+		if (!targetTeamCollision
+		    && BIT(World.rules->mode, TEAM_PLAY)
+		    && World.targets[k].team == pl->team) {
+		    area_val[i][j] = 1;
+		    area_val[i + 1][j] = 1;
+		    area_val[i + 1][j + 1] = 1;
+		    area_val[i][j + 1] = 1;
+		} else {
+		    found_wall = true;
 		}
-		/* FALLTHROUGH */
+		break;
+
+	    case CANNON:
+		k = World.itemID[dx][dy];
+		if (BIT(World.rules->mode, TEAM_PLAY)
+		    && teamImmunity
+		    && World.cannon[k].team == pl->team) {
+		    area_val[i][j] = 1;
+		    area_val[i + 1][j] = 1;
+		    area_val[i + 1][j + 1] = 1;
+		    area_val[i][j + 1] = 1;
+		} else {
+		    found_wall = true;
+		}
+		break;
 
 	    default:
 		found_wall = true;
@@ -533,7 +546,8 @@ static bool Check_robot_navigate(int ind, bool * num_evade)
 	return false;
 
     if (!near_wall) {
-	if (BIT(pl->used, OBJ_REFUEL)) {
+	if (BIT(pl->used, OBJ_REFUEL)
+	    && BIT(my_data->longterm_mode, NEED_FUEL)) {
 	    /* refueling, so hang around */
 	    best_i = 1;
 	    best_j = 1;
@@ -587,56 +601,54 @@ static bool Check_robot_navigate(int ind, bool * num_evade)
     }
     return true;
 }
-
-static int Find_target_team (int x, int y)
-{
-    int		t;
-
-    /*-BA Quicker way to do this
-     * target_t	*targ = World.targets;
-     * for (t = 0; t < World.NumTargets; t++, targ++)
-	* if (targ->pos.x == x && targ->pos.y == y)
- 	*    break;
-     * return targ->team;
-     */
-    t = World.itemID[x][y];
-    return World.targets[t].team;
-
-}
-
-#define TARGET_PASSABLE_HACK
-#ifdef TARGET_PASSABLE_HACK
-/*
- * Hack: If we've got targets which are crossable by a team member
- * we assume that all targets in the vicinity have the same team
- * assigned to them to save time.  This is usually true, make sure that
- * targets are always more than twelve blocks apart.  If this isn't true
- * the robot may well evade or hit targets when not supposed to, but
- * its a small price to pay.
- */
-static int target_team;
-
-/*
- * Call once per scan of locality
- */
-#define TARGET_INIT()	(target_team = TEAM_NOT_SET)
-
-#define TARGET_PASSABLE(dx,dy) \
-    (!targetTeamCollision && \
-	pl->team == (target_team == TEAM_NOT_SET \
-	    ? target_team = Find_target_team(dx,dy) \
-	    : target_team))
-
-/*
- * Use REALLY_EMPTY_SPACE() over EMPTY_SPACE() for above HACK
- */
-#define REALLY_EMPTY_SPACE(type,dx,dy) \
-    (EMPTY_SPACE(type) || (type == TARGET && TARGET_PASSABLE(dx,dy)))
-
-#else
-#define TARGET_INIT()
-#define REALLY_EMPTY_SPACE(type,dx,dy) EMPTY_SPACE(type)
 #endif
+
+static bool Really_empty_space(int ind, int x, int y)
+{
+    player	*pl = Players[ind];
+    int		type = World.block[x][y];
+
+    if (EMPTY_SPACE(type))
+	return true;
+    switch (type) {
+    case FILLED:
+    case REC_LU:
+    case REC_LD:
+    case REC_RU:
+    case REC_RD:
+    case FUEL:
+    case TREASURE:
+	return false;
+	break;
+    case WORMHOLE:
+	if (!wormholeVisible
+	    || World.wormHoles[World.itemID[x][y]].type == WORM_OUT) {
+	    return true;
+	} else {
+	    return false;
+	}
+	break;
+    case TARGET:
+	if (!targetTeamCollision
+	    && BIT(World.rules->mode, TEAM_PLAY)
+	    && World.targets[World.itemID[x][y]].team == pl->team) {
+	    return true;
+	} else {
+	    return false;
+	}
+	break;
+    case CANNON:
+	if (teamImmunity
+	    && BIT(World.rules->mode, TEAM_PLAY)
+	    && World.cannon[World.itemID[x][y]].team == pl->team) {
+	    return true;
+	} else {
+	    return false;
+	}
+	break;
+    }
+    return false;
+}
 
 static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 {
@@ -653,7 +665,6 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
     int				aux_dir;
     int				px[3], py[3];
     long			dist;
-    int				locn_block;
     vector			*gravity;
     int				gravity_dir;
     long			dx, dy;
@@ -695,8 +706,6 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
     left_ok = true;
     right_ok = true;
 
-    TARGET_INIT();
-
     for (dist = 0; dist < stop_dist + BLOCK_SZ / 2; dist += BLOCK_SZ / 2) {
 	for (i = 0; i < 3; i++) {
 	    dx = (long)((px[i] + dist * tcos(travel_dir)) / BLOCK_SZ);
@@ -716,8 +725,7 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 		    right_ok = false;
 		continue;
 	    }
-	    locn_block = World.block[dx][dy];
-	    if (!REALLY_EMPTY_SPACE(locn_block,dx,dy)) {
+	    if (!Really_empty_space(ind, dx, dy)) {
 		evade = true;
 		if (i == 1)
 		    left_ok = false;
@@ -797,8 +805,7 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 		left_ok = false;
 		continue;
 	    }
-	    locn_block = World.block[dx][dy];
-	    if (!REALLY_EMPTY_SPACE(locn_block,dx,dy)) {
+	    if (!Really_empty_space(ind, dx, dy)) {
 		left_ok = false;
 		continue;
 	    }
@@ -832,8 +839,7 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 		right_ok = false;
 		continue;
 	    }
-	    locn_block = World.block[dx][dy];
-	    if (!REALLY_EMPTY_SPACE(locn_block,dx,dy)) {
+	    if (!Really_empty_space(ind, dx, dy)) {
 		right_ok = false;
 		continue;
 	    }
@@ -869,14 +875,14 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
     }
     /*-BA If facing the way we want to go, thrust
      *-BA If too far off, stop thrusting
-     *-BA If in between, keep doing whatever we are already doing 
+     *-BA If in between, keep doing whatever we are already doing
      *-BA In all cases continue to straighten up
      */
     if (delta_dir < RES / 4 || delta_dir > 3 * RES / 4) {
 	pl->turnacc = (my_data->robot_mode == RM_EVADE_LEFT ?
 		       pl->turnspeed : (-pl->turnspeed));
 	CLR_BIT(pl->status, THRUSTING);
-    } 
+    }
     else if (delta_dir < 3 * RES / 8 || delta_dir > 5 * RES / 8) {
 	pl->turnacc = (my_data->robot_mode == RM_EVADE_LEFT ?
 		       pl->turnspeed : (-pl->turnspeed));
@@ -925,7 +931,7 @@ static void Choose_weapon_modifier(player *pl, int weapon_type)
 	 * Robots choose non-damage laser settings occasionally.
 	 */
 	if ((my_data->robot_count % 4) == 0)
-	    mods.laser = rand() % (MODS_LASER_MAX+1);
+	    mods.laser = (int)(rfrac() * (MODS_LASER_MAX + 1));
 	Robot_check_new_modifiers(pl, mods);
 	return;
 
@@ -936,7 +942,7 @@ static void Choose_weapon_modifier(player *pl, int weapon_type)
 	 */
 	mods.spread = 0;
 	if ((my_data->robot_count % 4) == 0)
-	    mods.spread = rand() % (MODS_SPREAD_MAX+1);
+	    mods.spread = (int)(rfrac() * (MODS_SPREAD_MAX + 1));
 	Robot_check_new_modifiers(pl, mods);
 	return;
 
@@ -951,7 +957,7 @@ static void Choose_weapon_modifier(player *pl, int weapon_type)
 	stock = pl->item[ITEM_MISSILE];
 	min = nukeMinSmarts;
 	if ((my_data->robot_count % 4) == 0)
-	    mods.power = rand() % (MODS_POWER_MAX+1);
+	    mods.power = (int)(rfrac() * (MODS_POWER_MAX + 1));
 	break;
 
     default:
@@ -973,10 +979,10 @@ static void Choose_weapon_modifier(player *pl, int weapon_type)
 
     if (pl->fuel.sum > pl->fuel.l3) {
 	if ((my_data->robot_count % 2) == 0) {
-	    /* BD: with impact velocity relative damage,
-		V mod is no longer useful
+#ifndef DRAINFACTOR
 	    if ((my_data->robot_count % 8) == 0)
-		mods.velocity = (rand() % MODS_VELOCITY_MAX) + 1;*/
+		mods.velocity = (int)(rfrac() * MODS_VELOCITY_MAX) + 1;
+#endif
 	    SET_BIT(mods.warhead, CLUSTER);
 	}
     }
@@ -988,8 +994,8 @@ static void Choose_weapon_modifier(player *pl, int weapon_type)
      * Robot may change to use mini device setting occasionally.
      */
     if ((my_data->robot_count % 10) == 0) {
-	mods.mini = rand() % (MODS_MINI_MAX+1);
-	mods.spread = rand() % (MODS_SPREAD_MAX+1);
+	mods.mini = (int)(rfrac() * (MODS_MINI_MAX + 1));
+	mods.spread = (int)(rfrac() * (MODS_SPREAD_MAX + 1));
     }
 
     Robot_check_new_modifiers(pl, mods);
@@ -997,7 +1003,7 @@ static void Choose_weapon_modifier(player *pl, int weapon_type)
 
 static bool Check_robot_target(int ind,
 			       int item_x, int item_y,
-			       int new_mode, int attack_level)
+			       int new_mode)
 {
     player			*pl = Players[ind],
 				*ship;
@@ -1007,7 +1013,6 @@ static bool Check_robot_target(int ind,
     int				delta_dir;
     long			dx, dy;
     long			dist;
-    int				locn_block;
     bool			clear_path;
     bool			slowing;
     robot_default_data_t	*my_data = Robot_default_get_data(pl);
@@ -1027,12 +1032,10 @@ static bool Check_robot_target(int ind,
 	item_dir = (int)findDir(dx, dy);
     }
 
-    if (new_mode == RM_REFUEL || new_mode == RM_CANNON_KILL)
-	item_dist -= 2 * BLOCK_SZ;
+    if (new_mode == RM_REFUEL)
+	item_dist = item_dist - 90;
 
     clear_path = true;
-
-    TARGET_INIT();
 
     for (dist = 0; clear_path && dist < item_dist; dist += BLOCK_SZ / 2) {
 
@@ -1049,13 +1052,14 @@ static bool Check_robot_target(int ind,
 	    clear_path = false;
 	    continue;
 	}
-	locn_block = World.block[dx][dy];
-
-	if (!REALLY_EMPTY_SPACE(locn_block,dx,dy) && locn_block != CANNON) {
+	if (!Really_empty_space(ind, dx, dy)) {
 	    clear_path = false;
 	    continue;
 	}
     }
+
+    if (new_mode == RM_CANNON_KILL)
+	item_dist -= 3 * BLOCK_SZ;
 
     if (!clear_path && new_mode != RM_NAVIGATE)
 	return false;
@@ -1069,15 +1073,21 @@ static bool Check_robot_target(int ind,
     }
 
     pl->turnspeed = MAX_PLAYER_TURNSPEED / 2;
-    pl->power = (BIT(World.rules->mode, TIMING) ? 
+    pl->power = (BIT(World.rules->mode, TIMING) ?
 		 MAX_PLAYER_POWER :
 		 MAX_PLAYER_POWER / 2);
 
     delta_dir = MOD2(item_dir - travel_dir, RES);
     if (delta_dir >= RES/4 && delta_dir <= 3*RES/4) {
 
-	if (new_mode == RM_HARVEST || (new_mode == RM_NAVIGATE && (clear_path || dist > 8 * BLOCK_SZ))) {	/* reverse direction of travel */
-	    item_dir = MOD2(travel_dir + (delta_dir > RES / 2 ? -5 * RES / 8 : 5 * RES / 8), RES);
+	if (new_mode == RM_HARVEST ||
+	    (new_mode == RM_NAVIGATE &&
+		(clear_path || dist > 8 * BLOCK_SZ))) {
+	    /* reverse direction of travel */
+	    item_dir = MOD2(travel_dir + (delta_dir > RES / 2
+					    ? -5 * RES / 8
+					    : 5 * RES / 8),
+			    RES);
 	}
 	pl->turnspeed = MAX_PLAYER_TURNSPEED;
 	slowing = true;
@@ -1089,11 +1099,11 @@ static bool Check_robot_target(int ind,
 	    } else {
 		Place_moving_mine(ind);
 	    }
-	    new_mode = (rand() & 1) ? RM_EVADE_RIGHT : RM_EVADE_LEFT;
+	    new_mode = (rfrac() < 0.5f) ? RM_EVADE_RIGHT : RM_EVADE_LEFT;
 	}
     } else if (new_mode == RM_CANNON_KILL && item_dist <= 0) {
 
-	/* too close, to move away */
+	/* too close, so move away */
 	pl->turnspeed = MAX_PLAYER_TURNSPEED;
 	item_dir = MOD2(item_dir + RES / 2, RES);
 	slowing = true;
@@ -1139,20 +1149,32 @@ static bool Check_robot_target(int ind,
 	if (pl->velocity > my_data->robot_normal_speed)
 	    CLR_BIT(pl->status, THRUSTING);
 
-    } else if ((new_mode != RM_ATTACK && new_mode != RM_NAVIGATE) || item_dist < 8*BLOCK_SZ || (new_mode == RM_NAVIGATE && delta_dir > 3 * RES / 8 && delta_dir < 5 * RES / 8)) {
+    } else if ((new_mode != RM_ATTACK
+		&& new_mode != RM_NAVIGATE)
+	    || item_dist < 8*BLOCK_SZ
+	    || (new_mode == RM_NAVIGATE
+		&& delta_dir > 3 * RES / 8
+		&& delta_dir < 5 * RES / 8)) {
 
 	if (pl->velocity < 2*my_data->robot_normal_speed)
 	    SET_BIT(pl->status, THRUSTING);
 	if (pl->velocity > 3*my_data->robot_normal_speed)
 	    CLR_BIT(pl->status, THRUSTING);
 
-    } else if (new_mode == RM_ATTACK || (new_mode == RM_NAVIGATE && (dist < 12 * BLOCK_SZ || (delta_dir > RES / 8 && delta_dir < 7 * RES / 8)))) {
+    } else if (new_mode == RM_ATTACK
+	    || (new_mode == RM_NAVIGATE
+		&& (dist < 12 * BLOCK_SZ
+		    || (delta_dir > RES / 8
+			&& delta_dir < 7 * RES / 8)))) {
 
 	if (pl->velocity < my_data->robot_attack_speed / 2)
 	    SET_BIT(pl->status, THRUSTING);
 	if (pl->velocity > my_data->robot_attack_speed)
 	    CLR_BIT(pl->status, THRUSTING);
-    } else if (clear_path && (delta_dir < RES / 8 || delta_dir > 7 * RES / 8) && item_dist > 18 * BLOCK_SZ) {
+    } else if (clear_path
+	    && (delta_dir < RES / 8
+		|| delta_dir > 7 * RES / 8)
+	    && item_dist > 18 * BLOCK_SZ) {
 	if (pl->velocity < my_data->robot_max_speed - my_data->robot_normal_speed)
 	    SET_BIT(pl->status, THRUSTING);
 	if (pl->velocity > my_data->robot_max_speed)
@@ -1164,17 +1186,17 @@ static bool Check_robot_target(int ind,
 	    CLR_BIT(pl->status, THRUSTING);
     }
 
-    if (new_mode == RM_ATTACK || (BIT(World.rules->mode, TIMING) &&
-				  new_mode == RM_NAVIGATE)) {
-	if (pl->item[ITEM_ECM] > 0 && item_dist < ECM_DISTANCE / 4) {
+    if (new_mode == RM_ATTACK
+	|| (BIT(World.rules->mode, TIMING)
+	    && new_mode == RM_NAVIGATE)) {
+	if (pl->item[ITEM_ECM] > 0
+	    && item_dist < ECM_DISTANCE / 4) {
 	    Fire_ecm(ind);
 	}
 	else if (pl->item[ITEM_TRANSPORTER] > 0
 		 && item_dist < TRANSPORTER_DISTANCE
 		 && pl->fuel.sum > -ED_TRANSPORTER) {
-	    do_transporter(pl);
-	    pl->item[ITEM_TRANSPORTER]--;
-	    Add_fuel(&(pl->fuel), ED_TRANSPORTER);
+	    Do_transporter(ind);
 	}
 	else if (pl->item[ITEM_LASER] > pl->num_pulses
 		 && pl->fuel.sum + ED_LASER > pl->fuel.l3
@@ -1184,7 +1206,7 @@ static bool Check_robot_target(int ind,
 		       PLAYING|PAUSE|GAME_OVER) == PLAYING) {
 		ship = Players[GetInd[my_data->robot_lock_id]];
 	    }
-	    else if (pl->shot_max <= 0 && BIT(pl->lock.tagged, LOCK_PLAYER)) {
+	    else if (BIT(pl->lock.tagged, LOCK_PLAYER)) {
 		ship = Players[GetInd[pl->lock.pl_id]];
 	    }
 	    else {
@@ -1221,11 +1243,12 @@ static bool Check_robot_target(int ind,
 	}
 	else if (BIT(pl->have, OBJ_TRACTOR_BEAM)) {
 	    CLR_BIT(pl->used, OBJ_TRACTOR_BEAM);
-	    pl->tractor_pressor = 0;
+	    pl->tractor_is_pressor = false;
 
 	    if (BIT(pl->lock.tagged, LOCK_PLAYER)
 		&& pl->fuel.sum > pl->fuel.l3
-		&& pl->lock.distance < TRACTOR_MAX_RANGE(pl)) {
+		&& pl->lock.distance
+		   < TRACTOR_MAX_RANGE(pl->item[ITEM_TRACTOR_BEAM])) {
 
 		DFLOAT xvd, yvd, vel;
 		long dir;
@@ -1249,7 +1272,7 @@ static bool Check_robot_target(int ind,
 		    if (pl->lock.distance < (SHIP_SZ * 4)
 			|| (!away && vel > my_data->robot_attack_speed)) {
 			SET_BIT(pl->used, OBJ_TRACTOR_BEAM);
-			pl->tractor_pressor = 1;
+			pl->tractor_is_pressor = true;
 		    } else if (away
 			       && vel < my_data->robot_max_speed
 			       && vel > my_data->robot_normal_speed) {
@@ -1265,9 +1288,9 @@ static bool Check_robot_target(int ind,
 	    Choose_weapon_modifier(pl, OBJ_LASER);
 	}
 	/*-BA Be more agressive, esp if lots of ammo
-	 * else if ((my_data->robot_count % 10) == 0 && pl->item[ITEM_MISSILE] > 0) 
+	 * else if ((my_data->robot_count % 10) == 0 && pl->item[ITEM_MISSILE] > 0)
 	 */
-	else if ((my_data->robot_count % 10) < pl->item[ITEM_MISSILE] 
+	else if ((my_data->robot_count % 10) < pl->item[ITEM_MISSILE]
 		  && !WITHIN(my_data->robot_count,my_data->last_fired_missile,10)) {
 	    int type;
 
@@ -1279,35 +1302,34 @@ static bool Check_robot_target(int ind,
 	    if (Detect(ind, GetInd[pl->lock.pl_id])
 		&& !pl->visibility[GetInd[pl->lock.pl_id]].canSee)
 		type = OBJ_HEAT_SHOT;
+	    if (type == OBJ_SMART_SHOT && !allowSmartMissiles)
+		type = OBJ_HEAT_SHOT;
 	    Choose_weapon_modifier(pl, type);
 	    Fire_shot(ind, type, pl->dir);
+	    if (type == OBJ_HEAT_SHOT)
+		CLR_BIT(pl->status, THRUSTING);
 	    my_data->last_fired_missile=my_data->robot_count;
 	}
 	else if ((my_data->robot_count % 2) == 0
 		   && item_dist < VISIBILITY_DISTANCE
-		   && (BIT(my_data->robot_lock, LOCK_PLAYER) /* robot has target */
-		       || (my_data->robot_count
-			   % (110 - my_data->attack))
-		       < 15+attack_level)) {
-	    /*-BA Be more agressive, esp if lots of ammo
-	     * if (pl->item[ITEM_MISSILE] > 0 && (rand() & 63) == 0) 
-	     */
-	    if ((rand() & 63) < pl->item[ITEM_MISSILE] ) {
+		   /*&& BIT(my_data->robot_lock, LOCK_PLAYER)*/){
+	    if ((int)(rfrac() * 64) < pl->item[ITEM_MISSILE] ) {
 		Choose_weapon_modifier(pl, OBJ_SMART_SHOT);
 		Fire_shot(ind, OBJ_SMART_SHOT, pl->dir);
 		my_data->last_fired_missile=my_data->robot_count;
 	    } else {
-		if ((new_mode == RM_ATTACK && clear_path) || (my_data->robot_count % 5) == 0) {
+		if ((new_mode == RM_ATTACK && clear_path)
+		    || (my_data->robot_count % 50) == 0) {
 		    Choose_weapon_modifier(pl, OBJ_SHOT);
 		    Fire_normal_shots(ind);
 		}
 	    }
 	}
 	/*-BA Be more agressive, esp if lots of ammo
-	 * if ((my_data->robot_count % 32) == 0) 
+	 * if ((my_data->robot_count % 32) == 0)
 	 */
-	else if ((my_data->robot_count % 32) < pl->item[ITEM_MINE] 
-		  && !WITHIN(my_data->robot_count,my_data->last_dropped_mine,10)) {
+	else if ((my_data->robot_count % 32) < pl->item[ITEM_MINE]
+		  && !WITHIN(my_data->robot_count, my_data->last_dropped_mine, 10)) {
 	    if (pl->fuel.sum > pl->fuel.l3) {
 		Choose_weapon_modifier(pl, OBJ_MINE);
 		Place_mine(ind);
@@ -1319,7 +1341,9 @@ static bool Check_robot_target(int ind,
 	}
     }
     if (new_mode == RM_CANNON_KILL && !slowing) {
-	if ((my_data->robot_count % 2) == 0 && item_dist < VISIBILITY_DISTANCE) {
+	if ((my_data->robot_count % 2) == 0
+	    && item_dist < VISIBILITY_DISTANCE
+	    && clear_path) {
 	    Choose_weapon_modifier(pl, OBJ_SHOT);
 	    Fire_normal_shots(ind);
 	}
@@ -1434,34 +1458,38 @@ static bool Detect(int ind, int j)
     return false;		/* the sky seems clear.. */
 }
 
-/* determines how important an item is to a given player
- * 2: must have
- * 1: handy
- * 0: ignore
+/*
+ * Determine how important an item is to a given player.
+ * Return one of the following 3 values:
+ */
+#define ROBOT_MUST_HAVE_ITEM	2	/* must have */
+#define ROBOT_HANDY_ITEM	1	/* handy */
+#define ROBOT_IGNORE_ITEM	0	/* ignore */
+/*
  */
 static int Importance(int ind, long itemtype)
 {
     player	*pl = Players[ind];
 
     if (itemtype == ITEM_AUTOPILOT)
-	return 0;		/* never useful for robots */
+	return ROBOT_IGNORE_ITEM;		/* never useful for robots */
     if (pl->item[itemtype] >= World.items[itemtype].limit)
-	return 0;		/* already full */
+	return ROBOT_IGNORE_ITEM;		/* already full */
     if ((IsDefensiveItem(itemtype)
 	 && CountDefensiveItems(pl) >= maxDefensiveItems)
 	|| (IsOffensiveItem(itemtype)
 	 && CountOffensiveItems(pl) >= maxOffensiveItems))
-	return 0;
+	return ROBOT_IGNORE_ITEM;
     if (itemtype == ITEM_FUEL) {
 	if (pl->fuel.sum >= pl->fuel.max * 0.90) {
-	    return 0;		/* already (almost) full */
+	    return ROBOT_IGNORE_ITEM;		/* already (almost) full */
 	} else if (pl->fuel.sum <
 		    (BIT(World.rules->mode, TIMING) ?
 			pl->fuel.l1 :
 			pl->fuel.l2)) {
-	    return 2;		/* ahh fuel at last */
+	    return ROBOT_MUST_HAVE_ITEM;		/* ahh fuel at last */
 	} else {
-	    return 1;
+	    return ROBOT_HANDY_ITEM;
 	}
     }
     if (BIT(World.rules->mode, TIMING)) {
@@ -1472,7 +1500,7 @@ static int Importance(int ind, long itemtype)
 	case ITEM_REARSHOT:	/* shoot competitors behind you */
 	case ITEM_MINE:		/* blows others off the track */
 	case ITEM_ECM:		/* blinded players smash into walls */
-	    return 2;
+	    return ROBOT_MUST_HAVE_ITEM;
 	case ITEM_CLOAK:	/* not important in racemode */
 	case ITEM_LASER:	/* cost too much fuel */
 	case ITEM_MISSILE:	/* likely to hit self */
@@ -1482,16 +1510,18 @@ static int Importance(int ind, long itemtype)
 	case ITEM_HYPERJUMP:	/* likely to end up in wrong place */
 	case ITEM_PHASING:	/* robots don't know how to use them yet */
 	case ITEM_DEFLECTOR:	/* cost too much fuel */
-	    return 0;
+	case ITEM_ARMOR:	/* makes you heavier */
+	    return ROBOT_IGNORE_ITEM;
 	}
     } else {
 	switch (itemtype) {
 	case ITEM_EMERGENCY_SHIELD:
 	case ITEM_DEFLECTOR:
+	case ITEM_ARMOR:
 	    if (BIT(pl->have, OBJ_SHIELD)) {
-		return 1;
+		return ROBOT_HANDY_ITEM;
 	    } else {
-		return 2;
+		return ROBOT_MUST_HAVE_ITEM;
 	    }
 	    break;
 	case ITEM_REARSHOT:
@@ -1499,36 +1529,36 @@ static int Importance(int ind, long itemtype)
 	    if (ShotsMax <= 0
 		|| ShotsLife <= 0
 		|| !playerKillings) {
-		return 1;
+		return ROBOT_HANDY_ITEM;
 	    } else {
-		return 2;
+		return ROBOT_MUST_HAVE_ITEM;
 	    }
 	    break;
 	case ITEM_MISSILE:
 	    if (ShotsMax <= 0
 		|| ShotsLife <= 0
 		|| !playerKillings) {
-		return 0;
+		return ROBOT_IGNORE_ITEM;
 	    } else {
-		return 2;
+		return ROBOT_MUST_HAVE_ITEM;
 	    }
 	    break;
 	case ITEM_MINE:
 	case ITEM_CLOAK:
-	    return 2;
+	    return ROBOT_MUST_HAVE_ITEM;
 	    break;
 	case ITEM_LASER:
 	    if (playerKillings) {
-		return 2;
+		return ROBOT_MUST_HAVE_ITEM;
 	    } else {
-		return 1;
+		return ROBOT_HANDY_ITEM;
 	    }
 	    break;
 	case ITEM_PHASING:	/* robots don't know how to use them yet */
-	    return 0;
+	    return ROBOT_IGNORE_ITEM;
 	}
     }
-    return 1;
+    return ROBOT_HANDY_ITEM;
 }
 
 static bool Ball_handler(int ind)
@@ -1572,7 +1602,7 @@ static bool Ball_handler(int ind)
 	}
     }
     if (BIT(pl->have, OBJ_BALL) || pl->ball) {
-	object *ball;
+	object *ball = 0;
 	int dist_np = LONG_MAX;
 	int xdist, ydist;
 	int dx, dy;
@@ -1641,58 +1671,226 @@ static bool Ball_handler(int ind)
 	    return (Check_robot_target(ind,
 			((int)(World.treasures[closest_t].pos.x + 0.5) * BLOCK_SZ),
 			((int)(World.treasures[closest_t].pos.y + 0.5) * BLOCK_SZ),
-			RM_NAVIGATE, 0));
+			RM_NAVIGATE));
 	}
     } else {
-	if (closest_nt_dist < 30 * BLOCK_SZ) {
+	int	ball_dist;
+	int	closest_ball_dist = closest_nt_dist;
+	int	closest_ball = -1;
+
+	for (i = 0; i < NumObjs; i++) {
+	    if (Obj[i]->type == OBJ_BALL) {
+		if ((Obj[i]->id == -1)
+		    ? (Obj[i]->owner != -1)
+		    : (Players[GetInd[Obj[i]->id]]->team != pl->team)) {
+		    ball_dist = (int)LENGTH(pl->pos.x - Obj[i]->pos.x,
+					    pl->pos.y - Obj[i]->pos.y);
+		    if (ball_dist < closest_ball_dist) {
+			closest_ball_dist = ball_dist;
+			closest_ball = i;
+		    }
+		}
+	    }
+	}
+	if (closest_ball == -1
+	    && closest_nt_dist < (my_data->robot_count / 10) * BLOCK_SZ) {
 	    SET_BIT(my_data->longterm_mode, FETCH_TREASURE);
 	    return (Check_robot_target(ind,
 			((int)(World.treasures[closest_nt].pos.x + 0.5) * BLOCK_SZ),
 			((int)(World.treasures[closest_nt].pos.y + 0.5) * BLOCK_SZ),
-			RM_NAVIGATE, 0));
+			RM_NAVIGATE));
+	} else if (closest_ball_dist < (my_data->robot_count / 10) * BLOCK_SZ
+		   && closest_ball_dist > BALL_STRING_LENGTH) {
+	    SET_BIT(my_data->longterm_mode, FETCH_TREASURE);
+	    return (Check_robot_target(ind, Obj[closest_ball]->pos.x,
+				       Obj[closest_ball]->pos.y,
+				       RM_NAVIGATE));
 	}
     }
     return false;
 }
 
-static void Robot_default_play(int ind)
+static int Robot_default_play_check_map(int ind)
 {
-    player			*pl = Players[ind],
-				*ship;
-    object			*shot;
-    DFLOAT			distance, mine_dist, item_dist, ship_dist,
-				enemy_dist, cannon_dist, fuel_dist, target_dist,
-				fx, fy, speed, x_speed, y_speed;
-    int				j, mine_i, item_i, ship_i, item_imp,
-				enemy_i, cannon_i, fuel_i, target_i, x, y;
-    long			dx, dy;
-    long			killing_shots;
-    bool			harvest_checked;
+    player			*pl = Players[ind];
+    int				j;
+    int				cannon_i, fuel_i, target_i;
+    int				dx, dy;
+    int				distance, cannon_dist, fuel_dist, target_dist;
     bool			fuel_checked;
-    bool			evade_checked;
-    bool			navigate_checked;
-    int				attack_level;
-    int				shoot_time;
-    int				shield_range;
     robot_default_data_t	*my_data = Robot_default_get_data(pl);
 
-    /*-BA Neural overload - if NumObjs too high, only consider 
+    fuel_checked = false;
+
+    cannon_i = -1;
+    cannon_dist = VISIBILITY_DISTANCE;
+    fuel_i = -1;
+    fuel_dist = VISIBILITY_DISTANCE;
+    target_i = -1;
+    target_dist = VISIBILITY_DISTANCE;
+
+    for (j = 0; j < World.NumCannons; j++) {
+
+	if (World.cannon[j].dead_time > 0)
+	    continue;
+
+	if (BIT(World.rules->mode, TEAM_PLAY)
+	    && World.cannon[j].team == pl->team)
+	    continue;
+
+	if ((dx = World.cannon[j].pix_pos.x - pl->pos.x,
+		dx = WRAP_DX(dx), ABS(dx)) < cannon_dist
+	    && (dy= World.cannon[j].pix_pos.y - pl->pos.y,
+		dy = WRAP_DY(dy), ABS(dy)) < cannon_dist
+	    && (distance = (int)LENGTH(dx, dy)) < cannon_dist) {
+	    cannon_i = j;
+	    cannon_dist = distance;
+	}
+    }
+
+    for (j = 0; j < World.NumFuels; j++) {
+
+	if (World.fuel[j].fuel < 100 * FUEL_SCALE_FACT)
+	    continue;
+
+	if (BIT(World.rules->mode, TEAM_PLAY)
+	    && teamFuel
+	    && World.fuel[j].team != pl->team)
+	    continue;
+
+	if ((dx = (World.fuel[j].pix_pos.x - pl->pos.x),
+		dx = WRAP_DX(dx), ABS(dx)) < fuel_dist
+	    && (dy = (World.fuel[j].pix_pos.y - pl->pos.y),
+		dy = WRAP_DY(dy), ABS(dy)) < fuel_dist
+	    && (distance = (int)LENGTH(dx, dy)) < fuel_dist) {
+	    if (World.block[World.fuel[j].blk_pos.x]
+			   [World.fuel[j].blk_pos.y] == FUEL) {
+		fuel_i = j;
+		fuel_dist = distance;
+	    }
+	}
+    }
+
+    for (j = 0; j < World.NumTargets; j++) {
+
+	/* Ignore dead or owned targets */
+	if (World.targets[j].dead_time > 0
+	    || pl->team == World.targets[j].team
+	    || World.teams[World.targets[j].team].NumMembers == 0)
+	    continue;
+
+	if ((dx = World.targets[j].pos.x*BLOCK_SZ + BLOCK_SZ/2 - pl->pos.x,
+		dx = WRAP_DX(dx), ABS(dx)) < target_dist
+	    && (dy = World.targets[j].pos.y*BLOCK_SZ+BLOCK_SZ/2-pl->pos.y,
+		dy = WRAP_DY(dy), ABS(dy)) < target_dist
+	    && (distance = (int)LENGTH(dx, dy)) < target_dist) {
+	    target_i = j;
+	    target_dist = distance;
+	}
+    }
+
+    if (fuel_i >= 0
+	&& (target_dist > fuel_dist
+	    || !BIT(World.rules->mode, TEAM_PLAY))
+	&& BIT(my_data->longterm_mode, NEED_FUEL)) {
+
+	fuel_checked = true;
+	dx = World.fuel[fuel_i].pix_pos.x;
+	dy = World.fuel[fuel_i].pix_pos.y;
+
+	SET_BIT(pl->used, OBJ_REFUEL);
+	pl->fs = fuel_i;
+
+	if (Check_robot_target(ind, dx, dy, RM_REFUEL)) {
+	    return 1;
+	}
+    }
+    if (target_i >= 0) {
+	dx = ((World.targets[target_i].pos.x + 0.5) * BLOCK_SZ);
+	dy = ((World.targets[target_i].pos.y + 0.5) * BLOCK_SZ);
+
+	SET_BIT(my_data->longterm_mode, TARGET_KILL);
+	if (Check_robot_target(ind, dx, dy, RM_CANNON_KILL)) {
+	    return 1;
+	}
+	CLR_BIT(my_data->longterm_mode, TARGET_KILL);
+    }
+    if (cannon_i >= 0) {
+
+	dx = World.cannon[cannon_i].pix_pos.x;
+	dx += (BLOCK_SZ * 0.1 * tcos(World.cannon[cannon_i].dir));
+	dy = World.cannon[cannon_i].pix_pos.y;
+	dy += (BLOCK_SZ * 0.1 * tsin(World.cannon[cannon_i].dir));
+
+	if (Check_robot_target(ind, dx, dy, RM_CANNON_KILL)) {
+	    return 1;
+	}
+    }
+
+    if (fuel_i >= 0
+	&& !fuel_checked
+	&& BIT(my_data->longterm_mode, NEED_FUEL)) {
+
+	dx = World.fuel[fuel_i].pix_pos.x;
+	dy = World.fuel[fuel_i].pix_pos.y;
+
+	SET_BIT(pl->used, OBJ_REFUEL);
+	pl->fs = fuel_i;
+
+	if (Check_robot_target(ind, dx, dy, RM_REFUEL)) {
+	    return 1;
+	}
+    }
+
+    return 0;
+}
+
+static void Robot_default_play_check_objects(int ind,
+					     int *item_i, int *item_dist,
+					     int *item_imp,
+					     int *mine_i, int *mine_dist)
+{
+    player			*pl = Players[ind];
+    int				j;
+    object			*shot;
+    int				distance;
+    int				dx, dy;
+    int				shield_range;
+    long			killing_shots;
+    robot_default_data_t	*my_data = Robot_default_get_data(pl);
+
+    /*-BA Neural overload - if NumObjs too high, only consider
      *-BA max_objs many objects - improves performance under nukes
      *-BA 1000 is a fairly arbitrary choice.  If you wish to tune it,
      *-BA take into account the following.  A 4 mine cluster nuke produces
      *-BA about 4000 short lived objects.  An 8 mine cluster nuke produces
      *-BA about 14000 short lived objects.  By default, there is a limit
      *-BA of about 16000 objects.  Each player/robot produces between
-     *-BA 20 and 40 objects just thrusting, and up to perhaps another 100 
+     *-BA 20 and 40 objects just thrusting, and up to perhaps another 100
      *-BA by firing.  If the number is set too low the robots just fly
      *-BA around with thier shields on looking stupid and not doing
      *-BA much.  If too high, your system will slow down too much when
      *-BA the cluster nukes start going off.
-     */ 
-    const int                   max_objs = 1000;                   
+     *
+     *-BD 1000 turned out to be too small for some games, using 2000 instead.
+     *
+     *-BG The max_objs limit is the reason why robots play lousy on big
+     *    maps with lots of objects.  A better solution would be to use the
+     *    Cell mechanism from collision.c to only look at the closest objects.
+     */
+    const int                   max_objs = 2000;
     int                         first_obj, last_obj;
 
-    bool                        shields_on = false;
+#if 0
+    /*
+     * BG: only look at a limited number of close objects.
+     */
+    typedef struct obj_dist {
+	int		ind;	/* object index. */
+	int		dist;	/* distance of object to robot. */
+    } obj_dist_t;
+    int			num_obj_dist = 0;
+#endif
 
     killing_shots = KILLING_SHOTS;
     if (treasureCollisionMayKill) {
@@ -1702,109 +1900,19 @@ static void Robot_default_play(int ind)
 	killing_shots |= OBJ_WRECKAGE;
     }
 
-    if (my_data->robot_count <= 0)
-	my_data->robot_count = 1000 + rand() % 32;
-
-    my_data->robot_count--;
-
-    CLR_BIT(pl->used, OBJ_SHIELD | OBJ_CLOAKING_DEVICE | OBJ_LASER);
-    if (BIT(pl->have, OBJ_EMERGENCY_SHIELD)
-	&& !BIT(pl->used, OBJ_EMERGENCY_SHIELD)) {
-	Emergency_shield(ind, 1);
-    }
-    harvest_checked = false;
-    fuel_checked = false;
-    evade_checked = false;
-    navigate_checked = false;
-
-    mine_i = -1;
-    mine_dist = SHIP_SZ + 200;
-    item_i = -1;
-    item_dist = VISIBILITY_DISTANCE;
-
-    if (BIT(pl->have, OBJ_CLOAKING_DEVICE) && pl->fuel.sum > pl->fuel.l2)
-	SET_BIT(pl->used, OBJ_CLOAKING_DEVICE);
-
-#if 0
-    {
-	static int iteration=0;
-
-	printf("max_objs: %d, iteration, %d, objs %d, secs, %d\n",
-	    max_objs, iteration++, NumObjs, clock() );
-    }
-#endif
-
-    /*-BA If lots of objects, put shields on and only consider some of them */
     if (NumObjs <= max_objs) {
 	first_obj = 0;
 	last_obj = NumObjs;
     }
     else {
-	first_obj = rand() % (NumObjs - max_objs);
-	last_obj = first_obj + max_objs; 
+	first_obj = (int) (rfrac() * (NumObjs - max_objs));
+	last_obj = first_obj + max_objs;
 	LIMIT(last_obj, 0, NumObjs);
-	shields_on = true;
-	SET_BIT(pl->used, OBJ_SHIELD);
+	if (BIT(pl->have, OBJ_SHIELD)) {
+	    SET_BIT(pl->used, OBJ_SHIELD);
+	}
 	if (!cloakedShield)
 	    CLR_BIT(pl->used, OBJ_CLOAKING_DEVICE);
-    }
-
-    if (BIT(pl->have, ITEM_EMERGENCY_THRUST))
-	Emergency_thrust(ind, 1);
-
-    if (BIT(pl->have, ITEM_DEFLECTOR) && !BIT(World.rules->mode, TIMING))
-	SET_BIT(pl->used, OBJ_DEFLECTOR);
-
-    if (pl->fuel.sum <= (BIT(World.rules->mode, TIMING) ? 0 : pl->fuel.l1)) {
-	if (!BIT(pl->status, SELF_DESTRUCT)) {
-	    SET_BIT(pl->status, SELF_DESTRUCT);
-	    pl->count = 150;
-	}
-    } else {
-	CLR_BIT(pl->status, SELF_DESTRUCT);
-    }
-
-    /* blinded by ECM. since we're not supposed to see anything,
-       put up shields and return */
-    if (pl->damaged > 0) {
-	SET_BIT(pl->used, OBJ_SHIELD);
-	if (!cloakedShield)
-	    CLR_BIT(pl->used, OBJ_CLOAKING_DEVICE);
-	return;
-    }
-
-    if (pl->fuel.sum < pl->fuel.max * 0.80) {
-	for (j = 0; j < World.NumFuels; j++) {
-	    int dx = (int)(World.fuel[j].pix_pos.x - pl->pos.x);
-	    int dy = (int)(World.fuel[j].pix_pos.y - pl->pos.y);
-	    /* dx = WRAP_DX(dx);
-	       dy = WRAP_DY(dy); */
-	    if (sqr(dx) + sqr(dy) <= sqr(90)) {
-		pl->fs = j;
-		SET_BIT(pl->used, OBJ_REFUEL);
-		break;
-	    }
-	}
-    }
-
-    if (BIT(World.rules->mode, TEAM_PLAY)) {
-	for (j = 0; j < World.NumTargets; j++) {
-	    if (World.targets[j].team == pl->team
-		&& World.targets[j].damage < TARGET_DAMAGE
-		&& World.targets[j].dead_time >= 0) {
-		int dx = (World.targets[j].pos.x * BLOCK_SZ + BLOCK_SZ / 2)
-			 - pl->pos.x;
-		int dy = (World.targets[j].pos.y * BLOCK_SZ + BLOCK_SZ / 2)
-			 - pl->pos.y;
-		/* dx = WRAP_DX(dx);
-		   dy = WRAP_DY(dy); */
-		if (sqr(dx) + sqr(dy) <= sqr(90)) {
-		    pl->repair_target = j;
-		    SET_BIT(pl->used, OBJ_REPAIR);
-		    break;
-		}
-	    }
-	}
     }
 
     for (j = first_obj; j < last_obj; j++) {
@@ -1816,6 +1924,11 @@ static void Robot_default_play(int ind)
 	    continue;
 	}
 
+	dx = WRAP_DX(shot->pos.x - pl->pos.x);
+	dy = WRAP_DY(shot->pos.y - pl->pos.y);
+	if (QUICK_LENGTH(dx, dy) > VISIBILITY_DISTANCE)
+	    continue;
+
 	if (BIT(shot->type, OBJ_BALL)
 	    && !WITHIN(my_data->last_thrown_ball,
 		       my_data->robot_count,
@@ -1824,23 +1937,7 @@ static void Robot_default_play(int ind)
 	}
 
 	/* Ignore shots if shields already up - nothing else to do anyway */
-	if (BIT(shot->type, OBJ_SHOT) && shields_on) {
-	    continue;
-	}
-
-	/* Find closest item */
-	if (BIT(shot->type, OBJ_ITEM)) {
-	    if ((dx = shot->pos.x - pl->pos.x,
-		    dx = WRAP_DX(dx),
-		    ABS(dx)) < item_dist
-		&& (dy = shot->pos.y - pl->pos.y,
-		    dy = WRAP_DY(dy),
-		    ABS(dy)) < item_dist
-		&& (distance = LENGTH(dx, dy)) < item_dist) {
-		item_i = j;
-		item_imp = Importance(ind, Obj[item_i]->info);
-		item_dist = distance;
-	    }
+	if (BIT(shot->type, OBJ_SHOT) && BIT(pl->used, OBJ_SHIELD)) {
 	    continue;
 	}
 
@@ -1871,14 +1968,29 @@ static void Robot_default_play(int ind)
 	 * this robot needs to put up shields to protect against objects.
 	 */
 	if (!BIT(shot->type, killing_shots)) {
+
+	    /* Find closest item */
+	    if (BIT(shot->type, OBJ_ITEM)) {
+		if (ABS(dx) < *item_dist
+		    && ABS(dy) < *item_dist) {
+		    int imp = Importance(ind, Obj[j]->info);
+		    if (imp > ROBOT_IGNORE_ITEM && imp >= *item_imp) {
+			*item_imp = imp;
+			*item_dist = (int) LENGTH(dx, dy);
+			*item_i = j;
+		    }
+		}
+	    }
+
 	    continue;
 	}
 
 	/*
 	 * Any shot of team members excluding self are passive.
 	 */
-	if (shot->id >= 0
-	    && TEAM_IMMUNE(GetInd[shot->id], ind)
+	if (BIT(World.rules->mode, TEAM_PLAY)
+	    && teamImmunity
+	    && shot->team == pl->team
 	    && shot->id != pl->id) {
 	    continue;
 	}
@@ -1893,72 +2005,80 @@ static void Robot_default_play(int ind)
 		&& shot->id!=pl->id)
 	    || (BIT(shot->type, OBJ_WRECKAGE)
 		&& !BIT(World.rules->mode, TIMING))) {
-	    fx = shot->pos.x - pl->pos.x;
-	    fy = shot->pos.y - pl->pos.y;
-	    if ((dx = (long)fx, dx = WRAP_DX(dx), ABS(dx)) < mine_dist
-		&&  (dy = (long)fy, dy = WRAP_DY(dy), ABS(dy)) < mine_dist
-		&& (distance = LENGTH(dx, dy)) < mine_dist) {
-		mine_i = j;
-		mine_dist = distance;
+	    if (ABS(dx) < *mine_dist
+		&&  ABS(dy) < *mine_dist
+		&& (distance = LENGTH(dx, dy)) < *mine_dist) {
+		*mine_i = j;
+		*mine_dist = distance;
 	    }
-	    if ((dx = (long)(fx + (shot->vel.x - pl->vel.x) * ROB_LOOK_AH),
-		    dx = WRAP_DX(dx), ABS(dx)) < mine_dist
-		&& (dy = (long)(fy + (shot->vel.y - pl->vel.y) * ROB_LOOK_AH),
-		    dy = WRAP_DY(dy), ABS(dy)) < mine_dist
-		&& (distance = LENGTH(dx, dy)) < mine_dist) {
-		mine_i = j;
-		mine_dist = distance;
+	    if ((dx = ((shot->pos.x - pl->pos.x)
+			     + (shot->vel.x - pl->vel.x)),
+		    dx = WRAP_DX(dx), ABS(dx)) < *mine_dist
+		&& (dy = ((shot->pos.y - pl->pos.y)
+				 + (shot->vel.y - pl->vel.y)),
+		    dy = WRAP_DY(dy), ABS(dy)) < *mine_dist
+		&& (distance = LENGTH(dx, dy)) < *mine_dist) {
+		*mine_i = j;
+		*mine_dist = distance;
 	    }
 	}
 
 	shield_range = 21 + SHIP_SZ + shot->pl_range;
 
-	if ((dx = (long)(shot->pos.x + shot->vel.x - (pl->pos.x + pl->vel.x)),
+	if ((dx = (shot->pos.x + shot->vel.x - (pl->pos.x + pl->vel.x)),
 		dx = WRAP_DX(dx),
 		ABS(dx)) < shield_range
-	    && (dy = (long)(shot->pos.y + shot->vel.y - (pl->pos.y + pl->vel.y)),
+	    && (dy = (shot->pos.y + shot->vel.y - (pl->pos.y + pl->vel.y)),
 		dy = WRAP_DY(dy),
 		ABS(dy)) < shield_range
 	    && sqr(dx) + sqr(dy) <= sqr(shield_range)
-	    && (my_data->robot_count % 100 < ((my_data->defense + 699) / 8)
-		|| shot->id == -1
-		|| shot->id == pl->id
-	     /* || Players[GetInd[shot->id]]->score > 50	*/
-		)) {
-	    shields_on = true;
+	    && (int)(rfrac() * 100) <
+	       (85 + (my_data->defense / 7) - (my_data->attack / 50))) {
 	    SET_BIT(pl->used, OBJ_SHIELD);
 	    if (!cloakedShield)
 		CLR_BIT(pl->used, OBJ_CLOAKING_DEVICE);
 	    SET_BIT(pl->status, THRUSTING);
 
-	    if (BIT(shot->type, OBJ_SMART_SHOT)) {
-		if (mine_dist < ECM_DISTANCE / 4)
-		    Fire_ecm(ind);
-	    }
-	    if (BIT(shot->type, OBJ_MINE)) {
-		if (mine_dist < ECM_DISTANCE / 2)
-		    Fire_ecm(ind);
-	    }
-	    if (BIT(shot->type, OBJ_HEAT_SHOT)) {
-		CLR_BIT(pl->status, THRUSTING);
-		if (pl->fuel.sum < pl->fuel.l3 && pl->fuel.sum > pl->fuel.l1 &&
-		    pl->fuel.num_tanks > 0) {
-		    Tank_handle_detach(pl);
-		}
-	    }
 	    if (BIT(shot->type, OBJ_TORPEDO|OBJ_SMART_SHOT
 				|OBJ_HEAT_SHOT|OBJ_MINE)
 		&& (pl->fuel.sum < pl->fuel.l3
 		    || !BIT(pl->have, OBJ_SHIELD))) {
-		if (pl->item[ITEM_HYPERJUMP] > 0 && pl->fuel.sum > -ED_HYPERJUMP) {
+		if (pl->item[ITEM_HYPERJUMP] > 0
+		    && pl->fuel.sum > -ED_HYPERJUMP) {
 		    pl->item[ITEM_HYPERJUMP]--;
 		    Add_fuel(&(pl->fuel), ED_HYPERJUMP);
 		    do_hyperjump(pl);
+		    break;
 		}
 	    }
 	}
+	if (BIT(shot->type, OBJ_SMART_SHOT)) {
+	    if (*mine_dist < ECM_DISTANCE / 4)
+		Fire_ecm(ind);
+	}
+	if (BIT(shot->type, OBJ_MINE)) {
+	    if (*mine_dist < ECM_DISTANCE / 2)
+		Fire_ecm(ind);
+	}
+	if (BIT(shot->type, OBJ_HEAT_SHOT)) {
+	    CLR_BIT(pl->status, THRUSTING);
+	    if (pl->fuel.sum < pl->fuel.l3
+		&& pl->fuel.sum > pl->fuel.l1
+		&& pl->fuel.num_tanks > 0) {
+		Tank_handle_detach(pl);
+	    }
+	}
     }
+}
 
+static void Robot_default_play_check_lasers(int ind)
+{
+    player			*pl = Players[ind];
+    int				j;
+    int				dx, dy;
+    int				distance2;
+    int				shield_range;
+    robot_default_data_t	*my_data = Robot_default_get_data(pl);
 
     /*
      * Test if others are firing lasers at us.
@@ -1966,34 +2086,155 @@ static void Robot_default_play(int ind)
      */
     if (BIT(pl->used, OBJ_SHIELD) == 0
 	&& BIT(pl->have, OBJ_SHIELD) != 0) {
-	for (j = 0; j < NumPlayers; j++) {
-	    ship = Players[j];
-	    if (j == ind
-		|| BIT(ship->status, PLAYING|PAUSE|GAME_OVER) != PLAYING)
+	shield_range = 21 + SHIP_SZ;
+	for (j = 0; j < NumPulses; j++) {
+	    pulse_t *pulse = Pulses[j];
+	    if (pulse->id == pl->id
+		&& !pulse->refl)
 		continue;
-	    if (ship->num_pulses > 0) {
-		distance = Wrap_length(pl->pos.x - ship->pos.x,
-				       pl->pos.y - ship->pos.y);
-		if (PULSE_SPEED*PULSE_LIFE(ship->item[ITEM_LASER]) + 2*SHIP_SZ
-		    >= distance) {
-		    int delta_dir = (int)Wrap_findDir(pl->pos.x - ship->pos.x,
-						 pl->pos.y - ship->pos.y),
-			ship_dir = (int)(ship->dir + (ship->turnvel
-			    + ship->turnacc) * ship->turnresistance);
-		    if ((delta_dir - ship_dir < 0)
-			? (ship_dir - delta_dir < RES/8
-			    || delta_dir + RES - ship_dir < RES/8)
-			: (delta_dir - ship_dir < RES/8
-			    || ship_dir + RES - delta_dir < RES/8)) {
-			SET_BIT(pl->used, OBJ_SHIELD);
-			if (!cloakedShield)
-			    CLR_BIT(pl->used, OBJ_CLOAKING_DEVICE);
-			break;
-		    }
+	    if (BIT(World.rules->mode, TEAM_PLAY)
+		&& teamImmunity
+		&& pl->team == pulse->team
+		&& pl->id != pulse->id)
+		continue;
+	    dx = (long)WRAP_DX(pl->pos.x - pulse->pos.x);
+	    dy = (long)WRAP_DY(pl->pos.y - pulse->pos.y);
+	    distance2 = sqr(dx) + sqr(dy);
+	    if ((distance2 < sqr(PULSE_LENGTH)
+		 || (distance2 < sqr(2 * PULSE_LENGTH)
+		     && ABS(findDir(dx, dy) - pulse->dir) < RES / 8))
+		&& (int)(rfrac() * 100) <
+		   (85 + (my_data->defense / 7) - (my_data->attack / 50))) {
+		SET_BIT(pl->used, OBJ_SHIELD);
+		if (!cloakedShield)
+		    CLR_BIT(pl->used, OBJ_CLOAKING_DEVICE);
+		break;
+	    }
+	}
+    }
+}
+
+static void Robot_default_play(int ind)
+{
+    player			*pl = Players[ind],
+				*ship;
+    DFLOAT			distance, ship_dist,
+				enemy_dist,
+				speed, x_speed, y_speed;
+    int				item_dist, mine_dist;
+    int				item_i, mine_i;
+    int				j, ship_i, item_imp,
+				enemy_i;
+    long			dx, dy, x, y;
+    bool			harvest_checked;
+    bool			evade_checked;
+    bool			navigate_checked;
+    int				shoot_time;
+    robot_default_data_t	*my_data = Robot_default_get_data(pl);
+
+    if (my_data->robot_count <= 0)
+	my_data->robot_count = 1000 + (int)(rfrac() * 32);
+
+    my_data->robot_count--;
+
+    CLR_BIT(pl->used, OBJ_SHIELD | OBJ_CLOAKING_DEVICE | OBJ_LASER);
+    if (BIT(pl->have, OBJ_EMERGENCY_SHIELD)
+	&& !BIT(pl->used, OBJ_EMERGENCY_SHIELD)) {
+	Emergency_shield(ind, 1);
+    }
+    harvest_checked = false;
+    evade_checked = false;
+    navigate_checked = false;
+
+    mine_i = -1;
+    mine_dist = SHIP_SZ + 200;
+    item_i = -1;
+    item_dist = (int) VISIBILITY_DISTANCE;
+    item_imp = ROBOT_IGNORE_ITEM;
+
+    if (BIT(pl->have, OBJ_CLOAKING_DEVICE) && pl->fuel.sum > pl->fuel.l2)
+	SET_BIT(pl->used, OBJ_CLOAKING_DEVICE);
+
+    if (BIT(pl->have, ITEM_EMERGENCY_THRUST)
+	&& !BIT(pl->used, OBJ_EMERGENCY_THRUST)) {
+	Emergency_thrust(ind, 1);
+    }
+
+    if (BIT(pl->have, OBJ_DEFLECTOR) && !BIT(World.rules->mode, TIMING))
+	SET_BIT(pl->used, OBJ_DEFLECTOR);
+
+    if (pl->fuel.sum <= (BIT(World.rules->mode, TIMING) ? 0 : pl->fuel.l1)) {
+	if (!BIT(pl->status, SELF_DESTRUCT)) {
+	    SET_BIT(pl->status, SELF_DESTRUCT);
+	    pl->count = 150;
+	}
+    } else {
+	CLR_BIT(pl->status, SELF_DESTRUCT);
+    }
+
+    /* blinded by ECM. since we're not supposed to see anything,
+       put up shields and return */
+    if (pl->damaged > 0) {
+	SET_BIT(pl->used, OBJ_SHIELD);
+	if (!cloakedShield)
+	    CLR_BIT(pl->used, OBJ_CLOAKING_DEVICE);
+	return;
+    }
+
+    if (pl->fuel.sum < pl->fuel.max * 0.80) for (j = 0; j < World.NumFuels; j++) {
+	int dx, dy;
+	if (BIT(World.rules->mode, TEAM_PLAY)
+	    && teamFuel
+	    && World.fuel[j].team != pl->team) {
+	    continue;
+	}
+	dx = (int)(World.fuel[j].pix_pos.x - pl->pos.x);
+	dy = (int)(World.fuel[j].pix_pos.y - pl->pos.y);
+	/* dx = WRAP_DX(dx);
+	   dy = WRAP_DY(dy); */
+	if (sqr(dx) + sqr(dy) <= sqr(90)
+	    && World.fuel[j].fuel > REFUEL_RATE) {
+	    pl->fs = j;
+	    SET_BIT(pl->used, OBJ_REFUEL);
+	    break;
+	} else {
+	    CLR_BIT(pl->used, OBJ_REFUEL);
+	}
+    }
+
+    /* don't turn NEED_FUEL off until refueling stops */
+    if (pl->fuel.sum < (BIT(World.rules->mode, TIMING) ?
+			pl->fuel.l1 : pl->fuel.l3)) {
+	SET_BIT(my_data->longterm_mode, NEED_FUEL);
+    } else if (!BIT(pl->used, OBJ_REFUEL)) {
+	CLR_BIT(my_data->longterm_mode, NEED_FUEL);
+    }
+
+    if (BIT(World.rules->mode, TEAM_PLAY)) {
+	for (j = 0; j < World.NumTargets; j++) {
+	    if (World.targets[j].team == pl->team
+		&& World.targets[j].damage < TARGET_DAMAGE
+		&& World.targets[j].dead_time >= 0) {
+		int dx = (World.targets[j].pos.x * BLOCK_SZ + BLOCK_SZ / 2)
+			 - pl->pos.x;
+		int dy = (World.targets[j].pos.y * BLOCK_SZ + BLOCK_SZ / 2)
+			 - pl->pos.y;
+		/* dx = WRAP_DX(dx);
+		   dy = WRAP_DY(dy); */
+		if (sqr(dx) + sqr(dy) <= sqr(90)) {
+		    pl->repair_target = j;
+		    SET_BIT(pl->used, OBJ_REPAIR);
+		    break;
 		}
 	    }
 	}
     }
+
+    Robot_default_play_check_objects(ind,
+				     &item_i, &item_dist, &item_imp,
+				     &mine_i, &mine_dist);
+
+    Robot_default_play_check_lasers(ind);
 
     /* Note: Only take time to navigate if not being shot at */
     /* BD: it seems that this 'Check_robot_navigate' function caused
@@ -2011,8 +2252,9 @@ static void Robot_default_play(int ind)
     /* BD: unfortunately, this introduced a new bug. robots with large
 	shipshapes don't take off from their bases. here's an attempt to
 	fix it */
-    if (LENGTH(pl->pos.x - (World.base[pl->home_base].pos.x * BLOCK_SZ),
-	       pl->pos.y - (World.base[pl->home_base].pos.y * BLOCK_SZ)) < BLOCK_SZ) {
+    if (QUICK_LENGTH(pl->pos.x - (World.base[pl->home_base].pos.x * BLOCK_SZ),
+		     pl->pos.y - (World.base[pl->home_base].pos.y * BLOCK_SZ))
+	< BLOCK_SZ) {
 	SET_BIT(pl->status, THRUSTING);
     }
 
@@ -2039,6 +2281,13 @@ static void Robot_default_play(int ind)
 
 	if (!Detect(ind, j))
 	    continue;
+
+	if (BIT(my_data->robot_lock, LOCK_PLAYER)
+	    && my_data->robot_lock_id == ship->id) {
+	    my_data->lock_last_seen = my_data->robot_count;
+	    my_data->lock_last_pos.x = ship->pos.x;
+	    my_data->lock_last_pos.y = ship->pos.y;
+	}
 
 	dx = ship->pos.x - pl->pos.x, dx = WRAP_DX(dx);
 	dy = ship->pos.y - pl->pos.y, dy = WRAP_DY(dy);
@@ -2162,18 +2411,17 @@ static void Robot_default_play(int ind)
 	    delta_dir = MOD2(delta_dir, RES);
 	} else {
 	    delta_dir = RES;
-	    item_imp = 0;
+	    item_imp = ROBOT_IGNORE_ITEM;
 	}
-	if ((item_imp == 2 && item_dist > 4 * BLOCK_SZ)
-	    || (item_imp == 1
-		&& item_dist > 2 * BLOCK_SZ)
-	    || item_imp == 0
-	    || (delta_dir < 3 * RES / 4
-		&& delta_dir > RES / 4)) {
+	if ((item_imp == ROBOT_MUST_HAVE_ITEM && item_dist > 4 * BLOCK_SZ)
+	    || (item_imp == ROBOT_HANDY_ITEM && item_dist > 2 * BLOCK_SZ)
+	    || (item_imp == ROBOT_IGNORE_ITEM)
+	    || (delta_dir < 3 * RES / 4 && delta_dir > RES / 4)) {
 	    navigate_checked = true;
-	    if (Check_robot_target(ind,World.check[pl->check].x * BLOCK_SZ,
+	    if (Check_robot_target(ind,
+				   World.check[pl->check].x * BLOCK_SZ,
 				   World.check[pl->check].y * BLOCK_SZ,
-		 		   RM_NAVIGATE, 0)) {
+		 		   RM_NAVIGATE)) {
 		return;
 	    }
 	}
@@ -2181,14 +2429,21 @@ static void Robot_default_play(int ind)
     if (item_i >= 0
 	&& 3*enemy_dist > 2*item_dist
 	&& item_dist < 12*BLOCK_SZ
-	&& !BIT(my_data->longterm_mode, FETCH_TREASURE)) {
+	&& !BIT(my_data->longterm_mode, FETCH_TREASURE)
+	&& (!BIT(my_data->longterm_mode, NEED_FUEL)
+	    || Obj[item_i]->info == ITEM_FUEL
+	    || Obj[item_i]->info == ITEM_TANK)) {
 
-	if (item_imp != 0) {
+	if (item_imp != ROBOT_IGNORE_ITEM) {
 	    harvest_checked = true;
 	    dx = Obj[item_i]->pos.x;
+	    dx += (long)(Obj[item_i]->vel.x * (ABS(dx - pl->pos.x) /
+					my_data->robot_normal_speed));
 	    dy = Obj[item_i]->pos.y;
+	    dy += (long)(Obj[item_i]->vel.y * (ABS(dy - pl->pos.y) /
+					my_data->robot_normal_speed));
 
-	    if (Check_robot_target(ind, dx, dy, RM_HARVEST, 0)) {
+	    if (Check_robot_target(ind, dx, dy, RM_HARVEST)) {
 		return;
 	    }
 	}
@@ -2203,17 +2458,18 @@ static void Robot_default_play(int ind)
 	/*-BA Also allow for our own momentum. */
 	dx -= (long)(pl->vel.x * shoot_time);
 	dy -= (long)(pl->vel.y * shoot_time);
-	attack_level = MAX(ship->score / 8, 0);
 
-	if (Check_robot_target(ind, dx, dy, RM_ATTACK, attack_level)
-	    && !BIT(my_data->longterm_mode, FETCH_TREASURE|TARGET_KILL)) {
+	if (Check_robot_target(ind, dx, dy, RM_ATTACK)
+	    && !BIT(my_data->longterm_mode, FETCH_TREASURE
+					    |TARGET_KILL
+					    |NEED_FUEL)) {
 	    return;
 	}
     }
     if (BIT(World.rules->mode, TEAM_PLAY)
 	&& World.NumTreasures > 0
 	&& !navigate_checked
-	&& !BIT(my_data->longterm_mode, TARGET_KILL)) {
+	&& !BIT(my_data->longterm_mode, TARGET_KILL|NEED_FUEL)) {
 	navigate_checked = true;
 	if (Ball_handler(ind))
 	    return;
@@ -2222,11 +2478,15 @@ static void Robot_default_play(int ind)
 	&& !harvest_checked
 	&& item_dist < 12*BLOCK_SZ) {
 
-	if(item_imp != 0) {
+	if (item_imp != ROBOT_IGNORE_ITEM) {
 	    dx = Obj[item_i]->pos.x;
+	    dx += (long)(Obj[item_i]->vel.x * (ABS(dx - pl->pos.x) /
+					my_data->robot_normal_speed));
 	    dy = Obj[item_i]->pos.y;
+	    dy += (long)(Obj[item_i]->vel.y * (ABS(dy - pl->pos.y) /
+					my_data->robot_normal_speed));
 
-	    if (Check_robot_target(ind, dx, dy, RM_HARVEST, 0)) {
+	    if (Check_robot_target(ind, dx, dy, RM_HARVEST)) {
 		return;
 	    }
 	}
@@ -2243,117 +2503,9 @@ static void Robot_default_play(int ind)
 	return;
     }
 
-    cannon_i = -1;
-    cannon_dist = VISIBILITY_DISTANCE;
-    fuel_i = -1;
-    fuel_dist = VISIBILITY_DISTANCE;
-    target_i = -1;
-    target_dist = VISIBILITY_DISTANCE;
-
-    for (j = 0; j < World.NumCannons; j++) {
-
-	if (World.cannon[j].dead_time > 0)
-	    continue;
-
-	if ((dx = World.cannon[j].pos.x*BLOCK_SZ + BLOCK_SZ/2 - pl->pos.x,
-		dx = WRAP_DX(dx), ABS(dx)) < cannon_dist
-	    && (dy = World.cannon[j].pos.y*BLOCK_SZ+BLOCK_SZ/2-pl->pos.y,
-		dy = WRAP_DY(dy), ABS(dy)) < cannon_dist
-	    && (distance = LENGTH(dx, dy)) < cannon_dist) {
-	    cannon_i = j;
-	    cannon_dist = distance;
-	}
+    if (Robot_default_play_check_map(ind) == 1) {
+	return;
     }
-
-    for (j = 0; j < World.NumFuels; j++) {
-
-	if (World.fuel[j].fuel < 100 * FUEL_SCALE_FACT)
-	    continue;
-
-	if ((dx = (long)(World.fuel[j].pix_pos.x - pl->pos.x),
-		dx = WRAP_DX(dx), ABS(dx)) < fuel_dist
-	    && (dy = (long)(World.fuel[j].pix_pos.y - pl->pos.y),
-		dy = WRAP_DY(dy), ABS(dy)) < fuel_dist
-	    && (distance = LENGTH(dx, dy)) < fuel_dist) {
-	    if (World.block[World.fuel[j].blk_pos.x]
-			   [World.fuel[j].blk_pos.y] == FUEL) {
-		fuel_i = j;
-		fuel_dist = distance;
-	    }
-	}
-    }
-
-    for (j = 0; j < World.NumTargets; j++) {
-
-	/* Ignore dead or owned targets */
-	if (World.targets[j].dead_time > 0
-	    || pl->team == World.targets[j].team
-	    || World.teams[World.targets[j].team].NumMembers == 0)
-	    continue;
-
-	if ((dx = World.targets[j].pos.x*BLOCK_SZ + BLOCK_SZ/2 - pl->pos.x,
-		dx = WRAP_DX(dx), ABS(dx)) < target_dist
-	    && (dy = World.targets[j].pos.y*BLOCK_SZ+BLOCK_SZ/2-pl->pos.y,
-		dy = WRAP_DY(dy), ABS(dy)) < target_dist
-	    && (distance = LENGTH(dx, dy)) < target_dist) {
-	    target_i = j;
-	    target_dist = distance;
-	}
-    }
-
-    if (fuel_i >= 0
-	&& (target_dist > fuel_dist
-	    || !BIT(World.rules->mode, TEAM_PLAY))
-	&& pl->fuel.sum < pl->fuel.max * 0.80) {
-
-	fuel_checked = true;
-	dx = (long)World.fuel[fuel_i].pix_pos.x;
-	dy = (long)World.fuel[fuel_i].pix_pos.y;
-
-	SET_BIT(pl->used, OBJ_REFUEL);
-	pl->fs = fuel_i;
-
-	if (Check_robot_target(ind, dx, dy, RM_REFUEL, 0)) {
-	    return;
-	}
-    }
-    if (target_i >= 0) {
-	dx = World.targets[target_i].pos.x * BLOCK_SZ + BLOCK_SZ / 2;
-	dy = World.targets[target_i].pos.y * BLOCK_SZ + BLOCK_SZ / 2;
-
-	SET_BIT(my_data->longterm_mode, TARGET_KILL);
-	if (Check_robot_target(ind, dx, dy, RM_CANNON_KILL, 0)) {
-	    return;
-	}
-	CLR_BIT(my_data->longterm_mode, TARGET_KILL);
-    }
-    if (cannon_i >= 0) {
-
-	dx = World.cannon[cannon_i].pos.x * BLOCK_SZ + BLOCK_SZ / 2;
-	dy = World.cannon[cannon_i].pos.y * BLOCK_SZ + BLOCK_SZ / 2;
-
-	if (Check_robot_target(ind, dx, dy, RM_CANNON_KILL, 0)) {
-	    return;
-	}
-    }
-
-    if (fuel_i >= 0 && !fuel_checked && pl->fuel.sum < pl->fuel.max * 0.90) {
-
-	dx = (long)World.fuel[fuel_i].pix_pos.x;
-	dy = (long)World.fuel[fuel_i].pix_pos.y;
-
-	SET_BIT(pl->used, OBJ_REFUEL);
-	pl->fs = fuel_i;
-
-	if (Check_robot_target(ind, dx, dy, RM_REFUEL, 0))
-	    return;
-    }
-    /* Robots get free fuel?? 
-    if (pl->fuel.sum < DEFAULT_PLAYER_FUEL)
-	Add_fuel(&(pl->fuel), (int)(FUEL_SCALE_FACT * 0.02));
-    if (pl->fuel.sum < MIN_PLAYER_FUEL)
-	Add_fuel(&(pl->fuel), pl->fuel.sum - MIN_PLAYER_FUEL);
-    */
 
     if (playerShielding == 0
 	&& playerStartsShielded != 0
@@ -2387,7 +2539,6 @@ static void Robot_default_play(int ind)
 	    CLR_BIT(pl->status, THRUSTING);
 	return;
     }
-    /* must be idle */
     my_data->robot_mode = RM_ROBOT_IDLE;
     pl->turnspeed = MAX_PLAYER_TURNSPEED / 2;
     pl->turnacc = 0;

@@ -1,4 +1,4 @@
-/* $Id: guiobjects.h,v 1.1 2001/04/02 17:25:26 bertg Exp $
+/* $Id: guiobjects.h,v 1.1.1.3 2001/04/02 18:12:20 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -61,6 +61,6 @@ void Gui_paint_all_connectors_begin();
 void Gui_paint_ships_begin();
 void Gui_paint_ships_end();
 
-void Gui_paint_ship(int x, int y, int dir, int id, int cloak, int shield, int deflector, int eshield);
+void Gui_paint_ship(int x, int y, int dir, int id, int cloak, int phased, int shield, int deflector, int eshield);
 
 #endif

@@ -1,4 +1,4 @@
-/* $Id: textinterface.c,v 1.1 2001/04/02 17:25:21 bertg Exp $
+/* $Id: textinterface.c,v 1.1.1.2 2001/04/02 18:12:16 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -59,7 +59,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: textinterface.c,v 1.1 2001/04/02 17:25:21 bertg Exp $";
+    "@(#)$Id: textinterface.c,v 1.1.1.2 2001/04/02 18:12:16 bertg Exp $";
 #endif
 
 
@@ -68,6 +68,7 @@ static char sourceid[] =
 
 extern int		dgram_one_socket;	/* from datagram.c */
 extern char		hostname[];		/* my local hostname */
+
 
 
 /*

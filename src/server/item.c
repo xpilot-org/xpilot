@@ -1,4 +1,4 @@
-/* $Id: item.c,v 1.1 2001/04/02 17:26:32 bertg Exp $
+/* $Id: item.c,v 1.1.1.2 2001/04/02 18:13:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -53,7 +53,7 @@ char item_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: item.c,v 1.1 2001/04/02 17:26:32 bertg Exp $";
+    "@(#)$Id: item.c,v 1.1.1.2 2001/04/02 18:13:29 bertg Exp $";
 #endif
 
 
@@ -618,7 +618,7 @@ void Do_general_transporter(int ind, DFLOAT x, DFLOAT y, int target,
     char		msg[MSG_LEN];
     const char		*what = NULL;
     int			i;
-    int			item;
+    int			item = ITEM_FUEL;
     long		amount;
 
     /* choose item type to steal */

@@ -1,4 +1,4 @@
-/* $Id: config.c,v 1.1 2001/04/02 17:24:19 bertg Exp $
+/* $Id: config.c,v 1.1.1.3 2001/04/02 18:11:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -149,12 +149,22 @@
 #    define ZCAT_FORMAT "gzip -d -c < %s"
 #endif
 
+/*
+ * Please don't change this one.
+ */
+#ifndef CONTACTADDRESS
+#    define CONTACTADDRESS	"xpilot@xpilot.org"
+#endif
+
+
 char config_version[] = VERSION;
+
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: config.c,v 1.1 2001/04/02 17:24:19 bertg Exp $";
+    "@(#)$Id: config.c,v 1.1.1.3 2001/04/02 18:11:11 bertg Exp $";
 #endif
+
 
 char *Conf_libdir(void)
 {
@@ -237,6 +247,13 @@ char *Conf_localguru(void)
     return conf;
 }
 
+char *Conf_contactaddress(void)
+{
+    static char conf[] = CONTACTADDRESS;
+
+    return conf;
+}
+
 /* needed by server/cmdline.c */
 char conf_robotfile_string[] = ROBOTFILE;
 
@@ -259,36 +276,10 @@ char *Conf_zcat_format(void)
     return conf;
 }
 
-/*#ifndef _WINDOWS */
-#if 1
 char *Conf_sounddir(void)
 {
     static char conf[] = SOUNDDIR;
 
     return conf;
 }
-#else
-/* dick: i don't know where this came from but it doesn't build
- * p and sounds are both undefined.  sound on Windows sucks anyway */
-char *Conf_sounddir(void)
-{
-    static char snddir[1024];
-
-    if (!snddir[0]) {
-	strcpy(snddir, sounds);
-	p = strrchr(snddir, '\\');
-	if (p != NULL) {
-	    *++p = '\0';
-	} else {
-	    p = strrchr(snddir, '/');
-	    if (snddir != NULL) {
-		*++p = '\0';
-	    } else {
-		snddir[0] = '\0';
-	    }
-	}
-    }
-    return snddir;
-}
-#endif
 

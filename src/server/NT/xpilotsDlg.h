@@ -1,4 +1,4 @@
-/* $Id: xpilotsDlg.h,v 1.1 2001/04/02 16:31:11 bertg Exp $
+/* $Id: xpilotsDlg.h,v 1.1.1.1 2001/04/02 16:31:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -25,7 +25,7 @@
 /***************************************************************************\
 *  xpilotsDlg.h - The main dialog wrapper for xpilots						*
 *																			*
-*  $Id: xpilotsDlg.h,v 1.1 2001/04/02 16:31:11 bertg Exp $					*
+*  $Id: xpilotsDlg.h,v 1.1.1.1 2001/04/02 16:31:11 bertg Exp $					*
 \***************************************************************************/
 
 /////////////////////////////////////////////////////////////////////////////

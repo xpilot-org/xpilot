@@ -1,4 +1,4 @@
-/* $Id: paintradar.c,v 1.1 2001/04/02 16:29:18 bertg Exp $
+/* $Id: paintradar.c,v 1.1.1.5 2001/04/02 18:12:13 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -63,21 +63,17 @@ int	wallRadarColor;		/* Color index for walls on radar. */
 int	targetRadarColor;	/* Color index for targets on radar. */
 int	decorRadarColor;	/* Color index for decorations on radar. */
 int	radar_exposures;
-int	(*radarPlayerRectFN)	/* Function to draw player on radar */
+int	(*radarDrawRectanglePtr)	/* Function to draw player on radar */
 	(Display *disp, Drawable d, GC gc,
 	 int x, int y, unsigned width, unsigned height);
 
 
-void Paint_radar(void)
-{
-    int			i, x, y, x1, y1, xw, yw;
-    const float		xf = 256.0f / (float)Setup->width,
-			yf = (float)RadarHeight / (float)Setup->height;
-    XPoint		points[5];
+static int	slidingradar_x;	/* sliding radar offsets for windows */
+static int	slidingradar_y;
 
-    if (radar_exposures == 0) {
-	return;
-    }
+
+static void Copy_static_radar(void)
+{
 #ifndef	_WINDOWS
     if (s_radar != p_radar) {
 	/* Draw static radar onto radar */
@@ -90,38 +86,96 @@ void Paint_radar(void)
 		       radarGC, 0, 0, 256, RadarHeight);
     }
 #else
-	WinXBltPixToWin(s_radar, radar, 0, 0, 256, RadarHeight, 0, 0);
-	p_radar = radar;
+    WinXBltPixToWin(s_radar, radar, 0, 0, 256, RadarHeight, 0, 0);
+    p_radar = radar;
 #endif
+    XSetForeground(dpy, radarGC, colors[WHITE].pixel);
+}
+
+
+#ifdef	_WINDOWS
+static void Windows_copy_sliding_radar(float xf, float yf)
+{
+    slidingradar_x = (int)((pos.x * xf + 0.5) + 128) % 256;
+    slidingradar_y = (RadarHeight - (int)(pos.y * yf + 0.5) - 1 + RadarHeight/2)
+		    % RadarHeight;
+
+    /*
+     * Draw slidingradar in four chunks onto the screen.
+     */
+    WinXBltPixToWin(s_radar, radar,
+		    slidingradar_x , slidingradar_y,
+		    256-slidingradar_x, RadarHeight-slidingradar_y,
+		    0, 0);
+    WinXBltPixToWin(s_radar, radar,
+		    0, slidingradar_y,
+		    slidingradar_x, RadarHeight-slidingradar_y,
+		    256-slidingradar_x, 0);
+    WinXBltPixToWin(s_radar, radar,
+		    slidingradar_x, 1,
+		    256-slidingradar_x, slidingradar_y
+		    , 0,
+		    RadarHeight-slidingradar_y);
+    WinXBltPixToWin(s_radar, radar,
+		    0, 1,
+		    slidingradar_x, slidingradar_y,
+		    256-slidingradar_x, RadarHeight-slidingradar_y);
+    p_radar = radar;
 
     XSetForeground(dpy, radarGC, colors[WHITE].pixel);
+}
+#endif
 
-    /* Checkpoints */
+
+static void Paint_checkpoint_radar(float xf, float yf)
+{
+    int			x, y;
+    XPoint		points[5];
+
     if (BIT(Setup->mode, TIMING)) {
 	Check_pos_by_index(nextCheckPoint, &x, &y);
-	x = (int)(x * BLOCK_SZ * xf + 0.5);
-	y = RadarHeight - (int)(y * BLOCK_SZ * yf + 0.5) + DSIZE - 1;
+	x = ((int)(x * BLOCK_SZ * xf + 0.5) ) - slidingradar_x;
+	y = (RadarHeight - (int)(y * BLOCK_SZ * yf + 0.5) + DSIZE - 1) - slidingradar_y;
+	if (x <= 0) {
+	    x += 256;
+	}
+	if (y <= 0) {
+	    y += RadarHeight;
+	}
 	/* top */
-	points[0].x = x;
-	points[0].y = y;
+	points[0].x = x ;
+	points[0].y = y ;
 	/* right */
-	points[1].x = x + DSIZE;
-	points[1].y = y - DSIZE;
+	points[1].x = x + DSIZE ;
+	points[1].y = y - DSIZE ;
 	/* bottom */
-	points[2].x = x;
-	points[2].y = y - 2*DSIZE;
+	points[2].x = x ;
+	points[2].y = y - 2*DSIZE ;
 	/* left */
-	points[3].x = x - DSIZE;
-	points[3].y = y - DSIZE;
+	points[3].x = x - DSIZE ;
+	points[3].y = y - DSIZE ;
 	/* top */
-	points[4].x = x;
-	points[4].y = y;
+	points[4].x = x ;
+	points[4].y = y ;
 	XDrawLines(dpy, p_radar, radarGC,
 		   points, 5, 0);
     }
+}
+
+static void Paint_self_radar(float xf, float yf)
+{
+    int		x, y, x1, y1, xw, yw;
+
     if (selfVisible != 0 && loops % 16 < 13) {
-	x = (int)(pos.x * xf + 0.5);
-	y = RadarHeight - (int)(pos.y * yf + 0.5) - 1;
+	x = (int)(pos.x * xf + 0.5) - slidingradar_x;
+	y = RadarHeight - (int)(pos.y * yf + 0.5) - 1 - slidingradar_y;
+	if (x <= 0) {
+	    x += 256;
+	}
+	if (y <= 0) {
+	    y += RadarHeight;
+	}
+
 	x1 = (int)(x + 8 * tcos(heading));
 	y1 = (int)(y - 8 * tsin(heading));
 	XDrawLine(dpy, p_radar, radarGC,
@@ -143,34 +197,90 @@ void Paint_radar(void)
 	    }
 	}
     }
-    for (i = 0; i<num_radar; i++) {
-	int s;
-	if ((s = radar_ptr[i].size) <= 0)
+}
+
+static void Paint_objects_radar(float xf, float yf)
+{
+    int			i, x, y, xw, yw;
+
+    for (i = 0; i < num_radar; i++) {
+	int s = radar_ptr[i].size;
+
+	/* draw players from the same team in a different color. */
+	if ((s & 0x80) != 0) {
+	    if (maxColors > 4) {
+		XSetForeground(dpy, radarGC, colors[4].pixel);
+	    }
+	    s &= ~0x80;
+	}
+
+	if (s <= 0) {
 	    s = 1;
-	x = (int)(radar_ptr[i].x * xf + 0.5) - s / 2;
-	y = RadarHeight - (int)(radar_ptr[i].y * yf + 0.5) - 1 - s / 2;
-	(*radarPlayerRectFN)(dpy, p_radar, radarGC, x, y, s, s);
+	}
+	x = (int)(radar_ptr[i].x * xf + 0.5) - s / 2 - slidingradar_x;
+	y = RadarHeight - (int)(radar_ptr[i].y * yf + 0.5) - 1 - s / 2 - slidingradar_y;
+	if (x <= 0) {
+	    x += 256;
+	}
+	if (y <= 0) {
+	    y += RadarHeight;
+	}
+
+	(*radarDrawRectanglePtr)(dpy, p_radar, radarGC, x, y, s, s);
 	if (BIT(Setup->mode, WRAP_PLAY)) {
 	    xw = (x < 0) ? -256 : (x + s >= 256) ? 256 : 0;
 	    yw = (y < 0) ? -RadarHeight
 			     : (y + s >= RadarHeight) ? RadarHeight : 0;
 	    if (xw != 0) {
-		(*radarPlayerRectFN)(dpy, p_radar, radarGC,
-				     x - xw, y, s, s);
+		(*radarDrawRectanglePtr)(dpy, p_radar, radarGC,
+					 x - xw, y, s, s);
 	    }
 	    if (yw != 0) {
-		(*radarPlayerRectFN)(dpy, p_radar, radarGC,
-				     x, y - yw, s, s);
+		(*radarDrawRectanglePtr)(dpy, p_radar, radarGC,
+					 x, y - yw, s, s);
 
 		if (xw != 0) {
-		    (*radarPlayerRectFN)(dpy, p_radar, radarGC,
-					 x - xw, y - yw, s, s);
+		    (*radarDrawRectanglePtr)(dpy, p_radar, radarGC,
+					     x - xw, y - yw, s, s);
 		}
 	    }
 	}
+	XSetForeground(dpy, radarGC, colors[WHITE].pixel);
     }
-    if (num_radar)
+    if (num_radar) {
 	RELEASE(radar_ptr, num_radar, max_radar);
+    }
+}
+
+
+void Paint_radar(void)
+{
+    const float		xf = 256.0f / (float)Setup->width,
+			yf = (float)RadarHeight / (float)Setup->height;
+
+    if (radar_exposures == 0) {
+	return;
+    }
+
+    slidingradar_x = 0;
+    slidingradar_y = 0;
+
+    Copy_static_radar();
+
+#ifdef	_WINDOWS
+    if (BIT(instruments, SHOW_SLIDING_RADAR) != 0) {
+	/*
+	 * Hack to fix slidingradar in windows.
+	 */
+	Windows_copy_sliding_radar(xf, yf);
+    }
+#endif
+
+    /* Checkpoints */
+    Paint_checkpoint_radar(xf, yf);
+
+    Paint_self_radar(xf, yf);
+    Paint_objects_radar(xf, yf);
 }
 
 
@@ -189,8 +299,6 @@ void Paint_sliding_radar(void)
 	s_radar = XCreatePixmap(dpy, radar,
 				256, RadarHeight,
 				dispDepth);
-				/* not anymore since 3.3.0:
-				DefaultDepth(dpy, DefaultScreen(dpy))); */
 	p_radar = s_radar;
 	if (radar_exposures > 0) {
 	    Paint_world_radar();
@@ -201,7 +309,7 @@ void Paint_sliding_radar(void)
 	}
 	XFreePixmap(dpy, s_radar);
 	s_radar = radar;
-	p_radar = s_radar;
+	p_radar = radar;
 	if (radar_exposures > 0) {
 	    Paint_world_radar();
 	}
@@ -211,12 +319,16 @@ void Paint_sliding_radar(void)
 
 void Paint_world_radar(void)
 {
-    int			i, xi, yi, xm, ym, xp, yp = 0, xmoff, xioff;
+    int			i, xi, yi, xm, ym, xp, yp = 0;
+    int			xmoff, xioff;
     int			type, vis, damage;
     float		xs, ys;
-    int			npoint = 0, nsegment = 0, start, end, currColor, visibleColorChange;
+    int			npoint = 0, nsegment = 0;
+    int			start, end;
+    int			currColor, visibleColorChange;
     const int		max = 256;
-    u_byte		visible[256], visibleColor[256];
+    u_byte		visible[256];
+    u_byte		visibleColor[256];
     XSegment		segments[256];
     XPoint		points[256];
 
@@ -226,9 +338,10 @@ void Paint_world_radar(void)
     XSetForeground(dpy, s_radar, colors[BLACK].pixel);
     XFillRectangle(dpy, s_radar, radarGC, 0, 0, 256, RadarHeight);
 #else
-    if (s_radar == p_radar)
+    if (s_radar == p_radar) {
 	XSetPlaneMask(dpy, radarGC,
-		      AllPlanes&(~(dpl_1[0]|dpl_1[1])));
+		      AllPlanes & ~(dpl_1[0] | dpl_1[1]));
+    }
     if (s_radar != radar) {
 	/* Clear radar */
 	XSetForeground(dpy, radarGC, colors[BLACK].pixel);
@@ -237,6 +350,13 @@ void Paint_world_radar(void)
 	XClearWindow(dpy, radar);
     }
 #endif
+
+    /*
+     * Calculate an array which is later going to be indexed
+     * by map block type.  The indexing should return a true
+     * value when the map block should be visible on the radar
+     * and a false value otherwise.
+     */
     memset(visible, 0, sizeof visible);
     visible[SETUP_FILLED] = 1;
     visible[SETUP_FILLED_NO_DRAW] = 1;
@@ -259,8 +379,12 @@ void Paint_world_radar(void)
 	visible[SETUP_DECOR_RD] = 1;
     }
 
+    /*
+     * Calculate an array which returns the color to use
+     * for drawing when indexed with a map block type.
+     */
     memset(visibleColor, 0, sizeof visibleColor);
-    visibleColor[SETUP_FILLED] = 
+    visibleColor[SETUP_FILLED] =
 	visibleColor[SETUP_FILLED_NO_DRAW] =
 	visibleColor[SETUP_REC_LU] =
 	visibleColor[SETUP_REC_RU] =
@@ -275,22 +399,22 @@ void Paint_world_radar(void)
     }
     if (BIT(instruments, SHOW_DECOR)) {
 	visibleColor[SETUP_DECOR_FILLED] =
-	    visibleColor[SETUP_DECOR_LU] = 
-	    visibleColor[SETUP_DECOR_RU] = 
-	    visibleColor[SETUP_DECOR_LD] = 
+	    visibleColor[SETUP_DECOR_LU] =
+	    visibleColor[SETUP_DECOR_RU] =
+	    visibleColor[SETUP_DECOR_LD] =
 	    visibleColor[SETUP_DECOR_RD] = decorRadarColor;
     }
 
     /* The following code draws the map on the radar.  Segments and
-       points arrays are use to build lists of things to be drawn.
-       Normally the segments and points are drawn when the arrays are
-       full, but now they are also drawn when the color changes.  The
-       visibleColor array is used to determine the color to be used
-       for the given visible block type.
-
-       Another (and probably better) way to do this would be use
-       different segments and points arrays for each visible color.  */
-       
+     * points arrays are use to build lists of things to be drawn.
+     * Normally the segments and points are drawn when the arrays are
+     * full, but now they are also drawn when the color changes.  The
+     * visibleColor array is used to determine the color to be used
+     * for the given visible block type.
+     *
+     * Another (and probably better) way to do this would be use
+     * different segments and points arrays for each visible color.
+     */
     if (Setup->x >= 256) {
 	xs = (float)(256 - 1) / (Setup->x - 1);
 	ys = (float)(RadarHeight - 1) / (Setup->y - 1);
@@ -302,13 +426,17 @@ void Paint_world_radar(void)
 	    for (yi = 0; yi < Setup->y; yi++) {
 		visibleColorChange = 0;
 		type = Setup->map_data[xioff + yi];
-		if (type >= SETUP_TARGET && type < SETUP_TARGET+10)
+		if (type >= SETUP_TARGET && type < SETUP_TARGET + 10) {
 		    vis = (Target_alive(xi, yi, &damage) == 0);
-		else vis = visible[type];
+		}
+		else {
+		    vis = visible[type];
+		}
 		if (vis) {
 		    yp = (int)(yi * ys + 0.5);
 		    if (start == -1) {
-			if ((nsegment > 0 || npoint > 0) && currColor != visibleColor[type]) {
+			if ((nsegment > 0 || npoint > 0)
+			    && currColor != visibleColor[type]) {
 			    if (nsegment > 0) {
 				XDrawSegments(dpy, s_radar, radarGC,
 					      segments, nsegment);
@@ -329,11 +457,12 @@ void Paint_world_radar(void)
 #endif
 		    } else {
 			end = yp;
-			visibleColorChange = visibleColor[type] != currColor;
+			visibleColorChange = (visibleColor[type] != currColor);
 		    }
 		}
-		
-		if (start != -1 && (!vis || yi == Setup->y - 1 || visibleColorChange)) {
+
+		if (start != -1
+		    && (!vis || yi == Setup->y - 1 || visibleColorChange)) {
 		    if (end > start) {
 			segments[nsegment].x1 = xp;
 			segments[nsegment].y1 = RadarHeight - 1 - start;
@@ -389,12 +518,14 @@ void Paint_world_radar(void)
 		ym = (int)(yi * ys + 0.5);
 		type = Setup->map_data[xmoff + ym];
 		vis = visible[type];
-		if (type >= SETUP_TARGET && type < SETUP_TARGET+10)
+		if (type >= SETUP_TARGET && type < SETUP_TARGET + 10) {
 		    vis = (Target_alive(xm, ym, &damage) == 0);
+		}
 		if (vis) {
 		    yp = yi;
 		    if (start == -1) {
-			if ((nsegment > 0 || npoint > 0) && currColor != visibleColor[type]) {
+			if ((nsegment > 0 || npoint > 0)
+			    && currColor != visibleColor[type]) {
 			    if (nsegment > 0) {
 				XDrawSegments(dpy, s_radar, radarGC,
 					      segments, nsegment);
@@ -418,8 +549,9 @@ void Paint_world_radar(void)
 			visibleColorChange = visibleColor[type] != currColor;
 		    }
 		}
-		
-		if (start != -1 && (!vis || yi == RadarHeight - 1 || visibleColorChange)) {
+
+		if (start != -1
+		    && (!vis || yi == RadarHeight - 1 || visibleColorChange)) {
 		    if (end > start) {
 			segments[nsegment].x1 = xp;
 			segments[nsegment].y1 = RadarHeight - 1 - start;
@@ -475,9 +607,10 @@ void Paint_world_radar(void)
 		    points, npoint, CoordModeOrigin);
     }
 
-    if (s_radar == p_radar)
+    if (s_radar == p_radar) {
 	XSetPlaneMask(dpy, radarGC,
-		      AllPlanes&(~(dpl_2[0]|dpl_2[1])));
+		      AllPlanes & ~(dpl_2[0] | dpl_2[1]));
+    }
 
     for (i = 0;; i++) {
 	int dead_time, damage;
@@ -491,6 +624,7 @@ void Paint_world_radar(void)
     }
 }
 
+
 /*
  * Try and draw an area of the radar which represents block position
  * `xi' `yi'.  If `draw' is zero the area is cleared.
@@ -500,8 +634,9 @@ void Paint_radar_block(int xi, int yi, int color)
     float	xs, ys;
     int		xp, yp, xw, yw;
 
-    if (s_radar == p_radar)
-	XSetPlaneMask(dpy, radarGC, AllPlanes&(~(dpl_1[0]|dpl_1[1])));
+    if (s_radar == p_radar) {
+	XSetPlaneMask(dpy, radarGC, AllPlanes & ~(dpl_1[0] | dpl_1[1]));
+    }
     XSetForeground(dpy, radarGC, colors[color].pixel);
 
     if (Setup->x >= 256) {
@@ -530,8 +665,9 @@ void Paint_radar_block(int xi, int yi, int color)
 	yp = RadarHeight - 1 - yp;
 	XFillRectangle(dpy, s_radar, radarGC, xp, yp, xw+1, yw+1);
     }
-    if (s_radar == p_radar)
+    if (s_radar == p_radar) {
 	XSetPlaneMask(dpy, radarGC,
-		      AllPlanes&(~(dpl_2[0]|dpl_2[1])));
+		      AllPlanes & ~(dpl_2[0] | dpl_2[1]));
+    }
 }
 

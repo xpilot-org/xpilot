@@ -1,4 +1,4 @@
-/* $Id: winXThread.h,v 1.1 2001/04/02 16:29:52 bertg Exp $
+/* $Id: winXThread.h,v 1.1.1.1 2001/04/02 16:29:52 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -28,7 +28,7 @@
 *  XPilot specific:															*
 *  This module is an attempt at running the BitBlt in another thread.		*
 *																			*
-*  $Id: winXThread.h,v 1.1 2001/04/02 16:29:52 bertg Exp $					*
+*  $Id: winXThread.h,v 1.1.1.1 2001/04/02 16:29:52 bertg Exp $					*
 \***************************************************************************/
 
 typedef struct {

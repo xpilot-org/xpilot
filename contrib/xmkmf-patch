@@ -1,10 +1,13 @@
-$Id: xmkmf-patch,v 1.1 2001/04/02 16:25:57 bertg Exp $
+$Id: xmkmf-patch,v 1.1.1.2 2001/04/02 17:21:41 bertg Exp $
 
 This patch adds functionality to xmkmf to specify additional defines.  It
 can be used to specify your own config file to override the values
 specified in Local.config, e.g.:
 
-	xmkmf -a -DMY_CONFIG_FILE=\"My.config\"
+	xmkmf -a -DMY_CONFIG
+
+Local.config by default includes My.config, which should contain just
+the values that override.
 
 950317 <bjoerns@acm.org>
 980316 <bert@xpilot.org>

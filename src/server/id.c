@@ -1,4 +1,4 @@
-/* $Id: id.c,v 1.1 2001/04/02 16:30:24 bertg Exp $
+/* $Id: id.c,v 1.1.1.1 2001/04/02 16:30:24 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -41,7 +41,7 @@ char id_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: id.c,v 1.1 2001/04/02 16:30:24 bertg Exp $";
+    "@(#)$Id: id.c,v 1.1.1.1 2001/04/02 16:30:24 bertg Exp $";
 #endif
 
 static int		ID_queue[NUM_IDS];

@@ -1,4 +1,4 @@
-/* $Id: netserver.h,v 1.1 2001/04/02 16:30:36 bertg Exp $
+/* $Id: netserver.h,v 1.1.1.1 2001/04/02 16:30:36 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *

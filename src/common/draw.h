@@ -1,4 +1,4 @@
-/* $Id: draw.h,v 1.1 2001/04/02 16:28:20 bertg Exp $
+/* $Id: draw.h,v 1.1.1.2 2001/04/02 18:10:54 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -129,6 +129,7 @@ extern void Convert_ship_2_string(wireobj *w, char *buf, char *ext,
 				  unsigned shape_version);
 
 extern DFLOAT rfrac(void);
+
 extern int mod(int x, int y);
 
 #endif

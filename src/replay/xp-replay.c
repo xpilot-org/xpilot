@@ -1,4 +1,4 @@
-/* $Id: xp-replay.c,v 1.1 2001/04/02 16:30:11 bertg Exp $
+/* $Id: xp-replay.c,v 1.1.1.3 2001/04/02 17:48:13 bertg Exp $
  *
  * XP-Replay, playback an XPilot session.  Copyright (C) 1994-98 by
  *
@@ -84,6 +84,8 @@
 #include "items/itemHyperJump.xbm"
 #include "items/itemPhasingDevice.xbm"
 #include "items/itemLaser.xbm"
+#include "items/itemMirror.xbm"
+#include "items/itemArmor.xbm"
 #include "items/itemEmergencyThrust.xbm"
 #include "items/itemTractorBeam.xbm"
 #include "items/itemAutopilot.xbm"
@@ -341,7 +343,7 @@ static void saveStartToEndPPM(void *);
 static void saveStartToEndXPR(void *);
 
 static struct button_init {
-    char *data;
+    unsigned char *data;
     char colour;
     int width;
     int height;
@@ -1367,7 +1369,7 @@ static Atom		ProtocolAtom;
 static Atom		KillAtom;
 
 static Pixmap		itemBitmaps[NUM_ITEMS];         /* Bitmaps for the items */
-static char		*itemData[NUM_ITEMS] = {
+static unsigned char	*itemData[NUM_ITEMS] = {
     itemEnergyPack_bits,
     itemWideangleShot_bits,
     itemRearShot_bits,
@@ -1386,7 +1388,9 @@ static char		*itemData[NUM_ITEMS] = {
     itemEmergencyShield_bits,
     itemDeflector_bits,
     itemHyperJump_bits,
-    itemPhasingDevice_bits
+    itemPhasingDevice_bits,
+    itemMirror_bits,
+    itemArmor_bits
 };
 
 static XFontStruct *loadQueryFont(const char *fontName, GC gc)

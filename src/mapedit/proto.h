@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: proto.h,v 1.1 2001/04/02 16:27:54 bertg Exp $
+ * $Id: proto.h,v 1.1.1.2 2001/04/02 16:56:27 bertg Exp $
  */
 
 /*
@@ -31,7 +31,6 @@
  */
 
 /* prototypes for main.c */
-void            main(int argc, char *argv[]);
 void            SetDefaults(int argc, char *argv[]);
 void            ParseArgs(int argc, char *argv[]);
 void            ResetMap(void);

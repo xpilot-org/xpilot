@@ -1,4 +1,4 @@
-/* $Id: protoclient.h,v 1.1 2001/04/02 16:28:55 bertg Exp $
+/* $Id: protoclient.h,v 1.1.1.3 2001/04/02 18:11:48 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -48,13 +48,24 @@ extern int keys_viewer;
  */
 void List_visuals(void);
 int Colors_init(void);
+int Colors_init_block_bitmaps(void);
+void Colors_free_block_bitmaps(void);
 void Colors_cleanup(void);
+void Colors_debug(void);
+
+/*
+ * datagram.c
+ */
+int create_dgram_addr_socket(char *dotaddr, int port);
+int create_dgram_socket(int port);
+void close_dgram_socket(int fd);
 
 /*
  * default.c
  */
 extern void Parse_options(int *argcp, char **argvp, char *realName, int *port,
-			  int *my_team, int *list, int *join, int *noLocalMotd,
+			  int *my_team, int *text, int *list,
+			  int *join, int *noLocalMotd,
 			  char *nickName, char *dispName, char *shut_msg);
 extern void defaultCleanup(void);				/* memory cleanup */
 
@@ -86,15 +97,6 @@ extern int OFF(char *optval);
  */
 extern void paintdataCleanup(void);		/* memory cleanup */
 
-#ifdef	WINDOWSCALING
-extern int	scaleArray[];
-extern void	init_ScaleArray();
-#define	WINSCALE(__n)	((__n) >= 0 ? scaleArray[(__n)] : -scaleArray[-(__n)])
-#else
-#define	WINSCALE(__n)	(__n)
-#endif
-
-
 /*
  * paintobjects.c
  */
@@ -117,9 +119,31 @@ extern void Record_cleanup(void);
 extern void Record_init(char *filename);
 
 /*
+ * textinterface.c
+ */
+#ifdef CONNECTPARAM_H
+int Connect_to_server(int auto_connect, int list_servers,
+		      int auto_shutdown, char *shutdown_reason,
+		      Connect_param_t *conpar);
+int Contact_servers(int count, char **servers,
+                    int auto_connect, int list_servers,
+                    int auto_shutdown, char *shutdown_message,
+                    int find_max, int *num_found,
+                    char **server_addresses, char **server_names,
+                    Connect_param_t *conpar);
+#endif
+
+/*
  * usleep.c
  */
 extern int micro_delay(unsigned usec);
+
+/*
+ * welcome.c
+ */
+#ifdef CONNECTPARAM_H
+int Welcome_screen(Connect_param_t *conpar);
+#endif
 
 /*
  * widget.c

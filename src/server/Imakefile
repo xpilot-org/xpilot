@@ -1,6 +1,7 @@
-/* $Id: Imakefile,v 1.1 2001/04/02 16:30:27 bertg Exp $ */
+/* $Id: Imakefile,v 1.1.1.4 2001/04/02 17:48:26 bertg Exp $ */
 
 TOP=../..
+COMMON = ../common/
 
 #include "Local.config"
 
@@ -19,6 +20,9 @@ DEFS_SERVER_SOUND = -DSERVER_SOUND
 #ifdef PlockServer
 DEFS_PLOCKSERVER = -DPLOCKSERVER
 #endif
+#ifdef XPilotDevelopment
+DEFS_DEBUG = -DDEVELOPMENT
+#endif
 
 /*
  * Assemble defines and includes.
@@ -30,27 +34,30 @@ DEFS_PLOCKSERVER = -DPLOCKSERVER
  * or in the Local.config file.
  *
  */
-DEFINES = -DLOCALGURU=\"$(LOCALGURU)\" -DLIBDIR=\"$(INSTLIBDIR)/\" \
-       -DCONTACTADDRESS=\"$(CONTACTADDRESS)\" \
+DEFINES = \
        $(DEFS_LOG) $(DEFS_TURN_THRUST) $(DEFS_SILENT) $(DEFS_SERVER_SOUND) \
-       $(DEFS_PLOCKSERVER) $(DEFS_OTHER)
-INCLUDES = $(AUDIOINC) -I../common/ -I../lib/
+       $(DEFS_PLOCKSERVER) $(DEFS_OTHER) $(DEFS_DEBUG)
+INCLUDES = $(AUDIOINC) -I$(COMMON) -I../lib/
 
+# keep this variable consistent with its counterpart in ../Makefile.std
 SRCS = \
-	cmdline.c collision.c contact.c event.c frame.c id.c map.c \
-	metaserver.c netserver.c objpos.c option.c play.c player.c \
-	robot.c robotdef.c rules.c saudio.c sched.c server.c \
+	cannon.c cmdline.c collision.c command.c contact.c \
+	event.c frame.c id.c item.c \
+	map.c metaserver.c netserver.c objpos.c option.c play.c player.c \
+	robot.c robotdef.c rules.c saudio.c sched.c server.c ship.c shot.c \
 	update.c walls.c
 
+# keep this variable consistent with its counterpart in ../Makefile.std
 OBJS = \
-	cmdline.o collision.o contact.o event.o frame.o id.o map.o \
-	metaserver.o netserver.o objpos.o option.o play.o player.o \
-	robot.o robotdef.o rules.o saudio.o sched.o server.o \
+	cannon.o cmdline.o collision.o command.o contact.o \
+	event.o frame.o id.o item.o \
+	map.o metaserver.o netserver.o objpos.o option.o play.o player.o \
+	robot.o robotdef.o rules.o saudio.o sched.o server.o ship.o shot.o \
 	update.o walls.o
 
-DEPLIBS = ../common/libxpcommon.a 
+DEPLIBS = $(COMMON)libxpcommon.a 
 
 PROGRAMS = xpilots
 
-ProgramTarget(xpilots,../common/libxpcommon.a,$(MATHLIB) $(EXTRALIB))
-
+ProgramTarget(xpilots,$(COMMON)libxpcommon.a,$(MATHLIB) $(EXTRALIB))
+CtagFiles(*.[ch] $(COMMON)*.[ch])

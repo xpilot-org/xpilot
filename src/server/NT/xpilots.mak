@@ -1,4 +1,4 @@
-# Microsoft Developer Studio Generated NMAKE File, Format Version 4.20
+# Microsoft Developer Studio Generated NMAKE File, Format Version 4.10
 # ** DO NOT EDIT **
 
 # TARGTYPE "Win32 (x86) Application" 0x0101
@@ -32,9 +32,9 @@ NULL=nul
 ################################################################################
 # Begin Project
 # PROP Target_Last_Scanned "xpilots - Win32 Debug"
+CPP=cl.exe
 RSC=rc.exe
 MTL=mktyplib.exe
-CPP=cl.exe
 
 !IF  "$(CFG)" == "xpilots - Win32 Release"
 
@@ -54,12 +54,16 @@ INTDIR=.\Release
 ALL : "$(OUTDIR)\XPilot-server.exe" "$(OUTDIR)\xpilots.bsc"
 
 CLEAN : 
+	-@erase "$(INTDIR)\cannon.obj"
+	-@erase "$(INTDIR)\cannon.sbr"
 	-@erase "$(INTDIR)\checknames.obj"
 	-@erase "$(INTDIR)\checknames.sbr"
 	-@erase "$(INTDIR)\cmdline.obj"
 	-@erase "$(INTDIR)\cmdline.sbr"
 	-@erase "$(INTDIR)\collision.obj"
 	-@erase "$(INTDIR)\collision.sbr"
+	-@erase "$(INTDIR)\config.obj"
+	-@erase "$(INTDIR)\config.sbr"
 	-@erase "$(INTDIR)\ConfigDlg.obj"
 	-@erase "$(INTDIR)\ConfigDlg.sbr"
 	-@erase "$(INTDIR)\contact.obj"
@@ -74,6 +78,8 @@ CLEAN :
 	-@erase "$(INTDIR)\frame.sbr"
 	-@erase "$(INTDIR)\id.obj"
 	-@erase "$(INTDIR)\id.sbr"
+	-@erase "$(INTDIR)\item.obj"
+	-@erase "$(INTDIR)\item.sbr"
 	-@erase "$(INTDIR)\map.obj"
 	-@erase "$(INTDIR)\map.sbr"
 	-@erase "$(INTDIR)\math.obj"
@@ -108,8 +114,12 @@ CLEAN :
 	-@erase "$(INTDIR)\sched.sbr"
 	-@erase "$(INTDIR)\server.obj"
 	-@erase "$(INTDIR)\server.sbr"
+	-@erase "$(INTDIR)\ship.obj"
+	-@erase "$(INTDIR)\ship.sbr"
 	-@erase "$(INTDIR)\shipshape.obj"
 	-@erase "$(INTDIR)\shipshape.sbr"
+	-@erase "$(INTDIR)\shot.obj"
+	-@erase "$(INTDIR)\shot.sbr"
 	-@erase "$(INTDIR)\socklib.obj"
 	-@erase "$(INTDIR)\socklib.sbr"
 	-@erase "$(INTDIR)\update.obj"
@@ -152,9 +162,11 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 BSC32_FLAGS=/nologo /o"$(OUTDIR)/xpilots.bsc" 
 BSC32_SBRS= \
+	"$(INTDIR)\cannon.sbr" \
 	"$(INTDIR)\checknames.sbr" \
 	"$(INTDIR)\cmdline.sbr" \
 	"$(INTDIR)\collision.sbr" \
+	"$(INTDIR)\config.sbr" \
 	"$(INTDIR)\ConfigDlg.sbr" \
 	"$(INTDIR)\contact.sbr" \
 	"$(INTDIR)\error.sbr" \
@@ -162,6 +174,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\ExitXpilots.sbr" \
 	"$(INTDIR)\frame.sbr" \
 	"$(INTDIR)\id.sbr" \
+	"$(INTDIR)\item.sbr" \
 	"$(INTDIR)\map.sbr" \
 	"$(INTDIR)\math.sbr" \
 	"$(INTDIR)\metaserver.sbr" \
@@ -179,7 +192,9 @@ BSC32_SBRS= \
 	"$(INTDIR)\saudio.sbr" \
 	"$(INTDIR)\sched.sbr" \
 	"$(INTDIR)\server.sbr" \
+	"$(INTDIR)\ship.sbr" \
 	"$(INTDIR)\shipshape.sbr" \
+	"$(INTDIR)\shot.sbr" \
 	"$(INTDIR)\socklib.sbr" \
 	"$(INTDIR)\update.sbr" \
 	"$(INTDIR)\walls.sbr" \
@@ -202,9 +217,11 @@ LINK32_FLAGS=/nologo /subsystem:windows /incremental:no\
  /pdb:"$(OUTDIR)/XPilot-server.pdb" /machine:I386\
  /out:"$(OUTDIR)/XPilot-server.exe" 
 LINK32_OBJS= \
+	"$(INTDIR)\cannon.obj" \
 	"$(INTDIR)\checknames.obj" \
 	"$(INTDIR)\cmdline.obj" \
 	"$(INTDIR)\collision.obj" \
+	"$(INTDIR)\config.obj" \
 	"$(INTDIR)\ConfigDlg.obj" \
 	"$(INTDIR)\contact.obj" \
 	"$(INTDIR)\error.obj" \
@@ -212,6 +229,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\ExitXpilots.obj" \
 	"$(INTDIR)\frame.obj" \
 	"$(INTDIR)\id.obj" \
+	"$(INTDIR)\item.obj" \
 	"$(INTDIR)\map.obj" \
 	"$(INTDIR)\math.obj" \
 	"$(INTDIR)\metaserver.obj" \
@@ -229,7 +247,9 @@ LINK32_OBJS= \
 	"$(INTDIR)\saudio.obj" \
 	"$(INTDIR)\sched.obj" \
 	"$(INTDIR)\server.obj" \
+	"$(INTDIR)\ship.obj" \
 	"$(INTDIR)\shipshape.obj" \
+	"$(INTDIR)\shot.obj" \
 	"$(INTDIR)\socklib.obj" \
 	"$(INTDIR)\update.obj" \
 	"$(INTDIR)\walls.obj" \
@@ -263,12 +283,16 @@ INTDIR=.\Debug
 ALL : "$(OUTDIR)\xpilots.exe" "$(OUTDIR)\xpilots.bsc"
 
 CLEAN : 
+	-@erase "$(INTDIR)\cannon.obj"
+	-@erase "$(INTDIR)\cannon.sbr"
 	-@erase "$(INTDIR)\checknames.obj"
 	-@erase "$(INTDIR)\checknames.sbr"
 	-@erase "$(INTDIR)\cmdline.obj"
 	-@erase "$(INTDIR)\cmdline.sbr"
 	-@erase "$(INTDIR)\collision.obj"
 	-@erase "$(INTDIR)\collision.sbr"
+	-@erase "$(INTDIR)\config.obj"
+	-@erase "$(INTDIR)\config.sbr"
 	-@erase "$(INTDIR)\ConfigDlg.obj"
 	-@erase "$(INTDIR)\ConfigDlg.sbr"
 	-@erase "$(INTDIR)\contact.obj"
@@ -283,6 +307,8 @@ CLEAN :
 	-@erase "$(INTDIR)\frame.sbr"
 	-@erase "$(INTDIR)\id.obj"
 	-@erase "$(INTDIR)\id.sbr"
+	-@erase "$(INTDIR)\item.obj"
+	-@erase "$(INTDIR)\item.sbr"
 	-@erase "$(INTDIR)\map.obj"
 	-@erase "$(INTDIR)\map.sbr"
 	-@erase "$(INTDIR)\math.obj"
@@ -317,8 +343,12 @@ CLEAN :
 	-@erase "$(INTDIR)\sched.sbr"
 	-@erase "$(INTDIR)\server.obj"
 	-@erase "$(INTDIR)\server.sbr"
+	-@erase "$(INTDIR)\ship.obj"
+	-@erase "$(INTDIR)\ship.sbr"
 	-@erase "$(INTDIR)\shipshape.obj"
 	-@erase "$(INTDIR)\shipshape.sbr"
+	-@erase "$(INTDIR)\shot.obj"
+	-@erase "$(INTDIR)\shot.sbr"
 	-@erase "$(INTDIR)\socklib.obj"
 	-@erase "$(INTDIR)\socklib.sbr"
 	-@erase "$(INTDIR)\update.obj"
@@ -365,9 +395,11 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 BSC32_FLAGS=/nologo /o"$(OUTDIR)/xpilots.bsc" 
 BSC32_SBRS= \
+	"$(INTDIR)\cannon.sbr" \
 	"$(INTDIR)\checknames.sbr" \
 	"$(INTDIR)\cmdline.sbr" \
 	"$(INTDIR)\collision.sbr" \
+	"$(INTDIR)\config.sbr" \
 	"$(INTDIR)\ConfigDlg.sbr" \
 	"$(INTDIR)\contact.sbr" \
 	"$(INTDIR)\error.sbr" \
@@ -375,6 +407,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\ExitXpilots.sbr" \
 	"$(INTDIR)\frame.sbr" \
 	"$(INTDIR)\id.sbr" \
+	"$(INTDIR)\item.sbr" \
 	"$(INTDIR)\map.sbr" \
 	"$(INTDIR)\math.sbr" \
 	"$(INTDIR)\metaserver.sbr" \
@@ -392,7 +425,9 @@ BSC32_SBRS= \
 	"$(INTDIR)\saudio.sbr" \
 	"$(INTDIR)\sched.sbr" \
 	"$(INTDIR)\server.sbr" \
+	"$(INTDIR)\ship.sbr" \
 	"$(INTDIR)\shipshape.sbr" \
+	"$(INTDIR)\shot.sbr" \
 	"$(INTDIR)\socklib.sbr" \
 	"$(INTDIR)\update.sbr" \
 	"$(INTDIR)\walls.sbr" \
@@ -413,9 +448,11 @@ LINK32=link.exe
 LINK32_FLAGS=/nologo /subsystem:windows /incremental:yes\
  /pdb:"$(OUTDIR)/xpilots.pdb" /debug /machine:I386 /out:"$(OUTDIR)/xpilots.exe" 
 LINK32_OBJS= \
+	"$(INTDIR)\cannon.obj" \
 	"$(INTDIR)\checknames.obj" \
 	"$(INTDIR)\cmdline.obj" \
 	"$(INTDIR)\collision.obj" \
+	"$(INTDIR)\config.obj" \
 	"$(INTDIR)\ConfigDlg.obj" \
 	"$(INTDIR)\contact.obj" \
 	"$(INTDIR)\error.obj" \
@@ -423,6 +460,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\ExitXpilots.obj" \
 	"$(INTDIR)\frame.obj" \
 	"$(INTDIR)\id.obj" \
+	"$(INTDIR)\item.obj" \
 	"$(INTDIR)\map.obj" \
 	"$(INTDIR)\math.obj" \
 	"$(INTDIR)\metaserver.obj" \
@@ -440,7 +478,9 @@ LINK32_OBJS= \
 	"$(INTDIR)\saudio.obj" \
 	"$(INTDIR)\sched.obj" \
 	"$(INTDIR)\server.obj" \
+	"$(INTDIR)\ship.obj" \
 	"$(INTDIR)\shipshape.obj" \
+	"$(INTDIR)\shot.obj" \
 	"$(INTDIR)\socklib.obj" \
 	"$(INTDIR)\update.obj" \
 	"$(INTDIR)\walls.obj" \
@@ -599,12 +639,14 @@ DEP_CPP_REALL=\
 SOURCE=..\cmdline.c
 DEP_CPP_CMDLI=\
 	"..\..\common\bit.h"\
+	"..\..\common\cmw.h"\
 	"..\..\common\config.h"\
 	"..\..\common\const.h"\
 	"..\..\common\draw.h"\
 	"..\..\common\item.h"\
 	"..\..\common\keys.h"\
 	"..\..\common\NT/winNet.h"\
+	"..\..\common\portability.h"\
 	"..\..\common\version.h"\
 	"..\click.h"\
 	"..\defaults.h"\
@@ -1089,6 +1131,9 @@ BuildCmds= \
 # Begin Source File
 
 SOURCE=..\play.c
+
+!IF  "$(CFG)" == "xpilots - Win32 Release"
+
 DEP_CPP_PLAY_=\
 	"..\..\common\audio.h"\
 	"..\..\common\bit.h"\
@@ -1101,7 +1146,6 @@ DEP_CPP_PLAY_=\
 	"..\..\common\version.h"\
 	"..\click.h"\
 	"..\global.h"\
-	"..\netserver.h"\
 	"..\object.h"\
 	"..\objpos.h"\
 	"..\proto.h"\
@@ -1122,6 +1166,39 @@ BuildCmds= \
 
 "$(INTDIR)\play.sbr" : $(SOURCE) $(DEP_CPP_PLAY_) "$(INTDIR)"
    $(BuildCmds)
+
+!ELSEIF  "$(CFG)" == "xpilots - Win32 Debug"
+
+DEP_CPP_PLAY_=\
+	"..\..\common\audio.h"\
+	"..\..\common\bit.h"\
+	"..\..\common\config.h"\
+	"..\..\common\const.h"\
+	"..\..\common\keys.h"\
+	"..\..\common\version.h"\
+	"..\global.h"\
+	"..\object.h"\
+	"..\objpos.h"\
+	"..\proto.h"\
+	"..\saudio.h"\
+	"..\score.h"\
+	".\winServer.h"\
+	
+NODEP_CPP_PLAY_=\
+	"..\strcasecmp.h"\
+	
+
+BuildCmds= \
+	$(CPP) $(CPP_PROJ) $(SOURCE) \
+	
+
+"$(INTDIR)\play.obj" : $(SOURCE) $(DEP_CPP_PLAY_) "$(INTDIR)"
+   $(BuildCmds)
+
+"$(INTDIR)\play.sbr" : $(SOURCE) $(DEP_CPP_PLAY_) "$(INTDIR)"
+   $(BuildCmds)
+
+!ENDIF 
 
 # End Source File
 ################################################################################
@@ -1283,6 +1360,7 @@ DEP_CPP_RULES=\
 	"..\..\common\NT/winNet.h"\
 	"..\..\common\rules.h"\
 	"..\..\common\version.h"\
+	"..\cannon.h"\
 	"..\click.h"\
 	"..\global.h"\
 	"..\object.h"\
@@ -1455,6 +1533,7 @@ DEP_CPP_UPDAT=\
 	"..\..\common\keys.h"\
 	"..\..\common\NT/winNet.h"\
 	"..\..\common\version.h"\
+	"..\cannon.h"\
 	"..\click.h"\
 	"..\global.h"\
 	"..\object.h"\
@@ -1618,6 +1697,337 @@ DEP_CPP_CONFI=\
 
 "$(INTDIR)\ConfigDlg.sbr" : $(SOURCE) $(DEP_CPP_CONFI) "$(INTDIR)"
 
+
+# End Source File
+################################################################################
+# Begin Source File
+
+SOURCE=..\cannon.c
+
+!IF  "$(CFG)" == "xpilots - Win32 Release"
+
+DEP_CPP_CANNO=\
+	"..\..\common\audio.h"\
+	"..\..\common\bit.h"\
+	"..\..\common\config.h"\
+	"..\..\common\const.h"\
+	"..\..\common\draw.h"\
+	"..\..\common\item.h"\
+	"..\..\common\keys.h"\
+	"..\..\common\NT/winNet.h"\
+	"..\..\common\version.h"\
+	"..\cannon.h"\
+	"..\click.h"\
+	"..\global.h"\
+	"..\netserver.h"\
+	"..\object.h"\
+	"..\objpos.h"\
+	"..\proto.h"\
+	"..\saudio.h"\
+	"..\score.h"\
+	"..\walls.h"\
+	".\winServer.h"\
+	
+NODEP_CPP_CANNO=\
+	"..\strcasecmp.h"\
+	
+
+BuildCmds= \
+	$(CPP) $(CPP_PROJ) $(SOURCE) \
+	
+
+"$(INTDIR)\cannon.obj" : $(SOURCE) $(DEP_CPP_CANNO) "$(INTDIR)"
+   $(BuildCmds)
+
+"$(INTDIR)\cannon.sbr" : $(SOURCE) $(DEP_CPP_CANNO) "$(INTDIR)"
+   $(BuildCmds)
+
+!ELSEIF  "$(CFG)" == "xpilots - Win32 Debug"
+
+DEP_CPP_CANNO=\
+	"..\..\common\audio.h"\
+	"..\..\common\bit.h"\
+	"..\..\common\config.h"\
+	"..\..\common\const.h"\
+	"..\..\common\keys.h"\
+	"..\..\common\version.h"\
+	"..\cannon.h"\
+	"..\click.h"\
+	"..\global.h"\
+	"..\netserver.h"\
+	"..\object.h"\
+	"..\objpos.h"\
+	"..\proto.h"\
+	"..\saudio.h"\
+	"..\score.h"\
+	"..\walls.h"\
+	".\winServer.h"\
+	
+NODEP_CPP_CANNO=\
+	"..\strcasecmp.h"\
+	
+
+BuildCmds= \
+	$(CPP) $(CPP_PROJ) $(SOURCE) \
+	
+
+"$(INTDIR)\cannon.obj" : $(SOURCE) $(DEP_CPP_CANNO) "$(INTDIR)"
+   $(BuildCmds)
+
+"$(INTDIR)\cannon.sbr" : $(SOURCE) $(DEP_CPP_CANNO) "$(INTDIR)"
+   $(BuildCmds)
+
+!ENDIF 
+
+# End Source File
+################################################################################
+# Begin Source File
+
+SOURCE=..\shot.c
+
+!IF  "$(CFG)" == "xpilots - Win32 Release"
+
+DEP_CPP_SHOT_=\
+	"..\..\common\audio.h"\
+	"..\..\common\bit.h"\
+	"..\..\common\config.h"\
+	"..\..\common\const.h"\
+	"..\..\common\draw.h"\
+	"..\..\common\item.h"\
+	"..\..\common\keys.h"\
+	"..\..\common\NT/winNet.h"\
+	"..\..\common\version.h"\
+	"..\cannon.h"\
+	"..\click.h"\
+	"..\global.h"\
+	"..\netserver.h"\
+	"..\object.h"\
+	"..\objpos.h"\
+	"..\proto.h"\
+	"..\saudio.h"\
+	"..\score.h"\
+	".\winServer.h"\
+	
+NODEP_CPP_SHOT_=\
+	"..\strcasecmp.h"\
+	
+
+BuildCmds= \
+	$(CPP) $(CPP_PROJ) $(SOURCE) \
+	
+
+"$(INTDIR)\shot.obj" : $(SOURCE) $(DEP_CPP_SHOT_) "$(INTDIR)"
+   $(BuildCmds)
+
+"$(INTDIR)\shot.sbr" : $(SOURCE) $(DEP_CPP_SHOT_) "$(INTDIR)"
+   $(BuildCmds)
+
+!ELSEIF  "$(CFG)" == "xpilots - Win32 Debug"
+
+DEP_CPP_SHOT_=\
+	"..\..\common\audio.h"\
+	"..\..\common\bit.h"\
+	"..\..\common\config.h"\
+	"..\..\common\const.h"\
+	"..\..\common\keys.h"\
+	"..\..\common\version.h"\
+	"..\cannon.h"\
+	"..\global.h"\
+	"..\netserver.h"\
+	"..\object.h"\
+	"..\objpos.h"\
+	"..\proto.h"\
+	"..\saudio.h"\
+	"..\score.h"\
+	".\winServer.h"\
+	
+NODEP_CPP_SHOT_=\
+	"..\strcasecmp.h"\
+	
+
+BuildCmds= \
+	$(CPP) $(CPP_PROJ) $(SOURCE) \
+	
+
+"$(INTDIR)\shot.obj" : $(SOURCE) $(DEP_CPP_SHOT_) "$(INTDIR)"
+   $(BuildCmds)
+
+"$(INTDIR)\shot.sbr" : $(SOURCE) $(DEP_CPP_SHOT_) "$(INTDIR)"
+   $(BuildCmds)
+
+!ENDIF 
+
+# End Source File
+################################################################################
+# Begin Source File
+
+SOURCE=..\ship.c
+
+!IF  "$(CFG)" == "xpilots - Win32 Release"
+
+DEP_CPP_SHIP_=\
+	"..\..\common\audio.h"\
+	"..\..\common\bit.h"\
+	"..\..\common\config.h"\
+	"..\..\common\const.h"\
+	"..\..\common\draw.h"\
+	"..\..\common\item.h"\
+	"..\..\common\keys.h"\
+	"..\..\common\NT/winNet.h"\
+	"..\..\common\version.h"\
+	"..\click.h"\
+	"..\global.h"\
+	"..\netserver.h"\
+	"..\object.h"\
+	"..\objpos.h"\
+	"..\proto.h"\
+	"..\saudio.h"\
+	".\winServer.h"\
+	
+NODEP_CPP_SHIP_=\
+	"..\strcasecmp.h"\
+	
+
+BuildCmds= \
+	$(CPP) $(CPP_PROJ) $(SOURCE) \
+	
+
+"$(INTDIR)\ship.obj" : $(SOURCE) $(DEP_CPP_SHIP_) "$(INTDIR)"
+   $(BuildCmds)
+
+"$(INTDIR)\ship.sbr" : $(SOURCE) $(DEP_CPP_SHIP_) "$(INTDIR)"
+   $(BuildCmds)
+
+!ELSEIF  "$(CFG)" == "xpilots - Win32 Debug"
+
+DEP_CPP_SHIP_=\
+	"..\..\common\audio.h"\
+	"..\..\common\bit.h"\
+	"..\..\common\config.h"\
+	"..\..\common\const.h"\
+	"..\..\common\keys.h"\
+	"..\..\common\version.h"\
+	"..\global.h"\
+	"..\netserver.h"\
+	"..\object.h"\
+	"..\objpos.h"\
+	"..\proto.h"\
+	"..\saudio.h"\
+	".\winServer.h"\
+	
+NODEP_CPP_SHIP_=\
+	"..\strcasecmp.h"\
+	
+
+BuildCmds= \
+	$(CPP) $(CPP_PROJ) $(SOURCE) \
+	
+
+"$(INTDIR)\ship.obj" : $(SOURCE) $(DEP_CPP_SHIP_) "$(INTDIR)"
+   $(BuildCmds)
+
+"$(INTDIR)\ship.sbr" : $(SOURCE) $(DEP_CPP_SHIP_) "$(INTDIR)"
+   $(BuildCmds)
+
+!ENDIF 
+
+# End Source File
+################################################################################
+# Begin Source File
+
+SOURCE=..\item.c
+
+!IF  "$(CFG)" == "xpilots - Win32 Release"
+
+DEP_CPP_ITEM_=\
+	"..\..\common\audio.h"\
+	"..\..\common\bit.h"\
+	"..\..\common\config.h"\
+	"..\..\common\const.h"\
+	"..\..\common\draw.h"\
+	"..\..\common\item.h"\
+	"..\..\common\keys.h"\
+	"..\..\common\NT/winNet.h"\
+	"..\..\common\version.h"\
+	"..\cannon.h"\
+	"..\click.h"\
+	"..\global.h"\
+	"..\netserver.h"\
+	"..\object.h"\
+	"..\objpos.h"\
+	"..\proto.h"\
+	"..\saudio.h"\
+	"..\score.h"\
+	".\winServer.h"\
+	
+NODEP_CPP_ITEM_=\
+	"..\strcasecmp.h"\
+	
+
+BuildCmds= \
+	$(CPP) $(CPP_PROJ) $(SOURCE) \
+	
+
+"$(INTDIR)\item.obj" : $(SOURCE) $(DEP_CPP_ITEM_) "$(INTDIR)"
+   $(BuildCmds)
+
+"$(INTDIR)\item.sbr" : $(SOURCE) $(DEP_CPP_ITEM_) "$(INTDIR)"
+   $(BuildCmds)
+
+!ELSEIF  "$(CFG)" == "xpilots - Win32 Debug"
+
+DEP_CPP_ITEM_=\
+	"..\..\common\audio.h"\
+	"..\..\common\bit.h"\
+	"..\..\common\config.h"\
+	"..\..\common\const.h"\
+	"..\..\common\keys.h"\
+	"..\..\common\version.h"\
+	"..\cannon.h"\
+	"..\global.h"\
+	"..\netserver.h"\
+	"..\object.h"\
+	"..\objpos.h"\
+	"..\proto.h"\
+	"..\saudio.h"\
+	"..\score.h"\
+	".\winServer.h"\
+	
+NODEP_CPP_ITEM_=\
+	"..\strcasecmp.h"\
+	
+
+BuildCmds= \
+	$(CPP) $(CPP_PROJ) $(SOURCE) \
+	
+
+"$(INTDIR)\item.obj" : $(SOURCE) $(DEP_CPP_ITEM_) "$(INTDIR)"
+   $(BuildCmds)
+
+"$(INTDIR)\item.sbr" : $(SOURCE) $(DEP_CPP_ITEM_) "$(INTDIR)"
+   $(BuildCmds)
+
+!ENDIF 
+
+# End Source File
+################################################################################
+# Begin Source File
+
+SOURCE=..\..\common\config.c
+DEP_CPP_CONFIG=\
+	"..\..\common\config.h"\
+	"..\..\common\version.h"\
+	
+
+BuildCmds= \
+	$(CPP) $(CPP_PROJ) $(SOURCE) \
+	
+
+"$(INTDIR)\config.obj" : $(SOURCE) $(DEP_CPP_CONFIG) "$(INTDIR)"
+   $(BuildCmds)
+
+"$(INTDIR)\config.sbr" : $(SOURCE) $(DEP_CPP_CONFIG) "$(INTDIR)"
+   $(BuildCmds)
 
 # End Source File
 # End Target

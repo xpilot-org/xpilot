@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: defaults.h,v 1.1 2001/04/02 16:28:11 bertg Exp $
+ * $Id: defaults.h,v 1.1.1.2 2001/04/02 17:24:04 bertg Exp $
  */
 
 /* defaults
@@ -44,7 +44,7 @@
 
 #define PREF_X                -1
 #define PREF_Y                -1
-#define PREF_WIDTH            1024
+#define PREF_WIDTH            1500 /*1024*/
 #define PREF_HEIGHT           860
 #define PREF_BTN_WIDTH        60
 #define PREF_BTN_HEIGHT       18

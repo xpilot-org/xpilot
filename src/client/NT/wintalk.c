@@ -1,4 +1,4 @@
-/* $Id: wintalk.c,v 1.1 2001/04/02 17:25:32 bertg Exp $
+/* $Id: wintalk.c,v 1.1.1.1 2001/04/02 17:25:32 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -42,7 +42,7 @@ char talk_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: wintalk.c,v 1.1 2001/04/02 17:25:32 bertg Exp $";
+    "@(#)$Id: wintalk.c,v 1.1.1.1 2001/04/02 17:25:32 bertg Exp $";
 #endif
 
 

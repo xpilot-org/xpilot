@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 1.1 2001/04/02 16:30:23 bertg Exp $
+/* $Id: proto.h,v 1.1.1.5 2001/04/02 18:13:13 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -96,7 +96,7 @@ void Make_table(void);
  * Prototypes for cmdline.c
  */
 int Parse_list(int *index, char *buf);
-void Parser(int argc, char **argv);
+int Parser(int argc, char **argv);
 int Tune_option(char *opt, char *val);
 
 /*
@@ -116,19 +116,23 @@ void Free_shots(void);
 void Tank_handle_detach(player*);
 void Add_fuel(pl_fuel_t*, long);
 void Update_tanks(pl_fuel_t *);
-void Place_item(int type, player *pl);
+void Place_item(int type, int ind);
+void Tractor_beam(int ind);
+void General_tractor_beam(int ind, DFLOAT x, DFLOAT y,
+			  int items, int target, bool pressor);
 void Place_mine(int ind);
 void Place_moving_mine(int ind);
-void Place_general_mine(int ind, long status, DFLOAT x, DFLOAT y,
+void Place_general_mine(int ind, u_short team, long status, DFLOAT x, DFLOAT y,
   			DFLOAT vx, DFLOAT vy, modifiers mods);
 void Detonate_mines(int ind);
-void Cannon_fire(int ind, int j);
 char *Describe_shot(int type, long status, modifiers mods, int hit);
 void Fire_ecm(int ind);
+void Fire_general_ecm(int ind, u_short team, DFLOAT x, DFLOAT y);
 void Move_ball(int ind);
 void Fire_shot(int ind, int type, int dir);
-void Fire_general_shot(int ind, DFLOAT x, DFLOAT y, int type, int dir,
-		       DFLOAT speed, modifiers mods);
+void Fire_general_shot(int ind, u_short team, bool cannon, DFLOAT x, DFLOAT y,
+		       int type, int dir, DFLOAT speed, modifiers mods,
+		       int target);
 void Fire_normal_shots(int ind);
 void Fire_main_shot(int ind, int type, int dir);
 void Fire_shot(int ind, int type, int dir);
@@ -139,15 +143,22 @@ void Fire_right_rshot(int ind, int type, int dir, int gun);
 void Make_treasure_ball(int treasure);
 int Punish_team(int ind, int t_destroyed, int t_target);
 void Delete_shot(int ind);
-void do_transporter(player *pl);
+void Fire_laser(int ind);
+void Fire_general_laser(int ind, u_short team, DFLOAT x, DFLOAT y, int dir,
+			modifiers mods);
+void Do_deflector(int ind);
+void Do_transporter(int ind);
+void Do_general_transporter(int ind, DFLOAT x, DFLOAT y, int target,
+			    int *item, long *amount);
 void do_hyperjump(player *pl);
-void do_lose_item(player *pl);
+void do_lose_item(int ind);
 void Move_smart_shot(int ind);
 void Move_mine(int ind);
 void Make_debris(
 	    /* pos.x, pos.y   */ DFLOAT  x,          DFLOAT y,
 	    /* vel.x, vel.y   */ DFLOAT  velx,       DFLOAT vely,
 	    /* owner id       */ int    id,
+	    /* owner team     */ u_short team,
 	    /* type           */ int    type,
 	    /* mass           */ DFLOAT  mass,
 	    /* status         */ long   status,
@@ -162,6 +173,7 @@ void Make_wreckage(
 	    /* pos.x, pos.y   */ DFLOAT x,          DFLOAT y,
 	    /* vel.x, vel.y   */ DFLOAT velx,       DFLOAT vely,
 	    /* owner id       */ int    id,
+	    /* owner team     */ u_short team,
 	    /* min,max mass   */ DFLOAT min_mass,   DFLOAT max_mass,
 	    /* total mass     */ DFLOAT total_mass,
 	    /* status         */ long   status,
@@ -173,8 +185,26 @@ void Make_wreckage(
 	    );
 void Explode(int ind);
 void Explode_fighter(int ind);
-void Throw_items(player*);
+void Throw_items(int ind);
 void Detonate_items(int ind);
+void add_temp_wormholes(int xin, int yin, int xout, int yout, int ind);
+void remove_temp_wormhole(int ind);
+
+/*
+ * Prototypes for cannon.c
+ */
+void Cannon_init(int ind);
+void Cannon_add_item(int ind, int item, int amount);
+void Cannon_throw_items(int ind);
+void Cannon_check_fire(int ind);
+int Cannon_select_weapon(int ind);
+void Cannon_aim(int ind, int weapon, int *target, int *dir);
+void Cannon_fire(int ind, int weapon, int target, int dir);
+
+/*
+ * Prototypes for command.c
+ */
+void Handle_player_command(player *pl, char *cmd);
 
 /*
  * Prototypes for player.c
@@ -184,10 +214,12 @@ void Go_home(int ind);
 void Compute_sensor_range(player *);
 void Player_add_tank(int ind, long tank_fuel);
 void Player_remove_tank(int ind, int which_tank);
+void Player_hit_armor(int ind);
 int Init_player(int ind, wireobj *ship);
 void Alloc_players(int number);
 void Free_players(void);
 void Update_score_table(void);
+void Reset_all_players(void);
 void Check_team_members(int);
 void Check_team_treasures(int);
 void Compute_game_status(void);
@@ -195,6 +227,9 @@ void Delete_player(int ind);
 void Detach_ball(int ind, int ball);
 void Kill_player(int ind);
 void Player_death_reset(int ind);
+void Team_game_over(int winning_team, const char *reason);
+void Individual_game_over(int winner);
+void Race_game_over(void);
 
 /*
  * Prototypes for robot.c
@@ -215,6 +250,7 @@ void Robot_message(int ind, const char *message);
  * Prototypes for rules.c
  */
 void Tune_item_probs(void);
+void Tune_item_packs(void);
 void Set_initial_resources(void);
 void Set_world_items(void);
 void Set_world_rules(void);
@@ -240,6 +276,8 @@ void Contact_cleanup(void);
 int Contact_init(void);
 void Contact(int fd, void *arg);
 void Queue_loop(void);
+int Queue_advance_player(char *name, char *msg);
+int Queue_show_list(char *msg);
 void Set_deny_hosts(void);
 
 /*
