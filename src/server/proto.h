@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.32 2001/11/28 17:23:50 kimiko Exp $
+/* $Id: proto.h,v 5.33 2001/11/29 20:31:36 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -364,6 +364,7 @@ int Get_option_value(const char *name, char *value, unsigned size);
 bool parseDefaultsFile(const char *filename);
 bool parsePasswordFile(const char *filename);
 bool parseMapFile(const char *filename);
+void expandKeyword(const char *keyword);
 
 /*
  * Prototypes for laser.c

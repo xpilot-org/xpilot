@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 5.15 2001/11/29 14:48:12 bertg Exp $
+/* $Id: parser.c,v 5.16 2001/11/29 20:31:36 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -43,6 +43,7 @@
 #include "portability.h"
 #include "checknames.h"
 #include "commonproto.h"
+#include "list.h"
 
 
 char parser_version[] = VERSION;
@@ -353,6 +354,7 @@ bool Parser(int argc, char **argv)
     bool		status;
     char		*fname;
     option_desc		*desc;
+    list_t		expand_list = NULL;
 
     if (Init_options() == FALSE) {
 	return FALSE;
@@ -380,19 +382,39 @@ bool Parser(int argc, char **argv)
 		}
 		else {
 		    if (i + 1 == argc) {
-			errno = 0;
-			error("Option '%s' needs an argument",
-			      desc->commandLineOption);
+			warn("Option '%s' needs an argument", argv[i]);
 		    }
 		    else {
-			Option_set_value(desc->name, argv[++i], 1, OPT_COMMAND);
+			i++;
+			Option_set_value(desc->name, argv[i], 1, OPT_COMMAND);
 		    }
 		}
-		continue;
+	    }
+	    else if (!strcmp(argv[i], "-expand")) {
+		if (i + 1 == argc) {
+		    warn("Option '%s' needs an argument", argv[i]);
+		}
+		else {
+		    char *expand_keyword = argv[i+1];
+		    i++;
+		    if (expand_list == NULL) {
+			expand_list = List_new();
+			if (expand_list == NULL) {
+			    fatal("Not enough memory for -expand");
+			}
+		    }
+		    if (List_push_back(expand_list, expand_keyword) == NULL) {
+			fatal("Not enough memory for -expand");
+		    }
+		}
+	    }
+	    else {
+		warn("Unknown option '%s'", argv[i]);
 	    }
 	}
-	errno = 0;
-	error("Unknown option '%s'", argv[i]);
+	else {
+	    warn("Unknown option '%s'", argv[i]);
+	}
     }
 
     /*
@@ -417,6 +439,9 @@ bool Parser(int argc, char **argv)
 
     /*
      * Read map file if map data not found yet.
+     *
+     * If "mapFileName" is defined and it is not equal to "wild"
+     * then read it's contents from file.  Else read a default map.
      */
     if (!(fname = Option_get_value("mapData", NULL))) {
 	if ((fname = Option_get_value("mapFileName", NULL)) != NULL) {
@@ -436,7 +461,25 @@ bool Parser(int argc, char **argv)
 	}
     }
 
+    /*
+     * Expand any "expand" arguments.
+     */
+    if (expand_list != NULL) {
+	char *expand_name;
+	while ((expand_name = (char *) List_pop_front(expand_list)) != NULL) {
+	    expandKeyword(expand_name);
+	}
+	List_delete(expand_list);
+    }
+
+    /*
+     * Parse the options database and `internalise' it.
+     */
     Options_parse();
+
+    /*
+     * Construct the World structure from the options.
+     */
     status = Grok_map();
 
     return status;
