@@ -298,6 +298,10 @@ SOURCE=.\winBitmap.c
 # End Source File
 # Begin Source File
 
+SOURCE=.\winConfig.c
+# End Source File
+# Begin Source File
+
 SOURCE=.\winXThread.c
 # End Source File
 # Begin Source File
@@ -500,6 +504,10 @@ SOURCE=.\winAudio.h
 # Begin Source File
 
 SOURCE=.\winBitmap.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\winConfig.h
 # End Source File
 # Begin Source File
 
