@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.15 2001/05/21 07:58:24 bertg Exp $
+/* $Id: object.h,v 5.16 2001/05/21 10:54:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -179,8 +179,6 @@ typedef struct _cell_node cell_node;
 struct _cell_node {
     cell_node		*next;
     cell_node		*prev;
-    struct _object	*obj;
-    cell_node		*head;
 };
 
 
