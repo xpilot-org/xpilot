@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.12 2001/05/17 17:01:19 bertg Exp $
+/* $Id: object.h,v 5.13 2001/05/18 21:37:54 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -180,18 +180,17 @@ struct _objposition {
     ipos		prevpos;	/* previous position */		\
     vector		vel;		/* speed in x,y */		\
     vector		acc;		/* acceleration in x,y */	\
-    DFLOAT		max_speed;	/* speed limitation */		\
     DFLOAT		mass;		/* mass in unigrams */		\
-    int			type;		/* one bit of OBJ_XXX */	\
-    long		info;		/* Miscellaneous info */	\
     long		life;		/* No of ticks left to live */	\
-    int			count;		/* Misc timings */		\
     long		status;		/* gravity, etc. */		\
+    int			type;		/* one bit of OBJ_XXX */	\
+    int			count;		/* Misc timings */		\
     modifiers		mods;		/* Modifiers to this object */	\
 /* up to here all object types are the same as all player types. */
 
 #define OBJECT_EXTEND	\
     object		*cell_list;	/* cell lookup list */		\
+    long		info;		/* Miscellaneous info */	\
     long		fuselife;	/* fuse duration ticks */	\
     int			pl_range;	/* distance for collision */	\
     int			pl_radius;	/* distance for hit */		\
@@ -241,6 +240,7 @@ struct _mineobject {
 
 
 #define MISSILE_EXTEND		\
+    DFLOAT		max_speed;	/* speed limitation */		\
     DFLOAT		turnspeed;	/* how fast to turn */
 /* up to here all missiles types are the same. */
 
