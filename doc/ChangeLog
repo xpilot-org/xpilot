@@ -3,6 +3,13 @@
 ====                         XPilot Change Log                             ====
 ===============================================================================
 
+This is a summary of changes of release 4.5.3 compared to release 4.5.2.
+
+Fixed a bug which caused paused players to become unpaused at end
+of round reset.
+
+===============================================================================
+
 This is a summary of changes of release 4.5.2 compared to release 4.5.1.
 
 The IP address of the primary meta server was changed because
@@ -1741,6 +1748,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.72 2002/04/13 18:30:48 bertg Exp $
+==== $Id: ChangeLog,v 5.73 2002/04/20 12:36:10 bertg Exp $
 ===============================================================================
 
