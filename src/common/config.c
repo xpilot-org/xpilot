@@ -1,4 +1,4 @@
-/* $Id: config.c,v 5.4 2001/05/08 20:41:22 bertg Exp $
+/* $Id: config.c,v 5.5 2001/05/27 14:27:45 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -162,8 +162,7 @@ char *Conf_mapdir(void)
     return conf;
 }
 
-/* needed by server/cmdline.c */
-char conf_default_map_string[] = DEFAULT_MAP;
+static char conf_default_map_string[] = DEFAULT_MAP;
 
 char *Conf_default_map(void)
 {
@@ -236,8 +235,7 @@ char *Conf_contactaddress(void)
     return conf;
 }
 
-/* needed by server/cmdline.c */
-char conf_robotfile_string[] = ROBOTFILE;
+static char conf_robotfile_string[] = ROBOTFILE;
 
 char *Conf_robotfile(void)
 {
