@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.49 2002/01/27 22:58:55 kimiko Exp $
+/* $Id: cmdline.c,v 5.50 2002/03/17 13:25:13 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -185,6 +185,8 @@ DFLOAT		explosionKillScoreMult;
 DFLOAT		shoveKillScoreMult;
 DFLOAT		crashScoreMult;
 DFLOAT		mineScoreMult;
+DFLOAT		suicideScoreMult;
+DFLOAT		unownedKillScoreMult;
 DFLOAT		asteroidPoints;
 DFLOAT		cannonPoints;
 DFLOAT		asteroidMaxScore;
@@ -2204,6 +2206,27 @@ static option_desc options[] = {
         valReal,
         tuner_dummy,
         "Multiplication factor to scale score for mine hits.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"suicideScoreMult",
+	"suicideScoreMult",
+	"0.5",
+	&suicideScoreMult,
+	valReal,
+	tuner_dummy,
+	"Multiplication factor to scale score for suicides.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"unownedKillScoreMult",
+	"unownedKillScoreMult",
+	"0.5",
+	&unownedKillScoreMult,
+	valReal,
+	tuner_dummy,
+	"Multiplication factor to scale score for being killed by asteroids\n"
+	"or other objects without an owner.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
