@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.25 2002/03/17 21:18:27 kimiko Exp $
+/* $Id: update.c,v 5.26 2002/03/20 19:18:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -690,11 +690,12 @@ void Update_objects(void)
 		Go_home(i);
 	    }
 	    if (BIT(pl->status, SELF_DESTRUCT)) {
-		DFLOAT sc = Rate(0, pl->score) * selfKillScoreMult;
+		/* still waiting for that selfDestructScoreMult option.
+		DFLOAT sc = Rate(0, pl->score) * selfDestructScoreMult;
 		SCORE(GetInd[pl->id], -sc,
 		      OBJ_X_IN_BLOCKS(pl),
 		      OBJ_Y_IN_BLOCKS(pl),
-		      "Self-Destruct");
+		      "Self-Destruct"); */
 		SET_BIT(pl->status, KILLED);
 		sprintf(msg, "%s has committed suicide.", pl->name);
 		Set_message(msg);
