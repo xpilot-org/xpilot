@@ -32,6 +32,9 @@ Guido Koopman submitted a patch which allows use of balls in race mode:
     race, the balls owned by that player are disowned, but not destroyed.
     That way, other players can still use those balls in the race.
 
+Jarno van der Kolk submitted a patch which adds replay recording for Windows:
+    This patch allows the Windowsclient to make xpr-recordings too.
+
 ===============================================================================
 
 This is a summary of changes of release 4.4.2 compared to release 4.4.1.
@@ -1540,6 +1543,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.40 2001/10/14 08:27:32 gkoopman Exp $
+==== $Id: ChangeLog,v 5.41 2001/10/19 17:52:56 bertg Exp $
 ===============================================================================
 

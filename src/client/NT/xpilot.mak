@@ -98,8 +98,8 @@ CLEAN :
 	-@erase "$(INTDIR)\query.sbr"
 	-@erase "$(INTDIR)\randommt.obj"
 	-@erase "$(INTDIR)\randommt.sbr"
-	-@erase "$(INTDIR)\RecordDummy.obj"
-	-@erase "$(INTDIR)\RecordDummy.sbr"
+	-@erase "$(INTDIR)\record.obj"
+	-@erase "$(INTDIR)\record.sbr"
 	-@erase "$(INTDIR)\shipshape.obj"
 	-@erase "$(INTDIR)\shipshape.sbr"
 	-@erase "$(INTDIR)\sim.obj"
@@ -245,7 +245,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\xpilot.sbr" \
 	"$(INTDIR)\BSString.sbr" \
 	"$(INTDIR)\MainFrm.sbr" \
-	"$(INTDIR)\RecordDummy.sbr" \
+	"$(INTDIR)\record.sbr" \
 	"$(INTDIR)\Splash.sbr" \
 	"$(INTDIR)\TalkWindow.sbr" \
 	"$(INTDIR)\winAbout.sbr" \
@@ -316,7 +316,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\xpilot.obj" \
 	"$(INTDIR)\BSString.obj" \
 	"$(INTDIR)\MainFrm.obj" \
-	"$(INTDIR)\RecordDummy.obj" \
+	"$(INTDIR)\record.obj" \
 	"$(INTDIR)\Splash.obj" \
 	"$(INTDIR)\TalkWindow.obj" \
 	"$(INTDIR)\winAbout.obj" \
@@ -436,8 +436,8 @@ CLEAN :
 	-@erase "$(INTDIR)\query.sbr"
 	-@erase "$(INTDIR)\randommt.obj"
 	-@erase "$(INTDIR)\randommt.sbr"
-	-@erase "$(INTDIR)\RecordDummy.obj"
-	-@erase "$(INTDIR)\RecordDummy.sbr"
+	-@erase "$(INTDIR)\record.obj"
+	-@erase "$(INTDIR)\record.sbr"
 	-@erase "$(INTDIR)\shipshape.obj"
 	-@erase "$(INTDIR)\shipshape.sbr"
 	-@erase "$(INTDIR)\sim.obj"
@@ -585,7 +585,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\xpilot.sbr" \
 	"$(INTDIR)\BSString.sbr" \
 	"$(INTDIR)\MainFrm.sbr" \
-	"$(INTDIR)\RecordDummy.sbr" \
+	"$(INTDIR)\record.sbr" \
 	"$(INTDIR)\Splash.sbr" \
 	"$(INTDIR)\TalkWindow.sbr" \
 	"$(INTDIR)\winAbout.sbr" \
@@ -656,7 +656,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\xpilot.obj" \
 	"$(INTDIR)\BSString.obj" \
 	"$(INTDIR)\MainFrm.obj" \
-	"$(INTDIR)\RecordDummy.obj" \
+	"$(INTDIR)\record.obj" \
 	"$(INTDIR)\Splash.obj" \
 	"$(INTDIR)\TalkWindow.obj" \
 	"$(INTDIR)\winAbout.obj" \
@@ -763,8 +763,8 @@ CLEAN :
 	-@erase "$(INTDIR)\query.sbr"
 	-@erase "$(INTDIR)\randommt.obj"
 	-@erase "$(INTDIR)\randommt.sbr"
-	-@erase "$(INTDIR)\RecordDummy.obj"
-	-@erase "$(INTDIR)\RecordDummy.sbr"
+	-@erase "$(INTDIR)\record.obj"
+	-@erase "$(INTDIR)\record.sbr"
 	-@erase "$(INTDIR)\shipshape.obj"
 	-@erase "$(INTDIR)\shipshape.sbr"
 	-@erase "$(INTDIR)\sim.obj"
@@ -910,7 +910,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\xpilot.sbr" \
 	"$(INTDIR)\BSString.sbr" \
 	"$(INTDIR)\MainFrm.sbr" \
-	"$(INTDIR)\RecordDummy.sbr" \
+	"$(INTDIR)\record.sbr" \
 	"$(INTDIR)\Splash.sbr" \
 	"$(INTDIR)\TalkWindow.sbr" \
 	"$(INTDIR)\winAbout.sbr" \
@@ -981,7 +981,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\xpilot.obj" \
 	"$(INTDIR)\BSString.obj" \
 	"$(INTDIR)\MainFrm.obj" \
-	"$(INTDIR)\RecordDummy.obj" \
+	"$(INTDIR)\record.obj" \
 	"$(INTDIR)\Splash.obj" \
 	"$(INTDIR)\TalkWindow.obj" \
 	"$(INTDIR)\winAbout.obj" \
@@ -1168,6 +1168,11 @@ SOURCE=..\query.c
 	$(CPP) $(CPP_PROJ) $(SOURCE)
 
 
+SOURCE=..\record.c
+
+"$(INTDIR)\record.obj"	"$(INTDIR)\record.sbr" : $(SOURCE) "$(INTDIR)"
+
+
 SOURCE=..\sim.c
 
 "$(INTDIR)\sim.obj"	"$(INTDIR)\sim.sbr" : $(SOURCE) "$(INTDIR)"
@@ -1242,11 +1247,6 @@ SOURCE=.\BSString.cpp
 SOURCE=.\MainFrm.cpp
 
 "$(INTDIR)\MainFrm.obj"	"$(INTDIR)\MainFrm.sbr" : $(SOURCE) "$(INTDIR)"
-
-
-SOURCE=.\RecordDummy.c
-
-"$(INTDIR)\RecordDummy.obj"	"$(INTDIR)\RecordDummy.sbr" : $(SOURCE) "$(INTDIR)"
 
 
 SOURCE=.\Splash.cpp

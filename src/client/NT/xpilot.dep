@@ -393,6 +393,24 @@
 	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
 	
 
+..\record.c : \
+	"..\..\common\NT\winX.h"\
+	"..\..\common\NT\winX_.h"\
+	"..\version.h"
+	"..\config.h"
+	"..\error.h"
+	"..\const.h"
+	"..\client.h"
+	"..\paint.h"
+	"..\setup.h"
+	"..\record.h"
+	"..\recordfmt.h"
+	"..\xpmread.h"
+	"..\commonproto.h"
+	"..\xinit.h"
+	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
+	
+
 ..\talkmacros.c : \
 	"..\..\common\bit.h"\
 	"..\..\common\commonproto.h"\
@@ -601,12 +619,6 @@
 	".\stdafx.h"\
 	".\winXXPilot.h"\
 	".\XPilotNT.h"\
-	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
-	
-
-.\RecordDummy.c : \
-	"..\..\common\NT\winX.h"\
-	"..\record.h"\
 	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
 	
 

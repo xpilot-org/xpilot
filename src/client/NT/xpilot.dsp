@@ -224,6 +224,10 @@ SOURCE=..\query.c
 # End Source File
 # Begin Source File
 
+SOURCE=..\record.c
+# End Source File
+# Begin Source File
+
 SOURCE=..\sim.c
 # End Source File
 # Begin Source File
@@ -285,6 +289,7 @@ SOURCE=.\MainFrm.cpp
 # Begin Source File
 
 SOURCE=.\RecordDummy.c
+# PROP Exclude_From_Build 1
 # End Source File
 # Begin Source File
 
