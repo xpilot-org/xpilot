@@ -1,20 +1,4 @@
-Hi priority:
-------------
-- Use correct visual for different displays
-- Wrap-around doesn't work correctly.
+$Id: TODO,v 1.7 1993/04/16 12:21:29 bjoerns Exp $
 
-Medium priority:
-----------------
-- The collision detection is a mess, WallCollide() should call Landing()
-  if the object is a player.
-
-Low priority:
-----------------
-- Give special items weight (done?)
-- Graphical help window (should be cleaned up)
-- Radar should draw real blocks, not just pixels
-
-Limbo priorit:
---------------
-- Use mouse for navigation ( This is a key game :) )
+Client-serverize the game in C++.
 
