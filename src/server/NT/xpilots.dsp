@@ -525,6 +525,14 @@ SOURCE=..\..\common\NT\winNet.h
 SOURCE=..\..\common\NT\wsockerrs.c
 # End Source File
 # End Group
+# Begin Source File
+
+SOURCE=..\alliance.c
+# End Source File
+# Begin Source File
+
+SOURCE=..\showtime.c
+# End Source File
 # End Group
 # Begin Group "Resource Files"
 
