@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.35 2001/10/14 08:19:21 gkoopman Exp $
+/* $Id: cmdline.c,v 5.36 2001/11/10 20:04:55 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1635,7 +1635,8 @@ static option_desc options[] = {
 	&scoreTableFileName,
 	valString,
 	tuner_none,
-	"The filename for the score table to be dumped to.\n",
+	"The filename for the score table to be dumped to.\n"
+	"This is a placeholder option which doesn't do anything.\n",
 	OPT_COMMAND | OPT_DEFAULTS
     },
     {
