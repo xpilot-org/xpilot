@@ -169,6 +169,23 @@ received will hardly ever be larger than one kilobyte.  What happens
 when a player is near a very large number of objects is that at most
 the 500 objects closest to the player are transmitted over the network.
 
+The option parser internals have been overhauled.  Now for each option we
+can specify from which sources it can be set (command line, defaults file,
+or the map file).  And we can control which options can be seen by clients.
+
+When an option list was requested options with type valSec or valPerSec
+were not corrected for FPS.  This made them look very different from
+their values in the map file.  This has now been fixed.
+
+Now a few options are not listed when a client requests to see
+the list of server options.  These include: robotFile, mapFileName,
+defaultsFileName, scoreTableFileName, and password.
+
+Added a -motdFileName server option.  This option specifies which
+file to use for the MOTD which is displayed when clients join.
+Its default value is determined at compile time, or gotten from
+the environment variable XPILOTSERVERMOTD.
+
 ===============================================================================
 
 This is a summary of changes of release 4.3.2 compared to release 4.3.1.
@@ -1332,6 +1349,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.18 2001/05/22 20:19:51 bertg Exp $
+==== $Id: ChangeLog,v 5.19 2001/05/27 14:30:10 bertg Exp $
 ===============================================================================
 
