@@ -1,4 +1,4 @@
-/* $Id: cell.c,v 1.7 2001/05/21 22:00:31 bertg Exp $
+/* $Id: cell.c,v 1.8 2001/05/24 12:37:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -44,9 +44,6 @@
 
 /* we only search for objects which are at most 28 blocks away. */
 #define MAX_CELL_DIST		28
-#define CELL_DIST_WIDTH		(MAX_CELL_DIST + 1 + MAX_CELL_DIST)
-#define CELL_DIST_HEIGHT	(MAX_CELL_DIST + 1 + MAX_CELL_DIST)
-#define CELL_DIST_SIZE		(CELL_DIST_WIDTH * CELL_DIST_HEIGHT)
 
 /* sqrt(2) */
 #undef SQRT2
@@ -70,6 +67,7 @@ struct cell_offset_ {
 static cell_node **Cells;
 static int object_node_offset;
 static cell_dist_t *cell_dist;
+static int cell_dist_size;
 
 
 static void Free_cell_dist(void)
@@ -105,19 +103,28 @@ static void Init_cell_dist(void)
 {
     cell_dist_t	*dists;
     int		x, y;
-
+    int		cell_dist_width;
+    int		cell_dist_height;
+    int		cell_max_x_range;
+    int		cell_max_y_range;
 
     Free_cell_dist();
 
-    cell_dist = (cell_dist_t *)malloc(CELL_DIST_SIZE * sizeof(cell_dist_t));
+    cell_max_x_range = MAX(MAX_CELL_DIST, ((World.x - 1) / 2));
+    cell_max_y_range = MAX(MAX_CELL_DIST, ((World.y - 1) / 2));
+    cell_dist_width = 1 + 2 * cell_max_x_range;
+    cell_dist_height = 1 + 2 * cell_max_y_range;
+    cell_dist_size = cell_dist_width * cell_dist_height;
+
+    cell_dist = (cell_dist_t *)malloc(cell_dist_size * sizeof(cell_dist_t));
     if (cell_dist == NULL) {
 	error("No cell dist mem");
 	End_game();
     }
 
     dists = cell_dist;
-    for (y = -MAX_CELL_DIST; y <= MAX_CELL_DIST; y++) {
-	for (x = -MAX_CELL_DIST; x <= MAX_CELL_DIST; x++) {
+    for (y = -cell_max_y_range; y <= cell_max_y_range; y++) {
+	for (x = -cell_max_x_range; x <= cell_max_x_range; x++) {
 	    dists->x = x;
 	    dists->y = y;
 	    dists->dist = (float) LENGTH(x, y);
@@ -125,7 +132,7 @@ static void Init_cell_dist(void)
 	}
     }
 
-    qsort(cell_dist, CELL_DIST_SIZE, sizeof(cell_dist_t), Compare_cell_dist);
+    qsort(cell_dist, cell_dist_size, sizeof(cell_dist_t), Compare_cell_dist);
 }
 
 
@@ -252,40 +259,27 @@ void Cell_remove_object(object *obj)
 }
 
 
-void Cell_get_objects(int x, int y, int r, int max, object ***list, int *count)
+void Cell_get_objects(
+	int x,
+	int y,
+	int range,
+	int max_obj_count,
+	object ***obj_list,
+	int *count_ptr)
 {
     static object	*ObjectList[MAX_TOTAL_SHOTS + 1];
-    int			i, j;
+    int			i, count;
     int			xw, yw;
     int			wrap;
-    object		**object_store;
     object		*obj;
     cell_node		*cell_node_ptr, *next;
     float		dist;
 
 
     wrap = (BIT(World.rules->mode, WRAP_PLAY) != 0);
-    if (wrap) {
-	if (2*r > World.x) {
-	    r = World.x / 2;
-	}
-	if (2*r > World.y) {
-	    r = World.y / 2;
-	}
-    }
-    else {
-	if (r > World.x) {
-	    r = World.x;
-	}
-	if (r > World.y) {
-	    r = World.y;
-	}
-    }
-
-    object_store = ObjectList;
-    dist = (float) (r * SQRT2);
-    j = 0;
-    for (i = 0; i < CELL_DIST_SIZE && j < max; i++) {
+    dist = (float) (range * SQRT2);
+    count = 0;
+    for (i = 0; i < cell_dist_size && count < max_obj_count; i++) {
 	if (dist < cell_dist[i].dist) {
 	    break;
 	}
@@ -322,18 +316,18 @@ void Cell_get_objects(int x, int y, int r, int max, object ***list, int *count)
 	    }
 	    cell_node_ptr = &Cells[xw][yw];
 	    next = cell_node_ptr->next;
-	    while (next != cell_node_ptr && j < max) {
+	    while (next != cell_node_ptr && count < max_obj_count) {
 		obj = (object *)((char *)next - object_node_offset);
-		ObjectList[j++] = obj;
+		ObjectList[count++] = obj;
 		next = next->next;
 	    }
 	}
     }
 
-    ObjectList[j] = NULL;
-    *list = &ObjectList[0];
-    if (count != NULL) {
-	*count = j;
+    ObjectList[count] = NULL;
+    *obj_list = &ObjectList[0];
+    if (count_ptr != NULL) {
+	*count_ptr = count;
     }
 }
 
