@@ -1,4 +1,4 @@
-/* $Id: option.c,v 5.12 2001/06/02 21:03:06 bertg Exp $
+/* $Id: option.c,v 5.13 2001/06/03 11:03:45 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -258,6 +258,25 @@ static void Option_add_node(hash_node *node)
 
 
 /*
+ * Return the hash table node of a named option,
+ * or NULL if there is no node for that option name.
+ */
+static hash_node *Get_hash_node_by_name(const char *name)
+{
+    hash_node	*np;
+    int		ix = Option_hash_string(name);
+
+    for (np = Option_hash_array[ix]; np; np = np->next) {
+	if (!strcasecmp(name, np->name)) {
+	    return np;
+	}
+    }
+
+    return (hash_node *)NULL;
+}
+
+
+/*
  * Add an option description to the hash table.
  */
 bool Option_add_desc(option_desc *desc)
@@ -317,7 +336,6 @@ static const char* Origin_name(optOrigin opt_origin)
  */
 static void Option_change_node(
 	hash_node	*node,
-	const char	*name,
 	const char	*value,
 	int		override,
 	optOrigin	opt_origin)
@@ -462,7 +480,7 @@ void Option_set_value(
 
     for (np = Option_hash_array[ix]; np; np = np->next) {
 	if (!strcasecmp(name, np->name)) {
-	    Option_change_node(np, name, value, override, opt_origin);
+	    Option_change_node(np, value, override, opt_origin);
 	    return;
 	}
     }
@@ -493,13 +511,10 @@ void Option_set_value(
  */
 char *getOption(const char *name)
 {
-    hash_node	*np;
-    int		ix = Option_hash_string(name);
+    hash_node	*np = Get_hash_node_by_name(name);
 
-    for (np = Option_hash_array[ix]; np; np = np->next) {
-	if (!strcasecmp(name, np->name)) {
-	    return np->value->value;
-	}
+    if (np != NULL) {
+	return np->value->value;
     }
 
     return (char *)NULL;
@@ -790,6 +805,10 @@ void Options_parse(void)
     int		i;
     hash_node	*np;
     char	*fpsstr;
+    option_desc	*options;
+    int		option_count;
+
+    options = Get_option_descs(&option_count);
 
     /*
      * This must be done in order that FPS will return the eventual
@@ -811,8 +830,13 @@ void Options_parse(void)
 	    FPS);
     }
 
-    for (i = 0; i < HASH_SIZE; i++) {
-	for (np = Option_hash_array[i]; np; np = np->next) {
+    for (i = 0; i < option_count; i++) {
+	np = Get_hash_node_by_name(options[i].name);
+	if (np == NULL) {
+	    dumpcore("Could not find option hash node for option '%s'.",
+		     options[i].name);
+	}
+	else {
 	    Option_parse_node(np);
 	}
     }
