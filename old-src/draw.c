@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.12 1993/03/24 03:23:56 bjoerns Exp $
+/* $Id: draw.c,v 1.13 1993/03/28 18:11:50 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.12 1993/03/24 03:23:56 bjoerns Exp $";
+    "@(#)$Id: draw.c,v 1.13 1993/03/28 18:11:50 kenrsc Exp $";
 #endif
 
 
@@ -1445,6 +1445,9 @@ void Draw_world(int draw, int data)
 				      X(data, x + BLOCK_SZ),Y(data, y),
 				      X(data, x + BLOCK_SZ),
 				      Y(data, y + BLOCK_SZ/2));
+			    XDrawLine(dr->disp, dr->p_draw, dr->gc,
+				      X(data, x),Y(data, y),
+				      X(data, x + BLOCK_SZ),Y(data, y));
 			    XDrawArc(dr->disp, dr->p_draw, dr->gc,
 				     X(data, x),
 				     Y(data, y + BLOCK_SZ),

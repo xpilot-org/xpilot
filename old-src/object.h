@@ -1,4 +1,4 @@
-/* $Id: object.h,v 1.5 1993/03/21 02:56:44 bjoerns Exp $
+/* $Id: object.h,v 1.6 1993/03/28 18:11:52 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,6 +19,7 @@
 #define OBJ_PLAYER		(1L<<0)		/* Types of objects */
 #define OBJ_DEBRIS		(1L<<1)
 #define OBJ_SPARK		(1L<<2)
+#define OBJ_STRING		(1L<<5)	       
 #define OBJ_BALL_PACK		(1L<<6)
 #define OBJ_BALL		(1L<<7)
 #define OBJ_SHOT		(1L<<8)		/* Misc. objects */
