@@ -1,4 +1,4 @@
-# $Id: Makefile,v 3.16 1993/06/28 16:37:51 bjoerns Exp $
+# $Id: Makefile,v 3.17 1993/06/28 17:47:25 kenrsc Exp $
 #
 # Set the version number here so that we can we use it when installing
 # the binaries in the destination directory.
@@ -212,7 +212,7 @@ linux:
 	@make targets "CC=$(LINUX_CC)" "CFLAGS=$(LINUX_CFLAGS) $(LINUX_OPT)" "MLIB=$(LINUX_MLIB)" "XLIB=$(LINUX_XLIB)"
 
 linux-debug:
-      @make targets "CC=$(LINUX_CC)" "CFLAGS=$(LINUX_CFLAGS) $(LINUX_DEBUG)" "
+	@make targets "CC=$(LINUX_CC)" "CFLAGS=$(LINUX_CFLAGS) $(LINUX_DEBUG)" "MLIB=$(LINUX_MLIB)" "XLIB=$(LINUX_XLIB)"
 
 linux-prof:
 	@make targets "CC=$(LINUX_CC)" "CFLAGS=$(LINUX_CFLAGS) $(LINUX_PROF)" "MLIB=$(LINUX_MLIB)" "XLIB=$(LINUX_XLIB)"

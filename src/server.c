@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.13 1993/06/28 12:06:04 bjoerns Exp $
+/* $Id: server.c,v 3.14 1993/06/28 17:47:28 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -36,7 +36,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.13 1993/06/28 12:06:04 bjoerns Exp $";
+    "@(#)$Id: server.c,v 3.14 1993/06/28 17:47:28 kenrsc Exp $";
 #endif
 
 
@@ -748,6 +748,11 @@ bool Owner(char *name)
 
 void Handle_signal(int sig_no)
 {
+    /* Tell meta serve that we are gone */
+    char	string[50];
+    sprintf(string,"server %s\nremove",Server.host);
+    DgramSend(Socket, META_HOST, META_PORT, string, sizeof(string));
+    
     switch (sig_no) {
     case SIGALRM:
 	error("First player has yet to show his butt, I'm bored... Bye!");
