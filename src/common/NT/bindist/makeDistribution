@@ -1,5 +1,5 @@
 #!/bin/bash
-# $Id: makeDistribution,v 5.7 2002/02/13 17:10:48 dik Exp $
+# $Id: makeDistribution,v 5.8 2002/02/15 06:10:26 dik Exp $
 # makeDistribution - a script to move things to a directory to make the build script
 #                    and then call makensis to build a Windows binary distribution for
 #                    XPilot, a multiplayer gravity war game.  
@@ -28,6 +28,10 @@ XPWHODIR="xpwho"	# sibling of our parent's dirname
 MAPXPRESSDIR="mapxpress"
 XPREPLAYDIR="replay"
 XPSHIPEDITORDIR="staged/XPShipEditor"
+
+#!#!#!#!#!#!#!#!#!#!#!#!#!# END OF USER CONFIGURATION #!#!#!#!#!#!#!#!#!#!#!#!#!#
+
+PRODUCT="XPilot"
 
 ECHO_ON="set -x"
 ECHO_OFF="set +x"
@@ -251,7 +255,8 @@ cp -p Release/XPilotServer.exe $XDIR
 cp -p Release/ServerOpts.txt $XDIR/doc
 
 cd $BASE/src/common/NT/bindist
-cp -p XPilot.nsi 		$XDIR		# don't install the NSI, but we use it there.
+#cp -p XPilot.nsi 		$XDIR		# don't install the NSI, but we use it there.
+sed "s/\[RELEASE\]/$XPilot$TITLE/g" <XPilot.nsi >$XDIR/XPilot.nsi
 cp -p xp_off.bmp 		$XDIR		# nsi helper bitmap
 cp -p xp_on.bmp 		$XDIR		# nsi helper bitmap
 cp -p READMEbin.txt		$XDIR/README.txt
