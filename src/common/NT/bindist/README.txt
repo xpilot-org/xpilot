@@ -1,6 +1,6 @@
-$Id: README.txt,v 5.9 2001/05/20 15:24:08 bertg Exp $
+$Id: README.txt,v 5.10 2001/05/22 15:13:32 bertg Exp $
 
-This is the README for XPilot.exe and XPilotServer.exe  4.4.0alpha-NT13.
+This is the README for XPilot.exe and XPilotServer.exe  4.4.0alpha2-NT13.
 
 Copyright © 1991-2001 by Bjørn Stabell, Ken Ronny Schouten, Bert Gijsbers & Dick Balaska.
 

@@ -1,4 +1,4 @@
-/* $Id: version.h,v 5.9 2001/05/20 15:24:08 bertg Exp $
+/* 
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -28,15 +28,15 @@
 #if defined(__hpux)
 #   pragma COPYRIGHT_DATE	"1991-2001"
 #   pragma COPYRIGHT		"Bjørn Stabell, Ken Ronny Schouten, Bert Gijsbers & Dick Balaska"
-#   pragma VERSIONID		"XPilot 4.4.0alpha"
+#   pragma VERSIONID		"XPilot 4.4.0alpha2"
 #endif
 
-#define VERSION			"4.4.0alpha"
+#define VERSION			"4.4.0alpha2"
 #ifdef	_WINDOWS
-#define	TITLE			"4.4.0alpha-NT13"
+#define	TITLE			"4.4.0alpha2-NT13"
 #define	VERSION_WINDOWS	"13"
 #else
-#define TITLE			"XPilot 4.4.0alpha"
+#define TITLE			"XPilot 4.4.0alpha2"
 #endif
 #define AUTHORS			"Bjørn Stabell, Ken Ronny Schouten, Bert Gijsbers & Dick Balaska"
 #define COPYRIGHT		"Copyright © 1991-2001 by Bjørn Stabell, Ken Ronny Schouten, Bert Gijsbers & Dick Balaska"
