@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.5 2001/05/14 16:16:32 bertg Exp $
+/* $Id: collision.c,v 5.6 2001/05/14 16:27:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1008,6 +1008,9 @@ static void PlayerObjectCollision(int ind)
 
 	if (BIT(obj->type, KILLING_SHOTS)) {
 	    Player_collides_with_killing_shot(ind, obj);
+	    if (BIT(pl->status, KILLED)) {
+		return;
+	    }
 	}
     }
 }
