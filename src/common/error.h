@@ -1,4 +1,4 @@
-/* $Id: error.h,v 5.0 2001/04/07 20:00:59 dik Exp $
+/* $Id: error.h,v 5.1 2001/05/27 11:55:44 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -37,9 +37,13 @@
 # if defined(__STDC__) && !defined(__sun__) || defined(__cplusplus)
 #  include <stdarg.h>
     extern void error(const char *fmt, ...);
+    extern void fatal(const char *fmt, ...);
+    extern void dumpcore(const char *fmt, ...);
 # else
 #  include <varargs.h>
     extern void error();
+    extern void fatal();
+    extern void dumpcore();
 # endif
 #endif
 
