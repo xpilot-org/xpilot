@@ -1,5 +1,5 @@
 This is the README for XPilot.exe Release 13 .
-XPilot.exe is based on 4.4.0alpha2 .
+XPilot.exe is based on 4.4.0alpha3 .
 
 Copyright © 1991-2001 by Bjørn Stabell, Ken Ronny Schouten, Bert Gijsbers & Dick Balaska.
 
@@ -25,4 +25,4 @@ If you're completely stuck, found a bug, or want to say Hi! e-mail us at:
 Remember to include the version of XPilot, your platform, the symptoms
 and, if you have one, a fix when reporting bugs.
 
-$Id: READMEbin.txt,v 5.10 2001/05/22 15:13:32 bertg Exp $
+$Id: READMEbin.txt,v 5.11 2001/05/22 20:32:34 bertg Exp $
