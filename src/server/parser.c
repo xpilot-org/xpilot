@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 1.5 2001/05/27 10:08:29 bertg Exp $
+/* $Id: parser.c,v 1.6 2001/05/27 13:58:13 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -166,12 +166,10 @@ static void Parser_dump_flags(char *progname)
  */
 static void Parser_dump_config(char *progname)
 {
-    int			j;
     option_desc		*options;
     int			option_count;
 
     options = Get_option_descs(&option_count);
-
 
     xpprintf("\n");
     xpprintf("# %s option dump\n", progname);
@@ -183,17 +181,6 @@ static void Parser_dump_config(char *progname)
     xpprintf("# SERVERMOTDFILE = %s\n", Conf_servermotdfile());
     xpprintf("# ROBOTFILE = %s\n", Conf_robotfile());
     xpprintf("# \n");
-    for (j = 0; j < option_count; j++) {
-	if (options[j].type != valVoid) {
-	    int len = strlen(options[j].name);
-	    xpprintf("%s:%*s%s\n", options[j].name,
-		   (len < 40) ? (40 - len) : 1, "",
-		   (options[j].defaultValue != NULL)
-		       ? options[j].defaultValue
-		       : "");
-	}
-    }
-    xpprintf("\n");
 }
 
 
@@ -508,29 +495,13 @@ int Get_option_value(const char *name, char *value)
 	sprintf(value, "%g", *((DFLOAT *)opt->variable) * FPS);
 	break;
     case valIPos:
-	sprintf(value, "%d, %d", ((ipos *)opt->variable)->x, ((ipos *)opt->variable)->y);
+	sprintf(value, "%d, %d",
+		((ipos *)opt->variable)->x,
+		((ipos *)opt->variable)->y);
     default:
 	return -1;
     }
     return 1;
 }
 
-
-option_desc* Find_option_by_name(const char* name)
-{
-    int			j;
-    option_desc		*options;
-    int			option_count;
-
-    options = Get_option_descs(&option_count);
-
-    for (j = 0; j < option_count; j++) {
-	if (!strcasecmp(options[j].commandLineOption, name)
-	    || !strcasecmp(options[j].name, name))
-	{
-	    return(&options[j]);
-	}
-    }
-    return NULL;
-}
 
