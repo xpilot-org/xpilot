@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.13 2001/05/15 14:19:31 bertg Exp $
+/* $Id: collision.c,v 5.14 2001/05/15 19:01:15 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -313,7 +313,7 @@ static void Cell_objects_init(void)
     int			i,
 			x,
 			y;
-    object		*obj,
+    register object	*obj,
 			**cell;
 
     Cell_objects_reset();
@@ -334,10 +334,9 @@ static void Cell_objects_init(void)
 static void Cell_objects_get(int x, int y, int r, object ***list, int *count)
 {
     static object	*ObjectList[MAX_TOTAL_SHOTS + 1];
-    int			i,
-			minx, maxx, miny, maxy,
+    int			minx, maxx, miny, maxy,
 			xr, yr, xw, yw;
-    object		*obj;
+    register object	*obj, **object_store;
 
     if (BIT(World.rules->mode, WRAP_PLAY)) {
 	if (2*r > World.x) {
@@ -383,7 +382,8 @@ static void Cell_objects_get(int x, int y, int r, object ***list, int *count)
 	    maxy = World.y - 1;
 	}
     }
-    i = 0;
+
+    object_store = ObjectList;
     for (xr = xw = minx; xr <= maxx; xr++, xw++) {
 	if (xw >= World.x) {
 	    xw -= World.x;
@@ -393,14 +393,14 @@ static void Cell_objects_get(int x, int y, int r, object ***list, int *count)
 		yw -= World.y;
 	    }
 	    for (obj = Cells[xw][yw]; obj; obj = obj->cell_list) {
-		ObjectList[i++] = obj;
+		*object_store++ = obj;
 	    }
 	}
     }
-    ObjectList[i] = NULL;
+    *object_store = NULL;
     *list = &ObjectList[0];
     if (count != NULL) {
-	*count = i;
+	*count = (object_store - ObjectList);
     }
 }
 
