@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.8 2001/05/14 17:40:10 bertg Exp $
+/* $Id: cmdline.c,v 5.9 2001/05/14 20:21:59 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -151,6 +151,7 @@ DFLOAT		nukeClusterDamage;	/* multiplier for damage from nuke */
 					/* of particles by similar amount */
 int		mineFuseTime;		/* Length of time mine is fused */
 int		mineLife;		/* lifetime of mines */
+DFLOAT		minMineSpeed;		/* minimum speed of mines */
 int		missileLife;		/* lifetime of missiles */
 int		baseMineRange;		/* Distance from base mines may be used */
 
@@ -188,7 +189,6 @@ DFLOAT		itemConcentratorProb;
 bool		allowSmartMissiles;
 bool		allowHeatSeekers;
 bool		allowTorpedoes;
-bool		allowMines;
 bool		allowNukes;
 bool		allowClusters;
 bool		allowModifiers;
@@ -1572,16 +1572,6 @@ static optionDesc options[] = {
 	MAP(NULL)
     },
     {
-	"allowPlacedMines",
-	"allowMines",
-	"True",
-	&allowMines,
-	valBool,
-	tuner_dummy,
-	"Should mines (placed) be allowed?\n",
-	MAP(NULL)
-    },
-    {
 	"allowNukes",
 	"nukes",
 	"False",
@@ -1811,6 +1801,16 @@ static optionDesc options[] = {
 	valInt,
 	tuner_none,
 	"Life of mines in ticks, zero means use default.\n",
+	MAP(NULL)
+    },
+    {
+	"minMineSpeed",
+	"minMineSpeed",
+	"0",
+	&minMineSpeed,
+	valReal,
+	tuner_dummy,
+	"Minimum speed of mines.\n",
 	MAP(NULL)
     },
     {
