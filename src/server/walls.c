@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.10 2001/05/24 11:28:29 bertg Exp $
+/* $Id: walls.c,v 5.11 2001/05/27 15:56:05 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -26,7 +26,6 @@
 #include <string.h>
 #include <stdio.h>
 #include <errno.h>
-#include <time.h>
 #include <math.h>
 #include <limits.h>
 
@@ -40,12 +39,9 @@
 #include "const.h"
 #include "global.h"
 #include "proto.h"
-#include "map.h"
 #include "score.h"
 #include "saudio.h"
 #include "item.h"
-#include "netserver.h"
-#include "pack.h"
 #include "error.h"
 #include "walls.h"
 #include "click.h"
@@ -505,7 +501,7 @@ static void Bounce_wall(move_state_t *ms, move_bounce_t bounce)
  *  - whether the point bounced, in which case no pixels will have been
  *    traversed, only a change in direction. (ms->bounce, ms->vel, ms->todo)
  */
-static void Move_segment(move_state_t *ms)
+void Move_segment(move_state_t *ms)
 {
     int			i;
     int			block_type;	/* type of block we're going through */

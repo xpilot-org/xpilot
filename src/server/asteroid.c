@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 5.6 2001/05/24 11:25:42 bertg Exp $
+/* $Id: asteroid.c,v 5.7 2001/05/27 15:55:46 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -26,7 +26,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-#include <errno.h>
 #include <math.h>
 #include <limits.h>
 
@@ -40,15 +39,10 @@
 #include "const.h"
 #include "global.h"
 #include "proto.h"
-#include "score.h"
 #include "saudio.h"
 #include "bit.h"
-#include "error.h"
 #include "objpos.h"
-#include "walls.h"
 #include "asteroid.h"
-#include "netserver.h"
-#include "commonproto.h"
 #include "list.h"
 
 
