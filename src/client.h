@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.22 1993/08/16 17:03:15 kenrsc Exp $
+/* $Id: client.h,v 3.23 1993/08/18 17:45:51 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -159,6 +159,7 @@ extern unsigned	version;		/* Version of the server */
 
 #ifdef SOUND
 extern char 	sounds[MAX_CHARS];	/* audio mappings */
+extern char 	audioServer[MAX_CHARS];	/* audio server */
 extern int 	maxVolume;		/* maximum volume (in percent) */
 #endif /* SOUND */
 

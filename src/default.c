@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.23 1993/08/16 17:03:19 kenrsc Exp $
+/* $Id: default.c,v 3.24 1993/08/18 17:45:52 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,7 +37,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.23 1993/08/16 17:03:19 kenrsc Exp $";
+    "@(#)$Id: default.c,v 3.24 1993/08/18 17:45:52 kenrsc Exp $";
 #endif
 
 #ifndef PATH_MAX
@@ -156,6 +156,8 @@ static XrmOptionDescRec opts[] = {
     { "-sounds",			".sounds",
     	XrmoptionSepArg,			NULL },
     { "-maxVolume",			".maxVolume",
+    	XrmoptionSepArg,			NULL },
+    { "-audioServer",			".audioServer",
     	XrmoptionSepArg,			NULL },
 #endif
     { "-power",				".power",
@@ -726,6 +728,9 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 		 sizeof sounds);
 
     Get_int_resource(rDB, myName, myClass, "maxVolume", 100, &maxVolume);
+
+    Get_resource(rDB, myName, myClass, "audioServer", NULL, audioServer,
+		 sizeof audioServer);
 #endif
 
 

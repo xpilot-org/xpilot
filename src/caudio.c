@@ -1,4 +1,4 @@
-/* $Id: caudio.c,v 3.4 1993/08/02 12:54:48 bjoerns Exp $
+/* $Id: caudio.c,v 3.5 1993/08/18 17:45:49 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -70,7 +70,7 @@ void audioInit(char *display)
 
     fclose(fp);
 
-    audioEnabled = !audioDeviceInit(display);
+    audioEnabled = !audioDeviceInit(audioServer ? audioServer : display);
 }
 
 void audioEvents()
