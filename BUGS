@@ -1,4 +1,4 @@
-$Id: BUGS,v 1.3 1993/04/16 12:21:23 bjoerns Exp $
+$Id: BUGS,v 1.4 1993/04/22 17:11:30 bjoerns Exp $
 
 Default visual is used, not proper one.  (I.e. someone with TrueColor as
 default visual cannot play the game, even if the X server supports
@@ -22,3 +22,6 @@ Radar should draw real blocks, not just pixels
 
 Players can fly through walls at high speed, this isn't the case for
 objects (they use different collision detection methods).
+
+The Delta_mv() routine doesn't appear to work correctly.  This is easiest
+seen with many items - you are thrown to the right all the time.
