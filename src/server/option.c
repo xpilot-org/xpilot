@@ -1,4 +1,4 @@
-/* $Id: option.c,v 5.3 2001/05/26 16:06:52 bertg Exp $
+/* $Id: option.c,v 5.4 2001/05/26 17:01:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -275,6 +275,12 @@ static char *getMultilineValue(char **map_ptr, char *delimiter)
  * until the delimiter is encountered.   No interpretation is done on
  * the text in the multiline sequence, so # does not serve as a comment
  * character there, and newlines and whitespace are not discarded.
+ *
+ * Lines can also be in the form "define: name value".
+ * And similarly "define: name \multiline: TAG".
+ *
+ * Names can be macros which are expanded inplace with the keyword expand like:
+ * expand: name
  *
  */
 #define EXPAND					\
