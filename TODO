@@ -1,10 +1,5 @@
 Hi priority:
 ------------
-- Fix team option
-	- Ball as treasure object and it's destroyer
-	- Limited lives
-	- Commune score
-- Add options for selecting special item frequency
 - Fix limited lives
 
 Medium priority:
@@ -17,3 +12,4 @@ Low priority:
 - Give special items weight (done?)
 - Use mouse for navigation
 - Graphical help window (should be cleaned up)
+- Radar should draw real blocks, not just pixels

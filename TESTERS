@@ -1,4 +1,4 @@
-$Id: TESTERS,v 1.9 1993/03/28 01:25:38 bjoerns Exp $
+$Id: TESTERS,v 1.10 1993/03/28 16:48:13 bjoerns Exp $
 
 			  TESTERS for XPilot v2.0
 
@@ -23,5 +23,6 @@ Beta testers:
 M	Maurice Abraham		maurice@hpopd.pwd.hp.com	// Robots etc.
 	Andy Skinner		skinner@stdavids.picker.com	// Map etc.
 	Stig Hemmer		stig@pvv.unit.no
-	Karthik P. Sheka 	karthik@shadow.cs.columbia.edu  // Sun X11R5
+	Karthik P. Sheka 	karthik@shadow.cs.columbia.edu  // Sun X11R5,
 								// new features
+	Jim Hickey		jimh@hprpcd.rose.hp.com		// New features
