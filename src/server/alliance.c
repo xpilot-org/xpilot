@@ -1,4 +1,4 @@
-/* $Id: alliance.c,v 1.5 2001/11/30 17:47:44 bertg Exp $
+/* $Id: alliance.c,v 1.6 2001/11/30 17:56:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -37,11 +37,27 @@
 #include "bit.h"
 #include "netserver.h"
 
+
 char alliance_version[] = VERSION;
+
+
+/*
+ * Alliance information.
+ */
+typedef struct {
+    int		id;		/* the ID of this alliance */
+    int		NumMembers;	/* the number of members in this alliance */
+} alliance_t;
+
+
+static alliance_t	*Alliances[MAX_TEAMS];
+
 
 static int New_alliance_ID(void);
 static void Alliance_add_player(alliance_t *alliance, player *pl);
 static int Alliance_remove_player(alliance_t *alliance, player *pl);
+static void Set_alliance_message(alliance_t *alliance, const char *msg);
+
 
 int Invite_player(int ind, int ally_ind)
 {
@@ -416,6 +432,18 @@ void Dissolve_alliance(int id)
     NumAlliances--;
 }
 
+/*
+ * Destroy all alliances.
+ */
+void Dissolve_all_alliances(void)
+{
+    int		i;
+
+    for (i = NumAlliances - 1; i >= 0; i--) {
+	Dissolve_alliance(Alliances[i]->id);
+    }
+}
+
 /* merges two alliances by moving the members of the second to the first */
 void Merge_alliances(int ind, int id2)
 {
@@ -431,3 +459,4 @@ void Merge_alliances(int ind, int id2)
     }
     Dissolve_alliance(id2);
 }
+

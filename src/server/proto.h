@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.35 2001/11/30 17:47:44 bertg Exp $
+/* $Id: proto.h,v 5.36 2001/11/30 17:56:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -389,11 +389,11 @@ int Refuse_all_alliances(int ind);
 int Accept_alliance(int ind, int ally_ind);
 int Accept_all_alliances(int ind);
 int Get_alliance_member_count(int id);
-void Set_alliance_message(alliance_t *alliance, const char *msg);
 int Create_alliance(int ind1, int ind2);
 void Player_join_alliance(int ind, int ally_ind);
 int Leave_alliance(int ind);
 void Dissolve_alliance(int id);
+void Dissolve_all_alliances(void);
 void Merge_alliances(int id1, int id2);
 
 #endif

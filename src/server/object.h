@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.21 2001/11/29 14:54:19 bertg Exp $
+/* $Id: object.h,v 5.22 2001/11/30 17:56:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -451,14 +451,6 @@ typedef struct {
     int		pusher_id;
     int		time;
 } shove_t;
-
-/*
- * Alliance information.
- */
-typedef struct {
-    int		id;
-    int		NumMembers;
-} alliance_t;
 
 struct robot_data;
 
