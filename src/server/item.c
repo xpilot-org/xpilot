@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.4 2001/05/17 16:12:34 bertg Exp $
+/* $Id: item.c,v 5.5 2001/05/17 16:32:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -915,8 +915,9 @@ void do_lose_item(int ind)
 void Fire_general_ecm(int ind, unsigned short team, DFLOAT x, DFLOAT y)
 {
     object		*shot;
-    object		*closest_mine = NULL;
+    mineobject		*closest_mine = NULL;
     smartobject		*smart;
+    mineobject		*mine;
     DFLOAT		closest_mine_range = World.hypotenuse;
     int			i, j, owner;
     DFLOAT		range, perim, damage;
@@ -1008,7 +1009,8 @@ void Fire_general_ecm(int ind, unsigned short team, DFLOAT x, DFLOAT y)
 	    break;
 
 	case OBJ_MINE:
-	    shot->ecm_range = range;
+	    mine = MINE_PTR(shot);
+	    mine->ecm_range = range;
 
 	    /*
 	     * perim is distance from the mine to its detonation perimeter
@@ -1019,7 +1021,7 @@ void Fire_general_ecm(int ind, unsigned short team, DFLOAT x, DFLOAT y)
 	     *
 	     * remember the closest unconfused mine -- it gets reprogrammed
 	     */
-	    perim = MINE_RANGE / (shot->mods.mini+1);
+	    perim = MINE_RANGE / (mine->mods.mini+1);
 	    range = (range - perim) / (ECM_DISTANCE - perim);
 
 	    /*
@@ -1029,18 +1031,18 @@ void Fire_general_ecm(int ind, unsigned short team, DFLOAT x, DFLOAT y)
 	     *	 0 (closest)	15		10
 	     */
 	    if (range <= 0 || (int)(rfrac() * 100.0f) < ((int)(10*(1-range)) + 5)) {
-		shot->life = 0;
+		mine->life = 0;
 		break;
 	    }
-	    shot->count = ((int)(8*(1-range)) + 2) * FPS;
-	    if (   !BIT(shot->status, CONFUSED)
+	    mine->count = ((int)(8*(1-range)) + 2) * FPS;
+	    if (   !BIT(mine->status, CONFUSED)
 		&& (closest_mine == NULL || range < closest_mine_range)) {
-		closest_mine = shot;
+		closest_mine = mine;
 		closest_mine_range = range;
 	    }
-	    SET_BIT(shot->status, CONFUSED);
-	    if (shot->count <= 0)
-		CLR_BIT(shot->status, CONFUSED);
+	    SET_BIT(mine->status, CONFUSED);
+	    if (mine->count <= 0)
+		CLR_BIT(mine->status, CONFUSED);
 	    break;
 	}
     }

@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.9 2001/05/17 14:29:11 bertg Exp $
+/* $Id: update.c,v 5.10 2001/05/17 16:32:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -493,7 +493,7 @@ void Update_objects(void)
 	else if (BIT(obj->type, OBJ_WRECKAGE|OBJ_ASTEROID)) {
 	    wireobject *wireobj = WIRE_PTR(obj);
 	    wireobj->rotation =
-		(wireobj->rotation + (int) (obj->turnspeed * RES)) % RES;
+		(wireobj->rotation + (int) (wireobj->turnspeed * RES)) % RES;
 	}
 
 	update_object_speed(obj);

@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.10 2001/05/17 16:12:34 bertg Exp $
+/* $Id: object.h,v 5.11 2001/05/17 16:32:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -192,9 +192,7 @@ struct _objposition {
 
 #define OBJECT_EXTEND	\
     object		*cell_list;	/* cell lookup list */		\
-    DFLOAT		turnspeed;	/* for missiles only */		\
     long		fuselife;	/* fuse duration ticks */	\
-    DFLOAT		ecm_range;	/* Range from last ecm center */\
     int			spread_left;	/* how much spread time left */	\
     int			pl_range;	/* distance for collision */	\
     int			pl_radius;	/* distance for hit */		\
@@ -231,6 +229,7 @@ struct _mineobject {
     OBJECT_EXTEND
 
     int 		owner;		/* Who's object is this ? */	\
+    DFLOAT		ecm_range;	/* Range from last ecm center */
 
 #ifdef __cplusplus
 			_mineobject() {}
@@ -241,8 +240,33 @@ struct _mineobject {
 };
 
 
+#define MISSILE_EXTEND		\
+    DFLOAT		turnspeed;	/* how fast to turn */
+/* up to here all missiles types are the same. */
+
 /*
- * Smart missile object
+ * Generic missile object
+ */
+typedef struct _missileobject missileobject;
+struct _missileobject {
+
+    OBJECT_BASE
+
+    OBJECT_EXTEND
+
+    MISSILE_EXTEND
+
+#ifdef __cplusplus
+			_missileobject() {}
+#endif
+
+#define MISSILE_IND(ind)	((missileobject *)Obj[(ind)])
+#define MISSILE_PTR(ptr)	((missileobject *)(ptr))
+};
+
+
+/*
+ * Smart missile is a generic missile with extras.
  */
 typedef struct _smartobject smartobject;
 struct _smartobject {
@@ -251,7 +275,10 @@ struct _smartobject {
 
     OBJECT_EXTEND
 
+    MISSILE_EXTEND
+
     int			new_info;	/* smart re-lock id */
+    DFLOAT		ecm_range;	/* Range from last ecm center */
 
 #ifdef __cplusplus
 			_smartobject() {}
@@ -294,6 +321,8 @@ struct _wireobject {
     OBJECT_BASE
 
     OBJECT_EXTEND
+
+    DFLOAT		turnspeed;	/* how fast to turn */
 
     u_byte		size;		/* Size of object (wreckage) */
     u_byte		rotation;	/* Rotation direction */

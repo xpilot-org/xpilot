@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.12 2001/05/17 16:12:34 bertg Exp $
+/* $Id: shot.c,v 5.13 2001/05/17 16:32:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -977,13 +977,16 @@ void Fire_general_shot(int ind, unsigned short team, bool cannon, DFLOAT x, DFLO
 	shot->fuselife	= shot->life - fuse;
 	shot->mass	= mass / minis;
 	shot->max_speed = max_speed;
-	shot->turnspeed = turnspeed;
 	shot->count 	= 0;
 	shot->info 	= lock;
 	shot->type	= type;
 	shot->id	= (pl ? pl->id : -1);
 	shot->team	= team;
 	shot->color	= (pl ? pl->color : WHITE);
+
+	if (BIT(shot->type, OBJ_TORPEDO | OBJ_HEAT_SHOT | OBJ_SMART_SHOT)) {
+	    MISSILE_PTR(shot)->turnspeed = turnspeed;
+	}
 
 	shotpos.x	= x;
 	shotpos.y	= y;
@@ -1633,14 +1636,14 @@ void Move_ball(int ind)
 
 void Move_smart_shot(int ind)
 {
-    object	*shot = Obj[ind];
-    player	*pl;
-    int		angle, theta;
-    DFLOAT	range = 0.0;
-    DFLOAT	acc;
-    DFLOAT	x_dif = 0.0;
-    DFLOAT	y_dif = 0.0;
-    DFLOAT	shot_speed;
+    missileobject	*shot = MISSILE_IND(ind);
+    player		*pl;
+    int			angle, theta;
+    DFLOAT		range = 0.0;
+    DFLOAT		acc;
+    DFLOAT		x_dif = 0.0;
+    DFLOAT		y_dif = 0.0;
+    DFLOAT		shot_speed;
 
     if (shot->type == OBJ_TORPEDO) {
 	if (BIT(shot->mods.nuclear, NUCLEAR)) {
@@ -1737,20 +1740,22 @@ void Move_smart_shot(int ind)
 	x_dif = (int)(rfrac() * 4 * shot->count);
 	y_dif = (int)(rfrac() * 4 * shot->count);
 
-    } else {
+    }
+    else if (shot->type == OBJ_SMART_SHOT) {
+	smartobject *smart = SMART_PTR(shot);
 
-	if (BIT(shot->status, CONFUSED)
+	if (BIT(smart->status, CONFUSED)
 	    && (!(frame_loops % CONFUSED_UPDATE_GRANULARITY)
-		|| shot->count == CONFUSED_TIME)) {
+		|| smart->count == CONFUSED_TIME)) {
 
-	    if (shot->count) {
-		shot->info = Players[(int)(rfrac() * NumPlayers)]->id;
-		shot->count--;
+	    if (smart->count) {
+		smart->info = Players[(int)(rfrac() * NumPlayers)]->id;
+		smart->count--;
 	    } else {
-		CLR_BIT(shot->status, CONFUSED);
+		CLR_BIT(smart->status, CONFUSED);
 
 		/* range is percentage from center to periphery of ecm burst */
-		range = (ECM_DISTANCE - shot->ecm_range) / ECM_DISTANCE;
+		range = (ECM_DISTANCE - smart->ecm_range) / ECM_DISTANCE;
 		range *= 100.0;
 
 		/*
@@ -1760,12 +1765,15 @@ void Move_smart_shot(int ind)
 		 *   0		50
 		 */
 		if ((int)(rfrac() * 100) <= ((int)(range/2)+50)) {
-		    smartobject *smart = SMART_PTR(shot);
 		    smart->info = smart->new_info;
 		}
 	    }
 	}
 	pl = Players[GetInd[shot->info]];
+    }
+    else {
+	/*NOTREACHED*/
+	return;
     }
 
     /*
