@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 5.0 2001/04/07 20:00:58 dik Exp $
+/* $Id: xinit.c,v 5.1 2001/05/01 10:18:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -91,7 +91,7 @@ char xinit_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 5.0 2001/04/07 20:00:58 dik Exp $";
+    "@(#)$Id: xinit.c,v 5.1 2001/05/01 10:18:10 bertg Exp $";
 #endif
 
 /* How far away objects should be placed from each other etc... */
@@ -565,7 +565,8 @@ int Init_top(void)
      * Create toplevel window (we need this first so that we can create GCs)
      */
     mask = 0;
-    sattr.background_pixel = colors[WHITE].pixel;
+    /*old debug: sattr.background_pixel = colors[WHITE].pixel;*/
+    sattr.background_pixel = colors[BLACK].pixel;
     mask |= CWBackPixel;
     sattr.border_pixel = colors[WHITE].pixel;
     mask |= CWBorderPixel;
