@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.47 2002/01/26 13:03:58 bertg Exp $
+/* $Id: cmdline.c,v 5.48 2002/01/26 14:39:07 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1749,6 +1749,16 @@ static option_desc options[] = {
 	tuner_none,
 	"The maximum size in bytes of the admin message file.\n",
 	OPT_COMMAND | OPT_DEFAULTS
+    },
+    {
+	"framesPerSecond",
+	"FPS",
+	"14",
+	&framesPerSecond,
+	valInt,
+	tuner_none,
+	"The number of frames per second the server should strive for.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"allowSmartMissiles",
