@@ -1,4 +1,4 @@
-# $Id: Makefile,v 3.15 1993/06/28 16:31:18 bjoerns Exp $
+# $Id: Makefile,v 3.16 1993/06/28 16:37:51 bjoerns Exp $
 #
 # Set the version number here so that we can we use it when installing
 # the binaries in the destination directory.
@@ -85,7 +85,7 @@ AIX_XLIB = -lX11
 # to join a non-Linux server due to different (smaller) packet sizes.
 #
 LINUX_CC = gcc
-LINUX_CFLAGS = -DLINUX $(DEFS) $(INCS)
+LINUX_CFLAGS = $(DEFS) $(INCS)
 LINUX_OPT = -O2 -m486 -W -Wstrict-prototypes
 LINUX_DEBUG = -O2 -m486 -W -Wstrict-prototypes -g
 LINUX_PROF = -O2 -m486 -pg
@@ -362,6 +362,7 @@ xinit.o : xinit.c version.h icon.h client.h const.h types.h keys.h dbuff.h \
 xpilot.o : xpilot.c config.h pack.h socklib.h const.h types.h bit.h version.h 
 
 ###
+caudio.o: config.h types.h audio.h client.h const.h keys.h dbuff.h
 client.o: version.h client.h const.h types.h keys.h dbuff.h setup.h error.h \
 	rules.h bit.h netclient.h paint.h
 cmdline.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
@@ -371,8 +372,8 @@ collision.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h \
 	score.h robot.h saudio.h audio.h
 dbuff.o: client.h const.h types.h keys.h dbuff.h draw.h bit.h
-default.o: const.h object.h types.h bit.h keys.h client.h dbuff.h paint.h \
-	pack.h socklib.h netclient.h
+default.o: config.h const.h object.h types.h bit.h keys.h client.h dbuff.h \
+	paint.h pack.h socklib.h netclient.h
 error.o: error.h
 event.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h \
@@ -385,6 +386,7 @@ map.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h map.h \
 	item.h draw.h version.h proto.h pack.h socklib.h error.h
 math.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h map.h \
 	item.h draw.h version.h proto.h pack.h socklib.h error.h
+ncdaudio.o: audio.h
 net.o: version.h error.h net.h socklib.h const.h packet.h bit.h
 netclient.o: version.h net.h socklib.h const.h netclient.h types.h setup.h \
 	packet.h bit.h paint.h dbuff.h keys.h client.h pack.h draw.h
@@ -406,7 +408,10 @@ player.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 robot.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h \
 	score.h robot.h
+rplayaudio.o: audio.h
 rules.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
+	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h
+saudio.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h
 server.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h \
@@ -415,7 +420,7 @@ socklib.o: socklib.h
 syslimit.o: types.h
 update.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
 	map.h item.h draw.h version.h proto.h pack.h socklib.h error.h \
-	score.h robot.h
+	score.h robot.h saudio.h audio.h
 xevent.o: client.h const.h types.h keys.h dbuff.h xinit.h draw.h paint.h \
 	bit.h setup.h netclient.h
 xinit.o: version.h icon.h client.h const.h types.h keys.h dbuff.h paint.h \
@@ -425,6 +430,3 @@ xinit.o: version.h icon.h client.h const.h types.h keys.h dbuff.h paint.h \
 	items/itemMinePack.xbm items/itemSensorPack.xbm items/itemTank.xbm \
 	items/itemEcm.xbm items/itemAfterburner.xbm items/itemTransporter.xbm
 xpilot.o: config.h pack.h socklib.h const.h types.h bit.h version.h
-saudio.o : global.h
-caudio.o : config.h types.h audio.h client.h
-ncdaudio.o : audio.h
