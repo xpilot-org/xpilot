@@ -1,4 +1,4 @@
-/* $Id: winSvrThread.c,v 5.1 2001/05/07 11:42:17 dik Exp $
+/* $Id: winSvrThread.c,v 5.2 2001/05/08 01:32:41 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -25,7 +25,7 @@
 /***************************************************************************\
 *  winSvrThread.c - The worker thread for the XPilot server on NT			*
 *																			*
-*  $Id: winSvrThread.c,v 5.1 2001/05/07 11:42:17 dik Exp $					*
+*  $Id: winSvrThread.c,v 5.2 2001/05/08 01:32:41 dik Exp $					*
 \***************************************************************************/
 
 /* Entry point for Windows Server Thread */
@@ -107,7 +107,7 @@ UINT ServerThreadProc(LPVOID pParam)
 		zargv = (char **) malloc((zargc + 1) *sizeof(char*));
 		for (i=0; i<zargc; i++)
 		{
-			xpprintf("i=%d strlen'%s' = %d\n", i, pServerInfo->argv[i], strlen(pServerInfo->argv[i]));
+			// xpprintf("i=%d strlen'%s' = %d\n", i, pServerInfo->argv[i], strlen(pServerInfo->argv[i]));
 			zargv[i] = malloc(strlen(pServerInfo->argv[i])+1);
 			strcpy(zargv[i], pServerInfo->argv[i]);
 		}
