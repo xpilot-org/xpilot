@@ -1,4 +1,4 @@
-/* $Id: sched.c,v 5.4 2001/06/02 21:03:16 bertg Exp $
+/* $Id: sched.c,v 5.5 2001/06/03 15:02:53 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -576,8 +576,8 @@ static void sched_select_error(void)
 #else
     char	msg[MSG_LEN];
 
-    sprintf(msg, "sched select error n=%d e=%d (%s)",
-	    n, errno, _GetWSockErrText(errno));
+    sprintf(msg, "sched select error e=%d (%s)",
+	    errno, _GetWSockErrText(errno));
     error("%s", msg);
 #endif
 
