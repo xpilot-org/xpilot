@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.22 1993/08/02 12:41:50 bjoerns Exp $
+/* $Id: xinit.c,v 3.23 1993/08/02 12:51:24 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 #ifdef _SONYNEWS_SOURCE
 #    include <ctype.h>
 #endif
-#ifndef	apollo
+#ifndef	__apollo
 #    include <string.h>
 #endif
 #include <limits.h>
@@ -34,7 +34,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.22 1993/08/02 12:41:50 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.23 1993/08/02 12:51:24 bjoerns Exp $";
 #endif
 
 extern message_t	*Msg[];
@@ -722,6 +722,8 @@ static void createAboutWindow(void)
 			      windowWidth, windowHeight,
 			      2, colors[WHITE].pixel, 
 			      colors[windowColor].pixel);
+    if (colormap)
+	XSetWindowColormap(dpy, about_w, colormap);
     XStoreName(dpy, about_w, "XPilot - information");
     XSetIconName(dpy, about_w, "XPilot/info");
 
@@ -846,6 +848,8 @@ static void createHelpWindow(void)
 			      windowWidth, windowHeight,
 			      2, colors[WHITE].pixel,
 			      colors[windowColor].pixel);
+    if (colormap)
+	XSetWindowColormap(dpy, help_w, colormap);
     XStoreName(dpy, help_w, "XPilot - key reference");
     XSetIconName(dpy, help_w, "XPilot/keys");
 

@@ -1,4 +1,4 @@
-/* $Id: xevent.c,v 3.10 1993/08/02 12:41:48 bjoerns Exp $
+/* $Id: xevent.c,v 3.11 1993/08/02 12:51:22 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -13,7 +13,7 @@
 #include <X11/Xlib.h>
 #include <X11/Xos.h>
 #include <X11/keysym.h>
-#ifdef	apollo
+#ifdef	__apollo
 #    include <X11/ap_keysym.h>
 #endif
 #include <errno.h>
@@ -116,7 +116,7 @@ void Key_event(XEvent *event)
 
 int xevent(int new_input)
 {
-    int			i, n;
+    int			i, n, type;
     XEvent		event;
     XClientMessageEvent	*cmev;
 
@@ -124,7 +124,16 @@ int xevent(int new_input)
     audioEvents();
 #endif /* SOUND */
 
-    n = XEventsQueued(dpy, (new_input) ? QueuedAfterReading : QueuedAlready);
+    switch (new_input) {
+    case 0: type = QueuedAlready; break;
+    case 1: type = QueuedAfterReading; break;
+    case 2: type = QueuedAfterFlush; break;
+    default:
+	errno = 0;
+	error("Bad input queue type (%d)", new_input);
+	return -1;
+    }
+    n = XEventsQueued(dpy, type);
     for (i = 0; i < n; i++) {
 	XNextEvent(dpy, &event);
 
@@ -174,14 +183,18 @@ int xevent(int new_input)
 	    if (event.xexpose.count > 0)	/* We don't want any */
 		break;				/* subarea exposures */
 
-	    if (event.xexpose.window == players)
+	    if (event.xexpose.window == players) {
+		players_exposed = true;
 		scoresChanged++;
+	    }
 	    else if (event.xexpose.window == about_w)
 		Expose_about_window();
 	    else if (event.xexpose.window == help_w)
 		Expose_help_window();
-	    else  if (event.xexpose.window == radar)
+	    else  if (event.xexpose.window == radar) {
+		radar_exposed = true;
 		Paint_world_radar();
+	    }
 	    else
 		Expose_button_window(RED, event.xexpose.window);
 	    break;

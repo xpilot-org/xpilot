@@ -1,4 +1,4 @@
-/* $Id: net.c,v 3.6 1993/08/02 12:41:17 bjoerns Exp $
+/* $Id: net.c,v 3.7 1993/08/02 12:50:57 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -88,7 +88,13 @@ int Sockbuf_advance(sockbuf_t *sbuf, int len)
 	error("Sockbuf len bad");
 	sbuf->len = 0;
     }
-    if (len >= sbuf->len) {
+    if (len <= 0) {
+	if (len < 0) {
+	    errno = 0;
+	    error("Sockbuf advance negative (%d)", len);
+	}
+    }
+    else if (len >= sbuf->len) {
 	if (len > sbuf->len) {
 	    errno = 0;
 	    error("Sockbuf advancing too far");
@@ -96,7 +102,7 @@ int Sockbuf_advance(sockbuf_t *sbuf, int len)
 	sbuf->len = 0;
 	sbuf->ptr = sbuf->buf;
     } else {
-#if !defined(__hpux) && !defined(__apollo)
+#if !defined(__hpux) && !defined(__apollo) && !defined(SVR4)
 	bcopy(sbuf->buf + len, sbuf->buf, sbuf->len - len);
 #else
 	memmove(sbuf->buf, sbuf->buf + len, sbuf->len - len);

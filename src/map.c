@@ -1,4 +1,4 @@
-/* $Id: map.c,v 3.7 1993/06/28 20:53:44 bjoerns Exp $
+/* $Id: map.c,v 3.8 1993/08/02 12:50:55 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,7 +23,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 3.7 1993/06/28 20:53:44 bjoerns Exp $";
+    "@(#)$Id: map.c,v 3.8 1993/08/02 12:50:55 bjoerns Exp $";
 #endif
 
 
@@ -438,6 +438,7 @@ void Grok_map(void)
 		    World.cannon[World.NumCannons].dead_time = 0;
 		    World.cannon[World.NumCannons].conn_mask = -1;
 		    World.cannon[World.NumCannons].last_change = loops;
+		    World.cannon[World.NumCannons].active = false;
 		    World.NumCannons++;
 		    break;
 		case 'd':
@@ -448,6 +449,7 @@ void Grok_map(void)
 		    World.cannon[World.NumCannons].dead_time = 0;
 		    World.cannon[World.NumCannons].conn_mask = -1;
 		    World.cannon[World.NumCannons].last_change = loops;
+		    World.cannon[World.NumCannons].active = false;
 		    World.NumCannons++;
 		    break;
 		case 'f':
@@ -458,6 +460,7 @@ void Grok_map(void)
 		    World.cannon[World.NumCannons].dead_time = 0;
 		    World.cannon[World.NumCannons].conn_mask = -1;
 		    World.cannon[World.NumCannons].last_change = loops;
+		    World.cannon[World.NumCannons].active = false;
 		    World.NumCannons++;
 		    break;
 		case 'c':
@@ -468,6 +471,7 @@ void Grok_map(void)
 		    World.cannon[World.NumCannons].dead_time = 0;
 		    World.cannon[World.NumCannons].conn_mask = -1;
 		    World.cannon[World.NumCannons].last_change = loops;
+		    World.cannon[World.NumCannons].active = false;
 		    World.NumCannons++;
 		    break;
 
@@ -821,6 +825,7 @@ void Find_base_direction(void)
 	} else {
 	    dir = findDir(-dx, -dy);
 	    dir = ((dir + RES/8) / (RES/4)) * (RES/4);	/* round it */
+	    dir = MOD2(dir, RES);
 	}
 	World.base[i].dir = dir;
     }

@@ -1,4 +1,4 @@
-/* $Id: pack.h,v 3.8 1993/08/02 12:41:26 bjoerns Exp $
+/* $Id: pack.h,v 3.9 1993/08/02 12:51:06 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -31,8 +31,16 @@
  * Bits 19-16 are free to mean beta release or so.
  * These high bits only need to be changed when a new
  * client can't talk to an old server or vise versa.
+ *
+ * Reasons why it changed in the past:
+ * 3.0.1: rewrite of contact pack protocol, because of
+ * different structure layout rules on different architectures.
+ * 3.0.2: rewrite of setup transmit from server to client to
+ * make it possible for 64-bit machines and 32-bit machines
+ * to join in the same game.  This was the last hardcoded
+ * structure that was shared between client and server.
  */
-#define	MAGIC		0x3010F4ED
+#define	MAGIC		0x3020F4ED
 
 #define	MAX_STR_LEN	4096
 #define	MAX_ARG_LEN	256

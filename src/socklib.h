@@ -14,11 +14,14 @@
  *
  * This software is provided "as is" without any express or implied warranty.
  *
- * RCS:      $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/src/socklib.h,v 3.1 1993/08/02 12:41:43 bjoerns Exp $
+ * RCS:      $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/src/socklib.h,v 3.2 1993/08/02 12:51:20 bjoerns Exp $
  * Log:      $Log: socklib.h,v $
- * Log:      Revision 3.1  1993/08/02 12:41:43  bjoerns
- * Log:      Patchlevel 1.
+ * Log:      Revision 3.2  1993/08/02 12:51:20  bjoerns
+ * Log:      Patchlevel 2.
  * Log:
+ * Revision 3.1  1993/08/02  12:41:43  bjoerns
+ * Patchlevel 1.
+ *
  * Revision 3.0  1993/05/21  18:36:41  bjoerns
  * New client server release.
  *
@@ -56,10 +59,6 @@
 
 #ifndef _SOCKLIB_INCLUDED
 #define _SOCKLIB_INCLUDED
-
-#if(__hpux)
-#pragma HP_ALIGN NATURAL
-#endif
 
 /* Error values and their meanings */
 #define SL_ESOCKET		0	/* socket system call error */

@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.23 1993/08/02 12:41:04 bjoerns Exp $
+/* $Id: client.c,v 3.24 1993/08/02 12:50:47 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -689,6 +689,9 @@ void Client_score_table(void)
 			buf[MSG_LEN];
 
     if (scoresChanged == 0) {
+	return;
+    }
+    if (players_exposed == false) {
 	return;
     }
     if (num_others < 1) {

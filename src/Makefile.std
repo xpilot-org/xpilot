@@ -1,4 +1,4 @@
-# $Id: Makefile.std,v 3.4 1993/08/01 20:12:34 bjoerns Exp $
+# $Id: Makefile.std,v 3.5 1993/08/02 12:50:46 bjoerns Exp $
 #
 # Set the version number here so that we can we use it when installing
 # the binaries in the destination directory.
@@ -108,8 +108,6 @@ SONYNEWS_XLIB = -lX11
 #
 #  LIMIT_ACCESS    - extremely local, cannot be used without modification.
 #  LOG             - try to log every server start
-#  DRAW_GRAV_VECTORS   - slows the game down to an unbearable speed, you
-#                        might try it once, the effect is quite... er...
 #  TURN_THRUST     - makes turning drain fuel and gives you a nice spark...
 #  CHEAT           - define this for fun, but don't make it a habit... :)
 #  SILENT          - makes the server real silent.

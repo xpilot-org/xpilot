@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 3.5 1993/08/02 12:41:02 bjoerns Exp $
+/* $Id: Imakefile,v 3.6 1993/08/02 12:50:44 bjoerns Exp $
  *
  *      This file is part of the XPilot project, written by
  *
@@ -22,8 +22,6 @@ INSTALLDIR = /usr/local/games
  *  LIMIT_ACCESS    		- extremely local,
  *				  cannot be used without modification.
  *  LOG				- try to log every server start
- *  DRAW_GRAV_VECTORS		- slows the game down to an unbearable speed,
- *				  you might try it once, the effect is...
  *  TURN_THRUST			- makes turning drain fuel and gives
  *				  you a nice spark...
  *  CHEAT			- define this for fun,
@@ -50,13 +48,18 @@ DEFS = -DLOCALGURU=\"xpilot@cs.uit.no\" -DLIBDIR=\"/usr/local/games/lib/xpilot/\
  * insted of this file.
  */
 /* CC = cc -Aa -D_HPUX_SOURCE	/* HPUX */
-/* CC = gcc -ansi		/* SUNs with gcc */
+/* CC = gcc			/* SUNs with gcc */
 /* CC = acc -fast		/* SUNs with acc */
-/* CC = cc -ansi		/* SGI Indigo */
+/* CC = cc			/* SGI Indigo (see CCOPTIONS below!) */
 /* CC = cc -std1 non_shared	/* DEC/OSF1 */
 /* CC = c89			/* DEC/ULTRIX 4.2 with c89 compiler kit */
+/* CC = gcc -D__STDC__		/* DEC/ULTRIX with gcc */
 /* CC = gcc			/* 386BSD */
 /* CC = cc			/* AIX */
+/*
+ * People with ULTRIX having problems or solutions should
+ * contact David Chatterton at: davidc@bruce.cs.monash.edu.au
+ */
 
 
 /*
@@ -87,12 +90,13 @@ RPLAYAUDIOLIB = -L/usr/local/lib -lrplay
 
 
 /*
- * Miscellaneous
+ * Miscellaneous.
+ * SGI users must select their CCOPTIONS here.
  */
 USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
 /* STRCASECMP_OBJ = strcasecmp.o	/* Uncomment if you lack strcasecmp()*/
 /* CCOPTIONS = -I/usr/local/include	/* You might need this one */
-/* CCOPTIONS = -ansi -prototype		/* For SGI machines */
+/* CCOPTIONS = -xansi -prototypes -D__STDC__	/* For SGI (needed!) SGI */
 
 
 
@@ -153,7 +157,9 @@ SRCS2 = xpilot.c client.c join.c net.c netclient.c paint.c dbuff.c xinit.c \
 #
 # Make handshake and server program
 #
-AllTarget(xpilot xpilots)
+# Select one of the next two lines:
+#AllTarget(xpilot xpilots)
+PROGRAMS = xpilot xpilots
 
 ComplexProgramTarget_1(xpilots, $(AUDIOLIB), $(MATHLIB))
 ComplexProgramTarget_2(xpilot,  $(AUDIOLIB), $(MATHLIB) $(XLIB))

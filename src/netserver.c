@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.20 1993/08/02 12:41:23 bjoerns Exp $
+/* $Id: netserver.c,v 3.21 1993/08/02 12:51:01 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -12,7 +12,7 @@
 /*
  * This is the server side of the network connnection stuff.
  *
- * We try very hard to net let the game be disturbed by
+ * We try very hard to not let the game be disturbed by
  * players logging in.  Therefore a new connection
  * passes through several states before it is actively
  * playing.
@@ -337,7 +337,7 @@ static int Init_setup(void)
     } else {
 	type = SETUP_MAP_ORDER_XY;
 	size = Compress_map(mapdata, World.x * World.y);
-	if (size <= 0 || size >= World.x * World.y) {
+	if (size <= 0 || size > World.x * World.y) {
 	    errno = 0;
 	    error("Map compression error (%d)", size);
 	    free(mapdata);
@@ -363,14 +363,14 @@ static int Init_setup(void)
     memset(Setup, 0, sizeof(setup_t) + size);
     memcpy(Setup->map_data, mapdata, size);
     free(mapdata);
-    Setup->setup_size = htonl(sizeof(setup_t) + size);
-    Setup->map_data_len = htonl(size);
-    Setup->map_order = htons(type);
-    Setup->frames_per_second = htons(FPS);
-    Setup->lives = htons(World.rules->lives);
-    Setup->mode = htonl(World.rules->mode);
-    Setup->x = htons(World.x);
-    Setup->y = htons(World.y);
+    Setup->setup_size = ((char *) &Setup->map_data[0] - (char *) Setup) + size;
+    Setup->map_data_len = size;
+    Setup->map_order = type;
+    Setup->frames_per_second = FPS;
+    Setup->lives = World.rules->lives;
+    Setup->mode = World.rules->mode;
+    Setup->x = World.x;
+    Setup->y = World.y;
     strncpy(Setup->name, World.name, sizeof(Setup->name) - 1);
     Setup->name[sizeof(Setup->name) - 1] = '\0';
     strncpy(Setup->author, World.author, sizeof(Setup->author) - 1);
@@ -788,7 +788,23 @@ static int Handle_setup(int ind)
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
     }
-    if (connp->setup < ntohl(Setup->setup_size)) {
+    if (connp->setup == 0) {
+	n = Packet_printf(&connp->c,
+			  "%ld" "%ld%hd" "%hd%hd" "%hd%hd" "%s%s",
+			  Setup->map_data_len,
+			  Setup->mode, Setup->lives,
+			  Setup->x, Setup->y,
+			  Setup->frames_per_second, Setup->map_order,
+			  Setup->name, Setup->author);
+	if (n <= 0) {
+	    errno = 0;
+	    error("Can't write setup info into reliable data buffer");
+	    Destroy_connection(ind, __FILE__, __LINE__);
+	    return -1;
+	}
+	connp->setup = (char *) &Setup->map_data[0] - (char *) Setup;
+    }
+    if (connp->setup < Setup->setup_size) {
 	while (connp->c.len > 0) {
 	    if ((n = Handle_input(ind)) == -1) {
 		return -1;
@@ -802,8 +818,8 @@ static int Handle_setup(int ind)
 	    /* Wait for ack */
 	    return 0;
 	}
-	if (len > ntohl(Setup->setup_size) - connp->setup) {
-	    len = ntohl(Setup->setup_size) - connp->setup;
+	if (len > Setup->setup_size - connp->setup) {
+	    len = Setup->setup_size - connp->setup;
 	}
 	buf = (char *) Setup;
 	if (Sockbuf_write(&connp->c, &buf[connp->setup], len) != len) {
@@ -820,7 +836,7 @@ static int Handle_setup(int ind)
 	    return -1;
 	}
     }
-    if (connp->setup >= ntohl(Setup->setup_size)) {
+    if (connp->setup >= Setup->setup_size) {
 	connp->state = CONN_DRAIN;
 	connp->drain_state = CONN_LOGIN;
 	connp->start = loops;
@@ -2106,6 +2122,10 @@ static int Receive_ack(int ind)
 	    diff, rel, connp->reliable_offset, connp->c.len);
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
+    }
+    else if (diff <= 0) {
+	/* Late or duplicate ack of old data.  Discard. */
+	return 1;
     }
     Sockbuf_advance(&connp->c, (int) diff);
     connp->reliable_offset += diff;

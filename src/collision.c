@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 3.16 1993/08/02 12:41:07 bjoerns Exp $
+/* $Id: collision.c,v 3.17 1993/08/02 12:50:49 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.16 1993/08/02 12:41:07 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 3.17 1993/08/02 12:50:49 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)			\
@@ -213,12 +213,13 @@ static void PlayerCollision(int max_objs)
 				sprintf(msg, "%s and %s crashed.",
 					pl->name, Players[j]->name);
 				Set_message(msg);
-				sc = Rate(pl->score, Players[j]->score) / 3;
+				sc = Rate(Players[j]->score, pl->score) / 3;
 				sprintf(msg, "[%s]", Players[j]->name);
 				SCORE(i, -sc, 
 				      (int) pl->pos.x/BLOCK_SZ, 
 				      (int) pl->pos.y/BLOCK_SZ,
 				      msg);
+				sc = Rate(pl->score, Players[j]->score) / 3;
 				sprintf(msg, "[%s]", pl->name);
 				SCORE(j, -sc, 
 				      (int) Players[j]->pos.x/BLOCK_SZ, 
@@ -1237,7 +1238,7 @@ static bool Landing(int ind, int point, int blockdir)
 
     /* Wrong angle? */
     if (!diagonal && blockdir != 0
-	&& (landdir+(RES-blockdir)+RES/4) % RES <= RES/2) {
+	&& MOD2(landdir+(RES-blockdir)+RES/4, RES) <= RES/2) {
 	sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_WALL_SOUND);
 	sprintf(msg, "%s crashed into a wall.", Players[ind]->name);
 	Set_message(msg);

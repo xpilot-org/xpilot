@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.22 1993/08/02 12:41:20 bjoerns Exp $
+/* $Id: netclient.c,v 3.23 1993/08/02 12:50:59 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -206,11 +206,11 @@ static int Uncompress_map(void)
  */
 int Net_setup(void)
 {
-    int		len,
+    int		n,
+		len,
 		size,
 		done = 0,
 		todo = sizeof(setup_t),
-		state = 0,
 		retries;
     char	*ptr;
 
@@ -219,8 +219,8 @@ int Net_setup(void)
 	return -1;
     }
     ptr = (char *) Setup;
-    while (state != 2) {
-	if (cbuf.ptr > cbuf.buf) {
+    while (todo > 0) {
+	if (cbuf.ptr != cbuf.buf) {
 	    Sockbuf_advance(&cbuf, cbuf.ptr - cbuf.buf);
 	}
 	len = cbuf.len;
@@ -228,14 +228,54 @@ int Net_setup(void)
 	    len = todo;
 	}
 	if (len > 0) {
-	    memcpy(&ptr[done], cbuf.ptr, len);
-	    cbuf.ptr += len;
-	    Sockbuf_advance(&cbuf, cbuf.ptr - cbuf.buf);
-	    done += len;
-	    todo -= len;
+	    if (done == 0) {
+		n = Packet_scanf(&cbuf,
+				 "%ld" "%ld%hd" "%hd%hd" "%hd%hd" "%s%s",
+				 &Setup->map_data_len,
+				 &Setup->mode, &Setup->lives,
+				 &Setup->x, &Setup->y,
+				 &Setup->frames_per_second, &Setup->map_order,
+				 Setup->name, Setup->author);
+		if (n <= 0) {
+		    errno = 0;
+		    error("Can't read setup info from reliable data buffer");
+		    return -1;
+		}
+		/*
+		 * Do some consistency checks on the server setup structure.
+		 */
+		if (Setup->map_data_len <= 0
+		    || Setup->x <= 0
+		    || Setup->y <= 0
+		    || Setup->map_data_len > Setup->x * Setup->y) {
+		    errno = 0;
+		    error("Got bad map specs from server (%d,%d,%d)",
+			Setup->map_data_len, Setup->x, Setup->y);
+		    return -1;
+		}
+		if (Setup->map_order != SETUP_MAP_ORDER_XY
+		    && Setup->map_order != SETUP_MAP_UNCOMPRESSED) {
+		    errno = 0;
+		    error("Unknown map order type (%d)", Setup->map_order);
+		    return -1;
+		}
+		size = sizeof(setup_t) + Setup->x * Setup->y;
+		if ((Setup = (setup_t *) realloc(ptr, size)) == NULL) {
+		    error("No memory for setup and map");
+		    return -1;
+		}
+		ptr = (char *) Setup;
+		done = (char *) &Setup->map_data[0] - ptr;
+		todo = Setup->map_data_len;
+	    } else {
+		memcpy(&ptr[done], cbuf.ptr, len);
+		Sockbuf_advance(&cbuf, len + cbuf.ptr - cbuf.buf);
+		done += len;
+		todo -= len;
+	    }
 	}
 	if (todo > 0) {
-	    if (rbuf.ptr > rbuf.buf) {
+	    if (rbuf.ptr != rbuf.buf) {
 		Sockbuf_advance(&rbuf, rbuf.ptr - rbuf.buf);
 	    }
 	    if (rbuf.len > 0) {
@@ -258,7 +298,7 @@ int Net_setup(void)
 		    return -1;
 		}
 	    }
-	    if (cbuf.ptr > cbuf.buf) {
+	    if (cbuf.ptr != cbuf.buf) {
 		Sockbuf_advance(&cbuf, cbuf.ptr - cbuf.buf);
 	    }
 	    if (cbuf.len > 0) {
@@ -289,66 +329,13 @@ int Net_setup(void)
 		}
 	    }
 	}
-	else if (state == 0) {
-	    Setup->setup_size = ntohl(Setup->setup_size);
-	    Setup->map_data_len = ntohl(Setup->map_data_len);
-	    Setup->map_order = ntohs(Setup->map_order);
-	    Setup->frames_per_second = ntohs(Setup->frames_per_second);
-	    Setup->lives = ntohs(Setup->lives);
-	    Setup->mode = ntohl(Setup->mode);
-	    Setup->x = ntohs(Setup->x);
-	    Setup->y = ntohs(Setup->y);
-	    if (Setup->setup_size <= sizeof(setup_t)) {
-		error("Got bad setup size from server");
-		free(Setup);
-		return -1;
-	    }
-	    if (Setup->map_data_len != Setup->setup_size - sizeof(setup_t)) {
-		errno = 0;
-		error("Got bad map length from server (%d,%d,%d,%d)",
-		    Setup->map_data_len, Setup->setup_size,
-		    sizeof(setup_t), sizeof(Setup->map_data));
-		free(Setup);
-		return -1;
-	    }
-	    if (Setup->map_data_len > Setup->x * Setup->y) {
-		errno = 0;
-		error("Map is compressed bigger than uncompressed"
-		    " (%d,%d,%d)",
-		    Setup->map_data_len, Setup->x, Setup->y);
-		free(Setup);
-		return -1;
-	    }
-	    if (Setup->map_order != SETUP_MAP_ORDER_XY
-		&& Setup->map_order != SETUP_MAP_UNCOMPRESSED) {
-		errno = 0;
-		error("Unknown map order type (%d)",
-		    Setup->map_order);
-		free(Setup);
-		return -1;
-	    }
-	    size = sizeof(setup_t) + Setup->x * Setup->y;
-	    if ((ptr = (char *) realloc(ptr, size)) == NULL) {
-		error("No memory for setup and map");
-		return -1;
-	    }
-	    Setup = (setup_t *) ptr;
-	    todo = Setup->setup_size - sizeof(setup_t);
-	    state = 1;
-	}
-	else if (state == 1) {
-	    if (Setup->map_order != SETUP_MAP_UNCOMPRESSED) {
-		if (Uncompress_map() == -1) {
-		    free(Setup);
-		    return -1;
-		}
-	    }
-	    state = 2;
-	} else {
-	    error("Unknown setup state (%d)", state);
+    }
+    if (Setup->map_order != SETUP_MAP_UNCOMPRESSED) {
+	if (Uncompress_map() == -1) {
 	    return -1;
 	}
     }
+
     return 0;
 }
 
@@ -553,6 +540,10 @@ void Net_cleanup(void)
     }
     Sockbuf_cleanup(&cbuf);
     Sockbuf_cleanup(&wbuf);
+    if (Setup != NULL) {
+	free(Setup);
+	Setup = NULL;
+    }
     if (sock > 2) {
 	ch = PKT_QUIT;
 	write(sock, &ch, 1);

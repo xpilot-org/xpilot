@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 3.8 1993/08/02 12:41:53 bjoerns Exp $
+/* $Id: xpilot.c,v 3.9 1993/08/02 12:51:26 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,6 +18,9 @@
 #include <sys/param.h>
 #include <sys/socket.h>
 #include <sys/ioctl.h>
+#if (SVR4)
+# include <sys/sockio.h>
+#endif
 #include <sys/time.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
@@ -25,7 +28,7 @@
 #include <net/if.h>
 #endif
 #include <netdb.h>
-#if  !defined(apollo)
+#if  !defined(__apollo)
 #    include <string.h>
 #endif
 
@@ -38,7 +41,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 3.8 1993/08/02 12:41:53 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 3.9 1993/08/02 12:51:26 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256

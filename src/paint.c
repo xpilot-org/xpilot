@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.31 1993/08/02 12:41:30 bjoerns Exp $
+/* $Id: paint.c,v 3.32 1993/08/02 12:51:09 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -96,6 +96,8 @@ Window	help_close_b;		/* Help window's close button */
 XColor	colors[4];		/* Colors */
 Colormap	colormap;	/* Private colormap */
 bool	gotFocus;
+bool	radar_exposed;
+bool	players_exposed;
 
 dbuff_state_t   *dbuf_state;	/* Holds current dbuff state */
 
@@ -928,6 +930,9 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
 		    str, 3);
 	if (lock_dist > WARNING_DISTANCE || warningCount++ % 2 == 0) {
 	    int size = 10000 / (800 + lock_dist);
+	    if (size == 0) {
+		size = 1;
+	    }
 	    if (self != NULL
 		&& self->team == target->team
 		&& BIT(Setup->mode, TEAM_PLAY))
@@ -1189,10 +1194,13 @@ void Add_message(char *message)
 
 static void Paint_radar(void)
 {
-    int			i, x, y;
+    int			i, x, y, x1, y1, xw, yw;
     const float		xf = 256.0f / (float)(Setup->x * BLOCK_SZ),
     			yf = (float)RadarHeight / (float)(Setup->y * BLOCK_SZ);
 
+    if (radar_exposed == false) {
+	return;
+    }
     if (s_radar != p_radar) {
 	/* Draw static radar onto radar */
 	XCopyArea(dpy, s_radar, p_radar, gc,
@@ -1209,25 +1217,59 @@ static void Paint_radar(void)
     /* Checkpoint */
     if (BIT(Setup->mode, TIMING)) {
 	Check_pos_by_index(nextCheckPoint, &x, &y);
-	x *= BLOCK_SZ;
-	y *= BLOCK_SZ;
-	diamond[0].x = (int)(x * xf + 0.5);
-	diamond[0].y = RadarHeight - (int)(y * yf + 0.5) + DSIZE - 1;
-	XDrawLines(dpy, p_radar,
-		   radarGC, diamond,
-		   5, CoordModePrevious);
+	x = (int)(x * BLOCK_SZ * xf + 0.5);
+	y = RadarHeight - (int)(y * BLOCK_SZ * yf + 0.5) + DSIZE - 1;
+	diamond[0].x = x;
+	diamond[0].y = y;
+	XDrawLines(dpy, p_radar, radarGC,
+		   diamond, 5, CoordModePrevious);
     }
     if (selfVisible != 0 && loops % 16 < 13) {
 	x = (int)(pos.x * xf + 0.5);
 	y = RadarHeight - (int)(pos.y * yf + 0.5) - 1;
+	x1 = (int)(x + 8 * tcos(heading));
+	y1 = (int)(y - 8 * tsin(heading));
 	XDrawLine(dpy, p_radar, radarGC,
-		  x, y, x + 8 * tcos(heading), y - 8 * tsin(heading));
+		  x, y, x1, y1);
+	if (BIT(Setup->mode, WRAP_PLAY)) {
+	    xw = x1 - (x1 + 256) % 256;
+	    yw = y1 - (y1 + RadarHeight) % RadarHeight;
+	    if (xw != 0) {
+		XDrawLine(dpy, p_radar, radarGC,
+			  x - xw, y, x1 - xw, y1);
+	    }
+	    if (yw != 0) {
+		XDrawLine(dpy, p_radar, radarGC,
+			  x, y - yw, x1, y1 - yw);
+		if (xw != 0) {
+		    XDrawLine(dpy, p_radar, radarGC,
+			      x - xw, y - yw, x1 - xw, y1 - yw);
+		}
+	    }
+	}
     }
     for (i = 0; i<num_radar; i++) {
 	x = (int)(radar_ptr[i].x * xf + 0.5);
 	y = RadarHeight - (int)(radar_ptr[i].y * yf + 0.5) - 1;
 	XFillRectangle(dpy, p_radar, radarGC,
 		       x-1, y-1, 3, 3);
+	if (BIT(Setup->mode, WRAP_PLAY)) {
+	    xw = (x - 1 < 0) ? -256 : (x + 1 >= 256) ? 256 : 0;
+	    yw = (y - 1 < 0) ? -RadarHeight
+			     : (y + 1 >= RadarHeight) ? RadarHeight : 0;
+	    if (xw != 0) {
+		XFillRectangle(dpy, p_radar, radarGC,
+			       x-1 - xw, y-1, 3, 3);
+	    }
+	    if (yw != 0) {
+		XFillRectangle(dpy, p_radar, radarGC,
+			       x-1, y-1 - yw, 3, 3);
+		if (xw != 0) {
+		    XFillRectangle(dpy, p_radar, radarGC,
+				   x-1 - xw, y-1 - yw, 3, 3);
+		}
+	    }
+	}
     }
 }
 
@@ -2023,8 +2065,7 @@ void Paint_frame(void)
     /*
      * Now switch planes and clear the screen.
      */
-    dbuff_switch(dbuf_state);
-    if (p_radar != radar) {
+    if (p_radar != radar && radar_exposed == true) {
 	if (BIT(instruments, SHOW_SLIDING_RADAR) == 0) {
 	    XCopyArea(dpy, p_radar, radar, gc,
 		      0, 0, 256, RadarHeight, 0, 0);
@@ -2062,6 +2103,8 @@ void Paint_frame(void)
     if (p_draw != draw)
 	XCopyArea(dpy, p_draw, draw, gc,
 		  0, 0, 768, 768, 0, 0);
+
+    dbuff_switch(dbuf_state);
 
     if (BIT(dpy_type, DT_HAVE_PLANES)) {
 	XSetPlaneMask(dpy, gc, dbuf_state->drawing_planes);

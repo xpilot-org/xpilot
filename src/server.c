@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.16 1993/08/02 12:41:37 bjoerns Exp $
+/* $Id: server.c,v 3.17 1993/08/02 12:51:15 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,7 +37,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.16 1993/08/02 12:41:37 bjoerns Exp $";
+    "@(#)$Id: server.c,v 3.17 1993/08/02 12:51:15 bjoerns Exp $";
 #endif
 
 
@@ -76,13 +76,19 @@ int main(int argc, char *argv[])
     struct hostent *hinfo;
     struct passwd *pwent;
 
-#ifdef apollo
+#ifdef __apollo
     signal(SIGFPE, SIG_IGN);
 #endif
     Argc = argc; Argv = argv;
     init_error(argv[0]);
     srand(time((time_t *)0));		/* Take seed from timer. */
     Parser(argc, argv);
+    if (FPS <= 0) {
+	errno = 0;
+	error("Can't run with %d frames per second, should be positive\n",
+	    FPS);
+	End_game();
+    }
     Make_table();			/* Make trigonometric tables */
     Compute_gravity();
     Find_base_direction();
@@ -677,9 +683,9 @@ bool Check_new_players(void)
 	/*
 	 * Incorrect packet type.
 	 */
-	error("Incorrect packet type from %s.\n"
-	      "(Probably occured due to incompatibility between handshake\n"
-	      "version and server version, someone should upgrade)", in_host);
+	errno = 0;
+	error("Unknown packet type (%d) from %s@%s.\n",
+	    reply_to, real_name, in_host);
 
 	Sockbuf_clear(&ibuf);
 	Packet_printf(&ibuf, "%lu%c%c", MAGIC, reply_to, E_VERSION);

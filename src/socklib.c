@@ -25,11 +25,14 @@
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 3.5 1993/08/02 12:41:41 bjoerns Exp $
+ * RCS:      $Id: socklib.c,v 3.6 1993/08/02 12:51:18 bjoerns Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 3.5  1993/08/02 12:41:41  bjoerns
- * Log:      Patchlevel 1.
+ * Log:      Revision 3.6  1993/08/02 12:51:18  bjoerns
+ * Log:      Patchlevel 2.
  * Log:
+ * Revision 3.5  1993/08/02  12:41:41  bjoerns
+ * Patchlevel 1.
+ *
  * Revision 3.4  1993/06/28  20:54:22  bjoerns
  * Added an Imakefile and renamed Makefile to Makefile.std.
  * Made Bert's last name 8-bit.
@@ -263,7 +266,10 @@ static char sourceid[] =
 #include <sys/types.h>
 #include <sys/param.h>
 #include <sys/ioctl.h>
-#if(__hpux)
+#if (SVR4)
+#include <sys/filio.h>
+#endif
+#if (__hpux)
 #include <time.h>
 #else
 #include <sys/time.h>
@@ -1783,7 +1789,7 @@ DgramLastname()
     if (he == NULL) {
 	str = inet_ntoa(sl_dgram_lastaddr.sin_addr);
     } else {
-	str = he->h_name;
+	str = (char *) he->h_name;
     }
     return str;
 } /* DgramLastname */

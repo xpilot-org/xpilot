@@ -1,4 +1,4 @@
-/* $Id: option.c,v 3.4 1993/08/02 12:41:25 bjoerns Exp $
+/* $Id: option.c,v 3.5 1993/08/02 12:51:05 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -339,8 +339,15 @@ static void parseLine(FILE *ifile)
 	free(head);
 	return;
     }
-    if (multiline)
+    if (multiline) {
 	value = getMultilineValue(value, ifile);
+	/*
+	 * This dynamic memory returned by getMultilineValue()
+	 * is not freed anywhere.  Thanks to a Purify report
+	 * by Daniel Edward Lovinger <del+@cmu.edu>.
+	 * This problem is not so easy to fix.  Later.
+	 */
+    }
     addOption(name, value, override, (optionDesc *) 0);
 
     /*

@@ -1,4 +1,4 @@
-/* $Id: paint.h,v 3.12 1993/08/02 12:41:33 bjoerns Exp $
+/* $Id: paint.h,v 3.13 1993/08/02 12:51:13 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -51,6 +51,7 @@ int Handle_vfuel(int x, int y, long fuel);
 int Handle_vbase(int x, int y, int xi, int yi, int type);
 int Handle_message(char *msg);
 void Paint_item(u_byte type, Drawable d, GC gc, int x, int y);
+void Paint_world_radar(void);
 
 /*
  * Global objects.
@@ -73,6 +74,8 @@ extern char textFontName[FONT_LEN];
 extern Display	*dpy;			/* Display of player (pointer) */
 extern short	about_page;		/* Which page is the player on? */
 extern u_short	team;			/* What team is the player on? */
+extern bool	players_exposed;	/* Is score window exposed? */
+extern bool	radar_exposed;		/* Is radar window exposed? */
 
 #define MAX_COLOR_LEN		32
 

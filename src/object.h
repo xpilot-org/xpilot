@@ -1,4 +1,4 @@
-/* $Id: object.h,v 3.9 1993/06/28 20:53:57 bjoerns Exp $
+/* $Id: object.h,v 3.10 1993/08/02 12:51:04 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,7 +21,9 @@
 #define OBJ_PLAYER		(1UL<<0)	/* Types of objects */
 #define OBJ_DEBRIS		(1UL<<1)
 #define OBJ_SPARK		(1UL<<2)
-#define OBJ_NUKE                (1L<<3)
+#define OBJ_NUKE		(1UL<<3)
+#define OBJ_CANNON_DEBRIS	(1UL<<4)	/* Cannon objects */
+#define OBJ_CANNON_SHOT		(1UL<<5)
 #define OBJ_BALL		(1UL<<7)
 #define OBJ_SHOT		(1UL<<8)	/* Misc. objects */
 #define OBJ_SMART_SHOT		(1UL<<9)
@@ -41,12 +43,10 @@
 #define OBJ_ECM			(1UL<<23)
 #define OBJ_TORPEDO		(1UL<<24)
 #define OBJ_HEAT_SHOT		(1UL<<25)
-#define OBJ_AFTERBURNER	(1UL<<26)
+#define OBJ_AFTERBURNER		(1UL<<26)
 #define OBJ_CONNECTOR		(1UL<<27)
 #define OBJ_TRANSPORTER         (1UL<<28)
 #define OBJ_FIRE		(1UL<<29)
-#define OBJ_CANNON_DEBRIS	(1UL<<30)	/* Cannon objects */
-#define OBJ_CANNON_SHOT		(1UL<<31)
 
 /*
  * Possible player status bits

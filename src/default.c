@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.17 1993/08/02 12:41:10 bjoerns Exp $
+/* $Id: default.c,v 3.18 1993/08/02 12:50:51 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -11,9 +11,10 @@
 
 #include <X11/Xos.h>
 #include <X11/keysym.h>
-#ifdef	apollo
+#ifdef	__apollo
 #    include <X11/ap_keysym.h>
 #endif
+#include <string.h>
 #include "config.h"
 #include "const.h"
 #include "object.h"
@@ -26,7 +27,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.17 1993/08/02 12:41:10 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.18 1993/08/02 12:50:51 bjoerns Exp $";
 #endif
 
 /*
@@ -125,7 +126,12 @@ void Get_defaults(void)
 {
     char		*str;
     int			i;
-    static keydefs_t defaultKeyDefs[] = {
+    static keydefs_t	defaultKeyDefs[] = {
+#if __hpux
+#define H(a,b)	a
+#else
+#define H(a,b)	b
+#endif
 	XK_a,			KEY_TURN_LEFT,
 	XK_s,			KEY_TURN_RIGHT,
 	XK_Shift_R,		KEY_THRUST,
@@ -137,9 +143,9 @@ void Get_defaults(void)
 	XK_n,			KEY_FIRE_NUKE,
 	XK_Tab,			KEY_DROP_MINE,
 	XK_bracketright,	KEY_DETACH_MINE,
-	XK_Select,		KEY_LOCK_CLOSE,
-	XK_Next,		KEY_LOCK_NEXT,
-	XK_Prior,		KEY_LOCK_PREV,
+	H(XK_Select,XK_Up),	KEY_LOCK_CLOSE,
+	H(XK_Next,XK_Right),	KEY_LOCK_NEXT,
+	H(XK_Prior,XK_Left),	KEY_LOCK_PREV,
 	XK_Home,		KEY_CHANGE_HOME,
 	XK_Control_L,		KEY_REFUEL,
 	XK_bracketleft,		KEY_ECM,
@@ -160,6 +166,7 @@ void Get_defaults(void)
 	XK_w,			KEY_TANK_PREV,
 	XK_e,			KEY_TANK_NEXT,
 	XK_r,			KEY_TANK_DETACH,
+#undef H
     };
 
 
@@ -429,8 +436,9 @@ void Get_defaults(void)
 	    KeySym ks;
 	    int j;
 
-	    if ((ks = XStringToKeysym(str)) == NoSymbol) {
-		printf("%s is not a valid keysym.\n", str);
+	    if ((str = strtok(str, " \t\n")) == NULL
+		|| (ks = XStringToKeysym(str)) == NoSymbol) {
+		printf("\"%s\" is not a valid keysym.\n", str);
 		continue;
 	    }
 

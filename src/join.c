@@ -1,4 +1,4 @@
-/* $Id: join.c,v 3.8 1993/08/02 12:41:16 bjoerns Exp $
+/* $Id: join.c,v 3.9 1993/08/02 12:50:54 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -49,7 +49,7 @@ void Input_loop(void)
 	error("Bad server input");
 	return;
     }
-    if (Client_input(1) == -1) {
+    if (Client_input(2) == -1) {
 	return;
     }
     if (Net_flush() == -1) {
@@ -86,6 +86,9 @@ void Input_loop(void)
 	if (n == 0) {
 	    if (scoresChanged > SCORE_UPDATE_DELAY) {
 		Client_score_table();
+		if (Client_input(2) == -1) {
+		    return;
+		}
 		continue;
 	    }
 	    else if (result <= 1) {
@@ -123,7 +126,7 @@ void Input_loop(void)
 		 * keyboard events and then we wait until the X server
 		 * has finished the drawing of our current frame.
 		 */
-		if (Client_input(0) == -1) {
+		if (Client_input(1) == -1) {
 		    return;
 		}
 		if (Net_flush() == -1) {
@@ -131,7 +134,7 @@ void Input_loop(void)
 		    return;
 		}
 		Client_sync();
-		if (Client_input(0) == -1) {
+		if (Client_input(1) == -1) {
 		    return;
 		}
 	    }
