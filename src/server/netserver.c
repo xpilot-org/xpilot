@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.18 2001/06/22 05:27:42 dik Exp $
+/* $Id: netserver.c,v 5.19 2001/06/26 09:51:05 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -683,17 +683,22 @@ int Setup_connection(char *real, char *nick, char *dpy, int team,
 
     if (free_conn_index >= max_connections) {
 #ifndef SILENT
-		xpprintf("%s Full house for %s(%s)@%s(%s)\n", showtime(), real, nick, host, dpy);
+	xpprintf("%s Full house for %s(%s)@%s(%s)\n",
+		 showtime(), real, nick, host, dpy);
 #endif
-		return -1;
+	return -1;
     }
     connp = &Conn[free_conn_index];
-    if (clientPortStart && !clientPortEnd)
+    if (clientPortStart && (!clientPortEnd || clientPortEnd > 65535)) {
 	clientPortEnd = 65535;
-    if (clientPortEnd && !clientPortStart)
+    }
+    if (clientPortEnd && (!clientPortStart || clientPortStart < 1024)) {
 	clientPortStart = 1024;
+    }
 
-    if (!clientPortStart || !clientPortEnd || (clientPortStart > clientPortEnd)) {
+    if (!clientPortStart || !clientPortEnd ||
+	(clientPortStart > clientPortEnd)) {
+
         if (sock_open_udp(&sock, serverAddr, 0) == SOCK_IS_ERROR) {
             error("Cannot create datagram socket (%d)", sock.error.error);
             return -1;
