@@ -1,4 +1,4 @@
-/* $Id: paintdata.c,v 5.6 2002/01/18 22:34:25 kimiko Exp $
+/* $Id: paintdata.c,v 5.7 2002/01/18 23:37:29 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -774,8 +774,8 @@ int Handle_wormhole(int x, int y)
 {
     wormhole_t	t;
 
-    t.x = x;
-    t.y = y;
+    t.x = x - BLOCK_SZ / 2;
+    t.y = y - BLOCK_SZ / 2;
     STORE(wormhole_t, wormhole_ptr, num_wormholes, max_wormholes, t);
     return 0;
 }

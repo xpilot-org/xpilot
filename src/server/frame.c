@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.39 2002/01/18 22:34:26 kimiko Exp $
+/* $Id: frame.c,v 5.40 2002/01/18 23:37:29 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -569,8 +569,8 @@ static void Frame_map(int conn, int ind)
 
     for (i = 0; i < World.NumWormholes; i++) {
 	wormhole_t	*worm = &World.wormHoles[i];
-	int		x = worm->pos.x * BLOCK_SZ,
-			y = worm->pos.y * BLOCK_SZ;
+	int		x = (worm->pos.x * BLOCK_SZ) + BLOCK_SZ / 2,
+			y = (worm->pos.y * BLOCK_SZ) + BLOCK_SZ / 2;
 
 	if (wormholeVisible
 	    && worm->temporary
