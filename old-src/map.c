@@ -1,4 +1,4 @@
-/* $Id: map.c,v 1.5 1993/03/12 20:40:12 bjoerns Exp $
+/* $Id: map.c,v 1.6 1993/03/12 21:42:22 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.5 1993/03/12 20:40:12 bjoerns Exp $";
+    "@(#)$Id: map.c,v 1.6 1993/03/12 21:42:22 bjoerns Exp $";
 #endif
 
 
@@ -516,7 +516,7 @@ void Grok_map()
 
 	/*
 	 * Determine which team a treasure belongs to.
-	 * NOTE: Should check so that not teams will have more than one
+	 * NOTE: Should check so that all teams have one, and only one,
 	 * treasure.
 	 */
 	for (i=0; i<World.NumTreasures; i++) {

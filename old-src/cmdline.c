@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 1.3 1993/03/09 21:58:34 bjoerns Exp $
+/* $Id: cmdline.c,v 1.4 1993/03/12 21:42:21 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 1.3 1993/03/09 21:58:34 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 1.4 1993/03/12 21:42:21 bjoerns Exp $";
 #endif
 
 double		Gravity;		/* Power of gravity */
@@ -100,7 +100,7 @@ static optionDesc options [] = {
   { "mapAuthor", "mapAuthor", "Name of map's author",
 	"anonymous", &mapAuthor, valString },
   { "mapData", "mapData", "The map's topology",
-	(char *)0, &mapData, valString },
+	"", &mapData, valString },
   { "mapRule", "mapRule", "SHOULD BE REMOVED", "-1", &mapRule, valInt },
   { "crashWithPlayer", "crashWithPlayer", 
 	"Should crashes between players be allowed?",
@@ -118,7 +118,7 @@ static optionDesc options [] = {
 	"Number of lives each player has (no sense without limitedLives)",
 	"0", &worldLives, valInt },
   { "teamPlay", "teamPlay", "Should we allow team play?",
-	"yes", &teamPlay, valBool },
+	"no", &teamPlay, valBool },
   { "onePlayerOnly", "onePlayerOnly", "One player modus",
 	"no", &onePlayerOnly, valBool },
   { "timing", "timing", "Race mode", "no", &timing, valBool },
@@ -133,7 +133,7 @@ static optionDesc options [] = {
       "false", &gravityAnticlockwise, valBool },
   { "defaultsFileName", "defaults",
 	"Filename of defaults file to read on startup",
-	(char *)0, &defaultsFileName, valString },
+	"", &defaultsFileName, valString },
   { "movingItemsRand", "MovingItemsRand",
 	"<1..128> Probability for moving items to appear", "0",
 	&MovingItemsRand, valInt },
