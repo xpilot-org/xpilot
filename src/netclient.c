@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.5 1993/06/18 13:30:22 bjoerns Exp $
+/* $Id: netclient.c,v 3.6 1993/06/19 18:17:01 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,6 +17,7 @@
 #include <sys/time.h>
 #endif
 #include <stdio.h>
+#include <stdlib.h>
 #include <signal.h>
 #include <errno.h>
 #include <sys/socket.h>
@@ -713,6 +714,20 @@ int Net_start(void)
 	}
 	break;
     }
+    client.packet_loss = 0;
+    client.packet_drop = 0;
+    client.packet_loop = 0;
+    if (BIT(client.instruments, SHOW_PACKET_LOSS_METER|SHOW_PACKET_DROP_METER|
+				SHOW_PACKET_DRAW_METER) != 0) {
+	if ((client.packet_measure = malloc(FPS)) == NULL) {
+	    error("No memory for packet measurement");
+	    CLR_BIT(client.instruments, SHOW_PACKET_LOSS_METER|
+		    SHOW_PACKET_DROP_METER|SHOW_PACKET_DRAW_METER);
+	}
+	memset(client.packet_measure, PACKET_DRAW, FPS);
+    } else {
+	client.packet_measure = NULL;
+    }
     errno = 0;
     return 0;
 }
@@ -778,6 +793,49 @@ static int Net_packet(void)
 }
 
 /*
+ * Do some (simple) packet loss/drop measurement
+ * the results of which can be drawn on the display.
+ * This is mainly for debugging and analysis.
+ */
+static void Net_measurement(long loop, int status)
+{
+    int			i;
+    long		delta;
+
+    if (client.packet_measure == NULL) {
+	return;
+    }
+    if ((delta = loop - client.packet_loop) < 0) {
+	/*
+	 * Duplicate or out of order.
+	 */
+	return;
+    }
+    if (delta >= FPS) {
+	if (client.packet_loop == 0) {
+	    client.packet_loop = loop - (loop % FPS);
+	    return;
+	}
+	client.packet_loop = loop - (loop % FPS);
+	client.packet_loss = 0;
+	client.packet_drop = 0;
+	for (i = 0; i < FPS; i++) {
+	    switch (client.packet_measure[i]) {
+	    case PACKET_LOSS:
+		client.packet_loss++;
+		continue;
+	    case PACKET_DROP:
+		client.packet_drop++;
+		break;
+	    }
+	    client.packet_measure[i] = PACKET_LOSS;
+	}
+	delta = loop - client.packet_loop;
+    }
+    client.packet_measure[(int)delta] = status;
+}
+
+/*
  * Read a packet into one of the two input buffers.
  * If it is a frame update then we check to see
  * if it is an old or duplicate one.  If it isn't
@@ -815,6 +873,7 @@ static int Net_read(sockbuf_t *sbuf, long *sloops)
 	    }
 	    continue;
 	}
+	Net_measurement(loop, PACKET_DROP);
 	if (loop > last_loops) {
 	    *sloops = loop;
 	    return 2;
@@ -927,6 +986,7 @@ int Receive_end(void)
     if ((n = Packet_scanf(&rbuf, "%c%ld", &ch, &loops)) <= 0) {
 	return n;
     }
+    Net_measurement(loops, PACKET_DRAW);
     if ((n = Handle_end(loops)) == -1) {
 	return -1;
     }

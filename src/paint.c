@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.12 1993/06/18 13:30:28 bjoerns Exp $
+/* $Id: paint.c,v 3.13 1993/06/19 18:17:05 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -756,6 +756,13 @@ static void Paint_meters(client_t *pl)
     if (BIT(pl->instruments, SHOW_PACKET_SIZE_METER))
 	Paint_meter(pl, 10, 80, "Packet",
 		   (pl->packet_size >= 4096) ? 4096 : pl->packet_size, 4096);
+    if (BIT(pl->instruments, SHOW_PACKET_DRAW_METER))
+	Paint_meter(pl, 10, 100, "Draw",
+		   FPS - (pl->packet_loss + pl->packet_drop), FPS);
+    if (BIT(pl->instruments, SHOW_PACKET_LOSS_METER))
+	Paint_meter(pl, 10, 120, "Loss", pl->packet_loss, FPS);
+    if (BIT(pl->instruments, SHOW_PACKET_DROP_METER))
+	Paint_meter(pl, 10, 140, "Drop", pl->packet_drop, FPS);
 
     if (pl->destruct > 0)
 	Paint_meter(pl, (FULL-300)/2 -32, 3*FULL/4,

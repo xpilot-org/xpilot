@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.6 1993/06/17 15:25:52 bjoerns Exp $
+/* $Id: default.c,v 3.7 1993/06/19 18:17:00 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,7 +21,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.6 1993/06/17 15:25:52 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.7 1993/06/19 18:17:00 bjoerns Exp $";
 #endif
 
 /*
@@ -312,6 +312,30 @@ void Get_defaults(client_t *pl)
 	    SET_BIT(pl->instruments, SHOW_PACKET_SIZE_METER);
 	} else {
 	    CLR_BIT(pl->instruments, SHOW_PACKET_SIZE_METER);
+	}
+    }
+    str = XGetDefault(pl->disp, "xpilot", "packetDrawMeter");
+    if (str) {
+	if (ON(str)) {
+	    SET_BIT(pl->instruments, SHOW_PACKET_DRAW_METER);
+	} else {
+	    CLR_BIT(pl->instruments, SHOW_PACKET_DRAW_METER);
+	}
+    }
+    str = XGetDefault(pl->disp, "xpilot", "packetLossMeter");
+    if (str) {
+	if (ON(str)) {
+	    SET_BIT(pl->instruments, SHOW_PACKET_LOSS_METER);
+	} else {
+	    CLR_BIT(pl->instruments, SHOW_PACKET_LOSS_METER);
+	}
+    }
+    str = XGetDefault(pl->disp, "xpilot", "packetDropMeter");
+    if (str) {
+	if (ON(str)) {
+	    SET_BIT(pl->instruments, SHOW_PACKET_DROP_METER);
+	} else {
+	    CLR_BIT(pl->instruments, SHOW_PACKET_DROP_METER);
 	}
     }
 

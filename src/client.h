@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.8 1993/06/16 01:33:44 bjoerns Exp $
+/* $Id: client.h,v 3.9 1993/06/19 18:16:58 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -24,8 +24,15 @@
 #define SHOW_TURNSPEED_METER	(1<<5)
 #define SHOW_POWER_METER	(1<<6)
 #define SHOW_SHIP_NAME		(1<<7)
-#define SHOW_PACKET_SIZE_METER	(1<<8)
-#define SHOW_SLIDING_RADAR	(1<<9)
+#define SHOW_SLIDING_RADAR	(1<<8)
+#define SHOW_PACKET_SIZE_METER	(1<<10)
+#define SHOW_PACKET_DRAW_METER	(1<<11)
+#define SHOW_PACKET_LOSS_METER	(1<<12)
+#define SHOW_PACKET_DROP_METER	(1<<13)
+
+#define PACKET_LOSS		0
+#define PACKET_DROP		1
+#define PACKET_DRAW		2
 
 typedef struct {
     float	ratio;
@@ -123,6 +130,10 @@ typedef struct {
     float	ptr_move_fact;		/* scale the speed pointer length */
     long	instruments;		/* Instruments on screen (bitmask) */
     int		packet_size;		/* Current frame update packet size */
+    int		packet_loss;		/* lost packets per second */
+    int		packet_drop;		/* dropped packets per second */
+    char	*packet_measure;	/* packet measurement in a second */
+    long	packet_loop;		/* start of measurement */
     
     char	lblstr[MAX_CHARS];	/* Label string for player */
     char	name[MAX_CHARS];	/* Nick-name of player */
