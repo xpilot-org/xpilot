@@ -1,4 +1,4 @@
-/* $Id: command.c,v 5.14 2001/11/30 21:51:01 kimiko Exp $
+/* $Id: command.c,v 5.15 2001/11/30 21:53:43 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -441,31 +441,60 @@ static int Cmd_ally(char *arg, player *pl, int oper, char *msg)
 {
     char		*command;
     int			result = CMD_RESULT_SUCCESS;
-    static const char	usage[] =
-    "Usage: /ally {invite|cancel|refuse|accept|leave|list} [<player name>]";
+    static const char	usage[] = "Usage: "
+			"/ally {invite|cancel|refuse|accept|leave|list} "
+			"[<player name>]";
+    static const char *cmds[] = {
+	"invite",
+	"cancel",
+	"refuse",
+	"accept",
+	"leave",
+	"list",
+    };
+    enum AllyCmds {
+	AllyInvite  = 0,
+	AllyCancel  = 1,
+	AllyRefuse  = 2,
+	AllyAccept  = 3,
+	AllyLeave   = 4,
+	AllyList    = 5,
+	NumAllyCmds = 6,
+    };
+    int			i, cmd;
 
     if (!BIT(World.rules->mode, ALLIANCES)) {
 	strlcpy(msg, "Alliances are not allowed.", MSG_LEN);
 	result = CMD_RESULT_ERROR;
     }
     else if (!arg
-	     || !(command = strtok(arg, " "))) {
+	     || !(command = strtok(arg, " \t"))) {
 	strlcpy(msg, usage, MSG_LEN);
 	result = CMD_RESULT_ERROR;
     }
     else {
-	arg = strtok(NULL, "\n");
-	if (arg) {
+	arg = strtok(NULL, " \t");
+	cmd = -1;
+	for (i = 0; i < NumAllyCmds; i++) {
+	    if (!strncasecmp(cmds[i], command, strlen(command))) {
+		cmd = (cmd == -1) ? i : (-2);
+	    }
+	}
+	if (cmd < 0) {
+	    strlcpy(msg, usage, MSG_LEN);
+	    result = CMD_RESULT_ERROR;
+	}
+	else if (arg) {
 	    /* a name is specified */
 	    int i = Get_player_index_by_name(arg);
 	    if (i >= 0) {
-		if (strcasecmp(command, "invite") == 0) {
+		if (cmd == AllyInvite) {
 		    Invite_player(GetInd[pl->id], i);
 		}
-		else if (strcasecmp(command, "refuse") == 0) {
+		else if (cmd == AllyRefuse) {
 		    Refuse_alliance(GetInd[pl->id], i);
 		}
-		else if (strcasecmp(command, "accept") == 0) {
+		else if (cmd == AllyAccept) {
 		    Accept_alliance(GetInd[pl->id], i);
 		}
 		else {
@@ -486,19 +515,19 @@ static int Cmd_ally(char *arg, player *pl, int oper, char *msg)
 	    }
 	} else {
 	    /* no player name is specified */
-	    if (strcasecmp(command, "cancel") == 0) {
+	    if (cmd == AllyCancel) {
 		Cancel_invitation(GetInd[pl->id]);
 	    }
-	    else if (strcasecmp(command, "refuse") == 0) {
+	    else if (cmd == AllyRefuse) {
 		Refuse_all_alliances(GetInd[pl->id]);
 	    }
-	    else if (strcasecmp(command, "accept") == 0) {
+	    else if (cmd == AllyAccept) {
 		Accept_all_alliances(GetInd[pl->id]);
 	    }
-	    else if (strcasecmp(command, "leave") == 0) {
+	    else if (cmd == AllyLeave) {
 		Leave_alliance(GetInd[pl->id]);
 	    }
-	    else if (strcasecmp(command, "list") == 0) {
+	    else if (cmd == AllyList) {
 		Alliance_player_list(GetInd[pl->id]);
 	    }
 	    else {
