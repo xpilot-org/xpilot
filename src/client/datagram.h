@@ -1,4 +1,4 @@
-/* $Id: datagram.h,v 1.1 2001/04/02 18:34:25 bertg Exp $
+/* $Id: datagram.h,v 1.1.1.1 2001/04/02 18:34:25 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *

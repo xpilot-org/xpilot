@@ -1,6 +1,6 @@
-/* $Id: walls.c,v 1.1 2001/04/02 16:30:40 bertg Exp $
+/* $Id: walls.c,v 1.1.1.5 2001/04/02 18:36:40 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -22,16 +22,16 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-#ifdef	_WINDOWS
-#include "NT/winServer.h"
-#include <math.h>
-#include <limits.h>
-#else
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <errno.h>
 #include <time.h>
-#include <assert.h>
+#include <math.h>
+#include <limits.h>
+
+#ifdef _WINDOWS
+# include "NT/winServer.h"
 #endif
 
 #define SERVER
@@ -321,7 +321,7 @@ void Move_init(void)
 
     mp.obj_cannon_mask = (KILLING_SHOTS) | OBJ_MINE | OBJ_SHOT | OBJ_PULSE |
 			OBJ_SMART_SHOT | OBJ_TORPEDO | OBJ_HEAT_SHOT;
-    if (cannonsPickupItems)
+    if (cannonsUseItems)
 	mp.obj_cannon_mask |= OBJ_ITEM;
     mp.obj_target_mask = mp.obj_cannon_mask | OBJ_BALL | OBJ_SPARK;
     mp.obj_treasure_mask = mp.obj_bounce_mask | OBJ_BALL | OBJ_PULSE;
@@ -741,6 +741,7 @@ static void Move_segment(move_state_t *ms)
 	     */
 	    int last = World.wormHoles[hole].lastdest;
 	    if (last >= 0
+		&& (World.wormHoles[hole].countdown > 0 || !wormTime)
 		&& last < World.NumWormholes
 		&& World.wormHoles[last].type != WORM_IN
 		&& last != hole
@@ -759,17 +760,24 @@ static void Move_segment(move_state_t *ms)
 	if (!mi->cannon_crashes) {
 	    break;
 	}
-	if (BIT(mi->obj->status, FROMCANNON)) {
+	if (BIT(mi->obj->status, FROMCANNON)
+	    && !BIT(World.rules->mode, TEAM_PLAY)) {
 	    break;
 	}
 	for (i = 0; ; i++) {
-	    if (World.cannon[i].pos.x == block.x
-		&& World.cannon[i].pos.y == block.y) {
+	    if (World.cannon[i].blk_pos.x == block.x
+		&& World.cannon[i].blk_pos.y == block.y) {
 		break;
 	    }
 	}
 	ms->cannon = i;
 
+	if (BIT(World.rules->mode, TEAM_PLAY)
+	    && (teamImmunity
+		|| BIT(mi->obj->status, FROMCANNON))
+	    && mi->obj->team == World.cannon[i].team) {
+	    break;
+	}
 	{
 	    /*
 	     * Calculate how far the point can travel in the cannon block
@@ -984,8 +992,8 @@ static void Move_segment(move_state_t *ms)
 		    Set_message(msg);
 		    break;
 		}
-		mi->obj->life = 0;
 		if (mi->obj->owner == -1) {
+		    mi->obj->life = 0;
 		    return;
 		}
 		if (World.treasures[ms->treasure].team ==
@@ -994,10 +1002,14 @@ static void Move_segment(move_state_t *ms)
 		     * Ball has been brought back to home treasure.
 		     * The team should be punished.
 		     */
+		    sprintf(msg," < The ball was loose for %ld frames >",
+			    LONG_MAX - mi->obj->life);
+		    Set_message(msg);
 		    if (Punish_team(GetInd[mi->obj->owner],
 				    mi->obj->treasure, ms->treasure))
 			CLR_BIT(mi->obj->status, RECREATE);
 		}
+		mi->obj->life = 0;
 		return;
 	    }
 	}
@@ -1032,11 +1044,8 @@ static void Move_segment(move_state_t *ms)
 			    team = TEAM_NOT_SET;
 			}
 		    }
-		    else if (mi->obj->id == -1) {
-			team = TEAM_NOT_SET;
-		    }
 		    else {
-			team = Players[GetInd[mi->obj->id]]->team;
+			team = mi->obj->team;
 		    }
 		    if (team == World.targets[i].team) {
 			break;
@@ -1489,7 +1498,7 @@ static void Move_segment(move_state_t *ms)
 	     * More than one bounce possible.
 	     * Pick one randomly.
 	     */
-	    count = rand() % count;
+	    count = (int)(rfrac() * count);
 	    for (bit = 1; bit <= wall_bounce; bit <<= 1) {
 		if (wall_bounce & bit) {
 		    if (count == 0) {
@@ -1519,24 +1528,23 @@ static void Move_segment(move_state_t *ms)
 static void Cannon_dies(move_state_t *ms)
 {
     cannon_t           *cannon = World.cannon + ms->cannon;
-    int			x = cannon->pos.x;
-    int			y = cannon->pos.y;
+    int			x = (int)cannon->pix_pos.x;
+    int			y = (int)cannon->pix_pos.y;
     int			sc;
-    int			i;
+    int			killer = -1;
+    player		*pl = NULL;
 
     cannon->dead_time = CANNON_DEAD_TIME;
     cannon->conn_mask = 0;
-    cannon->last_change = frame_loops;
-    for (i = 0; i < NUM_ITEMS; i++) {
-	cannon->item[i] = World.items[i].initial;
-    }
-    cannon->damaged = 0;
-    World.block[x][y] = SPACE;
-    sound_play_sensors((x+0.5f) * BLOCK_SZ, (y+0.5f) * BLOCK_SZ, CANNON_EXPLOSION_SOUND);
+    World.block[cannon->blk_pos.x][cannon->blk_pos.y] = SPACE;
+    Cannon_throw_items(ms->cannon);
+    Cannon_init(ms->cannon);
+    sound_play_sensors(x, y, CANNON_EXPLOSION_SOUND);
     Make_debris(
-	/* pos.x, pos.y   */ (x+0.5f) * BLOCK_SZ, (y+0.5f) * BLOCK_SZ,
+	/* pos.x, pos.y   */ x, y,
 	/* vel.x, vel.y   */ 0.0, 0.0,
 	/* owner id       */ -1,
+	/* owner team	  */ cannon->team,
 	/* kind           */ OBJ_DEBRIS,
 	/* mass           */ 4.5,
 	/* status         */ GRAVITY,
@@ -1548,9 +1556,10 @@ static void Cannon_dies(move_state_t *ms)
 	/* min,max life   */ 8, 68
 	);
     Make_wreckage(
-	/* pos.x, pos.y   */ (x+0.5f) * BLOCK_SZ, (y+0.5f) * BLOCK_SZ,
+	/* pos.x, pos.y   */ x, y,
 	/* vel.x, vel.y   */ 0.0, 0.0,
 	/* owner id       */ -1,
+	/* owner team	  */ cannon->team,
 	/* min,max mass   */ 3.5, 23,
 	/* total mass     */ 28,
 	/* status         */ GRAVITY,
@@ -1562,13 +1571,22 @@ static void Cannon_dies(move_state_t *ms)
 	);
 
     if (!ms->mip->pl) {
-	object *obj = ms->mip->obj;
-	if (obj->id >= 0) {
-	    int killer = GetInd[obj->id];
-	    player *pl = Players[killer];
-	    sc = Rate(pl->score, CANNON_SCORE) / 4;
-	    SCORE(killer, sc, x, y, "");
+	if (ms->mip->obj->id != -1) {
+	    killer = GetInd[ms->mip->obj->id];
+	    pl = Players[killer];
 	}
+    } else if (BIT(ms->mip->pl->used, OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)
+	       == (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
+	pl = ms->mip->pl;
+	killer = GetInd[pl->id];
+    }
+    if (pl) {
+	sc = Rate(pl->score, CANNON_SCORE) / 4;
+	if (BIT(World.rules->mode, TEAM_PLAY)
+	    && pl->team == cannon->team) {
+	    sc = -sc;
+	}
+	SCORE(killer, sc, cannon->blk_pos.x, cannon->blk_pos.y, "");
     }
 }
 
@@ -1589,6 +1607,7 @@ static void Object_hits_target(move_state_t *ms, long player_cost)
     DFLOAT 		drainfactor;
 
     /* a normal shot or a direct mine hit work, cannons don't */
+    /* BD: should shots/mines by cannons of opposing teams work? */
     /* also players suiciding on target will cause damage */
     if (!BIT(obj->type, KILLING_SHOTS|OBJ_MINE|OBJ_PULSE|OBJ_PLAYER)) {
 	return;
@@ -1597,7 +1616,7 @@ static void Object_hits_target(move_state_t *ms, long player_cost)
 	return;
     }
     killer = GetInd[obj->id];
-    if (targ->team == Players[killer]->team) {
+    if (targ->team == obj->team) {
 	return;
     }
 
@@ -1605,7 +1624,7 @@ static void Object_hits_target(move_state_t *ms, long player_cost)
     case OBJ_SHOT:
 #ifdef DRAINFACTOR
 /* BG: this is bad: one shot causes way too much damage. */
-	drainfactor = LENGTH(obj->vel.x, obj->vel.y);
+	drainfactor = VECTOR_LENGTH(obj->vel);
     	drainfactor = (drainfactor * drainfactor * ABS(obj->mass)) / (ShotsSpeed * ShotsSpeed * ShotsMass);
 #else
 	drainfactor = 1;
@@ -1668,6 +1687,7 @@ static void Object_hits_target(move_state_t *ms, long player_cost)
 	/* pos.x, pos.y   */ (x+0.5f) * BLOCK_SZ, (y+0.5f) * BLOCK_SZ,
 	/* vel.x, vel.y   */ 0.0, 0.0,
 	/* owner id       */ -1,
+	/* owner team	  */ targ->team,
 	/* kind           */ OBJ_DEBRIS,
 	/* mass           */ 4.5,
 	/* status         */ GRAVITY,
@@ -1803,6 +1823,27 @@ static void Object_crash(move_state_t *ms)
 
     case CrashWall:
 	obj->life = 0;
+#if 0
+/* GK: - Added sparks to wallcrashes for objects != OBJ_SPARK|OBJ_DEBRIS.
+**       I'm not sure of the amount of sparks or the direction.
+*/
+	if (!BIT(obj->type, OBJ_SPARK | OBJ_DEBRIS)) {
+	    Make_debris(CLICK_TO_FLOAT(ms->pos.x),
+			CLICK_TO_FLOAT(ms->pos.y),
+			0, 0,
+			obj->owner,
+			obj->team,
+			OBJ_SPARK,
+			(obj->mass * VECTOR_LENGTH(obj->vel)) / 3,
+			GRAVITY,
+			RED,
+			1,
+			5, 10,
+			MOD2(ms->dir - RES/4, RES), MOD2(ms->dir + RES/4, RES),
+			15, 25,
+			5, 15);
+	}
+#endif
 	break;
 
     case CrashUniverse:
@@ -1812,9 +1853,12 @@ static void Object_crash(move_state_t *ms)
     case CrashCannon:
 	obj->life = 0;
 	if (BIT(obj->type, OBJ_ITEM)) {
-	    World.cannon[ms->cannon].item[obj->info] += obj->count;
+	    Cannon_add_item(ms->cannon, obj->info, obj->count);
 	} else {
-	    Cannon_dies(ms);
+	    if (World.cannon[ms->cannon].item[ITEM_ARMOR] > 0)
+		World.cannon[ms->cannon].item[ITEM_ARMOR]--;
+	    else
+		Cannon_dies(ms);
 	}
 	break;
 
@@ -1831,6 +1875,7 @@ void Move_object(int ind)
     int			dist;
     move_info_t		mi;
     move_state_t	ms;
+    bool		pos_update = false;
 
     Object_position_remember(obj);
 
@@ -1873,11 +1918,13 @@ void Move_object(int ind)
     for (;;) {
 	Move_segment(&ms);
 	if (!(ms.done.x | ms.done.y)) {
+	    pos_update |= (ms.crash | ms.bounce);
 	    if (ms.crash) {
 		break;
 	    }
 	    if (ms.bounce && ms.bounce != BounceEdge) {
-		obj->life = (long)(obj->life * objectWallBounceLifeFactor);
+		if (obj->type != OBJ_BALL)
+		    obj->life = (long)(obj->life * objectWallBounceLifeFactor);
 		if (obj->life <= 0) {
 		    break;
 		}
@@ -1934,6 +1981,9 @@ void Move_object(int ind)
     obj->dir = ms.dir;
     if (ms.crash) {
 	Object_crash(&ms);
+    }
+    if (pos_update && anaColDet) {
+	Object_position_remember(obj);
     }
 }
 
@@ -1997,9 +2047,12 @@ static void Player_crash(move_state_t *ms, int pt, bool turning)
 	break;
 
     case CrashCannon:
-	howfmt = "%s smashed%s against a cannon";
-	hudmsg = "[Cannon]";
-	sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_CANNON_SOUND);
+	if (BIT(pl->used, OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)
+	    != (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
+	    howfmt = "%s smashed%s against a cannon";
+	    hudmsg = "[Cannon]";
+	    sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_CANNON_SOUND);
+	}
 	Cannon_dies(ms);
 	break;
 
@@ -2125,6 +2178,7 @@ void Move_player(int ind)
     vector		r[RES];
     ivec		sign;		/* sign (-1 or 1) of direction */
     ipos		block;		/* block index */
+    bool		pos_update = false;
 
 
     if (BIT(pl->status, PLAYING|PAUSE|GAME_OVER|KILLED) != PLAYING) {
@@ -2252,6 +2306,7 @@ void Move_player(int ind)
 	crash = -1;
 	for (i = 0; i < pl->ship->num_points; i++) {
 	    Move_segment(&ms[i]);
+	    pos_update |= (ms[i].crash | ms[i].bounce);
 	    if (ms[i].crash) {
 		crash = i;
 		break;
@@ -2266,7 +2321,7 @@ void Move_player(int ind)
 		}
 		else if ((ms[bounce].bounce == BounceEdge)
 		    == (ms[i].bounce == BounceEdge)) {
-		    if ((rand() % (pl->ship->num_points - bounce)) == i) {
+		    if ((int)(rfrac() * (pl->ship->num_points - bounce)) == i) {
 			bounce = i;
 		    }
 		}
@@ -2298,7 +2353,9 @@ void Move_player(int ind)
 
 		if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
 		    == (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
-		    max_speed = 100;
+		    if (max_speed < 100) {
+			max_speed = 100;
+		    }
 		    max_angle = RES;
 		}
 
@@ -2376,6 +2433,7 @@ void Move_player(int ind)
 			/* pos.x, pos.y   */ pl->pos.x, pl->pos.y,
 			/* vel.x, vel.y   */ pl->vel.x, pl->vel.y,
 			/* owner id       */ pl->id,
+			/* owner team	  */ pl->team,
 			/* kind           */ OBJ_SPARK,
 			/* mass           */ 3.5,
 			/* status         */ GRAVITY | OWNERIMMUNE | FROMBOUNCE,
@@ -2447,6 +2505,9 @@ void Move_player(int ind)
 
     if (ms[worst].crash) {
 	Player_crash(&ms[worst], worst, false);
+    }
+    if (pos_update && anaColDet) {
+	Player_position_remember(pl);
     }
 }
 

@@ -1,6 +1,6 @@
-/* $Id: metaserver.h,v 1.1 2001/04/02 16:30:56 bertg Exp $
+/* $Id: metaserver.h,v 1.1.1.4 2001/04/02 18:36:56 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -29,6 +29,6 @@
 #define META_HOST	"meta.xpilot.org"
 #define META_HOST_TWO	"meta2.xpilot.org"
 #define META_IP		"129.242.16.101"
-#define META_IP_TWO	"145.18.160.57"
+#define META_IP_TWO	"132.235.197.27"
 
 #endif

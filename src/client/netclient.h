@@ -1,6 +1,6 @@
-/* $Id: netclient.h,v 1.1 2001/04/02 16:29:07 bertg Exp $
+/* $Id: netclient.h,v 1.1.1.3 2001/04/02 18:35:05 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -33,6 +33,7 @@
 #define MIN_RECEIVE_WINDOW_SIZE		1
 #define MAX_RECEIVE_WINDOW_SIZE		4
 
+extern int	simulating;
 extern int	receive_window_size;
 extern long	last_loops;
 
@@ -51,6 +52,7 @@ int Receive_start(void);
 int Receive_end(void);
 int Receive_message(void);
 int Receive_self(void);
+int Receive_self_items(void);
 int Receive_modifiers(void);
 int Receive_refuel(void);
 int Receive_connector(void);

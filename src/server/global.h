@@ -1,6 +1,6 @@
-/* $Id: global.h,v 1.1 2001/04/02 16:30:36 bertg Exp $
+/* $Id: global.h,v 1.1.1.6 2001/04/02 18:36:36 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -42,23 +42,29 @@
 #define	STR80	(80)
 
 typedef struct {
-    char name[STR80];
-    char host[STR80];
-} server;
+    char	owner[STR80];
+    char	host[STR80];
+} server_t;
 
 /*
  * Global data.
  */
-#ifdef SERVER
-#define FPS			framesPerSecond
+#define FPS		framesPerSecond
+
 extern player		**Players;
 extern object		*Obj[];
+extern pulse_t		*Pulses[];
+extern ecm_t		*Ecms[];
+extern trans_t		*Transporters[];
 extern long		frame_loops;
 extern int		NumPlayers;
 extern int		NumPseudoPlayers;
 extern int		NumQueuedPlayers;
 extern int		NumObjs;
-extern int		NumRobots, WantedNumRobots;
+extern int		NumPulses;
+extern int		NumEcms;
+extern int		NumTransporters;
+extern int		NumRobots, maxRobots, minRobots;
 extern int		login_in_progress;
 
 extern char		*robotFile;
@@ -67,17 +73,13 @@ extern int		robotLeaveScore, robotLeaveRatio;
 extern int		robotTeam;
 extern bool		restrictRobots, reserveRobotTeam;
 extern World_map	World;
-extern server		Server;
+extern server_t		Server;
 extern DFLOAT		ShotsMass, ShipMass, ShotsSpeed, Gravity;
 extern int		ShotsMax, ShotsLife;
 extern bool		ShotsGravity;
 extern int		fireRepeatRate;
 extern long		DEF_BITS, KILL_BITS, DEF_HAVE, DEF_USED, USED_KILL;
 extern int		GetInd[];
-#endif
-extern DFLOAT		tbl_sin[];
-extern DFLOAT		tbl_cos[];
-#ifdef SERVER
 extern int		ShutdownServer, ShutdownDelay;
 extern bool		RawMode;
 extern bool		NoQuit;
@@ -91,6 +93,8 @@ extern int		mapHeight;
 extern char		*mapName;
 extern char		*mapAuthor;
 extern int 		contactPort;
+extern char		*serverHost;
+extern char		*serverAddr;
 extern bool		crashWithPlayer;
 extern bool		bounceWithPlayer;
 extern bool		playerKillings;
@@ -124,9 +128,13 @@ extern DFLOAT		maxVisibilityDistance;
 extern bool		limitedLives;
 extern int		worldLives;
 extern bool		endOfRoundReset;
+extern int		resetOnHuman;
 extern bool		teamPlay;
+extern bool		teamFuel;
+extern bool		teamCannons;
 extern int		cannonSmartness;
-extern bool		cannonsPickupItems;
+extern bool		cannonsUseItems;
+extern bool		keepShots;
 extern bool		teamAssign;
 extern bool		teamImmunity;
 extern bool		onePlayerOnly;
@@ -142,6 +150,7 @@ extern bool		gravityAnticlockwise;
 extern bool		gravityVisible;
 extern bool		wormholeVisible;
 extern bool		itemConcentratorVisible;
+extern int		wormTime;
 extern int		nukeMinSmarts;
 extern int		nukeMinMines;
 extern DFLOAT		nukeClusterDamage;
@@ -181,6 +190,7 @@ extern bool		laserIsStunGun;
 extern bool		targetKillTeam;
 extern bool		targetSync;
 extern bool		reportToMetaServer;
+extern bool		searchDomainForXPilot;
 extern char		*denyHosts;
 
 extern bool		playersOnRadar;
@@ -204,12 +214,13 @@ extern DFLOAT 		movingItemProb;
 extern DFLOAT            rogueHeatProb;
 extern DFLOAT            rogueMineProb;
 extern DFLOAT		itemProbMult;
+extern DFLOAT		cannonItemProbMult;
 extern DFLOAT		maxItemDensity;
 extern int		itemConcentratorRadius;
 extern DFLOAT		itemConcentratorProb;
 extern DFLOAT		gameDuration;
 extern bool		allowViewing;
-extern time_t		gameOverTime;
+extern int		game_lock;
 
 extern char	       	*scoreTableFileName;
 
@@ -221,15 +232,24 @@ extern bool 		loseItemDestroys;
 extern int		maxOffensiveItems;
 extern int		maxDefensiveItems;
 
+extern bool		anaColDet;
 extern bool		pLockServer;
+extern int		timerResolution;
 
 extern int		roundDelay;
 extern int		rdelay;
 extern int		rdelaySend;
 extern int		maxRoundTime;
 extern int		roundtime;
+extern int		roundsToPlay;
+extern int		roundsPlayed;
 
-#endif
+extern bool		useWreckage;
+extern bool		ignore20MaxFPS;
+extern char		*password;
+
+extern int		clientPortStart;
+extern int		clientPortEnd;
 
 #endif /* GLOBAL_H */
 

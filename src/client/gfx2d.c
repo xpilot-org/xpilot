@@ -1,6 +1,6 @@
-/* $Id: gfx2d.c,v 1.1 2001/04/02 18:11:30 bertg Exp $
+/* $Id: gfx2d.c,v 1.1.1.2 2001/04/02 18:34:20 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -22,18 +22,21 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-#ifdef _WINDOWS
-#include <io.h>
-#endif
-#ifndef _WINDOWS
-#include <unistd.h>
-#endif
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <errno.h>
 #include <math.h>
 #include <limits.h>
 #include <ctype.h>
+
+#ifndef _WINDOWS
+# include <unistd.h>
+#endif
+
+#ifdef _WINDOWS
+# include <io.h>
+#endif
 
 #include "version.h"
 #include "config.h"
@@ -103,7 +106,7 @@ int Picture_init(xp_picture_t *picture, int height, int width, int images)
  */
 static int Picture_find_path(const char *filename, char *path)
 {
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
 #define PATHNAME_SEP	'\\'
 #else
 #define PATHNAME_SEP	'/'

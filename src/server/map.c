@@ -1,6 +1,6 @@
-/* $Id: map.c,v 1.1 2001/04/02 16:30:44 bertg Exp $
+/* $Id: map.c,v 1.1.1.4 2001/04/02 18:36:44 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -22,16 +22,20 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-#ifdef	_WINDOWS
-#include "NT/winServer.h"
-#include <math.h>
-#else
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
+#include <errno.h>
 #include <sys/types.h>
-#include <sys/file.h>
 #include <sys/stat.h>
+
+#ifndef _WINDOWS
+# include <sys/file.h>
+#endif
+
+#ifdef _WINDOWS
+# include "NT/winServer.h"
 #endif
 
 #define SERVER
@@ -50,7 +54,7 @@ char map_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.1 2001/04/02 16:30:44 bertg Exp $";
+    "@(#)$Id: map.c,v 1.1.1.4 2001/04/02 18:36:44 bertg Exp $";
 #endif
 
 
@@ -60,12 +64,16 @@ static char sourceid[] =
 World_map World;
 
 
-static u_short Find_closest_team(int posx, int posy);
+static void Init_map(void);
+static void Alloc_map(void);
+static void Generate_random_map(void);
+
+static unsigned short Find_closest_team(int posx, int posy);
 static void Find_base_order(void);
 
 
 #ifdef DEBUG
-void Print_map(void)			/* Debugging only. */
+static void Print_map(void)			/* Debugging only. */
 {
     int x, y;
 
@@ -88,7 +96,7 @@ void Print_map(void)			/* Debugging only. */
 #endif
 
 
-void Init_map(void)
+static void Init_map(void)
 {
     World.x		= 256;
     World.y		= 256;
@@ -148,7 +156,7 @@ void Free_map(void)
 }
 
 
-void Alloc_map(void)
+static void Alloc_map(void)
 {
     int x;
 
@@ -159,8 +167,8 @@ void Alloc_map(void)
 	(unsigned char **)malloc(sizeof(unsigned char *)*World.x
 				 + World.x*sizeof(unsigned char)*World.y);
     World.itemID =
-	(u_short **)malloc(sizeof(u_short *)*World.x
-				 + World.x*sizeof(u_short)*World.y);
+	(unsigned short **)malloc(sizeof(unsigned short *)*World.x
+				 + World.x*sizeof(unsigned short)*World.y);
     World.gravity =
 	(vector **)malloc(sizeof(vector *)*World.x
 			  + World.x*sizeof(vector)*World.y);
@@ -180,15 +188,15 @@ void Alloc_map(void)
     } else {
 	unsigned char *map_line;
 	unsigned char **map_pointer;
-	u_short *item_line;
-	u_short **item_pointer;
+	unsigned short *item_line;
+	unsigned short **item_pointer;
 	vector *grav_line;
 	vector **grav_pointer;
 
 	map_pointer = World.block;
 	map_line = (unsigned char*) ((unsigned char**)map_pointer + World.x);
 	item_pointer = World.itemID;
-	item_line = (u_short*) ((u_short**)item_pointer + World.x);
+	item_line = (unsigned short*) ((unsigned short**)item_pointer + World.x);
 	grav_pointer = World.gravity;
 	grav_line = (vector*) ((vector**)grav_pointer + World.x);
 
@@ -226,15 +234,22 @@ static void Map_error(int line_num)
 }
 
 
-void Grok_map(void)
+int Grok_map(void)
 {
     int i, x, y, c;
     char *s;
 
     Init_map();
 
-    World.x = mapWidth;
-    World.y = mapHeight;
+    if (mapWidth > MAX_MAP_SIZE || mapHeight > MAX_MAP_SIZE) {
+	errno = 0;
+	error("mapWidth or mapHeight exceeds map size limit %d", MAX_MAP_SIZE);
+	free(mapData);
+	mapData = NULL;
+    } else {
+	World.x = mapWidth;
+	World.y = mapHeight;
+    }
     if (extraBorder) {
 	World.x += 2;
 	World.y += 2;
@@ -248,6 +263,15 @@ void Grok_map(void)
     strncpy(World.author, mapAuthor, sizeof(World.author) - 1);
     World.author[sizeof(World.author) - 1] = '\0';
 
+    if (!mapData) {
+	errno = 0;
+	error("Generating random map");
+	Generate_random_map();
+	if (!mapData) {
+	    return FALSE;
+	}
+    }
+
     Alloc_map();
 
     x = -1;
@@ -259,15 +283,6 @@ void Grok_map(void)
     if (BIT(World.rules->mode, TEAM_PLAY|TIMING) == (TEAM_PLAY|TIMING)) {
 	error("Cannot teamplay while in race mode -- ignoring teamplay");
 	CLR_BIT(World.rules->mode, TEAM_PLAY);
-    }
-
-    if (!mapData) {
-	errno = 0;
-	error("Generating random map");
-	Generate_random_map();
-	if (!mapData) {
-	    return;
-	}
     }
 
     s = mapData;
@@ -463,12 +478,12 @@ void Grok_map(void)
 
 	for (x=0; x<World.x; x++) {
 	    u_byte *line = World.block[x];
-	    u_short *itemID = World.itemID[x];
+	    unsigned short *itemID = World.itemID[x];
 
 	    for (y=0; y<World.y; y++) {
 		char c = line[y];
 
-		itemID[y] = (u_short) -1;
+		itemID[y] = (unsigned short) -1;
 
 		switch (c) {
 		case ' ':
@@ -497,60 +512,64 @@ void Grok_map(void)
 		    line[y] = CANNON;
 		    itemID[y] = World.NumCannons;
 		    World.cannon[World.NumCannons].dir = DIR_UP;
-		    World.cannon[World.NumCannons].pos.x = x;
-		    World.cannon[World.NumCannons].pos.y = y;
+		    World.cannon[World.NumCannons].blk_pos.x = x;
+		    World.cannon[World.NumCannons].blk_pos.y = y;
+		    World.cannon[World.NumCannons].pix_pos.x =
+						(x + 0.5) * BLOCK_SZ;
+		    World.cannon[World.NumCannons].pix_pos.y =
+						(y + 0.333) * BLOCK_SZ;
 		    World.cannon[World.NumCannons].dead_time = 0;
 		    World.cannon[World.NumCannons].conn_mask = (unsigned)-1;
-		    World.cannon[World.NumCannons].last_change = frame_loops;
-		    for (i = 0; i < NUM_ITEMS; i++) {
-			World.cannon[World.NumCannons].item[i] = World.items[i].initial;
-		    }
-		    World.cannon[World.NumCannons].damaged = 0;
+		    World.cannon[World.NumCannons].team = TEAM_NOT_SET;
+		    Cannon_init(World.NumCannons);
 		    World.NumCannons++;
 		    break;
 		case 'd':
 		    line[y] = CANNON;
 		    itemID[y] = World.NumCannons;
 		    World.cannon[World.NumCannons].dir = DIR_LEFT;
-		    World.cannon[World.NumCannons].pos.x = x;
-		    World.cannon[World.NumCannons].pos.y = y;
+		    World.cannon[World.NumCannons].blk_pos.x = x;
+		    World.cannon[World.NumCannons].blk_pos.y = y;
+		    World.cannon[World.NumCannons].pix_pos.x =
+						(x + 0.667) * BLOCK_SZ;
+		    World.cannon[World.NumCannons].pix_pos.y =
+						(y + 0.5) * BLOCK_SZ;
 		    World.cannon[World.NumCannons].dead_time = 0;
 		    World.cannon[World.NumCannons].conn_mask = (unsigned)-1;
-		    World.cannon[World.NumCannons].last_change = frame_loops;
-		    for (i = 0; i < NUM_ITEMS; i++) {
-			World.cannon[World.NumCannons].item[i] = World.items[i].initial;
-		    }
-		    World.cannon[World.NumCannons].damaged = 0;
+		    World.cannon[World.NumCannons].team = TEAM_NOT_SET;
+		    Cannon_init(World.NumCannons);
 		    World.NumCannons++;
 		    break;
 		case 'f':
 		    line[y] = CANNON;
 		    itemID[y] = World.NumCannons;
 		    World.cannon[World.NumCannons].dir = DIR_RIGHT;
-		    World.cannon[World.NumCannons].pos.x = x;
-		    World.cannon[World.NumCannons].pos.y = y;
+		    World.cannon[World.NumCannons].blk_pos.x = x;
+		    World.cannon[World.NumCannons].blk_pos.y = y;
+		    World.cannon[World.NumCannons].pix_pos.x =
+						(x + 0.333) * BLOCK_SZ;
+		    World.cannon[World.NumCannons].pix_pos.y =
+						(y + 0.5) * BLOCK_SZ;
 		    World.cannon[World.NumCannons].dead_time = 0;
 		    World.cannon[World.NumCannons].conn_mask = (unsigned)-1;
-		    World.cannon[World.NumCannons].last_change = frame_loops;
-		    for (i = 0; i < NUM_ITEMS; i++) {
-			World.cannon[World.NumCannons].item[i] = World.items[i].initial;
-		    }
-		    World.cannon[World.NumCannons].damaged = 0;
+		    World.cannon[World.NumCannons].team = TEAM_NOT_SET;
+		    Cannon_init(World.NumCannons);
 		    World.NumCannons++;
 		    break;
 		case 'c':
 		    line[y] = CANNON;
 		    itemID[y] = World.NumCannons;
 		    World.cannon[World.NumCannons].dir = DIR_DOWN;
-		    World.cannon[World.NumCannons].pos.x = x;
-		    World.cannon[World.NumCannons].pos.y = y;
+		    World.cannon[World.NumCannons].blk_pos.x = x;
+		    World.cannon[World.NumCannons].blk_pos.y = y;
+		    World.cannon[World.NumCannons].pix_pos.x =
+						(x + 0.5) * BLOCK_SZ;
+		    World.cannon[World.NumCannons].pix_pos.y =
+						(y + 0.667) * BLOCK_SZ;
 		    World.cannon[World.NumCannons].dead_time = 0;
 		    World.cannon[World.NumCannons].conn_mask = (unsigned)-1;
-		    World.cannon[World.NumCannons].last_change = frame_loops;
-		    for (i = 0; i < NUM_ITEMS; i++) {
-			World.cannon[World.NumCannons].item[i] = World.items[i].initial;
-		    }
-		    World.cannon[World.NumCannons].damaged = 0;
+		    World.cannon[World.NumCannons].team = TEAM_NOT_SET;
+		    Cannon_init(World.NumCannons);
 		    World.NumCannons++;
 		    break;
 
@@ -564,6 +583,7 @@ void Grok_map(void)
 		    World.fuel[World.NumFuels].fuel = START_STATION_FUEL;
 		    World.fuel[World.NumFuels].conn_mask = (unsigned)-1;
 		    World.fuel[World.NumFuels].last_change = frame_loops;
+		    World.fuel[World.NumFuels].team = TEAM_NOT_SET;
 		    World.NumFuels++;
 		    break;
 
@@ -718,6 +738,7 @@ void Grok_map(void)
 		    World.wormHoles[World.NumWormholes].countdown = 0;
 		    World.wormHoles[World.NumWormholes].lastdest = -1;
 		    World.wormHoles[World.NumWormholes].lastplayer = -1;
+		    World.wormHoles[World.NumWormholes].temporary = 0;
 		    if (c == '@') {
 			World.wormHoles[World.NumWormholes].type = WORM_NORMAL;
 			worm_norm++;
@@ -786,9 +807,18 @@ void Grok_map(void)
 				[World.wormHoles[i].pos.y] = SPACE;
 			World.itemID
 				[World.wormHoles[i].pos.x]
-				[World.wormHoles[i].pos.y] = (u_short) -1;
+				[World.wormHoles[i].pos.y] = (unsigned short) -1;
 		}
 	    World.NumWormholes = 0;
+	}
+
+	if (!wormTime) {
+	    for (i = 0; i < World.NumWormholes; i++) {
+		int j = (int)(rfrac() * World.NumWormholes);
+		while (World.wormHoles[j].type == WORM_IN)
+		    j = (int)(rfrac() * World.NumWormholes);
+		World.wormHoles[i].lastdest = j;
+	    }
 	}
 
 	if (BIT(World.rules->mode, TIMING) && World.NumChecks == 0) {
@@ -803,9 +833,10 @@ void Grok_map(void)
 	 * treasure.
 	 */
 	if (BIT(World.rules->mode, TEAM_PLAY)) {
+	    unsigned short team = TEAM_NOT_SET;
 	    for (i=0; i<World.NumTreasures; i++) {
-		u_short team = Find_closest_team(World.treasures[i].pos.x,
-						 World.treasures[i].pos.y);
+		team = Find_closest_team(World.treasures[i].pos.x,
+					 World.treasures[i].pos.y);
 		World.treasures[i].team = team;
 		if (team == TEAM_NOT_SET) {
 		    error("Couldn't find a matching team for the treasure.");
@@ -815,21 +846,43 @@ void Grok_map(void)
 		}
 	    }
 	    for (i=0; i<World.NumTargets; i++) {
-		u_short team = Find_closest_team(World.targets[i].pos.x,
-						 World.targets[i].pos.y);
+		team = Find_closest_team(World.targets[i].pos.x,
+					 World.targets[i].pos.y);
 		if (team == TEAM_NOT_SET) {
 		    error("Couldn't find a matching team for the target.");
 		}
 		World.targets[i].team = team;
 	    }
+	    if (teamCannons) {
+		for (i=0; i<World.NumCannons; i++) {
+		    team = Find_closest_team(World.cannon[i].blk_pos.x,
+					     World.cannon[i].blk_pos.y);
+		    if (team == TEAM_NOT_SET) {
+			error("Couldn't find a matching team for the target.");
+		    }
+		    World.cannon[i].team = team;
+		}
+	    }
+	    if (teamFuel) {
+		for (i=0; i<World.NumFuels; i++) {
+		    team = Find_closest_team(World.fuel[i].blk_pos.x,
+					     World.fuel[i].blk_pos.y);
+		    if (team == TEAM_NOT_SET) {
+			error("Couldn't find a matching team for fuelstation.");
+		    }
+		    World.fuel[i].team = team;
+		}
+	    }
 	}
     }
 
-    if (WantedNumRobots == -1) {
-	WantedNumRobots = World.NumBases;
+    if (maxRobots == -1) {
+	maxRobots = World.NumBases;
+    }
+    if (minRobots == -1) {
+	minRobots = maxRobots;
     }
     if (BIT(World.rules->mode, TIMING)) {
-	/* WantedNumRobots = 0;  new robots can race */
 	Find_base_order();
     }
 
@@ -840,89 +893,21 @@ void Grok_map(void)
 #endif
 
     D( Print_map(); )
+
+    return TRUE;
 }
 
 
 /*
- * Stupid random map routine, only to be used if the game can't open any
- * map file. :)
+ * Use wildmap to generate a random map.
  */
-void Generate_random_map(void)
+static void Generate_random_map(void)
 {
-    int			x,
-			y,
-			i,
-			size,
-			num_bases = 25,
-			num_fuels = (World.x * World.y) / (1000 + rand()%1000),
-			num_cannons = (World.x * World.y) / (100 + rand()%100),
-			num_blocks = (World.x * World.y) / (50 + rand()%50),
-			num_gravs = (World.x * World.y) / (2000 + rand()%2000),
-			num_worms = (World.x * World.y) / (2000 + rand()%2000);
+    extern int Wildmap(World_map *world, char **data);
 
-    strcpy(World.name, "Random Land");
-    strcpy(World.author, "The Computer");
+    edgeWrap = TRUE;
 
-    size = (World.x + 1) * World.y + 1;
-    if ((mapData = (char *)malloc(size)) == NULL) {
-	error("Can't allocate map");
-	return;
-    }
-    memset(mapData, ' ', size);
-
-    while (--num_blocks >= 0) {
-	switch (rand()%5) {
-	case 0: i = 'a'; break;
-	case 1: i = 'w'; break;
-	case 2: i = 'q'; break;
-	case 3: i = 's'; break;
-	default: i = 'x'; break;
-	}
-	mapData[(rand() % World.x) + (rand() % World.y) * (World.x + 1)] = i;
-    }
-    while (--num_cannons >= 0) {
-	switch (rand()%4) {
-	case 0: i = 'd'; break;
-	case 1: i = 'f'; break;
-	case 2: i = 'r'; break;
-	default: i = 'c'; break;
-	}
-	mapData[(rand() % World.x) + (rand() % World.y) * (World.x + 1)] = i;
-    }
-    while (--num_gravs >= 0) {
-	switch (rand()%4) {
-	case 0: i = '+'; break;
-	case 1: i = '-'; break;
-	case 2: i = '<'; break;
-	default: i = '>'; break;
-	}
-	mapData[(rand() % World.x) + (rand() % World.y) * (World.x + 1)] = i;
-    }
-    while (--num_fuels >= 0) {
-	mapData[(rand() % World.x) + (rand() % World.y) * (World.x + 1)] = '#';
-    }
-    while (--num_worms >= 0) {
-	switch (rand()%3) {
-	case 0: i = '('; break;
-	case 1: i = ')'; break;
-	default: i = '@'; break;
-	}
-	mapData[(rand() % World.x) + (rand() % World.y) * (World.x + 1)] = i;
-    }
-    while (--num_bases >= 0) {
-	i = '0' + num_bases % 10;
-	mapData[(rand() % World.x) + (rand() % World.y) * (World.x + 1)] = i;
-    }
-    for (i='A'; i<='Z'; i++) {
-	x = rand() % (World.x-2) + 1;
-	y = rand() % (World.y-2) + 1;
-	mapData[x + y * (World.x + 1)] = i;
-    }
-    for (y = 0; y < World.y; y++) {
-	mapData[(y + 1) * (World.x + 1) - 1] = '\n';
-    }
-
-    mapData[size - 1] = '\0';
+    Wildmap(&World, &mapData);
 }
 
 
@@ -953,9 +938,21 @@ void Find_base_direction(void)
 	    dir = MOD2(dir, RES);
 	}
 	att = -1;
+	/*BASES SNAP TO UPWARDS ATTRACTOR FIRST*/
+        if (y == World.y - 1 && World.block[x][0] == BASE_ATTRACTOR && BIT(World.rules->mode, WRAP_PLAY)) {  /*check wrapped*/
+	    if (att == -1 || dir == DIR_UP) {
+		att = DIR_UP;
+	    }
+	}
 	if (y < World.y - 1 && World.block[x][y + 1] == BASE_ATTRACTOR) {
 	    if (att == -1 || dir == DIR_UP) {
 		att = DIR_UP;
+	    }
+	}
+	/*THEN DOWNWARDS ATTRACTORS*/
+        if (y == 0 && World.block[x][World.y-1] == BASE_ATTRACTOR && BIT(World.rules->mode, WRAP_PLAY)) { /*check wrapped*/
+	    if (att == -1 || dir == DIR_DOWN) {
+		att = DIR_DOWN;
 	    }
 	}
 	if (y > 0 && World.block[x][y - 1] == BASE_ATTRACTOR) {
@@ -963,9 +960,21 @@ void Find_base_direction(void)
 		att = DIR_DOWN;
 	    }
 	}
+	/*THEN RIGHTWARDS ATTRACTORS*/
+	if (x == World.x - 1 && World.block[0][y] == BASE_ATTRACTOR && BIT(World.rules->mode, WRAP_PLAY)) { /*check wrapped*/
+	    if (att == -1 || dir == DIR_RIGHT) {
+		att = DIR_RIGHT;
+	    }
+	}
 	if (x < World.x - 1 && World.block[x + 1][y] == BASE_ATTRACTOR) {
 	    if (att == -1 || dir == DIR_RIGHT) {
 		att = DIR_RIGHT;
+	    }
+	}
+	/*THEN LEFTWARDS ATTRACTORS*/
+	if (x == 0 && World.block[World.x-1][y] == BASE_ATTRACTOR && BIT(World.rules->mode, WRAP_PLAY)) { /*check wrapped*/
+	    if (att == -1 || dir == DIR_LEFT) {
+		att = DIR_LEFT;
 	    }
 	}
 	if (x > 0 && World.block[x - 1][y] == BASE_ATTRACTOR) {
@@ -991,9 +1000,9 @@ void Find_base_direction(void)
 /*
  * Return the team that is closest to this position.
  */
-static u_short Find_closest_team(int posx, int posy)
+static unsigned short Find_closest_team(int posx, int posy)
 {
-    u_short team = TEAM_NOT_SET;
+    unsigned short team = TEAM_NOT_SET;
     int i;
     DFLOAT closest = FLT_MAX, l;
 
@@ -1254,3 +1263,52 @@ void Compute_gravity(void)
     Compute_global_gravity();
     Compute_local_gravity();
 }
+
+
+void add_temp_wormholes(int xin, int yin, int xout, int yout, int ind)
+{
+    wormhole_t inhole, outhole, *wwhtemp;
+
+    if ((wwhtemp = (wormhole_t *)realloc(World.wormHoles,
+					 (World.NumWormholes + 2)
+					 * sizeof(wormhole_t)))
+	== NULL) {
+	error("No memory for temporary wormholes.");
+	return;
+    }
+    World.wormHoles = wwhtemp;
+
+    inhole.pos.x = xin;
+    inhole.pos.y = yin;
+    outhole.pos.x = xout;
+    outhole.pos.y = yout;
+    inhole.countdown = outhole.countdown = wormTime * FPS;
+    inhole.lastdest = World.NumWormholes + 1;
+    inhole.lastplayer = outhole.lastplayer = ind;
+    inhole.temporary = outhole.temporary = 1;
+    inhole.type = WORM_IN;
+    outhole.type = WORM_OUT;
+    World.wormHoles[World.NumWormholes] = inhole;
+    World.wormHoles[World.NumWormholes + 1] = outhole;
+    World.block[xin][yin] = World.block[xout][yout] = WORMHOLE;
+    World.itemID[xin][yin] = World.NumWormholes;
+    World.itemID[xout][yout] = World.NumWormholes + 1;
+    World.NumWormholes += 2;
+}
+
+void remove_temp_wormhole(int ind)
+{
+    wormhole_t hole;
+
+    hole = World.wormHoles[ind];
+    World.block[hole.pos.x][hole.pos.y] = SPACE;
+    World.itemID[hole.pos.x][hole.pos.y] = (unsigned short) -1;
+    World.NumWormholes--;
+    if (ind != World.NumWormholes) {
+	World.wormHoles[ind] = World.wormHoles[World.NumWormholes];
+    }
+    World.wormHoles = (wormhole_t *)realloc(World.wormHoles,
+					    World.NumWormholes
+					    * sizeof(wormhole_t));
+}
+

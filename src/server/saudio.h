@@ -1,6 +1,6 @@
-/* $Id: saudio.h,v 1.1 2001/04/02 16:30:33 bertg Exp $
+/* $Id: saudio.h,v 1.1.1.3 2001/04/02 18:36:27 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -30,6 +30,8 @@
 /* Enable only sound support in the server, not in the client. */
 #define SOUND	1
 #endif
+
+#define SDBG(x)	/*#x*/
 
 #ifndef SOUND
 

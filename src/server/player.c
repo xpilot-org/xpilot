@@ -1,6 +1,6 @@
-/* $Id: player.c,v 1.1 2001/04/02 16:30:33 bertg Exp $
+/* $Id: player.c,v 1.1.1.5 2001/04/02 18:36:27 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -22,13 +22,14 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-#ifdef	_WINDOWS
-#include "NT/winServer.h"
-#include <math.h>
-#else
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include <stdio.h>
+#include <errno.h>
+
+#ifdef _WINDOWS
+# include "NT/winServer.h"
 #endif
 
 #define SERVER
@@ -49,7 +50,7 @@ char player_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: player.c,v 1.1 2001/04/02 16:30:33 bertg Exp $";
+    "@(#)$Id: player.c,v 1.1.1.5 2001/04/02 18:36:27 bertg Exp $";
 #endif
 
 extern int Rate(int winner, int loser);
@@ -64,7 +65,8 @@ bool		updateScores = true;
 void Pick_startpos(int ind)
 {
     player	*pl = Players[ind];
-    int		i, num_free, pick, seen;
+    int		i, num_free;
+    int		pick = 0, seen = 0;
     static int	prev_num_bases = 0;
     static char	*free_bases = NULL;
 
@@ -111,13 +113,13 @@ void Pick_startpos(int ind)
 	    }
 	}
     } else {
-    pick = rand() % num_free;
-    seen = 0;
-    for (i = 0; i < World.NumBases; i++) {
-	if (free_bases[i] != 0) {
-	    if (seen < pick) {
-		seen++;
-	    } else {
+	pick = (int)(rfrac() * num_free);
+	seen = 0;
+	for (i = 0; i < World.NumBases; i++) {
+	    if (free_bases[i] != 0) {
+		if (seen < pick) {
+		    seen++;
+		} else {
 		    break;
 		}
 	    }
@@ -131,22 +133,24 @@ void Pick_startpos(int ind)
     } else {
 	pl->home_base = BIT(World.rules->mode, TIMING) ?
 			World.baseorder[i].base_idx : i;
-		if (ind < NumPlayers) {
-		    for (i = 0; i < NumPlayers; i++) {
-			if (Players[i]->conn != NOT_CONNECTED) {
-			    Send_base(Players[i]->conn,
-				      pl->id,
-				      pl->home_base);
-			}
-		    }
-		    if (BIT(pl->status, PLAYING) == 0) {
-			pl->count = RECOVERY_DELAY;
-	    } else if (BIT(pl->status, PAUSE|GAME_OVER)) {
-			Go_home(ind);
-		    }
+	if (ind < NumPlayers) {
+	    for (i = 0; i < NumPlayers; i++) {
+		if (Players[i]->conn != NOT_CONNECTED) {
+		    Send_base(Players[i]->conn,
+			      pl->id,
+			      pl->home_base);
 		}
 	    }
+	    if (BIT(pl->status, PLAYING) == 0) {
+		pl->count = RECOVERY_DELAY;
+	    }
+	    else if (BIT(pl->status, PAUSE|GAME_OVER)) {
+		Go_home(ind);
+	    }
 	}
+    }
+}
+
 
 void Go_home(int ind)
 {
@@ -183,7 +187,7 @@ void Go_home(int ind)
     }
 
     pl->dir = dir;
-	pl->float_dir = dir;
+    pl->float_dir = dir;
     Player_position_init_pixels(pl,
 				(x + 0.5) * BLOCK_SZ + vx,
 				(y + 0.5) * BLOCK_SZ + vy);
@@ -273,6 +277,7 @@ void Player_add_tank(int ind, long tank_fuel)
 	pl->fuel.max += tank_cap;
 	pl->fuel.tank[pl->fuel.num_tanks] = add_fuel;
 	pl->emptymass += TANK_MASS;
+	pl->item[ITEM_TANK] = pl->fuel.num_tanks;
     }
 }
 
@@ -301,7 +306,16 @@ void Player_remove_tank(int ind, int which_tank)
 		pl->fuel.tank[i] = pl->fuel.tank[i + 1];
 	    }
 	}
+	pl->item[ITEM_TANK] = pl->fuel.num_tanks;
     }
+}
+
+void Player_hit_armor(int ind)
+{
+    player		*pl = Players[ind];
+
+    if (--pl->item[ITEM_ARMOR] <= 0)
+	CLR_BIT(pl->have, OBJ_ARMOR);
 }
 
 /*
@@ -320,6 +334,7 @@ static void Player_init_fuel(int ind, long total_fuel)
     pl->fuel.sum	= MIN(fuel, pl->fuel.max);
     pl->fuel.tank[0]	= pl->fuel.sum;
     pl->emptymass	= ShipMass;
+    pl->item[ITEM_TANK]	= pl->fuel.num_tanks;
 
     fuel -= pl->fuel.sum;
 
@@ -355,8 +370,6 @@ int Init_player(int ind, wireobj *ship)
 
     pl->fuel.sum        = World.items[ITEM_FUEL].initial << FUEL_SCALE_BITS;
     Player_init_fuel(ind, pl->fuel.sum);
-
-    pl->transInfo.count	= 0;
 
     if (allowShipShapes == true && ship) {
 	pl->ship = ship;
@@ -403,18 +416,16 @@ int Init_player(int ind, wireobj *ship)
     pl->repair_target	= 0;
     pl->name[0]		= '\0';
     pl->num_pulses	= 0;
-    pl->max_pulses	= 0;
-    pl->pulses		= NULL;
     pl->emergency_thrust_left = 0;
     pl->emergency_thrust_max = 0;
     pl->emergency_shield_left = 0;
     pl->emergency_shield_max = 0;
     pl->phasing_left	= 0;
     pl->phasing_max	= 0;
-    pl->ecmInfo.count	= 0;
+    pl->ecmcount	= 0;
     pl->damaged 	= 0;
+    pl->stunned		= 0;
 
-    pl->mode		= World.rules->mode;
     pl->status		= PLAYING | GRAVITY | DEF_BITS;
     pl->have		= DEF_HAVE;
     pl->used		= DEF_USED;
@@ -430,7 +441,7 @@ int Init_player(int ind, wireobj *ship)
 	pl->lockbank[i] = NOT_CONNECTED;
 
     {
-	static u_short	pseudo_team_no = 0;
+	static unsigned short	pseudo_team_no = 0;
 	pl->pseudo_team = pseudo_team_no++;
     }
     pl->mychar		= ' ';
@@ -450,7 +461,7 @@ int Init_player(int ind, wireobj *ship)
      * If limited lives and if nobody has lost a life yet, you may enter
      * now, otherwise you will have to wait 'til everyone gets GAME OVER.
      */
-    if (BIT(pl->mode, LIMITED_LIVES)) {
+    if (BIT(World.rules->mode, LIMITED_LIVES)) {
 	for (i = 0; i < NumPlayers; i++) {
 	    /* If a non-team member has lost a life,
 	     * then it's too late to join. */
@@ -491,6 +502,7 @@ int Init_player(int ind, wireobj *ship)
     pl->frame_last_busy	= frame_loops;
 
     pl->isowner = 0;
+    pl->isoperator = 0;
 
     return pl->id;
 }
@@ -507,21 +519,25 @@ void Alloc_players(int number)
 
 
     /* Allocate space for pointers */
-    Players = (player **)malloc(number * sizeof(player *));
-	memset(Players, 0, number * sizeof(player *));
+    Players = (player **) calloc(number + 1, sizeof(player *));
 
     /* Allocate space for all entries, all player structs */
-	i = number * sizeof(player);
-    p = playerArray = (player *)malloc(i);
-	memset(p, 0, i);
+    p = playerArray = (player *) calloc(number, sizeof(player));
 
     /* Allocate space for all visibility arrays, n arrays of n entries */
-	i = number * number * sizeof(struct _visibility);
-    t = visibilityArray = (struct _visibility *)
-	malloc(i);
-	memset(t, 0, i);
+    t = visibilityArray =
+	(struct _visibility *) calloc(number * number,
+				      sizeof(struct _visibility));
 
-    for (i=0; i<number; i++) {
+    if (!Players || !playerArray || !visibilityArray) {
+	error("Not enough memory for Players.");
+	exit(1);
+    }
+
+    /* Players[-1] should evaluate to NULL. */
+    Players++;
+
+    for (i = 0; i < number; i++) {
 	Players[i] = p++;
 	Players[i]->visibility = t;
 	/* Advance to next block/array */
@@ -533,9 +549,14 @@ void Alloc_players(int number)
 
 void Free_players(void)
 {
-    free(Players);
-    free(playerArray);
-    free(visibilityArray);
+    if (Players) {
+	--Players;
+	free(Players);
+	Players = NULL;
+
+	free(playerArray);
+	free(visibilityArray);
+    }
 }
 
 
@@ -579,13 +600,13 @@ void Update_score_table(void)
 	}
     }
     updateScores = false;
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
     SendDialogUpdate();
 #endif
 }
 
 
-static void Reset_all_players(void)
+void Reset_all_players(void)
 {
     player		*pl;
     int			i, j;
@@ -693,7 +714,8 @@ static void Reset_all_players(void)
     if (roundDelay) {
 	/* Hold your horses! The next round will start in a few moments. */
 	rdelay = roundDelay * FPS;
-	rdelaySend = rdelay+FPS;	/* send him an extra seconds worth to be sure he gets the 0 */
+	/* Send him an extra seconds worth to be sure he gets the 0. */
+	rdelaySend = rdelay+FPS;
 	roundtime = -1;
 	sprintf(msg, "Delaying %d seconds until start of next %s.",
 		roundDelay, (BIT(World.rules->mode, TIMING)? "race" : "round"));
@@ -704,6 +726,7 @@ static void Reset_all_players(void)
 
     Update_score_table();
 }
+
 
 void Check_team_members(int team)
 {
@@ -876,7 +899,27 @@ static void Give_individual_bonus(int ind, int average_score)
 	  "[Winner]");
 }
 
-static void Team_game_over(int winning_team, const char *reason)
+
+static void Count_rounds(void)
+{
+    char		msg[MSG_LEN];
+
+    if (!roundsToPlay) {
+	return;
+    }
+
+    ++roundsPlayed;
+
+    sprintf(msg, " < Round %d out of %d completed. >",
+	    roundsPlayed, roundsToPlay);
+    Set_message(msg);
+    if (roundsPlayed >= roundsToPlay) {
+	Game_Over();
+    }
+}
+
+
+void Team_game_over(int winning_team, const char *reason)
 {
     int			i, j;
     int			average_score;
@@ -941,10 +984,12 @@ static void Team_game_over(int winning_team, const char *reason)
 
     Reset_all_players();
 
+    Count_rounds();
+
     free(best_players);
 }
 
-static void Individual_game_over(int winner)
+void Individual_game_over(int winner)
 {
     int			i, j;
     int			average_score;
@@ -1015,7 +1060,7 @@ static void Individual_game_over(int winner)
     free(best_players);
 }
 
-static void Race_game_over(void)
+void Race_game_over(void)
 {
     player		*pl;
     int			i,
@@ -1138,6 +1183,8 @@ static void Race_game_over(void)
     }
 
     Reset_all_players();
+
+    Count_rounds();
 }
 
 
@@ -1353,7 +1400,7 @@ void Compute_game_status(void)
 #if 0
 	    /* not all teammode maps have treasures. */
 	    else if (World.teams[Players[i]->team].NumTreasures == 0) {
-		/* Ingore players with no treasures troves */
+		/* Ignore players with no treasure troves */
 		continue;
 	    }
 #endif
@@ -1604,28 +1651,38 @@ void Delete_player(int ind)
 		obj->id = -1;
 	    }
 	    else {
-		obj->life = 0;
-		if (BIT(obj->type,
+		if (!keepShots) {
+		    obj->life = 0;
+		    if (BIT(obj->type,
 			OBJ_MINE|OBJ_SMART_SHOT|OBJ_HEAT_SHOT|OBJ_TORPEDO)) {
-		    obj->mass = 0;
+			obj->mass = 0;
+		    }
 		}
-		obj->id = -1;
+	        obj->id = -1;
 	    }
 	}
 	else if (obj->owner == id) {
 	    obj->owner = -1;
-	    if (BIT(obj->type, OBJ_MINE)) {
-		obj->life = 0;
-		obj->mass = 0;
+	    if (!keepShots) {
+		if (BIT(obj->type, OBJ_MINE)) {
+		    obj->life = 0;
+		    obj->mass = 0;
+		}
 	    }
 	}
     }
 
-    if (pl->max_pulses > 0 && pl->pulses != NULL) {
-	free(pl->pulses);
-	pl->max_pulses = 0;
+    if (pl->num_pulses) {
+	for (i = 0; i < NumPulses; i++) {
+	    if (Pulses[i]->id == pl->id) {
+		free(Pulses[i]);
+		if (--NumPulses > i) {
+		    Pulses[i] = Pulses[NumPulses];
+		    i--;
+		}
+	    }
+	}
 	pl->num_pulses = 0;
-	pl->pulses = NULL;
     }
     Free_ship_shape(pl->ship);
 
@@ -1671,9 +1728,6 @@ void Delete_player(int ind)
 	if (BIT(Players[i]->lock.tagged, LOCK_PLAYER|LOCK_VISIBLE)
 	    && (Players[i]->lock.pl_id == id || NumPlayers <= 1)) {
 	    CLR_BIT(Players[i]->lock.tagged, LOCK_PLAYER|LOCK_VISIBLE);
-	    /* bugfix (1995/08/07): */
-	    Players[i]->tractor = NULL;
-	    /* consider this: */
 	    CLR_BIT(Players[i]->used, OBJ_TRACTOR_BEAM);
 	}
 	if (IS_ROBOT_IND(i)
@@ -1775,7 +1829,7 @@ void Player_death_reset(int ind)
     pl->shot_life	= ShotsLife;
     pl->shot_mass	= ShotsMass;
     pl->count		= RECOVERY_DELAY;
-    pl->ecmInfo.count	= 0;
+    pl->ecmcount	= 0;
     pl->emergency_thrust_left = 0;
     pl->emergency_thrust_max = 0;
     pl->emergency_shield_left = 0;
@@ -1783,21 +1837,14 @@ void Player_death_reset(int ind)
     pl->phasing_left	= 0;
     pl->phasing_max	= 0;
     pl->damaged 	= 0;
+    pl->stunned		= 0;
     pl->lock.distance	= 0;
 
     pl->fuel.sum       	= (long)(pl->fuel.sum*0.90);		/* Loose 10% of fuel */
     minfuel		= (World.items[ITEM_FUEL].initial * FUEL_SCALE_FACT);
-    minfuel		+= (rand() % (1 + minfuel) / 5);
+    minfuel		+= (int)(rfrac() * (1 + minfuel) * 0.2f);
     pl->fuel.sum	= MAX(pl->fuel.sum, minfuel);
     Player_init_fuel(ind, pl->fuel.sum);
-
-    pl->transInfo.count	= 0;
-
-    if (pl->max_pulses > 0 && pl->num_pulses == 0) {
-	free(pl->pulses);
-	pl->pulses = NULL;
-	pl->max_pulses = 0;
-    }
 
     /*-BA Handle the combination of limited life games and
      *-BA robotLeaveLife by making a robot leave iff it gets
@@ -1812,22 +1859,20 @@ void Player_death_reset(int ind)
      *-BD have different robots in your team every round.
      */
 
-    if (BIT(pl->mode, LIMITED_LIVES)) { 
+    if (BIT(World.rules->mode, LIMITED_LIVES)) { 
 	pl->life--;
-
 	if (pl->life == -1) {
-	    if(!IS_ROBOT_PTR(pl) ||
-	       (BIT(World.rules->mode, TIMING|TEAM_PLAY) &&
-		(pl->score >= robotLeaveScore || !robotsLeave))) {
-		pl->life = 0;
-		SET_BIT(pl->status, GAME_OVER);
-		Player_lock_closest(ind, 0);
-		pl->mychar = 'D';
+	    if (IS_ROBOT_PTR(pl)) {
+		if (!BIT(World.rules->mode, TIMING|TEAM_PLAY)
+		    || (robotsLeave && pl->score < robotLeaveScore)) {
+		    Robot_delete(ind, false);
+		    return;
+		}
 	    }
-	    else {
-		Robot_delete(ind,false);
-		return ;
-	    }
+	    pl->life = 0;
+	    SET_BIT(pl->status, GAME_OVER);
+	    pl->mychar = 'D';
+	    Player_lock_closest(ind, 0);
 	}
     }
     else {

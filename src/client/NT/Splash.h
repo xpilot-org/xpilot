@@ -1,6 +1,6 @@
-/* $Id: Splash.h,v 1.1 2001/04/02 16:29:27 bertg Exp $
+/* $Id: Splash.h,v 1.1.1.2 2001/04/02 18:35:36 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -28,7 +28,7 @@
 *  This file is the standard splash component from MSDEV enhanced to allow	*
 *  displaying progress messages in the lower left corner.					*
 *																			*
-*  $Id: Splash.h,v 1.1 2001/04/02 16:29:27 bertg Exp $							*
+*  $Id: Splash.h,v 1.1.1.2 2001/04/02 18:35:36 bertg Exp $							*
 \***************************************************************************/
 // CG: This file was added by the Splash Screen component.
 

@@ -1,6 +1,6 @@
-/* $Id: blockbitmaps.c,v 1.1 2001/04/02 18:11:30 bertg Exp $
+/* $Id: blockbitmaps.c,v 1.1.1.2 2001/04/02 18:34:18 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -22,15 +22,19 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-#ifdef _WINDOWS
-#include "../common/NT/winX.h"
-#include "NT/winbitmap.h"
-#include "NT/winClient.h"
-#endif 
-#ifndef _WINDOWS
 #include <stdlib.h>
-#include <X11/Xlib.h>
+#include <stdio.h>
+#include <errno.h>
+
+#ifndef _WINDOWS
+# include <X11/Xlib.h>
 #endif
+
+#ifdef _WINDOWS
+# include "../common/NT/winX.h"
+# include "NT/winbitmap.h"
+# include "NT/winClient.h"
+#endif 
 
 #include "blockbitmaps.h"
 #include "gfx2d.h"
@@ -388,15 +392,6 @@ void Block_bitmap_create(Display* dpy, Drawable d,
 	Block_bitmap_picture_scale(xp_pixmap, image);
     }
     Block_bitmap_create_end(d);
-
-#ifdef DEVELOPMENT
-    {
-	char s[500];
-
-	sprintf(s, "scaling:%s %d", xp_pixmap->filename, image);
-	Add_message(s);
-    }
-#endif
 }
 
 #ifndef _WINDOWS

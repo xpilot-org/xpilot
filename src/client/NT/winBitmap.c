@@ -1,6 +1,6 @@
-/* $Id: winBitmap.c,v 1.1 2001/04/02 18:12:50 bertg Exp $
+/* $Id: winBitmap.c,v 1.1.1.2 2001/04/02 18:35:50 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>

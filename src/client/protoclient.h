@@ -1,6 +1,6 @@
-/* $Id: protoclient.h,v 1.1 2001/04/02 16:28:55 bertg Exp $
+/* $Id: protoclient.h,v 1.1.1.4 2001/04/02 18:34:37 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -35,7 +35,7 @@
 extern int Handle_motd(long off, char *buf, int len, long filesize);
 extern void aboutCleanup(void);
 
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
 extern	void Motd_destroy();
 extern	void Keys_destroy();
 #endif
@@ -48,17 +48,21 @@ extern int keys_viewer;
  */
 void List_visuals(void);
 int Colors_init(void);
+int Colors_init_block_bitmaps(void);
+void Colors_free_block_bitmaps(void);
 void Colors_cleanup(void);
+void Colors_debug(void);
 
 /*
  * default.c
  */
 extern void Parse_options(int *argcp, char **argvp, char *realName, int *port,
-			  int *my_team, int *list, int *join, int *noLocalMotd,
+			  int *my_team, int *text, int *list,
+			  int *join, int *noLocalMotd,
 			  char *nickName, char *dispName, char *shut_msg);
 extern void defaultCleanup(void);				/* memory cleanup */
 
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 extern void Get_xpilotrc_file(char *, unsigned);
 #else
 extern	char* Get_xpilotini_file(int level);
@@ -86,15 +90,6 @@ extern int OFF(char *optval);
  */
 extern void paintdataCleanup(void);		/* memory cleanup */
 
-#ifdef	WINDOWSCALING
-extern int	scaleArray[];
-extern void	init_ScaleArray();
-#define	WINSCALE(__n)	((__n) >= 0 ? scaleArray[(__n)] : -scaleArray[-(__n)])
-#else
-#define	WINSCALE(__n)	(__n)
-#endif
-
-
 /*
  * paintobjects.c
  */
@@ -104,7 +99,9 @@ extern int Init_wreckage(void);
 /*
  * query.c
  */
-extern int Query_all(int sockfd, int port, char *msg, int msglen);
+#ifdef SOCKLIB_H
+extern int Query_all(sock_t *sockfd, int port, char *msg, int msglen);
+#endif
 
 #ifdef	LIMIT_ACCESS
 extern bool		Is_allowed(char *);
@@ -117,9 +114,31 @@ extern void Record_cleanup(void);
 extern void Record_init(char *filename);
 
 /*
+ * textinterface.c
+ */
+#ifdef CONNECTPARAM_H
+int Connect_to_server(int auto_connect, int list_servers,
+		      int auto_shutdown, char *shutdown_reason,
+		      Connect_param_t *conpar);
+int Contact_servers(int count, char **servers,
+                    int auto_connect, int list_servers,
+                    int auto_shutdown, char *shutdown_message,
+                    int find_max, int *num_found,
+                    char **server_addresses, char **server_names,
+                    Connect_param_t *conpar);
+#endif
+
+/*
  * usleep.c
  */
 extern int micro_delay(unsigned usec);
+
+/*
+ * welcome.c
+ */
+#ifdef CONNECTPARAM_H
+int Welcome_screen(Connect_param_t *conpar);
+#endif
 
 /*
  * widget.c
@@ -129,14 +148,14 @@ void Widget_cleanup(void);
 /*
  * xinit.c
  */
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
 extern	void WinXCreateItemBitmaps();
 #endif
 
 /*
  * winX - The Windows X emulator
  */
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
 #define	WinXFlush(__w)	WinXFlush(__w)
 #else
 #define	WinXFlush(__w)

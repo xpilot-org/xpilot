@@ -1,6 +1,6 @@
-/* $Id: portability.h,v 1.1 2001/04/02 16:28:28 bertg Exp $
+/* $Id: portability.h,v 1.1.1.4 2001/04/02 18:34:02 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -79,7 +79,7 @@ extern int sigprocmask(int how, const sigset_t *set, sigset_t *oset);
  * In Windows, just exiting won't tell the user the reason.
  * So, try to gracefully shutdown just the server thread
  */
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
 extern	int ServerKilled;
 #define	ServerExit() ServerKilled = TRUE; return;
 #else
@@ -89,13 +89,13 @@ extern	int ServerKilled;
 /*
  * Macros to block out Windows only code (and never Windows code)
  */
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
 #define IFWINDOWS(x)	x
 #else
 #define IFWINDOWS(x)
 #endif
 
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 #define IFNWINDOWS(x)	x
 #else
 #define IFNWINDOWS(x)
@@ -106,5 +106,15 @@ extern	int ServerKilled;
  */
 extern int Get_process_id(void);	/* getpid */
 extern void Get_login_name(char *buf, int size);
+
+/*
+ * Prototypes for other (ANSI C library) wrapper functions.
+ */
+extern void move_memory(void *dst, void *src, size_t len);
+
+/*
+ * Prototypes for testing if we are running under a certain OS.
+ */
+extern int is_this_windows();
 
 #endif /* PORTABILITY_H_INCLUDED */

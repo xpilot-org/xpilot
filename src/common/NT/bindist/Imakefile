@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 1.1 2001/04/02 16:28:37 bertg Exp $ */
+/* $Id: Imakefile,v 1.1.1.2 2001/04/02 17:24:29 bertg Exp $ */
 
 TOPDIR=../../../..
 #include "Local.config"
@@ -8,4 +8,4 @@ TOPDIR=../../../..
 MsubTarget(README.txt,README.txt.msub)
 MsubTarget(READMEbin.txt,READMEbin.txt.msub)
 MsubTarget(ServerMOTD.txt,ServerMOTD.txt.msub)
-
+MsubDepend

@@ -1,6 +1,6 @@
-/* $Id: command.c,v 1.1 2001/04/02 17:49:15 bertg Exp $
+/* $Id: command.c,v 1.1.1.3 2001/04/02 18:37:15 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -22,16 +22,19 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-#ifdef	_WINDOWS
-#include "NT/winServer.h"
-#else
-#include <unistd.h>
 #include <stdlib.h>
 #include <stdio.h>
-#endif
-
 #include <ctype.h>
 #include <string.h>
+#include <errno.h>
+
+#ifndef _WINDOWS
+# include <unistd.h>
+#endif
+
+#ifdef _WINDOWS
+# include "NT/winServer.h"
+#endif
 
 #define SERVER
 #include "version.h"
@@ -47,7 +50,7 @@ char command_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: command.c,v 1.1 2001/04/02 17:49:15 bertg Exp $";
+    "@(#)$Id: command.c,v 1.1.1.3 2001/04/02 18:37:15 bertg Exp $";
 #endif
 
 
@@ -510,20 +513,18 @@ static int Cmd_reset(char *arg, player *pl, int oper, char *msg)
     }
 
     if (arg && !strcasecmp(arg, "all")) {
+	for (i = NumPlayers - 1; i >= 0; i--) {
+	    Players[i]->score = 0;
+	}
 	Reset_all_players();
 	if (gameDuration == -1) {
 	    gameDuration = 0;
 	}
 	roundsPlayed = 0;
-	for (i = NumPlayers - 1; i >= 0; i--) {
-	    Players[i]->score = 0;
-	}
 
 	sprintf(msg, " < Total reset by %s! >", pl->name);
 	Set_message(msg);
 	strcpy(msg, "");
-
-	return CMD_RESULT_SUCCESS;
     }
     else {
 	Reset_all_players();
@@ -534,9 +535,9 @@ static int Cmd_reset(char *arg, player *pl, int oper, char *msg)
 	sprintf(msg, " < Round reset by %s! >", pl->name);
 	Set_message(msg);
 	strcpy(msg, "");
-
-	return CMD_RESULT_SUCCESS;
     }
+
+    return CMD_RESULT_SUCCESS;
 }
 
 

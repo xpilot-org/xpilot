@@ -1,6 +1,6 @@
-/* $Id: math.c,v 1.1 2001/04/02 16:28:28 bertg Exp $
+/* $Id: math.c,v 1.1.1.3 2001/04/02 18:34:01 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -23,19 +23,23 @@
  */
 
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
+#include <errno.h>
 #include <math.h>
 
 #include "version.h"
 #include "config.h"
 #include "const.h"
 #include "error.h"
+#include "commonproto.h"
+
 
 char math_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: math.c,v 1.1 2001/04/02 16:28:28 bertg Exp $";
+    "@(#)$Id: math.c,v 1.1.1.3 2001/04/02 18:34:01 bertg Exp $";
 #endif
 
 
@@ -99,11 +103,12 @@ DFLOAT findDir(DFLOAT x, DFLOAT y)
 DFLOAT rfrac(void)
 {
     /*
-     * Return a pseudo-random value in the range { 0 <= x < 1 }.
-     * Assume all RAND_MAXs are at least 32767 and divide by 32768.
+     * Return a pseudo-random value in the range { 0.0 <= x < 1.0 }.
+     * Use randomMT() which returns a 32 bit PRN and multiply by 1/(1<<32).
      */
-    return (DFLOAT)((double)(rand() & 0x7FFF) * 0.000030517578125);
+    return (DFLOAT)((double) randomMT() * 0.00000000023283064365386962890625);
 }
+
 
 void Make_table(void)
 {

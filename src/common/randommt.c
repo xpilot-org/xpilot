@@ -49,7 +49,7 @@
 **	Indentation.
 **	No typedefs in external interface.
 **
-** $Id: randommt.c,v 1.1 2001/04/02 18:10:47 bertg Exp $
+** $Id: randommt.c,v 1.1.1.1 2001/04/02 18:10:47 bertg Exp $
 */
 
 /*

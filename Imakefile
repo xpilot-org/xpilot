@@ -1,8 +1,9 @@
-/* $Id: Imakefile,v 1.1 2001/04/02 16:25:52 bertg Exp $ */
+/* $Id: Imakefile,v 1.1.1.2 2001/04/02 17:21:34 bertg Exp $ */
 
 #include "Local.config"
 
 MsubTargetPersistent(README.txt,README.txt.msub)
+MsubDepend
 AllTarget(README.txt)
 
 /*
@@ -18,7 +19,7 @@ AllTarget(README.txt)
    INSTALLSUBDIRS =             src lib			/* make install */
   INCLUDESSUBDIRS =             src			/* make includes */
 INSTALLMANSUBDIRS = doc					/* make install.man */
-       TAGSUBDIRS = 					/* make tag */
+       TAGSUBDIRS =             src			/* make tag */
 
 MakeSubdirs($(SUBDIRS))
 DependSubdirs($(DEPSUBDIRS))
@@ -27,4 +28,4 @@ MakefileSubdirs($(MAKEFILESUBDIRS))
 IncludesSubdirs($(INCLUDESSUBDIRS))
 InstallSubdirs($(INSTALLSUBDIRS))
 InstallManSubdirs($(INSTALLMANSUBDIRS))
-TagSubdirs($(TAGSUBDIRS))
+CtagSubdirs($(TAGSUBDIRS))

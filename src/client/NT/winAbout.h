@@ -1,6 +1,6 @@
-/* $Id: winAbout.h,v 1.1 2001/04/02 16:29:51 bertg Exp $
+/* $Id: winAbout.h,v 1.1.1.2 2001/04/02 18:35:50 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -26,7 +26,7 @@
 *  winAbout.h : CAboutDlg dialog used for XPilotNT About					*
 *																			*
 *  This file contains the Windows about dialog and scrolling credits box.	*
-*  $Id: winAbout.h,v 1.1 2001/04/02 16:29:51 bertg Exp $						*
+*  $Id: winAbout.h,v 1.1.1.2 2001/04/02 18:35:50 bertg Exp $						*
 \***************************************************************************/
 
 #include "resource.h"

@@ -1,6 +1,6 @@
-/* $Id: default.c,v 1.1 2001/04/02 16:28:54 bertg Exp $
+/* $Id: default.c,v 1.1.1.6 2001/04/02 18:34:36 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -22,39 +22,32 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-
-#ifdef	_WINDOWS
-#include "NT/winX.h"
-#include "NT/winXXPilot.h"
-extern	char	**Argv;
-extern	int		Argc;
-#endif
-
-#include "types.h"
-
-#ifndef	_WINDOWS
-#include <X11/Xos.h>
-#include <X11/keysym.h>
-#include <X11/Xlib.h>
-#include <X11/Xresource.h>
-#include <sys/types.h>
-#endif
-#ifdef	__apollo
-#    include <X11/ap_keysym.h>
-#endif
-#ifdef VMS
-#include "strcasecmp.h"
-#else
-#ifndef	_WINDOWS
-#include <unistd.h>
-#include <sys/param.h>
-#endif
-#endif
-#include <string.h>
-#include <ctype.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
+#include <ctype.h>
 #include <errno.h>
+#include <limits.h>
+#include <sys/types.h>
+
+#ifndef _WINDOWS
+# include <unistd.h>
+# include <X11/Xos.h>
+# include <X11/keysym.h>
+# include <X11/Xlib.h>
+# include <X11/Xresource.h>
+# ifdef	__apollo
+#  include <X11/ap_keysym.h>
+# endif
+# ifndef VMS
+#  include <sys/param.h>
+# endif
+#endif
+
+#ifdef _WINDOWS
+# include "NT/winX.h"
+# include "NT/winXXPilot.h"
+#endif
 
 #include "version.h"
 #include "config.h"
@@ -66,14 +59,30 @@ extern	int		Argc;
 #include "netclient.h"
 #include "xinit.h"
 #include "error.h"
+#include "types.h"
 #include "protoclient.h"
 #include "audio.h"
+#include "talk.h"
+#include "commonproto.h"
+
+#ifdef VMS
+# include "strcasecmp.h"
+#endif
+
+#ifdef _WINDOWS
+extern	char	**Argv;
+extern	int	Argc;
+#endif
 
 char default_version[] = VERSION;
 
+extern char *talk_fast_msgs[];	/* talk macros */
+char talk_fast_temp_buf[7];		/* can handle up to 999 fast msgs */
+char *talk_fast_temp_buf_big;
+
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 1.1 2001/04/02 16:28:54 bertg Exp $";
+    "@(#)$Id: default.c,v 1.1.1.6 2001/04/02 18:34:36 bertg Exp $";
 #endif
 
 #ifdef VMS
@@ -101,7 +110,7 @@ static char sourceid[] =
 #define TALK_FONT	"-*-fixed-bold-*-*-*-15-*-*-*-c-*-iso8859-1"
 #define KEY_LIST_FONT	"-*-fixed-medium-r-*-*-10-*-*-*-c-*-iso8859-1"
 
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 #define MOTD_FONT	"-*-courier-bold-r-*--14-*-*-*-*-*-iso8859-1"
 #else
 #define MOTD_FONT	"-*-courier-bold-r-*-*-14-*-*-*-*-*-iso8859-1"
@@ -114,11 +123,20 @@ char			myClass[] = "XPilot";
 char  frameBuffer[MAX_CHARS]; /* frame buffer */
 #endif
 
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
 const char*	winHelpFile;
 #endif
 
+#if DEVELOPMENT
+static void Start_testing(char *testBuffer);
+#endif
+
 keys_t buttonDefs[MAX_POINTER_BUTTONS];
+
+/* from common/config.c */
+extern char conf_ship_file_string[];
+extern char conf_texturedir_string[];
+extern char conf_soundfile_string[];
 
 /*
  * Structure to store all the client options.
@@ -174,7 +192,7 @@ struct option {
     {
 	"autoServerMotdPopup",
 	NULL,
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
 	"No",			/* temporary till i straighten out the motd woes. */
 #else
 	"Yes",
@@ -188,6 +206,14 @@ struct option {
 	"No",
 	KEY_DUMMY,
 	"Get a fresh copy of the server MOTD every time it is displayed.\n"
+    },
+    {
+	"text",
+	"Yes",
+	"No",
+	KEY_DUMMY,
+	"Use the simple text interface to contact a server\n"
+	"instead of the graphical user interface.\n"
     },
     {
 	"list",
@@ -228,6 +254,16 @@ struct option {
 	"The maximum allowed window size is 1282x1024.\n"
     },
     {
+	"ignoreWindowManager",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Ignore the window manager when opening the top level player window.\n"
+	"This can be handy if you want to have your XPilot window on a preferred\n"
+	"position without window manager borders.  Also sometimes window managers\n"
+	"may interfere when switching colormaps.  This option may prevent that.\n"
+    },
+    {
 	"shutdown",
 	NULL,
 	"",
@@ -262,7 +298,7 @@ struct option {
     {
 	"shipShapeFile",
 	NULL,
-	SHIP_FILE,
+	conf_ship_file_string,
 	KEY_DUMMY,
 	"An optional file where shipshapes can be stored.\n"
 	"If this resource is defined and it refers to an existing file\n"
@@ -481,10 +517,19 @@ struct option {
     {
 	"texturePath",
 	NULL,
-	TEXTUREDIR,
+	conf_texturedir_string,
 	KEY_DUMMY,
-	"Optional search path for XPM texture files.\n"
+	"Search path for texture files.\n"
 	"This is a list of one or more directories separated by colons.\n"
+    },
+    {
+	"texturedObjects",
+	NULL,
+	"No",
+	KEY_DUMMY,
+	"Whether to draw ships, shots and walls with textures.\n"
+	"Be warned that this needs a very fast graphics system.\n"
+	"You may also need to enable multibuffering or double-buffering.\n"
     },
     {
 	"markingLights",
@@ -605,6 +650,24 @@ struct option {
 	KEY_DUMMY,
 	"Reverse scroll direction of messages.\n"
     },
+#ifndef _WINDOWS
+    {
+	"selectionAndHistory",
+	NULL,
+	"Yes",
+	KEY_DUMMY,
+	"Provide cut&paste for the player messages and the talk window and\n"
+	"a `history' for the talk window.\n"
+    },
+    {
+	"maxLinesInHistory",
+	NULL,
+	"32",
+	KEY_DUMMY,
+	"Number of your messages saved in the `history' of the talk window.\n"
+	"`history' is accessible with `keyTalkCursorUp/Down'.\n"
+    },
+#endif
     {
 	"shotSize",
 	NULL,
@@ -619,6 +682,14 @@ struct option {
 	KEY_DUMMY,
 	"The size of team shots in pixels.\n"
 	"Note that team shots are drawn in blue.\n"
+    },
+    {
+	"showNastyShots",
+	NULL,
+	"No",
+	KEY_DUMMY,
+	"Use the new Nasty Looking Shots or the original rectangle shots,\n"
+	"You will probably want to increase your shotSize if you use this.\n"
     },
     {
 	"backgroundPointDist",
@@ -729,11 +800,19 @@ struct option {
 	"Only use black and white (may be very slow).\n"
     },
     {
+	"erase",
+	"Yes",
+	"",
+	KEY_DUMMY,
+	"Use Erase(-hack) for slow X.\n"
+    },
+    {
 	"colorSwitch",
 	NULL,
 	"Yes",
 	KEY_DUMMY,
 	"Use color buffering or not.\n"
+	"Usually color buffering is faster, especially on 8-bit PseudoColor displays.\n"
     },
     {
 	"multibuffer",
@@ -745,7 +824,7 @@ struct option {
     {
 	"maxColors",
 	NULL,
-	"4",
+	"8",
 	KEY_DUMMY,
 	"The number of colors to use.  Valid values are 4, 8 and 16.\n"
     },
@@ -951,6 +1030,13 @@ struct option {
 	KEY_DUMMY,
 	"Which color number to use for drawing decorations on the radar.\n"
 	"Valid values are all even numbers smaller than maxColors.\n"
+    },
+    {   
+	"oldMessagesColor",
+	NULL,
+	"1",
+	KEY_DUMMY,
+	"Which color number to use for drawing old messages.\n"
     },
     {
 	"outlineDecor",
@@ -1208,6 +1294,14 @@ struct option {
 	KEY_SWAP_SETTINGS,
 	"Swap control settings.\n"
 	"These are the power, turn speed and turn resistance settings.\n"
+    },
+    {
+        "keySwapScaleFactor",
+        NULL,
+        "",
+        KEY_SWAP_SCALEFACTOR,
+        "Swap scalefactor settings.\n"
+        "These are the scalefactor settings.\n"
     },
     {
 	"keyChangeHome",
@@ -1518,6 +1612,43 @@ struct option {
 	KEY_LOSE_ITEM,
 	"Lose the selected item.\n"
     },
+#ifndef _WINDOWS
+    {
+	"keyPrintMessagesStdout",
+	NULL,
+	"Print",
+	KEY_PRINT_MSGS_STDOUT,
+	"Print the current messages to stdout.\n"
+    },
+    {
+	"keyTalkCursorLeft",
+	NULL,
+	"Left",
+	KEY_TALK_CURSOR_LEFT,
+	"Move Cursor to the left in the talk window.\n"
+    },
+    {
+	"keyTalkCursorRight",
+	NULL,
+	"Right",
+	KEY_TALK_CURSOR_RIGHT,
+	"Move Cursor to the right in the talk window.\n"
+    },
+    {
+	"keyTalkCursorUp",
+	NULL,
+	"Up",
+	KEY_TALK_CURSOR_UP,
+	"Browsing in the history of the talk window.\n"
+    },
+    {
+	"keyTalkCursorDown",
+	NULL,
+	"Down",
+	KEY_TALK_CURSOR_DOWN,
+	"Browsing in the history of the talk window.\n"
+    },
+#endif
     {
 	"keyPointerControl",
 	NULL,
@@ -1598,13 +1729,20 @@ struct option {
 	"1.0",
 	KEY_DUMMY,
 	"Specifies scaling factor for the drawing window.\n"
-	},
+    },
+    {
+        "altScaleFactor",
+        NULL,
+        "2.0",
+        KEY_DUMMY,
+        "Specifies alternative scaling factor for the drawing window.\n"
+    },
 #endif
 #ifdef SOUND
     {
 	"sounds",
 	NULL,
-	SOUNDFILE,
+	conf_soundfile_string,
 	KEY_DUMMY,
 	"Specifies the sound file.\n"
     },
@@ -1632,7 +1770,296 @@ struct option {
 	"Specifies the device name of the frame buffer.\n"
     },
 #endif    
-
+#ifdef DEVELOPMENT
+    {
+        "test",
+        NULL,
+        "",
+        KEY_DUMMY,
+        "Which development testing parameters to use?\n"
+    },
+#endif
+/* talk macros: */
+    {
+	"keySendMsg1",
+	NULL,
+	"F1",
+	KEY_MSG_1,
+	"Sends the talkmessage stored in msg1.\n"
+    },
+    {
+	"msg1",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 1.\n"
+    },
+    {
+	"keySendMsg2",
+	NULL,
+	"F2",
+	KEY_MSG_2,
+	"Sends the talkmessage stored in msg2.\n"
+    },
+    {
+	"msg2",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 2.\n"
+    },
+    {
+	"keySendMsg3",
+	NULL,
+	"F3",
+	KEY_MSG_3,
+	"Sends the talkmessage stored in msg3.\n"
+    },
+    {
+	"msg3",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 3.\n"
+    },
+    {
+	"keySendMsg4",
+	NULL,
+	"F4",
+	KEY_MSG_4,
+	"Sends the talkmessage stored in msg4.\n"
+    },
+    {
+	"msg4",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 4.\n"
+    },
+    {
+	"keySendMsg5",
+	NULL,
+	"F5",
+	KEY_MSG_5,
+	"Sends the talkmessage stored in msg5.\n"
+    },
+    {
+	"msg5",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 5.\n"
+    },
+    {
+	"keySendMsg6",
+	NULL,
+	"F6",
+	KEY_MSG_6,
+	"Sends the talkmessage stored in msg6.\n"
+    },
+    {
+	"msg6",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 6.\n"
+    },
+    {
+	"keySendMsg7",
+	NULL,
+	"F7",
+	KEY_MSG_7,
+	"Sends the talkmessage stored in msg7.\n"
+    },
+    {
+	"msg7",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 7.\n"
+    },
+    {
+	"keySendMsg8",
+	NULL,
+	"F8",
+	KEY_MSG_8,
+	"Sends the talkmessage stored in msg8.\n"
+    },
+    {
+	"msg8",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 8.\n"
+    },
+    {
+	"keySendMsg9",
+	NULL,
+	"F9",
+	KEY_MSG_9,
+	"Sends the talkmessage stored in msg9.\n"
+    },
+    {
+	"msg9",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 9.\n"
+    },
+    {
+	"keySendMsg10",
+	NULL,
+	"F10",
+	KEY_MSG_10,
+	"Sends the talkmessage stored in msg10.\n"
+    },
+    {
+	"msg10",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 10.\n"
+    },
+    {
+	"keySendMsg11",
+	NULL,
+	"F11",
+	KEY_MSG_11,
+	"Sends the talkmessage stored in msg11.\n"
+    },
+    {
+	"msg11",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 11.\n"
+    },
+    {
+	"keySendMsg12",
+	NULL,
+	"F12",
+	KEY_MSG_12,
+	"Sends the talkmessage stored in msg12.\n"
+    },
+    {
+	"msg12",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 12.\n"
+    },
+    {
+	"keySendMsg13",
+	NULL,
+	"",
+	KEY_MSG_13,
+	"Sends the talkmessage stored in msg13.\n"
+    },
+    {
+	"msg13",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 13.\n"
+    },
+    {
+	"keySendMsg14",
+	NULL,
+	"",
+	KEY_MSG_14,
+	"Sends the talkmessage stored in msg14.\n"
+    },
+    {
+	"msg14",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 14.\n"
+    },
+    {
+	"keySendMsg15",
+	NULL,
+	"",
+	KEY_MSG_15,
+	"Sends the talkmessage stored in msg15.\n"
+    },
+    {
+	"msg15",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 15.\n"
+    },
+    {
+	"keySendMsg16",
+	NULL,
+	"",
+	KEY_MSG_16,
+	"Sends the talkmessage stored in msg16.\n"
+    },
+    {
+	"msg16",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 16.\n"
+    },
+    {
+	"keySendMsg17",
+	NULL,
+	"",
+	KEY_MSG_17,
+	"Sends the talkmessage stored in msg17.\n"
+    },
+    {
+	"msg17",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 17.\n"
+    },
+    {
+	"keySendMsg18",
+	NULL,
+	"",
+	KEY_MSG_18,
+	"Sends the talkmessage stored in msg18.\n"
+    },
+    {
+	"msg18",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 18.\n"
+    },
+    {
+	"keySendMsg19",
+	NULL,
+	"",
+	KEY_MSG_19,
+	"Sends the talkmessage stored in msg19.\n"
+    },
+    {
+	"msg19",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 19.\n"
+    },
+    {
+	"keySendMsg20",
+	NULL,
+	"",
+	KEY_MSG_20,
+	"Sends the talkmessage stored in msg20.\n"
+    },
+    {
+	"msg20",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Talkmessage 20.\n"
+    },
 };
 
 
@@ -1721,7 +2148,7 @@ static void Usage(void)
     printf(
 "Most of these options can also be set in the .xpilotrc file\n"
 "in your home directory.\n"
-"Each key option may have mutliple keys bound to it and\n"
+"Each key option may have multiple keys bound to it and\n"
 "one key may be used by multiple key options.\n"
 "If no server is specified then xpilot will search\n"
 "for servers on your local network.\n"
@@ -1731,7 +2158,7 @@ static void Usage(void)
     exit(1);
 }
 
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
 void	GetWindowsProfileString(const char* section, const char* key,
 								const char* def, char* result, int size)
 {
@@ -1752,15 +2179,15 @@ static int Find_resource(XrmDatabase db, const char *resource,
 			 char *result, unsigned size, int *index)
 {
     int			i;
-#ifndef	_WINDOWS
-	int		len;
+#ifndef _WINDOWS
+    int			len;
     char		str_name[80],
 			str_class[80],
 			*str_type[10];
     XrmValue		rmValue;
+    unsigned		hash = String_hash(resource);
 
-   unsigned		hash = String_hash(resource);
-   for (i = 0;;) {
+    for (i = 0;;) {
 	if (hash == options[i].hash && !strcmp(resource, options[i].name)) {
 	    *index = i;
 	    break;
@@ -1773,7 +2200,7 @@ static int Find_resource(XrmDatabase db, const char *resource,
     }
     sprintf(str_name, "%s.%s", myName, resource);
     sprintf(str_class, "%s.%c%s", myClass,
-	    isupper(*resource) ? toupper(*resource) : *resource, resource + 1);
+	    islower(*resource) ? toupper(*resource) : *resource, resource + 1);
 
     if (XrmGetResource(db, str_name, str_class, str_type, &rmValue) == True) {
 	if (rmValue.addr == NULL) {
@@ -1787,36 +2214,39 @@ static int Find_resource(XrmDatabase db, const char *resource,
     }
     strncpy(result, options[*index].fallback, size);
     result[size - 1] = '\0';
+
     return 0;
+
 #else	/* _WINDOWS */
-	unsigned		hash = String_hash(resource);
-	for (i = 0;;)
-	{
-		if (!strcmp(resource, options[i].name)) 
-		{
-			*index = i;
-			break;
-		}
-		if (++i >= NELEM(options)) 
-		{
-			errno = 0;
-			error("BUG: Can't find option \"%s\"", resource);
-			exit(1);
-		}
-    }
-	GetWindowsProfileString("Settings", resource, options[*index].fallback, result, size);
-#if 0
-	GetPrivateProfileString("Settings", resource, "", result, size, 
-		Get_xpilotini_file(1));
-	if (result[0] == '\0')
-	{
-		GetPrivateProfileString("Settings", resource, "", result, size, 
-			Get_xpilotini_file(2));
-		if (result[0] == '\0')
-		strncpy(result, options[*index].fallback, size);
+
+    unsigned		hash = String_hash(resource);
+
+    for (i = 0;;) {
+	if (!strcmp(resource, options[i].name)) {
+	    *index = i;
+	    break;
 	}
+	if (++i >= NELEM(options)) {
+	    errno = 0;
+	    error("BUG: Can't find option \"%s\"", resource);
+	    exit(1);
+	}
+    }
+    GetWindowsProfileString("Settings", resource, options[*index].fallback, result, size);
+
+#if 0
+    GetPrivateProfileString("Settings", resource, "", result, size, 
+			    Get_xpilotini_file(1));
+    if (result[0] == '\0') {
+	GetPrivateProfileString("Settings", resource, "", result, size, 
+				Get_xpilotini_file(2));
+	if (result[0] == '\0') {
+	    strncpy(result, options[*index].fallback, size);
+	}
+    }
 #endif
-	return(1);
+
+    return 1;
 #endif
 }
 
@@ -1873,7 +2303,7 @@ static void Get_float_resource(XrmDatabase db,
     char		resValue[MAX_CHARS];
 
     Find_resource(db, resource, resValue, sizeof resValue, &index);
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
     if (sscanf(resValue, "%f", result) <= 0) {
 #else
     if (sscanf(resValue, "%lf", result) <= 0) {
@@ -1881,7 +2311,7 @@ static void Get_float_resource(XrmDatabase db,
 	errno = 0;
 	error("Bad value \"%s\" for option \"%s\", using default...",
 	      resValue, resource);
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 	sscanf(options[index].fallback, "%f", result);
 #else
 	sscanf(options[index].fallback, "%lf", result);
@@ -1912,7 +2342,7 @@ static void Get_bit_resource(XrmDatabase db, const char *resource,
     }
 }
 
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 void Get_xpilotrc_file(char *path, unsigned size)
 {
     const char		*home = getenv("HOME");
@@ -2001,7 +2431,7 @@ char* Get_xpilotini_file(int level)
 }
 #endif
 
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 
 static void Get_file_defaults(XrmDatabase *rDBptr)
 {
@@ -2012,7 +2442,7 @@ static void Get_file_defaults(XrmDatabase *rDBptr)
 			path[PATH_MAX + 1];
     XrmDatabase		tmpDB;
 
-    sprintf(path, "%s%s", LIBDIR, myClass);
+    sprintf(path, "%s%s", Conf_libdir(), myClass);
     *rDBptr = XrmGetFileDatabase(path);
 
 #ifdef VMS
@@ -2097,32 +2527,32 @@ static void Get_file_defaults(XrmDatabase *rDBptr)
 }
 #endif	/* _WINDOWS*/
 
+
 void Parse_options(int *argcp, char **argvp, char *realName, int *port,
-		   int *my_team, int *list, int *join, int *noLocalMotd,
+		   int *my_team, int *text, int *list,
+		   int *join, int *noLocalMotd,
 		   char *nickName, char *dispName, char *shut_msg)
 {
     char		*ptr;
-	char		*str;
+    char		*str;
     int			i;
-	int			j;
-	int			num;
-	int			firstKeyDef;
+    int			j;
+    int			num;
+    int			firstKeyDef;
     keys_t		key;
     KeySym		ks;
-#ifndef	_WINDOWS
-#endif
 
 #ifdef VMS
-	char		resValue[PATH_MAX + 1];
+    char		resValue[PATH_MAX + 1];
 #else
-	char		resValue[MAX(2*MSG_LEN, PATH_MAX + 1)];
+    char		resValue[MAX(2*MSG_LEN, PATH_MAX + 1)];
 #endif
     XrmDatabase		argDB = 0, rDB = 0;
 
     extern void		Record_init(char *filename);
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
     XrmOptionDescRec	*xopt;
-	int					size;
+    int			size;
 
 
     XrmInitialize();
@@ -2204,6 +2634,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
 	    *my_team = TEAM_NOT_SET;
 	    Get_int_resource(argDB, "port", port);
 	    Get_bool_resource(argDB, "list", list);
+	    *text = true;
 	    *join = false;
 	    *noLocalMotd = true;
 	    XrmDestroyDatabase(argDB);
@@ -2238,12 +2669,26 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     XrmMergeDatabases(argDB, &rDB);
 
     Get_string_resource(rDB, "geometry", resValue, sizeof resValue);
-    geometry = strdup(resValue);
+    geometry = xp_strdup(resValue);
 #else	/* _WINDOWS */
-	/* Windows needs to know about -serverIni first */
-
-
+    /* Windows needs to know about -serverIni first */
 #endif	/* _WINDOWS */
+
+    if ((talk_fast_temp_buf_big = (char *)malloc(TALK_FAST_MSG_SIZE)) != NULL) {
+        for (i = 0; i < TALK_FAST_NR_OF_MSGS; ++i) {
+            sprintf (talk_fast_temp_buf, "msg%d", i + 1);
+            Get_resource(rDB, talk_fast_temp_buf, talk_fast_temp_buf_big, TALK_FAST_MSG_SIZE);
+            talk_fast_msgs[i] = xp_strdup (talk_fast_temp_buf_big);
+        }
+        free (talk_fast_temp_buf_big);
+    }
+    else {
+	for (i = 0; i < TALK_FAST_NR_OF_MSGS; ++i) {
+	    talk_fast_msgs[i] = NULL;
+	}
+    }
+
+    Get_bool_resource(rDB, "ignoreWindowManager", &ignoreWindowManager);
 
     Get_resource(rDB, "name", nickName, MAX_NAME_LEN);
     if (!nickName[0]) {
@@ -2267,16 +2712,21 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     strncpy(realname, realName, sizeof(realname) - 1);
     strncpy(name, nickName, sizeof(name) - 1);
 
-#ifdef	_WINDOWS
-	if (*name == '\0')	/* Windows can have no default name */
-		strcpy(name, "NoName");
-	if (Argc >2)
-	{
-		if (Argv[2] && !strncmp(Argv[2], "-team", 5))		/* oh, it's those fixed pos variables again! */
-			*my_team = Argv[2][6] & 0x0f;					/* i've really got to fix that... */
+#ifdef _WINDOWS
+    if (*name == '\0') {
+	/* Windows can have no default name */
+	strcpy(name, "NoName");
+    }
+    if (Argc > 2) {
+	/* oh, it's those fixed pos variables again! */
+	if (Argv[2] && !strncmp(Argv[2], "-team", 5)) {
+	    /* i've really got to fix that... */
+	    *my_team = Argv[2][6] & 0x0f;
 	}
-	else
-		Get_int_resource(rDB, "team", my_team);
+	else {
+	    Get_int_resource(rDB, "team", my_team);
+	}
+    }
 #else
     Get_int_resource(rDB, "team", my_team);
 #endif
@@ -2286,6 +2736,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     team = *my_team;
 
     Get_int_resource(rDB, "port", port);
+    Get_bool_resource(rDB, "text", text);
     Get_bool_resource(rDB, "list", list);
     Get_bool_resource(rDB, "join", join);
     Get_bool_resource(rDB, "noLocalMotd", noLocalMotd);
@@ -2295,7 +2746,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     refreshMotd = (i != 0) ? true : false;
 
     Get_resource(rDB, "shipShape", resValue, sizeof resValue);
-    shipShape = strdup(resValue);
+    shipShape = xp_strdup(resValue);
     if (shipShape && *shipShape && !strchr(shipShape, '(' )) {
 	/* so it must be the name of shipshape defined in the shipshapefile. */
 	Get_resource(rDB, "shipShapeFile", resValue, sizeof resValue);
@@ -2319,15 +2770,15 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
 			    if (ptr != NULL) {
 				*ptr = ')';
 			    }
-			    shipShape = strdup(line);
+			    shipShape = xp_strdup(line);
 			    break;
 			}
 		    }
 		}
-	    }
-#ifndef	_WINDOWS
-	    fclose(fp);
+#ifndef _WINDOWS
+		fclose(fp);
 #endif
+	    }
 	}
     }
     Validate_shape_str(shipShape);
@@ -2354,6 +2805,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     LIMIT(shot_size, MIN_SHOT_SIZE, MAX_SHOT_SIZE);
     Get_int_resource(rDB, "teamShotSize", &teamshot_size);
     LIMIT(teamshot_size, MIN_TEAMSHOT_SIZE, MAX_TEAMSHOT_SIZE);
+    Get_bool_resource(rDB, "showNastyShots", &showNastyShots);
     Get_bool_resource(rDB, "titleFlip", &titleFlip);
     /*
      * This is a special value; default or not defined means choose depending
@@ -2379,7 +2831,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     colorSwitch = (i != 0) ? true : false;
     Get_bool_resource(rDB, "multibuffer", &i);
     multibuffer = (i != 0) ? true : false;
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 	/* Windows already derived maxColors in InitWinX */
     Get_int_resource(rDB, "maxColors", &maxColors);
 #endif
@@ -2404,6 +2856,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     Get_int_resource(rDB, "decorColor", &decorColor);
     Get_int_resource(rDB, "decorRadarColor", &decorRadarColor);
     Get_int_resource(rDB, "targetRadarColor", &targetRadarColor);
+    Get_int_resource(rDB, "oldMessagesColor", &oldMessagesColor);
     Get_resource(rDB, "sparkColors", sparkColors, MSG_LEN);
 
     instruments = 0;
@@ -2434,7 +2887,9 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     Get_bit_resource(rDB, "texturedBalls", &instruments, SHOW_TEXTURED_BALLS);
     Get_bit_resource(rDB, "reverseScroll", &instruments, SHOW_REVERSE_SCROLL);
 
+    Get_bool_resource(rDB, "texturedObjects", &blockBitmaps);
     Get_bool_resource(rDB, "pointerControl", &initialPointerControl);
+    Get_bool_resource(rDB, "erase", &useErase);
     Get_float_resource(rDB, "showItemsTime", &showItemsTime);
     LIMIT(showItemsTime, MIN_SHOW_ITEMS_TIME, MAX_SHOW_ITEMS_TIME);
 
@@ -2453,6 +2908,11 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     Get_resource(rDB, "motdFont", motdFontName, sizeof motdFontName);
 
     Get_int_resource(rDB, "maxMessages", &maxMessages);
+#ifndef _WINDOWS
+    Get_bool_resource(rDB, "selectionAndHistory", &selectionAndHistory);
+    Get_int_resource(rDB, "maxLinesInHistory", &maxLinesInHistory);
+    LIMIT(maxLinesInHistory, 1, MAX_HIST_MSGS);
+#endif
 
     Get_int_resource(rDB, "receiveWindowSize", &receive_window_size);
     LIMIT(receive_window_size, MIN_RECEIVE_WINDOW_SIZE, MAX_RECEIVE_WINDOW_SIZE);
@@ -2460,32 +2920,37 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     Get_resource(rDB, "recordFile", resValue, sizeof resValue);
     Record_init(resValue);
     Get_resource(rDB, "texturePath", resValue, sizeof resValue);
-    texturePath = strdup(resValue);
+    texturePath = xp_strdup(resValue);
     Get_resource(rDB, "wallTextureFile", resValue, sizeof resValue);
-    wallTextureFile = strdup(resValue);
+    wallTextureFile = xp_strdup(resValue);
     Get_resource(rDB, "decorTextureFile", resValue, sizeof resValue);
-    decorTextureFile = strdup(resValue);
+    decorTextureFile = xp_strdup(resValue);
     Get_resource(rDB, "ballTextureFile", resValue, sizeof resValue);
-    ballTextureFile = strdup(resValue);
+    ballTextureFile = xp_strdup(resValue);
 
     Get_int_resource(rDB, "maxFPS", &maxFPS);
     oldMaxFPS = maxFPS;
 
 #ifdef _WINDOWS
-	/*
-	 * Windows specific things
-	 */
-	{
-		Get_int_resource(rDB, "radarDivisor", &RadarDivisor);
-	    Get_bool_resource(rDB, "threadedDraw", &ThreadedDraw);
-	}
+    /*
+     * Windows specific things
+     */
+    {
+	Get_int_resource(rDB, "radarDivisor", &RadarDivisor);
+	Get_bool_resource(rDB, "threadedDraw", &ThreadedDraw);
+    }
 #endif	
 #ifdef	WINDOWSCALING
-
-		Get_float_resource(rDB, "scaleFactor", &scaleFactor);
-		if (scaleFactor == 0.0)
-			scaleFactor = 1.0;
-		/* init_ScaleArray(); */
+    Get_float_resource(rDB, "scaleFactor", &scaleFactor);
+    if (scaleFactor == 0.0) {
+	scaleFactor = 1.0;
+    }
+    LIMIT(scaleFactor, MIN_SCALEFACTOR, MAX_SCALEFACTOR);
+    Get_float_resource(rDB, "altScaleFactor", &scaleFactor_s);
+    if (scaleFactor_s == 0.0) {
+        scaleFactor_s = 2.0;
+    }
+    LIMIT(scaleFactor_s, MIN_SCALEFACTOR, MAX_SCALEFACTOR);
 #endif
 #ifdef SOUND
     Get_string_resource(rDB, "sounds", sounds, sizeof sounds);
@@ -2495,7 +2960,16 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
 
 #ifdef SPARC_CMAP_HACK
     Get_string_resource(rDB, "frameBuffer", frameBuffer, sizeof frameBuffer);
-#endif    
+#endif
+
+#ifdef DEVELOPMENT
+    {
+	char testBuffer[256];
+	Get_string_resource(rDB, "test", testBuffer, sizeof testBuffer);
+	Start_testing(testBuffer);
+    }
+#endif
+
 
     /*
      * Key bindings
@@ -2540,9 +3014,20 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
 		}
 	    }
 
-	    keyDefs[num].keysym = ks;
-	    keyDefs[num].key = key;
+	    /* insertion sort. */
+	    for (j = num; j > 0; j--) {
+		if (ks >= keyDefs[j - 1].keysym) {
+		    break;
+		}
+		keyDefs[j] = keyDefs[j - 1];
+	    }
+	    keyDefs[j].keysym = ks;
+	    keyDefs[j].key = key;
 	    num++;
+	    if (!key) {
+		printf("bug key 0\n");
+		exit(1);
+	    }
 	}
     }
     if (num < maxKeyDefs) {
@@ -2579,7 +3064,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
 	}
     }
 
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
     XrmDestroyDatabase(rDB);
 
     free(xopt);
@@ -2592,30 +3077,90 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
 
 void	defaultCleanup(void)
 {
-#ifdef	_WINDOWS
+#ifdef _WINDOWS
     Get_xpilotini_file(-1);
 #endif
-    if (keyDefs)
-	    free(keyDefs);
-    keyDefs = NULL;
-    if (texturePath)
-	    free(texturePath);
-    texturePath = NULL;
-    if (wallTextureFile)
-	    free(wallTextureFile);
-    wallTextureFile = NULL;
-    if (decorTextureFile)
-	    free(decorTextureFile);
-    decorTextureFile = NULL;
-    if (ballTextureFile)
-	    free(ballTextureFile);
-    ballTextureFile = NULL;
-    if (shipShape)
-	    free(shipShape);
-    shipShape = NULL;
+
+    if (keyDefs) {
+	free(keyDefs);
+	keyDefs = NULL;
+    }
+    if (texturePath) {
+	free(texturePath);
+	texturePath = NULL;
+    }
+    if (wallTextureFile) {
+	free(wallTextureFile);
+	wallTextureFile = NULL;
+    }
+    if (decorTextureFile) {
+	free(decorTextureFile);
+	decorTextureFile = NULL;
+    }
+    if (ballTextureFile) {
+	free(ballTextureFile);
+	ballTextureFile = NULL;
+    }
+    if (shipShape) {
+	free(shipShape);
+	shipShape = NULL;
+    }
 
 #ifdef SOUND
     audioCleanup();
 #endif /* SOUND */
 }
+
+
+#ifdef DEVELOPMENT
+static int X_error_handler(Display *display, XErrorEvent *xev)
+{
+    char		buf[1024];
+
+    fflush(stdout);
+    fprintf(stderr, "X error\n");
+    XGetErrorText(display, xev->error_code, buf, sizeof buf);
+    buf[sizeof(buf) - 1] = '\0';
+    fprintf(stderr, "%s\n", buf);
+    fflush(stderr);
+    *(double *) -3 = 2.10;	/*core dump*/
+    exit(1);
+    return 0;
+}
+
+static void X_after(Display *display)
+{
+    static int		n;
+
+    if (n < 1000) {
+	printf("_X_ %4d\n", n++);
+    }
+}
+
+static void Start_testing(char *testBuffer)
+{
+    char	*s;
+
+    for (s = strtok(testBuffer, ":"); s != NULL; s = strtok(NULL, ":")) {
+	if (!strncasecmp(s, "xsync", 3)) {
+	    XSynchronize(dpy, True);
+	    XSetErrorHandler(X_error_handler);
+	}
+	else if (!strncasecmp(s, "xdebug", 4)) {
+	    XSetErrorHandler(X_error_handler);
+	}
+	else if (!strncasecmp(s, "after", 5)) {
+	    XSetAfterFunction(dpy, (int (*)()) X_after);
+	}
+	else if (!strncasecmp(s, "color", 3)) {
+	    extern void Colors_debug(void);
+	    Colors_debug();
+	}
+	else {
+	    printf("typo %s\n", s);
+	    exit(1);
+	}
+    }
+}
+#endif
 

@@ -1,6 +1,6 @@
-/* $Id: xpilotsDlg.cpp,v 1.1 2001/04/02 16:31:10 bertg Exp $
+/* $Id: xpilotsDlg.cpp,v 1.1.1.3 2001/04/02 18:37:16 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -25,7 +25,7 @@
 /***************************************************************************\
 *  xpilotsDlg.cpp - The main dialog wrapper for xpilots						*
 *																			*
-*  $Id: xpilotsDlg.cpp,v 1.1 2001/04/02 16:31:10 bertg Exp $				*
+*  $Id: xpilotsDlg.cpp,v 1.1.1.3 2001/04/02 18:37:16 bertg Exp $				*
 \***************************************************************************/
 
 #include "stdafx.h"
@@ -225,7 +225,7 @@ BOOL CXpilotsDlg::OnInitDialog()
 	rect.left = theApp.GetProfileInt(s_WindowMet, s_L, -1);
 	rect.top = theApp.GetProfileInt(s_WindowMet, s_T, -1);
 	m_commandline = theApp.GetProfileString(s_Commline, s_Commline, NULL);
-	if (!(rect.left == rect.right == -1))	// only move window to valid coordinates
+	if (!(rect.left = rect.right == -1))	// only move window to valid coordinates
 		MoveWindow(rect.left, rect.top, width, height);
 
 	return TRUE;  // return TRUE  unless you set the focus to a control
@@ -502,9 +502,9 @@ afx_msg LONG CXpilotsDlg::OnUpdateScores(UINT unused, LONG unused1)
 	return(0);
 
 }
-afx_msg LONG CXpilotsDlg::OnGetHostName(UINT unused, LONG unused1)
+afx_msg LRESULT CXpilotsDlg::OnGetHostName(WPARAM wParam, LPARAM lParam)
 {
-	m_ServerThreadInfo.m_hostNameFound = TRUE;
+	m_pServerWorkerThread->PostThreadMessage(WM_GETHOSTNAME, wParam, lParam);
 	return(0);
 }
 afx_msg LONG CXpilotsDlg::OnStartTimer(UINT unused, LONG fps)

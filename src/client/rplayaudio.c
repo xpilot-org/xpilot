@@ -1,6 +1,6 @@
-/* $Id: rplayaudio.c,v 1.1 2001/04/02 16:29:11 bertg Exp $
+/* $Id: rplayaudio.c,v 1.1.1.2 2001/04/02 18:35:10 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -31,12 +31,16 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <sys/param.h>
-#include <netdb.h>
+
+#if !defined(_WINDOWS) && !defined(VMS)
+# include <netdb.h>
+# include <sys/param.h>
+#endif
 
 #include "version.h"
 #include "rplay.h"
 #include "audio.h"
+#include "commonproto.h"
 
 char audio_version[] = VERSION;
 
@@ -77,7 +81,7 @@ void audioDevicePlay(char *filename, int type, int volume, void **private)
 	    name = filename;
 	}
 	*p = rplay_create(RPLAY_PLAY);
-	rplay_set(*p, RPLAY_INSERT, 0, RPLAY_SOUND, strdup(name), NULL);
+	rplay_set(*p, RPLAY_INSERT, 0, RPLAY_SOUND, xp_strdup(name), NULL);
     }
 
     rplay_set(*p, RPLAY_CHANGE, 0, RPLAY_VOLUME, volume, NULL);

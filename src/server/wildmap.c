@@ -1,4 +1,4 @@
-/* $Id: wildmap.c,v 1.1 2001/04/02 18:36:31 bertg Exp $
+/* $Id: wildmap.c,v 1.1.1.1 2001/04/02 18:36:31 bertg Exp $
  *
  * Wildmap, a random map generator for XPilot.  Copyright (C) 1993-2001 by
  *

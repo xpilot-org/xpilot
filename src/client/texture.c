@@ -1,6 +1,6 @@
-/* $Id: texture.c,v 1.1 2001/04/02 16:29:01 bertg Exp $
+/* $Id: texture.c,v 1.1.1.3 2001/04/02 18:34:58 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -21,12 +21,6 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
-#ifndef	_WINDOWS
-#ifdef VMS
-#include <unixio.h>
-#endif
-#include <unistd.h>
-#endif
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -34,11 +28,18 @@
 #include <errno.h>
 #include <limits.h>
 
-#ifndef	_WINDOWS
-#include <X11/Xlib.h>
-#else
-#include "NT/winX.h"
-#include <io.h>
+#ifndef _WINDOWS
+# include <unistd.h>
+# include <X11/Xlib.h>
+#endif
+
+#ifdef VMS
+# include <unixio.h>
+#endif
+
+#ifdef _WINDOWS
+# include "NT/winX.h"
+# include <io.h>
 #endif
 
 #include "version.h"
@@ -49,6 +50,8 @@
 #include "error.h"
 #include "xpmread.h"
 #include "texture.h"
+#include "portability.h"
+
 
 #ifndef PATH_MAX
 #define PATH_MAX        1023
@@ -108,7 +111,7 @@ static texture_info_t ball_texture_info = {
  */
 static Pixmap Texture_load_from_file(char *filename)
 {
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
     char		*dir, *colon;
     int			len;
     char		path[PATH_MAX + 1];
@@ -121,7 +124,7 @@ static Pixmap Texture_load_from_file(char *filename)
      * Always try the plain filename first,
      * without using the texturePath.
      */
-    if (access(filename, R_OK) == 0) {
+    if (access(filename, 4) == 0) {
 	return xpm_pixmap_from_file(filename);
     }
 
@@ -131,7 +134,8 @@ static Pixmap Texture_load_from_file(char *filename)
      */
     if (*filename != '/' && texturePath != NULL) {
 	for (dir = texturePath; *dir; dir = colon) {
-	    if (!(colon = strchr(dir, ':'))) {
+	    if (is_this_windows() ||
+		!(colon = strchr(dir, ':'))) {
 		len = strlen(dir);
 		colon = &dir[len];
 	    } else {
@@ -140,7 +144,7 @@ static Pixmap Texture_load_from_file(char *filename)
 	    }
 	    memcpy(path, dir, len);
 	    sprintf(&path[len], "/%s", filename);
-	    if (access(path, R_OK) == 0) {
+	    if (access(path, 4) == 0) {
 		return xpm_pixmap_from_file(path);
 	    }
 	}
@@ -158,7 +162,7 @@ static Pixmap Texture_load(texture_info_t *ti)
 {
     Pixmap		pixmap = None;
 
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
     if (ti->status == TextureLoaded) {
 	pixmap = ti->pixmap;
     }

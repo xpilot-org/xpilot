@@ -1,6 +1,6 @@
-/* $Id: winX11.c,v 1.1 2001/04/02 16:28:36 bertg Exp $
+/* $Id: winX11.c,v 1.1.1.3 2001/04/02 18:34:08 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -860,9 +860,13 @@ XWarpPointer(Display *display, Window src_w, Window dest_w,
 					 unsigned int src_width, unsigned int src_height,
 					 int dest_x, int dest_y)
 {
+#ifdef _WINDOWS
+	SetCursorPos(dest_x, dest_y);
+#else
 	RECT	rect;
 	GetWindowRect(xid[dest_w].hwnd.hWnd, &rect);
 	SetCursorPos(rect.left+dest_x, rect.top+dest_y);
+#endif
 	return(0); 
 }
 /*****************************************************************************/

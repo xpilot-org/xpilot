@@ -1,6 +1,6 @@
-/* $Id: xpmread.h,v 1.1 2001/04/02 16:29:15 bertg Exp $
+/* $Id: xpmread.h,v 1.1.1.2 2001/04/02 18:35:14 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -36,7 +36,7 @@
  */
 extern Pixmap xpm_pixmap_from_data(const char **data);
 extern Pixmap xpm_pixmap_from_file(char *filename);
-#ifndef	_WINDOWS
+#ifndef _WINDOWS
 extern XImage *xpm_image_from_pixmap(Pixmap pixmap);
 #endif
 #ifdef XPM_READ_C

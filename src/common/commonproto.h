@@ -1,6 +1,6 @@
-/* $Id: commonproto.h,v 1.1 2001/04/02 18:10:54 bertg Exp $
+/* $Id: commonproto.h,v 1.1.1.2 2001/04/02 18:33:54 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -37,5 +37,7 @@ extern unsigned int randomMT(void);
 extern DFLOAT rfrac(void);
 
 extern int mod(int x, int y);
+
+extern char *xp_strdup(const char *);
 
 #endif

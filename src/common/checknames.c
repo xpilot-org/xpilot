@@ -1,6 +1,6 @@
-/* $Id: checknames.c,v 1.1 2001/04/02 16:28:19 bertg Exp $
+/* $Id: checknames.c,v 1.1.1.3 2001/04/02 18:33:54 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -22,14 +22,15 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-#ifndef	_WINDOWS
-#include <unistd.h>
-#endif
 #include <stdlib.h>
 #include <stdio.h>
 #include <errno.h>
 #include <string.h>
 #include <ctype.h>
+
+#ifndef _WINDOWS
+# include <unistd.h>
+#endif
 
 #include "version.h"
 #include "config.h"
@@ -129,18 +130,26 @@ void Fix_nick_name(char *name)
     }
 }
 
+/* isalnum() depends on locale. */
+static int is_alpha_numeric(unsigned char c)
+{
+    if (c >= 'A' && c <= 'Z') return 1;
+    if (c >= 'a' && c <= 'z') return 1;
+    if (c >= '0' && c <= '9') return 1;
+    return 0;
+}
+
 int Check_host_name(char *name)
 {
     unsigned char *str;
-    int alnum = isalnum('a');
 
     name[MAX_HOST_LEN - 1] = '\0';
-    if (isalnum(*name) != alnum) {
+    str = (unsigned char *) name;
+    if (!is_alpha_numeric(*str)) {
 	return NAME_ERROR;
     }
-    str = (unsigned char *) name;
     for (; *str; str++) {
-	if (isalnum(*str) != alnum) {
+	if (!is_alpha_numeric(*str)) {
 	    if (*str == '.' || *str == '-') {
 		if (str[1] == '.' || str[1] == '-' || !str[1]) {
 		    return NAME_ERROR;
@@ -157,16 +166,15 @@ int Check_host_name(char *name)
 void Fix_host_name(char *name)
 {
     unsigned char *str;
-    int alnum = isalnum('a');
 
     name[MAX_HOST_LEN - 1] = '\0';
-    if (isalnum(*name) != alnum) {
+    str = (unsigned char *) name;
+    if (!is_alpha_numeric(*str)) {
 	strcpy(name, "xxx.xxx");
 	return;
     }
-    str = (unsigned char *) name;
     for (; *str; str++) {
-	if (isalnum(*str) != alnum) {
+	if (!is_alpha_numeric(*str)) {
 	    if (*str == '.' || *str == '-') {
 		if (str[1] == '.' || str[1] == '-' || !str[1]) {
 		    *str = 'x';

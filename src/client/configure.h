@@ -1,6 +1,6 @@
-/* $Id: configure.h,v 1.1 2001/04/02 16:29:14 bertg Exp $
+/* $Id: configure.h,v 1.1.1.3 2001/04/02 18:35:14 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -26,6 +26,7 @@
 #define	CONFIGURE_H
 
 int Config(bool);
+void Config_redraw(void);
 void Config_resize(void);
 void Config_destroy(void);
 

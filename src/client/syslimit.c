@@ -1,6 +1,6 @@
-/* $Id: syslimit.c,v 1.1 2001/04/02 16:28:40 bertg Exp $
+/* $Id: syslimit.c,v 1.1.1.2 2001/04/02 18:34:13 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -29,6 +29,7 @@
 
 #include <stdlib.h>
 #include <time.h>
+#include <sys/types.h>
 
 #include "types.h"
 
@@ -42,7 +43,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: syslimit.c,v 1.1 2001/04/02 16:28:40 bertg Exp $";
+    "@(#)$Id: syslimit.c,v 1.1.1.2 2001/04/02 18:34:13 bertg Exp $";
 #endif
 
 

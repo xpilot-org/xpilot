@@ -1,6 +1,6 @@
-/* $Id: xinit.h,v 1.1 2001/04/02 16:29:10 bertg Exp $
+/* $Id: xinit.h,v 1.1.1.5 2001/04/02 18:35:08 bertg Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
  *      Bjørn Stabell        <bjoern@xpilot.org>
  *      Ken Ronny Schouten   <ken@xpilot.org>
@@ -43,24 +43,28 @@ extern char		visualName[MAX_VISUAL_NAME];
 extern Visual		*visual;
 extern int		dispDepth;
 extern bool		mono;
+extern bool		useErase;
+extern bool		blockBitmaps;
 extern bool		colorSwitch;
 extern bool		multibuffer;
 extern char		color_names[MAX_COLORS][MAX_COLOR_LEN];
 extern int		top_width, top_height;
 extern int		draw_width, draw_height;
+extern int		players_width, players_height;
 extern char		*geometry;
 extern bool		autoServerMotdPopup;
 extern bool		refreshMotd;
 extern char		sparkColors[MSG_LEN];
 extern int		spark_color[MAX_COLORS];
 extern int		num_spark_colors;
+extern int		ignoreWindowManager;
 
 /*
  * Prototypes for xinit.c
  */
 extern const char* Item_get_text(int i);
 extern int Init_top(void);
-extern int Init_windows(void);
+extern int Init_playing_windows(void);
 extern int Alloc_msgs(void);
 extern void Free_msgs(void);
 extern void Expose_info_window(void);
@@ -70,6 +74,13 @@ extern void Talk_resize(void);
 extern void Talk_cursor(bool visible);
 extern void Talk_map_window(bool map);
 extern int Talk_do_event(XEvent *event);
+extern int Talk_paste(char* data, int len, bool overwrite);
+extern int Talk_place_cursor(XButtonEvent *xbutton, bool pending);
+extern void Talk_window_cut(XButtonEvent *xbutton);
+extern void Talk_cut_from_messages(XButtonEvent *xbutton);
+extern void Clear_selection(void);
+extern void Print_messages_to_stdout(void);
+extern void Talk_reverse_cut(void);
 extern void Quit(void);
 extern int FatalError(Display *dpy);
 extern void Draw_score_table(void);
@@ -91,7 +102,8 @@ extern void About(Window w);
 extern int Motd_callback(int, void *, const char **);
 extern void Motd_destroy(void);
 extern void Expose_about_window(void);
-#ifdef	_WINDOWS
+extern void Scale_dashes(void);
+#ifdef _WINDOWS
 extern int Credits_callback(int, void *, const char **);
 #endif
 extern int Startup_server_motd(void);
