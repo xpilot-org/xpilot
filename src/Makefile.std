@@ -1,4 +1,4 @@
-# $Id: Makefile.std,v 5.10 2001/05/16 17:12:03 bertg Exp $
+# $Id: Makefile.std,v 5.11 2001/05/18 13:52:47 bertg Exp $
 #
 # XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
 #
@@ -261,14 +261,16 @@ SRCS1 = about.c blockbitmaps.c \
 # Server program xpilots
 #
 OBJS2 = asteroid.o cannon.o cmdline.o collision.o command.o contact.o \
-	event.o frame.o id.o item.o \
+	event.o frame.o id.o item.o laser.o \
 	map.o metaserver.o netserver.o objpos.o option.o play.o player.o \
-	robot.o  robotdef.o rules.o saudio.o sched.o server.o ship.o shot.o \
+	robot.o  robotdef.o rules.o \
+	saudio.o sched.o score.o server.o ship.o shot.o \
 	update.o walls.o wildmap.o
 SRCS2 = asteroid.c cannon.c cmdline.c collision.c command.c contact.c \
-	event.c frame.c id.c item.c \
+	event.c frame.c id.c item.c laser.c \
 	map.c metaserver.c netserver.c objpos.c option.c play.c player.c \
-	robot.c  robotdef.c rules.c saudio.c sched.c server.c ship.c shot.c \
+	robot.c  robotdef.c rules.c \
+	saudio.c sched.c score.c server.c ship.c shot.c \
 	update.c walls.c wildmap.c
 
 #
