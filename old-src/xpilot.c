@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 1.9 1993/03/24 23:34:22 bjoerns Exp $
+/* $Id: xpilot.c,v 1.10 1993/03/25 14:45:12 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -10,6 +10,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <errno.h>
 #include <pwd.h>
 #include <unistd.h>
 #include <sys/types.h>
@@ -32,7 +33,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 1.9 1993/03/24 23:34:22 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 1.10 1993/03/25 14:45:12 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
