@@ -66,4 +66,4 @@ discuss your potential contributions to the source code, please see the
 URL http://nslug.ns.ca/mailman/listinfo/xpilot-hacks for further
 information.
 
-$Id: README.txt,v 5.19 2001/10/06 13:46:11 bertg Exp $
+$Id: README.txt,v 5.20 2001/10/11 20:33:09 bertg Exp $
