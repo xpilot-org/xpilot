@@ -98,6 +98,10 @@ LINK32=link.exe
 # PROP Default_Filter ""
 # Begin Source File
 
+SOURCE=..\asteroid.c
+# End Source File
+# Begin Source File
+
 SOURCE=..\cannon.c
 # End Source File
 # Begin Source File
