@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.40 2001/09/15 15:33:45 bertg Exp $
+/* $Id: collision.c,v 5.41 2001/10/14 08:19:21 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -237,14 +237,13 @@ static void Player_collides_with_mine(int ind, object *obj);
 static void Player_collides_with_debris(int ind, object *obj);
 static void Player_collides_with_asteroid(int ind, wireobject *obj);
 static void Player_collides_with_killing_shot(int ind, object *obj);
+static void Player_pass_checkpoint(int ind);
 
 
 
 void Check_collision(void)
 {
-    if (ballCollisions) {
-	BallCollision();
-    }
+    BallCollision();
 
     if (round_delay == 0) {
 	PlayerCollision();
@@ -533,50 +532,9 @@ static void PlayerCollision(void)
 		&& Wrap_length(pl->pos.x - World.check[pl->check].x * BLOCK_SZ,
 			       pl->pos.y - World.check[pl->check].y * BLOCK_SZ)
 		    < checkpointRadius * BLOCK_SZ
-		&& !IS_TANK_PTR(pl)) {
-
-		if (pl->check == 0) {
-		    pl->round++;
-		    pl->last_lap_time = pl->time - pl->last_lap;
-		    if ((pl->best_lap > pl->last_lap_time
-			    || pl->best_lap == 0)
-			&& pl->time != 0
-			&& pl->round != 1) {
-			pl->best_lap = pl->last_lap_time;
-		    }
-		    pl->last_lap = pl->time;
-		    if (pl->round > raceLaps) {
-			Player_death_reset(i);
-			pl->mychar = 'D';
-			SET_BIT(pl->status, GAME_OVER|FINISH);
-			sprintf(msg,
-				"%s finished the race. Last lap time: %.2fs. "
-				"Personal race best lap time: %.2fs.",
-				pl->name,
-				(DFLOAT) pl->last_lap_time / FPS,
-				(DFLOAT) pl->best_lap / FPS);
-		    }
-		    else if (pl->round > 1) {
-			sprintf(msg,
-				"%s completes lap %d in %.2fs. "
-				"Personal race best lap time: %.2fs.",
-				pl->name,
-				pl->round-1,
-				(DFLOAT) pl->last_lap_time / FPS,
-				(DFLOAT) pl->best_lap / FPS);
-		    }
-		    else {
-			sprintf(msg, "%s starts lap 1 of %d", pl->name,
-				raceLaps);
-		    }
-		    Set_message(msg);
-		}
-
-		if (++pl->check == World.NumChecks)
-		    pl->check = 0;
-		pl->last_check_dir = pl->dir;
-
-		updateScores = true;
+		&& !IS_TANK_PTR(pl)
+		&& !ballrace) {
+		Player_pass_checkpoint(i);
 	    }
 	}
     }
@@ -1379,6 +1337,64 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
     }
 }
 
+static void Player_pass_checkpoint(int ind)
+{
+    player	*pl = Players[ind];
+    int		j;
+
+    if (pl->check == 0) {
+	pl->round++;
+	pl->last_lap_time = pl->time - pl->last_lap;
+	if ((pl->best_lap > pl->last_lap_time
+	     || pl->best_lap == 0)
+	    && pl->time != 0
+	    && pl->round != 1) {
+	    pl->best_lap = pl->last_lap_time;
+	}
+	pl->last_lap = pl->time;
+	if (pl->round > raceLaps) {
+	    if (ballrace) {
+		/* Balls are made unowned when their owner finishes the race
+		   This way, they can be reused by other players */
+		for (j = 0; j < NumObjs; j++) {
+		    if (Obj[j]->type == OBJ_BALL) {
+			ballobject	*ball = BALL_PTR(Obj[j]);
+			
+			if (ball->owner == pl->id)
+			    ball->owner = NO_ID;
+		    }
+		}
+	    }
+	    Player_death_reset(ind);
+	    pl->mychar = 'D';
+	    SET_BIT(pl->status, GAME_OVER|FINISH);
+	    sprintf(msg,
+		    "%s finished the race. Last lap time: %.2fs. "
+		    "Personal race best lap time: %.2fs.",
+		    pl->name,
+		    (DFLOAT) pl->last_lap_time / FPS,
+		    (DFLOAT) pl->best_lap / FPS);
+	} else if (pl->round > 1) {
+	    sprintf(msg,
+		    "%s completes lap %d in %.2fs. "
+		    "Personal race best lap time: %.2fs.",
+		    pl->name,
+		    pl->round-1,
+		    (DFLOAT) pl->last_lap_time / FPS,
+		    (DFLOAT) pl->best_lap / FPS);
+	} else {
+	    sprintf(msg, "%s starts lap 1 of %d", pl->name, raceLaps);
+	}
+	Set_message(msg);
+    }
+
+    if (++pl->check == World.NumChecks)
+	pl->check = 0;
+    pl->last_check_dir = pl->dir;
+
+    updateScores = true;
+}
+
 
 static void AsteroidCollision(void)
 {
@@ -1530,7 +1546,7 @@ static void AsteroidCollision(void)
 }
 
 
-/* do ball vs ball collisions */
+/* do ball - object and ball - checkpoint collisions */
 static void BallCollision(void)
 {
     int         i, j, obj_count;
@@ -1560,6 +1576,28 @@ static void BallCollision(void)
 	    continue;
 	}
 
+	/* Ball - checkpoint */
+	if (BIT(World.rules->mode, TIMING)
+	    && ballrace
+	    && ball->owner != NO_ID) {
+	    int owner_ind = GetInd[ball->owner];
+	    player *owner = Players[owner_ind];
+
+	    if (!ballrace_connect || ball->id == owner->id) { 
+		if (Wrap_length(ball->pos.x
+				 - World.check[owner->check].x * BLOCK_SZ,
+				ball->pos.y
+				 - World.check[owner->check].y * BLOCK_SZ)
+		    < checkpointRadius * BLOCK_SZ) {
+		    Player_pass_checkpoint(owner_ind);
+		}
+	    }
+	}
+
+	/* Ball - object */
+	if (!ballCollisions)
+	    continue;
+	
 	Cell_get_objects(OBJ_X_IN_BLOCKS(ball), OBJ_Y_IN_BLOCKS(ball),
 			 4, 300,
 			 &obj_list, &obj_count);

@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.34 2001/10/11 20:27:35 bertg Exp $
+/* $Id: cmdline.c,v 5.35 2001/10/14 08:19:21 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -129,6 +129,9 @@ bool		cannonFlak;		/* Do cannons fire flak? */
 int		cannonDeadTime;		/* How long do cannons stay dead? */
 bool		keepShots;		/* Keep shots when player leaves? */
 bool		timing;			/* Is this a race? */
+bool		ballrace;		/* Do we race with balls? */
+bool		ballrace_connect;	/* Need to be connected to ball to pass
+					   checkpoints? */
 bool		edgeWrap;		/* Do objects wrap when they cross
 					   the edge of the Universe? */
 bool		edgeBounce;		/* Do objects bounce when they hit
@@ -1440,6 +1443,28 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Is the map a race mode map?\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"ballrace",
+	"ballrace",
+	"false",
+	&ballrace,
+	valBool,
+	tuner_dummy,
+	"Is timing done for balls (on) or players (off)?\n"
+	"Only used if timing is on.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"ballraceConnected",
+	"ballraceConnected",
+	"false",
+	&ballrace_connect,
+	valBool,
+	tuner_dummy,
+	"Should a player be connected to a ball to pass a checkpoint?\n"
+	"Only used if timing and ballrace are both on.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
