@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.7 1993/03/16 14:09:55 kenrsc Exp $
+/* $Id: draw.c,v 1.8 1993/03/21 01:42:22 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.7 1993/03/16 14:09:55 kenrsc Exp $";
+    "@(#)$Id: draw.c,v 1.8 1993/03/21 01:42:22 bjoerns Exp $";
 #endif
 
 
@@ -787,7 +787,7 @@ void Display_hud(int draw, int data)
 	break;
     }
 
-    theta = findDir(dx, dy) * RES;	/* Only works for LOCK_PLAYER */
+    theta = findDir(dx, dy);	/* Only works for LOCK_PLAYER */
     
     if (pl->lock.distance > WARNING_DISTANCE || loops%2 == 0) {
 	size = 10000 / (800 + pl->lock.distance);

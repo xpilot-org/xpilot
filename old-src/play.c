@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.4 1993/03/15 19:33:52 kenrsc Exp $
+/* $Id: play.c,v 1.5 1993/03/21 01:42:29 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.4 1993/03/15 19:33:52 kenrsc Exp $";
+    "@(#)$Id: play.c,v 1.5 1993/03/21 01:42:29 bjoerns Exp $";
 #endif
 
 
@@ -137,8 +137,8 @@ void Delta_mv(object *ship, object *obj)
 
     dvx = ABS(obj->vel.x - ship->vel.x);
     dvy = ABS(obj->vel.y - ship->vel.y);
-    ship_theta = findDir(ship->vel.x, ship->vel.y) * RES;
-    obj_theta = findDir(obj->vel.x, obj->vel.y) * RES;
+    ship_theta = findDir(ship->vel.x, ship->vel.y);
+    obj_theta = findDir(obj->vel.x, obj->vel.y);
 
     dm = obj->mass/ship->mass;
     ship->vel.x += tcos(obj_theta) * dvx * dm;
@@ -163,7 +163,7 @@ void Obj_repel(object *obj1, object *obj2, int repel_dist)
  
     force = MIN(force, 4);
  
-    obj_theta = findDir(xd, yd) * RES;
+    obj_theta = findDir(xd, yd);
  
     dm = obj1->mass/obj2->mass;
     obj2->vel.x += tcos(obj_theta)*force * dm;
@@ -738,7 +738,7 @@ void Delete_shot(int ind)
 	heat->color = WHITE;
 	heat->pos.x = xh;
 	heat->pos.y = yh;
-        heat->dir = findDir (heat->vel.x, heat->vel.y) * RES;
+        heat->dir = findDir (heat->vel.x, heat->vel.y);
         heat->acc.x=heat->acc.y = 0;
     }
 }
@@ -949,7 +949,7 @@ void Move_smart_shot(int ind)
     y_dif += pl->vel.y * min;
 
     theta = findDir(pl->pos.x + x_dif - (shot->pos.x),
-		    pl->pos.y + y_dif - (shot->pos.y)) * RES;
+		    pl->pos.y + y_dif - (shot->pos.y));
 
     {
 	double x, y, vx, vy;
@@ -1036,7 +1036,7 @@ void Move_smart_shot(int ind)
 	    theta = findDir((yi + sur[i].dy) * BLOCK_SZ
 			    - (shot->pos.y + 2 * shot->vel.y),
 			    (xi + sur[i].dx) * BLOCK_SZ
-			    - (shot->pos.x - 2 * shot->vel.x)) * RES;
+			    - (shot->pos.x - 2 * shot->vel.x));
 #ifdef SHOT_EXTRA_SLOWDOWN
 	    if (!foundw && LENGTH(pl->pos.x-shot->pos.x, pl->pos.y-shot->pos.y)
 		> (SHOT_LOOK_AH-i) * BLOCK_SZ) {

@@ -1,4 +1,4 @@
-/* $Id: math.c,v 1.2 1993/03/12 02:06:34 bjoerns Exp $
+/* $Id: math.c,v 1.3 1993/03/21 01:42:27 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -16,7 +16,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: math.c,v 1.2 1993/03/12 02:06:34 bjoerns Exp $";
+    "@(#)$Id: math.c,v 1.3 1993/03/21 01:42:27 bjoerns Exp $";
 #endif
 
 double  	tbl_sin[TABLE_SIZE];
@@ -34,7 +34,7 @@ double findDir(double x, double y)
 
     if (angle < 0)
 	angle++;
-    return angle;
+    return angle * RES;
 }
 
 

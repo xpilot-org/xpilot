@@ -1,4 +1,4 @@
-/* $Id: event.c,v 1.3 1993/03/11 23:40:25 bjoerns Exp $
+/* $Id: event.c,v 1.4 1993/03/21 01:42:24 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 1.3 1993/03/11 23:40:25 bjoerns Exp $";
+    "@(#)$Id: event.c,v 1.4 1993/03/21 01:42:24 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {double _tmp = _a; _a = _b; _b = _tmp;}
@@ -111,6 +111,8 @@ void Key_event(int ind, XEvent *event)
 	case KEY_DECREASE_TURNSPEED:
         case KEY_TANK_NEXT:
         case KEY_TANK_PREV:
+	case KEY_TURN_LEFT:		/* Needed so that we don't get */
+	case KEY_TURN_RIGHT:		/* out-of-sync with the turnacc */
 	    break;
 	default:
 	    return;
@@ -171,9 +173,7 @@ void Key_event(int ind, XEvent *event)
 	case KEY_CHANGE_HOME:
 	    xi = (int)pl->pos.x/BLOCK_SZ;
 	    yi = (int)pl->pos.y/BLOCK_SZ;
-	    if (/*(pl->velocity<(0.5 + LENGTH(World.gravity[xi][yi].x,
-					    World.gravity[xi][yi].y))) && */
-		(World.block[xi][yi]==BASE)) {
+	    if (World.block[xi][yi] == BASE) {
 		msg[0] = '\0';
 		for (i=0; i<World.NumBases; i++) {
 		    if ((World.base[i].pos.x == xi) &&
@@ -239,17 +239,17 @@ void Key_event(int ind, XEvent *event)
 
 	case KEY_DETACH_MINE:
 	    if (pl->mines > 0) {
-		Place_moving_mine(ind,pl->vel.x,pl->vel.y);
+		Place_moving_mine(ind, pl->vel.x,pl->vel.y);
 		pl->mines--;
 	    }
 	    break;
 
 	case KEY_TURN_LEFT:
-	    pl->turnacc+=pl->turnspeed;
+	    pl->turnacc += pl->turnspeed;
 	    break;
 	    
 	case KEY_TURN_RIGHT:
-	    pl->turnacc-=pl->turnspeed;
+	    pl->turnacc -= pl->turnspeed;
 	    break;
 
 	case KEY_SELF_DESTRUCT:
@@ -266,14 +266,13 @@ void Key_event(int ind, XEvent *event)
 	    xi = (int)pl->pos.x / BLOCK_SZ;
 	    yi = (int)pl->pos.y / BLOCK_SZ;
 	    if ((pl->velocity<(0.5 + LENGTH(World.gravity[xi][yi].x,
-					    World.gravity[xi][yi].y))) &&
-		(World.base[pl->home_base].pos.x == xi &&
-		 World.base[pl->home_base].pos.y == yi)) {
+					    World.gravity[xi][yi].y)))
+		&& (World.base[pl->home_base].pos.x == xi
+		    && World.base[pl->home_base].pos.y == yi)) {
 		if (!BIT(pl->status, PAUSE)) {	    /* Turn pause mode on */
 		    pl->count = MIN_PAUSE;
 		    SET_BIT(pl->status, PAUSE);
 		    CLR_BIT(pl->status, SELF_DESTRUCT|PLAYING);
-		    XAutoRepeatOn(pl->disp);	    /* Auto repeat on */
 		} else
 		    if (pl->count <= 0) {
 			CLR_BIT(pl->status, PAUSE);
@@ -314,7 +313,7 @@ void Key_event(int ind, XEvent *event)
 
 	case KEY_INCREASE_POWER:
 	    pl->power *= 1.10;
-	    pl->power=MIN(pl->power, MAX_PLAYER_POWER);
+	    pl->power = MIN(pl->power, MAX_PLAYER_POWER);
 	    pl->control_count = CONTROL_DELAY;
 	    break;
 
@@ -327,21 +326,21 @@ void Key_event(int ind, XEvent *event)
 	case KEY_INCREASE_TURNSPEED:
 	    if (pl->turnacc == 0.0)
 		pl->turnspeed *= 1.05;
-	    pl->turnspeed=MIN(pl->turnspeed, MAX_PLAYER_TURNSPEED);
+	    pl->turnspeed = MIN(pl->turnspeed, MAX_PLAYER_TURNSPEED);
 	    pl->control_count = CONTROL_DELAY;
 	    break;
 
 	case KEY_DECREASE_TURNSPEED:
 	    if (pl->turnacc == 0.0)
 		pl->turnspeed *= 0.95;
-	    pl->turnspeed=MAX(pl->turnspeed, MIN_PLAYER_TURNSPEED);
+	    pl->turnspeed = MAX(pl->turnspeed, MIN_PLAYER_TURNSPEED);
 	    pl->control_count = CONTROL_DELAY;
 	    break;
 /*
 	case XK_KP_0:
 	case XK_0:
 	    if (BIT(pl->used, OBJ_TRAINER))
-		pl->vel.x=pl->vel.y=0.0;
+		pl->vel.x = pl->vel.y = 0.0;
 	    pl->turnacc = 0.0;
 	    break;
 */
@@ -363,7 +362,7 @@ void Key_event(int ind, XEvent *event)
 		SET_BIT(pl->used, OBJ_ECM);
 		do_ecm(pl);
 		pl->ecms--;
-                Add_fuel(&(pl->fuel),ED_ECM);
+                Add_fuel(&(pl->fuel), ED_ECM);
 	    }
 	    break;
 
@@ -404,16 +403,16 @@ void Key_event(int ind, XEvent *event)
 	    break;
 
 	case XK_KP_Tab:
-	    pl->mines+=100;
+	    pl->mines += 100;
 	    break;
 	case XK_KP_Enter:
-	    pl->missiles+=100;
+	    pl->missiles += 100;
 	    break;
 	case XK_KP_Separator:
-	    pl->extra_shots+=5;
+	    pl->extra_shots += 5;
 	    break;
 	case XK_KP_Decimal:
-	    pl->fuel=pl->max_fuel;
+	    pl->fuel = pl->max_fuel;
 	    break;
 #endif
 
@@ -421,7 +420,6 @@ void Key_event(int ind, XEvent *event)
 	    break;
 	}
     }
-
 
 
     else if (event->type == KeyRelease) {	/* --- KEYRELEASE --- */

@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 1.4 1993/03/12 20:40:15 bjoerns Exp $
+/* $Id: robot.c,v 1.5 1993/03/21 01:42:32 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -505,8 +505,7 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
     if (pl->velocity <= 0.2)
 	travel_dir = DIR_DOWN;
     else {
-	travel_dir = atan2(pl->vel.y, pl->vel.x) * RES / (2.0 * PI);
-	travel_dir = MOD(travel_dir, RES);
+	travel_dir = findDir(pl->vel.x, pl->vel.y);
     }
 
     aux_dir = MOD(travel_dir + RES / 4, RES);
@@ -545,10 +544,8 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 	    /* Watch out for strong gravity */
 	    gravity = &World.gravity[dx][dy];
 	    if (LENGTH(gravity->x, gravity->y) >= 1.0) {
-		gravity_dir = atan2(gravity->y - pl->pos.y,
-				    gravity->x - pl->pos.x)
-		    * RES / (2.0 * PI);
-		gravity_dir = MOD(gravity_dir, RES);
+		gravity_dir = findDir(gravity->x - pl->pos.x,
+				      gravity->y - pl->pos.y);
 
 		if (MOD(gravity_dir - travel_dir, RES) <= RES / 4 ||
 		    MOD(gravity_dir - travel_dir, RES) >= 3 * RES / 4) {
@@ -565,9 +562,8 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 
     if (mine_i >= 0) {
 	shot = Obj[mine_i];
-	aux_dir = atan2(shot->pos.y + shot->vel.y - pl->pos.y,
-		    shot->pos.x + shot->vel.x - pl->pos.x) * RES / (2.0 * PI);
-	aux_dir = MOD(aux_dir, RES);
+	aux_dir = findDir(shot->pos.x + shot->vel.x - pl->pos.x,
+			  shot->pos.y + shot->vel.y - pl->pos.y);
 	delta_dir = MOD(aux_dir - travel_dir, RES);
 	if (delta_dir < RES / 4) {
 	    left_ok = false;
@@ -580,9 +576,8 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
     }
     if (ship_i >= 0) {
 	ship = Players[ship_i];
-	aux_dir = atan2(ship->pos.y - pl->pos.y + ship->vel.y * 2,
-		ship->pos.x - pl->pos.x + ship->vel.x * 2) * RES / (2.0 * PI);
-	aux_dir = MOD(aux_dir, RES);
+	aux_dir = findDir(ship->pos.x - pl->pos.x + ship->vel.x * 2,
+			  ship->pos.y - pl->pos.y + ship->vel.y * 2);
 	delta_dir = MOD(aux_dir - travel_dir, RES);
 	if (delta_dir < RES / 4) {
 	    left_ok = false;
@@ -621,10 +616,8 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 	    /* watch out for strong gravity */
 	    gravity = &World.gravity[dx][dy];
 	    if (LENGTH(gravity->x, gravity->y) >= 1.0) {
-		gravity_dir = atan2(gravity->y - pl->pos.y,
-				    gravity->x - pl->pos.x)
-		    * RES / (2.0 * PI);
-		gravity_dir = MOD(gravity_dir, RES);
+		gravity_dir = findDir(gravity->x - pl->pos.x,
+				      gravity->y - pl->pos.y);
 		if (MOD(gravity_dir - travel_dir, RES) <= RES / 4 ||
 		    MOD(gravity_dir - travel_dir, RES) >= 3 * RES / 4) {
 
@@ -652,10 +645,8 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 	    /* watch out for strong gravity */
 	    gravity = &World.gravity[dx][dy];
 	    if (LENGTH(gravity->x, gravity->y) >= 1.0) {
-		gravity_dir = atan2(gravity->y - pl->pos.y,
-				    gravity->x - pl->pos.x)
-		    * RES / (2.0 * PI);
-		gravity_dir = MOD(gravity_dir, RES);
+		gravity_dir = findDir(gravity->x - pl->pos.x,
+				      gravity->y - pl->pos.y);
 		if (MOD(gravity_dir - travel_dir, RES) <= RES / 4 ||
 		    MOD(gravity_dir - travel_dir, RES) >= 3 * RES / 4) {
 
@@ -720,8 +711,7 @@ static bool Check_robot_target(int ind,
     if (dx == 0 && dy == 0)
 	item_dir = DIR_UP;
     else {
-	item_dir = findDir(dx, dy) * RES;
-	item_dir = MOD(item_dir, RES);
+	item_dir = findDir(dx, dy);
     }
 
     if (new_mode == RM_REFUEL || new_mode == RM_CANNON_KILL)
@@ -754,8 +744,7 @@ static bool Check_robot_target(int ind,
     if (pl->velocity <= 0.2)
 	travel_dir = DIR_DOWN;
     else {
-	travel_dir = atan2(pl->vel.y, pl->vel.x) * RES / (2.0 * PI);
-	travel_dir = MOD(travel_dir, RES);
+	travel_dir = findDir(pl->vel.x, pl->vel.y);
     }
 
     pl->turnspeed = MAX_PLAYER_TURNSPEED / 2;
@@ -920,14 +909,12 @@ static bool Check_robot_hunt(int ind)
 
     dx = ship->pos.x - pl->pos.x;
     dy = ship->pos.y - pl->pos.y;
-    ship_dir = atan2(dy, dx) * RES/(2.0*PI);
-    ship_dir = MOD(ship_dir, RES);
+    ship_dir = findDir(dx, dy);
 
     if (pl->velocity <= 0.2)
 	travel_dir = DIR_DOWN;
     else {
-	travel_dir = atan2(pl->vel.y, pl->vel.x) * RES / (2.0 * PI);
-	travel_dir = MOD(travel_dir, RES);
+	travel_dir = findDir(pl->vel.x, pl->vel.y);
     }
 
     delta_dir = MOD(ship_dir - travel_dir, RES);
