@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.21 2001/11/12 21:47:12 gkoopman Exp $
+/* $Id: walls.c,v 5.22 2001/11/26 20:59:39 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2231,13 +2231,18 @@ void Move_player(int ind)
     }
 
 /* Figure out which friction to use. */
-    switch (World.block[pl->pos.bx][pl->pos.by]) {
-    case FRICTION:
-	fric = blockFriction;
-	break;
-    default:
+    if (BIT(pl->used, HAS_PHASING_DEVICE)) {
 	fric = friction;
-	break;
+    }
+    else {
+	switch (World.block[pl->pos.bx][pl->pos.by]) {
+	case FRICTION:
+	    fric = blockFriction;
+	    break;
+	default:
+	    fric = friction;
+	    break;
+	}
     }
 
     cor_res = MOD2(coriolis * RES / 360, RES);
