@@ -25,7 +25,8 @@ typedef struct {
     short	life;
     short	mychar;
     short	war_id;
-    short	name_length;	/* In pixels */
+    short	name_width;	/* In pixels */
+    short	name_len;	/* In bytes */
     char	name[MAX_CHARS];
 } other_t;
 
@@ -109,7 +110,7 @@ typedef struct {
     float	turnresistance_s;	/* Saved (see above) */
 
     float	hud_move_fact;		/* scale the hud-movement (speed) */
-    float	ptr_move_fact;		/* scale thes peed pointer length */
+    float	ptr_move_fact;		/* scale the speed pointer length */
     long	instruments;		/* Instruments on screen (bitmask) */
     int		packet_size;		/* Current frame update packet size */
     
@@ -129,7 +130,8 @@ typedef struct {
 #define	DT_HAVE_PLANES		2
 #define	DT_IS_DISPLAY		4
 
-    GC		gc;			/* GC for the drawing area */
+    XFontStruct* font;			/* The font used in the game area */
+    GC		gc;			/* GC for the game area */
     GC		gcr;			/* GC for the radar */
     GC		gcb;			/* GC for the buttons */
     GC		gcp;			/* GC for the player list */

@@ -502,7 +502,7 @@ int Handle_player(int id, int team, int mychar, char *name)
     other->life = 0;
     other->mychar = mychar;
     other->war_id = -1;
-    other->name_length = 0;
+    other->name_width = 0;
     strncpy(other->name, name, sizeof(other->name));
     other->name[sizeof(other->name) - 1] = '\0';
     scoresChanged = 1;

@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.4 1993/06/13 21:20:16 bjoerns Exp $
+/* $Id: xinit.c,v 3.5 1993/06/14 03:54:00 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -27,7 +27,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.4 1993/06/13 21:20:16 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.5 1993/06/14 03:54:00 bjoerns Exp $";
 #endif
 
 /*
@@ -283,27 +283,27 @@ int Init_window(client_t *pl)
 	    "					"
 	    TITLE "\"%s\" connected to server at \"%s\"..... "
 	    "The game world is %s, dimensions: %d boxes wide and %d boxes "
-	    "high. It was created, and made made available, by %s. You are "
-	    "playing with rules bitfield $%04lx, huh? Well, don't let it "
-	    "bother you. You will find %d cannons, %d gravs and %d starting "
-	    "positions in this world. Not to mention %d energy stations, "
-	    "which will hopefully satisfy your needs. If you are playing in "
+	    "high.  It was created, and made made available, by %s.  You are "
+	    "playing with rules bitfield $%04lx, huh?  Well, don't let it "
+	    "bother you.  You will find %d cannons, %d gravs and %d starting "
+	    "positions in this world.  Not to mention %d energy stations, "
+	    "which will hopefully satisfy your needs.  If you are playing in "
 	    "race mode, it might help to inform you that there are %d "
-	    "checkpoints in each round............. "
+	    "checkpoints in each round.............  "
 	    "Controls: 'a' and 's' turn your "
 	    "fighter left and right, 'shift' activates your splendid "
-	    "(but aye so energy-consuming) engines. 'Return' fires your "
+	    "(but aye so energy-consuming) engines.  'Return' fires your "
 	    "cannon, and if you have first activated the compass/lock-"
 	    "computer and selected a target (with either 'Select' (nearest), "
 	    "'Next' or 'Prev') - you may fire smart missiles by pressing the "
-	    "'\\' (BackSlash) key..... Other controls are: 'ctrl' or 'f' for "
+	    "'\\' (BackSlash) key.....  Other controls are: 'ctrl' or 'f' for "
 	    "recharging your energy, obtained by maneuvering close to an "
-	    "energy station and holding down the appropriate key. 'Space' "
-	    "or 'Meta-R' activates your shield. So, All that's left is to "
+	    "energy station and holding down the appropriate key.  'Space' "
+	    "or 'Meta-R' activates your shield.  So, All that's left is to "
 	    "wish you good luck... :)	   Who knows, you might need it? :) "
 	    "								  ",
-	    pl->name, pl->servername, Setup->name, Setup->x, Setup->y, Setup->author,
-	    Setup->mode, World.NumCannons, World.NumGravs,
+	    pl->name, pl->servername, Setup->name, Setup->x, Setup->y,
+	    Setup->author, Setup->mode, World.NumCannons, World.NumGravs,
 	    World.NumBases, World.NumFuels, World.NumChecks);
     pl->scroll_len = strlen(pl->scroll);
 #endif
@@ -335,38 +335,44 @@ int Init_window(client_t *pl)
     XSetBackground(pl->disp, pl->gc, pl->colors[BLACK].pixel);
     XSetDashes(pl->disp, pl->gc, 0, dashes, NUM_DASHES);
     XSetLineAttributes(pl->disp, pl->gc, 0, LineSolid, CapButt, JoinBevel);
-/*
+
+    /*
+     * Set fonts
+     */
+    pl->font = NULL;
     if ((font = XLoadQueryFont(pl->disp,
-	      "-*-*-medium-r-*-*-12-120-75-75-m-70-iso8859-1")) == NULL) {
-	error("Could not load font. Will use default font");
+/*		"-*-data 70-*-r-*--13-*-*-*-m-80-iso8859-1")) == NULL) {*/
+		"-*-times-*-*-*-*-18-*-*-*-*-*-iso8859-1"))==NULL) {
+	error("Couldn't find Data70 font, please install it.");
+	if ((font = XLoadQueryFont(pl->disp,
+			"-*-*-*-r-*-*-13-*-*-*-m-80-iso8859-1")) == NULL) {
+	    XGCValues values;
+	    XGetGCValues(pl->disp, pl->gc, GCFont, &values);
+	    font = XQueryFont(pl->disp, values.font);
+	}
+    }
+    pl->font = font;
+    XSetFont(pl->disp, pl->gc, font->fid);		/* Game area */
+
+    if (((font = XLoadQueryFont(pl->disp,
+		"-*-*-bold-r-*-*-13-*-*-*-c-80-iso8859-1")) == NULL)
+	|| ((font = XLoadQueryFont(pl->disp,
+		"-*-*-bold-r-*-*-13-*-*-*-m-80-iso8859-1")) == NULL)) {
+	error("Could not load font.  Will use default font.");
     } else
-	XSetFont(pl->disp, pl->gc, font->fid);
+	XSetFont(pl->disp, pl->gcp, font->fid);		/* Player list area */
 
     if ((font = XLoadQueryFont(pl->disp,
-	      "-*-*-bold-o-*-*-14-140-75-75-m-90-iso8859-1")) == NULL) {
-	error("Could not load font. Will use default font....");
+	      "-*-*-bold-o-*-*-14-*-*-*-*-90-iso8859-1")) == NULL) {
+	error("Could not load font.  Will use default font.");
     } else
-	XSetFont(pl->disp, pl->gcb, font->fid);
+	XSetFont(pl->disp, pl->gcb, font->fid);		/* Buttons */
 
     if ((font = XLoadQueryFont(pl->disp,
-	      "-*-*-bold-i-*-*-17-120-100-100-p-86-iso8859-1")) == NULL) {
-	error("Could not load font. Will use default font....");
+	      "-*-*-bold-i-*-*-17-*-*-*-p-86-iso8859-1")) == NULL) {
+	error("Could not load font.  Will use default font.");
     } else
-	XSetFont(pl->disp, pl->gctxt, font->fid);	
-
-    if ((font = XLoadQueryFont(pl->disp,
-	      "-*-*-bold-*-*-*-13-120-75-75-c-80-iso8859-1")) == NULL) {
-	error("Could not load font. Will use default font....");
-    } else
-	XSetFont(pl->disp, pl->gcp, font->fid);
-*/
-    if ((font
-	 = XLoadQueryFont(pl->disp,
-			  "*-Data70-demibold-*-*-*-13-*-*-*-m-*-ISO8859-1"))
-	== NULL) {
-	error("Could not load font. Will use default font....");
-    } else
-	XSetFont(pl->disp, pl->gcp, font->fid);
+	XSetFont(pl->disp, pl->gctxt, font->fid);	/* Info windows */
 
     XSetState(pl->disp, pl->gcr,
 	      WhitePixel(pl->disp, DefaultScreen(pl->disp)),
@@ -720,4 +726,3 @@ void Paint_score_entry(client_t *pl, int entry_num, char *label_str)
 		     pl->colors[WHITE].pixel,
 		     pl->colors[BLACK].pixel);
 }
-
