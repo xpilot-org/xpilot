@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 1.7 1993/03/24 03:24:19 bjoerns Exp $
+/* $Id: xpilot.c,v 1.8 1993/03/24 22:22:41 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -32,7 +32,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 1.7 1993/03/24 03:24:19 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 1.8 1993/03/24 22:22:41 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -352,6 +352,7 @@ bool Connect_to_server(void)
 	/*
 	 * Now try and interpret the result.
 	 */
+	errno = 0;
 	switch (reply.status) {
 
 	case SUCCESS:
@@ -406,6 +407,10 @@ bool Connect_to_server(void)
 	    break;
 	case E_TEAM_FULL:
 	    error("Sorry, team full");
+	    break;
+	case E_TEAM_NOT_SET:
+	    error("Sorry, team play selected "
+		  "and you haven't specified your team");
 	    break;
 	case E_GAME_LOCKED:
 	    error("Sorry, game locked");

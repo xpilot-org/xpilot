@@ -1,4 +1,4 @@
-/* $Id: map.c,v 1.9 1993/03/24 03:24:02 bjoerns Exp $
+/* $Id: map.c,v 1.10 1993/03/24 22:22:28 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.9 1993/03/24 03:24:02 bjoerns Exp $";
+    "@(#)$Id: map.c,v 1.10 1993/03/24 22:22:28 bjoerns Exp $";
 #endif
 
 
@@ -216,7 +216,10 @@ void Grok_map()
 		World.NumCannons++;
 		break;
 	    case '*':
-		World.NumTreasures++;
+		if (BIT(World.rules->mode, TEAM_PLAY))
+		    World.NumTreasures++;
+		else
+		    World.block[x][y] = ' ';
 		break;
 	    case '#': 
 		World.NumFuels++;
@@ -430,7 +433,7 @@ void Grok_map()
 			    World.base[World.NumBases].team = c - '0';
 			    World.teams[c - '0'].NumBases++;
 			} else {
-			    World.base[World.NumBases].team = TEAM_NOT_SET;
+			    World.base[World.NumBases].team = 0;
 			}
 		    } else {
 			World.base[World.NumBases].team = TEAM_NOT_SET;
@@ -554,8 +557,9 @@ void Grok_map()
 	WantedNumRobots = 0;
 
 #ifndef	SILENT
-    printf("World: %s\nMapsize: %dx%d\nBases: %d\n",
-	   World.name, World.x, World.y, World.NumBases);
+    printf("World....: %s\nBases....: %d\nMapsize..: %dx%d\nTeam mode: %s\n",
+	   World.name, World.NumBases, World.x, World.y,
+	   BIT(World.rules->mode, TEAM_PLAY) ? "on" : "off");
 #endif
 
     D( Print_map(); )

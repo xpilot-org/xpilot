@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.8 1993/03/24 03:24:16 bjoerns Exp $
+/* $Id: server.c,v 1.9 1993/03/24 22:22:38 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -30,7 +30,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.8 1993/03/24 03:24:16 bjoerns Exp $";
+    "@(#)$Id: server.c,v 1.9 1993/03/24 22:22:38 bjoerns Exp $";
 #endif
 
 
@@ -353,7 +353,7 @@ bool Check_new_players(void)
      * Anyone cheating by turning auto-fire (also called auto-repeat :) on?
      */
     for (i=0; i<NumPlayers; i++) {
-	if (Players[i]->disp_type == DT_NONE
+	if (Players[i]->disp_type != DT_NONE
 	    && !BIT(Players[i]->status, PAUSE)
 	    && Players[i]->gotFocus)
 	    XAutoRepeatOff(Players[i]->disp);
@@ -444,6 +444,9 @@ bool Check_new_players(void)
 	/*
 	 * Maybe don't have enough room for player on that team?
 	 */
+	if (!BIT(World.rules->mode, TEAM_PLAY))
+	    pl->team = TEAM_NOT_SET;
+
 	if (pl->team != TEAM_NOT_SET) {
 	    if (pl->team >= MAX_TEAMS || pl->team < 0) {
 		pl->team = TEAM_NOT_SET;
@@ -453,7 +456,12 @@ bool Check_new_players(void)
 		XCloseDisplay(pl->disp);
 		goto switch_end;
 	    }
+	} else if (BIT(World.rules->mode, TEAM_PLAY)) {
+	    s->status = E_TEAM_NOT_SET;
+	    XCloseDisplay(pl->disp);
+	    goto switch_end;
 	}
+	    
 	Pick_startpos(NumPlayers);
 	Go_home(NumPlayers);
 

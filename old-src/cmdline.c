@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 1.7 1993/03/24 03:23:53 bjoerns Exp $
+/* $Id: cmdline.c,v 1.8 1993/03/24 22:22:24 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 1.7 1993/03/24 03:23:53 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 1.8 1993/03/24 22:22:24 bjoerns Exp $";
 #endif
 
 double		Gravity;		/* Power of gravity */
@@ -93,7 +93,7 @@ static optionDesc options[] = {
   { "shotLife", "shotlife", "Life of bullets in ticks",
 	"90", &ShotsLife, valInt },
   { "maxRobots", "robots", "How many robots do you want?", 
-	"-1", &WantedNumRobots, valInt },
+	"4", &WantedNumRobots, valInt },
   { "maxPlayerShots", "shots", "Maximum bullets present at one time",
 	"256", &ShotsMax, valInt },
   { "shotsGravity", "shotsGravity", "Are bullets afflicted by gravity",

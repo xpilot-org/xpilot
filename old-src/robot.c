@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 1.7 1993/03/24 03:24:13 bjoerns Exp $
+/* $Id: robot.c,v 1.8 1993/03/24 22:22:35 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -974,19 +974,19 @@ void Update_robots(void)
 
 
     if (NumRobots < WantedNumRobots
-	&& NumPlayers - NumPseudoPlayers < World.NumBases
+	&& NumPlayers - NumPseudoPlayers < World.NumBases - 1
 	&& NumRobots < MAX_ROBOTS
 	&& !(BIT(World.rules->mode, TEAM_PLAY)
 	     && World.teams[0].NumMembers >= World.teams[0].NumBases)) {
 
 	New_robot();
+    } else if (NumPlayers - NumPseudoPlayers >= World.NumBases
+	       && NumRobots > 0) {
+	Delete_robot();
     }
     if (NumRobots <= 0)
 	return;
 
-    if (NumPlayers - NumPseudoPlayers >= World.NumBases && NumRobots > 0) {
-	Delete_robot();
-    }
     for (i = 0; i < NumPlayers; i++) {
 	pl = Players[i];
 	if (pl->robot_mode == RM_NOT_ROBOT)

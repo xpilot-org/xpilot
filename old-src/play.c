@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.10 1993/03/24 03:24:08 bjoerns Exp $
+/* $Id: play.c,v 1.11 1993/03/24 22:22:32 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.10 1993/03/24 03:24:08 bjoerns Exp $";
+    "@(#)$Id: play.c,v 1.11 1993/03/24 22:22:32 bjoerns Exp $";
 #endif
 
 
@@ -607,7 +607,8 @@ void Delete_shot(int ind)
 		[World.treasures[shot->new_info].pos.x]
 		[World.treasures[shot->new_info].pos.y] = TREASURE;
 	}
-	CLR_BIT(Players[ GetInd[shot->id] ]->have, OBJ_BALL);
+	if (shot->id != -1)
+	    CLR_BIT(Players[ GetInd[shot->id] ]->have, OBJ_BALL);
 	World.treasures[shot->new_info].id = -1;
 	break;
 	/* Shots related to a player. */

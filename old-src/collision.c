@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.10 1993/03/23 17:54:03 bjoerns Exp $
+/* $Id: collision.c,v 1.11 1993/03/24 22:22:27 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.10 1993/03/23 17:54:03 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 1.11 1993/03/24 22:22:27 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	( \
@@ -149,7 +149,7 @@ void Check_collision(void)
 			Item_damage(j);
 			pl->forceVisible = 20;
 			Players[j]->forceVisible = 20;
-			Delta_mv((object *)pl, (object *)Players[j]);
+		/*	Delta_mv((object *)pl, (object *)Players[j]);	*/
 			Obj_repel((object *)pl, (object *)Players[j],
 				  2*SHIP_SZ);
 			if (pl->fuel.sum <= 0 || !BIT(pl->used, OBJ_SHIELD))
@@ -159,32 +159,25 @@ void Check_collision(void)
 			    SET_BIT(Players[j]->status, KILLED);
 
 			if (BIT(Players[j]->status, KILLED)) {
-			    /* Left to do: ADD SCORES */
 			    if (BIT(pl->status, KILLED)) {
 				sprintf(msg, "%s and %s crashed.",
 					pl->name, Players[j]->name);
 			    } else {
 				sprintf(msg, "%s ran over %s.",
 					pl->name, Players[j]->name);
+				sc = Rate(pl->score, Players[j]->score) / 3;
+				SCORE(i, sc); SCORE(j, -sc);
 			    }
 			    Set_message(msg);
 			} else {
 			    if (BIT(pl->status, KILLED)) {
 				sprintf(msg, "%s ran over %s.",
 				        Players[j]->name, pl->name);
+				sc = Rate(Players[j]->score, pl->score) / 3;
+				SCORE(j, sc); SCORE(i, -sc);
 				Set_message(msg);
 			    }
 			}
-
-			sc = Rate(Players[j]->score,
-				  Players[pl->robot_lock_id]->score);
-			SCORE(pl->robot_lock_id, sc);
-			SCORE(j, -sc);
-
-			sc = Rate(Players[Players[j]->robot_lock_id]->score,
-				  Players[j]->score);
-			SCORE(Players[j]->robot_lock_id, sc);
-			SCORE(pl->id, -sc);
 
 			if (Players[j]->robot_mode != RM_NOT_ROBOT
 			    && BIT(Players[j]->status, KILLED)
