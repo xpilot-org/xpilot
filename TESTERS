@@ -1,8 +1,7 @@
-$Id: TESTERS,v 3.6 1993/06/20 20:59:57 bjoerns Exp $
+$Id: TESTERS,v 3.7 1993/06/23 03:09:15 bjoerns Exp $
 
 			  TESTERS for XPilot v3.0
 
-	Bert Gijsbers		bert@mc.bio.uva.nl		// bug fixer
 	David J. Bianco		bianco@cs.odu.edu		// sound,
 	Aaron Averill		averila@oes.orst.edu		// map editor
 	Paul Gardner		pgar@excalib.com		// random maps,

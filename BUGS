@@ -1,21 +1,16 @@
-$Id: BUGS,v 3.1 1993/06/02 18:53:49 bjoerns Exp $
+$Id: BUGS,v 3.2 1993/06/23 03:09:14 bjoerns Exp $
 
 Default visual is used, not proper one.  (I.e. someone with TrueColor as
 default visual cannot play the game, even if the X server supports
 PseudoColor too.)
-
-Sometimes you're able to lock on yourself.  Also, !BIT(status, PLAYING)
-doesn't seem to work always (when you're 'dead' when limitedLives=true).
 
 The ball-string has doesn't take heavy tension, it produces wild, lethal
 occilations.
 
 Ball should be affected by object collisions.
 
-The game should handle different font sizes properly, for instance the
-help windows tend to look strange (this might be partly solved if we
-distribute XPilot with our own font).
-
 Players can fly through walls at high speed, this isn't the case for
 objects (they use different collision detection methods).
 
+Some object may disappear if you're near the bottom or left edge when
+wrap around is enabled.
