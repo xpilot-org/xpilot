@@ -1,0 +1,118 @@
+/* $Id:
+ *
+ *	This file is part of the XPilot project, written by
+ *
+ *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
+ *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *
+ *	Copylefts are explained in the LICENSE file.
+ */
+
+#ifndef	NETSERVER_H
+#define	NETSERVER_H
+
+#ifdef NETSERVER_C
+
+#include "net.h"
+
+/*
+ * Different states a connection can be in.
+ */
+#define CONN_FREE	0	/* free for use */
+#define CONN_LISTENING	1	/* after listen() */
+#define CONN_ACCEPTED	2	/* after accept() */
+#define CONN_SETUP	3	/* after verification */
+#define CONN_LOGIN	4	/* after setup info transferred */
+#define CONN_PLAYING	5	/* when actively playing */
+#define CONN_CLOSING	6	/* closing down after output gone */
+
+/*
+ * In order to not let the server be locked by a collection
+ * of idle connections we timeout a client if it doesn't
+ * continue with logging in in a reasonable tempo.
+ * Sorry, our resources are limited.
+ * But the timeout should be easily configurable.
+ * The timeout specifies the number of seconds each connection
+ * state may last.
+ */
+#define CONNECTION_TIMEOUT	(FPS * 40)
+
+/*
+ * All the connection state info.
+ * Some of it is hardly ever used, if at all.
+ */
+typedef struct {
+    int			state;			/* state of connection */
+    sockbuf_t		r;			/* input buffer */
+    sockbuf_t		w;			/* output buffer */
+    sockbuf_t		c;			/* reliable data buffer */
+    unsigned		magic;			/* magic cookie */
+    unsigned long	reliable_offset;	/* amount of data acked */
+    int			acks;			/* good acknowledgements */
+    int			setup;			/* amount of setup done */
+    long		last_send_loops;	/* last update of reliable */
+    long		start;			/* time of last state change */
+    int			my_port;		/* server port for this player */
+    int			his_port;		/* client port for this player */
+    int			id;			/* index into GetInd[] or -1 */
+    char		*real;			/* real login name of player */
+    char		*nick;			/* nickname of player */
+    char		*disp;			/* display of player */
+    int			team;			/* team of player */
+    char		host[MAXHOSTNAMELEN];	/* hostname of players host */
+} connection_t;
+
+#endif	/* NETSERVER_C */
+
+void Init_receive(void);
+int Setup_net_server(int maxconn);
+void Destroy_connection(int ind, char *file, int line);
+int Setup_connection(char *real, char *nick, char *disp, int team, char *host);
+int Check_client_input(void);
+int Check_new_connections(void);
+int Send_reply(int ind, int replyto, int result);
+int Send_self(int ind,
+    int x, int y, int vx, int vy, int dir,
+    float power, float turnspeed, float turnresistance,
+    int lock_id, int lock_dist, int lock_dir,
+    int check, int cloaks, int sensors, int mines,
+    int missiles, int ecms, int extra_shots, int rear_shots,
+    int after_burners, int num_tanks, int current_tank,
+    int fuel_sum, int fuel_max);
+int Send_leave(int ind, int id);
+int Send_war(int ind, int robot_id, int killer_id);
+int Send_player(int ind, int id, int team, int mychar, char *name);
+int Send_score(int ind, int id, int score, int life);
+int Send_base(int ind, int id, int num);
+int Send_fuel(int ind, int num, int fuel);
+int Send_cannon(int ind, int num, int dead_time);
+int Send_destruct(int ind, int count);
+int Send_shutdown(int ind, int count, int delay);
+int Send_debris(int ind, int x, int y, int color);
+int Send_shot(int ind, int x, int y, int color);
+int Send_smart(int ind, int x, int y, int dir);
+int Send_ball(int ind, int x, int y, int id);
+int Send_mine(int ind, int x, int y);
+int Send_item(int ind, int x, int y, int type);
+int Send_paused(int ind, int x, int y, int count);
+int Send_ecm(int ind, int x, int y, int size);
+int Send_ship(int ind, int x, int y, int id, int dir, int shield, int cloak);
+int Send_refuel(int ind, int x0, int y0, int x1, int y1);
+int Send_connector(int ind, int x0, int y0, int x1, int y1);
+int Send_radar(int ind, int x, int y);
+int Send_damaged(int ind, int damaged);
+int Send_message(int ind, char *msg);
+int Send_start_of_frame(int ind);
+int Send_end_of_frame(int ind);
+int Send_reliable(int ind);
+int Receive_send_bufsize(int ind);
+int Receive_nodelay(int ind);
+int Receive_keyboard(int ind);
+int Receive_quit(int ind);
+int Receive_play(int ind);
+int Receive_power(int ind);
+int Receive_ack(int ind);
+int Receive_discard(int ind);
+
+#endif
+

@@ -1,0 +1,66 @@
+/* $Id:
+ *
+ *	This file is part of the XPilot project, written by
+ *
+ *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
+ *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *
+ *	Copylefts are explained in the LICENSE file.
+ */
+
+#ifndef	NET_H
+#define	NET_H
+
+#include "socklib.h"
+#include "const.h"
+
+/*
+ * We want to give the client the possibility to tune the performance
+ * of the connection a little.  Therefore a few connection parameters
+ * are configurable by the client, but within a reasonable range.
+ */
+#define MIN_SOCKBUF_SIZE	1024
+#define MAX_SOCKBUF_SIZE	(50*1024)
+#define SERVER_RECV_SIZE	MIN_SOCKBUF_SIZE
+#define SERVER_SEND_SIZE	(16*1024)
+#define CLIENT_SEND_SIZE	MIN_SOCKBUF_SIZE
+#define CLIENT_RECV_SIZE	MAX_SOCKBUF_SIZE
+
+/*
+ * Definitions for the states a socket buffer can be in.
+ */
+#define SOCKBUF_READ		0x01	/* if readable */
+#define SOCKBUF_WRITE		0x02	/* if writeable */
+#define SOCKBUF_LOCK		0x04	/* if locked against kernel i/o */
+#define SOCKBUF_ERROR		0x08	/* if i/o error occurred */
+#define SOCKBUF_DGRAM		0x10	/* if datagram socket */
+
+/*
+ * Maximum number of socket i/o retries if datagram socket.
+ */
+#define MAX_SOCKBUF_RETRIES	2
+
+/*
+ * A buffer to reduce the number of system calls made and to reduce
+ * the number of network packets.
+ */
+typedef struct {
+    int		sock;		/* socket filedescriptor */
+    char	*buf;		/* i/o buffer */
+    int		size;		/* size of buffer */
+    int		len;		/* amount of data in buffer */
+    char	*ptr;		/* current position in buffer */
+    int		state;		/* read/write/locked/error */
+} sockbuf_t;
+
+int Sockbuf_init(sockbuf_t *sbuf, int sock, int size, int state);
+int Sockbuf_cleanup(sockbuf_t *sbuf);
+int Sockbuf_clear(sockbuf_t *sbuf);
+int Sockbuf_advance(sockbuf_t *sbuf, int len);
+int Sockbuf_flush(sockbuf_t *sbuf);
+int Sockbuf_write(sockbuf_t *sbuf, char *buf, int len);
+int Sockbuf_read(sockbuf_t *sbuf);
+int Sockbuf_copy(sockbuf_t *dest, sockbuf_t *src, int len);
+
+#endif
+

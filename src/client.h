@@ -1,0 +1,192 @@
+#ifndef CLIENT_H
+#define CLIENT_H
+
+#include "const.h"
+#include "types.h"
+#include "keys.h"
+#include "dbuff.h"
+
+#define SHOW_HUD_INSTRUMENTS	(1<<0)		    
+#define SHOW_HUD_VERTICAL	(1<<1)
+#define SHOW_HUD_HORIZONTAL	(1<<2)
+#define SHOW_FUEL_METER		(1<<3)
+#define SHOW_FUEL_GAUGE		(1<<4)
+#define SHOW_TURNSPEED_METER	(1<<5)
+#define SHOW_POWER_METER	(1<<6)
+#define SHOW_SHIP_NAME		(1<<7)
+
+typedef struct {
+    float	ratio;
+    short	id;
+    short	team;
+    short	score;
+    short	life;
+    short	mychar;
+    short	war_id;
+    short	name_length;	/* In pixels */
+    char	name[MAX_CHARS];
+} other_t;
+
+typedef struct {
+    short	x,		/* Block index */
+		y;		/* Block index */
+    long	fuel;		/* Amount of fuel available */
+} fuelstation_t;
+
+typedef struct {
+    short	x,		/* Block index */
+		y,		/* Block index */
+		id,		/* Id of owner or -1 */
+		team;		/* Team this base belongs to */
+} homebase_t;
+
+typedef struct {
+    short	x,		/* Block index */
+		y,		/* Block index */
+		dead_time;	/* Frames inactive */
+} cannontime_t;
+
+typedef struct {
+    short	x,		/* Block index */
+		y;		/* Block index */
+} checkpoint_t;
+
+typedef struct {
+    ipos	pos;
+    ipos	vel;
+    ipos	world;
+    ipos	realWorld;
+    short	wrappedWorld;
+    short	dir;
+    short	check;
+    short	cloaks;
+    short	sensors;
+    short	mines;
+    short	missiles;
+    short	ecms;
+    short	extra_shots;
+    short	rear_shots;
+    short	after_burners;
+
+    short	lock_id;		/* Id of player locked onto */
+    short	lock_dir;		/* Direction of lock */
+    short	lock_dist;		/* Distance to player locked onto */
+
+    short	damaged;		/* Damaged by ECM */
+    short	destruct;		/* If self destructing */
+    short	shutdown_delay;
+    short	shutdown_count;
+
+    short	map_point_distance;	/* spacing of navigation points */
+    long	control_count;		/* Display control for how long? */
+    struct {
+	long	sum;			/* Sum of fuel in all tanks */
+	long	max;			/* How much fuel can you take? */
+	short	current;		/* Number of currently used tank */
+	short	num_tanks;		/* Number of tanks */
+	long	count;			/* Display fuel for how long? */
+	long	l1;			/* Fuel critical level */
+	long	l2;			/* Fuel warning level */
+	long	l3;			/* Fuel notify level */
+    } fuel;
+
+    float	power;			/* Force of thrust */
+    float	power_s;		/* Saved power fiks */
+    float	turnspeed;		/* How fast player acc-turns */
+    float	turnspeed_s;		/* Saved turnspeed */
+    float	turnresistance;		/* How much is lost in % */
+    float	turnresistance_s;	/* Saved (see above) */
+
+    float	hud_move_fact;		/* scale the hud-movement (speed) */
+    float	ptr_move_fact;		/* scale thes peed pointer length */
+    long	instruments;		/* Instruments on screen (bitmask) */
+    
+    char	lblstr[MAX_CHARS];	/* Label string for player */
+    char	name[MAX_CHARS];	/* Nick-name of player */
+    char	realname[MAX_CHARS];	/* Real name of player */
+    char	servername[MAX_CHARS];	/* Name of server connecting to */
+    Display	*disp;			/* Display of player (pointer) */
+    bool	info_press;		/* Player pressed the info button? */ 
+    bool	help_press;		/* Player pressed the help button? */
+    short	help_page;		/* Which page is the player on? */
+    u_short	team;			/* What team is the player on? */
+
+    u_byte	disp_type;		/* Display type */
+#define	DT_NONE			0
+#define	DT_HAVE_COLOR		1
+#define	DT_HAVE_PLANES		2
+#define	DT_IS_DISPLAY		4
+
+    GC		gc;			/* GC for the drawing area */
+    GC		gcr;			/* GC for the radar */
+    GC		gcb;			/* GC for the buttons */
+    GC		gcp;			/* GC for the player list */
+    GC		gctxt;			/* GC for the info/help text */
+    Window	top;			/* Top-level window (topshell) */
+    Window	draw;			/* Main play window */
+    Pixmap	p_draw;			/* Saved pixmap for the drawing */
+					/* area (monochromes use this) */
+    Window	radar;			/* Radar window */
+    Window	players;		/* Player list window */
+    Pixmap	p_radar, s_radar;	/* Pixmaps for the radar (implements */
+					/* the planes hack on the radar for */
+					/* monochromes) */
+    long	dpl_1[2], dpl_2[2];	/* Used by radar hack */
+    Window	quit_b;			/* Quit button */
+    Window	help_b;			/* Help window button */
+    Window	info_b;			/* Info button */
+    Window	help_w;			/* Help window */
+    Window	info_w;			/* Info window */
+    Window	info_close_b;		/* Info window's close button */
+    Window	help_close_b;		/* Help window's close button */
+    Window	help_next_b;		/* Help window's next button */
+    Window	help_prev_b;		/* Help window's prevsious button */
+    XColor	colors[4];		/* Colors */
+    Colormap	colormap;		/* Private colormap */
+    bool	gotFocus;
+
+    dbuff_state_t   *dbuf_state;	/* Holds current dbuff state */
+
+#ifdef SCROLL
+    char	scroll[MAX_SCROLL_LEN]; /* Scrolling string */
+    int		scroll_len;		/* Scrolling string length */
+#endif
+
+    struct _keyDefs {
+	KeySym	keysym;			/* Keysym-to-action array */
+	keys_t	key;
+    } keyDefs[MAX_KEY_DEFS];
+
+    int		rplay_fd;		/* rplay UDP socket fd */
+    other_t	*self;			/* player info */
+} client_t;
+
+extern client_t		client;
+
+int Fuel_by_pos(int x, int y);
+int Handle_fuel(int ind, int fuel);
+int Cannon_dead_time_by_pos(int x, int y);
+int Handle_cannon(int ind, int dead_time);
+int Base_team_by_pos(int x, int y);
+int Base_id_by_pos(int x, int y);
+int Handle_base(int id, int ind);
+int Check_pos_by_index(int ind, int *xp, int *yp);
+int Check_index_by_pos(int x, int y);
+other_t *Other_by_id(int id);
+int Handle_leave(int id);
+int Handle_player(int id, int team, int mychar, char *name);
+int Handle_score(int id, int score, int life);
+int Handle_war(int robot_id, int killer_id);
+void Client_score_table(void);
+int Client_init(char *server, char *real, char *nick, char *display, int team);
+int Client_setup(void);
+void Client_cleanup(void);
+int Client_fd(void);
+int Client_input(void);
+dbuff_state_t *start_dbuff(client_t *pl, Display *display, Colormap cmap,
+			   unsigned long planes, XColor *colors);
+void dbuff_switch(client_t *pl, dbuff_state_t *state);
+void end_dbuff(client_t *pl, dbuff_state_t *state);
+
+#endif
+

@@ -1,0 +1,624 @@
+#include <X11/Xproto.h>
+#include <X11/Xlib.h>
+#include <X11/Xos.h>
+
+#include <unistd.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <stdio.h>
+#if defined(hpux)
+#include <time.h>
+#else
+#include <sys/time.h>
+#endif
+
+#include "version.h"
+#include "client.h"
+#include "setup.h"
+#include "error.h"
+#include "rules.h"
+#include "bit.h"
+#include "netclient.h"
+#include "paint.h"
+
+#define MAX_CHECKPOINT	26
+
+int			scoresChanged = 0;
+int			RadarHeight = 0;
+extern setup_t		*Setup = 0;
+
+client_t		client;
+
+static other_t		*Others = 0;
+static int		num_others = 0,
+			max_others = 0;
+
+static fuelstation_t	*fuels = 0;
+static int		num_fuels = 0;
+
+static homebase_t	*bases = 0;
+static int		num_bases = 0;
+
+static cannontime_t	*cannons = 0;
+static int		num_cannons = 0;
+
+static checkpoint_t	checks[MAX_CHECKPOINT];
+
+static fuelstation_t *Fuelstation_by_pos(int x, int y)
+{
+    int			i;
+
+    for (i = 0; i < num_fuels; i++) {
+	if (fuels[i].x == x && fuels[i].y == y) {
+	    return &fuels[i];
+	}
+    }
+    error("No fuelstation at (%d,%d)", x, y);
+    return NULL;
+}
+
+int Fuel_by_pos(int x, int y)
+{
+    fuelstation_t	*fuelp;
+
+    if ((fuelp = Fuelstation_by_pos(x, y)) == NULL) {
+	return 0;
+    }
+    return fuelp->fuel;
+}
+
+int Handle_fuel(int ind, int fuel)
+{
+    if (ind < 0 || ind >= num_fuels) {
+	errno = 0;
+	error("Bad fuelstation index (%d)", ind);
+	return -1;
+    }
+    fuels[ind].fuel = fuel;
+    return 0;
+}
+
+static cannontime_t *Cannon_by_pos(int x, int y)
+{
+    int			i;
+
+    for (i = 0; i < num_cannons; i++) {
+	if (cannons[i].x == x && cannons[i].y == y) {
+	    return &cannons[i];
+	}
+    }
+    error("No cannon at (%d,%d)", x, y);
+    return NULL;
+}
+
+int Cannon_dead_time_by_pos(int x, int y)
+{
+    cannontime_t	*cannonp;
+
+    if ((cannonp = Cannon_by_pos(x, y)) == NULL) {
+	return -1;
+    }
+    return cannonp->dead_time;
+}
+
+int Handle_cannon(int ind, int dead_time)
+{
+    if (ind < 0 || ind >= num_cannons) {
+	errno = 0;
+	error("Bad cannon index (%d)", ind);
+	return 0;
+    }
+    cannons[ind].dead_time = dead_time;
+    return 0;
+}
+
+static homebase_t *Homebase_by_pos(int x, int y)
+{
+    int			i;
+
+    for (i = 0; i < num_bases; i++) {
+	if (bases[i].x == x && bases[i].y == y) {
+	    return &bases[i];
+	}
+    }
+    error("No homebase at (%d,%d)", x, y);
+    return NULL;
+}
+
+int Base_team_by_pos(int x, int y)
+{
+    homebase_t	*basep;
+
+    if ((basep = Homebase_by_pos(x, y)) == NULL) {
+	return 0;
+    }
+    return basep->team;
+}
+
+int Base_id_by_pos(int x, int y)
+{
+    homebase_t	*basep;
+
+    if ((basep = Homebase_by_pos(x, y)) == NULL) {
+	return -1;
+    }
+    return basep->id;
+}
+
+int Handle_base(int id, int ind)
+{
+    int		i;
+    char	msg[MSG_LEN];
+
+    if (ind < 0 || ind >= num_bases) {
+	errno = 0;
+	error("Bad homebase index (%d)", ind);
+	return -1;
+    }
+    for (i = 0; i < num_bases; i++) {
+	if (bases[i].id == id) {
+	    bases[i].id = -1;
+	}
+    }
+    bases[ind].id = id;
+
+    return 0;
+}
+
+int Check_pos_by_index(int ind, int *xp, int *yp)
+{
+    if (ind < 0 || ind >= MAX_CHECKPOINT) {
+	errno = 0;
+	error("Bad check index");
+	*xp = 0;
+	*yp = 0;
+	return -1;
+    }
+    *xp = checks[ind].x;
+    *yp = checks[ind].y;
+    return 0;
+}
+
+int Check_index_by_pos(int x, int y)
+{
+    int			i;
+
+    for (i = 0; i < MAX_CHECKPOINT; i++) {
+	if (x == checks[i].x
+	    && y == checks[i].y) {
+	    return i;
+	}
+    }
+    errno = 0;
+    error("Can't find checkpoint (%d,%d)", x, y);
+    return 0;
+}
+
+/*
+ * Sets as many blocks as possible to FILLED_NO_DRAW.
+ * You won't notice any difference. :)
+ * (BG: try speedups + if fuel can be part of the optimizing types)
+ */
+static void Map_optimize(void)
+{
+    int			x, y, type;
+    unsigned char	*line, *n_line, *p_line;
+    unsigned char	down[256], up[256], left[256], right[256];
+
+    memset(down, 0, sizeof down);
+    memset(up, 0, sizeof up);
+    memset(left, 0, sizeof left);
+    memset(right, 0, sizeof right);
+    down[SETUP_REC_LD] = 1;
+    down[SETUP_REC_RD] = 1;
+    down[SETUP_FILLED] = 1;
+    down[SETUP_FUEL] = 1;
+    up[SETUP_REC_LU] = 1;
+    up[SETUP_REC_RU] = 1;
+    up[SETUP_FILLED] = 1;
+    up[SETUP_FUEL] = 1;
+    left[SETUP_REC_RU] = 1;
+    left[SETUP_REC_RD] = 1;
+    left[SETUP_FILLED] = 1;
+    left[SETUP_FUEL] = 1;
+    right[SETUP_REC_LU] = 1;
+    right[SETUP_REC_LD] = 1;
+    right[SETUP_FILLED] = 1;
+    right[SETUP_FUEL] = 1;
+
+    line = Setup->map_data;
+    n_line = Setup->map_data + Setup->y;
+
+    for (x = 1; x < Setup->x - 1; x++) {
+	p_line = line;
+	line = n_line;
+	n_line += Setup->y;
+
+	for (y = 1; y < Setup->y - 1; y++) {
+	    if (line[y] == SETUP_FILLED) {
+		if (down[line[y+1]] == 0) {
+                    y++;
+		    continue;
+                }
+		if (up[line[y-1]] == 0)
+		    continue;
+		if (left[p_line[y]] == 0)
+		    continue;
+		if (right[n_line[y]] == 0)
+		    continue;
+		line[y++] = SETUP_FILLED_NO_DRAW;
+	    }
+	}
+    }
+}
+
+static int Map_init(void)
+{
+    int			i,
+			max,
+			type;
+    unsigned char	types[256];
+
+    num_fuels = 0;
+    num_bases = 0;
+    num_cannons = 0;
+    fuels = NULL;
+    bases = NULL;
+    cannons = NULL;
+    memset(types, 0, sizeof types);
+    types[SETUP_FUEL] = 1;
+    types[SETUP_CANNON_UP] = 2;
+    types[SETUP_CANNON_RIGHT] = 2;
+    types[SETUP_CANNON_DOWN] = 2;
+    types[SETUP_CANNON_LEFT] = 2;
+    for (i = SETUP_BASE_LOWEST; i <= SETUP_BASE_HIGHEST; i++) {
+	types[i] = 3;
+    }
+    max = Setup->x * Setup->y;
+    for (i = 0; i < max; i++) {
+	switch (types[Setup->map_data[i]]) {
+	case 1: num_fuels++; break;
+	case 2: num_cannons++; break;
+	case 3: num_bases++; break;
+	}
+    }
+    bases = (homebase_t *) malloc(num_bases * sizeof(homebase_t));
+    if (bases == NULL) {
+	error("No memory for homebase info");
+	return -1;
+    }
+    fuels = (fuelstation_t *) malloc(num_fuels * sizeof(fuelstation_t));
+    if (fuels == NULL) {
+	error("No memory for fuelstation info");
+	return -1;
+    }
+    cannons = (cannontime_t *) malloc(num_cannons * sizeof(cannontime_t));
+    if (cannons == NULL) {
+	error("No memory for cannon info");
+	return -1;
+    }
+    num_fuels = 0;
+    num_bases = 0;
+    num_cannons = 0;
+    for (i = 0; i < MAX_CHECKPOINT; i++) {
+	types[SETUP_CHECK + i] = 4;
+    }
+    for (i = 0; i < max; i++) {
+	type = Setup->map_data[i];
+	switch (types[type]) {
+	case 1:
+	    fuels[num_fuels].x = i / Setup->y;
+	    fuels[num_fuels].y = i % Setup->y;
+	    fuels[num_fuels].fuel = 0;
+	    num_fuels++;
+	    break;
+	case 2:
+	    cannons[num_cannons].x = i / Setup->y;
+	    cannons[num_cannons].y = i % Setup->y;
+	    cannons[num_cannons].dead_time = 0;
+	    num_cannons++;
+	    break;
+	case 3:
+	    bases[num_bases].x = i / Setup->y;
+	    bases[num_bases].y = i % Setup->y;
+	    bases[num_bases].id = -1;
+	    bases[num_bases].team = type % 10;
+	    num_bases++;
+	    Setup->map_data[i] = type - (type % 10);
+	    break;
+	case 4:
+	    checks[type - SETUP_CHECK].x = i / Setup->y;
+	    checks[type - SETUP_CHECK].y = i % Setup->y;
+	    Setup->map_data[i] = SETUP_CHECK;
+	    break;
+	}
+    }
+    return 0;
+}
+
+static int Map_cleanup(void)
+{
+    if (num_bases > 0) {
+	if (bases != NULL) {
+	    free(bases);
+	    bases = NULL;
+	}
+	num_bases = 0;
+    }
+    if (num_fuels > 0) {
+	if (fuels != NULL) {
+	    free(fuels);
+	    fuels = NULL;
+	}
+	num_fuels = 0;
+    }
+    return 0;
+}
+
+other_t *Other_by_id(int id)
+{
+    int			i;
+
+    if (id != -1) {
+	for (i = 0; i < num_others; i++) {
+	    if (Others[i].id == id) {
+		return &Others[i];
+	    }
+	}
+    }
+    return NULL;
+}
+
+int Handle_leave(int id)
+{
+    other_t		*other;
+    int			i;
+    char		msg[MSG_LEN];
+
+    if ((other = Other_by_id(id)) != NULL) {
+	sprintf(msg, "%s left the game.", other->name);
+	Add_message(msg);
+	num_others--;
+	while (other < &Others[num_others]) {
+	    *other = other[1];
+	    other++;
+	}
+	scoresChanged++;
+    }
+    for (i = 0; i < num_others; i++) {
+	other = &Others[i];
+	if (other->war_id == id) {
+	    other->war_id = -1;
+	    scoresChanged++;
+	}
+    }
+    return 0;
+}
+
+int Handle_player(int id, int team, int mychar, char *name)
+{
+    other_t		*other;
+    int			index;
+
+    if ((other = Other_by_id(id)) != NULL) {
+	errno = 0;
+	error("Player \"%s\" in team %d changed to \"%s\" in team %d",
+	    other->name, other->team, name, team);
+    }
+    else {
+	if (num_others >= max_others) {
+	    max_others += 5;
+	    if (num_others == 0) {
+		Others = (other_t *) malloc(max_others * sizeof(other_t));
+	    } else {
+		if (client.self != NULL) {
+		    index = Others - client.self;
+		}
+		Others = (other_t *) realloc(Others,
+		    max_others * sizeof(other_t));
+		if (client.self != NULL) {
+		    client.self = &Others[index];
+		}
+	    }
+	    if (Others == NULL) {
+		error("Not enough memory for player info");
+		num_others = max_others = 0;
+		return -1;
+	    }
+	}
+	other = &Others[num_others++];
+    }
+    if (client.self == NULL
+	&& strcmp(client.name, name) == 0) {
+	client.self = other;
+    }
+    other->id = id;
+    other->team = team;
+    other->score = 0;
+    other->life = 0;
+    other->mychar = mychar;
+    other->war_id = -1;
+    other->name_length = 0;
+    strncpy(other->name, name, sizeof(other->name));
+    other->name[sizeof(other->name) - 1] = '\0';
+    scoresChanged++;
+
+    return 0;
+}
+
+int Handle_war(int robot_id, int killer_id)
+{
+    other_t		*robot,
+			*killer;
+    char		msg[MSG_LEN];
+
+    if ((robot = Other_by_id(robot_id)) == NULL) {
+	errno = 0;
+	error("Can't update war for non-existing player (%d,%d)",
+	      robot_id, killer_id);
+	return 0;
+    }
+    if ((killer = Other_by_id(killer_id)) == NULL) {
+	errno = 0;
+	error("Can't update war against non-existing player (%d,%d)",
+	      robot_id, killer_id);
+	return 0;
+    }
+    robot->war_id = killer_id;
+    sprintf(msg, "%s declares war on %s.", robot->name, killer->name);
+    Add_message(msg);
+
+    return 0;
+}
+
+int Handle_score(int id, int score, int life)
+{
+    other_t		*other;
+
+    if ((other = Other_by_id(id)) == NULL) {
+	errno = 0;
+	error("Can't update score for non-existing player %d,%d,%d",
+	      id, score, life);
+	return 0;
+    }
+    else if (other->score != score
+	|| other->life != life) {
+	other->score = score;
+	other->life = life;
+	scoresChanged++;
+    }
+
+    return 0;
+}
+
+void Client_score_table()
+{
+    other_t		*other,
+			*war,
+			**order;
+    int			i, j, k, best = -1;
+    float		ratio, best_ratio;
+    char		*name,
+			label[MSG_LEN],
+			buf[MSG_LEN];
+
+    if (scoresChanged == 0 || num_others < 1) {
+	return;
+    }
+    if ((order = (other_t **)malloc(num_others * sizeof(other_t *))) == NULL) {
+	error("No memory for score");
+	return;
+    }
+    for (i = 0; i < num_others; i++) {
+	other = &Others[i];
+	ratio = (float) other->score / (other->life + 1);
+	if (best == -1
+	    || ratio > best_ratio) {
+	    best_ratio = ratio;
+	    best = i;
+	}
+	for (j = 0; j < i; j++) {
+	    if (order[j]->score < other->score) {
+		for (k = i; k > j; k--) {
+		    order[k] = order[k - 1];
+		}
+		break;
+	    } 
+	}
+	order[j] = other;
+    }
+    Paint_score_start(&client);
+    for (i = 0; i < num_others; i++) {
+	other = order[i];
+	j = other - Others;
+	if (other->war_id != -1
+	    && (war = Other_by_id(other->war_id)) != NULL) {
+	    sprintf(buf, "%s (%s)", other->name, war->name);
+	    name = buf;
+	    if (strlen(name) >= 19) {
+		strcpy(&name[17], ")");
+	    }
+	} else {
+	    name = other->name;
+	}
+	sprintf(label, "%c%c %-19s%03d%6d",
+		(j == best) ? '*' : other->mychar,
+		!BIT(Setup->mode, TEAM_PLAY) ? ' ' : other->team+'0',
+		name, other->life, other->score);
+	Paint_score_entry(&client, i, label);
+    }
+    free(order);
+    scoresChanged = 0;
+}
+
+int Client_init(char *server, char *real, char *nick, char *display, int team)
+{
+    memset(&client, 0, sizeof client);
+    if ((client.disp = XOpenDisplay(display)) == NULL) {
+	error("Can't open display %s", display);
+	return -1;
+    }
+    Get_defaults(&client);
+    strncpy(client.servername, server, sizeof(client.servername));
+    strncpy(client.realname, real, sizeof(client.realname));
+    strncpy(client.name, nick, sizeof(client.name));
+    client.team = team;
+
+    return 0;
+}
+
+int Client_setup(void)
+{
+    if (Map_init() == -1) {
+	return -1;
+    }
+    Map_optimize();
+
+    RadarHeight = (256.0/Setup->x) * Setup->y;
+
+    if (Init_window(&client) == -1) {
+	return -1;
+    }
+    if (Alloc_msgs(MAX_MSGS) == -1) {
+	return -1;
+    }
+    return 0;
+}
+
+int Client_start(void)
+{
+    client_t		*pl = &client;
+
+    if (Send_power(pl->power) == -1
+	|| Send_power_s(pl->power_s) == -1
+	|| Send_turnspeed(pl->turnspeed) == -1
+	|| Send_turnspeed_s(pl->turnspeed_s) == -1
+	|| Send_turnresistance(pl->turnresistance) == -1
+	|| Send_turnresistance_s(pl->turnresistance_s) == -1) {
+	return -1;
+    }
+    Key_init();
+
+    return 0;
+}
+
+void Client_cleanup(void)
+{
+    Quit(&client);
+    if (max_others > 0) {
+	free(Others);
+	num_others = max_others = 0;
+    }
+    Map_cleanup();
+}
+
+int Client_fd(void)
+{
+    return ConnectionNumber(client.disp);
+}
+
+int Client_input(void)
+{
+    return xevent(&client);
+}
+
