@@ -25,6 +25,17 @@ LICENSE file included.
 
 
 
+NOTE:
+\\\\\
+
+The documentation is far from complete, though we have tried to remove
+all the errors from it.  Because of lack of time, the map format is
+only explained in README.MAPS and README.MAPS2, not in the server
+manual page (xpilots(6)).  The client manual page (xpilot(6)) is more
+or less up to date.
+
+
+
 REQUIREMENTS:
 \\\\\\\\\\\\\
 
