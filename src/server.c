@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.10 1993/06/25 00:05:41 bjoerns Exp $
+/* $Id: server.c,v 3.11 1993/06/25 00:16:18 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -36,7 +36,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.10 1993/06/25 00:05:41 bjoerns Exp $";
+    "@(#)$Id: server.c,v 3.11 1993/06/25 00:16:18 bjoerns Exp $";
 #endif
 
 
@@ -122,7 +122,7 @@ int main(int argc, char *argv[])
      * Initialize core of out packet.
      */
     out.core.magic = htonl(MAGIC);
-    out.core.port = htonl(serverPort);
+    out.core.port = htonl(contactPort);
     strcpy(out.core.realname, Server.name);
 
     /*
@@ -136,7 +136,7 @@ int main(int argc, char *argv[])
     /*
      * Create a socket which we can listen on.
      */
-    if ((Socket = CreateDgramSocket(serverPort)) == -1) {
+    if ((Socket = CreateDgramSocket(contactPort)) == -1) {
 	error("Could not create Dgram socket");
 	End_game();
     }
@@ -190,7 +190,7 @@ void Send_meta_server()
 	    "add port %d\n"
 	    "add status ",
 	    Server.host, NumPlayers - NumRobots, 
-	    VERSION, World.name, serverPort);
+	    VERSION, World.name, contactPort);
     if (strlen(string) + strlen(status) >= sizeof(string)) {
 	/* Prevent string overflow */
 	strcpy(&status[sizeof(string) - (strlen(string) + 2)], "\n");
