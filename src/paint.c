@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.40 1993/08/29 20:21:05 bjoerns Exp $
+/* $Id: paint.c,v 3.41 1993/08/29 21:48:39 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -636,14 +636,10 @@ static void Paint_shots(void)
 	    }
 	    y = view_height - 1 - y;
 	    for (j = 0; j < num_debris[i]; j++) {
-		spark_size = rand()&3 - 1;
-		if (spark_size < 0)
-		    spark_size = 0;
-
 		Rectangle_add(color,
 			      x + debris_ptr[i][j].x,
 			      y - debris_ptr[i][j].y,
-			      spark_size, spark_size);
+			      rand()&3 - 1, rand()&3 - 1);
 	    }
 	    RELEASE(debris_ptr[i], num_debris[i], max_debris[i]);
 	}
