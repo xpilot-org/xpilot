@@ -29,6 +29,11 @@ players to cheat by pausing right before the end-of-round reset
 and unpausing soon after.  To prevent this at paused players are
 now reset too at end-of-round.
 
+Since v4.5.0, players were unable to collide with their team's unowned
+(thrown or lost) balls. This made it impossible to destroy them in case
+en enemy player threatened to grab them. Unowned balls are now excluded
+from team immunity checking.
+
 ===============================================================================
 
 This is a summary of changes of release 4.5.0 compared to release 4.4.2.
@@ -1715,6 +1720,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.68 2002/03/26 17:09:13 bertg Exp $
+==== $Id: ChangeLog,v 5.69 2002/03/26 20:39:22 kimiko Exp $
 ===============================================================================
 
