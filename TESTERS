@@ -1,4 +1,4 @@
-$Id: TESTERS,v 3.10 1993/08/30 23:29:17 bjoerns Exp $
+$Id: TESTERS,v 3.11 1993/08/31 20:49:54 bjoerns Exp $
 
 			  TESTERS for XPilot 3.0
 
@@ -22,6 +22,6 @@ M	Maurice Abraham		maurice@hpopd.pwd.hp.com	// Robots etc.
 	Steven Singer		php3ss@ph.surrey.ac.uk		// Suns + misc.
 	Mark Boyns		boyns@hercules.SDSU.edu		// Suns + RPlay
 	Steve Bakke		sbakke@xcuseme.mitre.org	// Misc.
-	Zack Evans		zevans@nyx.cs.du.edu		// Sequent ++
+	Zack Evans		pyc081@cent1.lancs.ac.uk	// Sequent ++
 
 (M = Don't have access to the Internet, mail a copy)
