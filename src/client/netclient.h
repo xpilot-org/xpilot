@@ -1,4 +1,4 @@
-/* $Id: netclient.h,v 5.1 2001/05/14 13:07:03 bertg Exp $
+/* $Id: netclient.h,v 5.2 2001/05/25 00:22:50 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -76,6 +76,7 @@ int Receive_ecm(void);
 int Receive_trans(void);
 int Receive_paused(void);
 int Receive_radar(void);
+int Receive_fastradar(void);
 int Receive_damaged(void);
 int Receive_leave(void);
 int Receive_war(void);

@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.21 2001/05/24 11:26:13 bertg Exp $
+/* $Id: frame.c,v 5.22 2001/05/25 00:22:50 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -283,8 +283,8 @@ static void Frame_radar_buffer_send(int conn)
     shuffle_t		*radar_shuffle;
     size_t		shuffle_bufsize;
 
-    if (num_radar > MAX_SHUFFLE_INDEX) {
-	num_radar = MAX_SHUFFLE_INDEX;
+    if (num_radar > MIN(256, MAX_SHUFFLE_INDEX)) {
+	num_radar = MIN(256, MAX_SHUFFLE_INDEX);
     }
     shuffle_bufsize = (num_radar * sizeof(shuffle_t));
     radar_shuffle = (shuffle_t *) malloc(shuffle_bufsize);
@@ -302,13 +302,45 @@ static void Frame_radar_buffer_send(int conn)
 	radar_shuffle[dest] = tmp;
     }
 
-    for (i = 0; i < num_radar; i++) {
-	p = &radar_ptr[radar_shuffle[i]];
-	radar_x = (radar_width * p->x) / World.width;
-	radar_y = (radar_height * p->y) / World.height;
-	send_x = (World.width * radar_x) / radar_width;
-	send_y = (World.height * radar_y) / radar_height;
-	Send_radar(conn, send_x, send_y, p->size);
+    if (Get_conn_version(conn) <= 0x4400) {
+	for (i = 0; i < num_radar; i++) {
+	    p = &radar_ptr[radar_shuffle[i]];
+	    radar_x = (radar_width * p->x) / World.width;
+	    radar_y = (radar_height * p->y) / World.height;
+	    send_x = (World.width * radar_x) / radar_width;
+	    send_y = (World.height * radar_y) / radar_height;
+	    Send_radar(conn, send_x, send_y, p->size);
+	}
+    }
+    else {
+	unsigned char buf[3*256];
+	if (buf != NULL) {
+	    int buf_index = 0, fast_count = 0;
+	    for (i = 0; i < num_radar; i++) {
+		p = &radar_ptr[radar_shuffle[i]];
+		radar_x = (radar_width * p->x) / World.width;
+		radar_y = (radar_height * p->y) / World.height;
+		if (radar_y >= 1024) {
+		    continue;
+		}
+		buf[buf_index++] = (unsigned char)(radar_x);
+		buf[buf_index++] = (unsigned char)(radar_y & 0xFF);
+		buf[buf_index] = (unsigned char)((radar_y >> 2) & 0xC0);
+		if (p->size & 0x80) {
+		    buf[buf_index] |= (unsigned char)(0x20);
+		}
+		buf[buf_index] |= (unsigned char)(p->size & 0x03);
+		buf_index++;
+		fast_count++;
+		if (fast_count >= 256) {
+		    break;
+		}
+	    }
+	    if (fast_count > 0) {
+		Send_fastradar(conn, buf, fast_count);
+	    }
+	    free(buf);
+	}
     }
 
     free(radar_shuffle);
@@ -1003,7 +1035,7 @@ static void Frame_ships(int conn, int ind)
 
 static void Frame_radar(int conn, int ind)
 {
-    int			i, k, mask, shownuke, s;
+    int			i, k, mask, shownuke, size;
     player		*pl = Players[ind];
     object		*shot;
     DFLOAT		x, y;
@@ -1029,9 +1061,9 @@ static void Frame_radar(int conn, int ind)
 
 	    shownuke = (nukesOnRadar && (shot)->mods.nuclear);
 	    if (shownuke && (frame_loops & 2)) {
-		s = 3;
+		size = 3;
 	    } else {
-		s = 0;
+		size = 0;
 	    }
 
 	    if (BIT(shot->type, OBJ_MINE)) {
@@ -1040,9 +1072,9 @@ static void Frame_radar(int conn, int ind)
 		if (frame_loops % 8 >= 6)
 		    continue;
 	    } else if (BIT(shot->type, OBJ_BALL)) {
-		s = 2;
+		size = 2;
 	    } else if (BIT(shot->type, OBJ_ASTEROID)) {
-		s = WIRE_PTR(shot)->size + 1;
+		size = WIRE_PTR(shot)->size + 1;
 	    } else {
 		if (!missilesOnRadar && !shownuke)
 		    continue;
@@ -1054,7 +1086,7 @@ static void Frame_radar(int conn, int ind)
 	    y = shot->pos.y;
 	    if (Wrap_length(pl->pos.x - x,
 			    pl->pos.y - y) <= pl->sensor_range) {
-		Frame_radar_buffer_add((int)x, (int)y, s);
+		Frame_radar_buffer_add((int)x, (int)y, size);
 	    }
 	}
     }
@@ -1089,11 +1121,11 @@ static void Frame_radar(int conn, int ind)
 		&& frame_loops % 5 >= 3) {
 		continue;
 	    }
-	    s = 3;
+	    size = 3;
 	    if (TEAM(i, ind)) {
-		s |= 0x80;
+		size |= 0x80;
 	    }
-	    Frame_radar_buffer_add((int)x, (int)y, s);
+	    Frame_radar_buffer_add((int)x, (int)y, size);
 	}
     }
 }

@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.10 2001/05/24 22:41:58 bertg Exp $
+/* $Id: netserver.c,v 5.11 2001/05/25 00:22:50 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1922,6 +1922,32 @@ int Send_radar(int ind, int x, int y, int size)
     return Packet_printf(&connp->w, "%c%hd%hd%c", PKT_RADAR, x, y, size);
 }
 
+int Send_fastradar(int ind, unsigned char *buf, int n)
+{
+    int			avail;
+    sockbuf_t		*w = &Conn[ind].w;
+
+    if ((n & 0xFF) != n) {
+	errno = 0;
+	error("Bad number of fastradar %d", n);
+	return 0;
+    }
+    avail = w->size - w->len - SOCKBUF_WRITE_SPARE - 3;
+    if (n * 3 >= avail) {
+	if (avail > 3) {
+	    n = (avail - 2) / 3;
+	} else {
+	    return 0;
+	}
+    }
+    w->buf[w->len++] = PKT_FASTRADAR;
+    w->buf[w->len++] = (unsigned char)(n & 0xFF);
+    memcpy(&w->buf[w->len], buf, n * 3);
+    w->len += n * 3;
+
+    return (2 + (n * 3));
+}
+
 int Send_damaged(int ind, int damaged)
 {
     return Packet_printf(&Conn[ind].w, "%c%c", PKT_DAMAGED, damaged);
@@ -2825,6 +2851,13 @@ int Get_player_id(int ind)
     connection_t	*connp = &Conn[ind];
 
     return connp->id;
+}
+
+int Get_conn_version(int ind)
+{
+    connection_t	*connp = &Conn[ind];
+
+    return connp->version;
 }
 
 static int Receive_shape(int ind)

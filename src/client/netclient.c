@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 5.6 2001/05/17 13:31:08 bertg Exp $
+/* $Id: netclient.c,v 5.7 2001/05/25 00:22:49 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -164,6 +164,7 @@ static void Receive_init(void)
     receive_tbl[PKT_CANNON]	= Receive_cannon;
     receive_tbl[PKT_TARGET]	= Receive_target;
     receive_tbl[PKT_RADAR]	= Receive_radar;
+    receive_tbl[PKT_FASTRADAR]	= Receive_fastradar;
     receive_tbl[PKT_RELIABLE]	= Receive_reliable;
     receive_tbl[PKT_QUIT]	= Receive_quit;
     receive_tbl[PKT_MODIFIERS]  = Receive_modifiers;
@@ -1981,10 +1982,48 @@ int Receive_radar(void)
 	return n;
     }
 
+    x = (int)((double)(x * 256) / Setup->width + 0.5);
+    y = (int)((double)(y * RadarHeight) / Setup->height + 0.5);
+
     if ((n = Handle_radar(x, y, size)) == -1) {
-		    return -1;
+	return -1;
     }
     return 1;
+}
+
+int Receive_fastradar(void)
+{
+    int			n, i, r = 1;
+    int			x, y, size;
+    unsigned char	*ptr;
+
+    rbuf.ptr++;	/* skip PKT_FASTRADAR packet id */
+
+    if (rbuf.ptr - rbuf.buf >= rbuf.len) {
+	return 0;
+    }
+    n = (*rbuf.ptr++ & 0xFF);
+    if (rbuf.ptr - rbuf.buf + (n * 3) > rbuf.len) {
+	return 0;
+    }
+    ptr = (unsigned char *) rbuf.ptr;
+    for (i = 0; i < n; i++) {
+	x = *ptr++;
+	y = *ptr++;
+	y |= (*ptr & 0xC0) << 2;
+	size = (*ptr & 0x03);
+	if (*ptr & 0x20) {
+	    size |= 0x80;
+	}
+	ptr++;
+	r = Handle_radar(x, y, size);
+	if (r == -1) {
+	    break;
+	}
+    }
+    rbuf.ptr += n * 3;
+
+    return (r == -1) ? -1 : 1;
 }
 
 int Receive_damaged(void)

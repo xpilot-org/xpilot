@@ -1,4 +1,4 @@
-/* $Id: paintdata.c,v 5.3 2001/05/14 13:07:03 bertg Exp $
+/* $Id: paintdata.c,v 5.4 2001/05/25 00:22:50 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -663,9 +663,12 @@ int Handle_ship(int x, int y, int id, int dir, int shield, int cloak, int eshiel
      * while self could be NULL here.
      */
     if (!selfVisible && ((x == pos.x && y == pos.y) || (self && id == self->id))) {
+	int radarx, radary;
         eyesId = id;
 	selfVisible = (self && (id == self->id));
-	return Handle_radar(x, y, 3);
+	radarx = (int)((double)(x * RadarWidth) / Setup->width + 0.5);
+	radary = (int)((double)(y * RadarHeight) / Setup->height + 0.5);
+	return Handle_radar(radarx, radary, 3);
     }
 
     return 0;

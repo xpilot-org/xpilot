@@ -1,4 +1,4 @@
-/* $Id: netserver.h,v 5.5 2001/05/24 22:41:58 bertg Exp $
+/* $Id: netserver.h,v 5.6 2001/05/25 00:22:50 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -191,6 +191,7 @@ int Send_refuel(int ind, int x0, int y0, int x1, int y1);
 int Send_connector(int ind, int x0, int y0, int x1, int y1, int tractor);
 int Send_laser(int ind, int color, int x, int y, int len, int dir);
 int Send_radar(int ind, int x, int y, int size);
+int Send_fastradar(int ind, unsigned char *buf, int n);
 int Send_damaged(int ind, int damaged);
 int Send_message(int ind, const char *msg);
 int Send_loseitem(int lose_item_index, int ind);
@@ -203,6 +204,7 @@ int Send_trans(int ind, int x1, int y1, int x2, int y2);
 void Get_display_parameters(int ind, int *width, int *height,
 			    int *debris_colors, int *spark_rand);
 int Get_player_id(int);
+int Get_conn_version(int ind);
 int Send_shape(int ind, int shape);
 #endif
 
