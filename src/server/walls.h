@@ -1,4 +1,4 @@
-/* $Id: walls.h,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: walls.h,v 5.1 2001/05/18 13:49:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -30,7 +30,6 @@
 #endif
 
 extern char walls_version[];
-extern long KILLING_SHOTS;
 int Rate(int winner, int looser);
 
 /*
