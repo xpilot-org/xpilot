@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.11 1993/06/22 18:05:56 bjoerns Exp $
+/* $Id: xinit.c,v 3.12 1993/06/22 18:13:30 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -30,7 +30,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.11 1993/06/22 18:05:56 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.12 1993/06/22 18:13:30 bjoerns Exp $";
 #endif
 
 /*
@@ -185,7 +185,7 @@ int Init_window()
 	= XCreateGC(disp, top, values, &xgc);
     buttonGC
 	= XCreateGC(disp, top, values, &xgc);
-    ratingListGC
+    scoreListGC
 	= XCreateGC(disp, top, values, &xgc);
     textGC
 	= XCreateGC(disp, top, values, &xgc);
@@ -202,8 +202,8 @@ int Init_window()
 	= Set_font(disp, gc, gameFontName);
     messageFont
 	= Set_font(disp, messageGC, messageFontName);
-    ratingListFont
-	= Set_font(disp, ratingListGC, ratingListFontName);
+    scoreListFont
+	= Set_font(disp, scoreListGC, scoreListFontName);
     buttonFont
 	= Set_font(disp, buttonGC, buttonFontName);
     textFont
@@ -225,7 +225,7 @@ int Init_window()
 	      WhitePixel(disp, DefaultScreen(disp)),
 	      BlackPixel(disp, DefaultScreen(disp)),
 	      GXcopy, AllPlanes);
-    XSetState(disp, ratingListGC,
+    XSetState(disp, scoreListGC,
 	      WhitePixel(disp, DefaultScreen(disp)),
 	      BlackPixel(disp, DefaultScreen(disp)),
 	      GXcopy, AllPlanes);

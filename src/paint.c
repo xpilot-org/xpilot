@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.18 1993/06/22 18:05:50 bjoerns Exp $
+/* $Id: paint.c,v 3.19 1993/06/22 18:13:25 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -159,12 +159,12 @@ static int		 num_debris[DEBRIS_TYPES],
  */
 XFontStruct* gameFont;		/* The fonts used in the game */
 XFontStruct* messageFont;
-XFontStruct* ratingListFont;
+XFontStruct* scoreListFont;
 XFontStruct* buttonFont;
 XFontStruct* textFont;
 char	gameFontName[FONT_LEN];	/* The fonts used in the game */
 char	messageFontName[FONT_LEN];
-char	ratingListFontName[FONT_LEN];
+char	scoreListFontName[FONT_LEN];
 char	buttonFontName[FONT_LEN];
 char	textFontName[FONT_LEN];
 
@@ -178,7 +178,7 @@ GC gc;				/* GC for the game area */
 GC messageGC;				/* GC for messages in the game area */
 GC radarGC;				/* GC for the radar */
 GC buttonGC;				/* GC for the buttons */
-GC ratingListGC;				/* GC for the player list */
+GC scoreListGC;				/* GC for the player list */
 GC textGC;			/* GC for the info/help text */
 
 Window	top;			/* Top-level window (topshell) */
@@ -2386,7 +2386,7 @@ int Handle_vbase(int x, int y, int xi, int yi, int type)
     return 0;
 }
 
-	thisLine = BORDER + ratingListFont->ascent;
+#define BORDER			6
 #define SCORE_LIST_WINDOW_WIDTH	256
 
 void Paint_score_start()
@@ -2400,20 +2400,20 @@ void Paint_score_start()
 	first = false;
 
     XClearWindow(disp, players);
-    ShadowDrawString(disp, players, ratingListGC,
+    ShadowDrawString(disp, players, scoreListGC,
 	else
 	    strcpy(headingStr, "  ");
 	strcat(headingStr, "SCORE ");
 	if (BIT(Setup->mode, LIMITED_LIVES))
 	    strcat(headingStr, "LIFE");
 	strcat(headingStr, " NAME");
-    XChangeGC(disp, ratingListGC, GCLineStyle, &gcv);
-    XDrawLine(disp, players, ratingListGC,
+    XChangeGC(disp, scoreListGC, GCLineStyle, &gcv);
+    XDrawLine(disp, players, scoreListGC,
     XClearWindow(dpy, players);
     ShadowDrawString(dpy, players, scoreListGC,
 		     BORDER, thisLine,
 		     headingStr,
-    XChangeGC(disp, ratingListGC, GCLineStyle, &gcv);
+    XChangeGC(disp, scoreListGC, GCLineStyle, &gcv);
 		     colors[BLACK].pixel);
 
     gcv.line_style = LineSolid;
@@ -2436,9 +2436,9 @@ void Paint_score_entry(int entry_num,
     static int lineSpacing = -1, firstLine;
     int thisLine = firstLine + lineSpacing * entry_num;
 
-	    = ratingListFont->ascent + ratingListFont->descent + 3;
+    /*
      * First time we're here, set up miscellaneous strings for
-	    = 2*BORDER + ratingListFont->ascent + lineSpacing;
+     * efficiency and calculate some other constants.
      */
     if (lineSpacing == -1) {
 	teamStr[0] = teamStr[2] = '\0';
@@ -2456,7 +2456,7 @@ void Paint_score_entry(int entry_num,
      */
     if (BIT(Setup->mode, TEAM_PLAY))
 	teamStr[0] = other->team + '0';
-    ShadowDrawString(disp, players, ratingListGC,
+    ShadowDrawString(disp, players, scoreListGC,
     if (BIT(Setup->mode, LIMITED_LIVES))
 	sprintf(lifeStr, " %3d", other->life);
 
@@ -2466,7 +2466,7 @@ void Paint_score_entry(int entry_num,
     /*
      * Draw the line
      */
-	XDrawLine(disp, players, ratingListGC,
+	XDrawLine(disp, players, scoreListGC,
 		     BORDER, thisLine,
 		     label,
 		     colors[WHITE].pixel,

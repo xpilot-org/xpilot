@@ -1,4 +1,4 @@
-/* $Id: score.h,v 3.1 1993/06/19 21:41:45 kenrsc Exp $
+/* $Id: score.h,v 3.2 1993/06/22 18:13:29 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -31,8 +31,8 @@
 #define PTS_SUICIDE	    	-25	/* Points if you are #$@ enough to */
 					/* commit suicide. */
 
-#define CANNON_RATING	    	-500
-#define WALL_RATING	    	2000
+#define CANNON_SCORE	    	-500
+#define WALL_SCORE	    	2000
 
 #define RATE_SIZE	    	20
 #define RATE_RANGE	    	1024

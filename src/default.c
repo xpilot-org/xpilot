@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.10 1993/06/22 18:05:47 bjoerns Exp $
+/* $Id: default.c,v 3.11 1993/06/22 18:13:23 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,7 +23,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.10 1993/06/22 18:05:47 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.11 1993/06/22 18:13:23 bjoerns Exp $";
 #endif
 
 /*
@@ -31,7 +31,7 @@ static char sourceid[] =
  */
 #define GAME_FONT		"-*-times-*-*-*-*-18-*-*-*-*-*-iso8859-1"
 #define MESSAGE_FONT		"-*-times-*-*-*-*-14-*-*-*-*-*-iso8859-1"
-#define RATING_LIST_FONT	"-*-fixed-bold-*-*-*-15-*-*-*-c-*-iso8859-1"
+#define SCORE_LIST_FONT		"-*-fixed-bold-*-*-*-15-*-*-*-c-*-iso8859-1"
 #define BUTTON_FONT		"-*-*-bold-o-*-*-14-*-*-*-*-*-iso8859-1"
 #define TEXT_FONT		"-*-*-bold-i-*-*-14-*-*-*-p-*-iso8859-1"
 
@@ -42,39 +42,39 @@ static struct _keyResources
     keys_t	key;
     char	*helpLine;
 } keyResources[] = {
-    "keyTurnLeft",		KEY_TURN_LEFT,	"Turn left (anti-clockwise)",
-    "keyTurnRight",		KEY_TURN_RIGHT,	"Turn right (clockwise)",
-    "keyThrust",		KEY_THRUST,	"Thrust",
-    "keyShield",		KEY_SHIELD,	"Raise shield",
-    "keyFireShot",		KEY_FIRE_SHOT,	"Fire shot",
+    "keyTurnLeft",	KEY_TURN_LEFT,		"Turn left (anti-clockwise)",
+    "keyTurnRight",	KEY_TURN_RIGHT,		"Turn right (clockwise)",
+    "keyThrust",	KEY_THRUST,		"Thrust",
+    "keyShield",	KEY_SHIELD,		"Raise shield",
+    "keyFireShot",	KEY_FIRE_SHOT,		"Fire shot",
     "keyFireMissile",	KEY_FIRE_MISSILE,	"Fire missile",
-    "keyFireTorpedo",       KEY_FIRE_TORPEDO,	"Fire torpedo",
-    "keyFireHeat",          KEY_FIRE_HEAT,	"Fire heat seaking missile",
-    "keyFireNuke",          KEY_FIRE_NUKE,	"Fire nuclear missile",
-    "keyDropMine",		KEY_DROP_MINE,	"Drop a mine (bomb)",
+    "keyFireTorpedo",	KEY_FIRE_TORPEDO,	"Fire torpedo",
+    "keyFireHeat",	KEY_FIRE_HEAT,		"Fire heat seaking missile",
+    "keyFireNuke",	KEY_FIRE_NUKE,		"Fire nuclear missile",
+    "keyDropMine",	KEY_DROP_MINE,		"Drop a mine (bomb)",
     "keyDetachMine",	KEY_DETACH_MINE,	"Detach a mine",
-    "keyLockClose", 	KEY_LOCK_CLOSE,	"Lock on closest player",
-    "keyLockNext", 		KEY_LOCK_NEXT,	"Lock on next player",
-    "keyLockPrev", 		KEY_LOCK_PREV,	"Lock on previous player",
-    "keyRefuel",		KEY_REFUEL,	"Refuel",
-    "keyCloak",		KEY_CLOAK,	"Toggle cloakdevice",
-    "keyEcm",		KEY_ECM,	"Use ECM",
+    "keyLockClose",	KEY_LOCK_CLOSE,		"Lock on closest player",
+    "keyLockNext",	KEY_LOCK_NEXT,		"Lock on next player",
+    "keyLockPrev",	KEY_LOCK_PREV,		"Lock on previous player",
+    "keyRefuel",	KEY_REFUEL,		"Refuel",
+    "keyCloak",		KEY_CLOAK,		"Toggle cloakdevice",
+    "keyEcm",		KEY_ECM,		"Use ECM",
     "keySelfDestruct",	KEY_SELF_DESTRUCT,	"Toggle self destruct",
-    "keyIdMode",		KEY_ID_MODE,	"Toggle ID mode",
-    "keyPause",		KEY_PAUSE,	"Toggle pause mode",
-    "keySwapSettings",	KEY_SWAP_SETTINGS,"Swap control settings",
-    "keyChangeHome",	KEY_CHANGE_HOME,"Change home base",
-    "keyConnector",		KEY_CONNECTOR,	"Use connector (pick up ball)",
-    "keyDropBall",		KEY_DROP_BALL,	"Drop a ball",
-    "keyTankNext",          KEY_TANK_NEXT,	"Shift to next tank",
-    "keyTankPrev",          KEY_TANK_PREV,	"Shift to previous tank",
-    "keyTankDetach",        KEY_TANK_DETACH,	"Detach tank",
+    "keyIdMode",	KEY_ID_MODE,		"Toggle ID mode",
+    "keyPause",		KEY_PAUSE,		"Toggle pause mode",
+    "keySwapSettings",	KEY_SWAP_SETTINGS,	"Swap control settings",
+    "keyChangeHome",	KEY_CHANGE_HOME,	"Change home base",
+    "keyConnector",	KEY_CONNECTOR,		"Use connector (pick up ball)",
+    "keyDropBall",	KEY_DROP_BALL,		"Drop a ball",
+    "keyTankNext",	KEY_TANK_NEXT,		"Shift to next tank",
+    "keyTankPrev",	KEY_TANK_PREV,		"Shift to previous tank",
+    "keyTankDetach",	KEY_TANK_DETACH,	"Detach tank",
     "keyIncreasePower",	KEY_INCREASE_POWER,	"Increase power",
     "keyDecreasePower",	KEY_DECREASE_POWER,	"Decrease power",
-    "keyIncreaseTurnspeed",	KEY_INCREASE_TURNSPEED,	"Increase turnspeed",
-    "keyDecreaseTurnspeed",	KEY_DECREASE_TURNSPEED,	"Decrease turnspeed",
+    "keyIncreaseTurnspeed",KEY_INCREASE_TURNSPEED,	"Increase turnspeed",
+    "keyDecreaseTurnspeed",KEY_DECREASE_TURNSPEED,	"Decrease turnspeed",
     "keyTransporter",	KEY_TRANSPORTER,	"Use transporter",
-    "keyToggleVelocity",	KEY_TOGGLE_VELOCITY,	"N/A",
+    "keyToggleVelocity",KEY_TOGGLE_VELOCITY,	"N/A",
     "keyToggleCompass",	KEY_TOGGLE_COMPASS,	"N/A",
 };
 
@@ -122,9 +122,9 @@ void Get_defaults()
 	XK_space,		KEY_SHIELD,
 	XK_Return,		KEY_FIRE_SHOT,
 	XK_backslash,		KEY_FIRE_MISSILE,
-	XK_quoteright,          KEY_FIRE_TORPEDO,
-	XK_semicolon,           KEY_FIRE_HEAT,
-	XK_n,                   KEY_FIRE_NUKE,
+	XK_quoteright,		KEY_FIRE_TORPEDO,
+	XK_semicolon,		KEY_FIRE_HEAT,
+	XK_n,			KEY_FIRE_NUKE,
 	XK_Tab,			KEY_DROP_MINE,
 	XK_bracketright,	KEY_DETACH_MINE,
 	XK_Select,		KEY_LOCK_CLOSE,
@@ -147,9 +147,9 @@ void Get_defaults()
 	XK_KP_Divide,		KEY_DECREASE_POWER,
 	XK_KP_Add,		KEY_INCREASE_TURNSPEED,
 	XK_KP_Subtract,		KEY_DECREASE_TURNSPEED,
-	XK_w,                   KEY_TANK_PREV,
-	XK_e,                   KEY_TANK_NEXT,
-	XK_r,                   KEY_TANK_DETACH,
+	XK_w,			KEY_TANK_PREV,
+	XK_e,			KEY_TANK_NEXT,
+	XK_r,			KEY_TANK_DETACH,
     };
 
 
@@ -366,10 +366,10 @@ void Get_defaults()
     else
 	strcpy(messageFontName, MESSAGE_FONT);
 
-    if (str = XGetDefault(disp, "xpilot", "ratingListFont"))
-	strcpy(ratingListFontName, str);
+    if (str = XGetDefault(disp, "xpilot", "scoreListFont"))
+	strcpy(scoreListFontName, str);
     else
-	strcpy(ratingListFontName, RATING_LIST_FONT);
+	strcpy(scoreListFontName, SCORE_LIST_FONT);
 
     if (str = XGetDefault(disp, "xpilot", "buttonFont"))
 	strcpy(buttonFontName, str);

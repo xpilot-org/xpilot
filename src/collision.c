@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 3.6 1993/06/20 17:55:36 bjoerns Exp $
+/* $Id: collision.c,v 3.7 1993/06/22 18:13:20 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.6 1993/06/20 17:55:36 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 3.7 1993/06/22 18:13:20 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	\
@@ -177,7 +177,7 @@ static void PlayerCollision(int max_objs)
 	    SET_BIT(pl->status, KILLED);
 	    sprintf(msg, "%s left the known universe.", pl->name);
 	    Set_message(msg);
-	    SCORE(i, -Rate(WALL_RATING, pl->score), (int) pl->pos.x/ BLOCK_SZ,
+	    SCORE(i, -Rate(WALL_SCORE, pl->score), (int) pl->pos.x/ BLOCK_SZ,
 		  (int) pl->pos.y/BLOCK_SZ, pl->name);
 	    continue;
 	}
@@ -341,7 +341,7 @@ static void PlayerCollision(int max_objs)
 		    sprintf(msg, "%s left the known universe.", pl->name);
 		    Set_message(msg);
 		    SET_BIT(pl->status, KILLED);
-		    SCORE(i, -Rate (WALL_RATING, pl->score), 
+		    SCORE(i, -Rate (WALL_SCORE, pl->score), 
 			  (int) pl->pos.x/BLOCK_SZ,
 			  (int) pl->pos.y/BLOCK_SZ, pl->name);
 #endif
@@ -373,7 +373,7 @@ static void PlayerCollision(int max_objs)
 		    case FILLED_NO_DRAW:
 			if (!Landing(i, j, 0)) {
 			    SET_BIT(pl->status, KILLED);
-			    SCORE(i, -Rate(WALL_RATING, pl->score), 
+			    SCORE(i, -Rate(WALL_SCORE, pl->score), 
 				  (int) pl->pos.x/BLOCK_SZ, 
 				  (int) pl->pos.y/BLOCK_SZ, pl->name);
 			}
@@ -390,7 +390,7 @@ static void PlayerCollision(int max_objs)
 					    "%s crashed with a treasure.",
 					    pl->name);
 				    Set_message(msg);
-				    SCORE(i, -Rate(WALL_RATING,pl->score), 
+				    SCORE(i, -Rate(WALL_SCORE,pl->score), 
 					  (int) pl->pos.x/BLOCK_SZ,
 					  (int) pl->pos.y/BLOCK_SZ, pl->name);
 				}
@@ -401,7 +401,7 @@ static void PlayerCollision(int max_objs)
 			if (xd % BLOCK_SZ <= yd % BLOCK_SZ) {
 			    if (!Landing(i, j, 7*RES/8)) {
 				SET_BIT(pl->status, KILLED);
-				SCORE(i, -Rate(WALL_RATING, pl->score), 
+				SCORE(i, -Rate(WALL_SCORE, pl->score), 
 				      (int) pl->pos.x/BLOCK_SZ, 
 				      (int) pl->pos.y/BLOCK_SZ, pl->name);
 			    }
@@ -411,7 +411,7 @@ static void PlayerCollision(int max_objs)
 			if (xd % BLOCK_SZ >= BLOCK_SZ - (yd % BLOCK_SZ)) {
 			    if (!Landing(i, j, 5*RES/8)) {
 				SET_BIT(pl->status, KILLED);
-				SCORE(i, -Rate(WALL_RATING, pl->score), 
+				SCORE(i, -Rate(WALL_SCORE, pl->score), 
 				      (int) pl->pos.x/BLOCK_SZ,
 				      (int) pl->pos.y/BLOCK_SZ, pl->name);
 			    }
@@ -421,7 +421,7 @@ static void PlayerCollision(int max_objs)
 			if (xd % BLOCK_SZ <= BLOCK_SZ - (yd % BLOCK_SZ)) {
 			    if (!Landing(i, j, RES/8)) {
 				SET_BIT(pl->status, KILLED);
-				SCORE(i, -Rate(WALL_RATING, pl->score), 
+				SCORE(i, -Rate(WALL_SCORE, pl->score), 
 				      (int) pl->pos.x/BLOCK_SZ,
 				      (int) pl->pos.y/BLOCK_SZ, pl->name);
 			    }
@@ -431,7 +431,7 @@ static void PlayerCollision(int max_objs)
 			if (xd % BLOCK_SZ >= yd % BLOCK_SZ) {
 			    if (!Landing(i, j, 3*RES/8)) {
 				SET_BIT(pl->status, KILLED);
-				SCORE(i, -Rate(WALL_RATING, pl->score), 
+				SCORE(i, -Rate(WALL_SCORE, pl->score), 
 				      (int) pl->pos.x/BLOCK_SZ,
 				      (int) pl->pos.y/BLOCK_SZ, pl->name);
 			    }
@@ -459,7 +459,7 @@ static void PlayerCollision(int max_objs)
 			    sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_CANNON_SOUND);
 			    sprintf(msg, "%s crashed with a cannon.",
 				    pl->name);
-			    SCORE(i, -Rate(WALL_RATING, pl->score), 
+			    SCORE(i, -Rate(WALL_SCORE, pl->score), 
 				  (int) pl->pos.x/BLOCK_SZ,
 				  (int) pl->pos.y/BLOCK_SZ, pl->name);
 			    Set_message(msg);
@@ -811,7 +811,7 @@ static void PlayerObjectCollision(int i, int max_objs)
 		sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_CANNONFIRE_SOUND);
 		sprintf(msg, "%s was hit by cannonfire.", pl->name);
 		Set_message(msg);
-		SCORE(i, -Rate(CANNON_RATING, pl->score)/4,
+		SCORE(i, -Rate(CANNON_SCORE, pl->score)/4,
 		      (int) pl->pos.x/BLOCK_SZ, 
 		      (int) pl->pos.y/BLOCK_SZ, "Cannon");
 		break;
@@ -1140,7 +1140,7 @@ static void WallCollide(object *obj, int x, int y,
 		    if (obj->id >= 0) {
 			killer = GetInd[obj->id];
 			pl = Players[killer];
-			SCORE(killer, Rate(pl->score, CANNON_RATING)/4,
+			SCORE(killer, Rate(pl->score, CANNON_SCORE)/4,
 			      x, y, "");
 		    }
 		}

@@ -1,4 +1,4 @@
-/* $Id: paint.h,v 3.6 1993/06/22 18:05:53 bjoerns Exp $
+/* $Id: paint.h,v 3.7 1993/06/22 18:13:28 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -56,14 +56,14 @@ int Handle_message(char *msg);
 /* The fonts used in the game */
 extern XFontStruct* gameFont;
 extern XFontStruct* messageFont;
-extern XFontStruct* ratingListFont;
+extern XFontStruct* scoreListFont;
 extern XFontStruct* buttonFont;
 extern XFontStruct* textFont;
 
 /* The name of the fonts used in the game */
 extern char gameFontName[FONT_LEN];
 extern char messageFontName[FONT_LEN];
-extern char ratingListFontName[FONT_LEN];
+extern char scoreListFontName[FONT_LEN];
 extern char buttonFontName[FONT_LEN];
 extern char textFontName[FONT_LEN];
 
@@ -78,7 +78,7 @@ extern u_short	team;			/* What team is the player on? */
 #define	DT_IS_DISPLAY		4
 extern u_byte	disp_type;
 
-extern GC	gc, messageGC, radarGC, buttonGC, ratingListGC, textGC;
+extern GC	gc, messageGC, radarGC, buttonGC, scoreListGC, textGC;
 extern Window	top, draw, radar, players;
 extern Pixmap	p_draw, p_radar, s_radar;
 extern long	dpl_1[2], dpl_2[2];	/* Used by radar hack */
