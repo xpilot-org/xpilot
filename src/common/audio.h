@@ -1,4 +1,4 @@
-/* $Id: audio.h,v 5.1 2001/05/12 18:09:05 bertg Exp $
+/* $Id: audio.h,v 5.2 2001/05/14 13:07:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -111,6 +111,8 @@ enum {
     EMERGENCY_SHIELD_ON_SOUND,
     EMERGENCY_SHIELD_OFF_SOUND,
     CANNON_EXPLOSION_SOUND,
+    ASTEROID_HIT_SOUND,
+    ASTEROID_BREAK_SOUND,
     MAX_SOUNDS
 };
 
@@ -199,6 +201,8 @@ static char    *soundNames[] =
     "emergency_shield_on",
     "emergency_shield_off",
     "cannon_explosion",
+    "asteroid_hit",
+    "asteroid_break",
 };
 
 #endif						/* _CAUDIO_C_ */

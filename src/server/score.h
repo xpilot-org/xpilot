@@ -1,4 +1,4 @@
-/* $Id: score.h,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: score.h,v 5.1 2001/05/14 13:07:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -47,6 +47,7 @@
 
 #define CANNON_SCORE	    	-1436
 #define WALL_SCORE	    	2000
+#define ASTEROID_SCORE		-9116
 
 #define RATE_SIZE	    	20
 #define RATE_RANGE	    	1024

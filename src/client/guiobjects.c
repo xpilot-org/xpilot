@@ -1,4 +1,4 @@
-/* $Id: guiobjects.c,v 5.4 2001/05/13 12:14:48 bertg Exp $
+/* $Id: guiobjects.c,v 5.5 2001/05/14 13:07:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -70,10 +70,14 @@ char guiobjects_version[] = VERSION;
 #define NUM_WRECKAGE_SHAPES	3
 #define NUM_WRECKAGE_POINTS	12
 
+#define NUM_ASTEROID_SHAPES	2
+#define NUM_ASTEROID_POINTS	12
 
 extern setup_t		*Setup;
 
 extern position *wreckageShapes[NUM_WRECKAGE_SHAPES][NUM_WRECKAGE_POINTS];
+
+extern position *asteroidShapes[NUM_ASTEROID_SHAPES][NUM_ASTEROID_POINTS];
 
 extern XGCValues	gcv;
 
@@ -287,6 +291,30 @@ void Gui_paint_wreck(int x, int y, bool deadly, int wtype, int rot, int size)
     points[cnt++] = points[0];
 
     SET_FG(colors[color].pixel);
+    rd.drawLines(dpy, p_draw, gc, points, cnt, 0);
+    Erase_points(0, points, cnt);
+
+}
+
+void Gui_paint_asteroid(int x, int y, int type, int rot, int size)
+{
+    int cnt, tx, ty;
+    static XPoint points[NUM_ASTEROID_POINTS+2];
+
+    for (cnt = 0; cnt < NUM_ASTEROID_POINTS; cnt++) {
+	tx = (int)asteroidShapes[type][cnt][rot].x;
+	ty = (int)asteroidShapes[type][cnt][rot].y;
+
+	tx = tx * size * 1.4;
+	ty = ty * size * 1.4;
+
+	points[cnt].x = WINSCALE(X(x + tx));
+	points[cnt].y = WINSCALE(Y(y + ty));
+
+    }
+    points[cnt++] = points[0];
+
+    SET_FG(colors[WHITE].pixel);
     rd.drawLines(dpy, p_draw, gc, points, cnt, 0);
     Erase_points(0, points, cnt);
 

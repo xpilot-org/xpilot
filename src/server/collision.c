@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.3 2001/05/08 11:35:29 bertg Exp $
+/* $Id: collision.c,v 5.4 2001/05/14 13:07:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -49,6 +49,7 @@
 #include "error.h"
 #include "portability.h"
 #include "objpos.h"
+#include "asteroid.h"
 
 char collision_version[] = VERSION;
 
@@ -258,6 +259,7 @@ int Rate(int winner, int looser);
 static void PlayerCollision(void);
 static void LaserCollision(void);
 static void PlayerObjectCollision(int ind);
+static void AsteroidCollision(void);
 
 
 void Free_cells(void)
@@ -459,6 +461,7 @@ void Check_collision(void)
 	PlayerCollision();
     }
     LaserCollision();
+    AsteroidCollision();
 }
 
 static void PlayerCollision(void)
@@ -1276,10 +1279,63 @@ static void PlayerObjectCollision(int ind)
 			Score_players(killer, sc, pl->name,
 				      ind, -sc, Players[killer]->name);
 		    }
+		    obj->life = 0;
 		    return;
 		}
 		if (obj->type == OBJ_WRECKAGE
 		    && wreckageCollisionMayKill
+		    && !BIT(pl->used, OBJ_SHIELD)
+		    && BIT(pl->have, OBJ_ARMOR)) {
+		    Player_hit_armor(ind);
+		}
+	    }
+	    break;
+
+	case OBJ_ASTEROID:
+	    {
+		DFLOAT	v = VECTOR_LENGTH(obj->vel);
+		long	tmp = (long) (2 * obj->mass * v);
+		long	cost = ABS(tmp);
+		int	sc;
+
+		if (!hit)
+		    continue;
+		if (asteroidScoring) {
+		    sc = (int)Rate(pl->score, ASTEROID_SCORE);
+		    SCORE(ind, sc, OBJ_X_IN_BLOCKS(obj),
+			  OBJ_Y_IN_BLOCKS(obj), "");
+		}
+		if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
+		    != (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
+		    Add_fuel(&pl->fuel, -cost);
+		}
+		if (asteroidCollisionMayKill
+		    && (pl->fuel.sum == 0
+			|| (!BIT(pl->used, OBJ_SHIELD)
+			    && !BIT(pl->have, OBJ_ARMOR)))) {
+		    SET_BIT(pl->status, KILLED);
+		    if (pl->velocity > v) {
+			/* player moves faster than asteroid */
+			sprintf(msg, "%s smashed into an asteroid.", pl->name);
+		    } else {
+			sprintf(msg, "%s was hit by an asteroid.", pl->name);
+		    }
+		    Set_message(msg);
+		    SCORE(ind, PTS_PR_PL_SHOT,
+			  OBJ_X_IN_BLOCKS(pl),
+			  OBJ_Y_IN_BLOCKS(pl),
+			  "[Asteroid]");
+		    if (IS_TANK_PTR(pl) && asteroidScoring) {
+			int owner = GetInd[pl->lock.pl_id];
+			sc = (int)Rate(Players[owner]->score, ASTEROID_SCORE);
+			SCORE(owner, sc,
+			      OBJ_X_IN_BLOCKS(obj), OBJ_Y_IN_BLOCKS(obj),
+			      "");
+		    }
+		    obj->life = 0;
+		    return;
+		}
+		if (asteroidCollisionMayKill
 		    && !BIT(pl->used, OBJ_SHIELD)
 		    && BIT(pl->have, OBJ_ARMOR)) {
 		    Player_hit_armor(ind);
@@ -1462,6 +1518,72 @@ static void PlayerObjectCollision(int ind)
     }
 }
 
+static void AsteroidCollision(void)
+{
+    int		i, j, radius, obj_count;
+    object	*ast;
+    object	*obj = NULL, **obj_list;
+
+    for (i = 0; i < NumObjs; i++) {
+	ast = Obj[i];
+	if (ast->type != OBJ_ASTEROID
+	    || ast->life <= 0)
+	    continue;
+
+	Cell_objects_get(OBJ_X_IN_BLOCKS(ast), OBJ_Y_IN_BLOCKS(ast),
+			 ast->pl_radius / BLOCK_SZ + 1, &obj_list, &obj_count);
+
+	for (j = 0; j < obj_count; j++) {
+	    obj = obj_list[j];
+	    if (obj->life <= 0)
+		continue;
+
+	    /* asteroids don't hit these objects */
+	    if (BIT(obj->type, OBJ_ITEM | OBJ_DEBRIS | OBJ_SPARK | OBJ_WRECKAGE
+			       | OBJ_ASTEROID))
+		continue;
+
+	    radius = ast->pl_radius + obj->pl_radius;
+	    if (!anaColDet) {
+		if (!in_range_old(ast, obj, radius)) {
+		    continue;
+		}
+	    } else {
+		if (!in_range_acd(ast->prevpos.x, ast->prevpos.y,
+				  ast->pos.x, ast->pos.y,
+				  obj->prevpos.x, obj->prevpos.y,
+				  obj->pos.x, obj->pos.y,
+				  radius)) {
+		    continue;
+		}
+	    }
+
+	    sound_play_sensors(ast->pos.x, ast->pos.y, ASTEROID_HIT_SOUND);
+	    if (obj->type == OBJ_BALL) {
+		Obj_repel(ast, obj, radius);
+		if (treasureCollisionDestroys) {
+		    obj->life = 0;
+		}
+	    } else {
+		obj->life = 0;
+		Delta_mv(ast, obj);
+	    }
+	    ast->life -= ASTEROID_HIT(ast->size);
+	    if (ast->life < 0)
+		ast->life = 0;
+	    if (ast->life == 0
+		&& (obj->id != -1
+		    || (obj->type == OBJ_BALL && obj->owner != -1))
+		&& asteroidScoring) {
+		int ind = GetInd[(obj->type == OBJ_BALL ?
+				  obj->owner : obj->id)];
+		int sc = (int)Rate(Players[ind]->score, ASTEROID_SCORE);
+		SCORE(ind, sc, OBJ_X_IN_BLOCKS(ast), OBJ_Y_IN_BLOCKS(ast), "");
+	    }
+	}
+    }
+}
+
 int wormXY(int x, int y)
 {
 /*-BA Faster way to do this
@@ -1493,7 +1615,7 @@ static void LaserCollision(void)
 	DFLOAT			prev_dist;
     } victim_t;
 
-    int				ind, i, j, p, max, hits, sc,
+    int				ind, i, j, p, max, hits, sc = 0,
 				max_victims = 0,
 				num_victims = 0,
 				objnum = -1;
@@ -1501,7 +1623,7 @@ static void LaserCollision(void)
     DFLOAT			x, y, x1, x2, y1, y2, dx, dy, dist;
     player			*pl, *vic;
     pulse_t			*pulse;
-    object			*obj = NULL;
+    object			*obj = NULL, *ast = NULL;
     char			msg[MSG_LEN];
 
     for (p = 0; p < NumPulses; p++) {
@@ -1685,6 +1807,27 @@ static void LaserCollision(void)
 			y -= World.height;
 			y1 -= World.height;
 		    }
+		}
+		for (j = 0; j < NumObjs; j++) {
+		    ast = Obj[j];
+		    if (ast->type != OBJ_ASTEROID)
+			continue;
+		    dist = Wrap_length(x - ast->pos.x,
+				       y - ast->pos.y);
+		    if (dist <= ast->pl_radius) {
+			ast->life = 0;
+			obj->life = 0;
+			if (ind != -1 && asteroidScoring) {
+			    sc = (int)Rate(Players[ind]->score, ASTEROID_SCORE);
+			    SCORE(ind, sc,
+				  OBJ_X_IN_BLOCKS(ast), OBJ_Y_IN_BLOCKS(ast),
+				  "");
+			}
+			break;
+		    }
+		}
+		if (obj->life == 0) {
+		    break;
 		}
 		if (rdelay > 0)
 		    continue;	/* don't check collision with players */

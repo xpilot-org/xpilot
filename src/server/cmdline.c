@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.5 2001/05/13 17:03:53 bertg Exp $
+/* $Id: cmdline.c,v 5.6 2001/05/14 13:07:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -95,6 +95,7 @@ bool		missilesWallBounce;	/* Do missiles bounce off walls? */
 bool		sparksWallBounce;	/* Do sparks bounce off walls? */
 bool		debrisWallBounce;	/* Do sparks bounce off walls? */
 bool		ballsWallBounce;	/* Do balls bounce off walls? */
+bool		asteroidsWallBounce;	/* Do asteroids bounce off walls? */
 bool		cloakedExhaust;		/* Generate exhaust when cloaked? */
 bool		cloakedShield;		/* Allowed to use shields when cloaked? */
 bool		ecmsReprogramMines;	/* Do ecms reprogram mines? */
@@ -166,6 +167,7 @@ DFLOAT		explosionKillScoreMult;
 DFLOAT		shoveKillScoreMult;
 DFLOAT		crashScoreMult;
 DFLOAT		mineScoreMult;
+bool		asteroidScoring;
 
 DFLOAT 		movingItemProb;		/* Probability for moving items */
 DFLOAT		randomItemProb;		/* Probability for random-appearing items */
@@ -179,6 +181,7 @@ DFLOAT		rogueMineProb;          /* or minepack will "activate" */
 DFLOAT		itemProbMult;
 DFLOAT		cannonItemProbMult;
 DFLOAT		maxItemDensity;
+DFLOAT		maxAsteroidDensity;
 int		itemConcentratorRadius;
 DFLOAT		itemConcentratorProb;
 
@@ -197,6 +200,7 @@ bool		missilesOnRadar;	/* Are missiles visible on radar? */
 bool		minesOnRadar;		/* Are mines visible on radar? */
 bool		nukesOnRadar;		/* Are nuke weapons radar visible? */
 bool		treasuresOnRadar;	/* Are treasure balls radar visible? */
+bool		asteroidsOnRadar;	/* Are asteroids radar visible? */
 bool		distinguishMissiles;	/* Smarts, heats & torps look diff.? */
 int		maxMissilesPerPack;	/* Number of missiles per item. */
 int		maxMinesPerPack;	/* Number of mines per item. */
@@ -222,6 +226,7 @@ bool		captureTheFlag;		/* does treasure have to be safe when balls are cashed? *
 bool		treasureCollisionDestroys;
 bool		treasureCollisionMayKill;
 bool		wreckageCollisionMayKill;
+bool		asteroidCollisionMayKill;
 
 DFLOAT		ballConnectorSpringConstant;
 DFLOAT		ballConnectorDamping;
@@ -863,6 +868,16 @@ static optionDesc options[] = {
 	MAP(NULL)
     },
     {
+	"asteroidsWallBounce",
+	"asteroidsWallBounce",
+	"yes",
+	&asteroidsWallBounce,
+	valBool,
+	Move_init,
+	"Do asteroids bounce off walls?\n",
+	MAP(NULL)
+    },
+    {
 	"cloakedExhaust",
 	"cloakedExhaust",
 	"yes",
@@ -1336,6 +1351,16 @@ static optionDesc options[] = {
 	"Can ships be destroyed when hit by wreckage?\n",
 	MAP(NULL)
     },
+    {
+	"asteroidCollisionMayKill",
+	"asteroidUnshieldedCollisionKills",
+	"yes",
+	&asteroidCollisionMayKill,
+	valBool,
+	tuner_dummy,
+	"Can ships be destroyed when hit by an asteroid?\n",
+	MAP(NULL)
+    },
     {   "ignore20MaxFPS",
 	"ignore20MaxFPS",
 	"true",
@@ -1657,6 +1682,16 @@ static optionDesc options[] = {
 	MAP(NULL)
     },
     {
+	"asteroidsOnRadar",
+	"asteroidsRadar",
+	"False",
+	&asteroidsOnRadar,
+	valBool,
+	tuner_dummy,
+	"Are asteroids visible on the radar.\n",
+	MAP(NULL)
+    },
+    {
 	"distinguishMissiles",
 	"distinguishMissiles",
 	"True",
@@ -1929,6 +1964,16 @@ static optionDesc options[] = {
 	MAP(NULL)
     },
     {
+	"asteroidScoring",
+	"asteroidScoring",
+	"no",
+	&asteroidScoring,
+	valBool,
+	tuner_none,
+	"Are points awarded for shooting asteroids?\n",
+	MAP(NULL)
+    },
+    {
 	"movingItemProb",
 	"movingItemProb",
 	"0.2",
@@ -2008,6 +2053,26 @@ static optionDesc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Maximum density [0.0-1.0] for items (max items per block).\n",
+	MAP(NULL)
+    },
+    {
+	"asteroidProb",
+	"asteroidProb",
+	"5e-7",
+	&World.asteroids.prob,
+	valReal,
+	Tune_asteroid_prob,
+	"Probability for an asteroid to appear.\n",
+	MAP(NULL)
+    },
+    {
+	"maxAsteroidDensity",
+	"maxAsteroidDensity",
+	"0",
+	&maxAsteroidDensity,
+	valReal,
+	Tune_asteroid_prob,
+	"Maximum density [0.0-1.0] for asteroids (max asteroids per block.\n",
 	MAP(NULL)
     },
     {

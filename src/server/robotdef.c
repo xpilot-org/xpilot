@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.3 2001/05/08 11:35:29 bertg Exp $
+/* $Id: robotdef.c,v 5.4 2001/05/14 13:07:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1060,7 +1060,7 @@ static bool Check_robot_target(int ind,
     }
 
     if (new_mode == RM_CANNON_KILL)
-	item_dist -= 3 * BLOCK_SZ;
+	item_dist -= 4 * BLOCK_SZ;
 
     if (!clear_path && new_mode != RM_NAVIGATE)
 	return false;
@@ -1900,6 +1900,9 @@ static void Robot_default_play_check_objects(int ind,
     if (wreckageCollisionMayKill) {
 	killing_shots |= OBJ_WRECKAGE;
     }
+    if (asteroidCollisionMayKill) {
+	killing_shots |= OBJ_ASTEROID;
+    }
 
     if (NumObjs <= max_objs) {
 	first_obj = 0;
@@ -2011,7 +2014,8 @@ static void Robot_default_play_check_objects(int ind,
 	}
 
 	/* Find nearest missile/mine */
-	if (BIT(shot->type, OBJ_TORPEDO|OBJ_SMART_SHOT|OBJ_HEAT_SHOT|OBJ_BALL)
+	if (BIT(shot->type, OBJ_TORPEDO|OBJ_SMART_SHOT|OBJ_ASTEROID
+			    |OBJ_HEAT_SHOT|OBJ_BALL)
 	    || (BIT(shot->type, OBJ_SHOT)
 		&& !BIT(World.rules->mode, TIMING)
 		&& shot->id!=pl->id
@@ -2054,7 +2058,7 @@ static void Robot_default_play_check_objects(int ind,
 		CLR_BIT(pl->used, OBJ_CLOAKING_DEVICE);
 	    SET_BIT(pl->status, THRUSTING);
 
-	    if (BIT(shot->type, OBJ_TORPEDO|OBJ_SMART_SHOT
+	    if (BIT(shot->type, OBJ_TORPEDO|OBJ_SMART_SHOT|OBJ_ASTEROID
 				|OBJ_HEAT_SHOT|OBJ_MINE)
 		&& (pl->fuel.sum < pl->fuel.l3
 		    || !BIT(pl->have, OBJ_SHIELD))) {
@@ -2081,6 +2085,18 @@ static void Robot_default_play_check_objects(int ind,
 		&& pl->fuel.sum > pl->fuel.l1
 		&& pl->fuel.num_tanks > 0) {
 		Tank_handle_detach(pl);
+	    }
+	}
+	if (BIT(shot->type, OBJ_ASTEROID)) {
+	    int delta_dir = 0;
+	    if (*mine_dist > (shot->size == 1 ? 2 : 4) * BLOCK_SZ
+		&& *mine_dist < 8 * BLOCK_SZ
+		&& (delta_dir = (pl->dir
+				 - Wrap_findDir(shot->pos.x - pl->pos.x,
+						shot->pos.y - pl->pos.y))
+		    < shot->size * (RES / 10)
+		    || delta_dir > RES - shot->size * (RES / 10))) {
+		SET_BIT(pl->used, OBJ_SHOT);
 	    }
 	}
     }
@@ -2155,7 +2171,7 @@ static void Robot_default_play(int ind)
 
     my_data->robot_count--;
 
-    CLR_BIT(pl->used, OBJ_SHIELD | OBJ_CLOAKING_DEVICE | OBJ_LASER);
+    CLR_BIT(pl->used, OBJ_SHOT | OBJ_SHIELD | OBJ_CLOAKING_DEVICE | OBJ_LASER);
     if (BIT(pl->have, OBJ_EMERGENCY_SHIELD)
 	&& !BIT(pl->used, OBJ_EMERGENCY_SHIELD)) {
 	Emergency_shield(ind, 1);

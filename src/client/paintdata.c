@@ -1,4 +1,4 @@
-/* $Id: paintdata.c,v 5.2 2001/05/13 12:14:48 bertg Exp $
+/* $Id: paintdata.c,v 5.3 2001/05/14 13:07:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -95,6 +95,8 @@ vdecor_t	*vdecor_ptr;
 int		 num_vdecor, max_vdecor;
 wreckage_t	*wreckage_ptr;
 int		 num_wreckage, max_wreckage;
+asteroid_t	*asteroid_ptr;
+int		 num_asteroids, max_asteroids;
 
 long		time_left = -1;
 long		start_loops, end_loops;
@@ -750,6 +752,19 @@ int Handle_wreckage(int x, int y, int wrecktype, int size, int rotation)
     return 0;
 }
 
+int Handle_asteroid(int x, int y, int type, int size, int rotation)
+{
+    asteroid_t	t;
+
+    t.x = x;
+    t.y = y;
+    t.type = type;
+    t.size = size;
+    t.rotation = rotation;
+    STORE(asteroid_t, asteroid_ptr, num_asteroids, max_asteroids, t);
+    return 0;
+}
+
 int Handle_ecm(int x, int y, int size)
 {
     ecm_t	t;
@@ -961,6 +976,11 @@ void paintdataCleanup(void)
 	max_wreckage = 0;
 	free(wreckage_ptr);
 	wreckage_ptr = 0;
+    }
+    if (max_asteroids > 0 && asteroid_ptr) {
+	max_asteroids = 0;
+	free(asteroid_ptr);
+	asteroid_ptr = 0;
     }
 }
 

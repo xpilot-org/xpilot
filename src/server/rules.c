@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 5.2 2001/05/08 11:35:29 bertg Exp $
+/* $Id: rules.c,v 5.3 2001/05/14 13:07:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -154,6 +154,27 @@ void Tune_item_probs(void)
     }
 }
 
+void Tune_asteroid_prob(void)
+{
+    DFLOAT	max = maxAsteroidDensity * World.x * World.y;
+
+    if (World.asteroids.prob > 0) {
+	World.asteroids.chance = (int)(1.0
+			/ (World.asteroids.prob * World.x * World.y * FPS));
+	World.asteroids.chance = MAX(World.asteroids.chance, 1);
+    } else {
+	World.asteroids.chance = 0;
+    }
+    if (max > 0) {
+	if (max < 1) {
+	    World.asteroids.max = 1;
+	} else {
+	    World.asteroids.max = (int)max;
+	}
+    } else {
+	World.asteroids.max = 0;
+    }
+}
 
 /*
  * Postprocess a change command for the number of items per pack.
@@ -324,5 +345,8 @@ void Set_world_rules(void)
 	CLR_BIT(DEF_HAVE, OBJ_SHIELD);
 
     DEF_USED &= DEF_HAVE;
+
+    World.asteroids.num = 0;
+    Tune_asteroid_prob();
 }
 

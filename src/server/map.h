@@ -1,4 +1,4 @@
-/* $Id: map.h,v 5.1 2001/05/07 16:35:23 bertg Exp $
+/* $Id: map.h,v 5.2 2001/05/14 13:07:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -154,6 +154,13 @@ typedef struct {
     int		limit;		/* max number of elements per player/cannon. */
 } item_t;
 
+typedef struct {
+    DFLOAT	prob;		/* Probability [0..1] for asteroid to appear */
+    int		max;		/* Max on world at a given time */
+    int		num;		/* Number active right now */
+    int		chance;		/* Chance [0..127] for asteroid to appear */
+} asteroid_t;
+
 typedef enum { WORM_NORMAL, WORM_IN, WORM_OUT } wormType;
 
 typedef struct {
@@ -215,6 +222,8 @@ typedef struct {
     vector		**gravity;
 
     item_t		items[NUM_ITEMS];
+
+    asteroid_t		asteroids;
 
     team_t		teams[MAX_TEAMS];
 

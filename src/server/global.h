@@ -1,4 +1,4 @@
-/* $Id: global.h,v 5.3 2001/05/13 17:03:53 bertg Exp $
+/* $Id: global.h,v 5.4 2001/05/14 13:07:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -109,6 +109,7 @@ extern bool		itemsWallBounce;
 extern bool		missilesWallBounce;
 extern bool		sparksWallBounce;
 extern bool		debrisWallBounce;
+extern bool		asteroidsWallBounce;
 extern bool		cloakedExhaust;
 extern bool		cloakedShield;
 extern bool		ecmsReprogramMines;
@@ -175,6 +176,7 @@ extern DFLOAT		explosionKillScoreMult;
 extern DFLOAT		shoveKillScoreMult;
 extern DFLOAT		crashScoreMult;
 extern DFLOAT		mineScoreMult;
+extern bool		asteroidScoring;
 
 extern DFLOAT		destroyItemInCollisionProb;
 extern bool		updateScores;
@@ -203,6 +205,7 @@ extern bool		missilesOnRadar;
 extern bool		minesOnRadar;
 extern bool		nukesOnRadar;
 extern bool		treasuresOnRadar;
+extern bool		asteroidsOnRadar;
 extern bool 		identifyMines;
 extern bool		distinguishMissiles;
 extern int		maxMissilesPerPack;
@@ -213,6 +216,7 @@ extern bool		captureTheFlag;
 extern bool		treasureCollisionDestroys;
 extern bool		treasureCollisionMayKill;
 extern bool		wreckageCollisionMayKill;
+extern bool		asteroidCollisionMayKill;
 
 extern DFLOAT		ballConnectorSpringConstant;
 extern DFLOAT		ballConnectorDamping;
@@ -228,6 +232,7 @@ extern DFLOAT            rogueMineProb;
 extern DFLOAT		itemProbMult;
 extern DFLOAT		cannonItemProbMult;
 extern DFLOAT		maxItemDensity;
+extern DFLOAT		maxAsteroidDensity;
 extern int		itemConcentratorRadius;
 extern DFLOAT		itemConcentratorProb;
 extern DFLOAT		gameDuration;

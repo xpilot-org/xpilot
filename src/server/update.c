@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.2 2001/05/08 11:35:29 bertg Exp $
+/* $Id: update.c,v 5.3 2001/05/14 13:07:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -42,6 +42,7 @@
 #include "saudio.h"
 #include "objpos.h"
 #include "cannon.h"
+#include "asteroid.h"
 
 #define TURN_FUEL(acc)          (0.005*FUEL_SCALE_FACT*ABS(acc))
 #define TURN_SPARKS(tf)         (5+((tf)>>((FUEL_SCALE_BITS)-6)))
@@ -443,6 +444,16 @@ void Update_objects(void)
 	}
 
     /*
+     * Asteroids.
+     */
+    if (World.asteroids.num + (1 << (ASTEROID_MAX_SIZE - 1))
+	< World.asteroids.max
+	&& World.asteroids.chance > 0
+	&& (rfrac() * World.asteroids.chance) < 1.0f) {
+	Place_asteroid();
+    }
+
+    /*
      * Let the fuel stations regenerate some fuel.
      */
     if (NumPlayers > 0) {
@@ -484,7 +495,7 @@ void Update_objects(void)
 		Move_ball(i);
 	}
 
-	else if (BIT(obj->type, OBJ_WRECKAGE)) {
+	else if (BIT(obj->type, OBJ_WRECKAGE|OBJ_ASTEROID)) {
 	    obj->rotation =
 		(obj->rotation + (int) (obj->turnspeed * RES)) % RES;
 	}

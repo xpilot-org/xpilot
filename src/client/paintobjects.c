@@ -1,4 +1,4 @@
-/* $Id: paintobjects.c,v 5.1 2001/05/13 12:14:48 bertg Exp $
+/* $Id: paintobjects.c,v 5.2 2001/05/14 13:07:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -86,6 +86,21 @@ static int wreckageRawShapes[NUM_WRECKAGE_SHAPES][NUM_WRECKAGE_POINTS][2] = {
 
 
 position *wreckageShapes[NUM_WRECKAGE_SHAPES][NUM_WRECKAGE_POINTS];
+
+
+#define NUM_ASTEROID_SHAPES 2
+#define NUM_ASTEROID_POINTS 12
+
+
+static int asteroidRawShapes[NUM_ASTEROID_SHAPES][NUM_ASTEROID_POINTS][2] = {
+    { {-10,0}, {-7, 6}, {-2, 8}, { 0,10}, { 5, 8}, { 9, 4},
+      {10, 0}, { 7,-5}, { 6,-9}, {0,-10}, {-5,-7}, {-7,-5} },
+    { {-10,0}, {-8, 7}, {-4, 9}, { 0,10}, { 5, 7}, { 6, 3},
+      {10, 0}, { 9,-4}, { 7,-7}, {0,-10}, {-6,-9}, {-9,-7} },
+};
+
+
+position *asteroidShapes[NUM_ASTEROID_SHAPES][NUM_ASTEROID_POINTS];
 
 
 u_byte	debris_colors;		/* Number of debris intensities from server */
@@ -342,6 +357,29 @@ static void Paint_wreckages()
 	RELEASE(wreckage_ptr, num_wreckage, max_wreckage);
     }
 }
+
+
+static void Paint_asteroids()
+{
+    int		i, x, y;
+    int		type, size, rot;
+
+    if ( num_asteroids > 0 ) {
+	for (i = 0; i < num_asteroids; i++) {
+	    x = asteroid_ptr[i].x;
+	    y = asteroid_ptr[i].y;
+	    if (wrap(&x, &y)) {
+		type = (asteroid_ptr[i].type) % NUM_ASTEROID_SHAPES;
+		rot = asteroid_ptr[i].rotation;
+		size = asteroid_ptr[i].size;
+
+		Gui_paint_asteroid(x, y, type, rot, size);
+	    }
+
+	}
+	RELEASE(asteroid_ptr, num_asteroids, max_asteroids);
+    }
+}
 		    
 
 static void Paint_missiles()
@@ -455,6 +493,7 @@ void Paint_shots(void)
     Paint_debris(x_areas, y_areas, areas, max_);
 
     Paint_wreckages();
+    Paint_asteroids();
 
     for (i = 0; i < max_; i++) {
 	t_ = i + DEBRIS_TYPES;
@@ -665,3 +704,38 @@ int Init_wreckage()
     return 0;
 }
 
+
+int Init_asteroids()
+{
+    int		shp, i;
+    size_t	point_size;
+    size_t	total_size;
+    char	*dynmem;
+
+    /*
+     * Allocate memory for all the asteroid points.
+     */
+    point_size = sizeof(position) * RES;
+    total_size = point_size * NUM_ASTEROID_POINTS * NUM_ASTEROID_SHAPES;
+    if ((dynmem = (char *) malloc(total_size)) == NULL) {
+	error("Not enough memory for asteroid shapes");
+	return -1;
+    }
+
+    /*
+     * For each asteroid-shape rotate all points.
+     */
+    for ( shp = 0; shp < NUM_ASTEROID_SHAPES; shp++ ) {
+	for ( i = 0; i < NUM_ASTEROID_POINTS; i++ ) {
+	    extern void Rotate_point(position pt[RES]);
+
+	    asteroidShapes[shp][i] = (position *) dynmem;
+	    dynmem += point_size;
+	    asteroidShapes[shp][i][0].x = asteroidRawShapes[shp][i][0];
+	    asteroidShapes[shp][i][0].y = asteroidRawShapes[shp][i][1];
+	    Rotate_point( &asteroidShapes[shp][i][0] );
+	}
+    }
+
+    return 0;
+}

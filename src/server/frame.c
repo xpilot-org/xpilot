@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.5 2001/05/13 17:01:45 bertg Exp $
+/* $Id: frame.c,v 5.6 2001/05/14 13:07:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -619,6 +619,11 @@ static void Frame_shots(int conn, int ind)
 	    }
 	    break;
 
+	case OBJ_ASTEROID:
+	    Send_asteroid(conn, x, y,
+			  (u_byte)shot->info, shot->size, shot->rotation);
+	    break;
+
 	case OBJ_SHOT:
 	    if (BIT(World.rules->mode, TEAM_PLAY)
 		&& teamImmunity
@@ -922,6 +927,8 @@ static void Frame_radar(int conn, int ind)
     }
     if (treasuresOnRadar)
 	mask |= OBJ_BALL;
+    if (asteroidsOnRadar)
+	mask |= OBJ_ASTEROID;
 
     if (mask) {
 	for (i = 0; i < NumObjs; i++) {
@@ -943,6 +950,8 @@ static void Frame_radar(int conn, int ind)
 		    continue;
 	    } else if (BIT(shot->type, OBJ_BALL)) {
 		s = 2;
+	    } else if (BIT(shot->type, OBJ_ASTEROID)) {
+		s = shot->size + 1;
 	    } else {
 		if (!missilesOnRadar && !shownuke)
 		    continue;

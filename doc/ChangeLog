@@ -115,6 +115,40 @@ the player was moving or headed.
 
 Fixed bug which caused lowering of number of robots not to work.
 
+Guido Koopman submitted a really nice patch which implements asteroids:
+    - a new object type: asteroid
+    - version magic number has been increased to 4400 (was 4300)
+    - there are currently only two shapes for asteroids, but more
+      can easily be added.
+    - sounds for asteroids: asteroid_hit and asteroid_break
+    - a new packet type: PKT_ASTEROID (number 80)
+    - two new files in src/server/: asteroid.[ch]
+    - constants like mass, size etc. are #defined in asteroid.h
+    - points are awarded for hitting asteroids with balls
+    - four new server options:
+      option name:              description:                    default:
+      asteroidsWallBounce       Do asteroids bounce off walls?  true
+      asteroidCollisionMayKill  Are asteroids deadly?           true
+      asteroidsOnRadar          Are asteroids visible on radar? false
+      asteroidScoring           Points for shooting asteroids?  false
+      asteroidProb              Asteroid create probability     5e-7
+      maxAsteroidDensity        Max. [0.0-1.0] asteroid density 0
+
+    Behavior of asteroids:
+    Asteroids are created with a random size from 1 to the maximum size (4).
+    Bigger asteroids can take more hits before breaking than smaller ones.
+    Asteroids size 1 can take no hits (are destroyed when hit).
+    When an asteroid breaks, two asteroids of size N - 1 are created, plus
+    some debris and wreckage.
+    If asteroidScoring is on, one point is awarded per asteroid broken (or
+    destroyed for size 1), up to a maximum of 101 points. This is the same
+    as for cannons.
+    Clients with versions less than 4400 are not sent the asteroid objects,
+    although they can still see them on the radar if asteroidsOnRadar is on.
+
+Asteroids still need more work.
+
+
 ===============================================================================
 
 This is a summary of changes of release 4.3.2 compared to release 4.3.1.
@@ -4267,6 +4301,6 @@ Changes in 3.0.5 compared to 3.0.4:
 * Several other small bug fixes
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.11 2001/05/14 09:13:42 bertg Exp $
+==== $Id: ChangeLog,v 5.12 2001/05/14 13:07:03 bertg Exp $
 ===============================================================================
 
