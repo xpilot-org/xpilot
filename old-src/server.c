@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.2 1993/03/09 21:51:20 bjoerns Exp $
+/* $Id: server.c,v 1.3 1993/03/09 23:00:23 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -30,7 +30,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.2 1993/03/09 21:51:20 bjoerns Exp $";
+    "@(#)$Id: server.c,v 1.3 1993/03/09 23:00:23 bjoerns Exp $";
 #endif
 
 
@@ -506,7 +506,7 @@ bool Check_new_players(void)
 	printf("%s asked for info about current game.\n", r->realname);
 #endif
 	sprintf(s->str,
-		"\nSERVER VERSION...: %s\n"
+		"SERVER VERSION...: %s\n"
 		"STARTED BY.......: %s\n"
 		"STATUS...........: %s\n"
 		"MAX SPEED........: %d frames per second\n"
@@ -517,7 +517,7 @@ bool Check_new_players(void)
 		Server.name,
 		lock && Shutdown == -1 ? "locked" :
 		!lock && Shutdown != -1 ? "shutting down" :
-		lock && Shutdown != -1 ? "locked and shutting down" : "clear",
+		lock && Shutdown != -1 ? "locked and shutting down" : "ok",
 		FPS,
 		World.x, World.y, World.name, World.author,
 		NumPlayers, World.NumBases);

@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 1.3 1993/03/09 21:58:38 bjoerns Exp $
+/* $Id: xpilot.c,v 1.4 1993/03/09 23:00:24 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -32,7 +32,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 1.3 1993/03/09 21:58:38 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 1.4 1993/03/09 23:00:24 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -199,7 +199,7 @@ bool Connect_to_server(void)
 	    exit (-1);
 	}
 
-	printf("Server on %s. Enter command> ", he->h_name);
+	printf("*** Server on %s. Enter command> ", he->h_name);
 
 	gets(str);
 	c = str[0];
@@ -336,8 +336,17 @@ bool Connect_to_server(void)
 	 * Get reply message.  If we failed, return false (next server).
 	 */
 	if ((len = Get_reply_message(&reply)) < sizeof(core_pack_t)) {
-	    error("Could not get any answer from server (pack length %d)", len);
+	    error("No answer from server (packet length %d)", len);
 	    return (false);
+	}
+
+	/*
+	 * Did the reply include a string?
+	 */
+	if (len > sizeof(core_pack_t) && (!auto_connect || list_servers)) {
+	    if (list_servers)
+		printf("SERVER HOST.......: %s", server_host);
+	    printf("%s", reply.str);
 	}
 
 	/*
@@ -352,15 +361,15 @@ bool Connect_to_server(void)
 	    switch (req.core.type) {
 	    case SHUTDOWN_pack:
 		if (ntohl(req.command.arg_int) == 0)
-		    puts("Shutdown stopped.");
+		    puts("*** Shutdown stopped.");
 		else
-		    puts("Shutdown initiated.");
+		    puts("*** Shutdown initiated.");
 		break;
 	    case ENTER_GAME_pack:
-		puts("You have entered the game.");
+		puts("*** You have entered the game.");
 		break;
 	    default:
-		puts("Operation successful.");
+		puts("*** Operation successful.");
 		break;
 	    }
 	    break;
@@ -410,13 +419,6 @@ bool Connect_to_server(void)
 	default:
 	    error("Wrong status '%d'", reply.status);
 	    break;
-	}
-
-	/*
-	 * Did the reply include a string?
-	 */
-	if (len > sizeof(core_pack_t) && (!auto_connect || list_servers)) {
-	    puts(reply.str);
 	}
 
 	if (list_servers)	/* If listing servers, go to next one */
@@ -541,10 +543,12 @@ int main(int argc, char *argv[])
 	}
 	if (strcmp(argv[i], "-team") == 0) {
 	    team = atoi(argv[++i]);
-	    if (team > 9)
-		team = 9;
-	    if (team < 0)
-		team = 0;
+	    if (team != TEAM_NOT_SET) {
+		if (team > 9)
+		    team = 9;
+		else if (team < 0)
+		    team = 0;
+	    }
 	    continue;
 	}
 	if (strcmp(argv[i], "-list") == 0) {
@@ -611,51 +615,13 @@ int main(int argc, char *argv[])
 	    connected = Connect_to_server();
 
     } else {				/* Search after servers... */
-#ifndef MANUAL_BROADCASTS
 	SetTimeout(4, 0);
-	Query_all(socket_c, SERVER_PORT,
-		  (char *)&req, sizeof(contact_pack_t));
-#else
-	/* NOTE: Very crude.
-	 *
-	 * Got the IP address of name-server with the last part deleted, i.e.
-	 *	129.242.16.110	  =>   129.242.16.
-	 * Then search through all the machines in the 129.242.16 domain.
-	 */
-	SetTimeout(15, 0);
-
-	D( printf("Sending packet to:\n"); );
-	for (i=1; i<255; i++) {
-	    sprintf(server_host, "%s%d", base_addr, i);
-	    D( printf("%s\t", server_host); );
-	    while (DgramSend(socket_c, server_host, SERVER_PORT, (char *)&req,
-			     sizeof(contact_pack_t)) < sizeof(contact_pack_t))
-		    sleep(1);
+	if (Query_all(socket_c, SERVER_PORT,
+		  (char *)&req, sizeof(contact_pack_t)) == -1) {
+	    error("Couldn't send query packets");
+	    exit(1);
 	}
-
 	D( printf("\n"); );
-
-
-	/* Hard coded search domains. */
-#ifdef	UIT
-	strcpy(base_addr, "129.242.16.");
-	for (i=1;  i<255; i++) {
-	    sprintf(server_host, "%s%d", base_addr, i);
-	    while (DgramSend(socket_c, server_host, DEFAULT_PORT, (char *)&req,
-			     sizeof(Pack)) == -1)
-		sleep(1);
-	}
-#endif
-#ifdef	CC
-	strcpy(base_addr, "129.242.6.");
-	for (i=1;  i<255; i++) {
-	    sprintf(server_host, "%s%d", base_addr, i);
-	    while (DgramSend(socket_c, server_host, DEFAULT_PORT, (char *)&req,
-			     sizeof(Pack)) == -1)
-		sleep(1);
-	}
-#endif
-#endif	/* MANUAL_BROADCASTS */
 
 	/*
 	 * Wait for answer.
@@ -697,6 +663,81 @@ int Enable_broadcast(int sockfd)
 
 
 /*
+ * Query all hosts on a subnet one after another.
+ * This should be avoided as much as possible.
+ * It may cause network congestion and therefore fail,
+ * because UDP is unreliable.
+ * We only allow this horrible kludge for subnets with 8 or less
+ * bits in the host part of the subnet mask.
+ * Subnets with irregular subnet bits are properly handled (I hope).
+ */
+int Query_subnet(int sockfd,
+		 struct sockaddr_in *host_addr,
+		 struct sockaddr_in *mask_addr,
+		 char *msg,
+		 int msglen)
+{
+    int i, nbits, max;
+    unsigned long bit, mask, dest, host, hostmask, hostbits[256];
+    struct sockaddr_in addr;
+
+    addr = *host_addr;
+    host = ntohl(host_addr->sin_addr.s_addr);
+    mask = ntohl(mask_addr->sin_addr.s_addr);
+    memset ((void *)hostbits, 0, sizeof hostbits);
+    nbits = 0;
+    hostmask = 0;
+
+    /*
+     * It is assumed that an unsigned long has 32 or more (64) bits.
+     */
+    for (bit = 1; (bit & 0xffffffff) != 0; bit <<= 1) {
+	if ((mask & bit) != 0) {
+	    continue;
+	}
+	if (nbits >= 8) {
+	    /* break; ? */
+	    error("too many host bits in subnet mask");
+	    return (-1);
+	}
+	hostmask |= bit;
+	for (i = (1 << nbits); i < 256; i++) {
+	    if ((i & (1 << nbits)) != 0) {
+		hostbits[i] |= bit;
+	    }
+	}
+	nbits++;
+    }
+    if (nbits < 2) {
+	error("malformed subnet mask");
+	return (-1);
+    }
+
+    /*
+     * The first and the last address are reserved for the subnet.
+     * So, for an 8 bit host part only 254 hosts are tried, not 256.
+     */
+    max = (1 << nbits) - 2;
+    for (i=1; i <= max; i++) {
+	dest = (host & ~hostmask) | hostbits[i];
+	addr.sin_addr.s_addr = htonl(dest);
+	sendto(sockfd, msg, msglen, 0,
+	       (struct sockaddr *)&addr, sizeof(addr));
+	D( printf("sendto %s/%d\n",
+		  inet_ntoa(addr.sin_addr), ntohs(addr.sin_port)); );
+	/*
+	 * Imagine a server responding to our query while we
+	 * are still transmitting packets for non-existing servers
+	 * and the server packet colliding with one of our packets.
+	 */
+	usleep(10000);
+    }
+
+    return 0;
+}
+
+
+/*
  * Send a datagram on all network interfaces of the local host.  Return the
  * number of packets succesfully transmitted.  Note: broadcasting does not
  * automatically reach the localhost too.  But the loopback interface will
@@ -704,54 +745,48 @@ int Enable_broadcast(int sockfd)
  */
 int Query_all(int sockfd, int port, char *msg, int msglen)
 {
-    int         fd,
-                len,
-                ifflags,
-                count = 0;
-    struct sockaddr_in addr,
-                mask;
-    struct ifconf ifconf;
-    struct ifreq *ifreqp,
-                ifreq,
-                ifbuf[MAX_INTERFACE];
+    int         	fd, len, ifflags, count = 0;
+    struct sockaddr_in	addr, mask;
+    struct ifconf	ifconf;
+    struct ifreq	*ifreqp, ifreq, ifbuf[MAX_INTERFACE];
 
     /*
      * Broadcasting on a socket MUST be explicitly enabled.  This seems to be
      * insider information.  8-!
      */
     if (Enable_broadcast(sockfd) == -1) {
-	perror("set broadcast");
-	exit(1);
+	error("set broadcast");
+	return (-1);
     }
 
     /*
      * Create an unbound datagram socket.  Only used for ioctls.
      */
     if ((fd = socket(AF_INET, SOCK_DGRAM, PF_UNSPEC)) == -1) {
-	perror("socket");
-	exit(1);
+	error("socket");
+	return (-1);
     }
 
     /*
      * Get names and address of all local network interfaces.
      */
-    ifconf.ifc_len = sizeof ifbuf;
-    ifconf.ifc_buf = (caddr_t) ifbuf;
-    memset((void *)ifbuf, 0, sizeof ifbuf);
+    ifconf.ifc_len = sizeof(ifbuf);
+    ifconf.ifc_buf = (caddr_t)ifbuf;
+    memset((void *)ifbuf, 0, sizeof(ifbuf));
 
     if (ioctl(fd, SIOCGIFCONF, (char *)&ifconf) == -1) {
-	perror("ioctl SIOCGIFCONF");
-	exit(1);
+	error("ioctl SIOCGIFCONF");
+	close(fd);
+	return (-1);
     }
     for (len = 0; len + sizeof(struct ifreq) <= ifconf.ifc_len;) {
 	ifreqp = (struct ifreq *)&ifconf.ifc_buf[len];
 
 	D( printf("interface name %s\n", ifreqp->ifr_name); );
 	D( printf("\taddress family %d\n", ifreqp->ifr_addr.sa_family); );
+
 	len += sizeof(struct ifreq);
-
 #if BSD >= 199006 || HAVE_SA_LEN
-
 	/*
 	 * Recent TCP/IP implementations have a sa_len member in the socket
 	 * address structure in order to support protocol families that have
@@ -763,7 +798,6 @@ int Query_all(int sockfd, int port, char *msg, int msglen)
 		      ifreqp->ifr_addr.sa_len - sizeof(ifreqp->ifr_addr)); );
 	}
 #endif
-
 	if (ifreqp->ifr_addr.sa_family != AF_INET) {
 	    /*
 	     * Not supported.
@@ -777,10 +811,13 @@ int Query_all(int sockfd, int port, char *msg, int msglen)
 	 */
 	addr = *(struct sockaddr_in *)&ifreqp->ifr_addr;
 	D( printf("\taddress %s\n", inet_ntoa(addr.sin_addr)); );
+
+	/*
+	 * Get interface flags.
+	 */
 	ifreq = *ifreqp;
 	if (ioctl(fd, SIOCGIFFLAGS, (char *)&ifreq) == -1) {
-	    perror("ioctl SIOCGIFFLAGS");
-
+	    error("ioctl SIOCGIFFLAGS");
 	    continue;
 	}
 	ifflags = ifreq.ifr_flags;
@@ -794,11 +831,14 @@ int Query_all(int sockfd, int port, char *msg, int msglen)
 
 	if ((ifflags & IFF_LOOPBACK) != 0) {
 	    D( printf("\tloopback interface\n"); );
+	    /*
+	     * Nothing to do.
+	     */ 
 	} else if ((ifflags & IFF_POINTOPOINT) != 0) {
 	    D( printf("\tpoint-to-point interface\n"); );
 	    ifreq = *ifreqp;
 	    if (ioctl(fd, SIOCGIFDSTADDR, (char *)&ifreq) == -1) {
-		perror("ioctl SIOCGIFDSTADDR");
+		error("ioctl SIOCGIFDSTADDR");
 		continue;
 	    }
 	    addr = *(struct sockaddr_in *)&ifreq.ifr_addr;
@@ -807,41 +847,68 @@ int Query_all(int sockfd, int port, char *msg, int msglen)
 	    D( printf("\tbroadcast interface\n"); );
 	    ifreq = *ifreqp;
 	    if (ioctl(fd, SIOCGIFBRDADDR, (char *)&ifreq) == -1) {
-		perror("ioctl SIOCGIFBRDADDR");
+		error("ioctl SIOCGIFBRDADDR");
 		continue;
 	    }
 	    addr = *(struct sockaddr_in *)&ifreq.ifr_addr;
 	    D( printf("\tbroadcast address %s\n", inet_ntoa(addr.sin_addr)); );
 	} else {
+	    /*
+	     * Huh?  It's not a loopback and not a point-to-point
+	     * and it doesn't have a broadcast address???
+	     * Something must be rotten here...
+	     */
+	}
+
+	if ((ifflags & (IFF_LOOPBACK|IFF_POINTOPOINT|IFF_BROADCAST)) != 0) {
+	    /*
+	     * Well, we have an address (at last).
+	     */
+	    addr.sin_port = htons(port);
+	    if (sendto(sockfd, msg, msglen, 0,
+		       (struct sockaddr *)&addr, sizeof addr) == msglen) {
+		D(printf("\tsendto %s/%d\n", inet_ntoa(addr.sin_addr), port););
+		/*
+		 * Success!
+		 */
+		count++;
+		continue;
+	    }
 
 	    /*
-	     * Huh? It's not a loopback and not a point-to-point and it doesn't
-	     * have a broadcast address??? Something must be rotten here...
+	     * Failure.
 	     */
-	    ifreq = *ifreqp;
-	    if (ioctl(fd, SIOCGIFNETMASK, (char *)&ifreq) == -1) {
-		perror("ioctl SIOCGIFNETMASK");
+	    error("sendto %s/%d failed", inet_ntoa(addr.sin_addr), port);
+
+	    if ((ifflags & (IFF_LOOPBACK|IFF_POINTOPOINT|IFF_BROADCAST))
+		!= IFF_BROADCAST) {
+		/*
+		 * It wasn't the broadcasting that failed.
+		 */
+		continue;
 	    }
-	    mask = *(struct sockaddr_in *)&ifreq.ifr_addr;
-	    D( printf("\tmask %s\n", inet_ntoa(mask.sin_addr)); );
-	    printf("unknown interface type (%s,%s,0x%08x,0x%x)\n",
-		   ifreqp->ifr_name, inet_ntoa(addr.sin_addr),
-		       ntohl(mask.sin_addr.s_addr), ifflags);
-	    continue;
+	    
+	    /*
+	     * Broadcasting failed.
+	     * Try it in a different (kludgy) manner.
+	     */
 	}
 
 	/*
-	 * Well, we have an address (at last).
+	 * Get the netmask for this interface.
 	 */
-	addr.sin_port = htons(port);
-	if (sendto(sockfd, msg, msglen, 0,
-		   (struct sockaddr *)&addr, sizeof addr) != msglen) {
-
-	    error("sendto %s/%d", inet_ntoa(addr.sin_addr), port);
-	    continue;		/* ?? (socket may be bad) */
+	ifreq = *ifreqp;
+	if (ioctl(fd, SIOCGIFNETMASK, (char *)&ifreq) == -1) {
+	    error("ioctl SIOCGIFNETMASK");
+	    continue;
 	}
-	D( printf("\tsendto %s/%d\n", inet_ntoa(addr.sin_addr), port); );
-	count++;
+	mask = *(struct sockaddr_in *)&ifreq.ifr_addr;
+	D( printf("\tmask %s\n", inet_ntoa(mask.sin_addr)); );
+
+	addr.sin_port = htons(port);
+	if (Query_subnet(sockfd, &addr, &mask, msg, msglen) != -1) {
+	    count++;
+	}
     }
 
     close(fd);
