@@ -4,7 +4,7 @@
 .\"
 .TH XPILOT 6 "Requires UDP and X11"
 .ds )H GNU Public License 2.0 applies
-.ds ]W XPilot 4.5.4beta: Jun 16, 2002
+.ds ]W XPilot 4.5.4: Jul 15, 2002
 .if n .ad l	\" If nroff formatter, adjust left margin only
 .if t .ad b	\" If troff formatter, adjust both margins
 
@@ -1579,7 +1579,7 @@ the following information:
 .TP
 \(bu Which Xresources you're using.
 .TP
-\(bu The full version of xpilot, i.e., 4.5.4beta
+\(bu The full version of xpilot, i.e., 4.5.4
 .TP
 \(bu What the bug looks like (symptoms)
 .TP
