@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.15 2001/07/01 15:31:01 gkoopman Exp $
+/* $Id: player.c,v 5.16 2001/07/01 15:38:49 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1688,7 +1688,7 @@ void Delete_player(int ind)
 	    else if (BIT(obj->type, OBJ_BALL)) {
 		ballobject *ball = BALL_PTR(obj);
 		if (ball->owner == id) {
-		    BALL_PTR(obj)->owner = NO_ID;
+		    ball->owner = NO_ID;
 		}
 	    }
 	}
