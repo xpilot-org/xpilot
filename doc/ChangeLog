@@ -97,6 +97,8 @@ Guido Koopman submitted a patch:
     - robots can declare war when killed by a ball.
     - small changes in the client to paint treasures without team correctly.
 
+Fixed the saving of recordings to use the proper window dimensions.
+
 ===============================================================================
 
 This is a summary of changes of release 4.3.2 compared to release 4.3.1.
@@ -4249,6 +4251,6 @@ Changes in 3.0.5 compared to 3.0.4:
 * Several other small bug fixes
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.8 2001/05/11 09:29:51 dik Exp $
+==== $Id: ChangeLog,v 5.9 2001/05/12 18:28:04 bertg Exp $
 ===============================================================================
 
