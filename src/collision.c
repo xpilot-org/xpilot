@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 3.4 1993/06/19 21:41:33 kenrsc Exp $
+/* $Id: collision.c,v 3.5 1993/06/20 00:16:59 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.4 1993/06/19 21:41:33 kenrsc Exp $";
+    "@(#)$Id: collision.c,v 3.5 1993/06/20 00:16:59 kenrsc Exp $";
 #endif
 
 #define in_range(o1, o2, r)	\
@@ -228,7 +228,7 @@ static void PlayerCollision(int max_objs)
 				SCORE(j, -sc, 
 				      (int) Players[j]->pos.x/BLOCK_SZ, 
 				      (int) Players[j]->pos.y/BLOCK_SZ,
-				      Players[j]->name);
+				      pl->name);
 			    }
 			    Set_message(msg);
 			} else {
@@ -242,7 +242,7 @@ static void PlayerCollision(int max_objs)
 				SCORE(j, -sc, 
 				      (int) Players[j]->pos.x/BLOCK_SZ, 
 				      (int) Players[j]->pos.y/BLOCK_SZ,
-				      Players[j]->name);
+				      pl->name);
 				Set_message(msg);
 			    }
 			}
@@ -677,7 +677,7 @@ static void PlayerObjectCollision(int i, int max_objs)
 		SCORE(i, -sc,
 		      (int) Players[i]->pos.x/BLOCK_SZ, 
 		      (int) Players[i]->pos.y/BLOCK_SZ,
-		      Players[i]->name);
+		      pl->name);
 	    }
 	    Set_message(msg);
 	    break;
@@ -761,7 +761,7 @@ static void PlayerObjectCollision(int i, int max_objs)
 		if (obj->id == -1) {
 		    sprintf(msg, "%s was shot down from behind.", pl->name);
 		    SCORE(i, PTS_PR_PL_SHOT, (int) pl->pos.x/BLOCK_SZ,
-			  (int) pl->pos.y/BLOCK_SZ, pl->name);
+			  (int) pl->pos.y/BLOCK_SZ, "n/a");
 		    killer = i;
 		} else {
 		    sprintf(msg, "%s was shot down by %s.", pl->name,
@@ -772,13 +772,14 @@ static void PlayerObjectCollision(int i, int max_objs)
 			strcat(msg, "  How strange!");
 			SCORE(i, PTS_PR_PL_SHOT,
 			      (int) pl->pos.x/BLOCK_SZ, 
-			      (int) pl->pos.y/BLOCK_SZ, pl->name);
+			      (int) pl->pos.y/BLOCK_SZ, 
+			      Players[killer]->name);
 		    } else {
 			sc = Rate(Players[killer]->score, pl->score);
 			SCORE(killer, sc, (int) pl->pos.x/BLOCK_SZ,
 			      (int) pl->pos.y/BLOCK_SZ, pl->name);
 			SCORE(i, -sc, (int) pl->pos.x/BLOCK_SZ, 
-			      (int) pl->pos.y/BLOCK_SZ, pl->name);
+			      (int) pl->pos.y/BLOCK_SZ, Players[killer]->name);
 		    }
 		}
 		Set_message(msg);
@@ -811,7 +812,7 @@ static void PlayerObjectCollision(int i, int max_objs)
 		Set_message(msg);
 		SCORE(i, -Rate(CANNON_RATING, pl->score)/4,
 		      (int) pl->pos.x/BLOCK_SZ, 
-		      (int) pl->pos.y/BLOCK_SZ, pl->name);
+		      (int) pl->pos.y/BLOCK_SZ, "Cannon");
 		break;
 	    default:
 		break;
