@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.3 1993/03/11 23:40:30 bjoerns Exp $
+/* $Id: play.c,v 1.4 1993/03/15 19:33:52 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.3 1993/03/11 23:40:30 bjoerns Exp $";
+    "@(#)$Id: play.c,v 1.4 1993/03/15 19:33:52 kenrsc Exp $";
 #endif
 
 
@@ -468,6 +468,7 @@ void Make_ball(int ind, double x, double y)
   ball->type = OBJ_BALL;
   ball->color = WHITE;
   ball->new_info = pl->treasure;
+  ball->count = -1;
   NumObjs++;
 }
 
@@ -542,7 +543,7 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
 	    shot->mass = MISSILE_MASS;
 	    shot->life = MISSILE_LIFETIME;
 	    shot->max_speed = SMART_SHOT_MAX_SPEED;
-	    shot->count=0;
+	    shot->count = 0;
 	    shot->turnspeed = SMART_TURNSPEED;
 	    shot->info = lock;
 	    Add_fuel(&(pl->fuel), ED_SMART_SHOT);
@@ -600,9 +601,14 @@ void Delete_shot(int ind)
     case OBJ_DEBRIS:
 	break;
     case OBJ_BALL:
-	Explode_object(shot->prevpos.x, shot->prevpos.y, 0, RES, 300);
+	if (shot->count < 0) {
+	    Explode_object(shot->prevpos.x, shot->prevpos.y, 0, RES, 300);
+	    World.treasures[shot->new_info].have = true;
+	    World.block
+		[World.treasures[shot->new_info].pos.x]
+		[World.treasures[shot->new_info].pos.y] = TREASURE;
+	}
 	CLR_BIT(Players[ GetInd[shot->id] ]->have, OBJ_BALL);
-	World.treasures[shot->new_info].have = true;
 	World.treasures[shot->new_info].id = -1;
 	break;
 	/* Shots related to a player. */

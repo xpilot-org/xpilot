@@ -1,4 +1,4 @@
-/* $Id: update.c,v 1.5 1993/03/12 02:06:41 bjoerns Exp $
+/* $Id: update.c,v 1.6 1993/03/15 19:33:54 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 1.5 1993/03/12 02:06:41 bjoerns Exp $";
+    "@(#)$Id: update.c,v 1.6 1993/03/15 19:33:54 kenrsc Exp $";
 #endif
 
 
@@ -464,8 +464,8 @@ void Update_objects(void)
     }
 
     for (i=0; i<World.NumWormholes; i++)
-       if(World.wormHoles[i].countdown)
-          --World.wormHoles[i].countdown;
+       if (World.wormHoles[i].countdown)
+	   --World.wormHoles[i].countdown;
 	    
     for (i = 0; i < NumPlayers; i++) {
 	Players[i]->updateVisibility = 0;

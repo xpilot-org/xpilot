@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.5 1993/03/12 02:06:28 bjoerns Exp $
+/* $Id: draw.c,v 1.6 1993/03/15 19:33:47 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.5 1993/03/12 02:06:28 bjoerns Exp $";
+    "@(#)$Id: draw.c,v 1.6 1993/03/15 19:33:47 kenrsc Exp $";
 #endif
 
 
@@ -1429,14 +1429,50 @@ void Draw_world(int draw, int data)
 		    if ((World.treasures[i].pos.x == xi) 
 			&& (World.treasures[i].pos.y == yi)) {
 			if (World.treasures[i].have == true) {
+			    if (pl->team == World.treasures[i].team)
+				XSetForeground(dr->disp, dr->gc, 
+					       dr->colors[BLUE].pixel);
+			    else
+				XSetForeground(dr->disp, dr->gc, 
+					       dr->colors[RED].pixel);
+			    XDrawLine(dr->disp, dr->p_draw, dr->gc,
+				      X(data, x),Y(data, y),
+				      X(data, x),Y(data, y + BLOCK_SZ/2));
+			    XDrawLine(dr->disp, dr->p_draw, dr->gc,
+				      X(data, x + BLOCK_SZ),Y(data, y),
+				      X(data, x + BLOCK_SZ),
+				      Y(data, y + BLOCK_SZ/2));
+			    XDrawArc(dr->disp, dr->p_draw, dr->gc,
+				     X(data, x),
+				     Y(data, y + BLOCK_SZ),
+				     BLOCK_SZ, BLOCK_SZ, 0, 64*180);
 			    XSetForeground(dr->disp, dr->gc, 
 					   dr->colors[WHITE].pixel);
 			    XDrawArc(dr->disp, dr->p_draw, dr->gc,
 				     X(data, x + BLOCK_SZ / 2) - 10,
 				     Y(data, y + 10) - 10,
 				     20, 20, 0, 64*360);
+			    {
+				char *s = "x"; s[0]
+				    = '0' + World.treasures[i].team;
+				XDrawString(dr->disp, dr->p_draw, dr->gc,
+					    X(data, x),Y(data, y), s, 1);
+			    }
+
+			    if (World.treasures[i].count > 0) {
+				if (World.treasures[i].count <=
+				    World.diagonal * BLOCK_SZ) {
+				    int	radius = World.treasures[i].count+=4;
+
+				    XDrawArc(dr->disp, dr->p_draw, dr->gc,
+					     X(data, x - radius/2),
+					     Y(data, y + radius/2),
+					     radius, radius,
+					     0, 64*460);
+				}
+			    }
 			    XSetForeground(dr->disp, dr->gc, 
-					   dr->colors[BLUE].pixel);    
+					   dr->colors[BLUE].pixel);
 			}
 		    }		    
 		break;

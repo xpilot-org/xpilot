@@ -1,4 +1,4 @@
-/* $Id: map.h,v 1.6 1993/03/12 20:40:14 bjoerns Exp $
+/* $Id: map.h,v 1.7 1993/03/15 19:33:50 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -24,7 +24,7 @@
 #  define DEFAULT_MAP		"newcontinent.map"
 #endif
 
-#define MAX_CHECKS		('Z'-'A'+1)
+#define MAX_CHECKS		26
 
 #define SPACE			0
 #define BASE			1
@@ -109,6 +109,7 @@ typedef struct {
     ipos	pos;
     bool	have;
     u_short	team;
+    u_short 	count;
     int		id;		/* Which player has attached to the ball */
 } treasure_t;
 
@@ -122,6 +123,8 @@ typedef struct {
     vector	**gravity;
 
     item_t	items[NUM_ITEMS];
+
+    int		diagonal;
 
     int		NumBases;
     base_t	*base;

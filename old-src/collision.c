@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.5 1993/03/12 20:40:09 bjoerns Exp $
+/* $Id: collision.c,v 1.6 1993/03/15 19:33:46 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.5 1993/03/12 20:40:09 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 1.6 1993/03/15 19:33:46 kenrsc Exp $";
 #endif
 
 #define in_range(o1, o2, r)	( \
@@ -62,10 +62,12 @@ void Check_collision(void)
 	int wrapped = Obj[i]->wrapped;
 	int start;
 
+	x = (int)Obj[i]->pos.x / BLOCK_SZ;
+	y = (int)Obj[i]->pos.y / BLOCK_SZ;
 	sx = (int)(Obj[i]->prevpos.x / BLOCK_SZ);
 	sy = (int)(Obj[i]->prevpos.y / BLOCK_SZ);
-	dx = (int)(Obj[i]->pos.x / BLOCK_SZ) - sx;
-	dy = (int)(Obj[i]->pos.y / BLOCK_SZ) - sy;
+	dx = x - sx;
+	dy = y - sy;
 
 	if (dx == 0 && dy == 0) {
 	    if (placed) {
@@ -233,6 +235,9 @@ void Check_collision(void)
 	
 		    World.treasures[pl->treasure].have = false;
 		    World.treasures[pl->treasure].id = -1;
+		    World.block
+			[World.treasures[pl->treasure].pos.x]
+			[World.treasures[pl->treasure].pos.y] = SPACE;
 		    SET_BIT(pl->have, OBJ_BALL);
 		    Make_ball(i, 
 			      (World.treasures[pl->treasure].pos.x
@@ -534,6 +539,21 @@ void Check_collision(void)
 			    }
 			}
 			break;
+		    case TREASURE:
+			{
+			    int t;
+
+			    for(t = 0; t < World.NumTreasures; t++) {
+				if ((World.treasures[t].pos.x == x) &&
+				    (World.treasures[t].pos.y == y) &&
+				    (World.treasures[t].have == true))
+				    SET_BIT(pl->status, KILLED);
+				if (pl->robot_mode != RM_OBJECT) {
+				    SCORE(i, -Rate(WALL_RATING, pl->score));
+				}
+			    }
+			}
+			break;
 		    case REC_LU:
 			if ((((int)(pl->pos.x
 				    +ships[pl->dir].pts[j].x))
@@ -674,7 +694,6 @@ static bool WallCollide(object *obj, int x, int y,
     player *pl;
     int t, killer;
 
-    
     if (x < 0 || x >= World.x || y < 0 || y >= World.y)
 	obj->life = 0;
     else {
@@ -684,7 +703,24 @@ static bool WallCollide(object *obj, int x, int y,
 	if (type == SPACE || type == BASE)
 	    ;
 	/* Simple and almost as common, so compute second... */
-	else if (type == FUEL || type == FILLED || type == FILLED_NO_DRAW)
+	else if (type == TREASURE) {
+	    if (obj->type == OBJ_BALL) {
+		int t;
+		for (t = 0; t < World.NumTreasures; t++) {
+		    if ((World.treasures[t].pos.x == x) &&
+			(World.treasures[t].pos.y == y) &&
+			(World.treasures[t].have == true) &&
+			(World.treasures[t].team == 
+			 Players[GetInd[obj->id]]->team)) {
+			printf("Hurra!\n");
+			World.treasures[t].count = 10;
+			CLR_BIT(Players[GetInd[obj->id]]->have, OBJ_BALL);
+			obj->count = 0;
+		    }
+		}
+	    }
+	    obj->life = 0;
+	} else if (type == FUEL || type == FILLED || type == FILLED_NO_DRAW)
 	    obj->life = 0;
 	else {
 	    /* These cases are more complicated, because they don't

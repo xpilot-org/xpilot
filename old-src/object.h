@@ -1,4 +1,4 @@
-/* $Id: object.h,v 1.3 1993/03/11 23:40:28 bjoerns Exp $
+/* $Id: object.h,v 1.4 1993/03/15 19:33:51 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -94,6 +94,7 @@ typedef struct {
     int		life;			/* No of ticks left to live */
     int		count;			/* Misc timings */
     long	status;
+
     int		new_info;
     double	length;			/* Distance between ball and player */
 } object;

@@ -1,4 +1,4 @@
-/* $Id: map.c,v 1.6 1993/03/12 21:42:22 bjoerns Exp $
+/* $Id: map.c,v 1.7 1993/03/15 19:33:49 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.6 1993/03/12 21:42:22 bjoerns Exp $";
+    "@(#)$Id: map.c,v 1.7 1993/03/15 19:33:49 kenrsc Exp $";
 #endif
 
 
@@ -393,6 +393,7 @@ void Grok_map()
 		    World.treasures[World.NumTreasures].pos.x = x;
 		    World.treasures[World.NumTreasures].pos.y = y;
 		    World.treasures[World.NumTreasures].have = true;
+		    World.treasures[World.NumTreasures].count = 0;
 		    World.treasures[World.NumTreasures].id = -1;
 		    /*
 		     * Determining which team it belongs to is done later,
@@ -422,11 +423,11 @@ void Grok_map()
 		     * been computed.
 		     */
 		    World.base[World.NumBases].dir = DIR_UP;
-		    if (line[y] != '_') {
-			World.base[World.NumBases].team = line[y] - '0';
+		    if (c != '_') {
+			World.base[World.NumBases].team = c - '0';
 		    } else {
 			World.base[World.NumBases].team = TEAM_NOT_SET;
-		    }			
+		    }
 		    World.NumBases++;
 		    break;
 
@@ -521,7 +522,6 @@ void Grok_map()
 	 */
 	for (i=0; i<World.NumTreasures; i++) {
 	    u_short team = Find_closest_team(i);
-
 	    if (team == TEAM_NOT_SET) {
 		error("Couldn't find a matching team for the treasure.");
 		World.treasures[i].have = false;
@@ -529,6 +529,10 @@ void Grok_map()
 	    World.treasures[i].team = team;
 	}
     }
+
+    /* Calculating the world's diagonal length */
+
+    World.diagonal = sqrt(World.x*World.x + World.y*World.y);
 
     Optimize_map();
 
@@ -704,7 +708,7 @@ u_short Find_closest_team(int indx)
     for (i=0; i<World.NumBases; i++) {
 	if (World.base[i].team == TEAM_NOT_SET)
 	    continue;
-
+	
 	l = LENGTH(t->pos.x - World.base[i].pos.x,
 		   t->pos.y - World.base[i].pos.y);
 
