@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.20 2001/08/26 19:27:26 gkoopman Exp $
+/* $Id: robotdef.c,v 5.21 2001/10/27 14:05:08 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2512,6 +2512,7 @@ static void Robot_default_play(int ind)
     }
     if (BIT(World.rules->mode, TEAM_PLAY)
 	&& World.NumTreasures > 0
+	&& World.teams[pl->team].NumTreasures > 0
 	&& !navigate_checked
 	&& !BIT(my_data->longterm_mode, TARGET_KILL|NEED_FUEL)) {
 	navigate_checked = true;
