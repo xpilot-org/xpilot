@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.22 2001/11/29 14:48:12 bertg Exp $
+/* $Id: player.c,v 5.23 2001/12/07 11:47:47 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -776,36 +776,6 @@ void Check_team_members(int team)
 		       team, i+1, pl->name);
 	}
 	World.teams[team].NumMembers = members;
-    }
-}
-
-
-void Check_team_treasures(int team)
-{
-    int 		i, j, ownerind, idind;
-    treasure_t		*t;
-    ballobject		*ball;
-
-    if (! BIT(World.rules->mode, TEAM_PLAY))
-	return;
-
-    for (i = 0; i < World.NumTreasures; i++) {
-	t = &(World.treasures[i]);
-
-	if (t->team != team)
-	    continue;
-
-	for (j = 0; j < NumObjs; j++) {
-	    if (! BIT(Obj[j]->type, OBJ_BALL))
-		continue;
-
-	    ball = BALL_IND(j);
-	    if (ball->treasure != i)
-		continue;
-
-	    ownerind = (ball->owner == NO_ID ? NO_ID : GetInd[ball->owner]);
-	    idind = (ball->id == NO_ID ? NO_ID : GetInd[ball->id]);
-	}
     }
 }
 
