@@ -1,4 +1,4 @@
-/* $Id: command.c,v 5.19 2001/12/05 20:25:59 bertg Exp $
+/* $Id: command.c,v 5.20 2002/01/23 09:12:57 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -639,6 +639,9 @@ static int Cmd_reset(char *arg, player *pl, int oper, char *msg)
     if (arg && !strcasecmp(arg, "all")) {
 	for (i = NumPlayers - 1; i >= 0; i--) {
 	    Players[i]->score = 0;
+	}
+	for (i = 0; i < MAX_TEAMS; i++) {
+	    World.teams[i].score = 0;
 	}
 	Reset_all_players();
 	if (gameDuration == -1) {
