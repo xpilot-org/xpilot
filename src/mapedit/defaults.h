@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: defaults.h,v 5.0 2001/04/07 20:01:00 dik Exp $
+ * $Id: defaults.h,v 5.1 2001/05/19 23:06:34 millerjl Exp $
  */
 
 /* defaults
@@ -44,8 +44,10 @@
 
 #define PREF_X                -1
 #define PREF_Y                -1
-#define PREF_WIDTH            1500 /*1024*/
-#define PREF_HEIGHT           860
+#define PREF_WIDTH            800 /*1024*/
+#define PREF_HEIGHT           500
+#define PREFSEL_WIDTH         800
+#define PREFSEL_HEIGHT        150
 #define PREF_BTN_WIDTH        60
 #define PREF_BTN_HEIGHT       18
 
@@ -58,4 +60,5 @@
  
 #define TOOLSWIDTH            200
 #define TOOLSHEIGHT           720
+
 
