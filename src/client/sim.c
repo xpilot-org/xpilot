@@ -1,4 +1,4 @@
-/* $Id: sim.c,v 5.1 2001/04/16 15:41:39 bertg Exp $
+/* $Id: sim.c,v 5.2 2001/04/24 13:41:07 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -21,6 +21,10 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
+
+int simulating;
+
+#ifdef SIMULATING_ONLY
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -57,10 +61,6 @@
 #include "protoclient.h"
 #include "portability.h"
 
-int simulating = 0;
-
-#ifdef SIMULATING_ONLY
-
 DFLOAT findDir(DFLOAT x, DFLOAT y);
 
 typedef struct rpos_s {
@@ -93,7 +93,7 @@ Rpos_Update(rpos_t *rp, int loops) {
  * This should be a nice random map generator and it should go in common
  * and the server should use it.
  */
-static int Random_map()
+static int Random_map(void)
 {
 	int i;
 	unsigned char *data;
@@ -121,7 +121,7 @@ static int Random_map()
 
 #include "simbloods.h"
 
-static int Fake_setup()
+static int Fake_setup(void)
 {
 	const int x = 100, y = 100;
 
@@ -150,7 +150,7 @@ static int Fake_setup()
 
 static rpos_t fake_ships[N_FAKE_SHIPS];
 
-static void Fake_others()
+static void Fake_others(void)
 {
 	extern char name[];
 	char fakename[15];
@@ -176,7 +176,7 @@ static void Fake_others()
 	}
 }
 
-int Simulate_init()
+static int Simulate_init(void)
 {
 	simulating = 1;
 	Client_init("simulator", MY_VERSION);
@@ -190,12 +190,12 @@ int Simulate_init()
 
 static alarmed = 0;
 
-static int zot()
+static int zot(void)
 {
 	alarmed = 1;
 }
 
-int Simulate_frames()
+static int Simulate_frames(void)
 {
 	const int duration = 2;
 	u_byte newitems[NUM_ITEMS];
@@ -247,4 +247,20 @@ int Simulate_frames()
 		++i;
 	}
 }
+
+void Simulate(void)
+{
+    simulating = 1;
+    Simulate_init();
+    Simulate_frames();
+    exit(0);
+}
+
+#else
+
+void Simulate(void)
+{
+    simulating = 0;
+}
+
 #endif /* SIMULATING_ONLY */
