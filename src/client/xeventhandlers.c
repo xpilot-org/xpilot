@@ -1,4 +1,4 @@
-/* $Id: xeventhandlers.c,v 5.3 2001/07/08 09:02:44 bertg Exp $
+/* $Id: xeventhandlers.c,v 5.4 2001/07/08 09:07:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -325,9 +325,10 @@ void ButtonPress_event(XEvent *event)
 	    && !talk_mapped
 	    && event->xbutton.button <= MAX_POINTER_BUTTONS) {
 	    int i;
-	    for (i = 0; i < NUM_BUTTON_DEFS(event->xbutton.button-1); ++i)
+	    for (i = 0; i < NUM_BUTTON_DEFS(event->xbutton.button-1); ++i) {
 	    	if (Key_press(buttonDefs[event->xbutton.button-1][i])) {
-	        Net_key_change();
+		    Net_key_change();
+		}
 	    }
 #ifndef _WINDOWS
 	} 
@@ -401,9 +402,10 @@ int ButtonRelease_event(XEvent *event)
 	    && !talk_mapped
 	    && event->xbutton.button <= MAX_POINTER_BUTTONS) {
 	    int i;
-	    for (i = 0; i < NUM_BUTTON_DEFS(event->xbutton.button-1); ++i)
+	    for (i = 0; i < NUM_BUTTON_DEFS(event->xbutton.button-1); ++i) {
 	    	if (Key_release(buttonDefs[event->xbutton.button-1][i])) {
-	        Net_key_change();
+		    Net_key_change();
+		}
 	    }
 	} 
 #ifndef _WINDOWS
