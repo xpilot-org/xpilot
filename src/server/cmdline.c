@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.22 2001/05/29 08:49:08 bertg Exp $
+/* $Id: cmdline.c,v 5.23 2001/05/31 20:52:34 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -124,7 +124,6 @@ int		cannonSmartness;	/* Accuracy of cannonfire */
 bool		cannonsUseItems;	/* Do cannons use items? */
 int		cannonDeadTime;		/* How long do cannons stay dead? */
 bool		keepShots;		/* Keep shots when player leaves? */
-bool		onePlayerOnly;		/* Can there be multiple players? */
 bool		timing;			/* Is this a race? */
 bool		edgeWrap;		/* Do objects wrap when they cross
 					   the edge of the Universe? */
@@ -254,7 +253,6 @@ int		roundsToPlay;		/* # of rounds to play. */
 int		roundsPlayed;		/* # of rounds played sofar. */
 
 int		maxVisibleObject;	/* how many objects a player can see */
-bool		anaColDet;		/* use Analytical Collision Detection?  */
 bool		pLockServer;		/* Is server swappable out of memory?  */
 bool		ignore20MaxFPS;		/* ignore client maxFPS request if 20 */
 int		timerResolution;	/* OS timer resolution (times/sec) */
@@ -1367,16 +1365,6 @@ static option_desc options[] = {
 	tuner_dummy,
 	"Ignore client maxFPS request if it is 20 (the default setting).\n",
 	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
-    },
-    {
-	"onePlayerOnly",
-	"onePlayerOnly",
-	"no",
-	&onePlayerOnly,
-	valBool,
-	tuner_none,
-	"One player modus.\n",
-	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"timing",
@@ -2930,16 +2918,6 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"What is the maximum number of objects a player can see.\n",
-	OPT_ORIGIN_ANY | OPT_VISIBLE
-    },
-    {
-	"analyticalCollisionDetection",
-	"ACD",
-	"true",
-	&anaColDet,
-	valBool,
-	tuner_dummy,
-	"Use Rakk's Analytical Collision Detection.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {

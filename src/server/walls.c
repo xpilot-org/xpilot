@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.12 2001/05/27 16:38:19 bertg Exp $
+/* $Id: walls.c,v 5.13 2001/05/31 20:52:35 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2003,7 +2003,7 @@ void Move_object(object *obj)
     if (ms.crash) {
 	Object_crash(&ms);
     }
-    if (pos_update && anaColDet) {
+    if (pos_update) {
 	Object_position_remember(obj);
     }
     Cell_add_object(obj);
@@ -2553,7 +2553,7 @@ void Move_player(int ind)
     if (ms[worst].crash) {
 	Player_crash(&ms[worst], worst, false);
     }
-    if (pos_update && anaColDet) {
+    if (pos_update) {
 	Player_position_remember(pl);
     }
 }

@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.33 2001/05/29 19:05:19 bertg Exp $
+/* $Id: collision.c,v 5.34 2001/05/31 20:52:35 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -55,25 +55,6 @@
 
 char collision_version[] = VERSION;
 
-
-#define in_range_old(o1, o2, r)						\
-    (BIT(World.rules->mode, WRAP_PLAY)					\
-	? ((((o1)->pos.x > (o2)->pos.x)					\
-	    ? (((o1)->pos.x - (o2)->pos.x > (World.width >> 1))		\
-		? ((o1)->pos.x - (o2)->pos.x > World.width - (r))	\
-		: ((o1)->pos.x - (o2)->pos.x < (r)))			\
-	    : (((o2)->pos.x - (o1)->pos.x > (World.width >> 1))		\
-		? ((o2)->pos.x - (o1)->pos.x > World.width - (r))	\
-		: ((o2)->pos.x - (o1)->pos.x < (r))))			\
-	    && (((o1)->pos.y > (o2)->pos.y)				\
-	    ? (((o1)->pos.y - (o2)->pos.y > (World.height >> 1))	\
-		? ((o1)->pos.y - (o2)->pos.y > World.height - (r))	\
-		: ((o1)->pos.y - (o2)->pos.y < (r)))			\
-	    : (((o2)->pos.y - (o1)->pos.y > (World.height >> 1))	\
-		? ((o2)->pos.y - (o1)->pos.y > World.height - (r))	\
-		: ((o2)->pos.y - (o1)->pos.y < (r)))))			\
-	: (DELTA((o1)->pos.x, (o2)->pos.x) < (r)			\
-	&& DELTA((o1)->pos.y, (o2)->pos.y) < (r)))
 
 /*
  * The very first "analytical" collision patch, XPilot 3.6.2
@@ -300,20 +281,13 @@ static void PlayerCollision(void)
 		}
 		if (BIT(Players[j]->used, HAS_PHASING_DEVICE))
 		    continue;
-		if (!anaColDet) {
-		    if (!in_range_old((object *)pl, (object *)Players[j],
-				      2*SHIP_SZ-6)) {
-			continue;
-		    }
-		} else {
-		    if (!in_range_acd(pl->prevpos.x, pl->prevpos.y,
-				      pl->pos.x, pl->pos.y, 
-				      Players[j]->prevpos.x,
-				      Players[j]->prevpos.y, 
-				      Players[j]->pos.x, Players[j]->pos.y, 
-				      2*SHIP_SZ-6)) {
-			continue;
-		    }
+		if (!in_range_acd(pl->prevpos.x, pl->prevpos.y,
+				  pl->pos.x, pl->pos.y, 
+				  Players[j]->prevpos.x,
+				  Players[j]->prevpos.y, 
+				  Players[j]->pos.x, Players[j]->pos.y, 
+				  2*SHIP_SZ-6)) {
+		    continue;
 		}
 
 		/*
@@ -678,18 +652,12 @@ static void PlayerObjectCollision(int ind)
 	}
 
 	range = SHIP_SZ + obj->pl_range;
-	if (!anaColDet) {
-	    if (!in_range_old((object *)pl, obj, range)) {
-		continue;
-	    }
-	} else {
-	    if (!in_range_acd(pl->prevpos.x, pl->prevpos.y,
-			      pl->pos.x, pl->pos.y,
-			      obj->prevpos.x, obj->prevpos.y,
-			      obj->pos.x, obj->pos.y,
-			      range)) {
-		continue;
-	    }
+	if (!in_range_acd(pl->prevpos.x, pl->prevpos.y,
+			  pl->pos.x, pl->pos.y,
+			  obj->prevpos.x, obj->prevpos.y,
+			  obj->pos.x, obj->pos.y,
+			  range)) {
+	    continue;
 	}
 
 	if (obj->id != NO_ID) {
@@ -738,15 +706,11 @@ static void PlayerObjectCollision(int ind)
 	if (radius >= range) {
 	    hit = 1;
 	} else {
-	    if (!anaColDet) {
-		hit = in_range_old((object *)pl, obj, radius);
-	    } else {
-		hit = in_range_acd(pl->prevpos.x, pl->prevpos.y,
-				   pl->pos.x, pl->pos.y,
-				   obj->prevpos.x, obj->prevpos.y,
-				   obj->pos.x, obj->pos.y,
-				   range);
-	    }
+	    hit = in_range_acd(pl->prevpos.x, pl->prevpos.y,
+			       pl->pos.x, pl->pos.y,
+			       obj->prevpos.x, obj->prevpos.y,
+			       obj->pos.x, obj->pos.y,
+			       range);
 	}
 
 	/*
@@ -1456,18 +1420,12 @@ static void AsteroidCollision(void)
 		continue;
 
 	    radius = ast->pl_radius + obj->pl_radius;
-	    if (!anaColDet) {
-		if (!in_range_old(ast, obj, radius)) {
-		    continue;
-		}
-	    } else {
-		if (!in_range_acd(ast->prevpos.x, ast->prevpos.y,
-				  ast->pos.x, ast->pos.y,
-				  obj->prevpos.x, obj->prevpos.y,
-				  obj->pos.x, obj->pos.y,
-				  radius)) {
-		    continue;
-		}
+	    if (!in_range_acd(ast->prevpos.x, ast->prevpos.y,
+			      ast->pos.x, ast->pos.y,
+			      obj->prevpos.x, obj->prevpos.y,
+			      obj->pos.x, obj->pos.y,
+			      radius)) {
+		continue;
 	    }
 
 	    switch (obj->type) {

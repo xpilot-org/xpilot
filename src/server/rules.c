@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 5.5 2001/05/17 12:33:56 bertg Exp $
+/* $Id: rules.c,v 5.6 2001/05/31 20:52:35 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -329,7 +329,6 @@ void Set_world_rules(void)
        | (limitedVisibility ? LIMITED_VISIBILITY : 0)
        | (limitedLives ? LIMITED_LIVES : 0)
        | (teamPlay ? TEAM_PLAY : 0)
-       | (onePlayerOnly ? ONE_PLAYER_ONLY : 0)
        | (timing ? TIMING : 0)
        | (allowNukes ? ALLOW_NUKES : 0)
        | (allowClusters ? ALLOW_CLUSTERS : 0)

@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.20 2001/05/24 11:28:02 bertg Exp $
+/* $Id: shot.c,v 5.21 2001/05/31 20:52:35 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1204,28 +1204,21 @@ void Delete_shot(int ind)
 	    if (BIT(ball->status, NOEXPLOSION))
 		break;
 	    sound_play_sensors(ball->pos.x, ball->pos.y, EXPLODE_BALL_SOUND);
-	    if (!anaColDet){
-		Make_debris(
-		    /* pos.x, pos.y   */ ball->prevpos.x, ball->prevpos.y,
-		    /* vel.x, vel.y   */ ball->vel.x, ball->vel.y,
-		    /* owner id       */ ball->id,
-		    /* owner team	  */ ball->team,
-		    /* kind           */ OBJ_DEBRIS,
-		    /* mass           */ DEBRIS_MASS,
-		    /* status         */ GRAVITY,
-		    /* color          */ RED,
-		    /* radius         */ 8,
-		    /* min,max debris */ 75, 150,
-		    /* min,max dir    */ 0, RES-1,
-		    /* min,max speed  */ 20, 95,
-		    /* min,max life   */ 10, 2*(FPS+15)
-		    );
-	    } else {
-		Make_debris(
-		    ball->prevpos.x, ball->prevpos.y, ball->vel.x, ball->vel.y,
-		    ball->id, ball->team, OBJ_DEBRIS, DEBRIS_MASS, GRAVITY,
-		    RED, 8, 10, 20, 0, RES-1, 10, 50, 10, 2*(FPS+15));
-	    }
+	    Make_debris(
+		/* pos.x, pos.y   */ ball->prevpos.x, ball->prevpos.y,
+		/* vel.x, vel.y   */ ball->vel.x, ball->vel.y,
+		/* owner id       */ ball->id,
+		/* owner team     */ ball->team,
+		/* kind           */ OBJ_DEBRIS,
+		/* mass           */ DEBRIS_MASS,
+		/* status         */ GRAVITY,
+		/* color          */ RED,
+		/* radius         */ 8,
+		/* min,max debris */ 10, 20,
+		/* min,max dir    */ 0, RES-1,
+		/* min,max speed  */ 10, 50,
+		/* min,max life   */ 10, 2*(FPS+15)
+		);
 
 	}
 	break;
