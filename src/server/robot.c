@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 5.19 2001/12/16 19:35:21 bertg Exp $
+/* $Id: robot.c,v 5.20 2002/01/07 20:49:25 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -61,15 +61,14 @@ char robot_version[] = VERSION;
 
 
 /*
- * Array of different robots.
- * Each robot has a name of a robot type determining
- * what robot code will control this robot,
- * its name as seen by the human players,
+ * Array of different robots which are used
+ * when we cannot read a robot configuration file.
+ *
+ * Each robot has a robot driver,
+ * a name as seen by the human players,
  * some optional configuration string,
  * a usage count,
  * and a shipshape.
- * In the future we may want to read in this data from
- * a configuration file.
  */
 static robot_t DefaultRobots[] = {
     {
@@ -417,13 +416,23 @@ static robot_t	*Robots;	/* array of robot parameters. */
  */
 extern int Robot_default_setup(robot_type_t *type_ptr);
 
+#if defined(DEVELOPMENT) || defined(ALLBOTS)
+extern int Stratbot_setup(robot_type_t *type_ptr);
+#endif
+
 /*
  * Array to store function pointers to robot type setup routines.
  * The default robot type should be first.
  * Add your own robot type setup routine here too.
  */
-static int (*robot_type_setups[])(robot_type_t *type_ptr) = {
-    Robot_default_setup,
+static struct robot_setup {
+    int		(*setup_func)(robot_type_t *type_ptr);
+} robot_type_setups[] = {
+    { Robot_default_setup },
+
+#if defined(DEVELOPMENT) || defined(ALLBOTS)
+    { Stratbot_setup },
+#endif
 };
 
 /*
@@ -569,16 +578,19 @@ void Parse_robot_file(void)
  */
 void Robot_init(void)
 {
-    int         	i;
+    int         	i, result;
     int			n;
+
+    /*
+     * For each robot driver call its initialization function.
+     * If this function returns 0 then remember this robot driver.
+     */
 
     n = 0;
     for (i = 0; i < num_robot_types; i++) {
 	memset(&robot_types[n], 0, sizeof(robot_type_t));
-	if ((*robot_type_setups[i])(&robot_types[n]) == 0) {
-
-	    /* maybe insert some checks about the result here */
-
+	result = (*robot_type_setups[i].setup_func)(&robot_types[n]);
+	if (result == 0) {
 	    n++;
 	}
     }

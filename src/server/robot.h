@@ -1,4 +1,4 @@
-/* $Id: robot.h,v 5.5 2002/01/07 19:56:54 bertg Exp $
+/* $Id: robot.h,v 5.6 2002/01/07 20:49:25 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -116,7 +116,7 @@ enum robot_talk_t {
  * Configuration data for each robot available.
  */
 typedef struct {
-    char	driver[MAX_NAME_LEN];	/* which robot code controls robot? */
+    char	driver[MAX_NAME_LEN];	/* Which code controls robot? */
     char	name[MAX_NAME_LEN];	/* Name of this robot. */
     char	config[MAX_CHARS];	/* Attack + defense ~ 100 */
     unsigned	used;			/* How often has this robot been used */
