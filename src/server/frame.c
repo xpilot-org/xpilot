@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.16 2001/05/19 09:34:36 bertg Exp $
+/* $Id: frame.c,v 5.17 2001/05/21 13:35:33 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -601,11 +601,20 @@ static void Frame_shots(int conn, int ind)
     register int		x, y;
     int				i, color;
     int				fuzz = 0, teamshot, len;
+    int				obj_count;
     object			*shot;
+    object			**obj_list;
     DFLOAT			item_prob_sum = 0;
+    int				hori_blocks, vert_blocks;
 
-    for (i = 0; i < NumObjs; i++) {
-	shot = Obj[i];
+    hori_blocks = (view_width + (BLOCK_SZ - 1)) / (2 * BLOCK_SZ);
+    vert_blocks = (view_height + (BLOCK_SZ - 1)) / (2 * BLOCK_SZ);
+    Cell_get_objects(pl->pos.bx, pl->pos.by,
+		     MAX(hori_blocks, vert_blocks),
+		     &obj_list,
+		     &obj_count);
+    for (i = 0; i < obj_count; i++) {
+	shot = obj_list[i];
 	x = shot->pos.x;
 	y = shot->pos.y;
 	if (!inview(x, y)) {
