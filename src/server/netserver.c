@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.15 2001/06/02 21:02:57 bertg Exp $
+/* $Id: netserver.c,v 5.16 2001/06/04 19:38:20 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1159,7 +1159,7 @@ static int Handle_login(int ind, char *errmsg, int errsize)
 	    Race_game_over();
 	} else if (BIT(World.rules->mode, TEAM_PLAY)) {
 	    Team_game_over(-1, "");
-	} else {
+	} else if (BIT(World.rules->mode, LIMITED_LIVES)) {
 	    Individual_game_over(-1);
 	}
     }
