@@ -1,4 +1,4 @@
-# $Id: Makefile.std,v 5.16 2001/05/27 12:44:26 bertg Exp $
+# $Id: Makefile.std,v 5.17 2001/05/29 18:59:37 bertg Exp $
 #
 # XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
 #
@@ -537,6 +537,12 @@ depend-replay:
 	cd replay && gcc -MM -I../common -I../client $(SRCS3) >> ../Makefile.std
 
 # DO NOT DELETE
+list.o: list.c list.h
+randommt.o: randommt.c
+strcasecmp.o: strcasecmp.c
+strdup.o: strdup.c error.h commonproto.h types.h
+strlcpy.o: strlcpy.c commonproto.h types.h
+xpmemory.o: xpmemory.c error.h commonproto.h types.h
 checknames.o: checknames.c version.h config.h const.h types.h error.h \
  pack.h checknames.h commonproto.h
 config.o: config.c version.h config.h
@@ -554,8 +560,9 @@ shipshape.o: shipshape.c version.h config.h const.h types.h draw.h \
  error.h
 socklib.o: socklib.c version.h socklib.h commonproto.h types.h
 strcasecmp.o: strcasecmp.c
-strdup.o: strdup.c commonproto.h types.h
+strdup.o: strdup.c error.h commonproto.h types.h
 strlcpy.o: strlcpy.c commonproto.h types.h
+xpmemory.o: xpmemory.c error.h commonproto.h types.h
 about.o: about.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h ../common/keys.h paint.h client.h \
  ../common/draw.h ../common/item.h xinit.h widget.h configure.h \
@@ -725,23 +732,20 @@ xpmread.o: xpmread.c ../common/version.h ../common/config.h \
 asteroid.o: asteroid.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
- click.h map.h ../common/rules.h proto.h score.h saudio.h \
- ../common/error.h objpos.h walls.h asteroid.h netserver.h \
- ../common/commonproto.h ../common/list.h
+ click.h map.h ../common/rules.h proto.h saudio.h objpos.h asteroid.h \
+ ../common/list.h
 cannon.o: cannon.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
- click.h map.h ../common/rules.h proto.h score.h saudio.h \
- ../common/error.h objpos.h walls.h cannon.h netserver.h \
- ../common/commonproto.h
+ click.h map.h ../common/rules.h proto.h objpos.h cannon.h saudio.h
 cell.o: cell.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
  click.h map.h ../common/rules.h proto.h ../common/error.h
 cmdline.o: cmdline.c ../common/version.h ../common/config.h \
- ../common/const.h ../common/types.h defaults.h global.h object.h \
+ ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
- click.h map.h ../common/rules.h proto.h ../common/error.h \
+ click.h map.h ../common/rules.h proto.h defaults.h ../common/error.h \
  ../common/portability.h ../common/checknames.h \
  ../common/commonproto.h
 collision.o: collision.c ../common/version.h ../common/config.h \
@@ -766,9 +770,9 @@ event.o: event.c ../common/version.h ../common/config.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
  click.h map.h ../common/rules.h proto.h score.h saudio.h netserver.h
 fileparser.o: fileparser.c ../common/version.h ../common/config.h \
- ../common/const.h ../common/types.h defaults.h global.h object.h \
+ ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
- click.h map.h ../common/rules.h proto.h ../common/error.h \
+ click.h map.h ../common/rules.h proto.h defaults.h ../common/error.h \
  ../common/commonproto.h
 frame.o: frame.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h global.h object.h \
@@ -817,9 +821,9 @@ option.o: option.c ../common/version.h ../common/config.h \
  click.h map.h ../common/rules.h proto.h defaults.h ../common/error.h \
  ../common/commonproto.h
 parser.o: parser.c ../common/version.h ../common/config.h \
- ../common/const.h ../common/types.h defaults.h global.h object.h \
+ ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
- click.h map.h ../common/rules.h proto.h ../common/error.h \
+ click.h map.h ../common/rules.h proto.h defaults.h ../common/error.h \
  ../common/portability.h ../common/checknames.h \
  ../common/commonproto.h
 play.o: play.c ../common/version.h ../common/config.h \
@@ -884,8 +888,8 @@ update.o: update.c ../common/version.h ../common/config.h \
 walls.o: walls.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
- click.h map.h ../common/rules.h proto.h score.h saudio.h netserver.h \
- ../common/pack.h ../common/error.h walls.h objpos.h
+ click.h map.h ../common/rules.h proto.h score.h saudio.h \
+ ../common/error.h walls.h objpos.h
 wildmap.o: wildmap.c ../common/portability.h
 xp-replay.o: xp-replay.c ../client/recordfmt.h ../common/item.h \
  buttons.h xp-replay.h ../client/items/itemRocketPack.xbm \

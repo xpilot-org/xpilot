@@ -1,4 +1,4 @@
-/* $Id: asteroid.h,v 5.3 2001/05/29 12:25:59 bertg Exp $
+/* $Id: asteroid.h,v 5.4 2001/05/29 18:59:38 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -51,6 +51,6 @@
 /* minimum distance asteroids start away from any player */
 #define ASTEROID_MIN_DIST	(5 * BLOCK_SZ)
 /* radius of asteroid size n */
-#define ASTEROID_RADIUS(size)	(0.7 * SHIP_SZ * (size))
+#define ASTEROID_RADIUS(size)	(0.8 * SHIP_SZ * (size))
 
 #endif
