@@ -20,7 +20,7 @@ XLIB = -lX11
 # Boy, how that cost me a LOT of trouble to discover (Bert Gijsbers).
 # Apollo's don't need any of the normal system libraries as they are shared :)
 #
-APOLLO_CC = /bin/cc
+APOLLO_CC = cc
 APOLLO_CFLAGS = $(DEFS) -D_APOLLO_SOURCE -D_MATH_BUILTINS -W0,-natural -A cpu,mathlib
 APOLLO_OPT = -O
 APOLLO_DEBUG = -g
@@ -31,7 +31,7 @@ APOLLO_XLIB =
 # Flags for the HP Precision Architecture using the native HP compiler.
 # We don't use +w1 as the XPilot source contains too much to complain about.
 #
-HPPA_CC = /bin/cc
+HPPA_CC = cc
 HPPA_CFLAGS = -Aa -D_HPUX_SOURCE -g
 #HPPA_OPT = +O3 +OS
 HPPA_OPT = 

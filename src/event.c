@@ -1,4 +1,4 @@
-/* $Id: event.c,v 3.0 1993/05/21 18:35:19 bjoerns Exp $
+/* $Id: event.c,v 3.1 1993/05/22 04:23:14 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 3.0 1993/05/21 18:35:19 bjoerns Exp $";
+    "@(#)$Id: event.c,v 3.1 1993/05/22 04:23:14 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -137,21 +137,18 @@ int Handle_keyboard(int ind)
 
 	    case KEY_LOCK_CLOSE:
 		min = FLT_MAX;
+		pl->lock.tagged = LOCK_NONE;
 		for (i=0; i<NumPlayers; i++) {
 		    if (TEAM(ind, i) || !BIT(Players[i]->status, PLAYING))
 			continue;
 		    l = Wrap_length(Players[i]->pos.x - pl->pos.x,
 				    Players[i]->pos.y - pl->pos.y);
 		    if (l < min && i != ind) {
+			pl->lock.pl_id = Players[i]->id;
+			pl->lock.tagged = LOCK_PLAYER;
 			min = l;
-			min_ind = i;
 		    }
 		}
-		if (min < FLT_MAX) {
-		    pl->lock.pl_id = Players[min_ind]->id;
-		    pl->lock.tagged = LOCK_PLAYER;
-		} else
-		    pl->lock.tagged = LOCK_NONE;
 		break;
 
 	    case KEY_CHANGE_HOME:

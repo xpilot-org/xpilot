@@ -869,11 +869,11 @@ static void Paint_radar(client_t *pl)
     
     Msg[0] = tmp;
     
-    if (pl->s_radar != pl->p_radar)
+    if (pl->s_radar != pl->p_radar) {
 }
 	XCopyArea(pl->disp, pl->s_radar, pl->p_radar, pl->gc,
 
-    else {
+static void Paint_radar()
 {
 	XSetForeground(pl->disp, pl->gcr, pl->colors[BLACK].pixel);
 	XFillRectangle(pl->disp, pl->p_radar,
@@ -899,7 +899,7 @@ static void Paint_radar(client_t *pl)
 	XDrawLine(pl->disp, pl->p_radar, pl->gcr,
 		  x, y, x + 8 * tcos(pl->dir), y - 8 * tsin(pl->dir));
 	diamond[0].y = RadarHeight - (int)(y * yf + 0.5) + DSIZE - 1;
-    for (i = 0; i < num_radar; i++) {
+	XDrawLines(dpy, p_radar,
 	x = radar_ptr[i].x;
 	y = radar_ptr[i].y;
 	x = 256 * x / (Setup->x * BLOCK_SZ);
@@ -1481,6 +1481,7 @@ void Paint_world_radar(client_t *pl)
 		      AllPlanes&(~(pl->dpl_2[0]|pl->dpl_2[1])));
 		      segments, nsegment);
     }
+    if (npoint > 0) {
 void Paint_frame(client_t *pl)
 		    points, npoint, CoordModeOrigin);
     }
@@ -1560,6 +1561,7 @@ void Paint_frame()
     XFlush(pl->disp);
 	XSetFunction(dpy, gc, GXxor);
 	SET_FG(colors[BLACK].pixel ^ colors[BLUE].pixel);
+	XFillRectangle(dpy, draw, gc, 0, 0, 768, 768);
 	XSetFunction(dpy, gc, GXcopy);
     }
 	XFillRectangle(dpy, p_draw, gc, 0, 0, 768, 768);
@@ -1652,18 +1654,21 @@ int Handle_self(int x, int y, int vx, int vy, int dir,
 	    wrappedWorld |= 1;
 	}
 	if (world.y < 0) {
+	    wrappedWorld |= 2;
 int Handle_damaged(int damaged)
 	} else if (world.y + FULL >= Setup->y * BLOCK_SZ) {
     client.damaged = damaged;
 	    wrappedWorld |= 2;
 	}
     }
+    return 0;
 }
 
     client.destruct = count;
 int Handle_damaged(int dam)
 {
     damaged = dam;
+    return 0;
 }
 
     client.shutdown_count = count;
@@ -1671,6 +1676,7 @@ int Handle_damaged(int dam)
 {
     destruct = count;
     return 0;
+}
 
 
 int Handle_shutdown(int count, int delay)

@@ -1,4 +1,4 @@
-/* $Id: map.c,v 3.1 1993/05/21 18:43:19 bjoerns Exp $
+/* $Id: map.c,v 3.2 1993/05/22 04:23:15 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 3.1 1993/05/21 18:43:19 bjoerns Exp $";
+    "@(#)$Id: map.c,v 3.2 1993/05/22 04:23:15 bjoerns Exp $";
 #endif
 
 
@@ -794,15 +794,15 @@ void Find_base_direction(void)
 {
     int	i, x, y, dir;
 
-    if (!Gravity)
-	return;
-
     for (i=0; i<World.NumBases; i++) {
 	x = World.base[i].pos.x;
 	y = World.base[i].pos.y;
-	dir = findDir(-World.gravity[x][y].x, -World.gravity[x][y].y);
 
-	dir = ((dir + RES/8) / (RES/4)) * (RES/4);
+	if (Gravity == 0.0) {
+	    dir = findDir(-World.gravity[x][y].x, -World.gravity[x][y].y);
+	    dir = ((dir + RES/8) / (RES/4)) * (RES/4);
+	} else
+	    dir = DIR_UP;	/* Should be set to direction of gravity! */
 	World.base[i].dir = dir;
     }
 }
