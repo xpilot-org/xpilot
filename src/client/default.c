@@ -1,4 +1,4 @@
-/* $Id: default.c,v 5.13 2001/07/08 09:07:28 bertg Exp $
+/* $Id: default.c,v 5.14 2001/09/18 18:19:20 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -359,6 +359,13 @@ option options[] = {
 	"Yes",
 	KEY_DUMMY,
 	"Should the HUD be displayed or not.\n"
+    },
+    {
+	"showHUDRadar",
+	NULL,
+	"Yes",
+	KEY_DUMMY,
+	"Should the HUD radar be displayed or not.\n"
     },
     {
 	"fuelNotify",
@@ -2742,6 +2749,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     Get_bit_resource(rDB, "showMineName", &instruments, SHOW_MINE_NAME);
     Get_bit_resource(rDB, "showMessages", &instruments, SHOW_MESSAGES);
     Get_bit_resource(rDB, "showHUD", &instruments, SHOW_HUD_INSTRUMENTS);
+    Get_bit_resource(rDB, "showHUDRadar", &instruments, SHOW_HUD_RADAR);
     Get_bit_resource(rDB, "verticalHUDLine", &instruments, SHOW_HUD_VERTICAL);
     Get_bit_resource(rDB, "horizontalHUDLine", &instruments, SHOW_HUD_HORIZONTAL);
     Get_bit_resource(rDB, "fuelMeter", &instruments, SHOW_FUEL_METER);
