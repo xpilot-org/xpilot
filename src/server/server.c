@@ -1,4 +1,4 @@
-/* $Id: server.c,v 5.7 2001/05/24 11:27:45 bertg Exp $
+/* $Id: server.c,v 5.8 2001/05/27 14:24:44 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -334,6 +334,7 @@ int End_game(void)
     Free_shots();
     Free_map();
     Free_cells();
+    Free_options();
     Log_game("END");			    /* Log end */
 
 #ifndef _WINDOWS
