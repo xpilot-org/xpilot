@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.43 2001/11/30 11:47:19 bertg Exp $
+/* $Id: cmdline.c,v 5.44 2001/11/30 20:57:17 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1201,6 +1201,7 @@ static option_desc options[] = {
 	"'/ally accept <player name>' to join the other player.\n"
 	"'/ally accept' to accept all the invitations you received.\n"
 	"'/ally leave' to leave the alliance you are currently in.\n"
+	"'/ally list' lists the members of your current alliance.\n"
 	"If members from different alliances join, all their allies do so.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },

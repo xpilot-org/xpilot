@@ -1,4 +1,4 @@
-/* $Id: command.c,v 5.11 2001/11/29 14:48:12 bertg Exp $
+/* $Id: command.c,v 5.12 2001/11/30 20:57:17 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -223,7 +223,7 @@ static Command_info commands[] = {
     {
 	"ally",
 	"ally",
-	"/ally {invite|cancel|refuse|accept|leave} [<player name>]. "
+	"/ally {invite|cancel|refuse|accept|leave|list} [<player name>]. "
 	"Manages alliances and invitations for them.",
 	0,
 	Cmd_ally
@@ -439,18 +439,18 @@ static int Cmd_team(char *arg, player *pl, int oper, char *msg)
 
 static int Cmd_ally(char *arg, player *pl, int oper, char *msg)
 {
-    char	*command;
-    int		result = CMD_RESULT_SUCCESS;
+    char		*command;
+    int			result = CMD_RESULT_SUCCESS;
+    static const char	usage[] =
+    "Usage: /ally {invite|cancel|refuse|accept|leave|list} [<player name>]";
 
     if (!BIT(World.rules->mode, ALLIANCES)) {
-	strlcpy(msg, "Alliances are not allowed.", sizeof(msg));
+	strlcpy(msg, "Alliances are not allowed.", MSG_LEN);
 	result = CMD_RESULT_ERROR;
     }
     else if (!arg
 	     || !(command = strsep(&arg, " "))) {
-	strlcpy(msg,
-	    "Usage: /ally {invite|cancel|refuse|accept|leave} [<player name>]",
-	    sizeof(msg));
+	strlcpy(msg, usage, MSG_LEN);
 	result = CMD_RESULT_ERROR;
     }
     else {
@@ -468,7 +468,7 @@ static int Cmd_ally(char *arg, player *pl, int oper, char *msg)
 		    Accept_alliance(GetInd[pl->id], i);
 		}
 		else {
-		    sprintf(msg, "Usage: /ally {invite|cancel|refuse|accept|leave} [<player name>]");
+		    strlcpy(msg, usage, MSG_LEN);
 		    result = CMD_RESULT_ERROR;
 		}
 	    } else {
@@ -497,8 +497,11 @@ static int Cmd_ally(char *arg, player *pl, int oper, char *msg)
 	    else if (strcasecmp(command, "leave") == 0) {
 		Leave_alliance(GetInd[pl->id]);
 	    }
+	    else if (strcasecmp(command, "list") == 0) {
+		Alliance_player_list(GetInd[pl->id]);
+	    }
 	    else {
-		sprintf(msg, "Usage: /ally {invite|cancel|refuse|accept|leave} [<player name>]");
+		strlcpy(msg, usage, MSG_LEN);
 		result = CMD_RESULT_ERROR;
 	    }
 	}

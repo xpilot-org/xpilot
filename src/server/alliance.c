@@ -1,4 +1,4 @@
-/* $Id: alliance.c,v 1.8 2001/11/30 20:05:53 bertg Exp $
+/* $Id: alliance.c,v 1.9 2001/11/30 20:57:17 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -37,6 +37,7 @@
 #include "bit.h"
 #include "netserver.h"
 #include "error.h"
+#include "commonproto.h"
 
 
 char alliance_version[] = VERSION;
@@ -486,5 +487,48 @@ static void Merge_alliances(int ind, int id2)
 	}
     }
     Dissolve_alliance(id2);
+}
+
+void Alliance_player_list(int ind)
+{
+    player	*pl = Players[ind];
+    int		i;
+    char	msg[MSG_LEN];
+
+    if (pl->alliance == ALLIANCE_NOT_SET) {
+	Set_player_message(pl, " < You are not a member of any alliance >");
+    }
+    else {
+	sprintf(msg, " < Alliance %d:", pl->alliance);
+	for (i = 0; i < NumPlayers; i++) {
+	    if (Players[i]->alliance == pl->alliance) {
+		if (IS_HUMAN_IND(i)) {
+		    if (strlen(msg) > 80) {
+			Set_player_message(pl, msg);
+			strlcpy(msg, "  ", sizeof(msg));
+		    }
+		    strlcat(msg, Players[i]->name, sizeof(msg));
+		    strlcat(msg, ", ", sizeof(msg));
+		}
+	    }
+	}
+	for (i = 0; i < NumPlayers; i++) {
+	    if (Players[i]->alliance == pl->alliance) {
+		if (IS_ROBOT_IND(i)) {
+		    if (strlen(msg) > 80) {
+			Set_player_message(pl, msg);
+			strlcpy(msg, "  ", sizeof(msg));
+		    }
+		    strlcat(msg, Players[i]->name, sizeof(msg));
+		    strlcat(msg, ", ", sizeof(msg));
+		}
+	    }
+	}
+	if (strlen(msg) >= 2 && !strcmp(msg + strlen(msg) - 2, ", ")) {
+	    msg[strlen(msg) - 2] = '\0';
+	}
+	strlcat(msg, " >", sizeof(msg));
+	Set_player_message(pl, msg);
+    }
 }
 

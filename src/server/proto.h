@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.38 2001/11/30 20:05:55 bertg Exp $
+/* $Id: proto.h,v 5.39 2001/11/30 20:57:17 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -392,5 +392,6 @@ int Get_alliance_member_count(int id);
 void Player_join_alliance(int ind, int ally_ind);
 void Dissolve_all_alliances(void);
 int Leave_alliance(int ind);
+void Alliance_player_list(int ind);
 
 #endif
