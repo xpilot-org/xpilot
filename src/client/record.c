@@ -1,4 +1,4 @@
-/* $Id: record.c,v 5.1 2001/05/07 15:23:27 bertg Exp $
+/* $Id: record.c,v 5.2 2001/05/12 18:08:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -52,6 +52,7 @@
 #include "recordfmt.h"
 #include "xpmread.h"
 #include "commonproto.h"
+#include "xinit.h"
 
 char record_version[] = VERSION;
 
@@ -196,8 +197,8 @@ static void RWriteHeader(void)
     RWriteString(gameFontName);
     RWriteString(messageFontName);
 
-    RWriteUShort(view_width);
-    RWriteUShort(view_height);
+    RWriteUShort(draw_width);
+    RWriteUShort(draw_height);
 
     record_dashes = dashes;
     record_num_dashes = NUM_DASHES;
@@ -483,8 +484,8 @@ static void RNewFrame(void)
     recording = True;
 
     putc(RC_NEWFRAME, recordFP);
-    RWriteUShort(view_width);
-    RWriteUShort(view_height);
+    RWriteUShort(draw_width);
+    RWriteUShort(draw_height);
 }
 
 static void REndFrame(void)
