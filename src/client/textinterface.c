@@ -1,4 +1,4 @@
-/* $Id: textinterface.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: textinterface.c,v 5.2 2001/05/06 09:00:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -62,7 +62,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: textinterface.c,v 5.1 2001/04/24 13:51:06 bertg Exp $";
+    "@(#)$Id: textinterface.c,v 5.2 2001/05/06 09:00:28 bertg Exp $";
 #endif
 
 
@@ -132,7 +132,7 @@ static bool Get_contact_message(sockbuf_t *sbuf,
 	    if (len == 0) {
 		continue;
 	    }
-	    xpprintf("sock_receive_any, contact message");
+	    xpprintf("Error from sock_receive_any, contact message failed.\n");
 	    /* exit(1);  no good since meta gui. */
 	    return false;
 	}
