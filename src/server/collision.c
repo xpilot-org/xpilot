@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.45 2001/11/29 14:48:12 bertg Exp $
+/* $Id: collision.c,v 5.46 2001/12/04 20:03:47 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -663,6 +663,11 @@ static void PlayerObjectCollision(int ind)
 	}
 	else if (BIT(obj->type, OBJ_MINE)) {
 	    if (BIT(obj->status, CONFUSED)) {
+		continue;
+	    }
+	}
+	else if (BIT(obj->type, OBJ_BALL) && obj->id != NO_ID) {
+	    if (BIT(Players[GetInd[obj->id]]->used, HAS_PHASING_DEVICE)) {
 		continue;
 	    }
 	}
@@ -1580,7 +1585,11 @@ static void BallCollision(void)
 	/* ignore if: */
 	if (ball->type != OBJ_BALL ||	/* not a ball */
 	    ball->life <= 0 ||		/* dying ball */
-	    (ball->treasure != -1 && World.treasures[ball->treasure].have)) {
+	    (ball->id != NO_ID
+	     && BIT(Players[GetInd[ball->id]]->used, HAS_PHASING_DEVICE)) ||
+					/* phased ball */
+	    (ball->treasure != -1
+	     && World.treasures[ball->treasure].have)) {
 					/* safe in a treasure */
 	    continue;
 	}
@@ -1641,8 +1650,14 @@ static void BallCollision(void)
 		 * the treasure: */
 		{
 		    ballobject *b2 = BALL_PTR(obj);
-		    if (b2->treasure != -1 && World.treasures[b2->treasure].have)
+		    if (b2->treasure != -1
+			&& World.treasures[b2->treasure].have) {
 			break;
+		    }
+		    if (b2->id != -1
+			&& BIT(Players[GetInd[b2->id]]->used, HAS_PHASING_DEVICE)) {
+			break;
+		    }
 		}
 		
 		/* if the collision was too violent, destroy ball and object */
