@@ -36,6 +36,35 @@ Austin Donelly submitted a patch to allow clients to make some
 attempt at backwards compatibility with old servers which can't handle
 a turnResistance of 0.0.
 
+Austin Donelly submitted a patch, which adds two new options:
+    ballCollisions  (default no)   Do balls collide with other objects?
+    ballSparkCollisions (default yes)   Can balls be blown around by exhaust?
+
+    ballSparkCollisions is only active if ballCollisions is also on.
+
+    What happens during a ball-object collision depends on the object.
+    Shots (including missiles of various kinds) are absorbed in an
+    inelastic collision.  Other balls bounce off, unless they were going
+    too fast (as determined by maxObjectWallBounceSpeed) in which case
+    both balls pop.  Wreckage and debris is also absorbed.  Laser pulses,
+    mines and powerup items pass unhindered through the ball.
+
+    I originally had items bouncing off the ball, but this turned out to
+    look silly: items have low mass and even slightly clipping them
+    with a ball would send them off at high speed without affecting the
+    ball much.
+
+    I tried to get lasers absorbed, but couldn't work it out - I suspect
+    the collision detection is slightly different, but I haven't spent
+    much time on it.  Mines I couldn't decide whether they should trigger
+    or bounce of the ball (so I ignored them).
+
+    This is my latest version, and fixes the problem I mentioned earlier
+    about balls in treasures being blown about.
+
+    One of the cute things I've found is that you can blow a ball by
+    placing and detonating a mine close to it :)
+
 ===============================================================================
 
 This is a summary of changes of release 4.4.1 compared to release 4.4.0.
@@ -1452,6 +1481,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.35 2001/09/10 06:16:00 bertg Exp $
+==== $Id: ChangeLog,v 5.36 2001/09/10 06:42:30 bertg Exp $
 ===============================================================================
 
