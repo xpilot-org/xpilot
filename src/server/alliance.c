@@ -1,4 +1,4 @@
-/* $Id: alliance.c,v 1.10 2001/11/30 21:27:21 bertg Exp $
+/* $Id: alliance.c,v 1.11 2001/11/30 21:30:46 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -499,7 +499,11 @@ void Alliance_player_list(int ind)
 	Set_player_message(pl, " < You are not a member of any alliance >");
     }
     else {
-	sprintf(msg, " < Alliance %d:", pl->alliance);
+	if (announceAlliances) {
+	    sprintf(msg, " < Alliance %d:", pl->alliance);
+	} else {
+	    sprintf(msg, " < Your alliance:");
+	}
 	for (i = 0; i < NumPlayers; i++) {
 	    if (Players[i]->alliance == pl->alliance) {
 		if (IS_HUMAN_IND(i)) {
