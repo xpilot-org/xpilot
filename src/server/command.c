@@ -1,4 +1,4 @@
-/* $Id: command.c,v 5.12 2001/11/30 20:57:17 bertg Exp $
+/* $Id: command.c,v 5.13 2001/11/30 21:30:50 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -567,23 +567,6 @@ static int Cmd_help(char *arg, player *pl, int oper, char *msg)
     int			i;
 
     if (!*arg) {
-/*
-	strcpy(msg, "Commands: "
-		    "advance "
-		    "addr "
-		    "get "
-		    "help "
-		    "kick "
-		    "lock "
-		    "password "
-		    "pause "
-		    "queue "
-		    "reset "
-		    "set "
-		    "team "
-		    "version "
-	      );
-*/
 	strcpy(msg, "Commands: ");
 	for(i = 0; i < NELEM(commands); i++) {
 	    strcat(msg, commands[i].name);
@@ -821,39 +804,4 @@ static int Cmd_get(char *arg, player *pl, int oper, char *msg)
 
     return CMD_RESULT_ERROR;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
