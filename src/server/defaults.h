@@ -1,4 +1,4 @@
-/* $Id: defaults.h,v 5.3 2001/05/26 22:29:57 bertg Exp $
+/* $Id: defaults.h,v 5.4 2001/05/27 06:33:26 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -38,18 +38,18 @@ enum valType {
 
 
 enum _optOrigin {
-    OPT_INIT = 0,
-    OPT_MAP = 1,
-    OPT_DEFAULTS = 2,
-    OPT_COMMAND = 4
+    OPT_INIT		= 0,
+    OPT_MAP		= 1,
+    OPT_DEFAULTS	= 2,
+    OPT_COMMAND		= 4,
 };
 typedef enum _optOrigin optOrigin;
 
 
-enum _opt_flag {
-    OPT_FLAG = 0,
+enum _optOriginAny {
+    OPT_ORIGIN_ANY	= 7,	/* allow any origin for value */
+    OPT_VIEWABLE	= 8,	/* can we query this option value? */
 };
-typedef enum _opt_flag opt_flag;
 
 
 typedef struct _option_desc {
@@ -60,12 +60,17 @@ typedef struct _option_desc {
     enum valType	type;
     void		(*tuner)(void);
     const char		*helpLine;
-    const char*		mapperPos;	/* where in the xpmapper table this item appears */
-    int			flags;
+    int			flags;		/* allowable option origins. */
 } option_desc;
 
 
 option_desc*	Find_option_by_name(const char* name);
 option_desc*	Get_option_descs(int *count_ptr);
+bool		Option_add_desc(option_desc *desc);
+void		Option_set_value(
+			const char	*name,
+			const char	*value,
+			int		override,
+			optOrigin	opt_origin);
 
 #endif

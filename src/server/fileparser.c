@@ -1,4 +1,4 @@
-/* $Id: fileparser.c,v 1.1 2001/05/26 22:31:03 bertg Exp $
+/* $Id: fileparser.c,v 1.2 2001/05/27 06:33:26 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -44,9 +44,9 @@
 #include "version.h"
 #include "config.h"
 #include "const.h"
-#include "defaults.h"
 #include "global.h"
 #include "proto.h"
+#include "defaults.h"
 #include "map.h"
 #include "error.h"
 #include "types.h"
