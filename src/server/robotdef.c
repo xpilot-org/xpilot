@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.10 2001/05/19 21:31:25 bertg Exp $
+/* $Id: robotdef.c,v 5.11 2001/05/21 21:18:35 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1876,17 +1876,6 @@ static void Robot_default_play_check_objects(int ind,
      */
     const int                   max_objs = 2000;
     int                         first_obj, last_obj;
-
-#if 0
-    /*
-     * BG: only look at a limited number of close objects.
-     */
-    typedef struct obj_dist {
-	int		ind;	/* object index. */
-	int		dist;	/* distance of object to robot. */
-    } obj_dist_t;
-    int			num_obj_dist = 0;
-#endif
 
     killing_shots = KILLING_SHOTS;
     if (treasureCollisionMayKill) {
