@@ -316,6 +316,10 @@ SOURCE=..\..\common\strdup.c
 
 SOURCE=..\..\common\strlcpy.c
 # End Source File
+# Begin Source File
+
+SOURCE=..\..\common\xpmemory.c
+# End Source File
 # End Group
 # Begin Group "commonNT"
 

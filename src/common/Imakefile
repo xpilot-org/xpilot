@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 5.2 2001/05/06 10:10:40 bertg Exp $ */
+/* $Id: Imakefile,v 5.3 2001/05/27 12:44:26 bertg Exp $ */
 
 TOP=../..
 
@@ -32,14 +32,16 @@ SRCS = checknames.c config.c error.c \
 	list.c math.c net.c \
 	portability.c randommt.c \
 	shipshape.c socklib.c \
-	strcasecmp.c strdup.c strlcpy.c
+	strcasecmp.c strdup.c strlcpy.c \
+	xpmemory.c
 
 # keep this variable consistent with its counterpart in ../Makefile.std
 OBJS = checknames.o config.o error.o \
 	list.o math.o net.o \
 	portability.o randommt.o \
 	shipshape.o socklib.o \
-	strcasecmp.o strdup.o strlcpy.o
+	strcasecmp.o strdup.o strlcpy.o \
+	xpmemory.o
 
 NormalLibraryTarget(xpcommon,$(OBJS))
 

@@ -1,4 +1,4 @@
-# $Id: Makefile.std,v 5.15 2001/05/26 22:32:31 bertg Exp $
+# $Id: Makefile.std,v 5.16 2001/05/27 12:44:26 bertg Exp $
 #
 # XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
 #
@@ -223,13 +223,15 @@ OBJS0 = checknames.o config.o error.o \
 	list.o math.o net.o \
 	portability.o randommt.o \
 	shipshape.o socklib.o \
-	strcasecmp.o strdup.o strlcpy.o
+	strcasecmp.o strdup.o strlcpy.o \
+	xpmemory.o
 
 SRCS0 = checknames.c config.c error.c \
 	list.c math.c net.c \
 	portability.c randommt.c \
 	shipshape.c socklib.c \
-	strcasecmp.c strdup.c strlcpy.c
+	strcasecmp.c strdup.c strlcpy.c \
+	xpmemory.c
 
 #
 # Client program xpilot
