@@ -1,4 +1,4 @@
-/* $Id: wildmap.c,v 5.3 2001/05/24 20:08:52 bertg Exp $
+/* $Id: wildmap.c,v 5.4 2001/05/28 17:53:09 bertg Exp $
  *
  * Wildmap, a random map generator for XPilot.  Copyright (C) 1993-2001 by
  *
@@ -1318,6 +1318,21 @@ static void Picture_map(void)
 #endif
 }
 
+static int wildmain(int argc, char **argv)
+{
+    Default_map();
+    Option_map(argc, argv);
+    Alloc_map();
+    Generate_map();
+    Connect_map();
+    Partition_map();
+    Smooth_map();
+    Decorate_map();
+    Border_map();
+
+    return 0;
+}
+
 int Wildmap(
 	int width,
 	int height,
@@ -1333,6 +1348,7 @@ int Wildmap(
     char	arg3[20];
     char	arg4[20];
     char	*args[6];
+    int		result;
 
     sprintf(arg0, "%s", "xpilots.wildmap");
     sprintf(arg1, "%s", "-mapWidth");
@@ -1346,18 +1362,10 @@ int Wildmap(
     args[4] = arg4;
     args[5] = NULL;
 
-    Default_map();
-    Option_map(5, args);
-    Alloc_map();
-    Generate_map();
-    Connect_map();
-    Partition_map();
-    Smooth_map();
-    Decorate_map();
-    Border_map();
+    result = wildmain(5, args);
     Dump_map(name, author, data, width_ptr, height_ptr);
     Picture_map();
 
-    return 0;
+    return result;
 }
 
