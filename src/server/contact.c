@@ -1,4 +1,4 @@
-/* $Id: contact.c,v 5.3 2001/05/08 11:35:29 bertg Exp $
+/* $Id: contact.c,v 5.4 2001/05/13 20:26:38 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -292,7 +292,6 @@ void Contact(int fd, void *arg)
 			bytes,
 			delay,
 			login_port,
-			max_robots,
     			qpos,
 			status;
     char		reply_to;
@@ -686,12 +685,16 @@ void Contact(int fd, void *arg)
 	/*
 	 * Set the maximum of robots wanted in the server
 	 */
+	int max_robots;
 	if (Packet_scanf(&ibuf, "%d", &max_robots) <= 0
 	    || max_robots < 0) {
 	    status = E_INVAL;
 	}
 	else {
 	    maxRobots = max_robots;
+	    if (maxRobots < minRobots) {
+		minRobots = maxRobots;
+	    }
 	    while (maxRobots < NumRobots) {
 		Robot_delete(-1, true);
 	    }

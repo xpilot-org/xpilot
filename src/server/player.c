@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.2 2001/05/08 11:35:29 bertg Exp $
+/* $Id: player.c,v 5.3 2001/05/13 20:26:38 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1705,8 +1705,9 @@ void Delete_player(int ind)
 	    World.teams[pl->team].NumRobots--;
     }
 
-    if (IS_ROBOT_PTR(pl))
+    if (IS_ROBOT_PTR(pl)) {
 	NumRobots--;
+    }
 
     /*
      * Swap entry no 'ind' with the last one.
