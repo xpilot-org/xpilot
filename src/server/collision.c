@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.17 2001/05/17 16:12:34 bertg Exp $
+/* $Id: collision.c,v 5.18 2001/05/17 18:44:38 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1723,6 +1723,9 @@ static void LaserCollision(void)
     player			*pl, *vic;
     pulse_t			*pulse;
     object			*obj = NULL, *ast = NULL;
+    list_t			obj_list = NULL;
+    list_t			ast_list;
+    list_iter_t			iter;
     char			msg[MSG_LEN];
 
     for (p = 0; p < NumPulses; p++) {
@@ -1861,6 +1864,38 @@ static void LaserCollision(void)
 	    }
 	}
 
+	ast_list = Asteroid_get_list();
+	if (ast_list != NULL) {
+	    if (obj_list != NULL) {
+		List_clear(obj_list);
+	    }
+	    else {
+		obj_list = List_new();
+	    }
+	    if (obj_list != NULL) {
+		/* fill list with interesting objects
+		 * which are close to our pulse. */
+		for (iter = List_begin(ast_list);
+		     iter != List_end(ast_list);
+		     LI_FORWARD(iter))
+		{
+		    ast = LI_DATA(iter);
+		    dist = Wrap_length(x1 - ast->pos.x,
+				       y1 - ast->pos.y);
+		    if (dist < ast->pl_radius + pulse->len) {
+			List_push_back(obj_list, ast);
+		    }
+		    else {
+			dist = Wrap_length(x2 - ast->pos.x,
+					   y2 - ast->pos.y);
+			if (dist < ast->pl_radius + pulse->len) {
+			    List_push_back(obj_list, ast);
+			}
+		    }
+		}
+	    }
+	}
+
 	dx = x2 - x1;
 	dy = y2 - y1;
 	max = (int)MAX(ABS(dx), ABS(dy));
@@ -1907,29 +1942,39 @@ static void LaserCollision(void)
 		    y1 -= World.height;
 		}
 	    }
-	    for (j = 0; j < NumObjs; j++) {
-		ast = Obj[j];
-		if (ast->type != OBJ_ASTEROID)
-		    continue;
-		dist = Wrap_length(x - ast->pos.x,
-				   y - ast->pos.y);
-		if (dist <= ast->pl_radius) {
-		    ast->life = 0;
-		    obj->life = 0;
-		    if (ind != -1 && asteroidScoring) {
-			sc = (int)Rate(Players[ind]->score, ASTEROID_SCORE);
-			SCORE(ind, sc,
-			      OBJ_X_IN_BLOCKS(ast), OBJ_Y_IN_BLOCKS(ast),
-			      "");
+
+	    /* check for collision with objects. */
+	    if (obj_list != NULL) {
+		for (iter = List_begin(ast_list);
+		     iter != List_end(ast_list);
+		     LI_FORWARD(iter))
+		{
+		    ast = LI_DATA(iter);
+		    dist = Wrap_length(x - ast->pos.x,
+				       y - ast->pos.y);
+		    if (dist <= ast->pl_radius) {
+			ast->life = 0;
+			obj->life = 0;
+			if (ind != -1 && asteroidScoring) {
+			    sc = (int)Rate(Players[ind]->score, ASTEROID_SCORE);
+			    SCORE(ind, sc,
+				  OBJ_X_IN_BLOCKS(ast), OBJ_Y_IN_BLOCKS(ast),
+				  "");
+			}
+			break;
 		    }
-		    break;
 		}
 	    }
+
 	    if (obj->life == 0) {
-		break;
+		continue;
 	    }
-	    if (round_delay > 0)
-		continue;	/* don't check collision with players */
+
+	    if (round_delay > 0) {
+		/* don't check collision with players */
+		continue;
+	    }
+
 	    for (j = 0; j < num_victims; j++) {
 		dist = Wrap_length(x - victims[j].pos.x,
 				   y - victims[j].pos.y);
@@ -2055,6 +2100,9 @@ static void LaserCollision(void)
     if (objnum >= 0 && obj != NULL) {
 	obj->type = OBJ_DEBRIS;
 	obj->life = 0;
+    }
+    if (obj_list != NULL) {
+	List_delete(obj_list);
     }
 }
 
