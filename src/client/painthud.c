@@ -1,4 +1,4 @@
-/* $Id: painthud.c,v 5.3 2001/05/17 13:31:08 bertg Exp $
+/* $Id: painthud.c,v 5.4 2001/05/19 16:47:50 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -182,7 +182,7 @@ void Paint_score_objects(void)
 		if (wrap(&x, &y)) {
 		    SET_FG(colors[hudColor].pixel);
 		    x = WINSCALE(X(x)) - sobj->msg_width / 2,
-		    y = WINSCALE(Y(y)) - gameFont->ascent / 2,
+		    y = WINSCALE(Y(y)) + gameFont->ascent / 2,
 		    rd.drawString(dpy, p_draw, gc,
 				x, y,
 				sobj->msg,
