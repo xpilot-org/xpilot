@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.13 2001/05/31 20:52:35 gkoopman Exp $
+/* $Id: walls.c,v 5.14 2001/06/01 15:55:30 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -116,7 +116,7 @@ static void Walldist_dump(void)
     sprintf(name, "walldist.ppm");
     fp = fopen(name, "w");
     if (!fp) {
-	error(name);
+	error("%s", name);
 	return;
     }
     line = (unsigned char *)malloc(3 * World.x);
