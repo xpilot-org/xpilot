@@ -1,3 +1,13 @@
+/* $Id: setup.h,v 3.2 1993/06/14 08:41:12 bjoerns Exp $
+ *
+ *	This file is part of the XPilot project, written by
+ *
+ *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
+ *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *
+ *	Copylefts are explained in the LICENSE file.
+ */
+
 #ifndef SETUP_H
 #define SETUP_H
 

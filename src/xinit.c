@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.5 1993/06/14 03:54:00 bjoerns Exp $
+/* $Id: xinit.c,v 3.6 1993/06/14 08:41:17 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,6 +14,7 @@
 #include <X11/Xutil.h>
 
 #include <stdio.h>
+#include <stdlib.h>
 #ifndef	apollo
 #    include <string.h>
 #endif
@@ -27,7 +28,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.5 1993/06/14 03:54:00 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.6 1993/06/14 08:41:17 bjoerns Exp $";
 #endif
 
 /*
@@ -38,11 +39,21 @@ static message_t	*MsgBlock;
 extern message_t	*Msg[];
 extern int		RadarHeight;
 
-Atom		ProtocolAtom, KillAtom;
+Atom	ProtocolAtom, KillAtom;
+
+static char	*keyHelpList = NULL, *keyHelpDesc = NULL;
+static int	buttonColor, windowColor;
 
 #ifndef NO_ROTATING_DASHES
 char dashes[NUM_DASHES] = { 8, 4 };
 #endif
+
+/* How far away objects should be placed from each other etc... */
+#define BORDER	10
+#define BTN_BORDER 4
+
+static void createAboutWindow(client_t *pl);
+static void createHelpWindow(client_t *pl);
 
 
 /*
@@ -52,7 +63,7 @@ char dashes[NUM_DASHES] = { 8, 4 };
  */
 int Init_window(client_t *pl)
 {
-    int			i, p, button_color, window_color;
+    int			i, p;
     XGCValues		xgc;
     char		msg[256];
 
@@ -117,20 +128,121 @@ int Init_window(client_t *pl)
 
 
     /*
-     * Creates the windows.
+     * Create toplevel window (we need this first so that we can create GCs)
      */
-    if (BIT(pl->disp_type, DT_HAVE_COLOR)) {
-	window_color = BLUE;
-	button_color = RED;
-    } else {
-	button_color = BLACK;
-	window_color = BLACK;
-    }
-
     pl->top = XCreateSimpleWindow(pl->disp, DefaultRootWindow(pl->disp), 0, 0,
 				  1026, 768, 0, 0, pl->colors[WHITE].pixel);
     if (pl->colormap)
 	XSetWindowColormap(pl->disp, pl->top, pl->colormap);
+
+
+    /*
+     * Creates and initializes the graphic contexts.
+     */
+    pl->gc = XCreateGC(pl->disp, pl->top, 0, &xgc);
+    pl->gcr = XCreateGC(pl->disp, pl->top, 0, &xgc);
+    pl->gcb = XCreateGC(pl->disp, pl->top, 0, &xgc);
+    pl->gcp = XCreateGC(pl->disp, pl->top, 0, &xgc);
+    pl->gctxt = XCreateGC(pl->disp, pl->top, 0, &xgc);
+
+    XSetBackground(pl->disp, pl->gc, pl->colors[BLACK].pixel);
+    XSetDashes(pl->disp, pl->gc, 0, dashes, NUM_DASHES);
+    XSetLineAttributes(pl->disp, pl->gc, 0, LineSolid, CapButt, JoinBevel);
+
+    /*
+     * Set fonts
+     */
+    pl->font = NULL;
+    if ((font = XLoadQueryFont(pl->disp,
+/*		"-*-data 70-*-r-*--13-*-*-*-m-80-iso8859-1")) == NULL) {*/
+		"-*-times-*-*-*-*-18-*-*-*-*-*-iso8859-1"))==NULL) {
+	error("Couldn't find Data70 font, please install it.");
+	if ((font = XLoadQueryFont(pl->disp,
+			"-*-*-*-r-*-*-13-*-*-*-m-80-iso8859-1")) == NULL) {
+	    XGCValues values;
+	    XGetGCValues(pl->disp, pl->gc, GCFont, &values);
+	    font = XQueryFont(pl->disp, values.font);
+	}
+    }
+    pl->font = font;
+    XSetFont(pl->disp, pl->gc, font->fid);		/* Game area */
+
+    if (((font = XLoadQueryFont(pl->disp,
+		"-*-*-bold-r-*-*-13-*-*-*-c-80-iso8859-1")) == NULL)
+	|| ((font = XLoadQueryFont(pl->disp,
+		"-*-*-bold-r-*-*-13-*-*-*-m-80-iso8859-1")) == NULL)) {
+	error("Could not load font.  Will use default font.");
+    } else
+	XSetFont(pl->disp, pl->gcp, font->fid);		/* Player list area */
+
+    if ((font = XLoadQueryFont(pl->disp,
+	      "-*-*-bold-o-*-*-14-*-*-*-*-90-iso8859-1")) == NULL) {
+	error("Could not load font.  Will use default font.");
+	pl->buttonFont = NULL;
+    } else {
+	XSetFont(pl->disp, pl->gcb, font->fid);		/* Buttons */
+	pl->buttonFont = font;
+    }
+
+    if ((font = XLoadQueryFont(pl->disp,
+	      "-*-*-bold-i-*-*-17-*-*-*-p-86-iso8859-1")) == NULL) {
+	error("Could not load font.  Will use default font.");
+	pl->txtLineSpacing = 30;
+	pl->txtFont = NULL;
+    } else {
+	XSetFont(pl->disp, pl->gctxt, font->fid);	/* Info windows */
+	pl->txtLineSpacing = font->ascent + font->descent + 1;
+	pl->txtFont = font;
+    }
+
+    XSetState(pl->disp, pl->gcr,
+	      WhitePixel(pl->disp, DefaultScreen(pl->disp)),
+	      BlackPixel(pl->disp, DefaultScreen(pl->disp)),
+	      GXcopy, AllPlanes);
+    XSetState(pl->disp, pl->gc,
+	      WhitePixel(pl->disp, DefaultScreen(pl->disp)),
+	      BlackPixel(pl->disp, DefaultScreen(pl->disp)),
+	      GXcopy, AllPlanes);
+    XSetState(pl->disp, pl->gcb,
+	      WhitePixel(pl->disp, DefaultScreen(pl->disp)),
+	      BlackPixel(pl->disp, DefaultScreen(pl->disp)),
+	      GXcopy, AllPlanes);
+    XSetState(pl->disp, pl->gcp,
+	      WhitePixel(pl->disp, DefaultScreen(pl->disp)),
+	      BlackPixel(pl->disp, DefaultScreen(pl->disp)),
+	      GXcopy, AllPlanes);
+
+    
+    if (BIT(pl->disp_type, DT_HAVE_PLANES))
+	XSetPlaneMask(pl->disp, pl->gc, pl->dbuf_state->drawing_planes);
+
+
+    /*
+     * A little hack that enables us to draw on both sets of double buffering
+     * planes at once.
+     */
+    for (p=0; p<2; p++) {
+	pl->dpl_1[p] = pl->dpl_2[p] = 0;
+
+	for (i=0; i<32; i++)
+	    if (!((1<<i)&pl->dbuf_state->masks[p]))
+		if (pl->dpl_1[p])
+		    pl->dpl_2[p] = 1<<i;
+		else
+		    pl->dpl_1[p] = 1<<i;
+    }
+
+
+    /*
+     * Creates the windows.
+     */
+    if (BIT(pl->disp_type, DT_HAVE_COLOR)) {
+	windowColor = BLUE;
+	buttonColor = RED;
+    } else {
+	buttonColor = BLACK;
+	windowColor = BLACK;
+    }
 
     pl->draw = XCreateSimpleWindow(pl->disp, pl->top, 258, 0,
 				   768, 768, 0, 0, pl->colors[BLACK].pixel);
@@ -139,38 +251,19 @@ int Init_window(client_t *pl)
 				    pl->colors[BLACK].pixel);
     pl->quit_b = XCreateSimpleWindow(pl->disp, pl->top, 0, RadarHeight+1,
 				     85, 22, 0, 0,
-				     pl->colors[button_color].pixel);
-    pl->info_b = XCreateSimpleWindow(pl->disp, pl->top, 86, RadarHeight+1,
+				     pl->colors[buttonColor].pixel);
+    pl->about_b = XCreateSimpleWindow(pl->disp, pl->top, 86, RadarHeight+1,
 				     85, 22, 0, 0,
-				     pl->colors[button_color].pixel);
+				     pl->colors[buttonColor].pixel);
     pl->help_b = XCreateSimpleWindow(pl->disp, pl->top, 172, RadarHeight+1,
 				     84, 22, 0, 0,
-				     pl->colors[button_color].pixel);
+				     pl->colors[buttonColor].pixel);
     pl->players = XCreateSimpleWindow(pl->disp, pl->top, 0, RadarHeight+24,
 				      256, 746-RadarHeight, 0, 0,
-				      pl->colors[window_color].pixel);
-#define HH	600
-    pl->help_w = XCreateSimpleWindow(pl->disp, pl->draw, (FULL-420)/2,
-				     (FULL-HH)/2, 420, HH,
-				     5, pl->colors[WHITE].pixel,
-				     pl->colors[window_color].pixel);
-    pl->help_close_b = XCreateSimpleWindow(pl->disp, pl->help_w,
-					   4, HH-26, 85, 22, 0, 0,
-					   pl->colors[button_color].pixel);
-    pl->help_next_b = XCreateSimpleWindow(pl->disp, pl->help_w,
-					  420/2-85/2, HH-26, 85, 22, 0, 0,
-					  pl->colors[button_color].pixel);
-    pl->help_prev_b = XCreateSimpleWindow(pl->disp, pl->help_w,
-					  420-89, HH-26, 85, 22, 0, 0,
-					  pl->colors[button_color].pixel);
+				      pl->colors[windowColor].pixel);
 
-    pl->info_w = XCreateSimpleWindow(pl->disp, pl->draw, (FULL-500)/2, 
-				     (FULL-500)/2, 500, 500,
-				     5, pl->colors[WHITE].pixel, 
-				     pl->colors[window_color].pixel);
-    pl->info_close_b = XCreateSimpleWindow(pl->disp, pl->info_w, 4, 500-26, 85,
-					   22, 0, 0,
-					   pl->colors[button_color].pixel);
+    createAboutWindow(pl);
+    createHelpWindow(pl);
 
 
     /*
@@ -181,17 +274,19 @@ int Init_window(client_t *pl)
 		 | FocusChangeMask | StructureNotifyMask);
     XSelectInput(pl->disp, pl->quit_b,
 		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
-    XSelectInput(pl->disp, pl->info_close_b,
+    XSelectInput(pl->disp, pl->about_close_b,
 		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
     XSelectInput(pl->disp, pl->help_close_b,
 		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
-    XSelectInput(pl->disp, pl->help_next_b,
+    XSelectInput(pl->disp, pl->about_next_b,
 		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
-    XSelectInput(pl->disp, pl->help_prev_b,
+    XSelectInput(pl->disp, pl->about_prev_b,
 		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
-    XSelectInput(pl->disp, pl->info_b, ButtonPressMask | ExposureMask);
-    XSelectInput(pl->disp, pl->help_b, ButtonPressMask | ExposureMask);
-    XSelectInput(pl->disp, pl->info_w, ExposureMask);
+    XSelectInput(pl->disp, pl->about_b,
+		 ButtonPressMask | ButtonReleaseMask| ExposureMask);
+    XSelectInput(pl->disp, pl->help_b,
+		 ButtonPressMask | ButtonReleaseMask | ExposureMask);
+    XSelectInput(pl->disp, pl->about_w, ExposureMask);
     XSelectInput(pl->disp, pl->help_w, ExposureMask);
     XSelectInput(pl->disp, pl->radar, ExposureMask);
     XSelectInput(pl->disp, pl->players, ExposureMask);
@@ -318,98 +413,10 @@ int Init_window(client_t *pl)
     XMapWindow(pl->disp, pl->draw);
     XMapWindow(pl->disp, pl->radar);
     XMapWindow(pl->disp, pl->quit_b);
-    XMapWindow(pl->disp, pl->info_b);
+    XMapWindow(pl->disp, pl->about_b);
     XMapWindow(pl->disp, pl->help_b);
     XMapWindow(pl->disp, pl->players);
 
-
-    /*
-     * Creates and initializes the graphic contexts.
-     */
-    pl->gc = XCreateGC(pl->disp, pl->draw, 0, &xgc);
-    pl->gcr = XCreateGC(pl->disp, pl->radar, 0, &xgc);
-    pl->gcb = XCreateGC(pl->disp, pl->quit_b, 0, &xgc);
-    pl->gcp = XCreateGC(pl->disp, pl->players, 0, &xgc);
-    pl->gctxt = XCreateGC(pl->disp, pl->info_w, 0, &xgc);
-
-    XSetBackground(pl->disp, pl->gc, pl->colors[BLACK].pixel);
-    XSetDashes(pl->disp, pl->gc, 0, dashes, NUM_DASHES);
-    XSetLineAttributes(pl->disp, pl->gc, 0, LineSolid, CapButt, JoinBevel);
-
-    /*
-     * Set fonts
-     */
-    pl->font = NULL;
-    if ((font = XLoadQueryFont(pl->disp,
-/*		"-*-data 70-*-r-*--13-*-*-*-m-80-iso8859-1")) == NULL) {*/
-		"-*-times-*-*-*-*-18-*-*-*-*-*-iso8859-1"))==NULL) {
-	error("Couldn't find Data70 font, please install it.");
-	if ((font = XLoadQueryFont(pl->disp,
-			"-*-*-*-r-*-*-13-*-*-*-m-80-iso8859-1")) == NULL) {
-	    XGCValues values;
-	    XGetGCValues(pl->disp, pl->gc, GCFont, &values);
-	    font = XQueryFont(pl->disp, values.font);
-	}
-    }
-    pl->font = font;
-    XSetFont(pl->disp, pl->gc, font->fid);		/* Game area */
-
-    if (((font = XLoadQueryFont(pl->disp,
-		"-*-*-bold-r-*-*-13-*-*-*-c-80-iso8859-1")) == NULL)
-	|| ((font = XLoadQueryFont(pl->disp,
-		"-*-*-bold-r-*-*-13-*-*-*-m-80-iso8859-1")) == NULL)) {
-	error("Could not load font.  Will use default font.");
-    } else
-	XSetFont(pl->disp, pl->gcp, font->fid);		/* Player list area */
-
-    if ((font = XLoadQueryFont(pl->disp,
-	      "-*-*-bold-o-*-*-14-*-*-*-*-90-iso8859-1")) == NULL) {
-	error("Could not load font.  Will use default font.");
-    } else
-	XSetFont(pl->disp, pl->gcb, font->fid);		/* Buttons */
-
-    if ((font = XLoadQueryFont(pl->disp,
-	      "-*-*-bold-i-*-*-17-*-*-*-p-86-iso8859-1")) == NULL) {
-	error("Could not load font.  Will use default font.");
-    } else
-	XSetFont(pl->disp, pl->gctxt, font->fid);	/* Info windows */
-
-    XSetState(pl->disp, pl->gcr,
-	      WhitePixel(pl->disp, DefaultScreen(pl->disp)),
-	      BlackPixel(pl->disp, DefaultScreen(pl->disp)),
-	      GXcopy, AllPlanes);
-    XSetState(pl->disp, pl->gc,
-	      WhitePixel(pl->disp, DefaultScreen(pl->disp)),
-	      BlackPixel(pl->disp, DefaultScreen(pl->disp)),
-	      GXcopy, AllPlanes);
-    XSetState(pl->disp, pl->gcb,
-	      WhitePixel(pl->disp, DefaultScreen(pl->disp)),
-	      BlackPixel(pl->disp, DefaultScreen(pl->disp)),
-	      GXcopy, AllPlanes);
-    XSetState(pl->disp, pl->gcp,
-	      WhitePixel(pl->disp, DefaultScreen(pl->disp)),
-	      BlackPixel(pl->disp, DefaultScreen(pl->disp)),
-	      GXcopy, AllPlanes);
-
-    
-    if (BIT(pl->disp_type, DT_HAVE_PLANES))
-	XSetPlaneMask(pl->disp, pl->gc, pl->dbuf_state->drawing_planes);
-
-
-    /*
-     * A little hack that enables us to draw on both sets of double buffering
-     * planes at once.
-     */
-    for (p=0; p<2; p++) {
-	pl->dpl_1[p] = pl->dpl_2[p] = 0;
-
-	for (i=0; i<32; i++)
-	    if (!((1<<i)&pl->dbuf_state->masks[p]))
-		if (pl->dpl_1[p])
-		    pl->dpl_2[p] = 1<<i;
-		else
-		    pl->dpl_1[p] = 1<<i;
-    }
 
     XSync(pl->disp, False);
 
@@ -449,7 +456,6 @@ void DrawShadowText(client_t *pl, Display *disp, Window w, GC gc, int x,
     char line[256];
     int i, y = start_y;
 
-
     if (str==NULL || *str=='\0')
 	return;
 
@@ -459,132 +465,189 @@ void DrawShadowText(client_t *pl, Display *disp, Window w, GC gc, int x,
 	    line[i] = *str;
 	line[i] = '\0';
 
-	y += 20;
-
 	ShadowDrawString(pl, disp, w, gc, x, y, line, fg, bg);
 
+	y += pl->txtLineSpacing;
     } while (*(++str) != '\0');
 }
 
 
-void Expose_info_window(client_t *pl)
+#define NUM_ABOUT_PAGES	2
+
+void Expose_about_window(client_t *pl)
 {
-    DrawShadowText(pl, pl->disp, pl->info_w, pl->gctxt, 24, 14,
-	   "\n\n"
-	   "MISCELLANEOUS INFORMATION\n"
-	   "\n\n"
-	   "XPilot is still not a finished product, so please apology for\n"
-	   "any bugs etc.  However, if you find any, we would greatly\n"
-	   "appreciate that you reported to us.\n"
-	   "\n"
-	   "New versions are continuously being developed, but at a random\n"
-	   "rate.  Currently, this isn't very fast at all, mainly due to the\n"
-	   "mandatory work in conjunction with our studies (really!!).\n"
-	   "\n"
-	   "For more info, read the man pages for xpilot(6) and xpilots(6).\n"
-	   "\n\n"
-	   "Good luck as a future fighter-pilot,\n"
-	   "Bjørn Stabell & Ken Ronny Schouten\n",
-	   pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
+    XClearWindow(pl->disp, pl->about_w);
+
+    switch (pl->about_page) {
+    case 0:
+	DrawShadowText(pl, pl->disp, pl->about_w, pl->gctxt,
+	BORDER, BORDER + pl->txtLineSpacing,
+	"ABOUT XPILOT\n"
+	"\n"
+	"XPilot is still not a finished product, so please apology for\n"
+	"any bugs etc.  However, if you find any, we would greatly\n"
+	"appreciate that you reported to us.\n"
+	"\n"
+	"New versions are continuously being developed, but at a random\n"
+	"rate.  Currently, this isn't very fast at all, mainly due to the\n"
+	"mandatory work in conjunction with our studies (really!!).\n"
+	"\n"
+	"For more info, read the man pages for xpilot(6) and xpilots(6).\n"
+	"\n\n"
+	"Good luck as a future xpilot,\n"
+	"Bjørn Stabell & Ken Ronny Schouten\n",
+	pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
+	break;
+    case 1:
+	DrawShadowText(pl, pl->disp, pl->about_w, pl->gctxt,
+	BORDER, BORDER + pl->txtLineSpacing,
+	"GAME OBJECTIVE\n"
+	"\n"
+	"The primary goal of the game is to collect points by\n"
+	"destroying friends and cannons with your guns.\n"
+	"\n"
+	"Another important task is to refuel your ship. 	This is\n"
+	"vital because your engine, radar, guns and shields all\n"
+	"require fuel.  Some even work better the more fuel you\n"
+	"have aboard (mainly the radar).\n"
+	"\n"
+	"Scattered around the world you will find some stationary\n"
+	"objects resembling red triangles.  These are bonus items\n"
+	"that may help you in a multitude of ways; first, the most\n"
+	"normal item, is the fuel-packs labeled F, then there are\n"
+	"smart missiles labeled S, wide angle shots labeled W, and\n"
+	"lastly you may by lucky enough to find a cloaking device\n"
+	"labeled, you guessed it, C.\n",
+	pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
+	break;
+    default:
+	error("Unkown page number %d\n", pl->about_page);
+	break;
+    }
 }
 
 
+static void createAboutWindow(client_t *pl)
+{
+    const int	windowWidth = 450,
+    		buttonWindowHeight = 2*BTN_BORDER
+		    + pl->buttonFont->ascent + pl->buttonFont->descent,
+		windowHeight = 500;
+    int		textWidth;
+
+    pl->about_w
+	= XCreateSimpleWindow(pl->disp, pl->draw,
+			      FULL/2 - windowWidth/2, FULL/2 - windowHeight/2,
+			      windowWidth, windowHeight,
+			      5, pl->colors[WHITE].pixel, 
+			      pl->colors[windowColor].pixel);
+
+
+    textWidth = XTextWidth(pl->buttonFont, "CLOSE", 5);
+    pl->about_close_b
+	= XCreateSimpleWindow(pl->disp, pl->about_w,
+			      BORDER, (windowHeight - BORDER
+				       - buttonWindowHeight - 4),
+			      2*BTN_BORDER + textWidth,
+			      buttonWindowHeight,
+			      0, 0,
+			      pl->colors[buttonColor].pixel);
+
+    textWidth = XTextWidth(pl->buttonFont, "NEXT", 4);
+    pl->about_next_b
+	= XCreateSimpleWindow(pl->disp, pl->about_w,
+			      windowWidth/2 - BTN_BORDER - textWidth/2,
+			      windowHeight - BORDER - buttonWindowHeight - 4,
+			      2*BTN_BORDER + textWidth, buttonWindowHeight,
+			      0, 0,
+			      pl->colors[buttonColor].pixel);
+    textWidth = XTextWidth(pl->buttonFont, "PREV", 4);
+    pl->about_prev_b
+	= XCreateSimpleWindow(pl->disp, pl->about_w,
+			      windowWidth - BORDER - 2*BTN_BORDER - textWidth,
+			      windowHeight - BORDER - buttonWindowHeight - 4,
+			      2*BTN_BORDER + textWidth, buttonWindowHeight,
+			      0, 0,
+			      pl->colors[buttonColor].pixel);
+}
+
+
+static void createHelpWindow(client_t *pl)
+{
+    const int	windowWidth = 420,
+    		buttonWindowHeight = 2*BTN_BORDER
+		    + pl->buttonFont->ascent + pl->buttonFont->descent;
+    int windowHeight = 0;
+    char* Get_keyhelpstring(key_t);
+
+    if (keyHelpList == NULL) {
+	int sizeList = 1, sizeDesc = 1, i = 0;
+
+	for (i = 0; i < MAX_KEY_DEFS && pl->keyDefs[i].key; i++) {
+	    char* str;
+
+	    /* Key name */
+	    str = XKeysymToString(pl->keyDefs[i].keysym);
+	    sizeList += strlen(str) + 1;
+	    keyHelpList = realloc(keyHelpList, sizeList);
+	    strcat(keyHelpList, str);
+	    keyHelpList[sizeList-2] = '\n';
+	    keyHelpList[sizeList-1] = '\0';
+
+	    /* Description of action invoked for this key */
+	    str = Get_keyhelpstring(pl->keyDefs[i].key);
+	    sizeDesc += strlen(str) + 1;
+	    keyHelpDesc = realloc(keyHelpDesc, sizeDesc);
+	    strcat(keyHelpDesc, str);
+	    keyHelpDesc[sizeDesc-2] = '\n';
+	    keyHelpDesc[sizeDesc-1] = '\0';
+
+	    windowHeight += pl->txtLineSpacing;
+	}
+    }
+
+    windowHeight += buttonWindowHeight + 4 + 3*BORDER;
+    error("Window = %dx%d\n", windowWidth, windowHeight);
+
+    /*
+     * Create main window.
+     */
+    pl->help_w
+	= XCreateSimpleWindow(pl->disp, DefaultRootWindow(pl->disp),
+			      0, 0,
+			      windowWidth, windowHeight,
+			      2, pl->colors[WHITE].pixel,
+			      pl->colors[BLUE].pixel);
+    XStoreName(pl->disp, pl->help_w, "XPilot - key reference");
+    XSetIconName(pl->disp, pl->help_w, "XPilot/keys");
+
+    /*
+     * Create buttons.
+     */
+    pl->help_close_b = XCreateSimpleWindow(pl->disp, pl->help_w,
+					   BORDER, (windowHeight - BORDER
+						    - buttonWindowHeight - 4),
+					   (XTextWidth(pl->buttonFont,
+						       "CLOSE", 5)
+					   + 2*BTN_BORDER),
+					   buttonWindowHeight,
+					   0, 0,
+					   pl->colors[buttonColor].pixel);
+}
+
+    
 void Expose_help_window(client_t *pl)
 {
-    if (BIT(pl->disp_type, DT_HAVE_COLOR)) {
-	XSetForeground(pl->disp, pl->gctxt, pl->colors[BLUE].pixel);
-	XFillRectangle(pl->disp, pl->help_w, pl->gctxt, 0, 0, 420, HH);
-	XSetForeground(pl->disp, pl->gctxt, pl->colors[WHITE].pixel);
-    } else
-	XClearWindow(pl->disp, pl->help_w);
-    
-    switch (pl->help_page) {
-    case 0:
-	DrawShadowText(pl, pl->disp, pl->help_w, pl->gctxt, 15, 7,
-		       "KEYS:\n"
-		       "\n"
-		       "A\n"
-		       "S\n"
-		       "F or CTRL\n"
-		       "Space|META_R\n"
-		       "SHIFT\n"
-		       "Return\n"
-		       "\n"
-		       "HOME\n"
-		       "SELECT|Up|Down\n"
-		       "NEXT\n"
-		       "PREV\n"
-		       "'*'\'/'\n"
-		       "'+'\'-'\n"
-		       "Q\n"
-		       "Tab\n"
-		       "]\n"
-		       "\\\n"
-                       ";\n"
-                       "'\n"
-		       "[\n"
-		       "BackSpace\n"
-                       "W\n"
-                       "E\n"
-                       "R\n"
-		       "I\n",
-		       pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
-	DrawShadowText(pl, pl->disp, pl->help_w, pl->gctxt, 180, 7,
-		       "\n\n"
-		       "Rotate left.\n"
-		       "Rotate right.\n"
-		       "Refueling.\n"
-		       "Shield.\n"
-		       "Thrust.\n"
-		       "Fire.\n"
-		       "\n"
-		       "Change home base, if on new base.\n"
-		       "Lock on nearest player, if in range.\n"
-		       "Lock on next player.\n"
-		       "Lock on previous player.\n"
-		       "Increase/decrease engine power.\n"
-		       "Increase/decrease rotation speed.\n"
-		       "Self destruct.\n"
-		       "Place mine.\n"
-		       "Detach mine.\n"
-		       "Fire smart missile.\n"
-                       "Fire heat seeking missile.\n"
-                       "Fire torpedo (missile without lock).\n"
-		       "Trigger ECM.\n"
-		       "Turn on/off cloak.\n"
-                       "Switch to next tank.\n"
-                       "Switch to previous tank.\n"
-                       "Detach current tank.\n"
-		       "Toggle id mode.\n",
-		       pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
-	break;
+    XClearWindow(pl->disp, pl->help_w);
 
-    case 1:
-	DrawShadowText(pl, pl->disp, pl->help_w, pl->gctxt,20,7,
-	       "GAME OBJECTIVE:\n"
-	       "\n"
-	       "The primary goal of the game is to collect points by\n"
-	       "destroying friends and cannons with your guns.\n"
-	       "\n"
-	       "Another important task is to refuel your ship.	This is\n"
-	       "vital because your engine, radar, guns and shields all\n"
-	       "require fuel.  Some even work better the more fuel you\n"
-	       "have aboard (mainly the radar).\n"
-	       "\n"
-	       "Scattered around the world you will find some stationary\n"
-	       "objects resembling red triangles.  These are bonus items\n"
-	       "that may help you in a multitude of ways; first, the most\n"
-	       "normal item, is the fuel-packs labeled F, then there are\n"
-	       "smart missiles labeled S, wide angle shots labeled W, and\n"
-	       "lastly you may by lucky enough to find a cloaking device\n"
-	       "labeled, you guessed it, C.\n"
-	       "\n",
-	       pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
-	break;
-    case HELP_PAGES:
-    default:
-	break;
-    }
+    DrawShadowText(pl, pl->disp, pl->help_w, pl->gctxt,
+		   BORDER, BORDER + pl->txtLineSpacing,
+		   keyHelpList,
+		   pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
+    DrawShadowText(pl, pl->disp, pl->help_w, pl->gctxt,
+		   200, BORDER + pl->txtLineSpacing,
+		   keyHelpDesc,
+		   pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
 }
 
 
@@ -600,78 +663,72 @@ void Expose_button_window(client_t *pl, int color, Window w)
     if (w == pl->quit_b)
 	ShadowDrawString(pl, pl->disp, w, pl->gcb, 24, 16, "QUIT", 
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
-    if (w == pl->info_b)
-	ShadowDrawString(pl, pl->disp, w, pl->gcb, 24, 16, "INFO", 
+    if (w == pl->about_b)
+	ShadowDrawString(pl, pl->disp, w, pl->gcb, 24, 16, "ABOUT", 
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
+
+    if (w == pl->about_close_b)
+	ShadowDrawString(pl, pl->disp, w, pl->gcb,
+			 BTN_BORDER, pl->buttonFont->ascent + BTN_BORDER,
+			 "CLOSE",
+			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
+    if (w == pl->about_next_b)
+	ShadowDrawString(pl, pl->disp, w, pl->gcb,
+			 BTN_BORDER, pl->buttonFont->ascent + BTN_BORDER,
+			 "NEXT",
+			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
+    if (w == pl->about_prev_b)
+	ShadowDrawString(pl, pl->disp, w, pl->gcb,
+			 BTN_BORDER, pl->buttonFont->ascent + BTN_BORDER,
+			 "PREV",
+			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
+
     if (w == pl->help_b)
-	ShadowDrawString(pl, pl->disp, w, pl->gcb, 24, 16, "HELP", 
-			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
-    if (w == pl->info_close_b)
-	ShadowDrawString(pl, pl->disp, w, pl->gcb, 20, 16, "CLOSE", 
+	ShadowDrawString(pl, pl->disp, w, pl->gcb, 24, 16, "KEYS", 
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
     if (w == pl->help_close_b)
-	ShadowDrawString(pl, pl->disp, w, pl->gcb, 20, 16, "CLOSE", 
-			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
-    if (w == pl->help_next_b)
-	ShadowDrawString(pl, pl->disp, w, pl->gcb, 24, 16, "NEXT", 
-			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
-    if (w == pl->help_prev_b)
-	ShadowDrawString(pl, pl->disp, w, pl->gcb, 22, 16, "PREV",
+	ShadowDrawString(pl, pl->disp, w, pl->gcb,
+			 BTN_BORDER, pl->buttonFont->ascent + BTN_BORDER,
+			 "CLOSE",
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
 }
 
 
-void Info(client_t *pl, Window w)
+void About(client_t *pl, Window w)
 {
-    if (pl->info_press && w != pl->info_close_b)
-	return;
-    else if (w == pl->info_b) {
-	if (pl->help_press == true)
-	    Help(pl, pl->help_close_b);
-
-	pl->info_press = true;
-
-	XMapWindow(pl->disp, pl->info_w);
-	XMapSubwindows(pl->disp, pl->info_w);
-    } else {
-	pl->info_press = false;
-	Expose_button_window(pl, RED, pl->info_b);
-	XUnmapSubwindows(pl->disp, pl->info_w);
-	XUnmapWindow(pl->disp, pl->info_w);
+    if (w == pl->about_b) {
+	XMapWindow(pl->disp, pl->about_w);
+	XMapSubwindows(pl->disp, pl->about_w);
+    } else if (w == pl->about_close_b) {
+	pl->about_page = 0;
+	Expose_button_window(pl, RED, pl->about_b);
+	XUnmapSubwindows(pl->disp, pl->about_w);
+	XUnmapWindow(pl->disp, pl->about_w);
+    } else if (w == pl->about_next_b) {
+	Expose_button_window(pl, RED, pl->about_next_b);
+	pl->about_page++;
+	if (pl->about_page == NUM_ABOUT_PAGES)
+	    pl->about_page = 0;
+	Expose_about_window(pl);
+    } else if (w == pl->about_prev_b) {
+	Expose_button_window(pl, RED, pl->about_prev_b);
+	pl->about_page--;
+	if (pl->about_page == -1)
+	    pl->about_page = NUM_ABOUT_PAGES-1;
+	Expose_about_window(pl);
     }
 }
 
 
 void Help(client_t *pl, Window w)
 {
-    if (pl->help_press && w == pl->help_b) 
-	return;
-    else if (w == pl->help_b) {
-	if (pl->info_press == true)
-	    Info(pl, pl->info_close_b);
-
-	pl->help_press = true;
-
+    if (w == pl->help_b) {
 	XMapWindow(pl->disp,pl->help_w);
 	XMapSubwindows(pl->disp, pl->help_w);
     } else if (w == pl->help_close_b) {
-	pl->help_press = false;
-	pl->help_page = 0;
 	Expose_button_window(pl, RED, pl->help_b);
 	XUnmapSubwindows(pl->disp, pl->help_w);
 	XUnmapWindow(pl->disp,pl->help_w);
-    } else if (w == pl->help_next_b) {
-	Expose_button_window(pl, RED, pl->help_next_b);
-	pl->help_page++;
-	if (pl->help_page == HELP_PAGES)
-	    pl->help_page = 0;
-	Expose_help_window(pl);
-    } else if (w == pl->help_prev_b) {
-	Expose_button_window(pl, RED, pl->help_prev_b);
-	pl->help_page--;
-	if (pl->help_page == -1)
-	    pl->help_page = HELP_PAGES-1;
-	Expose_help_window(pl);
     }
 }
 

@@ -1,3 +1,5 @@
+/* $Id: sound.h,v 3.2 1993/06/14 08:41:14 bjoerns Exp $ */
+
 #ifndef _sound_h
 #define _sound_h
 

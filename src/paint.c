@@ -1,4 +1,4 @@
-/* $Id:
+/* $Id: paint.c,v 3.7 1993/06/14 08:41:03 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

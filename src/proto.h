@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 3.1 1993/05/31 20:59:14 bjoerns Exp $
+/* $Id: proto.h,v 3.2 1993/06/14 08:41:07 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -149,10 +149,15 @@ extern bool Connect_to_server(void);
 /*
  * Prototypes for option.c
  */
-
 extern void addOption (char *name, char *value, int override, void *def);
 extern char *getOption (char *name);
 extern bool parseDefaultsFile (char *filename);
 extern void parseOptions (void);
 
+/*
+ * Prototypes for default.c
+ */
+/*void Get_defaults(client_t *pl);
+char Get_keyhelpstring(keys_t key);
+*/
 #endif

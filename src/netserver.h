@@ -1,4 +1,4 @@
-/* $Id:
+/* $Id: netserver.h,v 3.3 1993/06/14 08:40:57 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

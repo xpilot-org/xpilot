@@ -1,4 +1,4 @@
-/* $Id:
+/* $Id: netclient.h,v 3.2 1993/06/14 08:40:54 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

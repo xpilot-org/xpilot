@@ -1,3 +1,13 @@
+/* $Id: client.h,v 3.6 1993/06/14 08:40:44 bjoerns Exp $
+ *
+ *	This file is part of the XPilot project, written by
+ *
+ *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
+ *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *
+ *	Copylefts are explained in the LICENSE file.
+ */
+
 #ifndef CLIENT_H
 #define CLIENT_H
 
@@ -119,9 +129,7 @@ typedef struct {
     char	realname[MAX_CHARS];	/* Real name of player */
     char	servername[MAX_CHARS];	/* Name of server connecting to */
     Display	*disp;			/* Display of player (pointer) */
-    bool	info_press;		/* Player pressed the info button? */ 
-    bool	help_press;		/* Player pressed the help button? */
-    short	help_page;		/* Which page is the player on? */
+    short	about_page;		/* Which page is the player on? */
     u_short	team;			/* What team is the player on? */
 
     u_byte	disp_type;		/* Display type */
@@ -131,11 +139,14 @@ typedef struct {
 #define	DT_IS_DISPLAY		4
 
     XFontStruct* font;			/* The font used in the game area */
+    XFontStruct* txtFont;
+    XFontStruct* buttonFont;
     GC		gc;			/* GC for the game area */
     GC		gcr;			/* GC for the radar */
     GC		gcb;			/* GC for the buttons */
     GC		gcp;			/* GC for the player list */
     GC		gctxt;			/* GC for the info/help text */
+    short	txtLineSpacing;		/* Pixels between - text GC font */
     Window	top;			/* Top-level window (topshell) */
     Window	draw;			/* Main play window */
     Pixmap	p_draw;			/* Saved pixmap for the drawing */
@@ -148,13 +159,13 @@ typedef struct {
     long	dpl_1[2], dpl_2[2];	/* Used by radar hack */
     Window	quit_b;			/* Quit button */
     Window	help_b;			/* Help window button */
-    Window	info_b;			/* Info button */
+    Window	about_b;		/* About button */
     Window	help_w;			/* Help window */
-    Window	info_w;			/* Info window */
-    Window	info_close_b;		/* Info window's close button */
+    Window	about_w;		/* About window */
+    Window	about_close_b;		/* About window's close button */
+    Window	about_next_b;		/* About window's next button */
+    Window	about_prev_b;		/* About window's previous button */
     Window	help_close_b;		/* Help window's close button */
-    Window	help_next_b;		/* Help window's next button */
-    Window	help_prev_b;		/* Help window's prevsious button */
     XColor	colors[4];		/* Colors */
     Colormap	colormap;		/* Private colormap */
     bool	gotFocus;

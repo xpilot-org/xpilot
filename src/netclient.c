@@ -1,3 +1,13 @@
+/* $Id: netclient.c,v 3.4 1993/06/14 08:40:52 bjoerns Exp $
+ *
+ *	This file is part of the XPilot project, written by
+ *
+ *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
+ *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *
+ *	Copylefts are explained in the LICENSE file.
+ */
+
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/param.h>

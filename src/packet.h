@@ -1,4 +1,4 @@
-/* $Id:
+/* $Id: packet.h,v 3.2 1993/06/14 08:41:00 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

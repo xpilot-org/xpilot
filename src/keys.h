@@ -1,4 +1,4 @@
-/* $Id:
+/* $Id: keys.h,v 3.1 1993/06/14 08:40:47 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

@@ -1,4 +1,4 @@
-/* $Id: object.h,v 3.2 1993/05/31 20:59:05 bjoerns Exp $
+/* $Id: object.h,v 3.3 1993/06/14 08:40:59 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -217,9 +217,6 @@ typedef struct {
     char	realname[MAX_CHARS];	/* Real name of player */
     char	dispname[MAX_CHARS];	/* Display name of player */
     int		map_point_distance;	/* spacing of navigation points */
-    bool	info_press;		/* Player pressed the info button? */ 
-    bool	help_press;		/* Player pressed the help button? */
-    int		help_page;		/* Which page is the player on? */
     u_short	team;			/* What team is the player on? */
     u_short	pseudo_team;		/* Which team is used for my tanks */
 					/* (detaching!) */

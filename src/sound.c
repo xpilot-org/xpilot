@@ -1,3 +1,5 @@
+/* $Id: sound.c,v 3.2 1993/06/14 08:41:13 bjoerns Exp $ */
+
 #include <sys/types.h>
 #include <sys/param.h>
 #include <sys/socket.h>

@@ -1,4 +1,4 @@
-/* $Id: player.c,v 3.3 1993/06/12 20:35:31 bjoerns Exp $
+/* $Id: player.c,v 3.4 1993/06/14 08:41:06 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: player.c,v 3.3 1993/06/12 20:35:31 bjoerns Exp $";
+    "@(#)$Id: player.c,v 3.4 1993/06/14 08:41:06 bjoerns Exp $";
 #endif
 
 
@@ -207,10 +207,6 @@ void Init_player(int ind)
     pl->ecms 		= 0;
     pl->ecmInfo.size	= 0;
     pl->damaged 	= 0;
-
-    pl->info_press	= false;
-    pl->help_press	= false;
-    pl->help_page	= 0;
 
     pl->mode		= World.rules->mode;
     pl->status		= PLAYING | GRAVITY | DEF_BITS;

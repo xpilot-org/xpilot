@@ -1,4 +1,4 @@
-/* $Id: draw.h,v 3.1 1993/06/14 03:53:56 bjoerns Exp $
+/* $Id: draw.h,v 3.2 1993/06/14 08:40:45 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -45,8 +45,6 @@
 #define HUD_OFFSET	    20		    /* Hud line offset */
 #define FUEL_GAUGE_OFFSET   6
 #define HUD_FUEL_GAUGE_SIZE (2*(HUD_SIZE-HUD_OFFSET-FUEL_GAUGE_OFFSET))
-
-#define HELP_PAGES	    2
 
 typedef struct {
     char txt[MSG_LEN];

@@ -1,4 +1,4 @@
-/* $Id:
+/* $Id: xevent.c,v 3.2 1993/06/14 08:41:16 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -140,26 +140,27 @@ int xevent(client_t *pl)
 
 	case ButtonPress:
 	    Expose_button_window(pl, BLACK, event.xbutton.window);
-	    if (event.xbutton.window == pl->info_b)
-		Info(pl, pl->info_b);
-	    if (event.xbutton.window == pl->help_b)
-		Help(pl, pl->help_b);
 	    break;
 
 	case ButtonRelease:
+	    Expose_button_window(pl, RED, event.xbutton.window);
 	    if (event.xbutton.window == pl->quit_b) {
 		errno = 0;
 		error("Quit");
 		return -1;
 	    }
-	    else if (event.xbutton.window== pl->info_close_b)
-		Info(pl, pl->info_close_b);
+	    else if (event.xbutton.window == pl->about_b)
+		About(pl, pl->about_b);
+	    else if (event.xbutton.window == pl->help_b)
+		Help(pl, pl->help_b);
+	    else if (event.xbutton.window == pl->about_close_b)
+		About(pl, pl->about_close_b);
+	    else if (event.xbutton.window == pl->about_next_b)
+		About(pl, pl->about_next_b);
+	    else if (event.xbutton.window == pl->about_prev_b)
+		About(pl, pl->about_prev_b);
 	    else if (event.xbutton.window == pl->help_close_b)
 		Help(pl, pl->help_close_b);
-	    else if (event.xbutton.window == pl->help_next_b)
-		Help(pl, pl->help_next_b);
-	    else if (event.xbutton.window == pl->help_prev_b)
-		Help(pl, pl->help_prev_b);
 	    break;
 
 	case Expose:
@@ -168,8 +169,8 @@ int xevent(client_t *pl)
 
 	    if (event.xexpose.window == pl->players)
 		scoresChanged++;
-	    else if (event.xexpose.window == pl->info_w)
-		Expose_info_window(pl);
+	    else if (event.xexpose.window == pl->about_w)
+		Expose_about_window(pl);
 	    else if (event.xexpose.window == pl->help_w)
 		Expose_help_window(pl);
 	    else  if (event.xexpose.window == pl->radar)
