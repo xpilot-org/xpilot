@@ -1,0 +1,19 @@
+Hi priority:
+------------
+- Fix team option
+	- Ball as treasure object
+	- Limited lives
+	- Commune score
+- Remove rules
+- Add options for selecting special item frequency
+- Fix limited lives
+
+Medium priority:
+----------------
+- Selectable Frames Per Second
+
+Low priority:
+----------------
+- Give special items weight
+- Use mouse for navigation
+- Graphical help window
