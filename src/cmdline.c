@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 3.1 1993/05/28 18:03:26 bjoerns Exp $
+/* $Id: cmdline.c,v 3.2 1993/05/28 18:09:25 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 3.1 1993/05/28 18:03:26 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 3.2 1993/05/28 18:09:25 bjoerns Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -223,9 +223,9 @@ void Parser(int argc, char *argv[])
 	    for(j=0; j<NELEM(options); j++) {
 		printf("    %s%s",
 		       options[j].type == valBool ? "-/+" : "-",
-		       options[j].commandLineOption);
+		       options[j].name);
 		if (strcmp(options[j].commandLineOption, options[j].name))
-		    printf(" or %s", options[j].name);
+		    printf(" or %s", options[j].commandLineOption);
 		printf(" %s\n\t%s\n",
 		       options[j].type == valInt ? "<integer>" : 
 		       options[j].type == valReal ? "<real>" :
