@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 5.13 2002/01/17 19:51:16 bertg Exp $
+/* $Id: netclient.c,v 5.14 2002/01/17 23:43:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1092,9 +1092,7 @@ static void Net_lag_measurement(long key_ack)
 	}
     }
 
-    if (num == 0) {
-	packet_lag = 0;
-    } else {
+    if (num != 0) {
 	packet_lag = (int) (sum / num);
     }
 }
