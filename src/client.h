@@ -176,8 +176,7 @@ typedef struct {
 extern client_t		client;
 
 int Fuel_by_pos(int x, int y);
-int Target_by_pos(int x, int y);
-int Target_alive(int x, int y);
+int Target_alive(int x, int y, int *damage);
 int Handle_fuel(int ind, int fuel);
 int Cannon_dead_time_by_pos(int x, int y);
 int Handle_cannon(int ind, int dead_time);
@@ -196,9 +195,12 @@ void Client_score_table(void);
 int Client_init(char *server);
 int Client_setup(void);
 void Client_cleanup(void);
+int Client_start(void);
+int Client_power(void);
 int Client_fd(void);
 int Client_input(void);
 void Client_flush(void);
+void Client_sync(void);
 dbuff_state_t *start_dbuff(client_t *pl, Display *display, Colormap cmap,
 			   unsigned long planes, XColor *colors);
 void dbuff_switch(client_t *pl, dbuff_state_t *state);

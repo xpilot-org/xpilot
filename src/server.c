@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.2 1993/05/28 18:04:00 bjoerns Exp $Id: server.c,v 3.2 1993/05/28 18:04:00 bjoerns Exp $
+/* $Id: server.c,v 3.3 1993/06/12 20:35:34 bjoerns Exp $Id: server.c,v 3.3 1993/06/12 20:35:34 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -35,7 +35,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.2 1993/05/28 18:04:00 bjoerns Exp $";
+    "@(#)$Id: server.c,v 3.3 1993/06/12 20:35:34 bjoerns Exp $";
 #endif
 
 
@@ -245,7 +245,9 @@ void Main_Loop()
 	    lastPlayerCheckTime = currentTime;
 
 	    if (NumPlayers == NumRobots && !RawMode) {
+		block_timer();
 		Wait_for_new_players();
+		allow_timer();
 	    } else
 		Check_new_players();
 	}
@@ -284,7 +286,6 @@ static void Wait_for_new_players(void)
     gettimeofday(&tv, NULL);
     start_time = tv.tv_sec;
     start_loops = loops;
-    block_timer();
     while (new_players == false) {
 	if (login_in_progress == 0) {
 	    SetTimeout(CHECK_FOR_NEW_PLAYERS, 0);
@@ -298,7 +299,6 @@ static void Wait_for_new_players(void)
 	}
     }
     SetTimeout(0, 0);
-    allow_timer();
 }
 
 /*

@@ -33,10 +33,10 @@ setup_t			*Setup;
  * Local variables.
  */
 static sockbuf_t	rbuf,
+			tbuf,
 			cbuf,
 			wbuf;
-static int		ignore_frame,
-			(*receive_tbl[256])(void),
+static int		(*receive_tbl[256])(void),
 			(*reliable_tbl[256])(void);
 static unsigned		magic;
 static long		last_loops,
@@ -77,14 +77,13 @@ static void Receive_init(void)
     receive_tbl[PKT_RADAR]	= Receive_radar;
     receive_tbl[PKT_RELIABLE]	= Receive_reliable;
     receive_tbl[PKT_QUIT]	= Receive_quit;
-    receive_tbl[PKT_DEBRIS+0]	= Receive_debris;
-    receive_tbl[PKT_DEBRIS+1]	= Receive_debris;
-    receive_tbl[PKT_DEBRIS+2]	= Receive_debris;
-    receive_tbl[PKT_DEBRIS+3]	= Receive_debris;
     receive_tbl[PKT_SHOT+0]	= Receive_shot;
     receive_tbl[PKT_SHOT+1]	= Receive_shot;
     receive_tbl[PKT_SHOT+2]	= Receive_shot;
     receive_tbl[PKT_SHOT+3]	= Receive_shot;
+    for (i = 0; i < DEBRIS_TYPES; i++) {
+	receive_tbl[PKT_DEBRIS + i] = Receive_debris;
+    }
 
     reliable_tbl[PKT_MESSAGE]	= Receive_message;
     reliable_tbl[PKT_PLAYER]	= Receive_player;
@@ -93,6 +92,7 @@ static void Receive_init(void)
     reliable_tbl[PKT_WAR]	= Receive_war;
     reliable_tbl[PKT_BASE]	= Receive_base;
     reliable_tbl[PKT_QUIT]	= Receive_quit;
+    reliable_tbl[PKT_STRING]	= Receive_string;
 }
 
 static int Uncompress_map(void)
@@ -420,9 +420,11 @@ int Net_init(char *server, int port)
     }
 
     rbuf.size = CLIENT_RECV_SIZE;
+    tbuf.size = rbuf.size;
     cbuf.size = CLIENT_RECV_SIZE;
     wbuf.size = CLIENT_SEND_SIZE;
     if ((rbuf.buf = (char *) malloc(rbuf.size)) == NULL
+	|| (tbuf.buf = (char *) malloc(tbuf.size)) == NULL
 	|| (cbuf.buf = (char *) malloc(cbuf.size)) == NULL
 	|| (wbuf.buf = (char *) malloc(wbuf.size)) == NULL) {
 	error("No memory for socket buffers");
@@ -440,6 +442,12 @@ int Net_init(char *server, int port)
     rbuf.ptr = rbuf.buf;
     rbuf.len = 0;
     rbuf.state = SOCKBUF_READ | SOCKBUF_DGRAM;
+
+    /* temporary buffer */
+    tbuf.sock = rbuf.sock;
+    tbuf.ptr = tbuf.buf;
+    tbuf.len = 0;
+    tbuf.state = rbuf.state;
 
     /* reliable data */
     cbuf.sock = sock;
@@ -463,6 +471,9 @@ void Net_cleanup(void)
     if (rbuf.buf != NULL) {
 	free(rbuf.buf);
     }
+    if (tbuf.buf != NULL) {
+	free(tbuf.buf);
+    }
     if (cbuf.buf != NULL) {
 	free(cbuf.buf);
     }
@@ -470,6 +481,7 @@ void Net_cleanup(void)
 	free(wbuf.buf);
     }
     memset(&rbuf, 0, sizeof rbuf);
+    memset(&tbuf, 0, sizeof tbuf);
     memset(&wbuf, 0, sizeof wbuf);
     memset(&cbuf, 0, sizeof cbuf);
     if (sock > 2) {
@@ -496,6 +508,7 @@ void Net_key_change(void)
 int Net_flush(void)
 {
     if (wbuf.len == 0) {
+	wbuf.ptr = wbuf.buf;
 	return 0;
     }
     if (Sockbuf_flush(&wbuf) == -1) {
@@ -530,6 +543,7 @@ int Net_start(void)
 	    }
 	    Sockbuf_clear(&wbuf);
 	    if (Packet_printf(&wbuf, "%c", PKT_PLAY) <= 0
+		|| Client_power() == -1
 	    	|| Sockbuf_flush(&wbuf) == -1) {
 		error("Can't send start play packet");
 		return -1;
@@ -600,7 +614,8 @@ int Net_start(void)
 	}
 	if (cbuf.ptr[0] != PKT_REPLY) {
 	    errno = 0;
-	    error("Not a reply packet after play (%d)", cbuf.ptr[0]);
+	    error("Not a reply packet after play (%d,%d,%d)",
+		cbuf.ptr[0], cbuf.ptr - cbuf.buf, cbuf.len);
 	    return -1;
 	}
 	if (Receive_reply(&type, &result) <= 0) {
@@ -624,23 +639,15 @@ int Net_start(void)
     return 0;
 }
 
-int Net_input(void)
+static int Net_packet(void)
 {
     int			type,
 			result,
 			replyto,
 			status;
 
-    Sockbuf_clear(&rbuf);
-    if (Sockbuf_read(&rbuf) == -1) {
-	error("Net input error");
-	return -1;
-    }
-    if (rbuf.len <= 0) {
-	return 0;
-    }
     while (rbuf.buf + rbuf.len > rbuf.ptr) {
-	type = *rbuf.ptr;
+	type = (*rbuf.ptr & 0xFF);
 	if (receive_tbl[type] == NULL) {
 	    errno = 0;
 	    error("Received unknown packet type (%d)", type);
@@ -660,7 +667,7 @@ int Net_input(void)
 	}
     }
     while (cbuf.buf + cbuf.len > cbuf.ptr) {
-	type = *cbuf.ptr;
+	type = (*cbuf.ptr & 0xFF);
 	if (type == PKT_REPLY) {
 	    if ((result = Receive_reply(&replyto, &status)) <= 0) {
 		if (result == 0) {
@@ -672,7 +679,7 @@ int Net_input(void)
 	    errno = 0;
 	    error("Got reply packet (%d,%d)", replyto, status);
 	}
-	if (reliable_tbl[type] == NULL) {
+	else if (reliable_tbl[type] == NULL) {
 	    errno = 0;
 	    error("Received unknown reliable data packet type (%d)", type);
 	    return -1;
@@ -684,6 +691,83 @@ int Net_input(void)
 	    return -1;
 	}
     }
+
+    return 0;
+}
+
+static int Net_read(sockbuf_t *sbuf, long *sloops)
+{
+    int			n;
+    long		loop;
+    unsigned char	ch;
+
+    for (;;) {
+	Sockbuf_clear(sbuf);
+	if (Sockbuf_read(sbuf) == -1) {
+	    error("Net input error");
+	    return -1;
+	}
+	if (sbuf->len <= 0) {
+	    Sockbuf_clear(sbuf);
+	    return 0;
+	}
+	if (sbuf->ptr[0] != PKT_START) {
+	    return 1;
+	}
+	n = Packet_scanf(sbuf, "%c%ld", &ch, &loop);
+	sbuf->ptr = sbuf->buf;
+	if (n <= 0) {
+	    if (n == -1) {
+		Sockbuf_clear(sbuf);
+		return -1;
+	    }
+	    continue;
+	}
+	if (loop > last_loops) {
+	    *sloops = loop;
+	    return 2;
+	}
+    }
+}
+
+int Net_input(void)
+{
+    int			n,
+			frame;
+    long		rloops,
+			tloops;
+
+    if ((n = Net_read(&rbuf, &rloops)) <= 0) {
+	return n;
+    }
+    if (n == 2) {
+	frame = 1;
+	while ((n = Net_read(&tbuf, &tloops)) == 2) {
+	    if (tloops > rloops) {
+		memcpy(rbuf.buf, tbuf.buf, tbuf.len);
+		rbuf.len = tbuf.len;
+		rloops = tloops;
+	    }
+	}
+	if (n == -1) {
+	    return n;
+	}
+    } else {
+	frame = 0;
+	Sockbuf_clear(&tbuf);
+    }
+    if (Net_packet() == -1) {
+	return -1;
+    }
+    if (tbuf.len > 0) {
+	memcpy(rbuf.buf, tbuf.buf, tbuf.len);
+	rbuf.len = tbuf.len;
+	Sockbuf_clear(&tbuf);
+	if (Net_packet() == -1) {
+	    return -1;
+	}
+    }
+
     /*
      * If the server hasn't yet acked our last keyboard change
      * and we haven't updated it in this time frame already
@@ -697,7 +781,7 @@ int Net_input(void)
 	last_send_anything = last_loops;
     }
 
-    return 0;
+    return frame;
 }
 
 int Receive_start(void)
@@ -710,18 +794,15 @@ int Receive_start(void)
     if ((n = Packet_scanf(&rbuf, "%c%ld%c", &ch, &loops, &key_ack)) <= 0) {
 	return n;
     }
-    if (last_loops < loops) {
-	last_loops = loops;
-	last_keyboard_ack = (key_ack & 0xFF);
-	ignore_frame = 0;
-    } else {
+    if (last_loops >= loops) {
 	/*
 	 * Packet is duplicate or out of order.
 	 */
 	printf("ignoring frame (%ld)\n", last_loops - loops);
-	ignore_frame = 1;
-	return 1;
+	return 0;
     }
+    last_loops = loops;
+    last_keyboard_ack = (key_ack & 0xFF);
     if ((n = Handle_start(loops)) == -1) {
 	return -1;
     }
@@ -736,10 +817,6 @@ int Receive_end(void)
 
     if ((n = Packet_scanf(&rbuf, "%c%ld", &ch, &loops)) <= 0) {
 	return n;
-    }
-    if (ignore_frame != 0) {
-	ignore_frame = 0;
-	return 1;
     }
     if ((n = Handle_end(loops)) == -1) {
 	return -1;
@@ -784,9 +861,6 @@ int Receive_self(void)
     if (n <= 0) {
 	return n;
     }
-    if (ignore_frame != 0) {
-	return 1;
-    }
     n = Handle_self(x, y, vx, vy, dir,
 	(float) power,
 	(float) turnspeed,
@@ -812,9 +886,6 @@ int Receive_refuel(void)
 	    &ch, &x0, &y0, &x1, &y1)) <= 0) {
 	return n;
     }
-    if (ignore_frame != 0) {
-	return 1;
-    }
     if ((n = Handle_refuel(x0, y0, x1, y1)) == -1) {
 	return -1;
     }
@@ -831,9 +902,6 @@ int Receive_connector(void)
 	    &ch, &x0, &y0, &x1, &y1)) <= 0) {
 	return n;
     }
-    if (ignore_frame != 0) {
-	return 1;
-    }
     if ((n = Handle_connector(x0, y0, x1, y1)) == -1) {
 	return -1;
     }
@@ -848,9 +916,6 @@ int Receive_smart(void)
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%c", &ch, &x, &y, &dir)) <= 0) {
 	return n;
-    }
-    if (ignore_frame != 0) {
-	return 1;
     }
     if ((n = Handle_smart(x, y, dir)) == -1) {
 	return -1;
@@ -867,9 +932,6 @@ int Receive_ball(void)
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%hd", &ch, &x, &y, &id)) <= 0) {
 	return n;
     }
-    if (ignore_frame != 0) {
-	return 1;
-    }
     if ((n = Handle_ball(x, y, id)) == -1) {
 	return -1;
     }
@@ -885,9 +947,6 @@ int Receive_ship(void)
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%hd%c%c",
 	    &ch, &x, &y, &id, &dir, &flags)) <= 0) {
 	return n;
-    }
-    if (ignore_frame != 0) {
-	return 1;
     }
     shield = ((flags & 1) != 0);
     cloak = ((flags & 2) != 0);
@@ -906,9 +965,6 @@ int Receive_mine(void)
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd", &ch, &x, &y)) <= 0) {
 	return n;
     }
-    if (ignore_frame != 0) {
-	return 1;
-    }
     if ((n = Handle_mine(x, y)) == -1) {
 	return -1;
     }
@@ -923,9 +979,6 @@ int Receive_item(void)
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%c", &ch, &x, &y, &type)) <= 0) {
 	return n;
-    }
-    if (ignore_frame != 0) {
-	return 1;
     }
     if ((n = Handle_item(x, y, type)) == -1) {
 	return -1;
@@ -942,9 +995,6 @@ int Receive_destruct(void)
     if ((n = Packet_scanf(&rbuf, "%c%hd", &ch, &count)) <= 0) {
 	return n;
     }
-    if (ignore_frame != 0) {
-	return 1;
-    }
     if ((n = Handle_destruct(count)) == -1) {
 	return -1;
     }
@@ -960,9 +1010,6 @@ int Receive_shutdown(void)
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd", &ch, &count, &delay)) <= 0) {
 	return n;
     }
-    if (ignore_frame != 0) {
-	return 1;
-    }
     if ((n = Handle_shutdown(count, delay)) == -1) {
 	return -1;
     }
@@ -971,26 +1018,21 @@ int Receive_shutdown(void)
 
 int Receive_debris(void)
 {
-    int			n, color;
+    int			n, color, r, type;
     short		x, y;
-    unsigned char	ch;
 
-    if ((n = Packet_scanf(&rbuf, "%c%hd%hd", &ch, &x, &y)) <= 0) {
-	return n;
+    if (rbuf.ptr - rbuf.buf + 2 >= rbuf.len) {
+	return 0;
     }
-    color = ch - PKT_DEBRIS;
-    if (color < 0 || color >= NUM_COLORS) {
-	errno = 0;
-	error("Bad debris color %d (%d)", color, ch);
-	return -1;
+    type = (*rbuf.ptr++ & 0xFF);
+    n = (*rbuf.ptr++ & 0xFF);
+    if (rbuf.ptr - rbuf.buf + (n * 2) > rbuf.len) {
+	return 0;
     }
-    if (ignore_frame != 0) {
-	return 1;
-    }
-    if ((n = Handle_debris(x, y, color)) == -1) {
-	return -1;
-    }
-    return 1;
+    r = Handle_debris(type - PKT_DEBRIS, rbuf.ptr, n);
+    rbuf.ptr += n * 2;
+
+    return (r == -1) ? -1 : 1;
 }
 
 int Receive_shot(void)
@@ -1008,9 +1050,6 @@ int Receive_shot(void)
 	error("Bad shot color %d (%d)", color, ch);
 	return -1;
     }
-    if (ignore_frame != 0) {
-	return 1;
-    }
     if ((n = Handle_shot(x, y, color)) == -1) {
 	return -1;
     }
@@ -1025,9 +1064,6 @@ int Receive_ecm(void)
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%hd", &ch, &x, &y, &size)) <= 0) {
 	return n;
-    }
-    if (ignore_frame != 0) {
-	return 1;
     }
     if ((n = Handle_ecm(x, y, size)) == -1) {
 	return -1;
@@ -1045,9 +1081,6 @@ int Receive_trans(void)
 			  &ch, &x1, &y1, &x2, &y2)) <= 0) {
 	return n;
     }
-    if (ignore_frame != 0) {
-	return 1;
-    }
     if ((n = Handle_trans(x1, y1, x2, y2)) == -1) {
 	return -1;
     } 
@@ -1062,9 +1095,6 @@ int Receive_paused(void)
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%hd", &ch, &x, &y, &count)) <= 0) {
 	return n;
-    }
-    if (ignore_frame != 0) {
-	return 1;
     }
     if ((n = Handle_paused(x, y, count)) == -1) {
 	return -1;
@@ -1081,9 +1111,6 @@ int Receive_radar(void)
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd", &ch, &x, &y)) <= 0) {
 	return n;
     }
-    if (ignore_frame != 0) {
-	return 1;
-    }
     if ((n = Handle_radar(x, y)) == -1) {
 	return -1;
     }
@@ -1097,9 +1124,6 @@ int Receive_damaged(void)
 
     if ((n = Packet_scanf(&rbuf, "%c%c", &ch, &damaged)) <= 0) {
 	return n;
-    }
-    if (ignore_frame != 0) {
-	return 1;
     }
     if ((n = Handle_damaged(damaged)) == -1) {
 	return -1;
@@ -1179,12 +1203,10 @@ int Receive_fuel(void)
     if ((n = Packet_scanf(&rbuf, "%c%hu%hu", &ch, &num, &fuel)) <= 0) {
 	return n;
     }
-    if (ignore_frame != 0) {
-	return 1;
-    }
     if ((n = Handle_fuel(num, fuel << FUEL_SCALE_BITS)) == -1) {
 	return -1;
     }
+    Packet_printf(&wbuf, "%c%ld%hu", PKT_ACK_FUEL, last_loops, num);
     return 1;
 }
 
@@ -1197,12 +1219,10 @@ int Receive_cannon(void)
     if ((n = Packet_scanf(&rbuf, "%c%hu%hu", &ch, &num, &dead_time)) <= 0) {
 	return n;
     }
-    if (ignore_frame != 0) {
-	return 1;
-    }
     if ((n = Handle_cannon(num, dead_time)) == -1) {
 	return -1;
     }
+    Packet_printf(&wbuf, "%c%ld%hu", PKT_ACK_CANNON, last_loops, num);
     return 1;
 }
 
@@ -1218,12 +1238,10 @@ int Receive_target(void)
 			  &num, &dead_time, &damage)) <= 0) {
 	return n;
     }
-    if (ignore_frame != 0) {
-	return 1;
-    }
     if ((n = Handle_target(num, dead_time, damage)) == -1) {
 	return -1;
     }
+    Packet_printf(&wbuf, "%c%ld%hu", PKT_ACK_TARGET, last_loops, num);
     return 1;
 }
 
@@ -1251,6 +1269,23 @@ int Receive_magic(void)
     if ((n = Packet_scanf(&cbuf, "%c%u", &ch, &magic)) <= 0) {
 	return n;
     }
+    return 1;
+}
+
+int Receive_string(void)
+{
+    int			n;
+    unsigned char	ch,
+			type;
+    unsigned short	arg1,
+			arg2;
+
+    if ((n = Packet_scanf(&cbuf, "%c%c%hu%hu", &ch, &type, &arg1, &arg2)) <= 0) {
+	return n;
+    }
+    /*
+     * Not implemented yet.
+     */
     return 1;
 }
 

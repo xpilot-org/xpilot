@@ -96,6 +96,9 @@ static int Receive_quit(int ind);
 static int Receive_play(int ind);
 static int Receive_power(int ind);
 static int Receive_ack(int ind);
+static int Receive_ack_cannon(int ind);
+static int Receive_ack_fuel(int ind);
+static int Receive_ack_target(int ind);
 static int Receive_discard(int ind);
 static int Receive_undefined(int ind);
 
@@ -125,7 +128,7 @@ int Send_fuel(int ind, int num, int fuel);
 int Send_cannon(int ind, int num, int dead_time);
 int Send_destruct(int ind, int count);
 int Send_shutdown(int ind, int count, int delay);
-int Send_debris(int ind, int x, int y, int color);
+int Send_debris(int ind, int type, unsigned char *p, int n);
 int Send_shot(int ind, int x, int y, int color);
 int Send_smart(int ind, int x, int y, int dir);
 int Send_ball(int ind, int x, int y, int id);

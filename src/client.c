@@ -70,26 +70,14 @@ int Fuel_by_pos(int x, int y)
     return fuelp->fuel;
 }
 
-int Target_alive(int x, int y)
+int Target_alive(int x, int y, int *damage)
 {
     int 	i;
 
     for (i = 0; i < num_targets; i++) {
 	if (targets[i].x == x && targets[i].y == y) {
+	    *damage = targets[i].damage;
 	    return targets[i].dead_time;
-	}
-    }
-    error("No targets at (%d,%d)", x, y);
-    return -1;
-}
-
-int Target_by_pos(int x, int y)
-{
-    int 	i;
-
-    for (i = 0; i < num_targets; i++) {
-	if (targets[i].x == x && targets[i].y == y) {
-	    return targets[i].damage;
 	}
     }
     error("No targets at (%d,%d)", x, y);
@@ -334,23 +322,14 @@ static int Map_init(void)
 	}
     }
     bases = (homebase_t *) malloc(num_bases * sizeof(homebase_t));
-    if (bases == NULL) {
-	error("No memory for homebase info");
-	return -1;
-    }
     fuels = (fuelstation_t *) malloc(num_fuels * sizeof(fuelstation_t));
-    if (fuels == NULL) {
-	error("No memory for fuelstation info");
-	return -1;
-    }
     targets = (target_t *) malloc(num_targets * sizeof(target_t));
-    if (targets == NULL) {
-	error("No memory for targets info");
-	return -1;
-    }
     cannons = (cannontime_t *) malloc(num_cannons * sizeof(cannontime_t));
-    if (cannons == NULL) {
-	error("No memory for cannon info");
+    if (bases == NULL
+	|| fuels == NULL
+	|| targets == NULL
+	|| cannons == NULL) {
+	error("No memory for Map init");
 	return -1;
     }
     num_fuels = 0;
@@ -379,7 +358,7 @@ static int Map_init(void)
 	    targets[num_targets].x = i / Setup->y;
 	    targets[num_targets].y = i % Setup->y;
 	    targets[num_targets].dead_time = 0;
-	    targets[num_targets].damage = 0;
+	    targets[num_targets].damage = TARGET_DAMAGE;
 	    num_targets++;
 	    break;
 	case 4:
@@ -447,12 +426,16 @@ int Handle_leave(int id)
     char		msg[MSG_LEN];
 
     if ((other = Other_by_id(id)) != NULL) {
-	sprintf(msg, "%s left the game.", other->name);
-	Add_message(msg);
+	if (other->mychar != 'T' ) {	/* ignore tanks */
+	    sprintf(msg, "%s left the game.", other->name);
+	    Add_message(msg);
+	}
 	num_others--;
 	if (client.self != NULL && client.self >= other) {
 	    if (client.self == other) {
 		/* I leave? */
+		errno = 0;
+		error("Self left\n");
 		client.self = NULL;
 	    } else {
 		client.self--;
@@ -462,13 +445,13 @@ int Handle_leave(int id)
 	    *other = other[1];
 	    other++;
 	}
-	scoresChanged++;
+	scoresChanged = 1;
     }
     for (i = 0; i < num_others; i++) {
 	other = &Others[i];
 	if (other->war_id == id) {
 	    other->war_id = -1;
-	    scoresChanged++;
+	    scoresChanged = 1;
 	}
     }
     return 0;
@@ -520,7 +503,7 @@ int Handle_player(int id, int team, int mychar, char *name)
     other->name_length = 0;
     strncpy(other->name, name, sizeof(other->name));
     other->name[sizeof(other->name) - 1] = '\0';
-    scoresChanged++;
+    scoresChanged = 1;
 
     return 0;
 }
@@ -561,7 +544,7 @@ int Handle_score(int id, int score, int life)
 	|| other->life != life) {
 	other->score = score;
 	other->life = life;
-	scoresChanged++;
+	scoresChanged = 1;
     }
 
     return 0;
@@ -675,7 +658,7 @@ int Client_setup(void)
     return 0;
 }
 
-int Client_start(void)
+int Client_power(void)
 {
     client_t		*pl = &client;
 
@@ -687,6 +670,11 @@ int Client_start(void)
 	|| Send_turnresistance_s(pl->turnresistance_s) == -1) {
 	return -1;
     }
+    return 0;
+}
+
+int Client_start(void)
+{
     Key_init();
 
     return 0;
@@ -714,5 +702,10 @@ int Client_input(void)
 
 void Client_flush(void)
 {
-    XFlush (client.disp);
+    XFlush(client.disp);
+}
+
+void Client_sync(void)
+{
+    XSync(client.disp, False);
 }

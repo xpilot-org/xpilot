@@ -1,4 +1,4 @@
-/* $Id: const.h,v 3.2 1993/05/28 18:03:31 bjoerns Exp $
+/* $Id: const.h,v 3.3 1993/06/12 20:35:03 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -138,6 +138,8 @@
 #define TARGET_DEAD_TIME	(FPS * 60)
 #define TARGET_DAMAGE		(250<<FUEL_SCALE_BITS)
 #define TARGET_REPAIR_PER_FRAME	(TARGET_DAMAGE / (FPS * 60 * 10))
+#define TARGET_UPDATE_DELAY	(TARGET_DAMAGE / (TARGET_REPAIR_PER_FRAME \
+				    * BLOCK_SZ))
 
 #define LG2_MAX_AFTER_BURNER    4
 #define ALT_SPARK_MASS_FACT     4.2
@@ -222,6 +224,7 @@
 #define DEBRIS_MASS             4.5
 #define DEBRIS_SPEED(intensity) ((rand()%(1+(intensity>>2)))|20)
 #define DEBRIS_LIFE(intensity)  ((rand()%(1+intensity>1))|8)
+#define DEBRIS_TYPES		(NUM_COLORS * 3 * 3)
 
 #define PL_DEBRIS_MASS          3.5
 #define PL_DEBRIS_SPEED(mass)   DEBRIS_SPEED(((int)mass)<<1)

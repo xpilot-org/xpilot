@@ -1,4 +1,4 @@
-/* $Id: pack.h,v 3.2 1993/06/07 16:51:03 bjoerns Exp $
+/* $Id: pack.h,v 3.3 1993/06/12 20:35:24 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,7 +20,7 @@
 #define SERVER_PORT	15345		/* Port which server listens to. */
 #define META_PORT	5500
 #define META_HOST	"xpilot.cs.uit.no"
-#define	MAGIC		0xBA4FDE	/* - Unique magic number - */
+#define	MAGIC		0x1BA4FDE	/* - Unique magic number - */
 
 #define	MAX_STR_LEN	4096
 #define	MAX_ARG_LEN	256
@@ -161,5 +161,6 @@ typedef union {
 #define	E_IN_USE	0x09		/* Name is already in use */
 #define	E_SOCKET	0x0A		/* Can't setup socket */
 #define	E_INVAL		0x0B		/* Invalid input parameters */
+#define	E_VERSION	0x0C		/* Incompatible version */
 
 #endif

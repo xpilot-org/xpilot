@@ -24,14 +24,6 @@
 #include "setup.h"
 #include "netclient.h"
 
-/*
- * The client needs a different definition of FPS than the server.
- */
-#ifdef FPS
-#error /* FPS defined in xevent.c */
-#endif
-#define FPS		(Setup->frames_per_second)
-
 extern int		scoresChanged;
 extern setup_t		*Setup;
 

@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 3.0 1993/05/21 18:37:05 bjoerns Exp $
+/* $Id: xpilot.c,v 3.1 1993/06/12 20:35:44 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,7 +20,9 @@
 #include <sys/time.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#ifndef linux
 #include <net/if.h>
+#endif
 #include <netdb.h>
 #if  !defined(apollo)
 #    include <string.h>
@@ -34,7 +36,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 3.0 1993/05/21 18:37:05 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 3.1 1993/06/12 20:35:44 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -182,12 +184,11 @@ int Get_reply_message(reply_pack_t *p)
  */
 bool Connect_to_server(void)
 {
-    int			len;
+    int			len, size;
     bool		contact, xhost_is_done;
     char		c, str[MAX_LINE];
     reply_pack_t	reply;
     struct hostent	*he;
-    int			Query_all(int sockfd, int port, char *msg, int msglen);
 
 
     core->port = htonl(GetPortNum(socket_i));
@@ -232,6 +233,7 @@ bool Connect_to_server(void)
 	printf("Enter name of victim: ");
 	fflush(stdout);
 	gets(p->arg_str);
+	size = sizeof(*p);
     }
 	break;
 
@@ -242,6 +244,7 @@ bool Connect_to_server(void)
 	printf("Enter message: ");
 	fflush(stdout);
 	gets(p->arg_str);
+	size = p->arg_str + strlen(p->arg_str) + 1 - (char *) p;
     }
 	break;
 
@@ -256,6 +259,7 @@ bool Connect_to_server(void)
 	report_status_pack_t	*p = &req.command;
 
 	p->type = REPORT_STATUS_pack;
+	size = sizeof(core_pack_t);
     }
 	break;
 
@@ -282,6 +286,7 @@ bool Connect_to_server(void)
 	    p->arg_int = 600;
 	}
 	p->arg_int = htonl(p->arg_int);		/* Big/little endian */
+	size = p->arg_str + strlen(p->arg_str) + 1 - (char *) p;
     }
 	break;
 
@@ -293,6 +298,7 @@ bool Connect_to_server(void)
 	lock_game_pack_t	*p = &req.command;
 
 	p->type = LOCK_GAME_pack;
+	size = sizeof(core_pack_t);
     }
 	break;
 
@@ -304,6 +310,7 @@ bool Connect_to_server(void)
 	strcpy(p->nick, name);
 	strcpy(p->display, display);
 	p->team = htons(team);
+	size = sizeof(*p);
     }
 	break;
 
@@ -333,7 +340,7 @@ bool Connect_to_server(void)
      */
     if (contact) {
 	if (DgramSend(socket_i, server_host, server_port,
-		      (char *)&req, sizeof(reply_pack_t)) == -1) {
+		      (char *)&req, size) == -1) {
 	    error("Couldn't send request to server (DgramSend)");
 	    exit(-1);
 	}
@@ -446,6 +453,9 @@ bool Connect_to_server(void)
 	    break;
 	case E_INVAL:
 	    error("Invalid input parameters says the server (?)");
+	    break;
+	case E_VERSION:
+	    error("We have an incompatible version says the server");
 	    break;
 	default:
 	    error("Wrong status '%d'", reply.status);
@@ -658,6 +668,11 @@ int main(int argc, char *argv[])
 	    connected = Connect_to_server();
 
     } else {				/* Search after servers... */
+#ifdef linux
+	printf("On Linux you need to specify which host to connect to\n");
+#else
+	int Query_all(int sockfd, int port, char *msg, int msglen);
+
 	SetTimeout(10, 0);
 	if (Query_all(socket_c, SERVER_PORT,
 		  (char *)&req, sizeof(contact_pack_t)) == -1) {
@@ -673,6 +688,7 @@ int main(int argc, char *argv[])
 	    if (connected = Connect_to_server())
 		break;
 	}
+#endif
     }
 
     close(socket_c);
@@ -686,6 +702,7 @@ int main(int argc, char *argv[])
 
 
 
+#ifndef linux
 /*
  * Code which uses 'real' broadcasting to find server.  Provided by
  * Bert Gijsbers.  Thanks alot!
@@ -981,3 +998,4 @@ int Query_all(int sockfd, int port, char *msg, int msglen)
 
     return count;
 }
+#endif

@@ -1,4 +1,4 @@
-/* $Id: event.c,v 3.3 1993/05/31 20:58:53 bjoerns Exp $
+/* $Id: event.c,v 3.4 1993/06/12 20:35:04 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 3.3 1993/05/31 20:58:53 bjoerns Exp $";
+    "@(#)$Id: event.c,v 3.4 1993/06/12 20:35:04 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -150,8 +150,7 @@ int Handle_keyboard(int ind)
 		    && (i = GetInd[k]) > 0
 		    && i < NumPlayers
 		    && Players[i]->id == k
-		    && i != ind
-		    && TEAM(ind, i) == 0) {
+		    && i != ind) {
 		    break;
 		}
 		/*FALLTHROUGH*/
@@ -160,7 +159,9 @@ int Handle_keyboard(int ind)
 		dist = FLT_MAX;
 		pl->lock.tagged = LOCK_NONE;
 		for (i=0; i<NumPlayers; i++) {
-		    if (TEAM(ind, i) || !BIT(Players[i]->status, PLAYING))
+		    if (TEAM(ind, i)
+			|| BIT(Players[i]->status, PLAYING|GAME_OVER)
+			    != PLAYING)
 			continue;
 		    l = Wrap_length(Players[i]->pos.x - pl->pos.x,
 				    Players[i]->pos.y - pl->pos.y);
@@ -216,8 +217,10 @@ int Handle_keyboard(int ind)
 		break;
 
 	    case KEY_SHIELD:
-		if (BIT(pl->have, OBJ_SHIELD))
+		if (BIT(pl->have, OBJ_SHIELD)) {
 		    SET_BIT(pl->used, OBJ_SHIELD);
+		    CLR_BIT(pl->used, OBJ_FIRE);
+		}
 		break;
 
 	    case KEY_DROP_BALL:
@@ -307,6 +310,7 @@ int Handle_keyboard(int ind)
 			&& World.base[pl->home_base].pos.y == yi)) {
 		    if (!BIT(pl->status, PAUSE)) { /* Turn pause mode on */
 			pl->count = MIN_PAUSE;
+			pl->updateVisibility = 1;
 			SET_BIT(pl->status, PAUSE);
 			CLR_BIT(pl->status, SELF_DESTRUCT|PLAYING);
 		    } else

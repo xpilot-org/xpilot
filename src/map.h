@@ -1,4 +1,4 @@
-/* $Id: map.h,v 3.0 1993/05/21 18:35:38 bjoerns Exp $
+/* $Id: map.h,v 3.1 1993/06/12 20:35:11 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -62,6 +62,8 @@
 typedef struct {
     position	pos;
     long	fuel;
+    unsigned	conn_mask;
+    long	last_change;
 } fuel_t; 
 
 typedef struct {
@@ -80,6 +82,8 @@ typedef struct {
     int		dir;
     int		dead_time;
     bool	active;
+    unsigned	conn_mask;
+    long	last_change;
 } cannon_t;
 
 typedef struct {
@@ -108,6 +112,8 @@ typedef struct {
     u_short    team;
     int        dead_time;
     int        damage;
+    unsigned	conn_mask;
+    long	last_change;
 } target_t;
 
 typedef struct {

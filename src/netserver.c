@@ -24,9 +24,9 @@
 #include "net.h"
 #define NETSERVER_C
 #include "netserver.h"
-#undef NETSERVER_C
 #include "packet.h"
 #include "setup.h"
+#undef NETSERVER_C
 #include "robot.h"
 #include "sound.h"
 
@@ -111,8 +111,8 @@ static int Init_setup(void)
 		    }
 		    switch (World.wormHoles[i].type) {
 		    case WORM_NORMAL: *mapptr = SETUP_WORM_NORMAL; break;
-		    case WORM_IN:     *mapptr = SETUP_WORM_IN; break;
-		    case WORM_OUT:    *mapptr = SETUP_WORM_OUT; break;
+		    case WORM_IN:     *mapptr = SETUP_WORM_NORMAL; break;
+		    case WORM_OUT:    *mapptr = SETUP_SPACE; break;
 		    default:
 			error("Wrong type of wormhole (%d) at (%d,%d).",
 			    World.wormHoles[i].type, x, y);
@@ -305,12 +305,12 @@ void Init_receive(void)
     login_receive[PKT_SEND_BUFSIZE]		= Receive_send_bufsize;
     login_receive[PKT_ACK]			= Receive_ack;
     login_receive[PKT_VERIFY]			= Receive_discard;
-    login_receive[PKT_POWER]			= Receive_discard;
-    login_receive[PKT_POWER_S]			= Receive_discard;
-    login_receive[PKT_TURNSPEED]		= Receive_discard;
-    login_receive[PKT_TURNSPEED_S]		= Receive_discard;
-    login_receive[PKT_TURNRESISTANCE]		= Receive_discard;
-    login_receive[PKT_TURNRESISTANCE_S]		= Receive_discard;
+    login_receive[PKT_POWER]			= Receive_power;
+    login_receive[PKT_POWER_S]			= Receive_power;
+    login_receive[PKT_TURNSPEED]		= Receive_power;
+    login_receive[PKT_TURNSPEED_S]		= Receive_power;
+    login_receive[PKT_TURNRESISTANCE]		= Receive_power;
+    login_receive[PKT_TURNRESISTANCE_S]		= Receive_power;
 
     playing_receive[PKT_ACK]			= Receive_ack;
     playing_receive[PKT_VERIFY]			= Receive_discard;
@@ -324,6 +324,9 @@ void Init_receive(void)
     playing_receive[PKT_TURNSPEED_S]		= Receive_power;
     playing_receive[PKT_TURNRESISTANCE]		= Receive_power;
     playing_receive[PKT_TURNRESISTANCE_S]	= Receive_power;
+    playing_receive[PKT_ACK_CANNON]		= Receive_ack_cannon;
+    playing_receive[PKT_ACK_FUEL]		= Receive_ack_fuel;
+    playing_receive[PKT_ACK_TARGET]		= Receive_ack_target;
 }
 
 int Setup_net_server(int maxconn)
@@ -357,8 +360,10 @@ int Setup_net_server(int maxconn)
 void Destroy_connection(int ind, char *file, int line)
 {
     connection_t	*connp = &Conn[ind];
-    int			id,
-			sock;
+    int			i,
+			id,
+			sock,
+			conn_bit;
     char		ch;
 
     if (connp->state == CONN_FREE) {
@@ -397,6 +402,18 @@ void Destroy_connection(int ind, char *file, int line)
     }
     if (connp->c.buf != NULL) {
 	free(connp->c.buf);
+    }
+    if (connp->state == CONN_PLAYING || connp->state == CONN_READY) {
+	conn_bit = (1 << ind);
+	for (i = 0; i < World.NumCannons; i++) {
+	    CLR_BIT(World.cannon[i].conn_mask, conn_bit);
+	}
+	for (i = 0; i < World.NumFuels; i++) {
+	    CLR_BIT(World.fuel[i].conn_mask, conn_bit);
+	}
+	for (i = 0; i < World.NumTargets; i++) {
+	    CLR_BIT(World.targets[i].conn_mask, conn_bit);
+	}
     }
     memset(connp, 0, sizeof(*connp));
     ch = PKT_QUIT;
@@ -677,7 +694,7 @@ static int Handle_setup(int ind)
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
     }
-    if (connp->setup < Setup->setup_size) {
+    if (connp->setup < ntohl(Setup->setup_size)) {
 	while (connp->c.len > 0) {
 	    if ((n = Handle_input(ind)) == -1) {
 		return -1;
@@ -691,8 +708,8 @@ static int Handle_setup(int ind)
 	    /* Wait for ack */
 	    return 0;
 	}
-	if (len > Setup->setup_size - connp->setup) {
-	    len = Setup->setup_size - connp->setup;
+	if (len > ntohl(Setup->setup_size) - connp->setup) {
+	    len = ntohl(Setup->setup_size) - connp->setup;
 	}
 	buf = (char *) Setup;
 	if (Sockbuf_write(&connp->c, &buf[connp->setup], len) != len) {
@@ -709,7 +726,7 @@ static int Handle_setup(int ind)
 	    return -1;
 	}
     }
-    if (connp->setup >= Setup->setup_size) {
+    if (connp->setup >= ntohl(Setup->setup_size)) {
 	connp->state = CONN_DRAIN;
 	connp->drain_state = CONN_LOGIN;
 	connp->start = loops;
@@ -835,6 +852,7 @@ static int Handle_input(int ind)
     connection_t	*connp = &Conn[ind];
     int			(**receive_tbl)(int),
 			type,
+			login = 0,
 			result;
 
     if (connp->state == CONN_PLAYING
@@ -867,17 +885,17 @@ static int Handle_input(int ind)
 	if (result == -1) {
 	    return -1;
 	}
-	if (result == 2) {
-	    return 2;
-	}
 	if (result == 0) {
 	    /* Incomplete client packet */
 	    /* Drop rest of packet */
 	    Sockbuf_clear(&connp->r);
 	    break;
 	}
+	if (result == 2) {
+	    login = 1;
+	}
     }
-    return 1;
+    return 1 + login;
 }
 
 int Check_for_connection_bugs(void)
@@ -969,8 +987,6 @@ int Check_client_input(void)
     connection_t	*connp;
     struct timeval	tv;
     char		msg[MSG_LEN];
-
-    Check_for_connection_bugs();
 
     max = -1;
     fdmask = 0;
@@ -1298,14 +1314,30 @@ int Send_shutdown(int ind, int count, int delay)
 	count, delay);
 }
 
-int Send_debris(int ind, int x, int y, int color)
+int Send_debris(int ind, int type, unsigned char *p, int n)
 {
-    if (color < 0 || color >= NUM_COLORS) {
+    int			avail;
+    sockbuf_t		*w = &Conn[ind].w;
+
+    if ((n & 0xFF) != n) {
 	errno = 0;
-	error("Bad debris color %d", color);
-	return -1;
+	error("Bad number of debris %d", n);
+	return 0;
     }
-    return Packet_printf(&Conn[ind].w, "%c%hd%hd", PKT_DEBRIS + color, x, y);
+    avail = w->size - w->len - SOCKBUF_WRITE_SPARE - 2;
+    if (n * 2 >= avail) {
+	if (avail > 2) {
+	    n = (avail - 1) / 2;
+	} else {
+	    return 0;
+	}
+    }
+    w->buf[w->len++] = PKT_DEBRIS + type;
+    w->buf[w->len++] = n;
+    memcpy(&w->buf[w->len], p, n * 2);
+    w->len += n * 2;
+
+    return n;
 }
 
 int Send_shot(int ind, int x, int y, int color)
@@ -1454,8 +1486,12 @@ int Send_end_of_frame(int ind)
 {
     connection_t	*connp = &Conn[ind];
     int			n;
+    extern int		last_packet_of_frame;
 
-    if ((n = Packet_printf(&connp->w, "%c%ld", PKT_END, loops)) == -1) {
+    last_packet_of_frame = 1;
+    n = Packet_printf(&connp->w, "%c%ld", PKT_END, loops);
+    last_packet_of_frame = 0;
+    if (n == -1) {
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
     }
@@ -1467,7 +1503,7 @@ int Send_end_of_frame(int ind)
 	Sockbuf_clear(&connp->w);
 	return 0;
     }
-    if (connp->c.len > 0) {
+    if (connp->c.len > 0 && connp->w.len < 512) {
 	if (Send_reliable(ind) == -1) {
 	    return -1;
 	}
@@ -1654,10 +1690,6 @@ static int Receive_power(int ind)
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
     }
-    /*
-     * Send some reply back so that the client is assured that
-     * we've received it's player configuration parameter.
-     */
     return 1;
 }
 
@@ -1903,5 +1935,86 @@ static int Receive_undefined(int ind)
     error("Unknown packet type (%d,%02x)", connp->r.ptr[0], connp->state);
     Destroy_connection(ind, __FILE__, __LINE__);
     return -1;
+}
+
+static int Receive_ack_cannon(int ind)
+{
+    connection_t	*connp = &Conn[ind];
+    long		loops_ack;
+    unsigned char	ch;
+    int			n;
+    unsigned short	num;
+
+    if ((n = Packet_scanf(&connp->r, "%c%ld%hu",
+			  &ch, &loops_ack, &num)) <= 0) {
+	if (n == -1) {
+	    Destroy_connection(ind, __FILE__, __LINE__);
+	}
+	return n;
+    }
+    if (num >= World.NumCannons) {
+	errno = 0;
+	error("Bad ack cannon index %d,%ld", num);
+	Destroy_connection(ind, __FILE__, __LINE__);
+	return -1;
+    }
+    if (loops_ack >= World.cannon[num].last_change) {
+	SET_BIT(World.cannon[num].conn_mask, 1 << ind);
+    }
+    return 1;
+}
+
+static int Receive_ack_fuel(int ind)
+{
+    connection_t	*connp = &Conn[ind];
+    long		loops_ack;
+    unsigned char	ch;
+    int			n;
+    unsigned short	num;
+
+    if ((n = Packet_scanf(&connp->r, "%c%ld%hu",
+			  &ch, &loops_ack, &num)) <= 0) {
+	if (n == -1) {
+	    Destroy_connection(ind, __FILE__, __LINE__);
+	}
+	return n;
+    }
+    if (num >= World.NumFuels) {
+	errno = 0;
+	error("Bad ack fuel index %d,%ld", num);
+	Destroy_connection(ind, __FILE__, __LINE__);
+	return -1;
+    }
+    if (loops_ack >= World.fuel[num].last_change) {
+	SET_BIT(World.fuel[num].conn_mask, 1 << ind);
+    }
+    return 1;
+}
+
+static int Receive_ack_target(int ind)
+{
+    connection_t	*connp = &Conn[ind];
+    long		loops_ack;
+    unsigned char	ch;
+    int			n;
+    unsigned short	num;
+
+    if ((n = Packet_scanf(&connp->r, "%c%ld%hu",
+			  &ch, &loops_ack, &num)) <= 0) {
+	if (n == -1) {
+	    Destroy_connection(ind, __FILE__, __LINE__);
+	}
+	return n;
+    }
+    if (num >= World.NumTargets) {
+	errno = 0;
+	error("Bad ack target index %d,%ld", num);
+	Destroy_connection(ind, __FILE__, __LINE__);
+	return -1;
+    }
+    if (loops_ack >= World.targets[num].last_change) {
+	SET_BIT(World.targets[num].conn_mask, 1 << ind);
+    }
+    return 1;
 }
 

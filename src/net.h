@@ -22,7 +22,11 @@
 #define MIN_SOCKBUF_SIZE	1024
 #define MAX_SOCKBUF_SIZE	(50*1024)
 #define SERVER_RECV_SIZE	MIN_SOCKBUF_SIZE
-#define SERVER_SEND_SIZE	(8*1024)
+#ifdef linux
+#define SERVER_SEND_SIZE	(3*512 + 3*128)
+#else
+#define SERVER_SEND_SIZE	(4*1024)
+#endif
 #define CLIENT_SEND_SIZE	SERVER_RECV_SIZE
 #define CLIENT_RECV_SIZE	SERVER_SEND_SIZE
 
@@ -34,6 +38,12 @@
 #define SOCKBUF_LOCK		0x04	/* if locked against kernel i/o */
 #define SOCKBUF_ERROR		0x08	/* if i/o error occurred */
 #define SOCKBUF_DGRAM		0x10	/* if datagram socket */
+
+/*
+ * Hack: leave some spare room for the last terminating packet
+ * of a frame update.
+ */
+#define SOCKBUF_WRITE_SPARE	8
 
 /*
  * Maximum number of socket i/o retries if datagram socket.

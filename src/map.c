@@ -1,4 +1,4 @@
-/* $Id: map.c,v 3.3 1993/06/01 15:54:11 bjoerns Exp $
+/* $Id: map.c,v 3.4 1993/06/12 20:35:09 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 3.3 1993/06/01 15:54:11 bjoerns Exp $";
+    "@(#)$Id: map.c,v 3.4 1993/06/12 20:35:09 bjoerns Exp $";
 #endif
 
 
@@ -207,8 +207,10 @@ void Grok_map()
 	World.x += 2;
 	World.y += 2;
     }
-    strcpy(World.name, mapName);
-    strcpy(World.author, mapAuthor);
+    strncpy(World.name, mapName, sizeof(World.name) - 1);
+    World.name[sizeof(World.name) - 1] = '\0';
+    strncpy(World.author, mapAuthor, sizeof(World.author) - 1);
+    World.author[sizeof(World.author) - 1] = '\0';
     
     Alloc_map();
     
@@ -433,6 +435,8 @@ void Grok_map()
 		    World.cannon[World.NumCannons].pos.x = x;
 		    World.cannon[World.NumCannons].pos.y = y;
 		    World.cannon[World.NumCannons].dead_time = 0;
+		    World.cannon[World.NumCannons].conn_mask = -1;
+		    World.cannon[World.NumCannons].last_change = loops;
 		    World.NumCannons++;
 		    break;
 		case 'd':
@@ -441,6 +445,8 @@ void Grok_map()
 		    World.cannon[World.NumCannons].pos.x = x;
 		    World.cannon[World.NumCannons].pos.y = y;
 		    World.cannon[World.NumCannons].dead_time = 0;
+		    World.cannon[World.NumCannons].conn_mask = -1;
+		    World.cannon[World.NumCannons].last_change = loops;
 		    World.NumCannons++;
 		    break;
 		case 'f':
@@ -449,6 +455,8 @@ void Grok_map()
 		    World.cannon[World.NumCannons].pos.x = x;
 		    World.cannon[World.NumCannons].pos.y = y;
 		    World.cannon[World.NumCannons].dead_time = 0;
+		    World.cannon[World.NumCannons].conn_mask = -1;
+		    World.cannon[World.NumCannons].last_change = loops;
 		    World.NumCannons++;
 		    break;
 		case 'c':
@@ -457,6 +465,8 @@ void Grok_map()
 		    World.cannon[World.NumCannons].pos.x = x;
 		    World.cannon[World.NumCannons].pos.y = y;
 		    World.cannon[World.NumCannons].dead_time = 0;
+		    World.cannon[World.NumCannons].conn_mask = -1;
+		    World.cannon[World.NumCannons].last_change = loops;
 		    World.NumCannons++;
 		    break;
 
@@ -465,6 +475,8 @@ void Grok_map()
 		    World.fuel[World.NumFuels].pos.x = x*BLOCK_SZ+BLOCK_SZ/2;
 		    World.fuel[World.NumFuels].pos.y = y*BLOCK_SZ+BLOCK_SZ/2;
 		    World.fuel[World.NumFuels].fuel = START_STATION_FUEL;
+		    World.fuel[World.NumFuels].conn_mask = -1;
+		    World.fuel[World.NumFuels].last_change = loops;
 		    World.NumFuels++;
 		    break;
 
@@ -491,6 +503,8 @@ void Grok_map()
 		     */
 		    World.targets[World.NumTargets].dead_time = 0;
 		    World.targets[World.NumTargets].damage = TARGET_DAMAGE;
+		    World.targets[World.NumTargets].conn_mask = -1;
+		    World.targets[World.NumTargets].last_change = loops;
 		    World.NumTargets++;
 		    break;
 		case '_':

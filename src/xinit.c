@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.2 1993/05/31 20:59:22 bjoerns Exp $
+/* $Id: xinit.c,v 3.3 1993/06/12 20:35:42 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -27,7 +27,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.2 1993/05/31 20:59:22 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.3 1993/06/12 20:35:42 bjoerns Exp $";
 #endif
 
 /*
@@ -386,8 +386,6 @@ int Init_window(client_t *pl)
      * A little hack that enables us to draw on both sets of double buffering
      * planes at once.
      */
-    pl->dpl_1[0] = pl->dpl_2[0] = pl->dpl_1[1] = pl->dpl_2[0] = 0;
-
     for (p=0; p<2; p++) {
 	pl->dpl_1[p] = pl->dpl_2[p] = 0;
 

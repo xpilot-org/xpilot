@@ -1,4 +1,4 @@
-/* $Id: update.c,v 3.3 1993/05/31 20:59:20 bjoerns Exp $
+/* $Id: update.c,v 3.4 1993/06/12 20:35:39 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 3.3 1993/05/31 20:59:20 bjoerns Exp $";
+    "@(#)$Id: update.c,v 3.4 1993/06/12 20:35:39 bjoerns Exp $";
 #endif
 
 
@@ -153,10 +153,26 @@ void Update_objects(void)
     /*
      * Let the fuel stations regenerate some fuel.
      */
-    for(i=0; i<World.NumFuels; i++) {
-	if ((World.fuel[i].fuel += STATION_REGENERATION * NumPlayers)
-	    > MAX_STATION_FUEL)
-	    World.fuel[i].fuel = MAX_STATION_FUEL;
+    if (NumPlayers > 0) {
+	int fuel = NumPlayers * STATION_REGENERATION;
+	int frames_per_update = MAX_STATION_FUEL / (fuel * BLOCK_SZ);
+	for (i=0; i<World.NumFuels; i++) {
+	    if (World.fuel[i].fuel == MAX_STATION_FUEL) {
+		continue;
+	    }
+	    if ((World.fuel[i].fuel += fuel) >= MAX_STATION_FUEL) {
+		World.fuel[i].fuel = MAX_STATION_FUEL;
+	    }
+	    else if (World.fuel[i].last_change + frames_per_update < loops) {
+		/*
+		 * We don't send fuelstation info to the clients every frame
+		 * if it wouldn't change their display.
+		 */
+		continue;
+	    }
+	    World.fuel[i].conn_mask = 0;
+	    World.fuel[i].last_change = loops;
+	}
     }
 
     /*
@@ -178,9 +194,12 @@ void Update_objects(void)
      */
     for (i=0; i<World.NumCannons; i++) {
 	if (World.cannon[i].dead_time > 0) {
-	    if (!--World.cannon[i].dead_time)
+	    if (!--World.cannon[i].dead_time) {
 		World.block[World.cannon[i].pos.x][World.cannon[i].pos.y]
 		    = CANNON;
+		World.cannon[i].conn_mask = 0;
+		World.cannon[i].last_change = loops;
+	    }
 	    continue;
 	}
 	if (World.cannon[i].active) {
@@ -196,13 +215,26 @@ void Update_objects(void)
     for (i = 0; i < World.NumTargets; i++) {
 	if (World.targets[i].dead_time > 0) {
 	    World.targets[i].dead_time--;
+	    World.targets[i].conn_mask = 0;
+	    World.targets[i].last_change = loops;
+	    continue;
 	}
-	else if (World.targets[i].damage < TARGET_DAMAGE) {
-	    World.targets[i].damage += TARGET_REPAIR_PER_FRAME;
-	    if (World.targets[i].damage > TARGET_DAMAGE) {
-		World.targets[i].damage = TARGET_DAMAGE;
-	    }
+	else if (World.targets[i].damage == TARGET_DAMAGE) {
+	    continue;
 	}
+	World.targets[i].damage += TARGET_REPAIR_PER_FRAME;
+	if (World.targets[i].damage >= TARGET_DAMAGE) {
+	    World.targets[i].damage = TARGET_DAMAGE;
+	}
+	else if (World.targets[i].last_change + TARGET_UPDATE_DELAY < loops) {
+	    /*
+	     * We don't send target info to the clients every frame
+	     * if the latest repair wouldn't change their display.
+	     */
+	    continue;
+	}
+	World.targets[i].conn_mask = 0;
+	World.targets[i].last_change = loops;
     }
 
     /* * * * * *
@@ -258,7 +290,7 @@ void Update_objects(void)
 	    }
 	}
 
-	if ((!BIT(pl->status, PLAYING)) || BIT(pl->status, GAME_OVER))
+	if (BIT(pl->status, PLAYING|GAME_OVER|PAUSE) != PLAYING)
 	    continue;
 
 	if (pl->shield_time > 0) {
@@ -344,10 +376,14 @@ void Update_objects(void)
                 do {
 		    if (World.fuel[pl->fs].fuel > REFUEL_RATE) {
 		        World.fuel[pl->fs].fuel -= REFUEL_RATE;
+			World.fuel[pl->fs].conn_mask = 0;
+			World.fuel[pl->fs].last_change = loops;
 		        Add_fuel(&(pl->fuel),REFUEL_RATE);
 		    } else {
 		        Add_fuel(&(pl->fuel),World.fuel[pl->fs].fuel);
 		        World.fuel[pl->fs].fuel = 0;
+		        World.fuel[pl->fs].conn_mask = 0;
+		        World.fuel[pl->fs].last_change = loops;
 		        CLR_BIT(pl->used, OBJ_REFUEL);
                         break;
 		    }

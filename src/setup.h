@@ -53,6 +53,14 @@
 #define SETUP_TARGET		70	/* + team number */
 #define SETUP_CHECK		80	/* + check point number */
 
+#ifndef NETSERVER_C
+# ifdef FPS
+#  error /* FPS needs a different definition in the client */
+# else
+#  define FPS		(Setup->frames_per_second)
+# endif
+#endif
+
 /*
  * Structure defining the server configuration, including the map layout.
  */

@@ -50,6 +50,7 @@ int Receive_target(void);
 int Receive_base(void);
 int Receive_reliable(void);
 int Receive_quit(void);
+int Receive_string(void);
 int Receive_reply(int *replyto, int *result);
 int Send_ack(long rel_loops);
 int Send_keyboard(unsigned char *);

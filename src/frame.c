@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 3.3 1993/05/31 20:58:56 bjoerns Exp $
+/* $Id: frame.c,v 3.4 1993/06/12 20:35:06 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 3.3 1993/05/31 20:58:56 bjoerns Exp $";
+    "@(#)$Id: frame.c,v 3.4 1993/06/12 20:35:06 bjoerns Exp $";
 #endif
 
 #define BLOCK_FULL	((FULL + (BLOCK_SZ - 1)) / BLOCK_SZ)
@@ -38,8 +38,17 @@ typedef struct {
     int			wrappedWorld;
 } block_visibility_t;
 
+typedef struct {
+    unsigned char	x, y;
+} debris_t;
+
 
 long			loops = 0;
+
+
+static debris_t		*debris_ptr[DEBRIS_TYPES];
+static int		debris_num[DEBRIS_TYPES],
+			debris_max[DEBRIS_TYPES];
 
 
 static int inview(player *pl, float x, float y)
@@ -88,6 +97,85 @@ static int block_inview(block_visibility_t *pl, int x, int y)
 	&& y <= pl->realWorld.y + BLOCK_FULL);
 }
 
+static void debris_store(float xf, float yf, int color)
+{
+#define ptr		(debris_ptr[i])
+#define num		(debris_num[i])
+#define max		(debris_max[i])
+
+    int			i,
+			xd,
+			yd;
+
+    if (xf < 0) {
+	xf += World.x * BLOCK_SZ;
+    }
+    if (yf < 0) {
+	yf += World.y * BLOCK_SZ;
+    }
+    xd = (int) (xf + 0.5);
+    yd = (int) (yf + 0.5);
+    if ((unsigned) xd >= FULL || (unsigned) yd >= FULL) {
+	/*
+	 * There's some rounding error or so somewhere.
+	 * Should be possible to resolve it.
+	 */
+	if (xd == FULL) {
+	    xd--;
+	}
+	if (yd == FULL) {
+	    yd--;
+	}
+#ifndef SILENT
+	if ((unsigned) xd >= FULL || (unsigned) yd >= FULL) {
+	    printf("debris %d,%d\n", xd, yd);
+	}
+#endif
+	return;
+    }
+
+    i = color * 9
+	+ (((yd >> 8) % 3) * 3)
+	+ ((xd >> 8) % 3);
+
+    if (num >= 255) {
+	return;
+    }
+    if (num >= max) {
+	if (num == 0) {
+	    ptr = (debris_t *) malloc((max = 16) * sizeof(*ptr));
+	} else {
+	    ptr = (debris_t *) realloc(ptr, (max += max) * sizeof(*ptr));
+	}
+	if (ptr == 0) {
+	    error("No memory for debris");
+	    num = 0;
+	    return;
+	}
+    }
+    ptr[num].x = (unsigned char) xd;
+    ptr[num].y = (unsigned char) yd;
+    num++;
+
+#undef ptr
+#undef num
+#undef max
+}
+
+static void debris_end(int conn)
+{
+    int			i;
+
+    for (i = 0; i < DEBRIS_TYPES; i++) {
+	if (debris_num[i] != 0) {
+	    Send_debris(conn, i,
+			(unsigned char *) debris_ptr[i],
+			debris_num[i]);
+	    debris_num[i] = 0;
+	}
+    }
+}
+
 static void Frame_status(int conn, int ind)
 {
     player		*pl = Players[ind];
@@ -99,23 +187,27 @@ static void Frame_status(int conn, int ind)
     if (pl->lock.tagged == LOCK_PLAYER) {
 	lock_id = pl->lock.pl_id;
 	lock_ind = GetInd[lock_id];
+	/*
+	 * Don't send direction and distance if:
+	 * 1) we have limited visibility and the player is out of range.
+	 * 2) the player is invisible and he's not in our team.
+	 * 3) he's not actively playing.
+	 * 4) we have blind mode and he's not on the visible screen.
+	 * 5) his distance is zero.
+	 */
 	if ((!BIT(World.rules->mode, LIMITED_VISIBILITY)
 	    || pl->lock.distance <= pl->sensor_range)
 #ifndef SHOW_CLOAKERS_RANGE
 	    && (pl->visibility[lock_ind].canSee
 		|| TEAM(ind, lock_ind))
 #endif
+	    && BIT(Players[lock_ind]->status, PLAYING|GAME_OVER) == PLAYING
+	    && (playersOnRadar
+	    || inview(pl, Players[lock_ind]->pos.x, Players[lock_ind]->pos.y))
 	    && pl->lock.distance != 0) {
 	    lock_dir = Wrap_findDir(Players[lock_ind]->pos.x - pl->pos.x,
 				    Players[lock_ind]->pos.y - pl->pos.y);
-
-	    /* Don't send direction and distance if we are in 'blind' mode */
-	    if (!playersOnRadar && !inview(pl,
-					   Players[lock_ind]->pos.x,
-					   Players[lock_ind]->pos.y))
-		lock_dist = 0.0;
-	    else
-		lock_dist = pl->lock.distance;
+	    lock_dist = pl->lock.distance;
 	}
     }
 
@@ -159,7 +251,8 @@ static void Frame_map(int conn, int ind)
     player		*pl = Players[ind];
     int			i,
 			x,
-			y;
+			y,
+			conn_bit = (1 << conn);
     block_visibility_t	bv;
 
     x = pl->pos.x / BLOCK_SZ;
@@ -186,10 +279,12 @@ static void Frame_map(int conn, int ind)
     }
 
     for (i = 0; i < World.NumFuels; i++) {
-	if (block_inview(&bv,
-			 World.fuel[i].pos.x / BLOCK_SZ,
-			 World.fuel[i].pos.y / BLOCK_SZ)) {
-	    Send_fuel(conn, i, (int) World.fuel[i].fuel);
+	if (BIT(World.fuel[i].conn_mask, conn_bit) == 0) {
+	    if (block_inview(&bv,
+			     World.fuel[i].pos.x / BLOCK_SZ,
+			     World.fuel[i].pos.y / BLOCK_SZ)) {
+		Send_fuel(conn, i, (int) World.fuel[i].fuel);
+	    }
 	}
     }
 
@@ -197,7 +292,9 @@ static void Frame_map(int conn, int ind)
 	if (block_inview(&bv,
 			 World.cannon[i].pos.x,
 			 World.cannon[i].pos.y)) {
-	    Send_cannon(conn, i, World.cannon[i].dead_time);
+	    if (BIT(World.cannon[i].conn_mask, conn_bit) == 0) {
+		Send_cannon(conn, i, World.cannon[i].dead_time);
+	    }
 	    if (World.cannon[i].dead_time <= 0) {
 		World.cannon[i].active = 1;
 	    }
@@ -205,11 +302,13 @@ static void Frame_map(int conn, int ind)
     }
 
     for (i = 0; i < World.NumTargets; i++) {
-	if (block_inview(&bv,
-			 World.targets[i].pos.x,
-			 World.targets[i].pos.y)) {
-	    Send_target(conn, i, World.targets[i].dead_time,
-			World.targets[i].damage);
+	if (BIT(World.targets[i].conn_mask, conn_bit) == 0) {
+	    if (block_inview(&bv,
+			     World.targets[i].pos.x,
+			     World.targets[i].pos.y)) {
+		Send_target(conn, i, World.targets[i].dead_time,
+			    World.targets[i].damage);
+	    }
 	}
     }
 }
@@ -241,7 +340,9 @@ static void Frame_shots(int conn, int ind)
 	case OBJ_SPARK:
 	case OBJ_DEBRIS:
 	case OBJ_CANNON_DEBRIS:
-	    Send_debris(conn, x, y, color);
+	    debris_store(shot->pos.x - pl->world.x,
+			 shot->pos.y - pl->world.y,
+			 color);
 	    break;
 	case OBJ_SHOT:
 	case OBJ_CANNON_SHOT:
@@ -466,6 +567,7 @@ void Frame_update(void)
 	    Frame_shots(conn, ind);
 	    Frame_ships(conn, ind);
 	    Frame_radar(conn, ind);
+	    debris_end(conn);
 	}
 	Send_end_of_frame(conn);
     }

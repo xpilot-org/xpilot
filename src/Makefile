@@ -10,9 +10,9 @@ INSTALLDIR=//home/bianco/xpilot/xpilot-3.0b/bin
 # Generic flags.  Probably won't work.  Use one of the specifics below.
 #
 CC = gcc
-CFLAGS = $(DEFS) -O -I/usr/local/X11/include -L/usr/local/X11/lib
+CFLAGS = $(DEFS) -O -I/usr/local/X11/include
 MLIB = -lm
-XLIB = -lX11
+XLIB = -L/usr/local/X11/lib -lX11
 
 #
 # Flags for Apollo's running Domain/OS 10.4 and using Apollo's C compiler 6.9.
@@ -34,7 +34,7 @@ APOLLO_XLIB =
 HPPA_CC = cc
 HPPA_CFLAGS = $(DEFS) -Aa -D_HPUX_SOURCE +ESlit +w2 -z
 HPPA_OPT = +O3 +OS
-HPPA_OPT =
+#HPPA_OPT =
 HPPA_DEBUG = -g
 HPPA_PROF = -G
 HPPA_XLIB = -lX11
@@ -69,6 +69,17 @@ AIX_OPT = -O -Hfsingle -w
 AIX_DEBUG = -g
 AIX_MLIB = -lm
 AIX_XLIB = -lX11
+
+#
+# Flags for Linux on a 486.
+# Currently it is not possible for a Linux client to join a non-Linux server.
+# 
+LINUX_CC = gcc
+LINUX_CFLAGS = $(DEFS)
+LINUX_OPT = -O6 -m486 -fomit-frame-pointer
+LINUX_PROF = -O6 -m486 -pg
+LINUX_MLIB = -lm
+LINUX_XLIB = -lX11
 
 #
 # DEFS should be used for program specific defines.
@@ -134,7 +145,7 @@ SRCS2 = xpilot.c client.c join.c net.c netclient.c paint.c dbuff.c xinit.c \
 	default.c math.c xevent.c syslimit.c error.c socklib.c
 
 all:
-	@echo "Please specify the system you are building for (apollo/hppa/sun/aix)."
+	@echo "Please specify your system (apollo/hppa/sun/aix/linux)."
 
 apollo:
 	@make targets "CC=$(APOLLO_CC)" "CFLAGS=$(APOLLO_CFLAGS) $(APOLLO_OPT)" "MLIB=$(APOLLO_MLIB)" "XLIB=$(APOLLO_XLIB)"
@@ -159,6 +170,12 @@ sun-debug:
 
 aix:
 	@make xpilots "CC=$(AIX_CC)" "CFLAGS=$(AIX_CFLAGS) $(AIX_OPT)" "MLIB=$(AIX_MLIB)" "XLIB=$(AIX_XLIB)"
+
+linux:
+	@make targets "CC=$(LINUX_CC)" "CFLAGS=$(LINUX_CFLAGS) $(LINUX_OPT)" "MLIB=$(LINUX_MLIB)" "XLIB=$(LINUX_XLIB)"
+
+linux-prof:
+	@make targets "CC=$(LINUX_CC)" "CFLAGS=$(LINUX_CFLAGS) $(LINUX_PROF)" "MLIB=$(LINUX_MLIB)" "XLIB=$(LINUX_XLIB)"
 
 targets: xpilot xpilots
 

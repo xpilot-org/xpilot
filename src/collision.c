@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 3.2 1993/05/31 20:58:50 bjoerns Exp $
+/* $Id: collision.c,v 3.3 1993/06/12 20:35:02 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.2 1993/05/31 20:58:50 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 3.3 1993/06/12 20:35:02 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	\
@@ -35,7 +35,7 @@ static void WallCollide(object *obj, int x, int y,
 			int count, int max, int axis);
 static bool Landing(int ind, int point, int blockdir);
 static int Rate(int winner, int looser);
-static void ObjectCollision(void);
+static void ObjectCollision(int start, int max);
 static void PlayerCollision(int max_objs);
 static void PlayerObjectCollision(int ind, int max_objs);
 
@@ -68,18 +68,21 @@ void Check_collision(void)
 	pl->intpos.x = (int)(pl->pos.x + 0.5);
 	pl->intpos.y = (int)(pl->pos.y + 0.5);
     }
-    ObjectCollision();
+    ObjectCollision(0, max_objs);
     PlayerCollision(max_objs);
+    if (max_objs < NumObjs) {
+	ObjectCollision(max_objs, NumObjs);
+    }
 }
 
 
-static void ObjectCollision(void)
+static void ObjectCollision(int start, int max)
 {
     int		i, x, y, t;
 
 
     /* Shot - wall, and out of bounds */
-    for (i=0; i<NumObjs; i++) {
+    for (i = start; i < max; i++) {
 	int sx, sy;
 	int dx, dy;
 	int placed = Obj[i]->placed;
@@ -418,6 +421,8 @@ static void PlayerCollision(int max_objs)
 				[World.cannon[t].pos.x]
 				    [World.cannon[t].pos.y] = SPACE;
 			    World.cannon[t].active = false;
+			    World.cannon[t].conn_mask = 0;
+			    World.cannon[t].last_change = loops;
 			    Explode_object((float)(x*BLOCK_SZ),
 					   (float)(y*BLOCK_SZ),
 					   World.cannon[t].dir, RES*0.4,
@@ -626,9 +631,9 @@ static void PlayerObjectCollision(int i, int max_objs)
         case OBJ_NUKE:
 	    sprintf(msg, "%s had a full on nuclear wind in the face",
 		pl->name);
-	    if (Obj[j]->id == -1) {
+	    if (Obj[j]->id != -1) {
 		killer = GetInd[Obj[j]->id];
-		sprintf(msg + strlen(msg), "courtesy %s",
+		sprintf(msg + strlen(msg), " courtesy %s",
 		    Players[killer]->name);
 	    } else {
 		killer = i;
@@ -721,6 +726,7 @@ static void PlayerObjectCollision(int i, int max_objs)
 		Set_message(msg);
 
 		if (pl->robot_mode != RM_NOT_ROBOT
+		    && pl->robot_mode != RM_OBJECT
 		    && killer != i
 		    && rand()%100 < Players[killer]->score-pl->score) {
 			/* Give fuel for offensive */
@@ -834,6 +840,8 @@ static void WallCollide(object *obj, int x, int y,
 		    break;
 		}
 
+	    targ->conn_mask = 0;
+	    targ->last_change = loops;
 	    if (targ->damage > 0)
 		return;
 	    targ->damage = TARGET_DAMAGE;
@@ -1059,6 +1067,8 @@ static void WallCollide(object *obj, int x, int y,
 		    World.block[World.cannon[t].pos.x]
 			       [World.cannon[t].pos.y]	= SPACE;
 		    World.cannon[t].active    		= false;
+		    World.cannon[t].conn_mask		= 0;
+		    World.cannon[t].last_change		= loops;
 		    Explode_object(x * BLOCK_SZ + BLOCK_SZ/2,
 				   y * BLOCK_SZ + BLOCK_SZ/2,
 				   World.cannon[t].dir, RES * 0.4, 80);

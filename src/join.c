@@ -2,6 +2,7 @@
 #include <sys/types.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <signal.h>
 #include <time.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -15,6 +16,10 @@
 #include "version.h"
 #include "error.h"
 #include "client.h"
+
+#ifndef SCORE_UPDATE_DELAY
+# define SCORE_UPDATE_DELAY	4
+#endif
 
 extern int		scoresChanged;
 
@@ -32,7 +37,9 @@ void Input_loop()
 	error("Bad server input");
 	return;
     }
-    Client_flush ();
+    if (Client_input() == -1) {
+	return;
+    }
     if ((clientfd = Client_fd()) == -1) {
 	error("Bad client filedescriptor");
 	return;
@@ -50,7 +57,10 @@ void Input_loop()
 	    error("Bad net flush before select");
 	    return;
 	}
-	if (scoresChanged) {
+	if (Client_input() == -1) {
+	    return;
+	}
+	if (scoresChanged != 0 && ++scoresChanged > SCORE_UPDATE_DELAY) {
 	    tv.tv_sec = 0;
 	    tv.tv_usec = 0;
 	} else {
@@ -65,12 +75,12 @@ void Input_loop()
 	    return;
 	}
 	if (n == 0) {
-	    if (scoresChanged) {
+	    if (scoresChanged > SCORE_UPDATE_DELAY) {
 		Client_score_table();
 		continue;
 	    } else {
 		errno = 0;
-		error("Select timed out");
+		error("No response from server");
 		continue;
 	    }
 	}
@@ -82,19 +92,57 @@ void Input_loop()
 		error("Bad net flush after X input");
 		return;
 	    }
-	    Client_flush ();
 	}
 	if ((rfds & (1 << netfd)) != 0) {
-	    if (Net_input() == -1) {
+	    if ((n = Net_input()) == -1) {
 		error("Bad net flush after server input");
 		return;
+	    }
+	    if (n > 0) {
+		/*
+		 * Now there's a frame being drawn by the X server.
+		 * So we shouldn't try to send more drawing
+		 * requests to the X server or it might get
+		 * overloaded which could cause problems with
+		 * keyboard input.  Besides, we wouldn't even want
+		 * to send more drawing requests because there
+		 * may arive a more recent frame update soon
+		 * and using the CPU now may even slow down the X server
+		 * if it is running on the same CPU.
+		 * So we only check if the X server has sent any more
+		 * keyboard events and then we wait until the X server
+		 * has finished the drawing of our current frame.
+		 */
+		if (Client_input() == -1) {
+		    return;
+		}
+		if (Net_flush() == -1) {
+		    error("Bad net flush before sync");
+		    return;
+		}
+		Client_sync();
 	    }
 	}
     }
 }
 
+static void sigcatch(int signum)
+{
+    signal(SIGINT, SIG_IGN);
+    signal(SIGTERM, SIG_IGN);
+    Net_cleanup();
+    Client_cleanup();
+    error("Got signal %d\n", signum);
+    exit(1);
+}
+
 int Join(char *server, int port, char *real, char *nick, char *display)
 {
+    signal(SIGINT, sigcatch);
+    signal(SIGTERM, sigcatch);
+    signal(SIGHUP, SIG_IGN);
+    signal(SIGPIPE, SIG_IGN);
+
     if (Client_init(server) == -1) {
 	return -1;
     }

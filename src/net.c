@@ -18,6 +18,8 @@
 #include "packet.h"
 #include "bit.h"
 
+int last_packet_of_frame;
+
 int Sockbuf_init(sockbuf_t *sbuf, int sock, int size, int state)
 {
     if ((sbuf->buf = sbuf->ptr = malloc(size)) == NULL) {
@@ -335,6 +337,10 @@ int Packet_printf(va_alist)
     va_dcl
 #endif
 {
+#define PRINTF_FMT	1
+#define PRINTF_IO	2
+#define PRINTF_SIZE	3
+
     int			i,
 			cval,
 			ival,
@@ -347,6 +353,7 @@ int Packet_printf(va_alist)
     unsigned long	ulval;
     float		fval;
     char		*str,
+			*end,
 			*buf;
     va_list		ap;
 #if !STDVA
@@ -366,28 +373,41 @@ int Packet_printf(va_alist)
     if (sbuf->size < sbuf->len + MAX_PACKET_SIZE) {
 	if (BIT(sbuf->state, SOCKBUF_LOCK | SOCKBUF_DGRAM) == 0
 	    && Sockbuf_flush(sbuf) == -1) {
-	    failure = 2;
-	}
-	if (sbuf->size < sbuf->len + MAX_PACKET_SIZE) {
-	    static int before;
-	    if (before++ == 0) {
-		errno = 0;
-		error("Write socket buffer not big enough (%d,%d,\"%s\")",
-		    sbuf->size, sbuf->len, fmt);
-	    }
-	    fmt = "";
+	    failure = PRINTF_IO;
 	}
     }
 
+    /*
+     * Mark the end of the available buffer space,
+     * but keep a little room for a terminating packet.
+     * This terminating packet will be from Send_end_of_frame()
+     * in netserver.c.  This is a hack, sorry.
+     * But we want to send frames even if they're bigger than
+     * our available buffer space.
+     */
+    end = sbuf->buf + sbuf->size;
+    if (last_packet_of_frame != 1) {
+	end -= SOCKBUF_WRITE_SPARE;
+    } else {
+	last_packet_of_frame = 0;
+    }
     buf = sbuf->buf + sbuf->len;
     for (i = 0; failure == 0 && fmt[i] != '\0'; i++) {
 	if (fmt[i] == '%') {
 	    switch (fmt[++i]) {
 	    case 'c':
+		if (buf + 1 >= end) {
+		    failure = PRINTF_SIZE;
+		    break;
+		}
 		cval = va_arg(ap, int);
 		*buf++ = cval;
 		break;
 	    case 'd':
+		if (buf + 4 >= end) {
+		    failure = PRINTF_SIZE;
+		    break;
+		}
 		ival = va_arg(ap, int);
 		*buf++ = ival >> 24;
 		*buf++ = ival >> 16;
@@ -395,6 +415,10 @@ int Packet_printf(va_alist)
 		*buf++ = ival;
 		break;
 	    case 'u':
+		if (buf + 4 >= end) {
+		    failure = PRINTF_SIZE;
+		    break;
+		}
 		uval = va_arg(ap, unsigned);
 		*buf++ = uval >> 24;
 		*buf++ = uval >> 16;
@@ -402,6 +426,10 @@ int Packet_printf(va_alist)
 		*buf++ = uval;
 		break;
 	    case 'h':
+		if (buf + 2 >= end) {
+		    failure = PRINTF_SIZE;
+		    break;
+		}
 		switch (fmt[++i]) {
 		case 'd':
 		    sval = va_arg(ap, int);
@@ -414,11 +442,15 @@ int Packet_printf(va_alist)
 		    *buf++ = usval;
 		    break;
 		default:
-		    failure = 1;
+		    failure = PRINTF_FMT;
 		    break;
 		}
 		break;
 	    case 'l':
+		if (buf + 4 >= end) {
+		    failure = PRINTF_SIZE;
+		    break;
+		}
 		switch (fmt[++i]) {
 		case 'd':
 		    lval = va_arg(ap, long);
@@ -435,11 +467,15 @@ int Packet_printf(va_alist)
 		    *buf++ = ulval;
 		    break;
 		default:
-		    failure = 1;
+		    failure = PRINTF_FMT;
 		    break;
 		}
 		break;
 	    case 'f':
+		if (buf + 4 >= end) {
+		    failure = PRINTF_SIZE;
+		    break;
+		}
 		/*
 		 * Very likely to cause problems across
 		 * different architectures.  Discouraged.
@@ -451,26 +487,50 @@ int Packet_printf(va_alist)
 	    case 's':
 		str = va_arg(ap, char *);
 		/* Send the nul byte too */
-		while ((*buf++ = *str++) != '\0');
+		do {
+		    if (buf >= end) {
+			break;
+		    }
+		} while ((*buf++ = *str++) != '\0');
+		if (buf >= end) {
+		    failure = PRINTF_SIZE;
+		}
 		break;
 	    default:
-		failure = 1;
+		failure = PRINTF_FMT;
 		break;
 	    }
 	} else {
-	    failure = 1;
+	    failure = PRINTF_FMT;
 	}
     }
-    if (failure == 1) {
-	errno = 0;
-	error("Error in format string (%s)", fmt);
-    } else {
-	if (buf - sbuf->buf > sbuf->len + MAX_PACKET_SIZE) {
+    if (failure != 0) {
+	if (failure == PRINTF_SIZE) {
+#ifndef SILENT
+	    static int before;
+	    if (before++ == 0) {
+		printf("Write socket buffer not big enough (%d,%d,\"%s\")\n",
+		    sbuf->size, sbuf->len, fmt);
+	    }
+#endif
+	    if (BIT(sbuf->state, SOCKBUF_DGRAM) != 0) {
+		count = 0;
+		failure = 0;
+	    }
+	}
+	else if (failure == PRINTF_FMT) {
 	    errno = 0;
-	    error("Max packet size exceeded (%s)", fmt);
-	    failure = 1;
+	    error("Error in format string (\"%s\")", fmt);
+	}
+    } else {
+	count = buf - (sbuf->buf + sbuf->len);
+	if (count > MAX_PACKET_SIZE) {
+#ifndef SILENT
+	    printf("Max packet size exceeded (\"%s\",%d)\n", fmt, count);
+#endif
+	    /* We don't want to send packets that are too big */
+	    failure = PRINTF_SIZE;
 	} else {
-	    count = buf - (sbuf->buf + sbuf->len);
 	    sbuf->len += count;
 	}
     }

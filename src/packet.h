@@ -15,7 +15,6 @@
 
 /*
  * Currently biggest packet size.
- * But use of this max should be unnecessary.
  */
 #define	MAX_PACKET_SIZE		(80+2*16+1+4+4)
 
@@ -44,6 +43,7 @@
 #define PKT_BALL		17
 #define PKT_SMART		18
 #define PKT_SHUTDOWN		19
+#define PKT_STRING		20
 #define PKT_DESTRUCT		21
 #define PKT_RADAR		22
 #define PKT_TARGET		23
@@ -68,10 +68,13 @@
 #define PKT_ACK			43
 #define PKT_HEADER		44
 #define PKT_TRANS		45
-#define PKT_DEBRIS		50		/* + color number */
+#define PKT_ACK_CANNON		46
+#define PKT_ACK_FUEL		47
+#define PKT_ACK_TARGET		48
 #define PKT_SHOT		60		/* + color number */
 #define PKT_FAILURE		101
 #define PKT_SUCCESS		102
+#define PKT_DEBRIS		128		/* + color + x + y */
 
 #if !defined(STDVA)
 #   if defined(__STDC__) && !defined(__sun__)

@@ -22,12 +22,13 @@ int Handle_ship(int x, int y, int id, int dir, int shield, int cloak);
 int Handle_mine(int x, int y);
 int Handle_item(int x, int y, int type);
 int Handle_shot(int x, int y, int color);
-int Handle_debris(int x, int y, int color);
+int Handle_debris(int type, unsigned char *p, int n);
 int Handle_ecm(int x, int y, int size);
 int Handle_trans(int x1, int y1, int x2, int y2);
 int Handle_paused(int x, int y, int count);
 int Handle_radar(int x, int y);
 int Handle_vcannon(int x, int y, int type);
+int Handle_vbase(int x, int y, int xi, int yi, int type);
 int Handle_message(char *msg);
 
 #endif

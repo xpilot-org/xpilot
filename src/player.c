@@ -1,4 +1,4 @@
-/* $Id: player.c,v 3.2 1993/06/01 15:54:18 bjoerns Exp $
+/* $Id: player.c,v 3.3 1993/06/12 20:35:31 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: player.c,v 3.2 1993/06/01 15:54:18 bjoerns Exp $";
+    "@(#)$Id: player.c,v 3.3 1993/06/12 20:35:31 bjoerns Exp $";
 #endif
 
 
@@ -32,6 +32,7 @@ bool	updateScores = true;
 
 void Pick_startpos(int ind)
 {
+    player	*pl = Players[ind];
     int		i, num_free, pick, seen;
     static int	prev_num_bases = 0;
     static char	*free_bases = NULL;
@@ -49,7 +50,7 @@ void Pick_startpos(int ind)
     }
     num_free = 0;
     for (i = 0; i < World.NumBases; i++) {
-	if (World.base[i].team == Players[ind]->team) {
+	if (World.base[i].team == pl->team) {
 	    num_free++;
 	    free_bases[i] = 1;
 	} else {
@@ -69,14 +70,20 @@ void Pick_startpos(int ind)
 	    if (seen < pick) {
 		seen++;
 	    } else {
-		Players[ind]->home_base = i;
+		pl->home_base = i;
 		if (ind < NumPlayers) {
 		    for (i = 0; i < NumPlayers; i++) {
 			if (Players[i]->conn != NOT_CONNECTED) {
 			    Send_base(Players[i]->conn,
-				      Players[ind]->id, 
-				      Players[ind]->home_base);
+				      pl->id, 
+				      pl->home_base);
 			}
+		    }
+		    if (BIT(pl->status, PLAYING) == 0) {
+			pl->count = RECOVERY_DELAY;
+		    }
+		    else if (BIT(pl->status, PAUSE)) {
+			Go_home(ind);
 		    }
 		}
 		return;
@@ -450,9 +457,15 @@ void Delete_player(int ind)
 
     GetInd[Players[ind]->id] = ind;
 
-    for (i=0; i<NumPlayers; i++)
+    for (i=0; i<NumPlayers; i++) {
 	if ((Players[i]->lock.pl_id == id) || NumPlayers <= 1)
 	    Players[i]->lock.tagged = LOCK_NONE;
+	if (Players[i]->robot_mode != RM_NOT_ROBOT
+	    && Players[i]->robot_lock == LOCK_PLAYER
+	    && Players[i]->robot_lock_id == id) {
+	    Players[i]->robot_lock = LOCK_NONE;
+	}
+    }
 
     for (i = 0; i < NumPlayers; i++) {
 	if (Players[i]->conn != NOT_CONNECTED) {
@@ -493,6 +506,7 @@ void Kill_player(int ind)
     pl->ecms 		= 0;
     pl->ecmInfo.size	= 0;
     pl->damaged 	= 0;
+    pl->lock.distance	= 0;
 
     pl->fuel.current    = 0;
     pl->fuel.num_tanks	= 0;

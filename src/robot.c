@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 3.2 1993/05/31 20:59:16 bjoerns Exp $
+/* $Id: robot.c,v 3.3 1993/06/12 20:35:33 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -874,7 +874,7 @@ static bool Check_robot_target(int ind,
 	    Add_fuel(&(pl->fuel), ED_TRANSPORTER);
 	}
 	else if ((pl->robot_count % 10) == 0 && pl->missiles > 0) {
-	  if((pl->missiles > NUKE_MIN_SMART/2) && (rand() & 1))
+	  if((pl->missiles > NUKE_MIN_SMART/2) && (rand() & allowNukes))
 	    Fire_shot(ind, OBJ_NUKE, pl->dir);
 	  else
 	    Fire_shot(ind,
@@ -889,7 +889,7 @@ static bool Check_robot_target(int ind,
 		       < 15+attack_level)) {
 
 	    if (pl->missiles > 0 && (rand() & 63) == 0)
-	      if((pl->missiles > NUKE_MIN_SMART/2) && (rand() & 1))
+	      if((pl->missiles > NUKE_MIN_SMART/2) && (rand() & allowNukes))
 		Fire_shot(ind, OBJ_NUKE, pl->dir);
 	      else
 		Fire_shot(ind, OBJ_SMART_SHOT, pl->dir);
