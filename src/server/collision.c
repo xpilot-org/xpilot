@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.18 2001/05/17 18:44:38 bertg Exp $
+/* $Id: collision.c,v 5.19 2001/05/17 19:33:52 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1864,6 +1864,15 @@ static void LaserCollision(void)
 	    }
 	}
 
+	dx = x2 - x1;
+	dy = y2 - y1;
+	dx = WRAP_DX(dx);
+	dy = WRAP_DY(dy);
+	max = (int)MAX(ABS(dx), ABS(dy));
+	if (max == 0) {
+	    continue;
+	}
+
 	ast_list = Asteroid_get_list();
 	if (ast_list != NULL) {
 	    if (obj_list != NULL) {
@@ -1875,32 +1884,25 @@ static void LaserCollision(void)
 	    if (obj_list != NULL) {
 		/* fill list with interesting objects
 		 * which are close to our pulse. */
+		DFLOAT midx = x1 + (dx * 0.5);
+		DFLOAT midy = y1 + (dy * 0.5);
+		DFLOAT adx, ady;
+		int range;
 		for (iter = List_begin(ast_list);
 		     iter != List_end(ast_list);
 		     LI_FORWARD(iter))
 		{
 		    ast = LI_DATA(iter);
-		    dist = Wrap_length(x1 - ast->pos.x,
-				       y1 - ast->pos.y);
-		    if (dist < ast->pl_radius + pulse->len) {
+		    adx = midx - ast->pos.x;
+		    ady = midy - ast->pos.y;
+		    adx = WRAP_DX(adx);
+		    ady = WRAP_DX(ady);
+		    range = ast->pl_radius + pulse->len / 2;
+		    if (sqr(adx) + sqr(ady) < sqr(range)) {
 			List_push_back(obj_list, ast);
-		    }
-		    else {
-			dist = Wrap_length(x2 - ast->pos.x,
-					   y2 - ast->pos.y);
-			if (dist < ast->pl_radius + pulse->len) {
-			    List_push_back(obj_list, ast);
-			}
 		    }
 		}
 	    }
-	}
-
-	dx = x2 - x1;
-	dy = y2 - y1;
-	max = (int)MAX(ABS(dx), ABS(dy));
-	if (max == 0) {
-	    continue;
 	}
 
 	obj->type = OBJ_PULSE;
@@ -1953,9 +1955,13 @@ static void LaserCollision(void)
 		    dist = Wrap_length(x - ast->pos.x,
 				       y - ast->pos.y);
 		    if (dist <= ast->pl_radius) {
-			ast->life = 0;
 			obj->life = 0;
-			if (ind != -1 && asteroidScoring) {
+			ast->life -= ASTEROID_HIT(WIRE_PTR(ast)->size);
+			if (ast->life < 0)
+			    ast->life = 0;
+			if (ast->life == 0
+			    && ind != -1
+			    && asteroidScoring) {
 			    sc = (int)Rate(Players[ind]->score, ASTEROID_SCORE);
 			    SCORE(ind, sc,
 				  OBJ_X_IN_BLOCKS(ast), OBJ_Y_IN_BLOCKS(ast),
