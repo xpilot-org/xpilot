@@ -1,4 +1,4 @@
-/* $Id: ship.c,v 5.14 2001/11/29 13:15:11 bertg Exp $
+/* $Id: ship.c,v 5.15 2001/11/29 14:48:12 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -36,7 +36,7 @@
 #define SERVER
 #include "version.h"
 #include "config.h"
-#include "const.h"
+#include "serverconst.h"
 #include "global.h"
 #include "proto.h"
 #include "saudio.h"

@@ -1,4 +1,4 @@
-/* $Id: cannon.c,v 5.11 2001/10/28 14:30:58 gkoopman Exp $
+/* $Id: cannon.c,v 5.12 2001/11/29 14:48:12 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -36,7 +36,7 @@
 #define SERVER
 #include "version.h"
 #include "config.h"
-#include "const.h"
+#include "serverconst.h"
 #include "global.h"
 #include "proto.h"
 #include "bit.h"

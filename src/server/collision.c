@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.44 2001/11/28 17:23:49 kimiko Exp $
+/* $Id: collision.c,v 5.45 2001/11/29 14:48:12 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -38,7 +38,7 @@
 #define SERVER
 #include "version.h"
 #include "config.h"
-#include "const.h"
+#include "serverconst.h"
 #include "list.h"
 #include "global.h"
 #include "proto.h"

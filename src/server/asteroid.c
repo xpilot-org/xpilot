@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 5.14 2001/10/22 01:39:59 dik Exp $
+/* $Id: asteroid.c,v 5.15 2001/11/29 14:48:12 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -36,7 +36,7 @@
 #define SERVER
 #include "version.h"
 #include "config.h"
-#include "const.h"
+#include "serverconst.h"
 #include "list.h"
 #include "global.h"
 #include "proto.h"
