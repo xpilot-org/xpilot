@@ -12,6 +12,72 @@ Removed support for antique 0.x versions of Linux which did not have
 support for sending broadcasts to the network and had small socket
 buffer limitations.
 
+Paul Alexander Drees, a.k.a. Zemyla, submitted a big patch with a large
+number of small new features:
+  - A small pair of client options (-user and -host) to be abls to set
+    the user@host in the .xpilotrc file or on the command line.
+  - A set of options to control ball parameters:
+      o -ballMass sets the mass of the ball.
+      o -ballConnectorStringConstant to set the restoring force of the
+	connector.
+      0 -ballConnectorDamping to set the damping of the connector's motion.
+      o -maxBallConnectorRation to set how much the connector can deform
+	before it breaks.
+      o -ballConnectorLength to set the default length of the connector.
+  - -cannonDeadTime to set how long (in seconds) a cannon stays dead once
+    it is killed.
+  - -targetDeadTime to set how long (in seconds) a target stays dead once
+    it is destroyed.
+  - Random items.  These items show no hint of what they are; instead,
+    they appear to alternate between different items.  The items shown
+    depend on what probabilities there are for items; for example, a map
+    where the only items are wideangles and armor would have its random
+    items alternate between wideangles and armors.  Dropped items are
+    never random.
+  - -randomItemProb to set how oftem items appear random (0.0-1.0).
+  - -/+captureTheFlag mode.  When -captureTheFlag is on, the treasure
+    that an enemy ball is being deposited in has to be safe in order to
+    score.
+  - Friction blocks.  The map character for friction blocks is "z".
+    When a ship is in a friction block, the frictional force on it is
+    equal to -blockFriction instead of -friction.  There is also the
+    -/+frictionVisible option to change whether the friction blocks
+    appear as decor or not at all.
+  - -coriolis determines through what angle (in degrees) a ship's
+    velocity vector rotates in a frame.
+  - -robotRealName, -robotHostName, -tankRealName, and -tankHostName.
+    These options set the realnames and hostnames for robots and tanks.
+  - -tankScoreDecrement.  This option describes what the difference
+    is between the player's score and the score of his released tanks.
+  - -/+turnThrust.  This option behaves exactly like the former
+    compile-time option of the same name -- turning uses fuel and produces
+    sparks.
+  - -/+selfImmunity.  This option determines whether a player and
+    his tanks are immune to his own shots, mines, sparks, etc.
+  - -defaultShipShape and -tankShipShape.  This sets the shipshape
+    for people who don't define a shipshape (or everyone when
+    -allowShipShapes is off), and the shipshape for released tanks.
+  - An enhancement to the Tune_option function that lets it set
+    valSec and valPerSec values (so the /set command can change
+    these values).
+  - A refinement to the /set command to show the value after tuning
+    in the server message.
+  - A /get command to get the current value of an option.  It does not
+    work for password and mapData (on purpose -- I do not want any Joe
+    Blow to be able to get the password, and the mapData far too long.)
+  - A refinement to the /help command.  When the command is given with
+    no arguments, it iterates through the list of commands and displays
+    each one in turn instead of showing a fixed list.
+  - Empty treasures.  These act like regular treasures, but they do not
+    own a ball, and are not counted in the number of treasures a team
+    owns.  Thus, they are useful for places that are inaccessible to
+    players, but that balls can be dropped into (like Worm Mountain).
+  - A refinement to the Detonate_item() function.  If the victim is a
+    tank, the items belong to the player who owns the tank.
+  - A refinement to shoving.  Shoves now count as kills, robots can
+    declare war on people who shoved them, and robots can undeclare war
+    on people they shove.
+
 ===============================================================================
 
 This is a summary of changes of release 4.3.2 compared to release 4.3.1.
@@ -4164,6 +4230,6 @@ Changes in 3.0.5 compared to 3.0.4:
 * Several other small bug fixes
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.4 2001/05/05 08:51:12 bertg Exp $
+==== $Id: ChangeLog,v 5.5 2001/05/07 16:40:19 bertg Exp $
 ===============================================================================
 
