@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.10 2001/05/21 21:20:45 bertg Exp $
+/* $Id: item.c,v 5.11 2001/05/24 09:22:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -510,8 +510,8 @@ void General_tractor_beam(int ind, DFLOAT x, DFLOAT y,
 void Do_deflector(int ind)
 {
     player	*pl = Players[ind];
-    DFLOAT	range = (pl->item[ITEM_DEFLECTOR] * 0.25 + 1) * BLOCK_SZ;
-    DFLOAT	maxforce = pl->item[ITEM_DEFLECTOR] * 0.1;
+    DFLOAT	range = (pl->item[ITEM_DEFLECTOR] * 0.5 + 1) * BLOCK_SZ;
+    DFLOAT	maxforce = pl->item[ITEM_DEFLECTOR] * 0.2;
     object	*obj, **obj_list;
     int		i, obj_count;
     long	dist, dx, dy;
@@ -558,7 +558,7 @@ void Do_deflector(int ind)
 	if (dist < range
 	    && dist > 0) {
 	    int dir = (int)findDir(dx, dy);
-	    int idir = MOD2(dir - obj->dir, RES);
+	    int idir = MOD2((int)(dir - findDir(obj->vel.x, obj->vel.y)), RES);
 
 	    if (idir > RES * 0.25
 		&& idir < RES * 0.75) {

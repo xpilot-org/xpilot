@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 5.4 2001/05/21 07:58:24 bertg Exp $
+/* $Id: asteroid.c,v 5.5 2001/05/24 09:22:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -129,7 +129,7 @@ void Break_asteroid(int ind)
     DFLOAT	mass, mass3;
     DFLOAT	speed, speed1, speed2, split_speed;
     DFLOAT	velx1, vely1, velx2, vely2, velx3, vely3;
-    int		dir1, dir2;
+    int		dir, dir1, dir2;
 
     if (asteroid->size == 1) {
 	mass = asteroid->mass / 2;
@@ -162,18 +162,19 @@ void Break_asteroid(int ind)
 	/* foo[12] refer to the mini-asteroids
 	   foo3 refers to the wreckage and debris */
 	speed = VECTOR_LENGTH(asteroid->vel);
+	dir = (int)findDir(asteroid->vel.x, asteroid->vel.y);
 	mass3 = asteroid->mass * ASTEROID_DUST_FACT;
 	mass = ASTEROID_MASS(asteroid->size - 1);
-	dir1 = MOD2((int)(asteroid->dir
+	dir1 = MOD2((int)(dir
 			  - ASTEROID_DELTA_DIR / 4
 			  - (rfrac() * ASTEROID_DELTA_DIR / 4)), RES);
-	dir2 = MOD2((int)(asteroid->dir
+	dir2 = MOD2((int)(dir
 			  + ASTEROID_DELTA_DIR / 4
 			  + (rfrac() * ASTEROID_DELTA_DIR / 4)), RES);
 	speed1 = (speed * (1 - ASTEROID_DUST_FACT))
-		 / tcos(ABS(asteroid->dir - dir1));
+		 / tcos(ABS(dir - dir1));
 	speed2 = (speed * (1 - ASTEROID_DUST_FACT))
-		 / tcos(ABS(dir2 - asteroid->dir));
+		 / tcos(ABS(dir2 - dir));
 	velx1 = tcos(dir1) * speed1;
 	vely1 = tsin(dir1) * speed1;
 	velx2 = tcos(dir2) * speed2;
