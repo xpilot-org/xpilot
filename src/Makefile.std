@@ -1,4 +1,4 @@
-# $Id: Makefile.std,v 5.9 2001/05/15 19:00:52 bertg Exp $
+# $Id: Makefile.std,v 5.10 2001/05/16 17:12:03 bertg Exp $
 #
 # XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
 #
@@ -713,7 +713,7 @@ asteroid.o: asteroid.c ../common/version.h ../common/config.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
  click.h map.h ../common/rules.h proto.h score.h saudio.h \
  ../common/error.h objpos.h walls.h asteroid.h netserver.h \
- ../common/commonproto.h
+ ../common/commonproto.h ../common/list.h
 cannon.o: cannon.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
@@ -727,11 +727,11 @@ cmdline.o: cmdline.c ../common/version.h ../common/config.h \
  ../common/portability.h ../common/checknames.h \
  ../common/commonproto.h
 collision.o: collision.c ../common/version.h ../common/config.h \
- ../common/const.h ../common/types.h global.h object.h \
- ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
- click.h map.h ../common/rules.h proto.h score.h saudio.h netserver.h \
- ../common/pack.h ../common/error.h ../common/portability.h objpos.h \
- asteroid.h
+ ../common/const.h ../common/types.h ../common/list.h global.h \
+ object.h ../common/keys.h ../common/bit.h ../common/draw.h \
+ ../common/item.h click.h map.h ../common/rules.h proto.h score.h \
+ saudio.h netserver.h ../common/pack.h ../common/error.h \
+ ../common/portability.h objpos.h asteroid.h
 command.o: command.c ../common/version.h ../common/const.h \
  ../common/types.h global.h object.h ../common/keys.h ../common/bit.h \
  ../common/draw.h ../common/item.h click.h map.h ../common/rules.h \
