@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.27 2001/06/05 13:38:29 gkoopman Exp $
+/* $Id: frame.c,v 5.28 2001/06/05 17:28:13 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1074,6 +1074,7 @@ static void Frame_radar(int conn, int ind)
 		size = 2;
 	    } else if (BIT(shot->type, OBJ_ASTEROID)) {
 		size = WIRE_PTR(shot)->size + 1;
+		size |= 0x80;
 	    } else {
 		if (!missilesOnRadar && !shownuke)
 		    continue;
