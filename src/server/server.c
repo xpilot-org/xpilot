@@ -1,4 +1,4 @@
-/* $Id: server.c,v 5.13 2001/07/08 09:59:39 bertg Exp $
+/* $Id: server.c,v 5.14 2001/11/10 18:02:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -519,13 +519,13 @@ void Server_info(char *str, unsigned max_size)
     if (strlen(msg) + strlen(str) >= max_size) {
 	return;
     }
-    strcat(str, msg);
+    strlcat(str, msg, max_size);
 
     if ((order = (player **) malloc(NumPlayers * sizeof(player *))) == NULL) {
 	error("No memory for order");
 	return;
     }
-    for (i=0; i<NumPlayers; i++) {
+    for (i = 0; i < NumPlayers; i++) {
 	pl = Players[i];
 	if (BIT(World.rules->mode, LIMITED_LIVES)) {
 	    ratio = (DFLOAT) pl->score;
@@ -548,7 +548,7 @@ void Server_info(char *str, unsigned max_size)
 	}
 	order[j] = pl;
     }
-    for (i=0; i<NumPlayers; i++) {
+    for (i = 0; i < NumPlayers; i++) {
 	pl = order[i];
 	strlcpy(name, pl->name, MAX_CHARS);
 	if (IS_ROBOT_PTR(pl)) {
@@ -570,7 +570,7 @@ void Server_info(char *str, unsigned max_size)
 		: "xpilot.org");
 	if (strlen(msg) + strlen(str) >= max_size)
 	    break;
-	strcat(str, msg);
+	strlcat(str, msg, max_size);
     }
     free(order);
 }
