@@ -1,4 +1,4 @@
-/* $Id: const.h,v 1.4 1993/05/21 14:24:49 kenrsc Exp $
+/* $Id: const.h,v 3.0 1993/05/21 18:35:01 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

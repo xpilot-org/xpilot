@@ -1,4 +1,4 @@
-/* $Id: object.h,v 1.12 1993/05/10 12:33:52 kenrsc Exp $
+/* $Id: object.h,v 3.0 1993/05/21 18:33:32 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

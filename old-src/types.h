@@ -1,4 +1,4 @@
-/* $Id: types.h,v 1.1 1993/03/09 14:31:57 kenrsc Exp $
+/* $Id: types.h,v 3.0 1993/05/21 18:34:11 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

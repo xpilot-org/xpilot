@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.23 1993/05/21 16:43:08 bjoerns Exp $
+/* $Id: draw.c,v 3.0 1993/05/21 18:33:12 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.23 1993/05/21 16:43:08 bjoerns Exp $";
+    "@(#)$Id: draw.c,v 3.0 1993/05/21 18:33:12 bjoerns Exp $";
 #endif
 
 

@@ -1,4 +1,4 @@
-/* $Id: pack.h,v 1.5 1993/05/14 17:16:48 kenrsc Exp $
+/* $Id: pack.h,v 3.0 1993/05/21 18:33:36 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

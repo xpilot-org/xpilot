@@ -1,5 +1,5 @@
 # Map converted by mapmapper
-# @(#)$Id: pad.map,v 1.2 1993/03/28 16:50:04 bjoerns Exp $ Version 1.0
+# @(#)$Id: pad.map,v 3.0 1993/05/21 18:32:12 bjoerns Exp $ Version 1.0
 mapWidth:            100
 mapHeight:           100
 mapName:             Padded Room

@@ -1,4 +1,4 @@
-/* $Id: math.c,v 1.6 1993/04/14 16:50:00 bjoerns Exp $
+/* $Id: math.c,v 3.0 1993/05/21 18:33:30 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -16,7 +16,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: math.c,v 1.6 1993/04/14 16:50:00 bjoerns Exp $";
+    "@(#)$Id: math.c,v 3.0 1993/05/21 18:33:30 bjoerns Exp $";
 #endif
 
 float  	tbl_sin[TABLE_SIZE];

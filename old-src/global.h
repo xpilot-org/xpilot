@@ -1,4 +1,4 @@
-/* $Id: global.h,v 1.11 1993/05/10 12:33:48 kenrsc Exp $
+/* $Id: global.h,v 3.0 1993/05/21 18:33:22 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

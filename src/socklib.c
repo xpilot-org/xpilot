@@ -21,11 +21,14 @@
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 1.3 1993/05/20 17:33:53 kenrsc Exp $
+ * RCS:      $Id: socklib.c,v 3.0 1993/05/21 18:36:39 bjoerns Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 1.3  1993/05/20 17:33:53  kenrsc
- * Log:      Bert changes from M -> R version !!!!!
+ * Log:      Revision 3.0  1993/05/21 18:36:39  bjoerns
+ * Log:      New client server release.
  * Log:
+ * Revision 1.3  1993/05/20  17:33:53  kenrsc
+ * Bert changes from M -> R version !!!!!
+ *
  * Revision 1.2  1993/05/18  16:49:30  kenrsc
  * Berts few changes !
  *

@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 1.11 1993/05/14 17:16:49 kenrsc Exp $
+/* $Id: proto.h,v 3.0 1993/05/21 18:33:43 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

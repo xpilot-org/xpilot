@@ -14,11 +14,14 @@
  *
  * This software is provided "as is" without any express or implied warranty.
  *
- * RCS:      $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/src/socklib.h,v 1.2 1993/05/18 16:49:31 kenrsc Exp $
+ * RCS:      $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/src/socklib.h,v 3.0 1993/05/21 18:36:41 bjoerns Exp $
  * Log:      $Log: socklib.h,v $
- * Log:      Revision 1.2  1993/05/18 16:49:31  kenrsc
- * Log:      Berts few changes !
+ * Log:      Revision 3.0  1993/05/21 18:36:41  bjoerns
+ * Log:      New client server release.
  * Log:
+ * Revision 1.2  1993/05/18  16:49:31  kenrsc
+ * Berts few changes !
+ *
  * Revision 1.1  1993/04/22  10:21:33  bjoerns
  * Moved socklib from lib to src.
  *

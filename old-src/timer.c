@@ -1,4 +1,4 @@
-/* $Id: timer.c,v 1.5 1993/04/16 12:22:56 bjoerns Exp $
+/* $Id: timer.c,v 3.0 1993/05/21 18:34:09 bjoerns Exp $
  *
  *	This file is part of the XPilot project.
  *	Copylefts are explained in the LICENSE file.

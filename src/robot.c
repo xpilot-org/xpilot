@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 1.3 1993/05/20 14:38:19 kenrsc Exp $
+/* $Id: robot.c,v 3.0 1993/05/21 18:36:25 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

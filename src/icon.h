@@ -1,4 +1,4 @@
-/* $Id: icon.h,v 1.2 1993/05/18 16:49:05 kenrsc Exp $
+/* $Id: icon.h,v 3.0 1993/05/21 18:35:28 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

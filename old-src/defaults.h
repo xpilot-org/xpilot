@@ -1,4 +1,4 @@
-/* $Id: defaults.h,v 1.1 1993/03/09 14:31:16 kenrsc Exp $
+/* $Id: defaults.h,v 3.0 1993/05/21 18:33:09 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

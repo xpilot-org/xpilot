@@ -1,4 +1,4 @@
-/* $Id: option.c,v 1.5 1993/04/18 14:53:19 kenrsc Exp $
+/* $Id: option.c,v 3.0 1993/05/21 18:33:34 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

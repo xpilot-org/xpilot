@@ -1,4 +1,4 @@
-/* $Id: version.h,v 1.2 1993/05/18 16:49:37 kenrsc Exp $
+/* $Id: version.h,v 3.0 1993/05/21 18:36:57 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -28,7 +28,7 @@
 #if defined(hpux)
 #    pragma COPYRIGHT		"Bjørn Stabell & Ken Ronny Schouten"
 #    pragma COPYRIGHT_DATE	"1992, 1993"
-#    pragma VERSIONID		TITLE " --- $Id: version.h,v 1.2 1993/05/18 16:49:37 kenrsc Exp $"
+#    pragma VERSIONID		TITLE " --- $Id: version.h,v 3.0 1993/05/21 18:36:57 bjoerns Exp $"
 #endif
 
 #endif

@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 1.5 1993/05/21 18:04:03 kenrsc Exp $
+/* $Id: frame.c,v 3.0 1993/05/21 18:35:22 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 1.5 1993/05/21 18:04:03 kenrsc Exp $";
+    "@(#)$Id: frame.c,v 3.0 1993/05/21 18:35:22 bjoerns Exp $";
 #endif
 
 

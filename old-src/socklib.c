@@ -14,11 +14,14 @@
  *
  * This software is provided "as is" without any express or implied warranty.
  *
- * RCS:      $Id: socklib.c,v 1.1 1993/04/22 10:21:32 bjoerns Exp $
+ * RCS:      $Id: socklib.c,v 3.0 1993/05/21 18:33:58 bjoerns Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 1.1  1993/04/22 10:21:32  bjoerns
- * Log:      Moved socklib from lib to src.
+ * Log:      Revision 3.0  1993/05/21 18:33:58  bjoerns
+ * Log:      New client server release.
  * Log:
+ * Revision 1.1  1993/04/22  10:21:32  bjoerns
+ * Moved socklib from lib to src.
+ *
  * Revision 1.3  1993/04/14  16:50:41  bjoerns
  * Applied two patches from Bert, one was really big and fixed all known
  * wrap-around problems, and added some timing and robot optimisations.

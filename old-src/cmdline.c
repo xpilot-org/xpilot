@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 1.18 1993/05/10 12:33:39 kenrsc Exp $
+/* $Id: cmdline.c,v 3.0 1993/05/21 18:32:55 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 1.18 1993/05/10 12:33:39 kenrsc Exp $";
+    "@(#)$Id: cmdline.c,v 3.0 1993/05/21 18:32:55 bjoerns Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */

@@ -1,4 +1,4 @@
-/* $Id: rules.h,v 1.2 1993/05/18 16:49:25 kenrsc Exp $
+/* $Id: rules.h,v 3.0 1993/05/21 18:36:31 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

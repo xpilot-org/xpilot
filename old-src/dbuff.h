@@ -1,4 +1,4 @@
-/* $Id: dbuff.h,v 1.1 1993/03/09 14:31:14 kenrsc Exp $
+/* $Id: dbuff.h,v 3.0 1993/05/21 18:33:05 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

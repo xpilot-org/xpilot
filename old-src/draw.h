@@ -1,4 +1,4 @@
-/* $Id: draw.h,v 1.4 1993/04/23 18:12:46 bjoerns Exp $
+/* $Id: draw.h,v 3.0 1993/05/21 18:33:14 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

@@ -1,4 +1,4 @@
-/* $Id: config.h,v 1.3 1993/05/18 17:54:08 bjoerns Exp $
+/* $Id: config.h,v 3.0 1993/05/21 18:34:59 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

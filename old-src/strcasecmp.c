@@ -1,4 +1,4 @@
-/* $Id: strcasecmp.c,v 1.1 1993/03/09 14:31:53 kenrsc Exp $
+/* $Id: strcasecmp.c,v 3.0 1993/05/21 18:34:05 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -12,7 +12,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: strcasecmp.c,v 1.1 1993/03/09 14:31:53 kenrsc Exp $";
+    "@(#)$Id: strcasecmp.c,v 3.0 1993/05/21 18:34:05 bjoerns Exp $";
 #endif
 
 /*

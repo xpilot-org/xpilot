@@ -1,4 +1,4 @@
-/* $Id: map.h,v 1.4 1993/05/21 14:24:52 kenrsc Exp $
+/* $Id: map.h,v 3.0 1993/05/21 18:35:38 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

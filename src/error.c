@@ -1,4 +1,4 @@
-/* $Id: error.c,v 1.2 1993/05/18 16:48:59 kenrsc Exp $
+/* $Id: error.c,v 3.0 1993/05/21 18:35:15 bjoerns Exp $
  *
  * Adapted from 'The UNIX Programming Environment' by Kernighan & Pike
  * and an example from the manualpage for vprintf by
@@ -11,7 +11,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: error.c,v 1.2 1993/05/18 16:48:59 kenrsc Exp $";
+    "@(#)$Id: error.c,v 3.0 1993/05/21 18:35:15 bjoerns Exp $";
 #endif
 
 

@@ -1,4 +1,4 @@
-/* $Id: xinit.h,v 1.2 1993/05/18 16:49:40 kenrsc Exp $
+/* $Id: xinit.h,v 3.0 1993/05/21 18:37:03 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

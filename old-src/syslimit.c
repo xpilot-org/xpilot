@@ -1,4 +1,4 @@
-/* $Id: syslimit.c,v 1.2 1993/03/11 23:40:39 bjoerns Exp $
+/* $Id: syslimit.c,v 3.0 1993/05/21 18:34:07 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -26,7 +26,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: syslimit.c,v 1.2 1993/03/11 23:40:39 bjoerns Exp $";
+    "@(#)$Id: syslimit.c,v 3.0 1993/05/21 18:34:07 bjoerns Exp $";
 #endif
 
 

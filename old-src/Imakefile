@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 1.10 1993/05/21 16:43:06 bjoerns Exp $
+/* $Id: Imakefile,v 3.0 1993/05/21 18:32:49 bjoerns Exp $
  *
  *      This file is part of the XPilot project, written by
  *
@@ -10,7 +10,7 @@
 
 #
 # Imakefile - XPilot
-# $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/old-src/Imakefile,v 1.10 1993/05/21 16:43:06 bjoerns Exp $
+# $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/old-src/Imakefile,v 3.0 1993/05/21 18:32:49 bjoerns Exp $
 #
 
 /*

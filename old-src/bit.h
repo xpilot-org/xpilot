@@ -1,4 +1,4 @@
-/* $Id: bit.h,v 1.1 1993/03/09 14:31:05 kenrsc Exp $
+/* $Id: bit.h,v 3.0 1993/05/21 18:32:53 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *

@@ -14,11 +14,14 @@
  *
  * This software is provided "as is" without any express or implied warranty.
  *
- * RCS:      $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/old-src/socklib.h,v 1.1 1993/04/22 10:21:33 bjoerns Exp $
+ * RCS:      $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/old-src/socklib.h,v 3.0 1993/05/21 18:34:00 bjoerns Exp $
  * Log:      $Log: socklib.h,v $
- * Log:      Revision 1.1  1993/04/22 10:21:33  bjoerns
- * Log:      Moved socklib from lib to src.
+ * Log:      Revision 3.0  1993/05/21 18:34:00  bjoerns
+ * Log:      New client server release.
  * Log:
+ * Revision 1.1  1993/04/22  10:21:33  bjoerns
+ * Moved socklib from lib to src.
+ *
  * Revision 1.1  1993/03/09  14:33:27  kenrsc
  * Hopefully we won't have a corrupted CVS directory anymore.
  *

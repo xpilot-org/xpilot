@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 1.3 1993/05/20 14:38:25 kenrsc Exp $
+/* $Id: xpilot.c,v 3.0 1993/05/21 18:37:05 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -34,7 +34,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 1.3 1993/05/20 14:38:25 kenrsc Exp $";
+    "@(#)$Id: xpilot.c,v 3.0 1993/05/21 18:37:05 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
