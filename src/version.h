@@ -1,4 +1,4 @@
-/* $Id: version.h,v 3.0 1993/05/21 18:36:57 bjoerns Exp $
+/* $Id: version.h,v 3.1 1993/05/21 18:43:21 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -15,7 +15,7 @@
  * Update these
  */
 #define MAJOR		"3"
-#define MINOR		"0naught"
+#define MINOR		"0beta"
 #define	PATCHLEVEL	"0"
 
 /*
@@ -28,7 +28,7 @@
 #if defined(hpux)
 #    pragma COPYRIGHT		"Bjørn Stabell & Ken Ronny Schouten"
 #    pragma COPYRIGHT_DATE	"1992, 1993"
-#    pragma VERSIONID		TITLE " --- $Id: version.h,v 3.0 1993/05/21 18:36:57 bjoerns Exp $"
+#    pragma VERSIONID		TITLE " --- $Id: version.h,v 3.1 1993/05/21 18:43:21 bjoerns Exp $"
 #endif
 
 #endif
