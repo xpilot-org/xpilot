@@ -1,4 +1,4 @@
-/* $Id: player.c,v 3.1 1993/05/28 18:03:56 bjoerns Exp $
+/* $Id: player.c,v 3.2 1993/06/01 15:54:18 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: player.c,v 3.1 1993/05/28 18:03:56 bjoerns Exp $";
+    "@(#)$Id: player.c,v 3.2 1993/06/01 15:54:18 bjoerns Exp $";
 #endif
 
 
@@ -136,13 +136,13 @@ void Init_player(int ind)
     pl->world.x = pl->world.y	= 0.0;
     pl->vel.x	= pl->vel.y	= 0.0;
     pl->acc.x	= pl->acc.y	= 0.0;
-    pl->dir	= pl->float_dir= DIR_UP;
+    pl->dir	= pl->float_dir = DIR_UP;
     pl->turnvel		= 0.0;
 #ifdef	TURN_FUEL
     pl->oldturnvel	= 0.0;
 #endif
     pl->turnacc		= 0.0;
-    pl->fuel.num_tanks   = 0;
+    pl->fuel.num_tanks  = 0;
     pl->fuel.current    = 0;
     pl->fuel.sum        =
     pl->fuel.tank[0]    = ( DEFAULT_PLAYER_FUEL

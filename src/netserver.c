@@ -179,7 +179,7 @@ static int Init_setup(void)
 		    case DIR_LEFT:  *mapptr = SETUP_BASE_LEFT + team; break;
 		    default:
 			error("Wrong direction of base (%d) at (%d,%d).",
-			    World.base[i].dir, x, y);
+			      World.base[i].dir, x, y);
 			free(mapdata);
 			return -1;
 		    }
