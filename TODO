@@ -6,6 +6,7 @@ Medium priority:
 ----------------
 - The collision detection is a mess, WallCollide() should call Landing()
   if the object is a player.
+- Wrap-around doesn't work correctly.
 
 Low priority:
 ----------------
