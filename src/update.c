@@ -1,4 +1,4 @@
-/* $Id: update.c,v 3.4 1993/06/12 20:35:39 bjoerns Exp $
+/* $Id: update.c,v 3.5 1993/06/14 08:54:04 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 3.4 1993/06/12 20:35:39 bjoerns Exp $";
+    "@(#)$Id: update.c,v 3.5 1993/06/14 08:54:04 bjoerns Exp $";
 #endif
 
 
@@ -378,9 +378,9 @@ void Update_objects(void)
 		        World.fuel[pl->fs].fuel -= REFUEL_RATE;
 			World.fuel[pl->fs].conn_mask = 0;
 			World.fuel[pl->fs].last_change = loops;
-		        Add_fuel(&(pl->fuel),REFUEL_RATE);
+		        Add_fuel(&(pl->fuel), REFUEL_RATE);
 		    } else {
-		        Add_fuel(&(pl->fuel),World.fuel[pl->fs].fuel);
+		        Add_fuel(&(pl->fuel), World.fuel[pl->fs].fuel);
 		        World.fuel[pl->fs].fuel = 0;
 		        World.fuel[pl->fs].conn_mask = 0;
 		        World.fuel[pl->fs].last_change = loops;
@@ -407,16 +407,16 @@ void Update_objects(void)
 	 */
 	if (BIT(pl->status, THRUSTING)) {
             float power = pl->power;
-            long f = pl->power*0.02;
+            float f = pl->power * 0.0006;
             int a = pl->after_burners;
 
             if (a) {
-                power = AFTER_BURN_POWER(power,a);
-                f = AFTER_BURN_FUEL(f, a);
+                power = AFTER_BURN_POWER(power, a);
+                f = AFTER_BURN_FUEL((int)f, a);
             }
 	    pl->acc.x = power * tcos(pl->dir) / pl->mass;
 	    pl->acc.y = power * tsin(pl->dir) / pl->mass;
-            Add_fuel(&(pl->fuel), -f); /* Decrement fuel */
+            Add_fuel(&(pl->fuel), -f * FUEL_SCALE_FACT); /* Decrement fuel */
 	} else {
 	    pl->acc.x = pl->acc.y = 0.0;
 	}
