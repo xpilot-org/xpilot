@@ -1,4 +1,4 @@
-/* $Id: event.c,v 5.6 2001/07/08 10:22:20 bertg Exp $
+/* $Id: event.c,v 5.7 2001/07/09 09:32:13 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -52,8 +52,6 @@ char event_version[] = VERSION;
  * Globals.
  */
 static char		msg[MSG_LEN];
-void filter_mods(modifiers *mods);
-
 
 
 static void Refuel(int ind)
@@ -1096,8 +1094,6 @@ int Handle_keyboard(int ind)
 
 void filter_mods(modifiers * mods)
 {
-#if jarno_thinks_this_is_needed_but_bert_doesnt_think_so_yet
-
     if (!BIT(World.rules->mode, ALLOW_NUKES))
 	mods->nuclear = 0;
 
@@ -1114,6 +1110,4 @@ void filter_mods(modifiers * mods)
 
     if (!BIT(World.rules->mode, ALLOW_LASER_MODIFIERS))
 	mods->laser = 0;
-
-#endif
 }

@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.26 2001/07/08 10:30:00 bertg Exp $
+/* $Id: proto.h,v 5.27 2001/07/09 09:32:13 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -69,6 +69,7 @@ int Handle_keyboard(int);
 void Pause_player(int ind, int onoff);
 int Player_lock_closest(int ind, int next);
 bool team_dead(int team);
+void filter_mods(modifiers *mods);
 
 /*
  * Prototypes for map.c
