@@ -1,4 +1,4 @@
-/* $Id: portability.h,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: portability.h,v 5.2 2001/05/01 10:02:37 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -94,6 +94,14 @@ extern	int ServerKilled;
 #else
 #define IFNWINDOWS(x)
 #endif
+
+
+#ifdef _WINDOWS
+#define PATHNAME_SEP    '\\'
+#else
+#define PATHNAME_SEP    '/'
+#endif
+
 
 /*
  * Prototypes for OS function wrappers in portability.c.
