@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: main.c,v 5.3 2001/06/01 21:45:28 millerjl Exp $
+ * $Id: main.c,v 5.4 2001/06/03 19:49:28 millerjl Exp $
  */
 
 #include                 "main.h"
@@ -117,7 +117,7 @@ charlie                  default_settings[239] = {
 	{ "limitedlives","no" },
 	{ "worldlives","0" },
 	{ "reset","yes" },
-	{ "resetonhuman","no" },
+	{ "resetonhuman","0" },
 	{ "teamplay","no" },
 	{ "teamcannons","no" },
 	{ "teamfuel","no" },
@@ -442,7 +442,7 @@ prefs_t                  prefs[240] = {
 { "rounddelay","","Round Delay:",19,POSINT,map.roundDelay,0,2,0,4,0},
 { "roundstoplay","","Rounds2Play:",19,POSINT,map.roundsToPlay,0,3,0,4,0},
 { "reset","","World Reset?",0,YESNO,0,&map.reset,5,0,4,0},
-{ "resetonhuman","humanreset","ResetOnHuman?",0,YESNO,0,&map.resetOnHuman,6,0,4,0},
+{ "resetonhuman","humanreset","ResetOnHuman:",6,POSINT,map.resetOnHuman,0,6,0,4,0},
 { "timing"     ,"race", "Race-Timing?"      ,0,YESNO   ,0,&map.timing,0,1,4,0},
 { "checkpointradius","","Checkpoint Rad:",19,POSFLOAT,map.checkpointRadius,0,1,1,4,0},
 { "racelaps","","Race Laps:",6,POSINT,map.raceLaps,0,2,1,4,0},

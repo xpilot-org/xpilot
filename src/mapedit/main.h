@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: main.h,v 5.3 2001/06/01 21:45:28 millerjl Exp $
+ * $Id: main.h,v 5.4 2001/06/03 19:49:28 millerjl Exp $
  */
 
 #include                 <X11/Xlib.h>
@@ -132,7 +132,7 @@ typedef struct {
    int          limitedLives;
    char         worldLives[4];
    int          reset;
-   int          resetOnHuman;
+   char         resetOnHuman[4];
    int          teamPlay;
    int          teamCannons;
    int          teamFuel;
