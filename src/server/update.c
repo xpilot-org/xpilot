@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.27 2002/03/21 18:20:20 kimiko Exp $
+/* $Id: update.c,v 5.28 2002/04/13 16:44:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -713,10 +713,13 @@ void Update_objects(void)
 	if (round_delay > 0)
 	    continue;
 
-	if (!cloakedShield && BIT(pl->used, HAS_CLOAKING_DEVICE)) {
-	    CLR_BIT(pl->used, HAS_SHIELD|HAS_EMERGENCY_SHIELD|HAS_DEFLECTOR);
-	    if (!BIT(DEF_HAVE, HAS_SHIELD)) {
-		CLR_BIT(pl->have, HAS_SHIELD);
+	if (!cloakedShield) {
+	    if (BIT(pl->used, HAS_CLOAKING_DEVICE)) {
+		long bits = HAS_SHIELD|HAS_EMERGENCY_SHIELD|HAS_DEFLECTOR;
+		CLR_BIT(pl->used, bits);
+		if (!BIT(DEF_HAVE, HAS_SHIELD)) {
+		    CLR_BIT(pl->have, HAS_SHIELD);
+		}
 	    }
 	}
 
