@@ -1,4 +1,4 @@
-/* $Id: audio.h,v 5.0 2001/04/07 20:00:59 dik Exp $
+/* $Id: audio.h,v 5.1 2001/05/12 18:09:05 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -206,5 +206,9 @@ static char    *soundNames[] =
 extern	void audioInit(char* display);
 extern	void audioCleanup();
 extern	int	Handle_audio(int type, int volume);
+
+extern	int	audioDeviceInit(char *display);
+extern	void	audioDeviceEvents(void);
+extern	void	audioDevicePlay(char *filename, int type, int volume, void **private);
 
 #endif						/* _audio_h */
