@@ -5,7 +5,7 @@
 extern int  framesPerSecond;
 int         error(const char *, ...);
 
-#define BUSYLOOP
+#undef BUSYLOOP
 #ifdef BUSYLOOP
 void Loop_delay(void)
 {
@@ -38,7 +38,7 @@ void Loop_delay(void)
 
 
 static sigjmp_buf	timer_sigjmp_buf;
-static int		timer_wanted;
+static volatile int	timer_wanted;
 
 
 /*
@@ -57,17 +57,14 @@ static void sig_ok(int signo, int ok)
 }
 
 /*
- * Catch the SIGALRM signal. On SYSTEM V machines we have to reenable the
- * signal.
+ * Catch the SIGALRM signal.
  */
 static void catch_timer(int signo)
 {
     if (timer_wanted) {
 	timer_wanted = 0;
-	signal(SIGALRM, catch_timer);
 	siglongjmp(timer_sigjmp_buf, 1);
     }
-    signal(SIGALRM, catch_timer);
 }
 
 static void setup_delay_timer(void)
@@ -75,6 +72,7 @@ static void setup_delay_timer(void)
     long        delay_sec,
                 delay_usec;
     struct itimerval itv;
+    struct sigaction act;
 
     if (framesPerSecond <= 0) {
 	error("illegal framesPerSecond value %d", framesPerSecond);
@@ -85,8 +83,15 @@ static void setup_delay_timer(void)
     itv.it_interval.tv_sec = delay_sec;
     itv.it_interval.tv_usec = delay_usec;
     itv.it_value = itv.it_interval;
-    signal(SIGALRM, catch_timer);
     sig_ok(SIGALRM, 0);
+    act.sa_handler = catch_timer;
+    act.sa_flags = 0;
+    sigemptyset(&act.sa_mask);
+    sigaddset(&act.sa_mask, SIGALRM);
+    if (sigaction(SIGALRM, &act, (struct sigaction *)NULL) == -1) {
+	error("sigaction SIGALRM");
+	exit(1);
+    }
     if (setitimer(ITIMER_REAL, &itv, NULL) == -1) {
 	error("setitimer");
 	exit(1);
