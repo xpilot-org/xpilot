@@ -41,6 +41,7 @@ RSC=rc.exe
 # PROP Use_Debug_Libraries 0
 # PROP Output_Dir ".\Release"
 # PROP Intermediate_Dir ".\Release"
+# PROP Ignore_Export_Lib 0
 # PROP Target_Dir ""
 # ADD BASE CPP /nologo /MD /W3 /GX /O2 /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_AFXDLL" /D "_MBCS" /Yu"stdafx.h" /c
 # ADD CPP /nologo /MD /W3 /GX /I "..\..\common" /I "..\..\common\NT" /D "NDEBUG" /D "_MBCS" /D "WIN32" /D "_WINDOWS" /D "_AFXDLL" /D "X_SOUND" /D "WINDOWSCALING" /D PAINT_FREE=0 /FR /FD /c
@@ -95,6 +96,7 @@ LINK32=link.exe
 # PROP Use_Debug_Libraries 0
 # PROP Output_Dir ".\XPilot__"
 # PROP Intermediate_Dir ".\XPilot__"
+# PROP Ignore_Export_Lib 0
 # PROP Target_Dir ""
 # ADD BASE CPP /nologo /MD /W3 /GX /Zd /O2 /D "NDEBUG" /D "WIN32" /D "_WINDOWS" /D "_AFXDLL" /D "_MBCS" /D "x_BETAEXPIRE" /FR /c
 # SUBTRACT BASE CPP /YX /Yc /Yu
@@ -489,37 +491,16 @@ SOURCE=..\items\itemWideangleShot.xbm
 # Begin Group "Header Files"
 
 # PROP Default_Filter "h;hpp;hxx;hm;inl;fi;fd"
-# Begin Source File
+# Begin Group "client.h"
 
-SOURCE=..\..\common\audio.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\common\bit.h
-# End Source File
+# PROP Default_Filter ""
 # Begin Source File
 
 SOURCE=..\blockbitmaps.h
 # End Source File
 # Begin Source File
 
-SOURCE=.\BSString.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\common\checknames.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\client.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\common\commonproto.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\common\config.h
 # End Source File
 # Begin Source File
 
@@ -531,10 +512,6 @@ SOURCE=..\connectparam.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\common\const.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\datagram.h
 # End Source File
 # Begin Source File
@@ -543,11 +520,7 @@ SOURCE=..\dbuff.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\common\draw.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\common\error.h
+SOURCE=..\default.h
 # End Source File
 # Begin Source File
 
@@ -571,27 +544,7 @@ SOURCE=..\icon.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\common\item.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\common\keys.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\MainFrm.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\common\net.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\netclient.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\common\pack.h
 # End Source File
 # Begin Source File
 
@@ -603,10 +556,6 @@ SOURCE=..\paintdata.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\common\portability.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\protoclient.h
 # End Source File
 # Begin Source File
@@ -615,19 +564,43 @@ SOURCE=..\record.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\talk.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\texture.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\widget.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\xeventhandlers.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\xinit.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\xpmread.h
+# End Source File
+# End Group
+# Begin Group "clientNT.h"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\BSString.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\MainFrm.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\resource.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\common\rules.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\common\setup.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\common\socklib.h
 # End Source File
 # Begin Source File
 
@@ -639,19 +612,7 @@ SOURCE=.\stdafx.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\talk.h
-# End Source File
-# Begin Source File
-
 SOURCE=.\TalkWindow.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\texture.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\widget.h
 # End Source File
 # Begin Source File
 
@@ -675,6 +636,98 @@ SOURCE=.\winConfig.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\winXThread.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\winXXPilot.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\xpilotDoc.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\XPilotNT.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\xpilotView.h
+# End Source File
+# End Group
+# Begin Group "common.h"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=..\..\common\audio.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\bit.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\checknames.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\commonproto.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\config.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\const.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\draw.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\error.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\item.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\keys.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\net.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\pack.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\portability.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\rules.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\setup.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\socklib.h
+# End Source File
+# End Group
+# Begin Group "commonNT.h"
+
+# PROP Default_Filter ""
+# Begin Source File
+
 SOURCE=..\..\common\NT\winNet.h
 # End Source File
 # Begin Source File
@@ -689,38 +742,7 @@ SOURCE=..\..\common\NT\winX_.h
 
 SOURCE=..\..\common\NT\winXKey.h
 # End Source File
-# Begin Source File
-
-SOURCE=.\winXThread.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\winXXPilot.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\xeventhandlers.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\xinit.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\xpilotDoc.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\XPilotNT.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\xpilotView.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\xpmread.h
-# End Source File
+# End Group
 # End Group
 # Begin Group "Resource Files"
 
