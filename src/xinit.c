@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.18 1993/06/28 11:43:42 bjoerns Exp $
+/* $Id: xinit.c,v 3.19 1993/06/28 16:31:21 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -16,6 +16,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#ifdef _SONYNEWS_SOURCE
+#    include <ctype.h>
+#endif
 #ifndef	apollo
 #    include <string.h>
 #endif
@@ -31,7 +34,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.18 1993/06/28 11:43:42 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.19 1993/06/28 16:31:21 bjoerns Exp $";
 #endif
 
 extern message_t	*Msg[];

@@ -1,4 +1,4 @@
-/* $Id: timer.c,v 3.3 1993/06/28 11:43:39 bjoerns Exp $
+/* $Id: timer.c,v 3.4 1993/06/28 16:31:20 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,6 +14,34 @@
 #include <sys/time.h>
 #include <signal.h>
 #include <stdlib.h>
+#ifdef _SONYNEWS_SOURCE
+/* Sony NEWS doesn't have sigset family */
+typedef unsigned int    sigset_t;
+#define sigemptyset(set)        (*(set) = 0)
+#define sigfillset(set)         (*(set) = ~(sigset_t)0, 0)
+#define sigaddset(set,signo)    (*(set) |= sigmask(signo), 0)
+#define sigdelset(set,signo)    (*(set) &= ~sigmask(signo), 0)
+#define sigismember(set,signo)  ((*(set) & sigmask(signo)) != 0)
+
+#define SIG_BLOCK       1
+#define SIG_UNBLOCK     2
+#define SIG_SETMASK     3
+
+static int __sigtemp;           /* For the use of sigprocmask */
+
+#define sigprocmask(how,set,oset) \
+	((__sigtemp = (((how) == SIG_BLOCK) ? \
+	sigblock(0) | *(set) : (((how) == SIG_UNBLOCK) ? \
+	sigblock(0) & ~(*(set)) : ((how) == SIG_SETMASK ? \
+	*(set) : sigblock(0))))), ((oset) ? \
+	(*(oset) = sigsetmask(__sigtemp)) : sigsetmask(__sigtemp)), 0)
+
+/* Sony NEWS doesn't have sigaction(), use sigvec() instead */
+#define sigaction sigvec
+#define sa_handler sv_handler
+#define sa_mask sv_mask
+#define sa_flags sv_flags
+#endif
 
 
 extern int  framesPerSecond;
@@ -88,10 +116,20 @@ static void catch_timer(int signum)
 static void sig_ok(int signum, int flag)
 {
     sigset_t    sigset;
+#ifdef _SONYNEWS_SOURCE
+    /* Dummy variable */
+    sigset_t	osigset;
+    int		flag_block;
+#endif
 
     sigemptyset(&sigset);
     sigaddset(&sigset, signum);
+#ifdef _SONYNEWS_SOURCE
+    flag_block = (flag) ? SIG_UNBLOCK : SIG_BLOCK;
+    if (sigprocmask(flag_block, &sigset, &osigset) == -1) {
+#else
     if (sigprocmask((flag) ? SIG_UNBLOCK : SIG_BLOCK, &sigset, NULL) == -1) {
+#endif
 	error("sigprocmask(%d,%d)", signum, flag);
 	exit(1);
     }

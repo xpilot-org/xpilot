@@ -1,4 +1,4 @@
-# $Id: Makefile,v 3.14 1993/06/28 16:09:26 bjoerns Exp $
+# $Id: Makefile,v 3.15 1993/06/28 16:31:18 bjoerns Exp $
 #
 # Set the version number here so that we can we use it when installing
 # the binaries in the destination directory.
@@ -93,6 +93,16 @@ LINUX_MLIB = -lm
 LINUX_XLIB = -lX11
 
 #
+# Flags for Sony NEWS.
+# 
+SONYNEWS_CC = gcc
+SONYNEWS_CFLAGS = $(DEFS) -D_SONYNEWS_SOURCE
+SONYNEWS_OPT = -O
+SONYNEWS_DEBUG = -g
+SONYNEWS_MLIB = -lm
+SONYNEWS_XLIB = -lX11
+
+#
 # DEFS should be used for program specific defines.
 # Currently supported flags are:
 #
@@ -172,7 +182,7 @@ SRCS2 = xpilot.c client.c join.c net.c netclient.c paint.c dbuff.c xinit.c \
 	$(AUDIOSRC)
 
 all:
-	@echo "Please specify your system (apollo/hppa/sun/aix/linux)."
+	@echo "Please specify your system (apollo/hppa/sun/aix/linux/sonynews)."
 
 apollo:
 	@make targets "CC=$(APOLLO_CC)" "CFLAGS=$(APOLLO_CFLAGS) $(APOLLO_OPT)" "MLIB=$(APOLLO_MLIB)" "XLIB=$(APOLLO_XLIB)"
@@ -207,6 +217,13 @@ linux-debug:
 linux-prof:
 	@make targets "CC=$(LINUX_CC)" "CFLAGS=$(LINUX_CFLAGS) $(LINUX_PROF)" "MLIB=$(LINUX_MLIB)" "XLIB=$(LINUX_XLIB)"
 
+sonynews:
+	@make targets "CC=$(SONYNEWS_CC)" "CFLAGS=$(SONYNEWS_CFLAGS) $(SONYNEWS_OPT)" "MLIB=$(SONYNEWS_MLIB)" "XLIB=$(SONYNEWS_XLIB)"
+
+sonynews-debug:
+	@make targets "CC=$(SONYNEWS_CC)" "CFLAGS=$(SONYNEWS_CFLAGS) $(SONYNEWS_DEBUG)" "MLIB=$(SONYNEWS_MLIB)" "XLIB=$(SONYNEWS_XLIB)"
+
+
 targets: xpilot xpilots
 
 xpilots: $(OBJS1)
@@ -218,7 +235,7 @@ xpilot: $(OBJS2)
 	$(CC) $(CFLAGS) -o $@ $(OBJS2) $(AUDIOLIB) $(XLIB) $(MLIB)
 
 install:
-	@echo "Specify either install-apollo, install-hppa or install-sun"
+	@echo "Specify either install-apollo, install-hppa or install-sun or install-sonynews"
 
 install-apollo: apollo
 	cp xpilot $(INSTALLDIR)/xpilot-$(VERSION).apollo
@@ -248,11 +265,17 @@ install-sun: sun
 	cp xpilot $(INSTALLDIR)/xpilot-$(VERSION).sun
 	cp xpilots $(INSTALLDIR)/xpilots-$(VERSION).sun
 
+install-sonynews: sonynews
+	cp xpilot $(INSTALLDIR)/xpilot-$(VERSION).sonynews
+	cp xpilots $(INSTALLDIR)/xpilots-$(VERSION).sonynews
+
 install-apollo-debug: apollo-debug install-apollo
 
 install-hppa-debug: hppa-debug install-hppa
 
 install-sun-debug: sun-debug install-sun
+
+install-sonynews-debug: sonynews-debug install-sonynews
 
 backup-apollo:
 	rm -f ../ap/*.o ../ap/xpilot ../ap/xpilots
