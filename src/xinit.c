@@ -1,9 +1,10 @@
-/* $Id: xinit.c,v 3.13 1993/06/23 01:19:03 bjoerns Exp $
+/* $Id: xinit.c,v 3.14 1993/06/23 03:06:35 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */
@@ -30,7 +31,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.13 1993/06/23 01:19:03 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.14 1993/06/23 03:06:35 bjoerns Exp $";
 #endif
 
 extern message_t	*Msg[];
@@ -65,18 +66,43 @@ static int		KeyDescOffset;
 #include "items/itemEcm.xbm"
 #include "items/itemAfterburner.xbm"
 #include "items/itemTransporter.xbm"
-static char* itemBitmapData[NUM_ITEMS] = {
-    itemRocketPack_bits,
-    itemCloakingDevice_bits,
-    itemEnergyPack_bits,
-    itemWideangleShot_bits,
-    itemRearShot_bits,
-    itemMinePack_bits,
-    itemSensorPack_bits,
-    itemTank_bits,
-    itemEcm_bits,
-    itemAfterburner_bits,
-    itemTransporter_bits,
+static struct {
+    char*	data;
+    char*	helpText;
+} itemBitmapData[NUM_ITEMS] = {
+    {	itemRocketPack_bits,
+	    "Rocket; can be utilized as smart missile, "
+	    "heat seaking missile, nuclear missile or just a "
+	    "plain unguided missile (torpedo)"			},
+    {	itemCloakingDevice_bits,
+	    "Cloaking device; "
+	    "makes you invisible, both on radar and on screen"	},
+    {	itemEnergyPack_bits,
+	    "Extra energy/fuel"					},
+    {	itemWideangleShot_bits,
+	    "Extra front cannons"				},
+    {	itemRearShot_bits,
+	    "Extra rear cannon"					},
+    {	itemMinePack_bits,
+	    "Mine; "
+	    "can be dropped as a bomb or as a stationary mine"	},
+    {	itemSensorPack_bits,
+	    "Sensor; "
+	    "enables you to see cloaked opponents more easily"	},
+    {	itemTank_bits,
+	    "Tank; "
+	    "makes refueling quicker, increases maximum fuel "
+	    "capacity and can be jettisoned to confuse enemies"	},
+    {	itemEcm_bits,
+	    "ECM (Electronic Counter Measures); "
+	    "can be used to disturb electronic equipment, for instance "
+	    "can it be used to confuse smart missiles and reprogram "
+	    "robots to seak certain players"			},
+    {	itemAfterburner_bits,
+	    "Afterburner; makes your engines more efficient"	},
+    {	itemTransporter_bits,
+	    "Transporter; enables you to steal equipment from "
+	    "other players"					},
 };
 Pixmap	itemBitmaps[NUM_ITEMS];		/* Bitmaps for the items */
     
@@ -90,8 +116,8 @@ char dashes[NUM_DASHES] = { 8, 4 };
 #define BTN_BORDER 4
 
 /* Information window dimensions */
-#define ABOUT_WINDOW_WIDTH	440
-#define ABOUT_WINDOW_HEIGHT	500
+#define ABOUT_WINDOW_WIDTH	600
+#define ABOUT_WINDOW_HEIGHT	768
 
 
 static void createAboutWindow();
@@ -208,7 +234,7 @@ int Init_window()
     for (i=0; i<NUM_ITEMS; i++)
 	itemBitmaps[i]
 	    = XCreatePixmapFromBitmapData(dpy, top,
-				  (char *)itemBitmapData[i],
+				  (char *)itemBitmapData[i].data,
 				  ITEM_SIZE, ITEM_SIZE,
 				  colors[RED].pixel, colors[BLACK].pixel,
 				  DefaultDepth(dpy, DefaultScreen(dpy)));
@@ -508,10 +534,11 @@ void ShadowDrawString(Display* dpy, Window w, GC gc,
 
 
 /*
- * General text formatting routine,
- * will wrap around if necessary at whitespaces.
+ * General text formatting routine which does wrap around
+ * if necessary at whitespaces.  The function returns the
+ * vertical position it ended at.
  */
-void DrawShadowText(Display* dpy, Window w, GC gc,
+int DrawShadowText(Display* dpy, Window w, GC gc,
 		    int x_border, int y_start,
 		    char *str, Pixel fg, Pixel bg)
 {
@@ -565,17 +592,79 @@ void DrawShadowText(Display* dpy, Window w, GC gc,
 		break;
 	    }
     } while (*str != '\0');
+
+    return y + font->descent + 1;
 }
 
 
-#define NUM_ABOUT_PAGES	2
+#define NUM_ABOUT_PAGES	3
 
 void Expose_about_window()
 {
     XClearWindow(dpy, about_w);
 
     switch (about_page) {
-    case 0:
+    case 0: {
+	int	i, y;
+	y = DrawShadowText(dpy, about_w, textGC,
+			   BORDER, BORDER,
+			   "BONUS ITEMS\n"
+			   "\n"
+			   "Scattered around the world you might find some "
+			   "of these red triangle objects.  They are "
+			   "well worth picking up since they either improve "
+			   "on the equipment you have, or they give you "
+			   "new equipment.  If a fighter explodes, some of "
+			   "its equipment might be found among the debris.",
+			   colors[WHITE].pixel, colors[BLACK].pixel);
+	y += ITEM_SIZE + BORDER;
+	for (i=0; i<NUM_ITEMS; i++) {
+	    int old_y = y;
+
+	    /* Draw description text */
+	    y = DrawShadowText(dpy, about_w, textGC,
+			       5*BORDER + 2*ITEM_SIZE, y,
+			       itemBitmapData[i].helpText,
+			       colors[WHITE].pixel, colors[BLACK].pixel);
+
+	    /* Paint the item on the left side */
+	    XSetForeground(dpy, textGC, colors[BLACK].pixel);
+	    XFillRectangle(dpy, about_w, textGC,
+			   BORDER, old_y - (ITEM_SIZE + BORDER)/2,
+			   2*ITEM_SIZE+2*BORDER, y-old_y+BORDER+ITEM_SIZE);
+	    XSetForeground(dpy, textGC, colors[RED].pixel);
+	    Paint_item(i, about_w, textGC, 2*BORDER + ITEM_SIZE, (y+old_y)/2);
+	    XSetForeground(dpy, textGC, colors[WHITE].pixel);
+
+	    y += ITEM_SIZE + BORDER;
+	}
+    }
+	break;
+	    
+    case 1:
+	DrawShadowText(dpy, about_w, textGC,
+	BORDER, BORDER,
+	"GAME OBJECTIVE\n"
+	"\n"
+	"The primary goal of the game is to collect points and increase "
+	"your rating by destroying enemy fighters and cannons.  "
+	"You are equipped with a machine gun when you start the game, "
+	"but after a while you should have managed to collect some other "
+	"fancy equipment.\n"
+	"\n"
+	"Another important task is to refuel your ship.  This is "
+	"vital because your engine, radar, weapons and shields all "
+	"require fuel.  Some even work better the more fuel you "
+	"have aboard (mainly the radar).\n"
+	"\n"
+	"Optional modes include variations on this game play: "
+	"you can play together in teams, you can disable shields "
+	"(and all other equipment if you like), "
+	"you can race against time and fellow players, and much much more.",
+	colors[WHITE].pixel, colors[BLACK].pixel);
+	break;
+
+    case 2:
 	DrawShadowText(dpy, about_w, textGC,
 	BORDER, BORDER,
 	"ABOUT XPILOT\n"
@@ -589,34 +678,12 @@ void Expose_about_window()
 	"mandatory work in conjunction with our studies (really!!).\n"
 	"\n"
 	"For more info, read the man pages for xpilot(6) and xpilots(6).\n"
-	"\n"
+	"\n\n"
 	"Good luck as a future xpilot,\n"
-	"Bjørn Stabell & Ken Ronny Schouten",
+	"Bjørn Stabell, Ken Ronny Schouten & Bert Gijsbers",
 	colors[WHITE].pixel, colors[BLACK].pixel);
 	break;
-    case 1:
-	DrawShadowText(dpy, about_w, textGC,
-	BORDER, BORDER,
-	"GAME OBJECTIVE\n"
-	"\n"
-	"The primary goal of the game is to collect points by "
-	"destroying friends and cannons with your guns.\n"
-	"\n"
-	"Another important task is to refuel your ship.  This is "
-	"vital because your engine, radar, guns and shields all "
-	"require fuel.  Some even work better the more fuel you "
-	"have aboard (mainly the radar).\n"
-	"\n"
-	"Scattered around the world you will find some stationary "
-	"objects resembling red triangles.  These are bonus items "
-	"that may help you in a multitude of ways.  For instance, "
-	"you may find rockets labeled R, which can be used as (smart) "
-	"missiles, heat seaking missiles or torpedos.  "
-	"You may also find cloaking devices, labeled C, and extra front "
-	"and back shots (labeled W (wideangle) and B) as well as ECMs "
-	"devices... etc. etc.",
-	colors[WHITE].pixel, colors[BLACK].pixel);
-	break;
+
     default:
 	error("Unkown page number %d\n", about_page);
 	break;
@@ -632,12 +699,15 @@ static void createAboutWindow()
 		windowHeight = ABOUT_WINDOW_HEIGHT;
     int		textWidth;
 
+
     about_w
-	= XCreateSimpleWindow(dpy, draw,
-			      FULL/2 - windowWidth/2, FULL/2 - windowHeight/2,
+	= XCreateSimpleWindow(dpy, DefaultRootWindow(dpy),
+			      0, 0,
 			      windowWidth, windowHeight,
-			      5, colors[WHITE].pixel, 
+			      2, colors[WHITE].pixel, 
 			      colors[windowColor].pixel);
+    XStoreName(dpy, about_w, "XPilot - information");
+    XSetIconName(dpy, about_w, "XPilot/info");
 
 
     textWidth = XTextWidth(buttonFont, "CLOSE", 5);

@@ -1,9 +1,12 @@
-/* $Id: timer.c,v 3.1 1993/05/28 18:04:04 bjoerns Exp $
+/* $Id: timer.c,v 3.2 1993/06/23 03:06:28 bjoerns Exp $
  *
- *	This file is part of the XPilot project.
+ *	This file is part of the XPilot project, written by
+ *
+ *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
+ *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *
  *	Copylefts are explained in the LICENSE file.
- *
- *	Thanks to Bert Gijsbers for this piece of code.
  */
 
 #include <stdio.h>

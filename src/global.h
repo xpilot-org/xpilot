@@ -1,9 +1,10 @@
-/* $Id: global.h,v 3.5 1993/06/13 21:20:09 bjoerns Exp $
+/* $Id: global.h,v 3.6 1993/06/23 03:05:40 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */

@@ -1,9 +1,10 @@
-/* $Id: paint.h,v 3.8 1993/06/23 01:18:47 bjoerns Exp $
+/* $Id: paint.h,v 3.9 1993/06/23 03:06:10 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */
@@ -48,6 +49,7 @@ int Handle_radar(int x, int y);
 int Handle_vcannon(int x, int y, int type);
 int Handle_vbase(int x, int y, int xi, int yi, int type);
 int Handle_message(char *msg);
+void Paint_item(u_byte type, Drawable d, GC gc, int x, int y);
 
 /*
  * Global objects.

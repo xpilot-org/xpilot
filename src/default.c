@@ -1,9 +1,10 @@
-/* $Id: default.c,v 3.12 1993/06/23 01:18:27 bjoerns Exp $
+/* $Id: default.c,v 3.13 1993/06/23 03:05:33 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */
@@ -23,7 +24,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.12 1993/06/23 01:18:27 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.13 1993/06/23 03:05:33 bjoerns Exp $";
 #endif
 
 /*
@@ -47,8 +48,8 @@ static struct _keyResources
     "keyThrust",	KEY_THRUST,		"Thrust",
     "keyShield",	KEY_SHIELD,		"Raise shield",
     "keyFireShot",	KEY_FIRE_SHOT,		"Fire shot",
-    "keyFireMissile",	KEY_FIRE_MISSILE,	"Fire missile",
-    "keyFireTorpedo",	KEY_FIRE_TORPEDO,	"Fire torpedo",
+    "keyFireMissile",	KEY_FIRE_MISSILE,	"Fire smart missile",
+    "keyFireTorpedo",	KEY_FIRE_TORPEDO,	"Fire unguided torpedo",
     "keyFireHeat",	KEY_FIRE_HEAT,		"Fire heat seaking missile",
     "keyFireNuke",	KEY_FIRE_NUKE,		"Fire nuclear missile",
     "keyDropMine",	KEY_DROP_MINE,		"Drop a mine (bomb)",

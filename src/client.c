@@ -1,9 +1,10 @@
-/* $Id: client.c,v 3.12 1993/06/23 01:18:19 bjoerns Exp $
+/* $Id: client.c,v 3.13 1993/06/23 03:05:21 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */

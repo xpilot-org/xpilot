@@ -1,9 +1,10 @@
-/* $Id: paint.c,v 3.20 1993/06/23 01:18:45 bjoerns Exp $
+/* $Id: paint.c,v 3.21 1993/06/23 03:06:07 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */
@@ -468,7 +469,7 @@ static int wrap(int *x, int *y)
 }
 
 
-static void Paint_item(u_byte type, int x, int y)
+void Paint_item(u_byte type, Drawable d, GC gc, int x, int y)
 {
     const int		SIZE = 5*ITEM_SIZE/6 + 1;
 
@@ -479,17 +480,17 @@ static void Paint_item(u_byte type, int x, int y)
     points[2].x = x + SIZE;
     points[2].y = y - SIZE;
     points[3] = points[0];
-    XDrawLines(dpy, p_draw, gc, points, 4, CoordModeOrigin);
+    XDrawLines(dpy, d, gc, points, 4, CoordModeOrigin);
 
 #if 0
     str[0] = itemtype_ptr[i].type + '0';
     str[1] = '\0';
-    XDrawString(dpy, p_draw, gc,
+    XDrawString(dpy, d, gc,
 		x - XTextWidth(gameFont, str, 1)/2,
 		y + SIZE - 1,
 		str, 1);
 #endif
-    XCopyArea(dpy, itemBitmaps[type], p_draw, gc,
+    XCopyArea(dpy, itemBitmaps[type], d, gc,
 	      0, 0, ITEM_SIZE, ITEM_SIZE,
 	      x - ITEM_SIZE/2, y - SIZE + 2);
 }
@@ -506,7 +507,7 @@ static void Paint_shots()
 	    x = itemtype_ptr[i].x;
 	    y = itemtype_ptr[i].y;
 	    if (wrap(&x, &y))
-		Paint_item(itemtype_ptr[i].type, X(x), Y(y));
+		Paint_item(itemtype_ptr[i].type, p_draw, gc, X(x), Y(y));
 	}
 	RELEASE(itemtype_ptr, num_itemtype, max_itemtype);
     }

@@ -1,13 +1,13 @@
-/* $Id: option.c,v 3.1 1993/06/20 16:24:31 bjoerns Exp $
+/* $Id: option.c,v 3.2 1993/06/23 03:06:03 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */
-/* $NCDId: @(#)option.c,v 1.1 1992/09/10 03:26:33 mellon Exp $ */
 
 #include <stdlib.h>
 #include <stdio.h>

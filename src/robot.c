@@ -1,9 +1,10 @@
-/* $Id: robot.c,v 3.5 1993/06/23 01:18:53 bjoerns Exp $
+/* $Id: robot.c,v 3.6 1993/06/23 03:06:16 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  *

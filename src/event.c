@@ -1,9 +1,10 @@
-/* $Id: event.c,v 3.6 1993/06/23 01:18:28 bjoerns Exp $
+/* $Id: event.c,v 3.7 1993/06/23 03:05:37 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */
@@ -17,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 3.6 1993/06/23 01:18:28 bjoerns Exp $";
+    "@(#)$Id: event.c,v 3.7 1993/06/23 03:05:37 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}

@@ -1,13 +1,12 @@
-/* $Id: xinit.h,v 3.4 1993/06/23 01:19:04 bjoerns Exp $
+/* $Id: xinit.h,v 3.5 1993/06/23 03:06:36 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
- *
- * $NCDId: @(#)proto.h,v 1.7 1992/09/10 03:26:40 mellon Exp $
  */
 
 #ifndef	XINIT_H
@@ -37,9 +36,9 @@ extern void Quit();
 extern int FatalError(Display *dpy);
 extern void Draw_score_table(void);
 
-extern void DrawShadowText(Display*, Window w, GC gc,
-			   int x_border, int start_y,
-			   char *str, Pixel fg, Pixel bg);
+extern int DrawShadowText(Display*, Window w, GC gc,
+			  int x_border, int start_y,
+			  char *str, Pixel fg, Pixel bg);
 extern void ShadowDrawString(Display*, Window w, GC gc, int x,
 			   int start_y, char *str, Pixel fg, Pixel bg);
 

@@ -1,9 +1,10 @@
-/* $Id: const.h,v 3.6 1993/06/23 01:18:25 bjoerns Exp $
+/* $Id: const.h,v 3.7 1993/06/23 03:05:29 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */

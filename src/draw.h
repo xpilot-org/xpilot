@@ -1,9 +1,10 @@
-/* $Id: draw.h,v 3.4 1993/06/16 01:26:42 bjoerns Exp $
+/* $Id: draw.h,v 3.5 1993/06/23 03:05:35 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */

@@ -1,9 +1,10 @@
-/* $Id: xpilot.c,v 3.3 1993/06/23 01:19:06 bjoerns Exp $
+/* $Id: xpilot.c,v 3.4 1993/06/23 03:06:38 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */
@@ -36,7 +37,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 3.3 1993/06/23 01:19:06 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 3.4 1993/06/23 03:06:38 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256

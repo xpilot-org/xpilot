@@ -1,9 +1,10 @@
-/* $Id: object.h,v 3.6 1993/06/23 01:18:41 bjoerns Exp $
+/* $Id: object.h,v 3.7 1993/06/23 03:06:01 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */

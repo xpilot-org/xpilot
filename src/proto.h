@@ -1,13 +1,12 @@
-/* $Id: proto.h,v 3.2 1993/06/14 08:41:07 bjoerns Exp $
+/* $Id: proto.h,v 3.3 1993/06/23 03:06:15 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
- *
- * $NCDId: @(#)proto.h,v 1.7 1992/09/10 03:26:40 mellon Exp $
  */
 
 #ifndef	PROTO_H

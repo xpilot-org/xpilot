@@ -1,9 +1,10 @@
-/* $Id: frame.c,v 3.7 1993/06/23 01:18:30 bjoerns Exp $
+/* $Id: frame.c,v 3.8 1993/06/23 03:05:39 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */
@@ -22,7 +23,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 3.7 1993/06/23 01:18:30 bjoerns Exp $";
+    "@(#)$Id: frame.c,v 3.8 1993/06/23 03:05:39 bjoerns Exp $";
 #endif
 
 #define BLOCK_FULL	((FULL + (BLOCK_SZ - 1)) / BLOCK_SZ)

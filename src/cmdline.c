@@ -1,9 +1,10 @@
-/* $Id: cmdline.c,v 3.8 1993/06/13 21:20:06 bjoerns Exp $
+/* $Id: cmdline.c,v 3.9 1993/06/23 03:05:24 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  *
@@ -18,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 3.8 1993/06/13 21:20:06 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 3.9 1993/06/23 03:05:24 bjoerns Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */

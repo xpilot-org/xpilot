@@ -1,9 +1,10 @@
-/* $Id: score.h,v 3.2 1993/06/22 18:13:29 bjoerns Exp $
+/* $Id: score.h,v 3.3 1993/06/23 03:06:21 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */
