@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.13 1993/06/23 19:06:52 bjoerns Exp $
+/* $Id: netclient.c,v 3.14 1993/06/24 13:48:21 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -1179,10 +1179,10 @@ int Receive_message(void)
 int Receive_self(void)
 {
     int		n;
-    short	x, y, vx, vy, lockId, lockDir, lockDist,
+    short	x, y, vx, vy, lockId, lockDist,
     		fuelSum, fuelMax;
     u_byte	ch, heading, power, turnspeed, turnresistance,
-		nextCheckPoint,
+		nextCheckPoint, lockDir,
     		numCloaks, numSensors, numMines, numRockets,
     		numEcms, numTransporters, numFrontShots,
     		numBackShots, numAfterburners, num_tanks, currentTank;
