@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.48 2001/12/05 20:25:37 bertg Exp $
+/* $Id: collision.c,v 5.49 2001/12/07 12:07:39 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -479,8 +479,7 @@ static void PlayerCollision(void)
 		    ball->owner = pl->id;
 		    ball->length = distance;
 		    SET_BIT(ball->status, GRAVITY);
-		    if (ball->treasure != -1)
-			World.treasures[ball->treasure].have = false;
+		    World.treasures[ball->treasure].have = false;
 		    SET_BIT(pl->have, HAS_BALL);
 		    pl->ball = NULL;
 		    sound_play_sensors(pl->pos.x, pl->pos.y,
@@ -499,10 +498,7 @@ static void PlayerCollision(void)
 				       pl->pos.y - Obj[j]->pos.y);
 		    if (dist < mindist) {
 			ballobject *ball = BALL_PTR(Obj[j]);
-			int bteam = -1;
-
-			if (ball->treasure != -1)
-			    bteam = World.treasures[ball->treasure].team;
+			int bteam = World.treasures[ball->treasure].team;
 
 			/*
 			 * The treasure's team cannot connect before
@@ -1593,8 +1589,7 @@ static void BallCollision(void)
 	    (ball->id != NO_ID
 	     && BIT(Players[GetInd[ball->id]]->used, HAS_PHASING_DEVICE)) ||
 					/* phased ball */
-	    (ball->treasure != -1
-	     && World.treasures[ball->treasure].have)) {
+	    World.treasures[ball->treasure].have) {
 					/* safe in a treasure */
 	    continue;
 	}
@@ -1655,8 +1650,7 @@ static void BallCollision(void)
 		 * the treasure: */
 		{
 		    ballobject *b2 = BALL_PTR(obj);
-		    if (b2->treasure != -1
-			&& World.treasures[b2->treasure].have) {
+		    if (World.treasures[b2->treasure].have) {
 			break;
 		    }
 		    if (b2->id != NO_ID

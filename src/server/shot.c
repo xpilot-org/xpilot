@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.27 2001/11/29 14:48:12 bertg Exp $
+/* $Id: shot.c,v 5.28 2001/12/07 12:07:39 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -387,7 +387,7 @@ void Make_treasure_ball(int treasure)
     CLEAR_MODS(ball->mods);
     ball->status = RECREATE;
     ball->treasure = treasure;
-    Cell_add_object((object *) ball);
+    Cell_add_object(OBJ_PTR(ball));
     NumObjs++;
 }
 
