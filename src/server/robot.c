@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 5.20 2002/01/07 20:49:25 bertg Exp $
+/* $Id: robot.c,v 5.21 2002/02/07 10:52:00 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1049,7 +1049,8 @@ static int Robot_check_leave(int ind)
 
     if (robotsLeave
 	&& pl->life > 0
-	&& !BIT(World.rules->mode, LIMITED_LIVES)) {
+	&& !BIT(World.rules->mode, LIMITED_LIVES)
+	&& (BIT(pl->status, PLAYING) || pl->count <= 0)) {
 	msg[0] = '\0';
 	if (robotLeaveLife > 0 && pl->life >= robotLeaveLife) {
 	    sprintf(msg, "%s retired.", pl->name);
