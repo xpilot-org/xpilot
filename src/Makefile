@@ -249,7 +249,7 @@ collision.o : collision.c global.h config.h types.h rules.h object.h const.h \
         score.h robot.h sound.h 
 dbuff.o : dbuff.c client.h const.h types.h keys.h dbuff.h draw.h bit.h
 default.o : default.c const.h object.h types.h bit.h keys.h client.h dbuff.h \
-        pack.h socklib.h
+        pack.h socklib.h netclient.h
 error.o : error.c error.h
 event.o : event.c global.h config.h types.h rules.h object.h const.h bit.h \
         keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
@@ -303,3 +303,63 @@ xinit.o : xinit.c version.h icon.h client.h const.h types.h keys.h dbuff.h \
         draw.h xinit.h bit.h 
 xpilot.o : xpilot.c config.h pack.h socklib.h const.h types.h bit.h version.h 
 
+###
+client.o: version.h client.h const.h types.h keys.h dbuff.h setup.h error.h \
+	rules.h bit.h netclient.h paint.h
+cmdline.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
+	map.h draw.h version.h proto.h pack.h socklib.h error.h robot.h \
+	defaults.h
+collision.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
+	map.h draw.h version.h proto.h pack.h socklib.h error.h score.h \
+	robot.h sound.h
+dbuff.o: client.h const.h types.h keys.h dbuff.h draw.h bit.h
+default.o: const.h object.h types.h bit.h keys.h client.h dbuff.h paint.h \
+	pack.h socklib.h netclient.h
+error.o: error.h
+event.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
+	map.h draw.h version.h proto.h pack.h socklib.h error.h score.h \
+	sound.h
+frame.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
+	map.h draw.h version.h proto.h pack.h socklib.h error.h netserver.h
+join.o: version.h error.h client.h const.h types.h keys.h dbuff.h
+map.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h map.h \
+	draw.h version.h proto.h pack.h socklib.h error.h
+math.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h map.h \
+	draw.h version.h proto.h pack.h socklib.h error.h
+net.o: version.h error.h net.h socklib.h const.h packet.h bit.h
+netclient.o: version.h net.h socklib.h const.h netclient.h setup.h packet.h \
+	bit.h paint.h types.h dbuff.h keys.h client.h pack.h draw.h
+netserver.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
+	map.h draw.h version.h proto.h pack.h socklib.h error.h net.h \
+	netserver.h packet.h setup.h robot.h sound.h
+option.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
+	map.h draw.h version.h proto.h pack.h socklib.h error.h robot.h \
+	defaults.h
+paint.o: version.h client.h const.h types.h keys.h dbuff.h error.h draw.h \
+	xinit.h setup.h rules.h bit.h paint.h net.h socklib.h netclient.h
+play.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h map.h \
+	draw.h version.h proto.h pack.h socklib.h error.h score.h robot.h \
+	sound.h
+player.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
+	map.h draw.h version.h proto.h pack.h socklib.h error.h score.h \
+	robot.h
+robot.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
+	map.h draw.h version.h proto.h pack.h socklib.h error.h score.h \
+	robot.h
+rules.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
+	map.h draw.h version.h proto.h pack.h socklib.h error.h
+server.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
+	map.h draw.h version.h proto.h pack.h socklib.h error.h robot.h \
+	sound.h netserver.h
+socklib.o: socklib.h
+sound.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
+	map.h draw.h version.h proto.h pack.h socklib.h error.h sound.h
+syslimit.o: types.h
+update.o: global.h config.h types.h rules.h object.h const.h bit.h keys.h \
+	map.h draw.h version.h proto.h pack.h socklib.h error.h score.h \
+	robot.h
+xevent.o: client.h const.h types.h keys.h dbuff.h xinit.h draw.h paint.h \
+	bit.h setup.h netclient.h
+xinit.o: version.h icon.h client.h const.h types.h keys.h dbuff.h paint.h \
+	draw.h xinit.h bit.h
+xpilot.o: config.h pack.h socklib.h const.h types.h bit.h version.h

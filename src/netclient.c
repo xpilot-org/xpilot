@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.8 1993/06/20 00:24:40 bjoerns Exp $
+/* $Id: netclient.c,v 3.9 1993/06/20 19:38:49 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -39,14 +39,16 @@
  * Exported variables.
  */
 setup_t			*Setup;
+int			receive_window_size;
 
 /*
  * Local variables.
  */
 static sockbuf_t	rbuf,
-			tbuf,
 			cbuf,
-			wbuf;
+			wbuf,
+			*frame_pkt;
+static long		*frame_nr;
 static int		(*receive_tbl[256])(void),
 			(*reliable_tbl[256])(void);
 static unsigned		magic;
@@ -66,7 +68,7 @@ static long		last_loops,
  */
 static void Receive_init(void)
 {
-    int			i;
+    int i;
 
     for (i = 0; i < 256; i++) {
 	receive_tbl[i] = NULL;
@@ -195,13 +197,13 @@ static int Uncompress_map(void)
  */
 int Net_setup(void)
 {
-    int			len,
-			size,
-			done = 0,
-			todo = sizeof(setup_t),
-			state = 0,
-			retries;
-    char		*ptr;
+    int		len,
+		size,
+		done = 0,
+		todo = sizeof(setup_t),
+		state = 0,
+		retries;
+    char	*ptr;
 
     if ((Setup = (setup_t *) malloc(sizeof(setup_t))) == NULL) {
 	error("No memory for setup data");
@@ -256,8 +258,9 @@ int Net_setup(void)
 	    for (retries = 0;; retries++) {
 		if (retries >= 10) {
 		    errno = 0;
-		    error("Can't read setup after %d retries (todo=%d,left=%d)",
-			retries, todo, cbuf.len - (cbuf.ptr - cbuf.buf));
+		    error("Can't read setup after %d retries "
+			  "(todo=%d, left=%d)",
+			  retries, todo, cbuf.len - (cbuf.ptr - cbuf.buf));
 		    return -1;
 		}
 		SetTimeout(2, 0);
@@ -437,18 +440,17 @@ int Net_verify(char *real, char *nick, char *disp)
 /*
  * Open the datagram socket and allocate the network data
  * structures like buffers.
- * Currently there are four different buffers used:
+ * Currently there are three different buffers used:
  * 1) wbuf is used only for sending packets (write/printf).
  * 2) rbuf is used for receiving packets in (read/scanf).
- * 3) tbuf is a temporary buffer which is used to
- *    try to read a more recent frame from the net if
- *    we just read a frame into rbuf.
- * 4) cbuf is used to copy the reliable data stream
+ * 3) cbuf is used to copy the reliable data stream
  *    into from the raw and unreliable rbuf packets.
  */
 int Net_init(char *server, int port)
 {
-    int			sock;
+    int			i,
+			sock;
+    unsigned		size;
 
     signal(SIGPIPE, SIG_IGN);
 
@@ -475,35 +477,45 @@ int Net_init(char *server, int port)
 	error("Can't set receive buffer size to %d", CLIENT_RECV_SIZE + 16);
     }
 
-    rbuf.size = CLIENT_RECV_SIZE;
-    tbuf.size = rbuf.size;
+    size = receive_window_size * sizeof(sockbuf_t);
+    if ((frame_pkt = (sockbuf_t *) malloc(size)) == NULL) {
+	error("No memory (%u)", size);
+	return -1;
+    }
+    size = receive_window_size * sizeof(long);
+    if ((frame_nr = (long *) malloc(size)) == NULL) {
+	error("No memory (%u)", size);
+	return -1;
+    }
+    size = CLIENT_RECV_SIZE;
+    for (i = 0; i < receive_window_size; i++) {
+	frame_nr[i] = 0;
+	if ((frame_pkt[i].buf = (char *) malloc(size)) == NULL) {
+	    error("No memory (%u)", size);
+	    return -1;
+	}
+	frame_pkt[i].sock = sock;
+	frame_pkt[i].ptr = frame_pkt[i].buf;
+	frame_pkt[i].len = 0;
+	frame_pkt[i].size = size;
+	frame_pkt[i].state = SOCKBUF_READ | SOCKBUF_DGRAM;
+    }
     cbuf.size = CLIENT_RECV_SIZE;
     wbuf.size = CLIENT_SEND_SIZE;
-    if ((rbuf.buf = (char *) malloc(rbuf.size)) == NULL
-	|| (tbuf.buf = (char *) malloc(tbuf.size)) == NULL
-	|| (cbuf.buf = (char *) malloc(cbuf.size)) == NULL
+    if ((cbuf.buf = (char *) malloc(cbuf.size)) == NULL
 	|| (wbuf.buf = (char *) malloc(wbuf.size)) == NULL) {
 	error("No memory for socket buffers");
 	return -1;
     }
+
+    /* read buffer */
+    rbuf = frame_pkt[0];
 
     /* write buffer */
     wbuf.sock = sock;
     wbuf.ptr = wbuf.buf;
     wbuf.len = 0;
     wbuf.state = SOCKBUF_WRITE | SOCKBUF_DGRAM;
-
-    /* read buffer */
-    rbuf.sock = sock;
-    rbuf.ptr = rbuf.buf;
-    rbuf.len = 0;
-    rbuf.state = SOCKBUF_READ | SOCKBUF_DGRAM;
-
-    /* temporary buffer */
-    tbuf.sock = rbuf.sock;
-    tbuf.ptr = tbuf.buf;
-    tbuf.len = 0;
-    tbuf.state = rbuf.state;
 
     /* reliable data */
     cbuf.sock = sock;
@@ -519,22 +531,33 @@ int Net_init(char *server, int port)
  * Cleanup all the network buffers and close the datagram socket.
  * Also try to send the server a quit packet if possible.
  * Because this quit packet may get lost we send one at the
- * beginning and one on the end.
+ * beginning and one at the end.
  */
 void Net_cleanup(void)
 {
-    int			sock = wbuf.sock;
+    int			i,
+			sock = wbuf.sock;
     unsigned char	ch;
 
     if (sock > 2) {
 	ch = PKT_QUIT;
 	write(sock, &ch, 1);
     }
-    if (rbuf.buf != NULL) {
-	free(rbuf.buf);
+    if (frame_nr != NULL) {
+	free(frame_nr);
+	frame_nr = NULL;
     }
-    if (tbuf.buf != NULL) {
-	free(tbuf.buf);
+    if (frame_pkt != NULL) {
+	for (i = 0; i < receive_window_size; i++) {
+	    if (frame_pkt[i].buf != NULL) {
+		free(frame_pkt[i].buf);
+	    } else {
+		break;
+	    }
+	}
+	memset(frame_pkt, 0, sizeof(frame_pkt[0]) * receive_window_size);
+	free(frame_pkt);
+	frame_pkt = NULL;
     }
     if (cbuf.buf != NULL) {
 	free(cbuf.buf);
@@ -543,7 +566,6 @@ void Net_cleanup(void)
 	free(wbuf.buf);
     }
     memset(&rbuf, 0, sizeof rbuf);
-    memset(&tbuf, 0, sizeof tbuf);
     memset(&wbuf, 0, sizeof wbuf);
     memset(&cbuf, 0, sizeof cbuf);
     if (sock > 2) {
@@ -560,7 +582,7 @@ void Net_cleanup(void)
  */
 void Net_key_change(void)
 {
-    last_keyboard_change = (last_keyboard_change + 1 & 0xFF);
+    last_keyboard_change = ((last_keyboard_change + 1) & 0xFF);
     if ((last_keyboard_change > last_keyboard_ack)
 	? (last_keyboard_change - last_keyboard_ack >= 128)
 	: (last_keyboard_change + 256 - last_keyboard_ack >= 128)) {
@@ -833,11 +855,13 @@ static void Net_measurement(long loop, int status)
 	}
 	delta = loop - packet_loop;
     }
-    packet_measure[(int)delta] = status;
+   if (packet_measure[(int)delta] != PACKET_DRAW) {
+       packet_measure[(int)delta] = status;
+   }
 }
 
 /*
- * Read a packet into one of the two input buffers.
+ * Read a packet into one of the input buffers.
  * If it is a frame update then we check to see
  * if it is an old or duplicate one.  If it isn't
  * a new frame then the packet is discarded and
@@ -852,6 +876,7 @@ static int Net_read(sockbuf_t *sbuf, long *sloops)
     long		loop;
     unsigned char	ch;
 
+    *sloops = 0;
     for (;;) {
 	Sockbuf_clear(sbuf);
 	if (Sockbuf_read(sbuf) == -1) {
@@ -883,48 +908,182 @@ static int Net_read(sockbuf_t *sbuf, long *sloops)
 }
 
 /*
- * Read frames from the net until there are no more
- * available.  We only want to process the most recent
- * one, because or X server may be too slow to keep
- * up with the rate of the XPilot server or there
- * may have been a network hickup if the net is overloaded.
+ * Read frames from the net until there are no more available.
+ * If the server has floaded us with frame updates then we should
+ * discard everything except the most recent ones.  The X server
+ * may be too slow to keep up with the rate of the XPilot server
+ * or there may have been a network hickup if the net is overloaded.
  */
 int Net_input(void)
 {
-    int			n,
-			frame;
-    long		rloops,
-			tloops;
+    long		oldest_time = LONG_MAX;
+    int			oldest_index = -1,
+			i,
+			j,
+			n,
+			last_pkt,
+			ufo = 0;
+    sockbuf_t		sbuf;
 
-    if ((n = Net_read(&rbuf, &rloops)) <= 0) {
-	return n;
-    }
-    if (n == 2) {
-	frame = 1;
-	while ((n = Net_read(&tbuf, &tloops)) == 2) {
-	    if (tloops > rloops) {
-		memcpy(rbuf.buf, tbuf.buf, tbuf.len);
-		rbuf.len = tbuf.len;
-		rloops = tloops;
+    for (i = 0; i < receive_window_size; i++) {
+	if (frame_nr[i] != 0) {
+	    /*
+	     * Already contains a frame.
+	     */
+	    if (frame_nr[i] < oldest_time || oldest_index == -1) {
+		oldest_index = i;
+		oldest_time = frame_nr[i];
+	    }
+	    continue;
+	}
+	if (frame_pkt[i].len > 0 && frame_pkt[i].ptr == frame_pkt[i].buf) {
+	    /*
+	     * Contains an unidentifiable packet.
+	     * No more input until this one is processed.
+	     */
+	    ufo = 1;
+	    break;
+	}
+	if ((n = Net_read(&frame_pkt[i], &frame_nr[i])) <= 0) {
+	    if (n == 0) {
+		/*
+		 * No more new packets available.
+		 */
+		break;
+	    } else {
+		return n;
 	    }
 	}
-	if (n == -1) {
-	    return n;
+	if (n == 1) {
+	    /*
+	     * Contains an unidentifiable packet.
+	     * No more input until this one is processed.
+	     */
+	    ufo = 1;
+	} else {
+	    /*
+	     * Check for duplicate packets.
+	     */
+	    for (j = i - 1; j >= 0; j--) {
+		if (frame_nr[i] == frame_nr[j]) {
+		    break;
+		}
+	    }
+	    if (j >= 0) {
+		/*
+		 * Duplicate.  Drop it.
+		 */
+		i--;	/* correct for for loop increment. */
+		continue;
+	    }
+	    if (frame_nr[i] < oldest_time || oldest_index == -1) {
+		oldest_index = i;
+		oldest_time = frame_nr[i];
+	    }
 	}
-    } else {
-	frame = 0;
-	Sockbuf_clear(&tbuf);
+	if (i == receive_window_size - 1 && i > 0) {
+	    /*
+	     * Drop oldest packet.
+	     */
+	    if (oldest_index == -1) {
+		errno = 0;
+		error("index bug (%s,%d)", __FILE__, __LINE__);
+		return -1;
+	    }
+	    if (oldest_index < i) {
+		/*
+		 * Switch buffers to prevent gaps.
+		 */
+		sbuf = frame_pkt[oldest_index];
+		frame_pkt[oldest_index] = frame_pkt[i];
+		frame_nr[oldest_index] = frame_nr[i];
+		frame_pkt[i] = sbuf;
+		oldest_index = i;
+	    }
+	    frame_nr[oldest_index] = 0;
+	    Sockbuf_clear(&frame_pkt[oldest_index]);
+	    /*
+	     * Reset loop index.
+	     */
+	    i = -1;	/* correct for for loop increment. */
+	}
+	if (ufo == 1) {
+	    break;
+	}
     }
-    if (Net_packet() == -1) {
+
+    /*
+     * Find oldest packet.
+     */
+    oldest_index = -1;
+    oldest_time = LONG_MAX;
+    last_pkt = receive_window_size - 1;
+    for (i = 0; i < receive_window_size; i++) {
+	if (frame_nr[i] == 0) {
+	    if (frame_pkt[i].len > 0) {
+		/*
+		 * This is an unidentifiable packet.
+		 */
+		if (frame_pkt[i].buf == frame_pkt[i].ptr) {
+		    if (oldest_index == -1) {
+			oldest_index == i;
+		    }
+		} else {
+		    errno = 0;
+		    error("not-empty bug 1 (%s,%d)", __FILE__, __LINE__);
+		    Sockbuf_clear(&frame_pkt[i]);
+		}
+	    }
+	    else {
+		/*
+		 * Empty.  The rest should be empty too, because we
+		 * take care not to have gaps.
+		 */
+		last_pkt = i - 1;
+		break;
+	    }
+	}
+	else if (frame_nr[i] < oldest_time || oldest_index == -1) {
+	    oldest_index = i;
+	    oldest_time = frame_nr[i];
+	}
+    }
+
+    if (oldest_index == -1) {
+	/*
+	 * Couldn't find a non-empty packet.
+	 */
+	return 0;
+    }
+
+    /*
+     * Let the packet processing routines know which
+     * packet they should process.
+     */
+    rbuf = frame_pkt[oldest_index];
+
+    /*
+     * Process the packet.
+     */
+    n = Net_packet();
+
+    if (last_pkt > oldest_index) {
+	/*
+	 * Switch buffers to prevent gaps.
+	 */
+	sbuf = frame_pkt[oldest_index];
+	frame_pkt[oldest_index] = frame_pkt[last_pkt];
+	frame_nr[oldest_index] = frame_nr[last_pkt];
+	frame_pkt[last_pkt] = sbuf;
+	oldest_index = last_pkt;
+    }
+    Sockbuf_clear(&frame_pkt[oldest_index]);
+    rbuf = frame_pkt[oldest_index];
+    frame_nr[oldest_index] = 0;
+    last_pkt--;
+
+    if (n == -1) {
 	return -1;
-    }
-    if (tbuf.len > 0) {
-	memcpy(rbuf.buf, tbuf.buf, tbuf.len);
-	rbuf.len = tbuf.len;
-	Sockbuf_clear(&tbuf);
-	if (Net_packet() == -1) {
-	    return -1;
-	}
     }
 
     /*
@@ -940,7 +1099,7 @@ int Net_input(void)
 	last_send_anything = last_loops;
     }
 
-    return frame;
+    return 1 + (last_pkt >= 0);
 }
 
 /*

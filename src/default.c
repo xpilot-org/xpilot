@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.8 1993/06/20 00:24:37 bjoerns Exp $
+/* $Id: default.c,v 3.9 1993/06/20 19:38:46 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,10 +19,11 @@
 #include "paint.h"
 #include "pack.h"
 #include "bit.h"
+#include "netclient.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.8 1993/06/20 00:24:37 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.9 1993/06/20 19:38:46 bjoerns Exp $";
 #endif
 
 /*
@@ -168,6 +169,7 @@ void Get_defaults()
     instruments		= SHOW_HUD_INSTRUMENTS | SHOW_HUD_HORIZONTAL;
     instruments		|= SHOW_SHIP_NAME;
     memcpy(keyDefs, defaultKeyDefs, sizeof(defaultKeyDefs));
+    receive_window_size	= DEF_RECEIVE_WINDOW_SIZE;
 
     /*
      * Name
@@ -181,10 +183,17 @@ void Get_defaults()
 	    strcpy(name, realname);
     }
     CAP_LETTER(name[0]);
-
+    /*
+     * Team
+     */
+    if (team == TEAM_NOT_SET) {
+	str = XGetDefault(disp, "xpilot", "team");
+	if (str)
+	    team = atoi(str);
+    }
 
     /*
-     * Control sensitivity.
+     * Control sensitivity
      */
     str = XGetDefault(disp, "xpilot", "power");
     if (str)
@@ -207,24 +216,6 @@ void Get_defaults()
 	turnresistance_s = atod(str);
 
     /*
-     * Misc. data, fuel limits on HUD.
-     */
-    if (team == TEAM_NOT_SET) {
-	str = XGetDefault(disp, "xpilot", "team");
-	if (str)
-	    team = atoi(str);
-    }
-    str = XGetDefault(disp, "xpilot", "fuelNotify");
-    if (str)
-	fuelLevel3 = atod(str);
-    str = XGetDefault(disp, "xpilot", "fuelWarning");
-    if (str)
-	fuelLevel2 = atod(str);
-    str = XGetDefault(disp, "xpilot", "fuelCritical");
-    if (str)
-	fuelLevel1 = atod(str);
-
-    /*
      * Visual appearance of objects on screen.
      */
     str = XGetDefault(disp, "xpilot", "mineDraw");
@@ -233,12 +224,12 @@ void Get_defaults()
     } else {
 	mine_draw = NULL;
     }
+    str = XGetDefault(disp, "xpilot", "backgroundPointDist");
+    map_point_distance = str ? atoi(str) : 8;
 
     /*
-     * Instruments.
+     * HUD (Head Up Display) related parameters
      */
-
-    /* HUD */
     str = XGetDefault(disp, "xpilot", "showHUD");
     if (str) {
 	if (ON(str)) {
@@ -267,11 +258,11 @@ void Get_defaults()
     hud_move_fact = str?atod(str):0.0;
     str = XGetDefault(disp, "xpilot", "speedFactPTR");
     ptr_move_fact = str?atod(str):0.0;
-    str = XGetDefault(disp, "xpilot", "BackgroundPointDist");
-    map_point_distance = str ? atoi(str) : 8;
 
 
-    /* FUEL */
+    /*
+     * Fuel related parameters
+     */
     str = XGetDefault(disp, "xpilot", "fuelMeter");
     if (str) {
 	if (ON(str)) {
@@ -288,8 +279,19 @@ void Get_defaults()
 	    CLR_BIT(instruments, SHOW_FUEL_GAUGE);
 	}
     }
+    str = XGetDefault(disp, "xpilot", "fuelNotify");
+    if (str)
+	fuelLevel3 = atod(str);
+    str = XGetDefault(disp, "xpilot", "fuelWarning");
+    if (str)
+	fuelLevel2 = atod(str);
+    str = XGetDefault(disp, "xpilot", "fuelCritical");
+    if (str)
+	fuelLevel1 = atod(str);
 
-    /* Misc. meters. */
+    /*
+     * Misc. meters
+     */
     str = XGetDefault(disp, "xpilot", "turnSpeedMeter");
     if (str) {
 	if (ON(str)) {
@@ -339,7 +341,9 @@ void Get_defaults()
 	}
     }
 
-    /* Radar type */
+    /*
+     * Radar related parameters
+     */
     str = XGetDefault(disp, "xpilot", "slidingRadar");
     if (str) {
 	if (ON(str)) {
@@ -349,7 +353,9 @@ void Get_defaults()
 	}
     }
 
-    /* Fonts */
+    /*
+     * Fonts
+     */
     if (str = XGetDefault(disp, "xpilot", "gameFont"))
 	strcpy(gameFontName, str);
     else
@@ -375,7 +381,22 @@ void Get_defaults()
     else
 	strcpy(textFontName, TEXT_FONT);
 
-    /* Key bindings */
+    /*
+     * Network performance tuning.
+     */
+    str = XGetDefault(disp, "xpilot", "receiveWindowSize");
+    if (str) {
+	if (sscanf(str, "%d", &receive_window_size) != 1
+	    || receive_window_size < MIN_RECEIVE_WINDOW_SIZE
+	    || receive_window_size > MAX_RECEIVE_WINDOW_SIZE) {
+	    printf("%s is not a valid receive window size.\n", str);
+	    receive_window_size = DEF_RECEIVE_WINDOW_SIZE;
+	}
+    }
+
+    /*
+     * Key bindings
+     */
     for (i = 0; i < NELEM(keyResources); i++)
 	if (str = XGetDefault(disp, "xpilot", keyResources[i].resource)) {
 	    KeySym ks;

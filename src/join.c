@@ -1,4 +1,4 @@
-/* $Id: join.c,v 3.3 1993/06/14 08:40:46 bjoerns Exp $
+/* $Id: join.c,v 3.4 1993/06/20 19:38:47 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -40,10 +40,11 @@ void Input_loop()
 			max,
 			n,
 			netfd,
+			result,
 			clientfd;
     struct timeval	tv;
 
-    if (Net_input() == -1) {
+    if ((result = Net_input()) == -1) {
 	error("Bad server input");
 	return;
     }
@@ -70,7 +71,8 @@ void Input_loop()
 	if (Client_input() == -1) {
 	    return;
 	}
-	if (scoresChanged != 0 && ++scoresChanged > SCORE_UPDATE_DELAY) {
+	if (scoresChanged != 0 && ++scoresChanged > SCORE_UPDATE_DELAY
+	    || result > 1) {
 	    tv.tv_sec = 0;
 	    tv.tv_usec = 0;
 	} else {
@@ -88,7 +90,8 @@ void Input_loop()
 	    if (scoresChanged > SCORE_UPDATE_DELAY) {
 		Client_score_table();
 		continue;
-	    } else {
+	    }
+	    else if (result <= 1) {
 		errno = 0;
 		error("No response from server");
 		continue;
@@ -103,12 +106,12 @@ void Input_loop()
 		return;
 	    }
 	}
-	if ((rfds & (1 << netfd)) != 0) {
-	    if ((n = Net_input()) == -1) {
-		error("Bad net flush after server input");
+	if ((rfds & (1 << netfd)) != 0 || result > 1) {
+	    if ((result = Net_input()) == -1) {
+		error("Bad net input");
 		return;
 	    }
-	    if (n > 0) {
+	    if (result > 0) {
 		/*
 		 * Now there's a frame being drawn by the X server.
 		 * So we shouldn't try to send more drawing
