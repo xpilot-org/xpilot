@@ -1,4 +1,4 @@
-/* $Id: const.h,v 1.1 1993/03/09 14:31:11 kenrsc Exp $
+/* $Id: const.h,v 1.2 1993/03/09 21:51:07 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -52,23 +52,24 @@
 #endif
 #define sqr(x)			( (x)*(x) )
 #define LENGTH(x, y)		( sqrt(sqr(x) + sqr(y)) )
-#define LIMIT(val, lo, hi)	val = val>hi ? hi : (val<lo ? lo : val)
+#define LIMIT(val, lo, hi)	( val = val>hi ? hi : (val<lo ? lo : val) )
 
-#define PSEUDO_TEAM(i,j) (Players[(i)]->pseudo_team==Players[(j)]->pseudo_team)
-#define TEAM(i, j)	(BIT(Players[i]->status, PAUSE) ||		\
-				BIT(Players[j]->status, PAUSE) ?	\
-			true : (BIT(World.rules->mode, TEAM_PLAY) ?	\
-			((Players[i]->team == Players[j]->team) &&	\
-			Players[i]->team!=0) : false))
+#define PSEUDO_TEAM(i,j)\
+	(Players[(i)]->pseudo_team == Players[(j)]->pseudo_team)
+#define TEAM(i, j)		(					\
+	BIT(Players[i]->status, PAUSE) || BIT(Players[j]->status, PAUSE)\
+	? true								\
+	: (BIT(World.rules->mode, TEAM_PLAY)				\
+	   ? (Players[i]->team != TEAM_NOT_SET				\
+	      && Players[i]->team == Players[j]->team)			\
+	   : false))
 
 #define CANNON_DEAD_TIME	900
 
 #define	RECOVERY_DELAY		64
 
 #define MAX_ID			4096		    /* Should suffice :) */
-#define MAX_BASES		64
-#define MAX_PSEUDO_PLAYERS      (MAX_BASES/4)
-#define MAX_PLAYERS		(MAX_BASES+MAX_PSEUDO_PLAYERS)	    /* Miscellaneous limits */
+#define MAX_PSEUDO_PLAYERS      16
 
 #define PLAYER_ITEM_RATE        5
 

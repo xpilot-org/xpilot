@@ -1,4 +1,4 @@
-/* $Id: event.c,v 1.1 1993/03/09 14:31:24 kenrsc Exp $
+/* $Id: event.c,v 1.2 1993/03/09 21:51:10 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 1.1 1993/03/09 14:31:24 kenrsc Exp $";
+    "@(#)$Id: event.c,v 1.2 1993/03/09 21:51:10 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {double _tmp = _a; _a = _b; _b = _tmp;}
@@ -169,21 +169,21 @@ void Key_event(int ind, XEvent *event)
 	    break;
 
 	case KEY_CHANGE_HOME:
-	    xi=(int)pl->pos.x/BLOCK_SZ;
-	    yi=(int)pl->pos.y/BLOCK_SZ;
+	    xi = (int)pl->pos.x/BLOCK_SZ;
+	    yi = (int)pl->pos.y/BLOCK_SZ;
 	    if (/*(pl->velocity<(0.5 + LENGTH(World.gravity[xi][yi].x,
 					    World.gravity[xi][yi].y))) && */
 		(World.block[xi][yi]==BASE)) {
-		msg[0]='\0';
+		msg[0] = '\0';
 		for (i=0; i<World.NumBases; i++) {
-		    if ((World.base[i].x==xi) &&
-			(World.base[i].y==yi) && (i!=pl->home_base)) {
-			pl->home_base=i;
+		    if ((World.base[i].pos.x == xi) &&
+			(World.base[i].pos.y == yi) && (i != pl->home_base)) {
+			pl->home_base = i;
 			sprintf(msg, "%s has changed home base.", pl->name);
 		    }
 		}
 		for (i=0; i<NumPlayers; i++)
-		    if ((i!=ind) && (pl->home_base==Players[i]->home_base)) {
+		    if (i != ind && pl->home_base == Players[i]->home_base) {
 			Pick_startpos(i);
 			sprintf(msg, "%s has taken over %s's home base.",
 				pl->name, Players[i]->name);
@@ -267,8 +267,8 @@ void Key_event(int ind, XEvent *event)
 	    yi = (int)pl->pos.y / BLOCK_SZ;
 	    if ((pl->velocity<(0.5 + LENGTH(World.gravity[xi][yi].x,
 					    World.gravity[xi][yi].y))) &&
-		(World.base[pl->home_base].x == xi &&
-		 World.base[pl->home_base].y == yi)) {
+		(World.base[pl->home_base].pos.x == xi &&
+		 World.base[pl->home_base].pos.y == yi)) {
 		if (!BIT(pl->status, PAUSE)) {	    /* Turn pause mode on */
 		    pl->count = MIN_PAUSE;
 		    SET_BIT(pl->status, PAUSE);

@@ -1,4 +1,4 @@
-/* $Id: map.c,v 1.1 1993/03/09 14:31:28 kenrsc Exp $
+/* $Id: map.c,v 1.2 1993/03/09 21:51:13 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.1 1993/03/09 14:31:28 kenrsc Exp $";
+    "@(#)$Id: map.c,v 1.2 1993/03/09 21:51:13 bjoerns Exp $";
 #endif
 
 
@@ -30,8 +30,8 @@ World_map World;
 
 
 /*
- * Sets as many blocks as possible to FILLED_NO_DRAW.  You won't notice the
- * difference. :)
+ * Sets as many blocks as possible to FILLED_NO_DRAW.
+ * You won't notice any difference. :)
  */
 void Optimize_map()
 {
@@ -39,9 +39,9 @@ void Optimize_map()
 
 
     for (x=1; x<(World.x-1); x++) {
-        u_byte *line=World.block[x];
-        u_byte *n_line=World.block[x+1];
-        u_byte *p_line=World.block[x-1];
+        u_byte *line	= World.block[x];
+        u_byte *n_line	= World.block[x+1];
+        u_byte *p_line	= World.block[x-1];
 
 	for (y=1; y<(World.y-1); y++)
 	    if (line[y] == FILLED) {
@@ -99,7 +99,7 @@ void Init_map(void)
     World.NumBases	= 0;
     World.NumGravs	= 0;
     World.NumCannons	= 0;
-    World.NumBlasters	= 0;
+    World.NumBases	= 0;
     World.NumWormholes	= 0;
 }
 
@@ -111,7 +111,7 @@ void Free_map(void)
     if (World.block) free(World.block);
     if (World.gravity) free(World.gravity);
     if (World.grav) free(World.grav);
-    if (World.blaster) free(World.blaster);
+    if (World.base) free(World.base);
     if (World.cannon) free(World.cannon);
     if (World.fuel) free(World.fuel);
     if (World.wormHoles) free(World.wormHoles);
@@ -122,7 +122,6 @@ void Alloc_map(void)
 {
     int x;
 
-
     if (World.block || World.gravity)
 	Free_map();
 
@@ -132,18 +131,17 @@ void Alloc_map(void)
     World.gravity = 
         (vector **)malloc(sizeof(vector *)*World.x
 			  + World.x*sizeof(vector)*World.y);
-    World.grav=0;
-    World.blaster=0;
-    World.cannon=0;
-    World.fuel=0;
-    World.wormHoles=0;
+    World.grav = 0;
+    World.base = 0;
+    World.fuel = 0;
+    World.cannon = 0;
+    World.wormHoles = 0;
     if (World.block == NULL || World.gravity == NULL) {
 	Free_map();
 	error("Couldn't allocate memory for map (%d bytes)",
-	      World.x
-              * (  World.y*(sizeof(unsigned char)+sizeof(vector))
-                 + sizeof(vector*)
-                 + sizeof(unsigned char*)));
+	      World.x * (World.y * (sizeof(unsigned char) + sizeof(vector))
+			 + sizeof(vector*)
+			 + sizeof(unsigned char*)));
 	exit(-1);
     } else {
         unsigned char *map_line;
@@ -174,18 +172,17 @@ void Grok_map()
     bool done_line = false;
     char *s;
 
-
     Init_map();
     
     World.x = mapWidth;
     World.y = mapHeight;
-    strcpy (World.name, mapName);
-    strcpy (World.author, mapAuthor);
+    strcpy(World.name, mapName);
+    strcpy(World.author, mapAuthor);
     
     Alloc_map();
     
     x = -1;
-    y = World.y-1;
+    y = World.y - 1;
     
     Set_world_rules();
 
@@ -196,7 +193,7 @@ void Grok_map()
 	while ((c = *mapData++) && (y >= 0)) {
 		
 	    x++;
-	    done_line=false;
+	    done_line = false;
 
 	    if (x >= World.x || c == '\n') {
 		x=-1; y--;
@@ -215,11 +212,11 @@ void Grok_map()
 	    case 'c':
 		World.NumCannons++;
 		break;
+	    case '*':
+		World.NumTreasures++;
+		break;
 	    case '#': 
 		World.NumFuels++;
-		break;
-	    case 't':
-		World.NumTreasures++;
 		break;
 	    case '_':
 	    case '0':
@@ -265,51 +262,51 @@ void Grok_map()
     /*
      * Get space for special objects.
      */
-    if (World.NumBases > MAX_BASES) {
-	fprintf(stderr, "Too many bases, used %d, maximum is %d\n",
-		World.NumBases, MAX_BASES);
-    map_read_error:
-	exit(1);
-    } else
-	World.NumBases = 0;
+    if (World.NumCannons > 0
+	&& (World.cannon = (cannon_t *)
+	    malloc(World.NumCannons * sizeof(cannon_t))) == NULL) {
+	error("Out of memory (cannons).");
+	exit(-1);
+    }
+    if (World.NumFuels > 0
+	&& (World.fuel = (fuel_t *)
+	    malloc(World.NumFuels * sizeof(fuel_t))) == NULL) {
+	error("Out of memory (fuel depots).");
+	exit(-1);
+    }
+    if (World.NumGravs > 0
+	&& (World.grav = (grav_t *)
+	    malloc(World.NumGravs * sizeof(grav_t))) == NULL) {
+	error("Out of memory (gravs).");
+	exit(-1);
+    }
+    if (World.NumWormholes > 0
+	&& (World.wormHoles = (wormhole_t *)
+	    malloc(World.NumWormholes * sizeof(wormhole_t))) == NULL) {
+	error("Out of memory (wormholes).");
+	exit(-1);
+    }    
+    if (World.NumTreasures > 0
+	&& (World.treasures = (treasure_t *)
+	    malloc(World.NumTreasures * sizeof(treasure_t))) == NULL) {
+	error("Out of memory (treasures).");
+	exit(-1);
+    }
+    if (World.NumBases > 0
+	&& (World.base = (base_t *)
+	    malloc(World.NumBases * sizeof(base_t))) == NULL) {
+	error("Out of memory (bases).");
+	exit(-1);
+    } else {
+	error("Warning, map has no bases.");
+    }
+    World.NumCannons = 0;		/* Now reset all counters since */
+    World.NumFuels = 0;			/* we will recount everything */
+    World.NumGravs = 0;			/* (and reuse these counters) */
+    World.NumWormholes = 0;		/* while inserting the objects */
+    World.NumTreasures = 0;		/* into structures. */
+    World.NumBases = 0;
 
-    if (World.NumCannons
-	&& !(World.cannon
-	     = (cannon_t*)malloc(World.NumCannons*sizeof(cannon_t)))) {
-    no_obj_memory:
-	fprintf(stderr, "no space left for objects.\n");
-	goto map_read_error;
-    } else
-	World.NumCannons = 0;
-
-    if (World.NumFuels
-	&& !(World.fuel
-	     = (fuel_t*)malloc(World.NumFuels*sizeof(fuel_t)))) {
-	goto no_obj_memory;
-    } else
-	World.NumFuels = 0;
-
-    if (World.NumGravs
-	&& !(World.grav
-	     = (grav_t*)malloc(World.NumGravs*sizeof(grav_t)))) {
-	goto no_obj_memory;
-    } else
-	World.NumGravs = 0;
-
-    if (World.NumWormholes
-	&& !(World.wormHoles
-	     = (wormhole_t*)malloc(World.NumWormholes*sizeof(wormhole_t)))) {
-	goto no_obj_memory;
-    } else
-	World.NumWormholes = 0;
-
-    if (World.NumTreasures
-	&& !(World.treasures
-	     = (treasures_t*)malloc(World.NumTreasures*sizeof(treasures_t)))) {
-	goto no_obj_memory;
-    } else
-	World.NumTreasures = 0;
-    
     /*
      * Change read tags to internal data, create objects
      */
@@ -387,13 +384,13 @@ void Grok_map()
 		    World.NumFuels++;
 		    break;
 
-		case 't':
+		case '*':
 		    line[y] = TREASURE;
 		    World.treasures[World.NumTreasures].pos.x = x;
 		    World.treasures[World.NumTreasures].pos.y = y;
 		    World.treasures[World.NumTreasures].have = true;
 		    World.treasures[World.NumTreasures].id = -1;
-		    /* find out which team it blongs to */
+		    /* find out which team it belongs to */
 		    World.NumTreasures++;
 		    break;
 		    
@@ -409,8 +406,8 @@ void Grok_map()
 		case '8':
 		case '9':
 		    line[y] = BASE;
-		    World.base[World.NumBases].x = x;
-		    World.base[World.NumBases].y = y;
+		    World.base[World.NumBases].pos.x = x;
+		    World.base[World.NumBases].pos.y = y;
 		    World.NumBases++;
 		    break;
 
@@ -521,7 +518,7 @@ void Grok_map()
  */
 void Generate_random_map(void)
 {
-    int x, y, i=0;
+    int x, y, i = 0;
     
 
     Init_map();

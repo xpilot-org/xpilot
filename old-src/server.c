@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.1 1993/03/09 14:31:51 kenrsc Exp $
+/* $Id: server.c,v 1.2 1993/03/09 21:51:20 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -30,7 +30,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.1 1993/03/09 14:31:51 kenrsc Exp $";
+    "@(#)$Id: server.c,v 1.2 1993/03/09 21:51:20 bjoerns Exp $";
 #endif
 
 
@@ -41,7 +41,7 @@ int		NumPlayers = 0;
 int		NumPseudoPlayers = 0;
 int		NumObjs;
 int		Num_alive = 0;
-player		*Players[MAX_PLAYERS];
+player		**Players;
 object		*Obj[MAX_TOTAL_SHOTS];
 long		Id = 1;		    /* Unique ID for each object */
 long		GetInd[MAX_ID];
@@ -79,7 +79,7 @@ int main(int argc, char *argv[])
     Compute_gravity();
 
     /* Allocate memory for players, shots and messages */
-    Alloc_players(World.NumBases+MAX_PSEUDO_PLAYERS);
+    Alloc_players(World.NumBases + MAX_PSEUDO_PLAYERS);
     Alloc_shots(MAX_TOTAL_SHOTS);
     Alloc_msgs(MAX_MSGS);
 

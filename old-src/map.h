@@ -1,4 +1,4 @@
-/* $Id: map.h,v 1.1 1993/03/09 14:31:29 kenrsc Exp $
+/* $Id: map.h,v 1.2 1993/03/09 21:51:14 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -16,14 +16,14 @@
 #include "const.h"
 
 /*
- * Default map name, set to your own favourite -
- * or set it to "N/A", in which case the computer
- * will generate a random map. (Not very good)
+ * Default map name, set to your own favourite.
+ * If set to a nonexisting map ("N/A" for instance),
+ * we will generate a random map.
  */
 #define DEFAULT_MAP		"newcontinent.map"
 
 #define MAX_CHECKS		10
-#define CRASH_BLASTERS          0
+#define CRASH_BLASTERS		0
 
 #define SPACE			0
 #define BASE			1
@@ -62,10 +62,10 @@
 #define ITEM_SENSOR_PACK	6
 #define ITEM_TANK		7
 #define ITEM_ECM		8
-#define ITEM_AFTER_BURNER       9
-#define ITEM_BALL               10
+#define ITEM_AFTER_BURNER	9
+#define ITEM_BALL		10
 #define ITEM_TREASURE		11
-#define NUM_ITEMS               12
+#define NUM_ITEMS		12
 
 typedef struct {
     position	pos;
@@ -79,15 +79,8 @@ typedef struct {
 
 typedef struct {
     ipos	pos;
-    u_byte      orig;
-    int         fuel;
-    int         chance;
-    int         add_size;
-    int         base_size;
-    int         life;
-    int         speed_fact;
-    int         runtime;
-} blaster_t;
+    u_short	team;
+} base_t;
 
 typedef struct {
     ipos	pos;
@@ -97,9 +90,9 @@ typedef struct {
 } cannon_t;
 
 typedef struct {
-    int max;		/* Max on world at a given time */
-    int num;		/* Number active right now */
-    int chance;		/* Chance for the item to appear on this world */
+    int		max;		/* Max on world at a given time */
+    int		num;		/* Number active right now */
+    int		chance;		/* Chance for the item to appear */
 } item_t;
 
 typedef enum { WORM_NORMAL, WORM_IN, WORM_OUT } wormType;
@@ -113,12 +106,12 @@ typedef struct {
 typedef struct {
     ipos	pos;
     bool	have;
-    int		team;
+    u_short	team;
     int		id;		/* Which player has attached to the ball */
-} treasures_t;
+} treasure_t;
 
 typedef struct {
-    int		x, y;				    /* Size of world */
+    int		x, y;		/* Size of world */
     rules_t	*rules;
     char	name[MAX_CHARS];
     char	author[MAX_CHARS];
@@ -129,9 +122,7 @@ typedef struct {
     item_t	items[NUM_ITEMS];
 
     int		NumBases;
-    ipos	base[MAX_BASES];
-    int         NumBlasters;
-    blaster_t   *blaster;
+    base_t	*base;
     int		NumFuels;
     fuel_t	*fuel;
     int		NumGravs;
@@ -142,8 +133,8 @@ typedef struct {
     ipos	check[MAX_CHECKS];
     int		NumWormholes;
     wormhole_t	*wormHoles;
-    int 	NumTreasures;
-    treasures_t	*treasures;
+    int		NumTreasures;
+    treasure_t	*treasures;
 } World_map;
 
 #endif

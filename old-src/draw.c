@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.1 1993/03/09 14:31:18 kenrsc Exp $
+/* $Id: draw.c,v 1.2 1993/03/09 21:51:09 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.1 1993/03/09 14:31:18 kenrsc Exp $";
+    "@(#)$Id: draw.c,v 1.2 1993/03/09 21:51:09 bjoerns Exp $";
 #endif
 
 
@@ -287,7 +287,7 @@ void Draw_ships(int draw, int data)
 			 Y(data, pl_i->ecmInfo.pos.y + pl_i->ecmInfo.size / 2),
 			 pl_i->ecmInfo.size, pl_i->ecmInfo.size, 0, 64 * 360);
 
-	    if (!pl->visibility[i].canSee && i!=data && !TEAM(i, draw))
+	    if (!pl->visibility[i].canSee && i!=data && !TEAM(i, data))
 		continue;
 	    
 	    points[0].x = X(data, pl_i->pos.x + ships[pl_i->dir].pts[0].x);
@@ -303,8 +303,8 @@ void Draw_ships(int draw, int data)
 	     * Determine if the name of the player should be drawn below
 	     * his/her ship.
 	     */
-	    if ((BIT(pl->status, ID_MODE) && (data!=i))
-		|| ((draw != data) && (i == data)))
+	    if ((BIT(pl->status, ID_MODE) && data != i)
+		|| (draw != data && i == data))
 		XDrawString(dr->disp, dr->p_draw, dr->gc,
 			    X(data, pl_i->pos.x-pl_i->name_length/2),
 			    Y(data,pl_i->pos.y-30),
@@ -389,7 +389,7 @@ void Draw_shots(int draw, int data)
     for(i=0; i<NumObjs; i++) {
 	shot = Obj[i];
 	
-	if (flag = inview (pl, shot->pos.x, shot->pos.y)) {
+	if (flag = inview(pl, shot->pos.x, shot->pos.y)) {
 	    
 	    if (flag & 2)
 		x = X(data, shot->pos.x + World.x * BLOCK_SZ);
@@ -402,9 +402,10 @@ void Draw_shots(int draw, int data)
 		y = Y(data, shot->pos.y);
 
 	    
-	    if ((shot->id!=-1) &&
-		(TEAM(data, GetInd[shot->id])) && (shot->id != pl->id) &&
-		(shot->type != OBJ_CANNON_DEBRIS)) 
+	    if (shot->id != -1
+		&& TEAM(data, GetInd[shot->id])
+		&& shot->id != pl->id
+		&& shot->type != OBJ_CANNON_DEBRIS)
 #ifdef BATCH		
 		XSetForeground(dr->disp, dr->gc,
 			       dr->colors[lastcolor=BLUE].pixel);
@@ -414,7 +415,8 @@ void Draw_shots(int draw, int data)
 #else		
 	    XSetForeground(dr->disp, dr->gc, dr->colors[BLUE].pixel);
 	    else
-		XSetForeground(dr->disp, dr->gc, dr->colors[shot->color].pixel);
+		XSetForeground(dr->disp, dr->gc,
+			       dr->colors[shot->color].pixel);
 #endif
 #ifdef BATCH
 	    size = 2;
@@ -750,20 +752,20 @@ void Display_hud(int draw, int data)
      */
     switch (pl->lock.tagged) {
     case LOCK_PLAYER:
-	dx=(target->pos.x - pl->pos.x);
-	dy=(target->pos.y - pl->pos.y);
-	size=strlen(target->name);
+	dx = target->pos.x - pl->pos.x;
+	dy = target->pos.y - pl->pos.y;
+	size = strlen(target->name);
 	XDrawString(dr->disp, dr->p_draw, dr->gc,
 		    hud_pos_x-target->name_length/2,
 		    hud_pos_y-HUD_SIZE+HUD_OFFSET/2+3,
 		    target->name, size);
-	if ((!(BIT(World.rules->mode, LIMITED_VISIBILITY))
-	     || (pl->lock.distance <= pl->sensor_range))
+	if (!BIT(World.rules->mode, LIMITED_VISIBILITY)
+	     || pl->lock.distance <= pl->sensor_range
 #ifndef SHOW_CLOAKERS_RANGE
 	    && (pl->visibility[GetInd[target->id]].canSee
-		|| TEAM(data, GetInd[dr->lock.pl_id])))
+		|| TEAM(data, GetInd[dr->lock.pl_id]))
 #endif /* !SHOW_CLOAKERS_RANGE */
-	{
+	    ) {
 	    sprintf(str, "%03d", (int)(pl->lock.distance/BLOCK_SZ));
 	    XDrawString(dr->disp, dr->p_draw, dr->gc,
 			hud_pos_x + HUD_SIZE - HUD_OFFSET + 2,
@@ -773,7 +775,7 @@ void Display_hud(int draw, int data)
 	     && (pl->lock.distance > pl->sensor_range))
 	    || (!pl->visibility[GetInd[target->id]].canSee
 		&& !TEAM(data, GetInd[dr->lock.pl_id]))
-	    || (dy==0.0 && dx==0.0))
+	    || (dy == 0.0 && dx == 0.0))
 	    goto no_target;
 	break;
 	
@@ -788,17 +790,17 @@ void Display_hud(int draw, int data)
 
     theta = findDir(dx, dy) * RES;	/* Only works for LOCK_PLAYER */
     
-    if ((pl->lock.distance>WARNING_DISTANCE) || ((loops%2)==0)) {
-	size = 10000/(800+pl->lock.distance);
+    if (pl->lock.distance > WARNING_DISTANCE || loops%2 == 0) {
+	size = 10000 / (800 + pl->lock.distance);
 	if (TEAM(data, GetInd[pl->lock.pl_id]))
 	    XDrawArc(dr->disp, dr->p_draw, dr->gc,
-		     (int)(hud_pos_y+HUD_SIZE*0.6*tcos(theta)),
-		     (int)(hud_pos_y-HUD_SIZE*0.6*tsin(theta)),
+		     (int)(hud_pos_y + HUD_SIZE * 0.6 * tcos(theta)),
+		     (int)(hud_pos_y - HUD_SIZE * 0.6 * tsin(theta)),
 		     size, size, 0, 64*360);
 	else
 	    XFillArc(dr->disp, dr->p_draw, dr->gc,
-		     (int)(hud_pos_y+HUD_SIZE*0.6*tcos(theta)),
-		     (int)(hud_pos_y-HUD_SIZE*0.6*tsin(theta)),
+		     (int)(hud_pos_y + HUD_SIZE * 0.6 * tcos(theta)),
+		     (int)(hud_pos_y - HUD_SIZE * 0.6 * tsin(theta)),
 		     size, size, 0, 64*360);
     }
     

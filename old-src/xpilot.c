@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 1.1 1993/03/09 14:32:06 kenrsc Exp $
+/* $Id: xpilot.c,v 1.2 1993/03/09 21:51:24 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -32,7 +32,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 1.1 1993/03/09 14:32:06 kenrsc Exp $";
+    "@(#)$Id: xpilot.c,v 1.2 1993/03/09 21:51:24 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -543,6 +543,8 @@ int main(int argc, char *argv[])
 	    team = atoi(argv[++i]);
 	    if (team > 9)
 		team = 9;
+	    if (team < 0)
+		team = 0;
 	    continue;
 	}
 	if (strcmp(argv[i], "-list") == 0) {

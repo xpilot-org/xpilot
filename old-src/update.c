@@ -1,4 +1,4 @@
-/* $Id: update.c,v 1.1 1993/03/09 14:31:58 kenrsc Exp $
+/* $Id: update.c,v 1.2 1993/03/09 21:51:21 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 1.1 1993/03/09 14:31:58 kenrsc Exp $";
+    "@(#)$Id: update.c,v 1.2 1993/03/09 21:51:21 bjoerns Exp $";
 #endif
 
 
@@ -177,10 +177,10 @@ void Update_objects(void)
 	if (pl->count > 0) {
 	    pl->count--;
 	    if (!BIT(pl->status, PLAYING)) {
-		pl->vel.x = (BLOCK_SZ*World.base[pl->home_base].x
-			     + BLOCK_SZ/2 - pl->pos.x) / (pl->count+1);
-		pl->vel.y = (BLOCK_SZ*World.base[pl->home_base].y
-			     + BLOCK_SZ/2 - pl->pos.y) / (pl->count+1);
+		pl->vel.x = (BLOCK_SZ * World.base[pl->home_base].pos.x
+			     + BLOCK_SZ/2 - pl->pos.x) / (pl->count + 1);
+		pl->vel.y = (BLOCK_SZ * World.base[pl->home_base].pos.y
+			     + BLOCK_SZ/2 - pl->pos.y) / (pl->count + 1);
 		goto update;
 	    }
 	}

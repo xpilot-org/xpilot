@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 1.1 1993/03/09 14:31:43 kenrsc Exp $
+/* $Id: robot.c,v 1.2 1993/03/09 21:51:18 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -177,7 +177,7 @@ static void New_robot(void)
     robot->power = MAX_PLAYER_POWER;
     robot->power_s = MAX_PLAYER_POWER;
     robot->instruments = 0;
-    robot->team = 0;
+    robot->team = TEAM_NOT_SET;
     robot->mychar = 'R';
     robot->robot_mode = RM_TAKE_OFF;
     robot->robot_ind = num;

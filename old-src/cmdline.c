@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 1.1 1993/03/09 14:31:07 kenrsc Exp $
+/* $Id: cmdline.c,v 1.2 1993/03/09 21:51:06 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 1.1 1993/03/09 14:31:07 kenrsc Exp $";
+    "@(#)$Id: cmdline.c,v 1.2 1993/03/09 21:51:06 bjoerns Exp $";
 #endif
 
 double		Gravity;		/* Power of gravity */
@@ -70,110 +70,125 @@ int		ThrowItemOnKillRand;	/* probability for players items to */
 					/* drop upon beeing killed */
 static optionDesc options [] = {
   { "help", "help", "Print out this message", "0", NULL, NULL },
-  { "gravity", "gravity", " Sets gravity power", "-0.14", 
+  { "gravity", "gravity", "Gravity strength", "-0.14", 
 	&Gravity, valReal },
-  { "shipMass", "shipmass", "Mass of player's ship", 
+  { "shipMass", "shipmass", "Mass of fighters",
 	"20.0", &ShipMass, valReal },
-  { "shotMass", "shotmass", " Mass of player's shot", "0.1", 
+  { "shotMass", "shotmass", "Mass of bullets", "0.1", 
 	&ShotsMass, valReal },
-  { "shotSpeed", "shotspeed", " Maximum speed of shots", 
+  { "shotSpeed", "shotspeed", "Maximum speed of bullets", 
 	"21.0", &ShotsSpeed, valReal },
-  { "shotLife", "shotlife", "<ticks> How long should shots last", 
+  { "shotLife", "shotlife", "Life of bullets in ticks",
 	"90", &ShotsLife, valInt },
-  { "maxRobots", "robots", " How many robots do you wan't ?", 
+  { "maxRobots", "robots", "How many robots do you want?", 
 	"-1", &WantedNumRobots, valInt },
-  { "maxPlayerShots", "shots", " How many shots can a player have", 
+  { "maxPlayerShots", "shots", "Maximum bullets present at one time",
 	"256", &ShotsMax, valInt },
-  { "shotsGravity", "shotsGravity", " Do shot's have gravity ?", 
+  { "shotsGravity", "shotsGravity", "Are bullets afflicted by gravity",
 	"true", &ShotsGravity, valBool },
-  { "idleRun", "rawmode", 
-	" The robots keep playing even if all human \n\t\tplayers quit", "false", &RawMode, valBool },
+  { "idleRun", "rawmode",
+	"The robots keep playing even if all human players quit",
+	"false", &RawMode, valBool },
   { "noQuit", "noquit", 
-	" The server keeps running until a killed -9 is prosessed", "false", &NoQuit, valBool },
+	"The server keeps running even if all players have left",
+	"false", &NoQuit, valBool },
   { "mapWidth", "mapWidth", "Width of world", "100", &mapWidth, valInt },
   { "mapHeight", "mapHeight", "Height of world", "100", &mapHeight, valInt },
-  { "mapFileName", "map", "use alternative map", DEFAULT_MAP, 
+  { "mapFileName", "map", "Filename of map to use", DEFAULT_MAP, 
 	&mapFileName, valString },
-  { "mapName", "mapName", "", "unknown", &mapName, valString },
-  { "mapAuthor", "mapAuthor", "", "anonymous", &mapAuthor, valString },
-  { "mapData", "mapData", "", (char *)0, &mapData, valString },
-  { "mapRule", "mapRule", "", "-1", &mapRule, valInt },
+  { "mapName", "mapName", "Name of the map",
+	"unknown", &mapName, valString },
+  { "mapAuthor", "mapAuthor", "Name of map's author",
+	"anonymous", &mapAuthor, valString },
+  { "mapData", "mapData", "The map's topology",
+	(char *)0, &mapData, valString },
+  { "mapRule", "mapRule", "SHOULD BE REMOVED", "-1", &mapRule, valInt },
   { "crashWithPlayer", "crashWithPlayer", 
-	" Can player's crash into each other", 
+	"Should crashes between players be allowed?",
 	"yes", &crashWithPlayer, valBool },
-  { "playerKillings", "playerKillings", "", "yes", &playerKillings, valBool },
-  { "playerShielding", "playerShielding", " Allow shield ?", 
+  { "playerKillings", "playerKillings",
+	"????????", "yes", &playerKillings, valBool },
+  { "playerShielding", "playerShielding", "Should we allow shields",
 	"yes", &playerShielding, valBool },
-  { "limitedVisibility", "limitedVisibility", "",
+  { "limitedVisibility", "limitedVisibility",
+	"Should the players have a limited visibility?",
       "no", &limitedVisibility, valBool },
-  { "limitedLives", "limitedLives", " Limited lives",
+  { "limitedLives", "limitedLives", "Limited lives",
       "no", &limitedLives, valBool },
-  { "worldLives", "lives", " How many lives shall each player have", 
+  { "worldLives", "lives",
+	"Number of lives each player has (no sense without limitedLives)",
 	"0", &worldLives, valInt },
-  { "teamPlay", "teamPlay", "", "yes", &teamPlay, valBool },
-  { "onePlayerOnly", "onePlayerOnly", " Only one player ?", 
+  { "teamPlay", "teamPlay", "Should we allow team play?",
+	"yes", &teamPlay, valBool },
+  { "onePlayerOnly", "onePlayerOnly", "One player modus",
 	"no", &onePlayerOnly, valBool },
-  { "timing", "timing", " Time you on a race ?", 
-	"no", &timing, valBool },
-  { "edgeWrap", "edgeWrap", "", "no", &edgeWrap, valBool },
-  { "edgeBounce", "edgeBounce", "", "no", &edgeBounce, valBool },
-  { "gravityPoint", "gravityPoint", "", "0,0", &gravityPoint, valIPos },
-  { "gravityAngle", "gravityAngle", "", "0", &gravityAngle, valReal },
-  { "gravityPointSource", "gravityPointSource", "",
+  { "timing", "timing", "Race mode", "no", &timing, valBool },
+  { "edgeWrap", "edgeWrap", "Wrap around edges", "no", &edgeWrap, valBool },
+  { "gravityPoint", "gravityPoint", "?????", "0,0", &gravityPoint, valIPos },
+  { "gravityAngle", "gravityAngle", "?????", "0", &gravityAngle, valReal },
+  { "gravityPointSource", "gravityPointSource", "?????",
       "false", &gravityPointSource, valBool },
-  { "gravityClockwise", "gravityClockwise", "",
+  { "gravityClockwise", "gravityClockwise", "??????",
       "false", &gravityClockwise, valBool },
-  { "gravityAnticlockwise", "gravityAnticlockwise", "",
+  { "gravityAnticlockwise", "gravityAnticlockwise", "??????",
       "false", &gravityAnticlockwise, valBool },
-  { "defaultsFileName", "defaults", "", (char *)0, &defaultsFileName, valString },
-  { "MovingItemsRand", "MovingItemsRand", 
-	"<1..128> probability for items to drop", "0", 
+  { "defaultsFileName", "defaults",
+	"Filename of defaults file to read on startup",
+	(char *)0, &defaultsFileName, valString },
+  { "movingItemsRand", "MovingItemsRand",
+	"<1..128> Probability for moving items to appear", "0",
 	&MovingItemsRand, valInt },
-  { "ThrowItemOnKillRand", "ThrowItemOnKillRand", 
-	"<1..128> Probability for items to fall out of a player's ship \n\t\twhen he/she is killed", "128", &ThrowItemOnKillRand, valInt },
+  { "throwItemOnKillRand", "ThrowItemOnKillRand",
+	"<1..128> Probability for loosing items when you are killed",
+	"128", &ThrowItemOnKillRand, valInt },
   { "framesPerSecond", "FPS", 
-	"How many frames per second shall the server run at", "18", 
-	&framesPerSecond, valInt },
+	"Number of frames per second the server should strive for",
+	"18", &framesPerSecond, valInt },
 };
   
-#define NUM_OPTIONS (sizeof options / sizeof (optionDesc))
+#define NUM_OPTIONS (sizeof options / sizeof(optionDesc))
 
 
 void Parser(int argc, char *argv[])
 {
     int i, j;
     char *fname;   
+
+
     for (i=1; i<argc; i++) {
 	if (strncmp("-help", argv[i], 2) == 0) {
-	    printf("Usage:	%s [-options ..]\n\n"
-		   "Where options include:\n",argv[0]);
-	    for(j = 0;j < NUM_OPTIONS; j++) {
-		printf("\t-%s",options[j].commandLineOption);
-		if (strcmp(options[j].commandLineOption,options[j].name))
-		    printf(" or %s",options[j].name);
-		printf(" %s\n\t\t%s\n",options[j].type == valInt ? "<int>" : 
+	    printf("Usage:\t%s [ options ]\n\nWhere options include:\n",
+		   argv[0]);
+	    for(j=0; j<NUM_OPTIONS; j++) {
+		printf("    -%s", options[j].commandLineOption);
+		if (strcmp(options[j].commandLineOption, options[j].name))
+		    printf(" or %s", options[j].name);
+		printf(" %s\n\t%s\n",
+		       options[j].type == valInt ? "<integer>" : 
 		       options[j].type == valReal ? "<real>" :
-		       options[j].type == valBool ? "<true/false>" :
 		       options[j].type == valString ? "<string>" :
-		       options[j].type == valIPos ? "<integer position>" :
+		       options[j].type == valIPos ? "<position>" :
+		       /* options[j].type == valBool ? "<yes/no>" : */
 		       "", options[j].helpLine);
 	    }
+	    printf("\n    Please refer to the manual pages, xpilots(6) "
+		   "and xpilot(6),\n    for more specific help.\n");
 	    exit(0);
 	}
 	
-	if (argv [i][0] == '-') {
+	if (argv[i][0] == '-') {
 	    for (j = 0; j < NUM_OPTIONS; j++) {
-		if (!strcasecmp (options [j].commandLineOption, argv [i] + 1)
-		    || !strcasecmp (options [j].name, argv [i] + 1)) {
+		if (!strcasecmp(options[j].commandLineOption, argv[i] + 1)
+		    || !strcasecmp(options[j].name, argv[i] + 1)) {
 		    if (options[j].type == valBool)
 			addOption(options[j].name, "true", 0, (optionDesc *)0);
 		    else {
 			if (i + 1 == argc)
-			    printf ("Option %s needs an argument!\n",
-				    options [j].commandLineOption);
+			    printf("Option %s needs an argument!\n",
+				   options[j].commandLineOption);
 			else
-			    addOption (options [j].name,
-				       argv [++i], 1, (void *)0);
+			    addOption(options[j].name,
+				      argv[++i], 1, (void *)0);
 		    }
 		    break;
 		}
@@ -207,7 +222,7 @@ void Parser(int argc, char *argv[])
 	parseDefaultsFile(DEFAULTS_FILE_NAME);
     
     for (j = 0; j < NUM_OPTIONS; j++)
-	addOption(options[j].name, options[j].defaultValue, 0, &options [j]);
+	addOption(options[j].name, options[j].defaultValue, 0, &options[j]);
     parseOptions();
     Grok_map();
 }
