@@ -1,4 +1,4 @@
-/* $Id: ship.c,v 5.8 2001/05/17 17:01:19 bertg Exp $
+/* $Id: ship.c,v 5.9 2001/05/19 16:46:07 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -119,7 +119,9 @@ void Turn_thrust(int ind,int num_sparks)
     int		y = pl->pos.y + pl->ship->pts[0][pl->dir].y;
     int		dir = pl->dir + ((pl->turnacc > 0.0) ? (RES/4) : (3*(RES/4)));
 
-    if (turnThrust)
+    if (turnThrust
+	 && (!BIT(pl->used, HAS_CLOAKING_DEVICE)
+	     || cloakedExhaust))
 	Make_debris(
 	    /* pos.x, pos.y   */ x, y,
 	    /* vel.x, vel.y   */ pl->vel.x, pl->vel.y,
