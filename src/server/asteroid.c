@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 1.1 2001/05/14 15:12:18 bertg Exp $
+/* $Id: asteroid.c,v 1.2 2001/05/14 15:24:50 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -109,9 +109,9 @@ void Break_asteroid(int ind)
 			  + ASTEROID_DELTA_DIR / 4
 			  + (rfrac() * ASTEROID_DELTA_DIR / 4)), RES);
 	speed1 = (speed * (1 - ASTEROID_DUST_FACT))
-		 * tcos(asteroid->dir - dir1);
+		 / tcos(ABS(asteroid->dir - dir1));
 	speed2 = (speed * (1 - ASTEROID_DUST_FACT))
-		 * tcos(dir2 - asteroid->dir);
+		 / tcos(ABS(dir2 - asteroid->dir));
 	velx1 = tcos(dir1) * speed1;
 	vely1 = tsin(dir1) * speed1;
 	velx2 = tcos(dir2) * speed2;
