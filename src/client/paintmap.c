@@ -1,4 +1,4 @@
-/* $Id: paintmap.c,v 5.1 2001/05/13 12:14:48 bertg Exp $
+/* $Id: paintmap.c,v 5.2 2001/05/13 17:17:20 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -214,10 +214,12 @@ void Paint_world(void)
     y = yb * BLOCK_SZ;
     yi = mod(yb, Setup->y);
     mapbase = Setup->map_data + yi;
-    Gui_paint_visible_border(world.x + ext_view_width/2 - MAX_VIEW_SIZE/2, 
-			     world.y + ext_view_height/2 - MAX_VIEW_SIZE/2,
-			     world.x + ext_view_width/2 + MAX_VIEW_SIZE/2, 
-			     world.y + ext_view_height/2 + MAX_VIEW_SIZE/2);
+    if (ext_view_width > MAX_VIEW_SIZE || ext_view_height > MAX_VIEW_SIZE) {
+	Gui_paint_visible_border(world.x + ext_view_width/2 - MAX_VIEW_SIZE/2, 
+				 world.y + ext_view_height/2 - MAX_VIEW_SIZE/2,
+				 world.x + ext_view_width/2 + MAX_VIEW_SIZE/2, 
+				 world.y + ext_view_height/2 + MAX_VIEW_SIZE/2);
+    }
 
     for (ryb = yb; ryb <= ye; ryb++, yi++, y += BLOCK_SZ, mapbase++) {
 
