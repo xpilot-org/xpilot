@@ -1,4 +1,4 @@
-/* $Id: option.c,v 5.5 2001/05/26 22:29:57 bertg Exp $
+/* $Id: option.c,v 5.6 2001/05/27 05:33:00 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -69,6 +69,10 @@ struct _hash_node {
 };
 
 
+static int hash_nodes_allocated;
+static int hash_nodes_freed;
+static int hash_values_allocated;
+static int hash_values_freed;
 static hash_node* Option_hash_array[HASH_SIZE];
 
 
@@ -88,16 +92,21 @@ static int Option_hash_string(const char *name)
 	    c = toupper(c);
 	}
 
-	hashVal = (((hashVal << 1) + c) ^ i);
+	hashVal = (((hashVal << 3) + c) ^ i);
 
 	while (hashVal > HASH_SIZE) {
 	    hashVal = (hashVal % HASH_SIZE) + (hashVal / HASH_SIZE);
 	}
     }
+
     return (int)(hashVal % HASH_SIZE);
 }
 
 
+/*
+ * Free a hash value structure if its
+ * reference count drops to zero.
+ */
 static void Option_free_value(hash_value* val)
 {
     if (val->refcount <= 0) {
@@ -111,6 +120,7 @@ static void Option_free_value(hash_value* val)
 	    val->value = NULL;
 	}
 	free(val);
+	hash_values_freed++;
     }
 }
 
@@ -146,10 +156,17 @@ static hash_value *Option_allocate_value(
 	}
     }
 
+    if (tmp) {
+	hash_values_allocated++;
+    }
+
     return tmp;
 }
 
 
+/*
+ * Free a hash node and its hash value.
+ */
 static void Option_free_node(hash_node* node)
 {
     if (node->value) {
@@ -158,6 +175,7 @@ static void Option_free_node(hash_node* node)
     }
     node->next = NULL;
     free(node);
+    hash_nodes_freed++;
 }
 
 
@@ -185,6 +203,10 @@ static hash_node *Option_allocate_node(const char *name, hash_value *value)
 		tmp->value->refcount++;
 	    }
 	}
+    }
+
+    if (tmp) {
+	hash_nodes_allocated++;
     }
 
     return tmp;
@@ -431,6 +453,173 @@ void Options_free(void)
 	    Option_free_node(np);
 	}
     }
+
+    if (hash_nodes_allocated != hash_nodes_freed) {
+	errno = 0;
+	error("hash nodes alloc = %d, hash nodes free = %d, delta = %d\n",
+		hash_nodes_allocated, hash_nodes_freed,
+		hash_nodes_allocated - hash_nodes_freed);
+    }
+
+    if (hash_values_allocated != hash_values_freed) {
+	errno = 0;
+	error("hash values alloc = %d, hash values free = %d, delta = %d\n",
+		hash_values_allocated, hash_values_freed,
+		hash_values_allocated - hash_values_freed);
+    }
+}
+
+
+/*
+ * Print info about our hashing function performance.
+ */
+void Options_hash_performance(void)
+{
+#ifdef DEVELOPMENT
+    unsigned char	histo[HASH_SIZE];
+    int			bucket_use_count;
+    int			i;
+    hash_node		*np;
+
+    if (getenv("XPILOTSHASHPERF") == NULL) {
+	return;
+    }
+
+    memset(histo, 0, sizeof(histo));
+    for (i = 0; i < HASH_SIZE; i++) {
+	bucket_use_count = 0;
+	for (np = Option_hash_array[i]; np; np = np->next) {
+	    bucket_use_count++;
+	}
+	histo[bucket_use_count]++;
+    }
+
+    printf("hash perf histo:");
+    for (i = 0; i < 20; i++) {
+	printf(" %2d", histo[i]);
+    }
+    printf("\n");
+#endif
+}
+
+
+/*
+ * Set the hash node associated variable.
+ */
+static void Option_parse_node(hash_node *np)
+{
+    option_desc	*desc;
+    const char	*value;
+
+    /* Does it have a description?   If so, get a pointer to it */
+    if ((desc = np->value->desc) == NULL) {
+	return;
+    }
+
+    /* get value from command line, defaults file or map file. */
+    value = np->value->value;
+    if (value == NULL) {
+	/* no value has been set, so get the option default value. */
+	value = desc->defaultValue;
+	if (value == NULL) {
+	    /* no value at all.  (mapData or serverHost.) */
+	    return;
+	}
+    }
+
+    if (!desc->variable) {
+	if (desc->type == valVoid) {
+	    return;
+	}
+	else {
+	    abort();
+	}
+    }
+
+    switch (desc->type) {
+
+    case valVoid:
+	break;
+
+    case valInt:
+	{
+	    int	*ptr = (int *)desc->variable;
+
+	    *ptr = atoi(value);
+	    break;
+	}
+
+    case valReal:
+	{
+	    DFLOAT	*ptr = (DFLOAT *)desc->variable;
+
+	    *ptr = atof(value);
+	    break;
+	}
+
+    case valBool:
+	{
+	    bool	*ptr = (bool *)desc->variable;
+
+	    if (!strcasecmp(value, "yes")
+		|| !strcasecmp(value, "on")
+		|| !strcasecmp(value, "true"))
+		*ptr = true;
+	    else if (!strcasecmp(value, "no")
+		     || !strcasecmp(value, "off")
+		     || !strcasecmp(value, "false"))
+		*ptr = false;
+	    else {
+		error("Invalid boolean value for %s - %s\n",
+		      desc->name, value);
+	    }
+	    break;
+	}
+
+    case valIPos:
+	{
+	    ipos	*ptr = (ipos *)desc->variable;
+	    char	*s;
+
+	    s = strchr(value, ',');
+	    if (!s) {
+		error("Invalid coordinate pair for %s - %s\n",
+		      desc->name, value);
+		break;
+	    }
+	    ptr->x = atoi(value);
+	    ptr->y = atoi(++s);
+	    break;
+	}
+
+    case valString:
+	{
+	    char	**ptr = (char **)desc->variable;
+
+	    *ptr = xp_strdup(value);
+	    if (*ptr == NULL) {
+		error("Not enough memory");
+		exit(1);
+	    }
+	    break;
+	}
+
+    case valSec:
+	{
+	    int	*ptr = (int *)desc->variable;
+
+	    *ptr = (int)(atof(value) * FPS);
+	    break;
+	}
+
+    case valPerSec:
+	{
+	    DFLOAT	*ptr = (DFLOAT *)desc->variable;
+
+	    *ptr = (DFLOAT)(atof(value) / FPS);
+	    break;
+	}
+    }
 }
 
 
@@ -444,8 +633,6 @@ void Options_parse(void)
     int		i;
     hash_node	*np;
     char	*fpsstr;
-    option_desc	*desc;
-    const char	*value;
 
     /*
      * This must be done in order that FPS will return the eventual
@@ -463,110 +650,11 @@ void Options_parse(void)
 
     for (i = 0; i < HASH_SIZE; i++) {
 	for (np = Option_hash_array[i]; np; np = np->next) {
-	    /* Does it have a description?   If so, get a pointer to it */
-	    if ((desc = np->value->desc) == NULL) {
-		continue;
-	    }
-
-	    /* get value from command line, defaults file or map file. */
-	    value = np->value->value;
-	    if (value == NULL) {
-		/* no value has been set, so get the option default value. */
-		value = desc->defaultValue;
-		if (value == NULL) {
-		    continue;
-		}
-	    }
-
-	    if (desc->variable) {
-		switch (desc->type) {
-
-		case valVoid:
-		    break;
-
-		case valInt:
-		    {
-			int        *ptr = (int *)desc->variable;
-
-			*ptr = atoi(value);
-			break;
-		    }
-
-		case valReal:
-		    {
-			DFLOAT     *ptr = (DFLOAT *)desc->variable;
-
-			*ptr = atof(value);
-			break;
-		    }
-
-		case valBool:
-		    {
-			bool	*ptr = (bool *)desc->variable;
-
-			if (!strcasecmp(value, "yes")
-			    || !strcasecmp(value, "on")
-			    || !strcasecmp(value, "true"))
-			    *ptr = true;
-			else if (!strcasecmp(value, "no")
-				 || !strcasecmp(value, "off")
-				 || !strcasecmp(value, "false"))
-			    *ptr = false;
-			else {
-			    error("Invalid boolean value for %s - %s\n",
-				  desc->name, value);
-			}
-			break;
-		    }
-
-		case valIPos:
-		    {
-			ipos       *ptr = (ipos *)desc->variable;
-			char       *s;
-
-			s = strchr(value, ',');
-			if (!s) {
-			    error("Invalid coordinate pair for %s - %s\n",
-				  desc->name, value);
-			    break;
-			}
-			ptr->x = atoi(value);
-			ptr->y = atoi(++s);
-			break;
-		    }
-
-		case valString:
-		    {
-			char      **ptr = (char **)desc->variable;
-
-			*ptr = xp_strdup(value);
-			if (*ptr == NULL) {
-			    error("Not enough memory");
-			    exit(1);
-			}
-			break;
-		    }
-
-		case valSec:
-		    {
-			int		*ptr = (int *)desc->variable;
-
-			*ptr = (int)(atof(value) * FPS);
-			break;
-		    }
-
-		case valPerSec:
-		    {
-			DFLOAT	*ptr = (DFLOAT *)desc->variable;
-
-			*ptr = (DFLOAT)(atof(value) / FPS);
-			break;
-		    }
-		}
-	    }
+	    Option_parse_node(np);
 	}
     }
 
+    Options_hash_performance();
     Options_free();
 }
 
