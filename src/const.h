@@ -1,4 +1,4 @@
-/* $Id: const.h,v 3.4 1993/06/15 22:00:38 bjoerns Exp $
+/* $Id: const.h,v 3.5 1993/06/16 01:26:39 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -33,6 +33,11 @@
 #   define PI		3.14159265358979323846
 #else
 #   define	PI		M_PI
+#endif
+
+/* Not everyone has LINE_MAX either, *sigh* */
+#ifndef LINE_MAX
+#   define LINE_MAX 2048
 #endif
 
 #define RES		        128

@@ -1,4 +1,4 @@
-/* $Id: update.c,v 3.5 1993/06/14 08:54:04 bjoerns Exp $
+/* $Id: update.c,v 3.6 1993/06/16 01:26:46 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 3.5 1993/06/14 08:54:04 bjoerns Exp $";
+    "@(#)$Id: update.c,v 3.6 1993/06/16 01:26:46 bjoerns Exp $";
 #endif
 
 
@@ -163,7 +163,7 @@ void Update_objects(void)
 	    if ((World.fuel[i].fuel += fuel) >= MAX_STATION_FUEL) {
 		World.fuel[i].fuel = MAX_STATION_FUEL;
 	    }
-	    else if (World.fuel[i].last_change + frames_per_update < loops) {
+	    else if (World.fuel[i].last_change + frames_per_update > loops) {
 		/*
 		 * We don't send fuelstation info to the clients every frame
 		 * if it wouldn't change their display.

@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.4 1993/06/15 22:00:39 bjoerns Exp $
+/* $Id: default.c,v 3.5 1993/06/16 01:26:41 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,7 +21,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.4 1993/06/15 22:00:39 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.5 1993/06/16 01:26:41 bjoerns Exp $";
 #endif
 
 /*
@@ -29,9 +29,9 @@ static char sourceid[] =
  */
 #define GAME_FONT		"-*-times-*-*-*-*-18-*-*-*-*-*-iso8859-1"
 #define MESSAGE_FONT		"-*-times-*-*-*-*-14-*-*-*-*-*-iso8859-1"
-#define SCORE_LIST_FONT		"-*-fixed-*-*-*-*-*-*-*-*-c-80-iso8859-1"
-#define BUTTON_FONT		"-*-*-bold-o-*-*-14-*-*-*-*-90-iso8859-1"
-#define TEXT_FONT		"-*-*-bold-i-*-*-17-*-*-*-p-86-iso8859-1"
+#define SCORE_LIST_FONT		"-*-fixed-bold-*-*-*-13-*-*-*-c-*-iso8859-1"
+#define BUTTON_FONT		"-*-*-bold-o-*-*-14-*-*-*-*-*-iso8859-1"
+#define TEXT_FONT		"-*-*-bold-i-*-*-14-*-*-*-p-*-iso8859-1"
 
 
 static struct _keyResources
@@ -336,7 +336,7 @@ void Get_defaults(client_t *pl)
     else
 	strcpy(pl->messageFontName, MESSAGE_FONT);
 
-    if (str = XGetDefault(pl->disp, "xpilot", "scoreListfont"))
+    if (str = XGetDefault(pl->disp, "xpilot", "scoreListFont"))
 	strcpy(pl->scoreListFontName, str);
     else
 	strcpy(pl->scoreListFontName, SCORE_LIST_FONT);

@@ -1,4 +1,4 @@
-/* $Id: draw.h,v 3.3 1993/06/15 22:00:42 bjoerns Exp $
+/* $Id: draw.h,v 3.4 1993/06/16 01:26:42 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -58,19 +58,11 @@ typedef struct {			/* Defines wire-obj, i.e. ship */
 } wireobj;
 
 #define HavePlanes(d) (DisplayPlanes(d, DefaultScreen(d)) > 2)
-#define HaveColor(d)							       \
-    (DefaultVisual(d, DefaultScreen(d))->class == PseudoColor ||	       \
-     DefaultVisual(d, DefaultScreen(d))->class == GrayScale)
+#define HaveColor(d)							\
+    (DefaultVisual(d, DefaultScreen(d))->class == PseudoColor		\
+     || DefaultVisual(d, DefaultScreen(d))->class == GrayScale)
 
 #define FRAC(py)	    ((int)((py) * 1024.0/768.0))
-#define ShadowDrawString(pl, w, gc, x, y, str, fg, bg)			\
-{									\
-	if (BIT(pl->disp_type, DT_HAVE_COLOR)) {			\
-	    XSetForeground(pl->disp, gc, bg);				\
-	    XDrawString(pl->disp, w, gc, x+1, y+1, str, strlen(str));	\
-	}								\
-	XSetForeground(pl->disp, gc, fg);				\
-	XDrawString(pl->disp, w, gc, x-1, y-1, str, strlen(str));	\
-}
+
 
 #endif

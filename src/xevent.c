@@ -1,4 +1,4 @@
-/* $Id: xevent.c,v 3.2 1993/06/14 08:41:16 bjoerns Exp $
+/* $Id: xevent.c,v 3.3 1993/06/16 01:26:47 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -28,6 +28,7 @@ extern int		scoresChanged;
 extern setup_t		*Setup;
 
 static BITV_DECL(keyv, NUM_KEYS);
+
 
 static keys_t Lookup_key(KeySym ks, client_t *pl, bool reset)
 {

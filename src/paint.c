@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.9 1993/06/15 22:00:43 bjoerns Exp $
+/* $Id: paint.c,v 3.10 1993/06/16 01:26:44 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -24,6 +24,7 @@
 #include "const.h"
 #include "error.h"
 #include "draw.h"
+#include "xinit.h"
 #include "setup.h"
 #include "rules.h"
 #include "bit.h"
@@ -507,7 +508,7 @@ static void Paint_shots(client_t *pl)
 		str[1] = '\0';
 		XDrawString(pl->disp, pl->p_draw, pl->gc,
 			    x - XTextWidth(pl->gameFont, str, 1)/2,
-			    y + pl->gameFont->ascent - 2,
+			    y + SIZE - 1,
 			    str, 1);
 	    }
 	}
@@ -2264,7 +2265,7 @@ void Paint_score_start()
 	first = false;
 
     XClearWindow(pl->disp, pl->players);
-    ShadowDrawString(pl, pl->players, pl->gcp,
+    ShadowDrawString(pl->disp, pl->players, pl->gcp,
 	else
 	    strcpy(headingStr, "  ");
 		     pl->colors[WHITE].pixel,
@@ -2321,7 +2322,7 @@ void Paint_score_entry(int entry_num,
      */
     if (BIT(Setup->mode, TEAM_PLAY))
 	teamStr[0] = other->team + '0';
-    ShadowDrawString(pl, pl->players, pl->gcp,
+    ShadowDrawString(pl->disp, pl->players, pl->gcp,
     if (BIT(Setup->mode, LIMITED_LIVES))
 	sprintf(lifeStr, " %3d", other->life);
 		     pl->colors[WHITE].pixel,

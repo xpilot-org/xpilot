@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.8 1993/06/15 22:00:46 bjoerns Exp $
+/* $Id: xinit.c,v 3.9 1993/06/16 01:26:49 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,6 +18,7 @@
 #ifndef	apollo
 #    include <string.h>
 #endif
+#include <limits.h>
 
 #include "version.h"
 #include "icon.h"
@@ -28,7 +29,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.8 1993/06/15 22:00:46 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.9 1993/06/16 01:26:49 bjoerns Exp $";
 #endif
 
 /*
@@ -38,11 +39,13 @@ static XFontStruct	*font;
 static message_t	*MsgBlock;
 extern message_t	*Msg[];
 extern int		RadarHeight;
+int			ButtonHeight;
 
 Atom	ProtocolAtom, KillAtom;
 
 static char	*keyHelpList = NULL, *keyHelpDesc = NULL;
 static int	buttonColor, windowColor;
+static int	KeyDescOffset;
 
 #ifndef NO_ROTATING_DASHES
 char dashes[NUM_DASHES] = { 8, 4 };
@@ -51,6 +54,11 @@ char dashes[NUM_DASHES] = { 8, 4 };
 /* How far away objects should be placed from each other etc... */
 #define BORDER	10
 #define BTN_BORDER 4
+
+/* Information window dimensions */
+#define ABOUT_WINDOW_WIDTH	440
+#define ABOUT_WINDOW_HEIGHT	500
+
 
 static void createAboutWindow(client_t *pl);
 static void createHelpWindow(client_t *pl);
@@ -66,10 +74,8 @@ XFontStruct* Set_font(Display* dpy, GC gc, char* fontName)
     XFontStruct*	font;
 
     if ((font = XLoadQueryFont(dpy, fontName)) == NULL) {
-	XGCValues values;
-	XGetGCValues(dpy, gc, GCFont, &values);
-	font = XQueryFont(dpy, values.font);
-	error("Couldn't find font '%s'", fontName);
+	error("Couldn't find font '%s', using default font", fontName);
+	font = XQueryFont(dpy, XGContextFromGC(gc));
     } else
 	XSetFont(dpy, gc, font->fid);
 
@@ -179,7 +185,6 @@ int Init_window(client_t *pl)
     pl->scoreListFont = Set_font(pl->disp, pl->gcp, pl->scoreListFontName);
     pl->buttonFont = Set_font(pl->disp, pl->gcb, pl->buttonFontName);
     pl->textFont = Set_font(pl->disp, pl->gctxt, pl->textFontName);
-    pl->txtLineSpacing = pl->textFont->ascent + pl->textFont->descent + 3;
 
     XSetState(pl->disp, pl->gcr,
 	      WhitePixel(pl->disp, DefaultScreen(pl->disp)),
@@ -239,19 +244,36 @@ int Init_window(client_t *pl)
     pl->radar = XCreateSimpleWindow(pl->disp, pl->top, 0, 0,
 				    256, RadarHeight, 0, 0,
 				    pl->colors[BLACK].pixel);
-    pl->quit_b = XCreateSimpleWindow(pl->disp, pl->top, 0, RadarHeight+1,
-				     85, 22, 0, 0,
-				     pl->colors[buttonColor].pixel);
-    pl->about_b = XCreateSimpleWindow(pl->disp, pl->top, 86, RadarHeight+1,
-				     85, 22, 0, 0,
-				     pl->colors[buttonColor].pixel);
-    pl->help_b = XCreateSimpleWindow(pl->disp, pl->top, 172, RadarHeight+1,
-				     84, 22, 0, 0,
-				     pl->colors[buttonColor].pixel);
-    pl->players = XCreateSimpleWindow(pl->disp, pl->top, 0, RadarHeight+24,
-				      256, 746-RadarHeight, 0, 0,
-				      pl->colors[windowColor].pixel);
 
+    /* Create buttons */
+#define BUTTON_WIDTH	84
+    ButtonHeight
+	= pl->buttonFont->ascent + pl->buttonFont->descent + 2*BTN_BORDER;
+
+    pl->quit_b
+	= XCreateSimpleWindow(pl->disp, pl->top,
+			      1 + 0*BUTTON_WIDTH, RadarHeight+1,
+			      BUTTON_WIDTH, ButtonHeight, 0, 0,
+			      pl->colors[buttonColor].pixel);
+    pl->about_b
+	= XCreateSimpleWindow(pl->disp, pl->top,
+			      2 + 1*BUTTON_WIDTH, RadarHeight+1,
+			      BUTTON_WIDTH, ButtonHeight, 0, 0,
+			      pl->colors[buttonColor].pixel);
+    pl->help_b
+	= XCreateSimpleWindow(pl->disp, pl->top,
+			      3 + 2*BUTTON_WIDTH, RadarHeight+1,
+			      BUTTON_WIDTH, ButtonHeight, 0, 0,
+			      pl->colors[buttonColor].pixel);
+
+    /* Create score list window */
+    pl->players
+	= XCreateSimpleWindow(pl->disp, pl->top, 0, RadarHeight+ButtonHeight+2,
+			      256, 768 - (RadarHeight - ButtonHeight - 2),
+			      0, 0,
+			      pl->colors[windowColor].pixel);
+
+    /* Create information windows */
     createAboutWindow(pl);
     createHelpWindow(pl);
 
@@ -308,8 +330,8 @@ int Init_window(client_t *pl)
 	xsh.y = (DisplayHeight(pl->disp, DefaultScreen(pl->disp))
 		 - xsh.height) /2;
 
-	xclh.res_name = NULL;		/* NULL: Automatically uses Argv[0], */
-	xclh.res_class = "XPilot";	/* stripped of directory prefixes. */
+	xclh.res_name = NULL;	/* NULL: Automatically uses Argv[0], */
+	xclh.res_class = "XPilot"; /* stripped of directory prefixes. */
 
 	/*
 	 * Set the above properties.
@@ -351,7 +373,7 @@ int Init_window(client_t *pl)
 	    pl->s_radar = XCreatePixmap(pl->disp, pl->radar,
 					256, RadarHeight,
 					DefaultDepth(pl->disp,
-					DefaultScreen(pl->disp)));
+						     DefaultScreen(pl->disp)));
 	} else {
 	    pl->s_radar = pl->radar;
 	}
@@ -393,7 +415,7 @@ int Init_window(client_t *pl)
     pl->scroll_len = strlen(pl->scroll);
 #endif
 
-    XAutoRepeatOff(pl->disp);	    /* We don't want any autofire, yet! */
+    XAutoRepeatOff(pl->disp);	/* We don't want any autofire, yet! */
 
 
     /*
@@ -440,25 +462,77 @@ void Free_msgs(void)
 }
 
 
-void DrawShadowText(client_t *pl, Window w, GC gc, int x,
-		    int start_y, char *str, Pixel fg, Pixel bg)
+void ShadowDrawString(Display* dpy, Window w, GC gc,
+		      int x, int y, char* str, Pixel fg, Pixel bg)
 {
-    char line[256];
-    int i, y = start_y;
+    if (HaveColor(dpy)) {
+	XSetForeground(dpy, gc, bg);
+	XDrawString(dpy, w, gc, x+1, y+1, str, strlen(str));
+	x--; y--;
+    }
+    XSetForeground(dpy, gc, fg);
+    XDrawString(dpy, w, gc, x, y, str, strlen(str));
+}
+
+
+/*
+ * General text formatting routine,
+ * will wrap around if necessary at whitespaces.
+ */
+void DrawShadowText(Display* dpy, Window w, GC gc,
+		    int x_border, int y_start,
+		    char *str, Pixel fg, Pixel bg)
+{
+    XFontStruct*	font = XQueryFont(dpy, XGContextFromGC(gc));
+    int			y, x;
+    XWindowAttributes	wattr;
 
     if (str==NULL || *str=='\0')
 	return;
 
+    /* Get width of window */
+    XGetWindowAttributes(dpy, w, &wattr);
+
+    /* Start position */
+    x = x_border;
+    y = y_start + font->ascent;
+
     do {
+	char word[LINE_MAX];
+	int wordLen, i;
 
-	for (i=0; *str != '\0' && *str != '\n'; str++, i++)
-	    line[i] = *str;
-	line[i] = '\0';
+	for (i=0; *str && !isspace(*str) && i < LINE_MAX-1; str++, i++)
+	    word[i] = *str;
+	word[i] = '\0';
 
-	ShadowDrawString(pl, w, gc, x, y, line, fg, bg);
+	/* Word length in pixels */
+	wordLen = XTextWidth(font, word, i);
 
-	y += pl->txtLineSpacing;
-    } while (*(++str) != '\0');
+	/* We need a linebreak? */
+	if (x + wordLen > wattr.width - BORDER) {
+	    x = x_border;
+	    y += font->ascent + font->descent + 1;
+	}
+
+	/* Draw word and move cursor to point to after this word */
+	ShadowDrawString(dpy, w, gc, x, y, word, fg, bg);
+	x += wordLen;
+
+	/* Handle whitespace */
+	for (; isspace(*str); str++)
+	    switch (*str) {
+		/* New paragraph */
+	    case '\n':
+		x = x_border;
+		y += font->ascent + font->descent + 1;
+		break;
+
+		/* Just a space */
+	    default:
+		x += XTextWidth(font, " ", 1);
+		break;
+	    }
+    } while (*str != '\0');
 }
 
 
@@ -470,44 +544,44 @@ void Expose_about_window(client_t *pl)
 
     switch (pl->about_page) {
     case 0:
-	DrawShadowText(pl, pl->about_w, pl->gctxt,
-	BORDER, BORDER + pl->txtLineSpacing,
+	DrawShadowText(pl->disp, pl->about_w, pl->gctxt,
+	BORDER, BORDER,
 	"ABOUT XPILOT\n"
 	"\n"
-	"XPilot is still not a finished product, so please apology for\n"
-	"any bugs etc.  However, if you find any, we would greatly\n"
+	"XPilot is still not a finished product, so please apology for "
+	"any bugs etc.  However, if you find any, we would greatly "
 	"appreciate that you reported to us.\n"
 	"\n"
-	"New versions are continuously being developed, but at a random\n"
-	"rate.  Currently, this isn't very fast at all, mainly due to the\n"
+	"New versions are continuously being developed, but at a random "
+	"rate.  Currently, this isn't very fast at all, mainly due to the "
 	"mandatory work in conjunction with our studies (really!!).\n"
 	"\n"
 	"For more info, read the man pages for xpilot(6) and xpilots(6).\n"
-	"\n\n"
+	"\n"
 	"Good luck as a future xpilot,\n"
-	"Bjørn Stabell & Ken Ronny Schouten\n",
+	"Bjørn Stabell & Ken Ronny Schouten",
 	pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
 	break;
     case 1:
-	DrawShadowText(pl, pl->about_w, pl->gctxt,
-	BORDER, BORDER + pl->txtLineSpacing,
+	DrawShadowText(pl->disp, pl->about_w, pl->gctxt,
+	BORDER, BORDER,
 	"GAME OBJECTIVE\n"
 	"\n"
-	"The primary goal of the game is to collect points by\n"
+	"The primary goal of the game is to collect points by "
 	"destroying friends and cannons with your guns.\n"
 	"\n"
-	"Another important task is to refuel your ship. 	This is\n"
-	"vital because your engine, radar, guns and shields all\n"
-	"require fuel.  Some even work better the more fuel you\n"
+	"Another important task is to refuel your ship.  This is "
+	"vital because your engine, radar, guns and shields all "
+	"require fuel.  Some even work better the more fuel you "
 	"have aboard (mainly the radar).\n"
 	"\n"
-	"Scattered around the world you will find some stationary\n"
-	"objects resembling red triangles.  These are bonus items\n"
-	"that may help you in a multitude of ways; first, the most\n"
-	"normal item, is the fuel-packs labeled F, then there are\n"
-	"smart missiles labeled S, wide angle shots labeled W, and\n"
-	"lastly you may by lucky enough to find a cloaking device\n"
-	"labeled, you guessed it, C.\n",
+	"Scattered around the world you will find some stationary "
+	"objects resembling red triangles.  These are bonus items "
+	"that may help you in a multitude of ways; first, the most "
+	"normal item, is the fuel-packs labeled F, then there are "
+	"smart missiles labeled S, wide angle shots labeled W, and "
+	"lastly you may by lucky enough to find a cloaking device "
+	"labeled, you guessed it, C.",
 	pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
 	break;
     default:
@@ -519,10 +593,10 @@ void Expose_about_window(client_t *pl)
 
 static void createAboutWindow(client_t *pl)
 {
-    const int	windowWidth = 450,
+    const int	windowWidth = ABOUT_WINDOW_WIDTH,
     		buttonWindowHeight = 2*BTN_BORDER
 		    + pl->buttonFont->ascent + pl->buttonFont->descent,
-		windowHeight = 500;
+		windowHeight = ABOUT_WINDOW_HEIGHT;
     int		textWidth;
 
     pl->about_w
@@ -564,19 +638,34 @@ static void createAboutWindow(client_t *pl)
 
 static void createHelpWindow(client_t *pl)
 {
-    const int	windowWidth = 420,
-    		buttonWindowHeight = 2*BTN_BORDER
-		    + pl->buttonFont->ascent + pl->buttonFont->descent;
-    int windowHeight = 0;
+    const int buttonWindowHeight
+	= 2*BTN_BORDER + pl->buttonFont->ascent + pl->buttonFont->descent;
+    int windowWidth=0, windowHeight=0, maxKeyNameLen=0, maxKeyDescLen=0;
+
     char* Get_keyhelpstring(key_t);
 
     if (keyHelpList == NULL) {
-	int sizeList = 1, sizeDesc = 1, i = 0;
+	int	sizeList = 1, sizeDesc = 1, i = 0;
 
+	/*
+	 * Make sure the strings are empty and null terminated.
+	 */
+	keyHelpList = malloc(1);
+	keyHelpList[0] = '\0';
+	keyHelpDesc = malloc(1);
+	keyHelpDesc[0] = '\0';
+
+	/*
+	 * Build the key help string, and while we're at it find
+	 * the extent (physical :) of the text.
+	 */
 	for (i = 0; i < MAX_KEY_DEFS && pl->keyDefs[i].key; i++) {
+	    int len;
 	    char* str;
 
-	    /* Key name */
+	    /*
+	     * Key name
+	     */
 	    str = XKeysymToString(pl->keyDefs[i].keysym);
 	    sizeList += strlen(str) + 1;
 	    keyHelpList = realloc(keyHelpList, sizeList);
@@ -584,7 +673,14 @@ static void createHelpWindow(client_t *pl)
 	    keyHelpList[sizeList-2] = '\n';
 	    keyHelpList[sizeList-1] = '\0';
 
-	    /* Description of action invoked for this key */
+	    /* Store longest keysym name */
+	    len = XTextWidth(pl->textFont, str, strlen(str));
+	    if (len > maxKeyNameLen)
+		maxKeyNameLen = len;
+
+	    /*
+	     * Description of action invoked for this key
+	     */
 	    str = Get_keyhelpstring(pl->keyDefs[i].key);
 	    sizeDesc += strlen(str) + 1;
 	    keyHelpDesc = realloc(keyHelpDesc, sizeDesc);
@@ -592,11 +688,22 @@ static void createHelpWindow(client_t *pl)
 	    keyHelpDesc[sizeDesc-2] = '\n';
 	    keyHelpDesc[sizeDesc-1] = '\0';
 
-	    windowHeight += pl->txtLineSpacing;
+	    /* Store longest desc */
+	    len = XTextWidth(pl->textFont, str, strlen(str));
+	    if (len > maxKeyDescLen)
+		maxKeyDescLen = len;
+
+	    windowHeight += pl->textFont->ascent + pl->textFont->descent + 1;
 	}
     }
 
+    /*
+     * Now calculate window dimensions and the offset we need to
+     * put the description (the x coordinate it should begin on).
+     */
     windowHeight += buttonWindowHeight + 4 + 3*BORDER;
+    windowWidth = 4*BORDER + maxKeyNameLen + maxKeyDescLen;
+    KeyDescOffset = 3*BORDER + maxKeyNameLen;
 
     /*
      * Create main window.
@@ -629,13 +736,11 @@ void Expose_help_window(client_t *pl)
 {
     XClearWindow(pl->disp, pl->help_w);
 
-    DrawShadowText(pl, pl->help_w, pl->gctxt,
-		   BORDER, BORDER + pl->txtLineSpacing,
-		   keyHelpList,
+    DrawShadowText(pl->disp, pl->help_w, pl->gctxt,
+		   BORDER, BORDER, keyHelpList,
 		   pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
-    DrawShadowText(pl, pl->help_w, pl->gctxt,
-		   200, BORDER + pl->txtLineSpacing,
-		   keyHelpDesc,
+    DrawShadowText(pl->disp, pl->help_w, pl->gctxt,
+		   KeyDescOffset, BORDER, keyHelpDesc,
 		   pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
 }
 
@@ -643,40 +748,55 @@ void Expose_help_window(client_t *pl)
 void Expose_button_window(client_t *pl, int color, Window w)
 {
     if (BIT(pl->disp_type, DT_HAVE_COLOR)) {
+	XWindowAttributes	wattr;			/* Get window height */
+	XGetWindowAttributes(pl->disp, w, &wattr);	/* and width */
+
 	XSetForeground(pl->disp, pl->gcb, pl->colors[color].pixel);
-	XFillRectangle(pl->disp, w, pl->gcb, 0, 0, 256, 22);
+	XFillRectangle(pl->disp, w, pl->gcb, 0, 0, wattr.width, wattr.height);
 	XSetForeground(pl->disp, pl->gcb, pl->colors[WHITE].pixel);
     } else
 	XClearWindow(pl->disp, w);
 
     if (w == pl->quit_b)
-	ShadowDrawString(pl, w, pl->gcb, 24, 16, "QUIT", 
-			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
-    if (w == pl->about_b)
-	ShadowDrawString(pl, w, pl->gcb, 24, 16, "ABOUT", 
+	ShadowDrawString(pl->disp, w, pl->gcb,
+			 (BUTTON_WIDTH
+			  - XTextWidth(pl->buttonFont, "QUIT", 4)) / 2,
+			 BTN_BORDER + pl->buttonFont->ascent,
+			 "QUIT",
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
 
+    if (w == pl->about_b)
+	ShadowDrawString(pl->disp, w, pl->gcb,
+			 (BUTTON_WIDTH
+			  - XTextWidth(pl->buttonFont, "ABOUT", 5)) / 2,
+			 BTN_BORDER + pl->buttonFont->ascent,
+			 "ABOUT", 
+			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
     if (w == pl->about_close_b)
-	ShadowDrawString(pl, w, pl->gcb,
+	ShadowDrawString(pl->disp, w, pl->gcb,
 			 BTN_BORDER, pl->buttonFont->ascent + BTN_BORDER,
 			 "CLOSE",
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
     if (w == pl->about_next_b)
-	ShadowDrawString(pl, w, pl->gcb,
+	ShadowDrawString(pl->disp, w, pl->gcb,
 			 BTN_BORDER, pl->buttonFont->ascent + BTN_BORDER,
 			 "NEXT",
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
     if (w == pl->about_prev_b)
-	ShadowDrawString(pl, w, pl->gcb,
+	ShadowDrawString(pl->disp, w, pl->gcb,
 			 BTN_BORDER, pl->buttonFont->ascent + BTN_BORDER,
 			 "PREV",
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
 
     if (w == pl->help_b)
-	ShadowDrawString(pl, w, pl->gcb, 24, 16, "KEYS", 
+	ShadowDrawString(pl->disp, w, pl->gcb,
+			 (BUTTON_WIDTH
+			  - XTextWidth(pl->buttonFont, "KEYS", 4)) / 2,
+			 BTN_BORDER + pl->buttonFont->ascent,
+			 "KEYS",
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
     if (w == pl->help_close_b)
-	ShadowDrawString(pl, w, pl->gcb,
+	ShadowDrawString(pl->disp, w, pl->gcb,
 			 BTN_BORDER, pl->buttonFont->ascent + BTN_BORDER,
 			 "CLOSE",
 			 pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
@@ -753,6 +873,5 @@ int FatalError(Display *disp)
      * Quit(&client);
      * It's already a fatal I/O error, nothing to cleanup.
      */
-
     exit(0);
 }
