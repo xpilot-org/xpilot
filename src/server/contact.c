@@ -1,4 +1,4 @@
-/* $Id: contact.c,v 5.2 2001/05/07 15:23:28 bertg Exp $
+/* $Id: contact.c,v 5.3 2001/05/08 11:35:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -65,10 +65,6 @@
 
 char contact_version[] = VERSION;
 
-#ifndef	lint
-static char sourceid[] =
-    "@(#)$Id: contact.c,v 5.2 2001/05/07 15:23:28 bertg Exp $";
-#endif
 
 /*
  * Global variables

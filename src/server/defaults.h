@@ -1,4 +1,4 @@
-/* $Id: defaults.h,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: defaults.h,v 5.1 2001/05/08 11:35:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -21,8 +21,6 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
-
-/* $NCDId: @(#)defaults.h,v 1.1 1992/09/10 03:26:12 mellon Exp $ */
 
 #ifndef DEFAULTS_H
 #define DEFAULTS_H

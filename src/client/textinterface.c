@@ -1,4 +1,4 @@
-/* $Id: textinterface.c,v 5.3 2001/05/07 15:23:27 bertg Exp $
+/* $Id: textinterface.c,v 5.4 2001/05/08 11:35:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -61,10 +61,6 @@
 #include "commonproto.h"
 
 
-#ifndef	lint
-static char sourceid[] =
-    "@(#)$Id: textinterface.c,v 5.3 2001/05/07 15:23:27 bertg Exp $";
-#endif
 
 
 #define MAX_LINE	MSG_LEN	/* should not be smaller than MSG_LEN */

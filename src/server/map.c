@@ -1,4 +1,4 @@
-/* $Id: map.c,v 5.3 2001/05/07 17:04:18 bertg Exp $
+/* $Id: map.c,v 5.4 2001/05/08 11:35:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -53,10 +53,6 @@ char map_version[] = VERSION;
 
 #define GRAV_RANGE  10
 
-#ifndef	lint
-static char sourceid[] =
-    "@(#)$Id: map.c,v 5.3 2001/05/07 17:04:18 bertg Exp $";
-#endif
 
 
 /*

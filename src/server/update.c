@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.1 2001/05/07 16:35:23 bertg Exp $
+/* $Id: update.c,v 5.2 2001/05/08 11:35:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -50,10 +50,6 @@ extern unsigned SPACE_BLOCKS;
 
 char update_version[] = VERSION;
 
-#ifndef	lint
-static char sourceid[] =
-    "@(#)$Id: update.c,v 5.1 2001/05/07 16:35:23 bertg Exp $";
-#endif
 
 
 #define update_object_speed(o_)						\

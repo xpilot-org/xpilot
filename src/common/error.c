@@ -1,4 +1,4 @@
-/* $Id: error.c,v 5.2 2001/05/07 15:23:28 bertg Exp $
+/* $Id: error.c,v 5.3 2001/05/08 11:35:29 bertg Exp $
  *
  * Adapted from 'The UNIX Programming Environment' by Kernighan & Pike
  * and an example from the manualpage for vprintf by
@@ -8,10 +8,6 @@
  * Windows mods and memory leak detection by Dick Balaska <dick@xpilot.org>.
  */
 
-#ifndef	lint
-static char sourceid[] =
-    "@(#)$Id: error.c,v 5.2 2001/05/07 15:23:28 bertg Exp $";
-#endif
 
 #include <stdlib.h>
 #include <stdio.h>

@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 5.2 2001/05/07 16:35:23 bertg Exp $
+/* $Id: robot.c,v 5.3 2001/05/08 11:35:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -59,10 +59,6 @@
 
 char robot_version[] = VERSION;
 
-#ifndef	lint
-static char sourceid[] =
-    "@(#)robot.c,v 1.3 1992/06/26 15:25:46 bjoerns Exp";
-#endif
 
 /*
  * Array of different robots.

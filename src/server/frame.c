@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.3 2001/05/07 16:35:23 bertg Exp $
+/* $Id: frame.c,v 5.4 2001/05/08 11:35:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -54,10 +54,6 @@
 
 char frame_version[] = VERSION;
 
-#ifndef	lint
-static char sourceid[] =
-    "@(#)$Id: frame.c,v 5.3 2001/05/07 16:35:23 bertg Exp $";
-#endif
 
 
 /*

@@ -1,4 +1,4 @@
-/* $Id: socklib.c,v 5.2 2001/05/07 15:23:28 bertg Exp $
+/* $Id: socklib.c,v 5.3 2001/05/08 11:35:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -98,10 +98,6 @@
 # define timerclear(tvp)   ((tvp)->tv_sec = (tvp)->tv_usec = 0)
 #endif
 
-#ifndef lint
-static char sourceid[] =
-    "@(#)$Id: socklib.c,v 5.2 2001/05/07 15:23:28 bertg Exp $";
-#endif
 
 
 #define SOCK_GETHOST_TIMEOUT	6

@@ -1,4 +1,4 @@
-/* $Id: talk.c,v 5.1 2001/05/07 15:23:27 bertg Exp $
+/* $Id: talk.c,v 5.2 2001/05/08 11:35:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -50,10 +50,6 @@
 
 char talk_version[] = VERSION;
 
-#ifndef	lint
-static char sourceid[] =
-    "@(#)$Id: talk.c,v 5.1 2001/05/07 15:23:27 bertg Exp $";
-#endif
 
 /* avoid trouble with Atoms and 64 bit archs */
 typedef CARD32  Atom32;

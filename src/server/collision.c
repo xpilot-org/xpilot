@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.2 2001/05/07 17:04:18 bertg Exp $
+/* $Id: collision.c,v 5.3 2001/05/08 11:35:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -52,10 +52,6 @@
 
 char collision_version[] = VERSION;
 
-#ifndef	lint
-static char sourceid[] =
-    "@(#)$Id: collision.c,v 5.2 2001/05/07 17:04:18 bertg Exp $";
-#endif
 
 #if 0
 /* this macro doesn't work for edgewrap: */

@@ -1,4 +1,4 @@
-/* $Id: default.c,v 5.8 2001/05/07 16:35:23 bertg Exp $
+/* $Id: default.c,v 5.9 2001/05/08 11:35:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -71,10 +71,6 @@
 char default_version[] = VERSION;
 
 
-#ifndef	lint
-static char sourceid[] =
-    "@(#)$Id: default.c,v 5.8 2001/05/07 16:35:23 bertg Exp $";
-#endif
 
 #define DISPLAY_ENV	"DISPLAY"
 #define DISPLAY_DEF	":0.0"

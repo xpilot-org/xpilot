@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.2 2001/05/08 09:55:43 bertg Exp $
+/* $Id: shot.c,v 5.3 2001/05/08 11:35:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -49,10 +49,6 @@
 
 char shot_version[] = VERSION;
 
-#ifndef	lint
-static char sourceid[] =
-    "@(#)$Id: shot.c,v 5.2 2001/05/08 09:55:43 bertg Exp $";
-#endif
 
 #define MISSILE_POWER_SPEED_FACT	0.25
 #define MISSILE_POWER_TURNSPEED_FACT	0.75

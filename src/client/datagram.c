@@ -1,4 +1,4 @@
-/* $Id: datagram.c,v 5.0 2001/04/07 20:00:58 dik Exp $
+/* $Id: datagram.c,v 5.1 2001/05/08 11:35:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -47,10 +47,6 @@
 #include "datagram.h"
 #include "portability.h"
 
-#ifndef	lint
-static char sourceid[] =
-    "@(#)$Id: datagram.c,v 5.0 2001/04/07 20:00:58 dik Exp $";
-#endif
 
 
 int			dgram_one_socket = 0;

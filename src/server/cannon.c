@@ -1,4 +1,4 @@
-/* $Id: cannon.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: cannon.c,v 5.1 2001/05/08 11:35:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -52,10 +52,6 @@
 
 char cannon_version[] = VERSION;
 
-#ifndef	lint
-static char sourceid[] =
-    "@(#)$Id: cannon.c,v 5.0 2001/04/07 20:01:00 dik Exp $";
-#endif
 
 #ifdef	SOUND
 #define IFSOUND(__x)	__x

@@ -28,10 +28,6 @@
 
 #include "types.h"
 
-#ifndef	lint
-static char sourceid[] =
-    "@(#)$Id: usleep.c,v 5.1 2001/04/24 13:51:06 bertg Exp $";
-#endif
 
 int micro_delay(unsigned usec);
 

@@ -1,4 +1,4 @@
-/* $Id: strcasecmp.c,v 5.0 2001/04/07 20:00:59 dik Exp $
+/* $Id: strcasecmp.c,v 5.1 2001/05/08 11:35:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -26,10 +26,6 @@
 #include <stdio.h>
 #include <ctype.h>
 
-#ifndef	lint
-static char sourceid[] =
-    "@(#)$Id: strcasecmp.c,v 5.0 2001/04/07 20:00:59 dik Exp $";
-#endif
 
 /*
  * By Ian Malcom Brown.
