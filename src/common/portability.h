@@ -1,4 +1,4 @@
-/* $Id: portability.h,v 5.3 2002/01/13 16:18:20 bertg Exp $
+/* $Id: portability.h,v 5.4 2002/01/27 12:41:15 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -124,7 +124,7 @@ extern int is_this_windows(void);
  * Round to nearest integer.
  */
 #ifdef _WINDOWS
-double rint(double x)
+double rint(double x);
 #endif
 
 
