@@ -1,4 +1,4 @@
-/* $Id: client.c,v 5.10 2001/11/29 19:14:03 kimiko Exp $
+/* $Id: client.c,v 5.11 2001/11/29 21:57:21 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1226,7 +1226,7 @@ int Handle_score_object(DFLOAT score, int x, int y, char *msg)
 
     /* Initialize sobj->hud_msg (is shown on the HUD) */
     if (msg[0] != '\0') {
-	if (showScoreDecimals > 0) {
+	if (showScoreDecimals > 0 && version >= 0x4500) {
 	    sprintf(sobj->hud_msg, "%s %.*f", msg, showScoreDecimals, score);
 	}
 	else {
@@ -1239,7 +1239,7 @@ int Handle_score_object(DFLOAT score, int x, int y, char *msg)
 	sobj->hud_msg_len = 0;
 
     /* Initialize sobj->msg data (is shown on game area) */
-    if (showScoreDecimals > 0) {
+    if (showScoreDecimals > 0 && version >= 0x4500) {
 	sprintf(sobj->msg, "%.*f", showScoreDecimals, score);
     }
     else {

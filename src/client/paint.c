@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 5.5 2001/11/29 16:00:10 bertg Exp $
+/* $Id: paint.c,v 5.6 2001/11/29 21:57:21 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -538,7 +538,7 @@ void Paint_score_entry(int entry_num,
 	if (BIT(Setup->mode, LIMITED_LIVES))
 	    sprintf(lifeStr, " %3d", other->life);
 
-	if (showScoreDecimals > 0) {
+	if (showScoreDecimals > 0 && version >= 0x4500) {
 	    sprintf(scoreStr, "%*.*f",
 		    8 - showScoreDecimals, showScoreDecimals,
 		    other->score);
