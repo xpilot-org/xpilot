@@ -176,12 +176,14 @@
 ..\guiobjects.c : \
 	"..\..\common\astershape.h"\
 	"..\..\common\bit.h"\
+	"..\..\common\commonproto.h"\
 	"..\..\common\config.h"\
 	"..\..\common\const.h"\
 	"..\..\common\draw.h"\
 	"..\..\common\item.h"\
 	"..\..\common\keys.h"\
 	"..\..\common\NT\winX.h"\
+	"..\..\common\pack.h"\
 	"..\..\common\portability.h"\
 	"..\..\common\rules.h"\
 	"..\..\common\setup.h"\
@@ -354,6 +356,7 @@
 	"..\client.h"\
 	"..\gfx2d.h"\
 	"..\gfx3d.h"\
+	"..\guimap.h"\
 	"..\guiobjects.h"\
 	"..\paint.h"\
 	"..\paintdata.h"\
@@ -394,20 +397,20 @@
 	
 
 ..\record.c : \
+	"..\..\common\commonproto.h"\
+	"..\..\common\config.h"\
+	"..\..\common\const.h"\
+	"..\..\common\draw.h"\
+	"..\..\common\item.h"\
 	"..\..\common\NT\winX.h"\
 	"..\..\common\NT\winX_.h"\
-	"..\version.h"
-	"..\config.h"
-	"..\error.h"
-	"..\const.h"
-	"..\client.h"
-	"..\paint.h"
-	"..\setup.h"
-	"..\record.h"
-	"..\recordfmt.h"
-	"..\xpmread.h"
-	"..\commonproto.h"
-	"..\xinit.h"
+	"..\..\common\setup.h"\
+	"..\client.h"\
+	"..\paint.h"\
+	"..\record.h"\
+	"..\recordfmt.h"\
+	"..\xinit.h"\
+	"..\xpmread.h"\
 	"c:\program files\microsoft visual studio\vc98\include\basetsd.h"\
 	
 
@@ -816,6 +819,8 @@
 	
 
 ..\..\common\NT\winX11.c : \
+	"..\..\common\const.h"\
+	"..\..\common\draw.h"\
 	"..\..\common\NT\winX.h"\
 	"..\..\common\NT\winX_.h"\
 	".\winClient.h"\
