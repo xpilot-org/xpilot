@@ -1,4 +1,4 @@
-/* $Id: map.h,v 1.10 1993/03/31 12:47:34 kenrsc Exp $
+/* $Id: map.h,v 1.11 1993/04/01 18:17:39 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -77,7 +77,7 @@ typedef struct {
 
 typedef struct {
     ipos	pos;
-    double	force;
+    float	force;
 } grav_t;
 
 typedef struct {

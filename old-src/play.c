@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.18 1993/03/31 12:47:36 kenrsc Exp $
+/* $Id: play.c,v 1.19 1993/04/01 18:17:46 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.18 1993/03/31 12:47:36 kenrsc Exp $";
+    "@(#)$Id: play.c,v 1.19 1993/04/01 18:17:46 bjoerns Exp $";
 #endif
 
 
@@ -31,10 +31,10 @@ void Thrust(int ind)
     player *pl = Players[ind];
     object *spark;
     int dir, num_sparks, the_color, alt_thrust;
-    double the_mass;
+    float the_mass;
     const int spread = RES*0.3;
     const int spreadoffset = spread/2;
-    double x, y;
+    float x, y;
 
 
     pl = Players[ind];
@@ -130,15 +130,15 @@ void Recoil(object *ship, object *shot)
 /* Calculates the effect of a collision between to objects */
 void Delta_mv(object *ship, object *obj)
 {
-    double	dvx, dvy;
+    float	dvx, dvy;
     int		ship_theta, obj_theta;
-    double	dm;
+    float	dm;
 
 
-/*    dvx = ABS(obj->vel.x - ship->vel.x);
-    dvy = ABS(obj->vel.y - ship->vel.y);*/
-    dvx = obj->vel.x - ship->vel.x;
-    dvy = obj->vel.y - ship->vel.y;
+    dvx = ABS(obj->vel.x - ship->vel.x);
+    dvy = ABS(obj->vel.y - ship->vel.y);
+/*    dvx = obj->vel.x - ship->vel.x;
+    dvy = obj->vel.y - ship->vel.y;*/
     ship_theta = findDir(ship->vel.x, ship->vel.y);
     obj_theta = findDir(obj->vel.x, obj->vel.y);
 
@@ -153,7 +153,7 @@ void Delta_mv(object *ship, object *obj)
 
 void Obj_repel(object *obj1, object *obj2, int repel_dist)
 {
-    double xd, yd, force, dm;
+    float xd, yd, force, dm;
     int obj_theta;
  
     xd = obj2->pos.x - obj1->pos.x;
@@ -223,7 +223,7 @@ void Place_item(int type, player *pl)
 {
     object *item;
     int x, y;
-    double vx, vy;
+    float vx, vy;
     bool grav;
 
 
@@ -377,7 +377,7 @@ void Place_mine(int ind)
 }
 
 
-void Place_moving_mine(int ind, double vx, double vy)
+void Place_moving_mine(int ind, float vx, float vy)
 {
     object *mine;
     player *pl = Players[ind];
@@ -455,7 +455,7 @@ void Cannon_fire(int ind)
 }
 
 
-void Make_ball(int id, double x, double y, bool grav, int treasure)
+void Make_ball(int id, float x, float y, bool grav, int treasure)
 {
   object *ball;
   
@@ -479,6 +479,7 @@ void Make_ball(int id, double x, double y, bool grav, int treasure)
   ball->treasure = treasure;
   NumObjs++;
 }
+
 
 void Punish_team(int ind, int treasureNum)
 {
@@ -749,12 +750,12 @@ void Delete_shot(int ind)
 		 * be towards the center of the map, but add just a bit
 		 * of randomness so that it doesn't get boring...
 		 */
-	heat->vel.x = ((double)(World.x * BLOCK_SZ / 2 - xh)
+	heat->vel.x = ((float)(World.x * BLOCK_SZ / 2 - xh)
 			 / (World.x * BLOCK_SZ / 2)
 			 * SMART_SHOT_MAX_SPEED);
  	  + ((rand() >> 2) % (int)(SMART_SHOT_MAX_SPEED / 6)
 	     - SMART_SHOT_MAX_SPEED / 12);
-	heat->vel.y = ((double)(World.y * BLOCK_SZ / 2 - yh)
+	heat->vel.y = ((float)(World.y * BLOCK_SZ / 2 - yh)
 			 / (World.y * BLOCK_SZ / 2)
 			 * SMART_SHOT_MAX_SPEED);
 	  + ((rand() >> 2) % (int)(SMART_SHOT_MAX_SPEED / 6)
@@ -836,7 +837,7 @@ void Move_ball(int ind)
     object		*ball = Obj[ind];
     player		*pl = Players[ GetInd[ball->id] ];
     vector		F;
-    const double	k = 10.0, l0 = BALL_STRING_LENGTH, a = 0.01,
+    const float	k = 10.0, l0 = BALL_STRING_LENGTH, a = 0.01,
     			l = LENGTH(pl->pos.x - ball->pos.x, 
 				   pl->pos.y - ball->pos.y),
     			c = k * (1.0 - l0 / l)
@@ -860,10 +861,10 @@ void Move_smart_shot(int ind)
     object *shot = Obj[ind];
     player *pl;
     int	   angle, theta;
-    double min;
-    double acc;
-    double x_dif = 0.0;
-    double y_dif = 0.0;
+    float min;
+    float acc;
+    float x_dif = 0.0;
+    float y_dif = 0.0;
 
 
     if (shot->type == OBJ_TORPEDO) {
@@ -907,7 +908,7 @@ void Move_smart_shot(int ind)
                 || (min < HEAT_MID_RANGE
                     && shot->count > HEAT_MID_TIMEOUT + HEAT_MID_ERROR)
                 || shot->count > HEAT_WIDE_TIMEOUT + HEAT_WIDE_ERROR) {   
-                double l;
+                float l;
                 int i;
 
                 min = HEAT_RANGE * (shot->count/HEAT_CLOSE_TIMEOUT);
@@ -977,7 +978,7 @@ void Move_smart_shot(int ind)
 		    pl->pos.y + y_dif - (shot->pos.y));
 
     {
-	double x, y, vx, vy;
+	float x, y, vx, vy;
 	int i, xi, yi, j, freemax, k, foundw;
 	static struct {
 	    int dx, dy;
@@ -1286,7 +1287,7 @@ void Tank_handle_detach(player *pl)
  * Functions for explosions.
  */
 
-void Explode_object(double x, double y,
+void Explode_object(float x, float y,
 		    int real_dir, int spread, int intensity)
 {
     object *debris;

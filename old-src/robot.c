@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 1.11 1993/03/28 18:10:57 bjoerns Exp $
+/* $Id: robot.c,v 1.12 1993/04/01 18:17:51 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -961,7 +961,7 @@ void Update_robots(void)
 {
     player     *pl, *ship;
     object     *shot;
-    double      distance, mine_dist, item_dist, ship_dist,
+    float      distance, mine_dist, item_dist, ship_dist,
     		enemy_dist, cannon_dist, fuel_dist;
     int         i, j, mine_i, item_i, ship_i,
                 enemy_i, cannon_i, fuel_i;
@@ -1059,7 +1059,7 @@ void Update_robots(void)
 				  - pl->vel.y * ROB_LOOK_AH);
 
 		{
-		    double      tdist;
+		    float      tdist;
 
 		    if ((tdist = LENGTH(dx, dy)) < distance)
 			distance = tdist;

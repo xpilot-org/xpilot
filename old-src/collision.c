@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.16 1993/03/31 12:47:27 kenrsc Exp $
+/* $Id: collision.c,v 1.17 1993/04/01 18:17:24 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,12 +17,12 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.16 1993/03/31 12:47:27 kenrsc Exp $";
+    "@(#)$Id: collision.c,v 1.17 1993/04/01 18:17:24 bjoerns Exp $";
 #endif
 
-#define in_range(o1, o2, r)	( \
-    (ABS((o1)->pos.x-(o2)->pos.x)<(r) && ABS((o1)->pos.y-(o2)->pos.y)<(r)) \
-				 ? true : false)
+#define in_range(o1, o2, r)	\
+    (ABS((o1)->intpos.x-(o2)->intpos.x)<(r) && \
+     ABS((o1)->intpos.y-(o2)->intpos.y)<(r)) \
 
 
 extern long KILLING_SHOTS;
@@ -32,6 +32,9 @@ static void WallCollide(object *obj, int x, int y,
 			int count, int max, int axis);
 static bool Landing(int ind, int point, int blockdir);
 static int Rate(int winner, int looser);
+static void ObjectCollision(void);
+static void PlayerCollision(void);
+static void PlayerObjectCollision(int ind);
 
 
 
@@ -48,10 +51,28 @@ static int Rate(int winner, int loser)
 
 void Check_collision(void)
 {
-    int		i, j, x, y, killer, range, sc, t;
-    player	*pl;
-    int		xd, yd;
-    char	*type;
+    object *obj;
+    int i;
+    player *pl;
+
+    for (i=0; i<NumObjs; i++) {
+	obj = Obj[i];
+	obj->intpos.x = obj->pos.x;
+	obj->intpos.y = obj->pos.y;
+    }
+    for (i=0; i<NumPlayers; i++) {
+	pl = Players[i];
+	pl->intpos.x = pl->pos.x;
+	pl->intpos.y = pl->pos.y;
+    }
+    ObjectCollision();
+    PlayerCollision();
+}
+
+
+static void ObjectCollision(void)
+{
+    int		i, x, y, t;
 
 
     /* Shot - wall, and out of bounds */
@@ -117,10 +138,17 @@ void Check_collision(void)
 	    }
 	}
     }
+}
 
-    /*
-     * Collision detection.
-     */
+
+static void PlayerCollision(void)
+{
+    int		i, j, x, y, sc, t;
+    player	*pl;
+    int		xd, yd;
+
+
+    /* Player - player, checkpoint, treasure, object and wall */
     for (i=0; i<NumPlayers; i++) {
 	pl = Players[i];
 	if (!BIT(pl->status, PLAYING) || BIT(pl->status, GAME_OVER))
@@ -251,225 +279,7 @@ void Check_collision(void)
 	    }
 	}
   
-	/*
-	 * Collision between a player and an object.
-	 */
-	for (j=0; j<NumObjs; j++) {
-	    if (BIT(pl->status, KILLED))
-		break;
-	    if (Obj[j]->life <= 0)
-	        continue;
- 
-            switch (Obj[j]->type) {
-            case OBJ_TORPEDO:
-                if (pl->id == Obj[j]->id && Obj[j]->info < 8)
-                    continue;
-                else
-                    range = SHIP_SZ + TORPEDO_RANGE;
-                break;
-            case OBJ_SMART_SHOT:
-            case OBJ_HEAT_SHOT:
-                range = SHIP_SZ + MISSILE_RANGE;
-                break;
-            case OBJ_MINE:
-                range = SHIP_SZ + MINE_RANGE;
-                break;
-            default:
-                range = SHIP_SZ;
-                break;
-            }
-            
-
-	    if (!in_range((object *)pl, Obj[j], range))
-		continue;
-
-	    if ((Obj[j]->type == OBJ_SPARK && Obj[j]->id == pl->id)
-		|| (Obj[j]->type == OBJ_MINE && (Obj[j]->id != -1)
-		    && (Obj[j]->id == pl->id || TEAM(GetInd[Obj[j]->id], i))))
-		continue;
-
-	    if (Obj[j]->id != -1
-		&& TEAM(i, GetInd[Obj[j]->id])
-		&& pl->id != Obj[j]->id)
-		continue;
-	    else
-		Obj[j]->life = 0;
-	    
-	    Delta_mv((object *)pl, (object *)Obj[j]);
-
-	    /*
-	     * Object collision.
-	     */
-	    switch (Obj[j]->type) {
-	    case OBJ_WIDEANGLE_SHOT:
-		pl->extra_shots++;
-		break;
-	    case OBJ_BALL_PACK:
-		if (!BIT(pl->have, OBJ_BALL)) {
-		    SET_BIT(pl->have, OBJ_BALL);
-		    Make_ball(pl->id, pl->pos.x, pl->pos.y-BALL_STRING_LENGTH,
-			      true, -1);
-		}
-		break;
-	    case OBJ_ECM:
-		pl->ecms++;
-		break;
-	    case OBJ_SENSOR_PACK:
-		pl->sensors++;
-		pl->updateVisibility = 1;
-		break;
-	    case OBJ_AFTER_BURNER:
-		SET_BIT(pl->have, OBJ_AFTER_BURNER);
-		if (++pl->after_burners > MAX_AFTER_BURNER)
-		    pl->after_burners = MAX_AFTER_BURNER;
-		break;
-	    case OBJ_REAR_SHOT:
-		SET_BIT(pl->have, OBJ_REAR_SHOT);
-		pl->rear_shots++;
-		break;
-	    case OBJ_SMART_SHOT_PACK:
-		pl->missiles += 4;
-		break;
-	    case OBJ_CLOAKING_DEVICE:
-		SET_BIT(pl->have, OBJ_CLOAKING_DEVICE);
-		pl->cloaks++;
-		pl->updateVisibility = 1;
-		break;
-	    case OBJ_ENERGY_PACK:
-		Add_fuel(&(pl->fuel), ENERGY_PACK_FUEL);
-		pl->fuel.count = FUEL_NOTIFY;
-		break;
-	    case OBJ_MINE_PACK:
-		pl->mines += 1 + (rand()&1);
-		break;
-	    case OBJ_TANK: {
-		int c = pl->fuel.current;
-
-		if (pl->fuel.num_tanks < MAX_TANKS) {
-		    /*
-		     * Set a new, empty tank in the list.
-		     * update max-fuel
-		     */
-		    int no = ++(pl->fuel.num_tanks);
-
-		    SET_BIT(pl->have, OBJ_TANK);
-		    pl->fuel.current = no;
-		    pl->fuel.max += TANK_CAP(no);
-		    pl->fuel.tank[no] = 0;
-		    pl->emptymass += TANK_MASS;
-		}
-		Add_fuel(&(pl->fuel), TANK_FUEL(pl->fuel.current));
-		pl->fuel.count = FUEL_NOTIFY;
-		pl->fuel.current = c;
-		break;
-	    }
-	    case OBJ_MINE:
-		if (Obj[j]->id == -1)
-		    sprintf(msg, "%s hit a %smine.",
-			    pl->name, Obj[j]->status ? "moving " : "");
-		else {
-		    sprintf(msg, "%s hit mine %s by %s.", pl->name,
-			    Obj[j]->status ? "thrown" : "dropped",
-			    Players[killer=GetInd[Obj[j]->id]]->name);
-		    sc = Rate(Players[killer]->score, pl->score) / 6;
-		    SCORE(killer, sc);
-		    SCORE(i, -sc);
-		}
-		Set_message(msg);
-		break;
-	    default:
-		break;
-	    }
-
-	    if (!BIT(Obj[j]->type, KILLING_SHOTS))
-		continue;
-
-	    type = NULL;
-
-	    if (BIT(pl->used, OBJ_SHIELD)) {
-		switch (Obj[j]->type) {
-
-		case OBJ_TORPEDO:
-		    type = "torpedo";
-		case OBJ_HEAT_SHOT:
-		    if (!type) type = "heat shot";
-		case OBJ_SMART_SHOT:
-		    if (!type) type = "smart shot";
-
-		    if (Obj[j]->id == -1)
-			sprintf(msg, "%s ate a %s.", pl->name, type);
-		    else
-			sprintf(msg, "%s ate a %s from %s.", pl->name, type,
-				Players[ killer=GetInd[Obj[j]->id] ]->name);
-
-		    Add_fuel(&(pl->fuel), ED_SMART_SHOT_HIT);
-		    pl->forceVisible += 2;
-		    Set_message(msg);
-		    break;
-
-		case OBJ_SHOT:
-		case OBJ_CANNON_SHOT:
-		    Add_fuel(&(pl->fuel), ED_SHOT_HIT);
-		    pl->forceVisible += 1;
-		    break;
-
-		default:
-		    printf("You were hit by what?\n");
-		    break;
-		}
-	    } else {
-                switch (Obj[j]->type) {
-		case OBJ_TORPEDO:
-		    Add_fuel(&(pl->fuel),ED_SMART_SHOT_HIT);
-		    if (rand()&3)
-			break;
-		case OBJ_SHOT:
-		case OBJ_SMART_SHOT:
-		case OBJ_HEAT_SHOT:
-		    sprintf(msg, "%s was shot down by %s.", pl->name,
-			    Players[killer=Obj[j]->id == -1
-				    ? i :GetInd[Obj[j]->id]]->name);
-		    SET_BIT(pl->status, KILLED);
-
-		    if (killer == i) {
-			strcat(msg, " How strange!");
-			SCORE(i, PTS_PR_PL_SHOT);
-		    } else {
-			sc = Rate(Players[killer]->score, pl->score);
-			SCORE(killer, sc);
-			SCORE(i, -sc);
-		    }
-		    Set_message(msg);
- 
-		    if (pl->robot_mode != RM_NOT_ROBOT
-			&& killer != i
-			&& rand()%100 < Players[killer]->score-pl->score) {
-			    /* Give fuel for offensive */
-			pl->fuel.sum = MAX_PLAYER_FUEL;
- 
-			if (pl->robot_lock != LOCK_PLAYER
-			    || pl->robot_lock_id != Players[killer]->id) {
-			    sprintf(msg, "%s declares war on %s.",
-				    pl->name, Players[killer]->name);
-			    pl->robot_lock_id = Players[killer]->id;
-			    pl->robot_lock = LOCK_PLAYER;
-			    Set_message(msg);
-			}
-		    }
-		    break;
-		case OBJ_CANNON_SHOT:
-		    SET_BIT(pl->status, KILLED);
-
-		    sprintf(msg, "%s was hit by cannonfire.", pl->name);
-		    Set_message(msg);
-		    SCORE(i, -Rate(CANNON_RATING, pl->score)/4);
-		    break;
-		default:
-		    break;
-                }
-            }
-	}
-
+	PlayerObjectCollision(i);
 
 	/* Player - wall */
 	if (!(BIT(pl->used, OBJ_TRAINER) || BIT(pl->status, KILLED))) {
@@ -599,8 +409,8 @@ void Check_collision(void)
 				[World.cannon[t].pos.x]
 				    [World.cannon[t].pos.y] = SPACE;
 			    World.cannon[t].active = false;
-			    Explode_object((double)(x*BLOCK_SZ),
-					   (double)(y*BLOCK_SZ),
+			    Explode_object((float)(x*BLOCK_SZ),
+					   (float)(y*BLOCK_SZ),
 					   World.cannon[t].dir, RES*0.4,
 					   120);
 			}
@@ -641,6 +451,240 @@ void Check_collision(void)
 		Pick_startpos(i);
 	    }
 	}
+    }
+}
+
+
+static void PlayerObjectCollision(int i)
+{
+    int		j, killer, range, sc;
+    player	*pl;
+    char	*type;
+    object	*obj;
+
+
+    /*
+     * Collision between a player and an object.
+     */
+    pl = Players[i]; 
+    if (BIT(pl->status, PLAYING|GAME_OVER|KILLED) != PLAYING)
+	return;
+
+    for (j=0; j<NumObjs; j++) {
+	obj = Obj[j];
+	if (obj->life <= 0)
+	    continue;
+
+	if (BIT(obj->type, OBJ_TORPEDO|OBJ_SMART_SHOT|OBJ_HEAT_SHOT|OBJ_MINE))
+	    switch (obj->type) {
+	    case OBJ_TORPEDO:
+		if (pl->id == obj->id && obj->info < 8)
+		    continue;
+		else
+		    range = SHIP_SZ + TORPEDO_RANGE;
+		break;
+	    case OBJ_SMART_SHOT:
+	    case OBJ_HEAT_SHOT:
+		range = SHIP_SZ + MISSILE_RANGE;
+		break;
+	    case OBJ_MINE:
+		range = SHIP_SZ + MINE_RANGE;
+		break;
+	    }
+	else
+	    range = SHIP_SZ;
+	
+
+	if (!in_range((object *)pl, obj, range))
+	    continue;
+
+	if ((obj->type == OBJ_SPARK && obj->id == pl->id)
+	    || (obj->type == OBJ_MINE && (obj->id != -1)
+		&& (obj->id == pl->id || TEAM(GetInd[obj->id], i))))
+	    continue;
+
+	if ((obj->id != -1)
+	    && (TEAM(i, GetInd[obj->id]))
+	    && (pl->id != obj->id))
+	    continue;
+	else
+	    obj->life = 0;
+	
+	Delta_mv((object *)pl, (object *)obj);
+
+	/*
+	 * Object collision.
+	 */
+	switch (obj->type) {
+	case OBJ_WIDEANGLE_SHOT:
+	    pl->extra_shots++;
+	    break;
+	case OBJ_BALL_PACK:
+	    if (!BIT(pl->have, OBJ_BALL)) {
+		SET_BIT(pl->have, OBJ_BALL);
+		Make_ball(i, pl->pos.x, pl->pos.y-BALL_STRING_LENGTH,
+			  true, -1);
+	    }
+	    break;
+	case OBJ_ECM:
+	    pl->ecms++;
+	    break;
+	case OBJ_SENSOR_PACK:
+	    pl->sensors++;
+	    pl->updateVisibility = 1;
+	    break;
+	case OBJ_AFTER_BURNER:
+	    SET_BIT(pl->have, OBJ_AFTER_BURNER);
+	    if (++pl->after_burners > MAX_AFTER_BURNER)
+		pl->after_burners = MAX_AFTER_BURNER;
+	    break;
+	case OBJ_REAR_SHOT:
+	    SET_BIT(pl->have, OBJ_REAR_SHOT);
+	    pl->rear_shots++;
+	    break;
+	case OBJ_SMART_SHOT_PACK:
+	    pl->missiles += 4;
+	    break;
+	case OBJ_CLOAKING_DEVICE:
+	    SET_BIT(pl->have, OBJ_CLOAKING_DEVICE);
+	    pl->cloaks++;
+	    pl->updateVisibility = 1;
+	    break;
+	case OBJ_ENERGY_PACK:
+	    Add_fuel(&(pl->fuel), ENERGY_PACK_FUEL);
+	    pl->fuel.count = FUEL_NOTIFY;
+	    break;
+	case OBJ_MINE_PACK:
+	    pl->mines += 1 + (rand()&1);
+	    break;
+	case OBJ_TANK: {
+	    int c = pl->fuel.current;
+
+	    if (pl->fuel.num_tanks < MAX_TANKS) {
+		/*
+		 * Set a new, empty tank in the list.
+		 * update max-fuel
+		 */
+		int no = ++(pl->fuel.num_tanks);
+
+		SET_BIT(pl->have, OBJ_TANK);
+		pl->fuel.current = no;
+		pl->fuel.max += TANK_CAP(no);
+		pl->fuel.tank[no] = 0;
+		pl->emptymass += TANK_MASS;
+	    }
+	    Add_fuel(&(pl->fuel), TANK_FUEL(pl->fuel.current));
+	    pl->fuel.count = FUEL_NOTIFY;
+	    pl->fuel.current = c;
+	    break;
+	}
+	case OBJ_MINE:
+	    if (obj->id == -1)
+		sprintf(msg, "%s hit a %smine.",
+			pl->name, obj->status ? "moving " : "");
+	    else {
+		sprintf(msg, "%s hit mine %s by %s.", pl->name,
+			obj->status ? "thrown" : "dropped",
+			Players[killer=GetInd[obj->id]]->name);
+		sc = Rate(Players[killer]->score, pl->score) / 6;
+		SCORE(killer, sc);
+		SCORE(i, -sc);
+	    }
+	    Set_message(msg);
+	    break;
+	default:
+	    break;
+	}
+
+	if (!BIT(obj->type, KILLING_SHOTS))
+	    continue;
+
+	type = NULL;
+
+	if (BIT(pl->used, OBJ_SHIELD)) {
+	    switch (obj->type) {
+
+	    case OBJ_TORPEDO:
+		type = "torpedo";
+	    case OBJ_HEAT_SHOT:
+		if (!type) type = "heat shot";
+	    case OBJ_SMART_SHOT:
+		if (!type) type = "smart shot";
+
+		if (obj->id == -1)
+		    sprintf(msg, "%s ate a %s.", pl->name, type);
+		else
+		    sprintf(msg, "%s ate a %s from %s.", pl->name, type,
+			    Players[ killer=GetInd[obj->id] ]->name);
+
+		Add_fuel(&(pl->fuel), ED_SMART_SHOT_HIT);
+		pl->forceVisible += 2;
+		Set_message(msg);
+		break;
+
+	    case OBJ_SHOT:
+	    case OBJ_CANNON_SHOT:
+		Add_fuel(&(pl->fuel), ED_SHOT_HIT);
+		pl->forceVisible += 1;
+		break;
+
+	    default:
+		printf("You were hit by what?\n");
+		break;
+	    }
+	} else {
+	    switch (obj->type) {
+	    case OBJ_TORPEDO:
+		Add_fuel(&(pl->fuel),ED_SMART_SHOT_HIT);
+		if (rand()&3)
+		    break;
+	    case OBJ_SHOT:
+	    case OBJ_SMART_SHOT:
+	    case OBJ_HEAT_SHOT:
+		sprintf(msg, "%s was shot down by %s.", pl->name,
+			Players[killer=obj->id == -1
+				? i :GetInd[obj->id]]->name);
+		SET_BIT(pl->status, KILLED);
+
+		if (killer == i) {
+		    strcat(msg, " How strange!");
+		    SCORE(i, PTS_PR_PL_SHOT);
+		} else {
+		    sc = Rate(Players[killer]->score, pl->score);
+		    SCORE(killer, sc);
+		    SCORE(i, -sc);
+		}
+		Set_message(msg);
+
+		if (pl->robot_mode != RM_NOT_ROBOT
+		    && killer != i
+		    && rand()%100 < Players[killer]->score-pl->score) {
+			/* Give fuel for offensive */
+		    pl->fuel.sum = MAX_PLAYER_FUEL;
+
+		    if (pl->robot_lock != LOCK_PLAYER
+			|| pl->robot_lock_id != Players[killer]->id) {
+			sprintf(msg, "%s declares war on %s.",
+				pl->name, Players[killer]->name);
+			pl->robot_lock_id = Players[killer]->id;
+			pl->robot_lock = LOCK_PLAYER;
+			Set_message(msg);
+		    }
+		}
+		break;
+	    case OBJ_CANNON_SHOT:
+		SET_BIT(pl->status, KILLED);
+
+		sprintf(msg, "%s was hit by cannonfire.", pl->name);
+		Set_message(msg);
+		SCORE(i, -Rate(CANNON_RATING, pl->score)/4);
+		break;
+	    default:
+		break;
+	    }
+	}
+	if (BIT(pl->status, KILLED))
+	    break;
     }
 }
 
@@ -721,7 +765,7 @@ static void WallCollide(object *obj, int x, int y,
 	    }
 	    /* Otherwise, we have to do some thinking... */
 	    else {
-		double ddx, ddy;
+		float ddx, ddy;
 		
 		/* Compute the total distance travelled... */
 		ddx = obj->pos.x - obj->prevpos.x;
@@ -738,7 +782,7 @@ static void WallCollide(object *obj, int x, int y,
 			if (axis) {	/* Major axis is X axis */
 			    ex = x * BLOCK_SZ;
 			    ey = obj->prevpos.y
-				+ ddy * (((double)ex - obj->prevpos.x) / ddx);
+				+ ddy * (((float)ex - obj->prevpos.x) / ddx);
 			}
 			else {		/* Major axis is Y axis */
 			    ey = y * BLOCK_SZ;
@@ -969,7 +1013,7 @@ static bool Landing(int ind, int point, int blockdir)
      * Update velocity, position, etc
      */
     if (diagonal) {
-	double tmp = pl->vel.x;
+	float tmp = pl->vel.x;
 	pl->vel.x = pl->vel.y;
 	pl->vel.y = tmp;
     }

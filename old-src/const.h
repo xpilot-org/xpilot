@@ -1,4 +1,4 @@
-/* $Id: const.h,v 1.6 1993/03/31 08:09:09 bjoerns Exp $
+/* $Id: const.h,v 1.7 1993/04/01 18:17:26 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,16 +14,16 @@
 #include <limits.h>
 
 /*
- * DBL_MAX and RAND_MAX is ANSI C standard, but some systems (BSD) use
- * MAXDOUBLE and INT_MAX instead.
+ * FLT_MAX and RAND_MAX is ANSI C standard, but some systems (BSD) use
+ * MAXFLOAT and INT_MAX instead.
  */
-#ifndef	DBL_MAX
+#ifndef	FLT_MAX
 #   ifdef apollo
-#       include <math.h>	/* MAXDOUBLE for apollo */
+#       include <math.h>	/* MAXFLOAT for apollo */
 #   else
-#       include <values.h>	/* MAXDOUBLE for suns */
+#       include <values.h>	/* MAXFLOAT for suns */
 #   endif
-#   define  DBL_MAX	MAXDOUBLE
+#   define  FLT_MAX	MAXFLOAT
 #endif
 #ifndef	RAND_MAX
 #   define  RAND_MAX	INT_MAX

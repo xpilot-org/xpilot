@@ -1,4 +1,4 @@
-/* $Id: default.c,v 1.4 1993/03/31 12:47:29 kenrsc Exp $
+/* $Id: default.c,v 1.5 1993/04/01 18:17:27 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -15,7 +15,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 1.4 1993/03/31 12:47:29 kenrsc Exp $";
+    "@(#)$Id: default.c,v 1.5 1993/04/01 18:17:27 bjoerns Exp $";
 #endif
 
 
@@ -27,11 +27,11 @@ static int ON(char *optval)
 }
 
 
-static double atod(char *str)
+static float atod(char *str)
 {
-    double tmp;
+    float tmp;
 
-    sscanf(str, "%lf", &tmp);
+    sscanf(str, "%f", &tmp);
     return (tmp);
 }
 

@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 1.11 1993/03/26 15:15:29 kenrsc Exp $
+/* $Id: cmdline.c,v 1.12 1993/04/01 18:17:22 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,13 +18,13 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 1.11 1993/03/26 15:15:29 kenrsc Exp $";
+    "@(#)$Id: cmdline.c,v 1.12 1993/04/01 18:17:22 bjoerns Exp $";
 #endif
 
-double		Gravity;		/* Power of gravity */
-double		ShipMass;		/* Default mass of ship */
-double		ShotsMass;		/* Default mass of shots */
-double		ShotsSpeed;		/* Default speed of shots */
+float		Gravity;		/* Power of gravity */
+float		ShipMass;		/* Default mass of ship */
+float		ShotsMass;		/* Default mass of shots */
+float		ShotsSpeed;		/* Default speed of shots */
 int		ShotsLife;		/* Default number of ticks */
 					/* each shot will live */
 int		WantedNumRobots;	/* How many robots should enter */
@@ -56,7 +56,7 @@ bool		timing;			/* Is this a race? */
 bool		edgeWrap;		/* Do objects wrap when they cross
 					   the edge of the Universe? */
 ipos		gravityPoint;		/* Where does gravity originate? */
-double		gravityAngle;		/* If gravity is along a uniform line,
+float		gravityAngle;		/* If gravity is along a uniform line,
 					   at what angle is that line? */
 bool		gravityPointSource;	/* Is gravity a point source? */
 bool		gravityClockwise;	/* If so, is it clockwise? */
@@ -67,20 +67,20 @@ int 		MovingItemsRand;	/* Probability for moving items */
 int		ThrowItemOnKillRand;	/* Probability for players items to */
 					/* drop upon beeing killed */
 
-double 		movingItemProb;		/* Probability for moving items */
-double		dropItemOnKillProb;	/* Probability for players items to */
+float 		movingItemProb;		/* Probability for moving items */
+float		dropItemOnKillProb;	/* Probability for players items to */
 					/* drop when player is killed */
-double 		itemEnergyPackProb;
-double 		itemTankProb;
-double		itemECMProb;
-double		itemMineProb;
-double 		itemMissileProb;
-double		itemCloakProb;
-double		itemSensorProb;
-double		itemWideangleProb;
-double		itemRearshotProb;
-double		itemAfterburnerProb;
-double		maxItemDensity;
+float 		itemEnergyPackProb;
+float 		itemTankProb;
+float		itemECMProb;
+float		itemMineProb;
+float 		itemMissileProb;
+float		itemCloakProb;
+float		itemSensorProb;
+float		itemWideangleProb;
+float		itemRearshotProb;
+float		itemAfterburnerProb;
+float		maxItemDensity;
 
 static optionDesc options[] = {
   { "help", "help", "Print out this message", "0", NULL, valInt },

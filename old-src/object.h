@@ -1,4 +1,4 @@
-/* $Id: object.h,v 1.8 1993/03/31 12:47:35 kenrsc Exp $
+/* $Id: object.h,v 1.9 1993/04/01 18:17:43 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -82,13 +82,14 @@ typedef struct {
     int		wrapped;		/* The object is on the screen edge */
     position	prevpos;		/* Object's previous position... */
     position	pos;			/* World coordinates */
+    ipos	intpos;
     vector	vel;
     vector	acc;
     int		dir;
-    double	max_speed;
-    double	velocity;
-    double	turnspeed;
-    double	mass;
+    float	max_speed;
+    float	velocity;
+    float	turnspeed;
+    float	mass;
     int		type;
     long	info;			/* Miscellaneous info */
     int		life;			/* No of ticks left to live */
@@ -99,7 +100,7 @@ typedef struct {
                                         /* (spare for id)*/
     int		treasure;		/* Which treasure does ball belong */
     int		new_info;
-    double	length;			/* Distance between ball and player */
+    float	length;			/* Distance between ball and player */
 } object;
 
 
@@ -172,13 +173,14 @@ typedef struct {
     int		wrapped;		/* object crossed the world's edge */
     position	prevpos;		/* Previous position... */
     position	pos;			/* World coordinates */
+    ipos	intpos;
     vector	vel;			/* Velocity of object */
     vector	acc;			/* Acceleration constant */
     int		dir;			/* Direction of acceleration */
-    double	max_speed;		/* Maximum speed of object */
-    double	velocity;		/* Absolute speed */
-    double	turnspeed;		/* How fast player acc-turns */
-    double	mass;			/* Mass of object (incl. cargo) */
+    float	max_speed;		/* Maximum speed of object */
+    float	velocity;		/* Absolute speed */
+    float	turnspeed;		/* How fast player acc-turns */
+    float	mass;			/* Mass of object (incl. cargo) */
     int		type;			/* Type of object */
     long	info;			/* Miscellaneous info */
     int		life;			/* Zero is dead. One is alive */
@@ -192,14 +194,14 @@ typedef struct {
     pl_fuel_t	fuel;			/* ship tanks and the stored fuel */
     int		after_burners;		/* number of after burners, powerfull*/
 					/* and efficient engine		     */
-    double	emptymass;		/* Mass of empty ship */
-    double	double_dir;		/* Direction, in double var */
-    double	turnresistance;		/* How much is lost in % */
-    double	turnvel;		/* Current velocity of turn (right) */
+    float	emptymass;		/* Mass of empty ship */
+    float	float_dir;		/* Direction, in float var */
+    float	turnresistance;		/* How much is lost in % */
+    float	turnvel;		/* Current velocity of turn (right) */
 #ifdef TURN_FUEL
-    double	oldturnvel;		/* Last velocity of turn (right) */
+    float	oldturnvel;		/* Last velocity of turn (right) */
 #endif
-    double	turnacc;		/* Current acceleration of turn */
+    float	turnacc;		/* Current acceleration of turn */
     long	mode;			/* Player mode, currently */
     long	instruments;		/* Instruments on screen (bitmask) */
 #define SHOW_HUD_INSTRUMENTS	(1<<0)		    
@@ -210,13 +212,13 @@ typedef struct {
 #define SHOW_TURNSPEED_METER	(1<<5)
 #define SHOW_POWER_METER	(1<<6)
     long	score;			/* Current score of player */
-    double	power;			/* Force of thrust */
-    double	power_s;		/* Saved power fiks */
-    double	turnspeed_s;		/* Saved turnspeed */
-    double	hud_move_fact;		/* scale the hud-movement (speed) */
-    double	ptr_move_fact;		/* scale thes peed pointer length */
-    double	turnresistance_s;	/* Saved (see above) */
-    double	sensor_range;		/* Range of sensors (radar) */
+    float	power;			/* Force of thrust */
+    float	power_s;		/* Saved power fiks */
+    float	turnspeed_s;		/* Saved turnspeed */
+    float	hud_move_fact;		/* scale the hud-movement (speed) */
+    float	ptr_move_fact;		/* scale thes peed pointer length */
+    float	turnresistance_s;	/* Saved (see above) */
+    float	sensor_range;		/* Range of sensors (radar) */
     int		shots;			/* Number of active shots by player */
     int		extra_shots;		/* Number of extra shots / 2 */
     int		rear_shots;		/* Number of rear shots */
@@ -227,8 +229,8 @@ typedef struct {
     int		ecms;			/* Number of ecms. */
     int		shot_max;		/* Maximum number of shots active */
     int		shot_life;		/* Number of ticks shot will live */
-    double	shot_speed;		/* Speed of shots fired by player */
-    double	shot_mass;		/* Mass of shots fired by player */
+    float	shot_speed;		/* Speed of shots fired by player */
+    float	shot_mass;		/* Mass of shots fired by player */
     int		fs;			/* Connected to fuel station fs */
     int		check;			/* Next check point to pass */
     int		time;			/* The time aa player has used */
@@ -251,7 +253,7 @@ typedef struct {
 	int	    tagged;		/* Flag, what is tagged? */
 	int	    pl_id;		/* Tagging player id */
 	position    pos;		/* Position of locked object */
-	double	    distance;		/* Distance to object */
+	float	    distance;		/* Distance to object */
     } lock;
 
     char	mychar;			/* Special char for player */

@@ -1,4 +1,4 @@
-/* $Id: math.c,v 1.4 1993/03/24 03:24:05 bjoerns Exp $
+/* $Id: math.c,v 1.5 1993/04/01 18:17:42 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -16,10 +16,10 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: math.c,v 1.4 1993/03/24 03:24:05 bjoerns Exp $";
+    "@(#)$Id: math.c,v 1.5 1993/04/01 18:17:42 bjoerns Exp $";
 #endif
 
-double  	tbl_sin[TABLE_SIZE];
+float  	tbl_sin[TABLE_SIZE];
 wireobj		ships[RES];
 
 
@@ -35,9 +35,9 @@ int mod(int x, int y)
 }
 
 
-double findDir(double x, double y)
+float findDir(float x, float y)
 {
-    double angle;
+    float angle;
 
     if (x != 0.0 || y != 0.0)
 	angle = atan2(y, x) / (2 * PI);
@@ -55,7 +55,7 @@ void Make_table(void)
     int i;
 
     for (i=0; i<TABLE_SIZE; i++)
-	tbl_sin[i] = sin((2*PI) * ((double)i/TABLE_SIZE));
+	tbl_sin[i] = sin((2*PI) * ((float)i/TABLE_SIZE));
 }
 
 
@@ -95,7 +95,7 @@ void Free_ships(void)
 void Compute_gravity(void)
 {
     int xi, yi, g, gx, gy;
-    double theta, dist, dx, dy;
+    float theta, dist, dx, dy;
 
 
     for (xi=0; xi<World.x; xi++) {

@@ -1,4 +1,4 @@
-/* $Id: option.c,v 1.2 1993/03/24 23:34:15 bjoerns Exp $
+/* $Id: option.c,v 1.3 1993/04/01 18:17:45 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -479,7 +479,7 @@ void parseOptions(void)
 
 		    case valReal:
 			{
-			    double     *ptr = desc->variable;
+			    float     *ptr = desc->variable;
 
 			    *ptr = atof(tmp->value);
 			    break;

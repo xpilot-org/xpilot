@@ -1,4 +1,4 @@
-/* $Id: update.c,v 1.10 1993/03/25 20:58:57 bjoerns Exp $
+/* $Id: update.c,v 1.11 1993/04/01 18:17:55 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 1.10 1993/03/25 20:58:57 bjoerns Exp $";
+    "@(#)$Id: update.c,v 1.11 1993/04/01 18:17:55 bjoerns Exp $";
 #endif
 
 
@@ -219,14 +219,14 @@ void Update_objects(void)
 #endif
 
 
-	pl->double_dir	+= pl->turnvel;
+	pl->float_dir	+= pl->turnvel;
         
-	if (pl->double_dir < 0)
-	    pl->double_dir += RES;
-	if (pl->double_dir >= RES)
-	    pl->double_dir -= RES;
+	if (pl->float_dir < 0)
+	    pl->float_dir += RES;
+	if (pl->float_dir >= RES)
+	    pl->float_dir -= RES;
 
-	pl->dir = pl->double_dir;
+	pl->dir = pl->float_dir;
 	pl->dir %= RES;
 
 
@@ -297,7 +297,7 @@ void Update_objects(void)
 	 * Update acceleration vector etc.
 	 */
 	if (BIT(pl->status, THRUSTING)) {
-            double power = pl->power;
+            float power = pl->power;
             long f = pl->power*0.02;
             int a = pl->after_burners;
 

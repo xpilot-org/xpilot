@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 1.8 1993/03/31 08:09:18 bjoerns Exp $
+/* $Id: rules.c,v 1.9 1993/04/01 18:17:53 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,7 +14,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: rules.c,v 1.8 1993/03/31 08:09:18 bjoerns Exp $";
+    "@(#)$Id: rules.c,v 1.9 1993/04/01 18:17:53 bjoerns Exp $";
 #endif
 
 
@@ -33,9 +33,9 @@ long	USED_KILL = (OBJ_REFUEL|OBJ_CONNECTOR);
  * a given block, to chance for such an event to happen on any block this
  * tick.
  */
-void Init_item(int item, double prob)
+void Init_item(int item, float prob)
 {
-    double	max = maxItemDensity * World.x * World.y;
+    float	max = maxItemDensity * World.x * World.y;
 
     if (prob > 0) {
 	World.items[item].chance = 1.0 / (prob * World.x * World.y * FPS);

@@ -1,4 +1,4 @@
-/* $Id: global.h,v 1.7 1993/03/24 03:24:01 bjoerns Exp $
+/* $Id: global.h,v 1.8 1993/04/01 18:17:35 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -57,13 +57,13 @@ extern message_t	*Msg[];
 extern server		Server;
 extern int		RadarHeight;
 extern jmp_buf		SavedEnv;
-extern double		ShotsMass, ShipPower, ShipMass, ShotsSpeed, Gravity;
+extern float		ShotsMass, ShipPower, ShipMass, ShotsSpeed, Gravity;
 extern int		ShotsMax, ShotsLife;
 extern bool		ShotsGravity;
 extern long		DEF_BITS, KILL_BITS, DEF_HAVE, DEF_USED, USED_KILL;
 extern Atom		ProtocolAtom, KillAtom;
 extern long		GetInd[];
-extern double		tbl_sin[];
+extern float		tbl_sin[];
 extern XColor		colors[];
 extern int		Shutdown, ShutdownDelay;
 extern int		RadarHeight;
@@ -88,26 +88,26 @@ extern bool		onePlayerOnly;
 extern bool		timing;
 extern bool		edgeWrap;
 extern ipos		gravityPoint;
-extern double		gravityAngle;
+extern float		gravityAngle;
 extern bool		gravityPointSource;
 extern bool		gravityClockwise;
 extern bool		gravityAnticlockwise;
 extern int		MovingItemsRand;
 extern int 		ThrowItemOnKillRand;
 extern bool		updateScores;
-extern double 		dropItemOnKillProb;
-extern double 		movingItemProb;
-extern double 		itemEnergyPackProb;
-extern double 		itemTankProb;
-extern double		itemECMProb;
-extern double		itemMineProb;
-extern double 		itemMissileProb;
-extern double		itemCloakProb;
-extern double		itemSensorProb;
-extern double		itemWideangleProb;
-extern double		itemRearshotProb;
-extern double		itemAfterburnerProb;
-extern double		maxItemDensity;
+extern float 		dropItemOnKillProb;
+extern float 		movingItemProb;
+extern float 		itemEnergyPackProb;
+extern float 		itemTankProb;
+extern float		itemECMProb;
+extern float		itemMineProb;
+extern float 		itemMissileProb;
+extern float		itemCloakProb;
+extern float		itemSensorProb;
+extern float		itemWideangleProb;
+extern float		itemRearshotProb;
+extern float		itemAfterburnerProb;
+extern float		maxItemDensity;
 
 #if defined(__sun__)
 #  define srand(s)	srandom(s)

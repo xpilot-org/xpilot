@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.15 1993/03/31 12:47:30 kenrsc Exp $
+/* $Id: draw.c,v 1.16 1993/04/01 18:17:29 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.15 1993/03/31 12:47:30 kenrsc Exp $";
+    "@(#)$Id: draw.c,v 1.16 1993/04/01 18:17:29 bjoerns Exp $";
 #endif
 
 
@@ -187,9 +187,9 @@ void Draw_objects()
 }
 
 
-static int inview1(double x1, double y1,
-		   double x2, double y2,
-		   double x3, double y3)
+static int inview1(float x1, float y1,
+		   float x2, float y2,
+		   float x3, float y3)
 {
     if (x1 < x3 && x2 > x3 && y1 < y3 && y2 > y3)
 	return 1;
@@ -197,9 +197,9 @@ static int inview1(double x1, double y1,
 }
 
 
-static int inview(player *pl, double x, double y)
+static int inview(player *pl, float x, float y)
 {
-    double x1, y1;
+    float x1, y1;
 
     if (inview1(pl->world.x, pl->world.y,
 		pl->world.x + FULL, pl->world.y + FULL, x, y))
@@ -236,7 +236,7 @@ void Draw_ships(int draw, int data)
     player *pl_i;
     unsigned long mask = 0;
     int flag;
-    double xadj, yadj;
+    float xadj, yadj;
     
     for(i=0; i<NumPlayers; i++) {
 	pl_i = Players[i];
@@ -601,7 +601,7 @@ void Display_hud(int draw, int data)
     player *target=Players[GetInd[dr->lock.pl_id]];
     int size, vert_pos;
     char str[50], *p;
-    double dx, dy;
+    float dx, dy;
     int	theta;
     int hud_pos_x;
     int hud_pos_y;
@@ -833,7 +833,7 @@ void Draw_bases(int draw, int data)
     player *pl = Players[data];
     player *dr = Players[draw];
     int i;
-    double x, y;
+    float x, y;
 
     XSetForeground(dr->disp, dr->gc, dr->colors[WHITE].pixel);
     for (i=0; i<World.NumBases; i++) {
@@ -885,14 +885,14 @@ void Draw_cannon(int draw, int data)
     player *pl = Players[data];
     player *dr = Players[draw];
     int i;
-    double xadj, yadj;
+    float xadj, yadj;
     int flag;
     
     for (i=0; i<World.NumCannons; i++) {
 	if ((World.cannon[i].dead_time == 0)
 	    && (flag = inview(pl,
-			      (double)(World.cannon[i].pos.x * BLOCK_SZ),
-			      (double)(World.cannon[i].pos.y * BLOCK_SZ)))) {
+			      (float)(World.cannon[i].pos.x * BLOCK_SZ),
+			      (float)(World.cannon[i].pos.y * BLOCK_SZ)))) {
 
 	    if (flag & 2)
 	      xadj = -World.x * BLOCK_SZ;
@@ -1151,8 +1151,8 @@ void Draw_world(int draw, int data)
     int rxb, ryb;
     int xdot = 0;
     int ydot = 0;
-    double x, y;
-    static const int WS_PR_SC=1+(double)FULL/BLOCK_SZ;
+    float x, y;
+    static const int WS_PR_SC=1+(float)FULL/BLOCK_SZ;
     static const int INSIDE_WS=BLOCK_SZ-2;
     static int wormCount;
     player *pl = Players[data];
@@ -1476,12 +1476,12 @@ void Draw_world(int draw, int data)
 void Draw_world_radar(int draw)
 {
     int xi, yi;
-    double xs, ys;
+    float xs, ys;
     player *dr = Players[draw];
     
     
     xs = 256.0 / World.x;
-    ys = (double)RadarHeight / World.y;
+    ys = (float)RadarHeight / World.y;
    
     if (dr->s_radar == dr->radar) 
 	XSetPlaneMask(dr->disp, dr->gcr, 

@@ -1,4 +1,4 @@
-/* $Id: map.c,v 1.12 1993/03/31 12:47:33 kenrsc Exp $
+/* $Id: map.c,v 1.13 1993/04/01 18:17:37 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.12 1993/03/31 12:47:33 kenrsc Exp $";
+    "@(#)$Id: map.c,v 1.13 1993/04/01 18:17:37 bjoerns Exp $";
 #endif
 
 
@@ -716,7 +716,7 @@ void Find_base_direction(void)
 u_short Find_closest_team(int indx)
 {
     int i;
-    double closest = DBL_MAX, l;
+    float closest = FLT_MAX, l;
     treasure_t	*t = &World.treasures[indx];
 
     t->team = TEAM_NOT_SET;

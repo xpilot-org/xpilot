@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 1.7 1993/03/31 12:47:39 kenrsc Exp $
+/* $Id: proto.h,v 1.8 1993/04/01 18:17:50 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -109,7 +109,7 @@ extern void Make_table(void);
 extern void Make_ships(void);
 extern void Free_ships(void);
 extern void Compute_gravity(void);
-extern double findDir (double x, double y);
+extern float findDir (float x, float y);
 
 /*
  * Prototypes for parser.c
@@ -134,13 +134,13 @@ extern void Add_fuel(pl_fuel_t*,long);
 extern void Update_tanks(pl_fuel_t*);
 extern void Place_item(int type, player*);
 extern void Place_mine(int ind);
-extern void Place_moving_mine(int ind, double vx, double vy);
+extern void Place_moving_mine(int ind, float vx, float vy);
 extern void Cannon_fire(int ind);
 extern void Fire_shot(int ind, int type, int dir);
-extern void Make_ball(int id, double x, double y, bool grav, int treasure);
+extern void Make_ball(int id, float x, float y, bool grav, int treasure);
 extern void Delete_shot(int ind);
 extern void Move_smart_shot(int ind);
-extern void Explode_object(double x, double y, int real_dir,
+extern void Explode_object(float x, float y, int real_dir,
 			   int spread, int intensity);
 extern void Explode(int ind);
 extern void Throw_items(player*);

@@ -1,4 +1,4 @@
-/* $Id: event.c,v 1.10 1993/04/01 15:44:49 kenrsc Exp $
+/* $Id: event.c,v 1.11 1993/04/01 18:17:32 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,10 +22,10 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 1.10 1993/04/01 15:44:49 kenrsc Exp $";
+    "@(#)$Id: event.c,v 1.11 1993/04/01 18:17:32 bjoerns Exp $";
 #endif
 
-#define SWAP(_a, _b)	    {double _tmp = _a; _a = _b; _b = _tmp;}
+#define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
 
 #define CONTROL_DELAY	100
 
@@ -41,7 +41,7 @@ void Refuel(int ind)
 {
     player *pl = Players[ind];
     int i, min = -1;
-    double l, min_dist=DBL_MAX;
+    float l, min_dist=FLT_MAX;
 
 
     if (!BIT(pl->have, OBJ_REFUEL))
@@ -90,7 +90,7 @@ void Key_event(int ind, XEvent *event)
     KeySym  	KS;
     int	    	i, xi, yi, min_ind;
     player  	*pl;
-    double  	min, l;
+    float  	min, l;
     keys_t	key;
     bool	first_iteration = True;
 
@@ -159,7 +159,7 @@ void Key_event(int ind, XEvent *event)
 		break;
 
 	    case KEY_LOCK_CLOSE:
-		min = DBL_MAX;
+		min = FLT_MAX;
 		for (i=0; i<NumPlayers; i++) {
 		    if (TEAM(ind, i) || !BIT(Players[i]->status, PLAYING))
 			continue;
@@ -170,7 +170,7 @@ void Key_event(int ind, XEvent *event)
 			min_ind=i;
 		    }
 		}
-		if (min < DBL_MAX) {
+		if (min < FLT_MAX) {
 		    pl->lock.pl_id=Players[min_ind]->id;
 		    pl->lock.tagged = LOCK_PLAYER;
 		} else
