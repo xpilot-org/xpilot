@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.30 1993/08/29 20:21:20 bjoerns Exp $
+/* $Id: xinit.c,v 3.31 1993/08/30 16:00:37 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,7 +37,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.30 1993/08/29 20:21:20 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.31 1993/08/30 16:00:37 kenrsc Exp $";
 #endif
 
 #define MAX_VISUAL_CLASS	6
@@ -574,7 +574,7 @@ int Init_window(void)
 	? colormap
 	: DefaultColormap(dpy, DefaultScreen(dpy));
     mask |= CWColormap;
-    if (DisplayWidth(dpy, DefaultScreen(dpy)) >= MAX_TOP_WIDTH
+    if (DisplayWidth(dpy, DefaultScreen(dpy)) >= 1280
 	&& version >= 0x3041) {
 	top_width = MAX_TOP_WIDTH;
     } else {

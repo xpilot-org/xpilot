@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.41 1993/08/29 21:48:39 bjoerns Exp $
+/* $Id: paint.c,v 3.42 1993/08/30 16:00:34 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -622,7 +622,7 @@ static void Paint_shots(void)
     x_areas = (view_width + 255) >> 8;
     y_areas = (view_height + 255) >> 8;
     areas = x_areas * y_areas;
-    max = areas * debris_colors;
+    max = areas * (debris_colors) ? debris_colors : 4;
     for (i = 0; i < max; i++) {
 	if (num_debris[i] > 0) {
 	    x = ((i % x_areas) << 8);
