@@ -1,4 +1,4 @@
-/* $Id: sound.c,v 3.3 1993/06/23 01:18:57 bjoerns Exp $ */
+/* $Id: sound.c,v 3.4 1993/06/24 08:48:14 bjoerns Exp $ */
 
 #include <sys/types.h>
 #include <sys/param.h>
@@ -147,26 +147,26 @@ int	sound_player_init(player *p)
 /*
  * Play a sound for a player.
  */
-void	sound_play_player(player *p, int index)
+void	sound_play_player(player *p, int idx)
 {
-	if (p->rplay_fd > 0 && sound_table[index])
+	if (p->rplay_fd > 0 && sound_table[idx])
 	{
-		rplay(p->rplay_fd, sound_table[index]);
+		rplay(p->rplay_fd, sound_table[idx]);
 	}
 }
 
 /*
  * Play a sound for all players.
  */
-void	sound_play_all(int index)
+void	sound_play_all(int idx)
 {
 	int	i;
 
 	for (i = 0; i < NumPlayers; i++)
 	{
-		if (Players[i]->rplay_fd > 0 && sound_table[index])
+		if (Players[i]->rplay_fd > 0 && sound_table[idx])
 		{
-			rplay(Players[i]->rplay_fd, sound_table[index]);
+			rplay(Players[i]->rplay_fd, sound_table[idx]);
 		}
 	}
 }
@@ -178,7 +178,7 @@ void	sound_play_all(int index)
  * A volume is assigned to the sound depending on the location within
  * the sound range.
  */
-void	sound_play_sensors(float x, float y, int index)
+void	sound_play_sensors(float x, float y, int idx)
 {
 	int	i, volume;
 	float	dx, dy, range, factor;
@@ -191,17 +191,17 @@ void	sound_play_sensors(float x, float y, int index)
 		dy = ABS(pl->pos.y - y);
 		range = sound_range(pl);
 		if (dx >= 0 && dx <= range && dy >= 0 && dy <= range && 
-			pl->rplay_fd > 0 && sound_table[index])
+			pl->rplay_fd > 0 && sound_table[idx])
 		{
 			/*
 			 * scale the volume
 			 */
 			factor = MAX(dx, dy)/range;
 			volume = MAX(SOUND_MAX_VOLUME - SOUND_MAX_VOLUME*factor, SOUND_MIN_VOLUME);
-			rplay_set(sound_table[index], RPLAY_CHANGE, 0,
+			rplay_set(sound_table[idx], RPLAY_CHANGE, 0,
 				RPLAY_VOLUME,	volume,
 				NULL);
-			rplay(pl->rplay_fd, sound_table[index]);
+			rplay(pl->rplay_fd, sound_table[idx]);
 		}
 	}
 }
@@ -213,7 +213,7 @@ static int	sound_read(char *filename)
 {
 	FILE	*fp;
 	char	buf[256], *event, *sound;
-	int	index;
+	int	idx;
 
 	fp = fopen(filename, "r");
 	if (fp == NULL)
@@ -231,15 +231,15 @@ static int	sound_read(char *filename)
 		event = strtok(buf, " \t");
 		sound = strtok(NULL, " \t\n");
 
-		index = sound_lookup(event);
-		if (index < 0)
+		idx = sound_lookup(event);
+		if (idx < 0)
 		{
 			fprintf(stderr, "Unknown sound event '%s' (ignored)\n", event);
 			continue;
 		}
 
-		sound_table[index] = rplay_create(RPLAY_PLAY);
-		rplay_set(sound_table[index], RPLAY_INSERT, 0,
+		sound_table[idx] = rplay_create(RPLAY_PLAY);
+		rplay_set(sound_table[idx], RPLAY_INSERT, 0,
 			RPLAY_SOUND,	strdup(sound),
 			NULL);
 	}

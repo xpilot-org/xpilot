@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.16 1993/06/24 08:23:46 bjoerns Exp $
+/* $Id: client.c,v 3.17 1993/06/24 08:48:13 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -533,7 +533,7 @@ int Handle_leave(int id)
 int Handle_player(int id, int team, int mychar, char *player_name)
 {
     other_t		*other;
-    int			index;
+    int			ind;
 
     if ((other = Other_by_id(id)) != NULL) {
 	errno = 0;
@@ -547,12 +547,12 @@ int Handle_player(int id, int team, int mychar, char *player_name)
 		Others = (other_t *) malloc(max_others * sizeof(other_t));
 	    } else {
 		if (self != NULL) {
-		    index = Others - self;
+		    ind = Others - self;
 		}
 		Others = (other_t *) realloc(Others,
 		    max_others * sizeof(other_t));
 		if (self != NULL) {
-		    self = &Others[index];
+		    self = &Others[ind];
 		}
 	    }
 	    if (Others == NULL) {
