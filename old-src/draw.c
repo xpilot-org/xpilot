@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.9 1993/03/21 02:56:41 bjoerns Exp $
+/* $Id: draw.c,v 1.10 1993/03/23 12:17:12 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.9 1993/03/21 02:56:41 bjoerns Exp $";
+    "@(#)$Id: draw.c,v 1.10 1993/03/23 12:17:12 kenrsc Exp $";
 #endif
 
 
@@ -708,7 +708,7 @@ void Display_hud(int draw, int data)
 		    hud_pos_x + HUD_SIZE-HUD_OFFSET + 2,
  		    hud_pos_y + HUD_SIZE-HUD_OFFSET/2 + 6, str, 5);
 	if (pl->fuel.num_tanks) {
-	    if (pl->fuel.current)
+	    if (pl->fuel.current == 0)
 		sprintf(str," M =%4d",
 			pl->fuel.tank[pl->fuel.current]>>FUEL_SCALE_BITS);
 	    else
