@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 5.0 2001/04/07 20:00:59 dik Exp $
+/* $Id: xpilot.c,v 5.1 2001/04/24 13:42:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -55,9 +55,6 @@
 #include "net.h"
 #include "connectparam.h"
 #include "protoclient.h"
-#ifdef SUNCMW
-# include "cmw.h"
-#endif /* SUNCMW */
 #include "portability.h"
 #include "checknames.h"
 
@@ -66,7 +63,7 @@ char xpilot_version[] = VERSION;
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 5.0 2001/04/07 20:00:59 dik Exp $";
+    "@(#)$Id: xpilot.c,v 5.1 2001/04/24 13:42:03 bertg Exp $";
 #endif
 
 #define MAX_LINE	256	/* should not be smaller than MSG_LEN */
@@ -136,17 +133,9 @@ int main(int argc, char *argv[])
     /*
      * --- Miscellaneous initialization ---
      */
-#ifdef SUNCMW
-    cmw_priv_init();
-#endif /* CMW */
-
     init_error(argv[0]);
 
-#ifdef _WINDOWS
-    srand( (unsigned)time( NULL ) );
-#else
-    srand( (unsigned)time((time_t *)0) * getpid());
-#endif
+    srand( (unsigned)time((time_t *)0) ^ Get_process_id());
 
     Check_client_versions();
 
@@ -184,9 +173,7 @@ int main(int argc, char *argv[])
 	xpprintf("to \"%s\"\n", conpar->real_name);
     }
 
-#ifdef _WINDOWS
-    conpar->disp_name[0] = '\0';
-#endif
+    IFWINDOWS( conpar->disp_name[0] = '\0'; )
 
     /*
      * --- Check commandline arguments and resource files ---
@@ -217,30 +204,9 @@ int main(int argc, char *argv[])
     if (!noLocalMotd)
 	printfile(Conf_localmotdfile());
 
-#ifdef	LIMIT_ACCESS
-    /*
-     * If sysadm's have complained alot, check for free machines before
-     * letting the user play.  If room is crowded, don't let him play.
-     */
-    if (!list_servers && Is_allowed(conpar->disp_name) == false)
-	exit (-1);
-#endif
-#ifdef SIMULATING_ONLY
-Simulate_init();
-Simulate_frames();
-exit(0);
-#endif
+    Simulate();
 
-#if 0 || _WINDOWS
-    if (list_servers)
-	printf("LISTING AVAILABLE SERVERS:\n");
-    result = Contact_servers(argc - 1, &argv[1],
-			     auto_connect, list_servers,
-			     auto_shutdown, shutdown_reason,
-			     0, 0, 0, 0,
-			     conpar);
-#else
-    if (text || auto_connect || argv[1]) {
+    if (text || auto_connect || argv[1] || is_this_windows()) {
 	if (list_servers)
 	    printf("LISTING AVAILABLE SERVERS:\n");
 
@@ -253,7 +219,6 @@ exit(0);
     else {
 	result = Welcome_screen(conpar);
     }
-#endif
 
     if (result == 1) {
 	return Join(conpar->server_addr, conpar->server_name, conpar->login_port,
