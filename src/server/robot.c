@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 5.17 2001/11/29 14:48:12 bertg Exp $
+/* $Id: robot.c,v 5.18 2001/11/30 17:23:12 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1105,7 +1105,7 @@ void Robot_update(void)
 	     && World.teams[robotTeam].NumMembers >=
 		World.teams[robotTeam].NumBases)) {
 
-	if (++new_robot_delay >= RECOVERY_DELAY) {
+	if (++new_robot_delay >= ROBOT_CREATE_DELAY) {
 	    Robot_create();
 	    new_robot_delay = 0;
 	}

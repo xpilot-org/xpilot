@@ -1,4 +1,4 @@
-/* $Id: serverconst.h,v 5.1 2001/11/29 14:48:12 bertg Exp $
+/* $Id: serverconst.h,v 5.2 2001/11/30 17:23:12 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -129,6 +129,7 @@
 
 
 #define RECOVERY_DELAY		(FPS*3)
+#define ROBOT_CREATE_DELAY	(FPS*2)
 
 #define NO_ID			(-1)
 #define NUM_IDS			256
