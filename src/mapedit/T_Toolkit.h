@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: T_Toolkit.h,v 1.1 2001/04/02 16:27:57 bertg Exp $
+ * $Id: T_Toolkit.h,v 1.1.1.1 2001/04/02 16:27:57 bertg Exp $
  */
 
 #include                 <X11/Xlib.h>

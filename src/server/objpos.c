@@ -1,4 +1,4 @@
-/* $Id: objpos.c,v 1.1 2001/04/02 16:30:50 bertg Exp $
+/* $Id: objpos.c,v 1.1.1.1 2001/04/02 16:30:50 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -43,7 +43,7 @@ char objpos_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: objpos.c,v 1.1 2001/04/02 16:30:50 bertg Exp $";
+    "@(#)$Id: objpos.c,v 1.1.1.1 2001/04/02 16:30:50 bertg Exp $";
 #endif
 
 void Object_position_set_clicks(object *obj, int cx, int cy)

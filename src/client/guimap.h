@@ -1,4 +1,4 @@
-/* $Id: guimap.h,v 1.1 2001/04/02 17:25:25 bertg Exp $
+/* $Id: guimap.h,v 1.1.1.1 2001/04/02 17:25:25 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *

@@ -8,11 +8,16 @@
  *
  * You can do anything you like to this... :)
  *
- * $Id: strdup.c,v 1.1 2001/04/02 16:28:18 bertg Exp $
+ * $Id: strdup.c,v 1.1.1.2 2001/04/02 17:24:10 bertg Exp $
  */
 
 #include <stdlib.h>
 #include <string.h>
+
+/* BG 99-10-4: some version of glibs defines strdup.  kill that nonsense. */
+#ifdef strdup
+#undef strdup
+#endif
 
 char* strdup (const char* s1)
 {

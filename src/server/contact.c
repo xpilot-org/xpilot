@@ -1,4 +1,4 @@
-/* $Id: contact.c,v 1.1 2001/04/02 16:30:59 bertg Exp $
+/* $Id: contact.c,v 1.1.1.2 2001/04/02 16:59:31 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -61,7 +61,7 @@ char contact_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: contact.c,v 1.1 2001/04/02 16:30:59 bertg Exp $";
+    "@(#)$Id: contact.c,v 1.1.1.2 2001/04/02 16:59:31 bertg Exp $";
 #endif
 
 /*
@@ -692,8 +692,8 @@ void Contact(int fd, void *arg)
 	    status = E_INVAL;
 	}
 	else {
-	    WantedNumRobots = max_robots;
-	    while (WantedNumRobots < NumRobots) {
+	    maxRobots = max_robots;
+	    while (maxRobots < NumRobots) {
 		Robot_delete(-1, true);
 	    }
 	}

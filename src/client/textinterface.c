@@ -1,4 +1,4 @@
-/* $Id: textinterface.c,v 1.1 2001/04/02 17:25:21 bertg Exp $
+/* $Id: textinterface.c,v 1.1.1.1 2001/04/02 17:25:21 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -59,7 +59,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: textinterface.c,v 1.1 2001/04/02 17:25:21 bertg Exp $";
+    "@(#)$Id: textinterface.c,v 1.1.1.1 2001/04/02 17:25:21 bertg Exp $";
 #endif
 
 

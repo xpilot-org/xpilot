@@ -19,23 +19,36 @@
 	27 Mar 1990 V1.0.  Created.
 	16 Apr 1993 V1.1.  Rewritten.
 	25 Oct 1993 V1.11.  Added support for -e and var=value on command line.
+
+	18 Sep 1998	Bert Gijsbers	bert@xpilot.org
+			Added unistd, stdio, stdlib, string header files.
+			Commented out malloc declaration (now in stdlib.h).
+			Removed unused variable pi.
+	04 Oct 1999	Bert Gijsbers   bert@xpilot.org
+			Also commented out other prototype declarations
+			for strcpy, strncpy, strcat and getenv.
+
+	$Id: msub.c,v 1.1.1.3 2001/04/02 17:22:23 bertg Exp $
 */
 
-# include	<stdio.h>
-# include	<ctype.h>
-# include	<sys/types.h>
-# include	<sys/stat.h>
+#include	<unistd.h>
+#include	<stdlib.h>
+#include	<stdio.h>
+#include	<string.h>
+#include	<ctype.h>
+#include	<sys/types.h>
+#include	<sys/stat.h>
 
-# define	bufSiz	2048
+#define	bufSiz	2048
 
-# define	FromMakefile(vp)	(vp->source == precMakefile)
+#define	FromMakefile(vp)	(vp->source == precMakefile)
 
 
-extern char	*malloc ();
-extern char	*strcpy ();
-extern char	*strncpy ();
-extern char	*strcat ();
-extern char	*getenv ();
+/* extern char	*malloc (); */
+/* extern char	*strcpy (); */
+/* extern char	*strncpy (); */
+/* extern char	*strcat (); */
+/* extern char	*getenv (); */
 
 
 typedef	struct Var	Var;
@@ -418,13 +431,13 @@ char	*val;
 
 	if ((vp = FindVar (var)) == (Var *) NULL)
 	{
-		if ((val = getenv (var)) == (char *) NULL)
+		if ((val = (char *) getenv (var)) == (char *) NULL)
 			val = "";
 		vp = AddVar (var, val, precEnvVar);
 	}
 	else if (FromMakefile (vp) && precMakefile < precEnvVar)
 	{
-		if ((val = getenv (var)) != (char *) NULL)
+		if ((val = (char *) getenv (var)) != (char *) NULL)
 			vp = AddVar (var, val, precEnvVar);
 	}
 	return (vp);
@@ -475,7 +488,7 @@ int	nRefSeqs;
 char	*initRef[];
 char	*termRef[];
 {
-char	*p, *pi;
+char	*p;
 int	len, i;
 
 	p = s;

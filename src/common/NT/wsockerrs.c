@@ -1,4 +1,4 @@
-/* $Id: wsockerrs.c,v 1.1 2001/04/02 16:28:36 bertg Exp $
+/* $Id: wsockerrs.c,v 1.1.1.1 2001/04/02 16:28:36 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -29,7 +29,7 @@
 *  works without the express written consent of BuckoSoft, Inc.				*
 *																			*
 *																			*
-*  $Id: wsockerrs.c,v 1.1 2001/04/02 16:28:36 bertg Exp $				*
+*  $Id: wsockerrs.c,v 1.1.1.1 2001/04/02 16:28:36 bertg Exp $				*
 \***************************************************************************/
 #include <winsock.h>
 

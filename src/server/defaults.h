@@ -1,4 +1,4 @@
-/* $Id: defaults.h,v 1.1 2001/04/02 16:31:08 bertg Exp $
+/* $Id: defaults.h,v 1.1.1.2 2001/04/02 17:28:07 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -53,6 +53,7 @@ typedef struct {
     enum valType	type;
     void		(*tuner)(void);
     const char		*helpLine;
+    const char*		mapperPos;	/* where in the xpmapper table this item appears */
 } optionDesc;
 
 optionDesc*	findOption(const char* name);

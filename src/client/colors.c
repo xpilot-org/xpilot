@@ -1,4 +1,4 @@
-/* $Id: colors.c,v 1.1 2001/04/02 16:28:45 bertg Exp $
+/* $Id: colors.c,v 1.1.1.3 2001/04/02 17:24:39 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -29,9 +29,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
-#ifndef	__apollo
-#    include <string.h>
-#endif
+#include <string.h>
 #include <errno.h>
 
 #include <X11/Xlib.h>
@@ -53,7 +51,7 @@ char colors_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: colors.c,v 1.1 2001/04/02 16:28:45 bertg Exp $";
+    "@(#)$Id: colors.c,v 1.1.1.3 2001/04/02 17:24:39 bertg Exp $";
 #endif
 
 /* Kludge for visuals under C++ */
@@ -502,14 +500,21 @@ int Colors_init(void)
      * planes at once.
      */
     for (p=0; p<2; p++) {
+	int num=0;
+
 	dpl_1[p] = dpl_2[p] = 0;
 
-	for (i=0; i<32; i++)
-	    if (!((1<<i)&dbuf_state->masks[p]))
-		if (dpl_1[p])
-		    dpl_2[p] |= 1<<i;
-		else
-		    dpl_1[p] |= 1<<i;
+	for (i=0; i<32; i++) {
+	    if (!((1<<i)&dbuf_state->masks[p])) {
+	        num++;
+		if (num==1 || num==3 ) {
+		    dpl_1[p] |= 1<<i;   /* planes with moving radar objects */
+		}
+		else {
+		    dpl_2[p] |= 1<<i;   /* constant map part of radar */
+		}
+	    }
+	}
     }
 
     return 0;

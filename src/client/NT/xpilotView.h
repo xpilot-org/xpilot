@@ -1,4 +1,4 @@
-/* $Id: xpilotView.h,v 1.1 2001/04/02 16:29:51 bertg Exp $
+/* $Id: xpilotView.h,v 1.1.1.1 2001/04/02 16:29:51 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -26,7 +26,7 @@
 *  xpilotView.h : interface of the CXpilotView class						*
 *																			*
 *  XPilotNT uses the standard MFC doc/view model in an SDI format.			*
-*  $Id: xpilotView.h,v 1.1 2001/04/02 16:29:51 bertg Exp $						*
+*  $Id: xpilotView.h,v 1.1.1.1 2001/04/02 16:29:51 bertg Exp $						*
 \***************************************************************************/
 
 #define	WSA_EVENT		WM_USER+300			// from WSAAsyncSelect

@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 1.1 2001/04/02 16:25:56 bertg Exp $ */
+/* $Id: Imakefile,v 1.1.1.2 2001/04/02 17:21:41 bertg Exp $ */
 
 #include "Local.config"
 
@@ -13,4 +13,4 @@ MakefileSubdirs($(SUBDIRS))
 CleanSubdirs($(SUBDIRS))
 InstallSubdirs($(SUBDIRS))
 InstallManSubdirs($(SUBDIRS))
-TagSubdirs($(SUBDIRS))
+/* CtagSubdirs($(SUBDIRS)) */

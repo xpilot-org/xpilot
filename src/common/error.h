@@ -1,4 +1,4 @@
-/* $Id: error.h,v 1.1 2001/04/02 16:28:23 bertg Exp $
+/* $Id: error.h,v 1.1.1.2 2001/04/02 17:24:14 bertg Exp $
  *
  * Adapted from 'The UNIX Programming Environment' by Kernighan & Pike
  * and an example from the manualpage for vprintf by
@@ -41,7 +41,7 @@
 extern void init_error(const char *prog);
 
 #ifdef	_WINDOWS
-// extern	HWND	alarmWnd;		// Window for alarm timers
+/* extern	HWND	alarmWnd;		Window for alarm timers */
 #endif
 /*
  * memory leak checking
