@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.2 1993/05/18 16:49:20 kenrsc Exp $
+/* $Id: play.c,v 1.3 1993/05/20 14:38:16 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,7 +20,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.2 1993/05/18 16:49:20 kenrsc Exp $";
+    "@(#)$Id: play.c,v 1.3 1993/05/20 14:38:16 kenrsc Exp $";
 #endif
 
 
@@ -308,6 +308,9 @@ void Place_item(int type, player *pl)
     case ITEM_AFTER_BURNER:
 	item->type = OBJ_AFTER_BURNER;
 	break;
+    case ITEM_TRANSPORTER:
+	item->type = OBJ_TRANSPORTER;
+	break;
     case ITEM_BALL:
 	item->type = OBJ_BALL_PACK;
 	break;
@@ -337,6 +340,9 @@ void Throw_items(player *pl)
     for (i=pl->after_burners; i; i--)
         if ((rand()&127) < ThrowItemOnKillRand)
             Place_item(ITEM_AFTER_BURNER, pl);
+    for (i=pl->transporters; i; i--)
+        if ((rand()&127) < ThrowItemOnKillRand)
+            Place_item(ITEM_TRANSPORTER, pl);
     for (i=pl->rear_shots; i; i--)
         if ((rand()&127) < ThrowItemOnKillRand)
             Place_item(ITEM_REAR_SHOT, pl);
@@ -502,6 +508,7 @@ void Punish_team(int ind, int treasureNum)
 
 void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
 {
+    char msg[MSG_LEN];
     object *shot;
     player *pl;
 
@@ -539,6 +546,8 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
 	shot->info = 0;
 	shot->color = RED;
 	pl->missiles = 0;
+	sprintf(msg, "%s has launched a nuke!", pl->name);
+	Set_message(msg);
 	break;
 
     case OBJ_TORPEDO:
@@ -700,6 +709,9 @@ void Delete_shot(int ind)
     case OBJ_ECM:
 	World.items[ITEM_ECM].num--;
 	break;
+    case OBJ_TRANSPORTER:
+	World.items[ITEM_TRANSPORTER].num--;
+	break;
     case OBJ_CLOAKING_DEVICE:
 	World.items[ITEM_CLOAKING_DEVICE].num--;
 	break;
@@ -798,6 +810,162 @@ void Delete_shot(int ind)
     }
 }
 
+
+void 
+do_transporter(pl)
+player         *pl;
+{
+    int             i;
+    float          l,
+                    closestLength = TRANSPORTER_DISTANCE;
+    player         *closestPlayer = NULL,
+                   *p;
+    bool            done = false;
+    char            msg[MSG_LEN],
+                   *what;
+
+    for (i = 0; i < NumPlayers; i++)
+    {
+	p = Players[i];
+
+	if (p != pl && BIT(p->status, PLAYING) &&
+	    p->robot_mode != RM_OBJECT &&
+	    (l = LENGTH((pl->pos.x - p->pos.x), (pl->pos.y - p->pos.y)) <=
+	     TRANSPORTER_DISTANCE) && l < closestLength)
+	{
+	    closestLength = l;
+	    closestPlayer = p;
+	}
+    }
+
+    if (!(p = closestPlayer))
+    {
+	sound_play_sensors(pl->pos.x, pl->pos.y, TRANSPORTER_FAIL_SOUND);
+	return;
+    }
+
+    sound_play_sensors(pl->pos.x, pl->pos.y, TRANSPORTER_SUCCESS_SOUND);
+    pl->transInfo.pl_id = p->id;
+    pl->transInfo.count = 5;
+
+#define STEAL(item, msg)						      \
+{									      \
+    if (!p->item)							      \
+	break;								      \
+    p->item--;								      \
+    pl->item++;								      \
+    what = msg;								      \
+    done = true;							      \
+}
+
+    while (!done)
+	switch (1 << (rand() & 31))
+	{
+	    case OBJ_AFTER_BURNER:
+		STEAL(after_burners, "an afterburner");
+		SET_BIT(pl->have, OBJ_AFTER_BURNER);
+		if ((pl->after_burners += 1) > MAX_AFTER_BURNER)
+		    pl->after_burners = MAX_AFTER_BURNER;
+		break;
+	    case OBJ_SMART_SHOT_PACK:
+		STEAL(missiles, "some missiles");
+
+		if (p->missiles < 3)
+		{
+		    pl->missiles += p->missiles;
+		    p->missiles = 0;
+		}
+		else
+		{
+		    p->missiles -= 3;
+		    pl->missiles += 3;
+		}
+		break;
+	    case OBJ_CLOAKING_DEVICE:
+		STEAL(cloaks, "a cloaking device");
+		p->updateVisibility = pl->updateVisibility = 1;
+		if (!p->cloaks)
+		    CLR_BIT(p->used, OBJ_CLOAKING_DEVICE);
+		SET_BIT(pl->have, OBJ_CLOAKING_DEVICE);
+		break;
+	    case OBJ_WIDEANGLE_SHOT:
+		STEAL(extra_shots, "a wide");
+		break;
+	    case OBJ_REAR_SHOT:
+		STEAL(rear_shots, "a rear");
+		break;
+	    case OBJ_MINE_PACK:
+		STEAL(mines, "a mine");
+		break;
+	    case OBJ_SENSOR_PACK:
+		STEAL(sensors, "a sensor");
+		p->updateVisibility = pl->updateVisibility = 1;
+		break;
+	    case OBJ_ECM:
+		STEAL(ecms, "an ECM");
+		break;
+	    case OBJ_TRANSPORTER:
+		STEAL(transporters, "a transporter");
+		break;
+	    case OBJ_TANK:
+		{
+		    int             no,c,
+		                    t;
+
+		    if (pl->fuel.num_tanks == MAX_TANKS || !p->fuel.num_tanks)
+			break;
+		    t = (rand() % p->fuel.num_tanks) + 1;
+
+		    /* remove the tank from the victim */
+		    p->fuel.sum -= p->fuel.tank[t];
+		    p->fuel.max -= TANK_CAP(t);
+		    for (i = t; i < p->fuel.num_tanks; i++)
+			p->fuel.tank[i] = p->fuel.tank[i + 1];
+		    p->emptymass -= TANK_MASS;
+		    p->fuel.num_tanks -= 1;
+		    if (p->fuel.current)
+			p->fuel.current--;
+
+		    /* add the tank to the thief */
+		    c = pl->fuel.current;
+		    no = ++(pl->fuel.num_tanks);
+		    SET_BIT(pl->have, OBJ_TANK);
+		    pl->fuel.current = no;
+		    pl->fuel.max += TANK_CAP(no);
+		    pl->fuel.tank[no] = 0;
+		    pl->emptymass += TANK_MASS;
+		    Add_fuel(&(pl->fuel), p->fuel.tank[t]);
+		    p->fuel.count = pl->fuel.count = FUEL_NOTIFY;
+		    pl->fuel.current = c;
+
+		    what = "a tank";
+		    done = true;
+		    break;
+		}
+	    case OBJ_ENERGY_PACK:	/* used to steal fuel */
+#define MIN_FUEL_STEAL	10
+#define MAX_FUEL_STEAL  50
+		{
+		    long            amount;
+		    float          percent;
+
+		    percent = ((rand() % (MAX_FUEL_STEAL - MIN_FUEL_STEAL) +
+				MIN_FUEL_STEAL) / 100.0);
+		    amount = p->fuel.sum * percent;
+		    sprintf(msg, "%s stole %d units (%d%%) of fuel from %s",
+			    pl->name, amount >> FUEL_SCALE_BITS,
+			    (int) (percent * 100.0 + 0.5), p->name);
+		    Add_fuel(&(pl->fuel), amount);
+		    Add_fuel(&(p->fuel), -amount);
+		    pl->fuel.count = p->fuel.count = FUEL_NOTIFY;
+		    Set_message(msg);
+		    return;
+		}
+	}
+
+    sprintf(msg, "%s stole %s from %s.", pl->name, what, p->name);
+    Set_message(msg);
+}
 
 #define CONFUSED_UPDATE_GRANULARITY	10
 #define CONFUSED_TIME			3

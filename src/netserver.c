@@ -1171,7 +1171,7 @@ int Send_self(int ind,
     float power, float turnspeed, float turnresistance,
     int lock_id, int lock_dist, int lock_dir,
     int check, int cloaks, int sensors, int mines,
-    int missiles, int ecms, int extra_shots, int rear_shots,
+    int missiles, int ecms, int transporters, int extra_shots, int rear_shots,
     int after_burners, int num_tanks, int current_tank,
     int fuel_sum, int fuel_max)
 {
@@ -1181,13 +1181,13 @@ int Send_self(int ind,
     ts = (int) (turnspeed + 0.5);
     tr = (int) (turnresistance * 255.0 + 0.5);
     return Packet_printf(&Conn[ind].w, "%c" "%hd%hd%hd%hd%c" "%c%c%c"
-	"%hd%hd%c" "%c%c%c%c" "%c%c%c%c" "%c%c%c" "%hd%hd",
+	"%hd%hd%c" "%c%c%c%c" "%c%c%c%c%c" "%c%c%c" "%hd%hd",
 	PKT_SELF,
 	x, y, vx, vy, dir,
 	pw, ts, tr,
 	lock_id, lock_dist, lock_dir,
 	check, cloaks, sensors, mines,
-	missiles, ecms, extra_shots, rear_shots,
+	missiles, ecms, transporters, extra_shots, rear_shots,
 	after_burners, num_tanks, current_tank,
 	fuel_sum >> FUEL_SCALE_BITS, fuel_max >> FUEL_SCALE_BITS);
 }
@@ -1323,6 +1323,12 @@ int Send_paused(int ind, int x, int y, int count)
 int Send_ecm(int ind, int x, int y, int size)
 {
     return Packet_printf(&Conn[ind].w, "%c%hd%hd%hd", PKT_ECM, x, y, size);
+}
+
+int Send_trans(int ind, int x1, int y1, int x2, int y2)
+{
+    return Packet_printf(&Conn[ind].w,"%c%hd%hd%hd%hd", 
+			 PKT_TRANS, x1, y1, x2, y2);
 }
 
 int Send_ship(int ind, int x, int y, int id, int dir, int shield, int cloak)

@@ -63,6 +63,7 @@ static void Receive_init(void)
     receive_tbl[PKT_REFUEL]	= Receive_refuel;
     receive_tbl[PKT_SHIP]	= Receive_ship;
     receive_tbl[PKT_ECM]	= Receive_ecm;
+    receive_tbl[PKT_TRANS]	= Receive_trans;
     receive_tbl[PKT_PAUSED]	= Receive_paused;
     receive_tbl[PKT_ITEM]	= Receive_item;
     receive_tbl[PKT_MINE]	= Receive_mine;
@@ -759,17 +760,17 @@ int Receive_self(void)
     short		x, y, vx, vy, lock_id, lock_dist, fuel_sum, fuel_max;
     unsigned char	ch, dir, power, turnspeed, turnresistance,
 			lock_dir, check, cloaks, sensors, mines,
-			missiles, ecms, extra_shots, rear_shots,
+			missiles, ecms, transporters, extra_shots, rear_shots,
 			after_burners, num_tanks, current_tank;
 
     n = Packet_scanf(&rbuf, "%c" "%hd%hd%hd%hd%c" "%c%c%c"
-	"%hd%hd%c" "%c%c%c%c" "%c%c%c%c" "%c%c%c" "%hd%hd",
+	"%hd%hd%c" "%c%c%c%c" "%c%c%c%c%c" "%c%c%c" "%hd%hd",
 	&ch,
 	&x, &y, &vx, &vy, &dir,
 	&power, &turnspeed, &turnresistance,
 	&lock_id, &lock_dist, &lock_dir,
 	&check, &cloaks, &sensors, &mines,
-	&missiles, &ecms, &extra_shots, &rear_shots,
+	&missiles, &ecms, &transporters, &extra_shots, &rear_shots,
 	&after_burners, &num_tanks, &current_tank,
 	&fuel_sum, &fuel_max);
     if (n <= 0) {
@@ -784,7 +785,7 @@ int Receive_self(void)
 	(float) turnresistance / 255.0F,
 	lock_id, lock_dist, lock_dir,
 	check, cloaks, sensors, mines,
-	missiles, ecms, extra_shots, rear_shots,
+	missiles, ecms, transporters, extra_shots, rear_shots,
 	after_burners, num_tanks, current_tank,
 	fuel_sum, fuel_max);
     if (n == -1) {
@@ -1023,6 +1024,25 @@ int Receive_ecm(void)
     if ((n = Handle_ecm(x, y, size)) == -1) {
 	return -1;
     }
+    return 1;
+}
+
+int Receive_trans(void)
+{
+    int			n;
+    short		x1, y1, x2, y2;
+    unsigned char	ch;
+
+    if ((n = Packet_scanf(&rbuf, "%c%hd%hd%hd%hd", 
+			  &ch, &x1, &y1, &x2, &y2)) <= 0) {
+	return n;
+    }
+    if (ignore_frame != 0) {
+	return 1;
+    }
+    if ((n = Handle_trans(x1, y1, x2, y2)) == -1) {
+	return -1;
+    } 
     return 1;
 }
 

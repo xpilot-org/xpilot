@@ -31,10 +31,10 @@ APOLLO_XLIB =
 # Flags for the HP Precision Architecture using the native HP compiler.
 # We don't use +w1 as the XPilot source contains too much to complain about.
 #
-HPPA_CC = cc
-HPPA_CFLAGS = $(DEFS) -Aa -D_HPUX_SOURCE +ESlit +w2 -z
+HPPA_CC = /bin/cc
+HPPA_CFLAGS = -Aa -D_HPUX_SOURCE -g
 #HPPA_OPT = +O3 +OS
-HPPA_OPT = -O
+HPPA_OPT = 
 HPPA_DEBUG = -g
 HPPA_PROF = -G
 HPPA_XLIB = -lX11

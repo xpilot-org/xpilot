@@ -64,6 +64,7 @@ typedef struct {
     short	mines;
     short	missiles;
     short	ecms;
+    short 	transporters;
     short	extra_shots;
     short	rear_shots;
     short	after_burners;

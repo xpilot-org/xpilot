@@ -66,6 +66,7 @@
 #define PKT_RELIABLE		42
 #define PKT_ACK			43
 #define PKT_HEADER		44
+#define PKT_TRANS		45
 #define PKT_DEBRIS		50		/* + color number */
 #define PKT_SHOT		60		/* + color number */
 #define PKT_FAILURE		101

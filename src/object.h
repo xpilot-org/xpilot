@@ -1,4 +1,4 @@
-/* $Id: object.h,v 1.2 1993/05/18 16:49:17 kenrsc Exp $
+/* $Id: object.h,v 1.3 1993/05/20 14:38:11 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -43,6 +43,7 @@
 #define OBJ_HEAT_SHOT		(1UL<<25)
 #define OBJ_AFTER_BURNER	(1UL<<26)
 #define OBJ_CONNECTOR		(1UL<<27)
+#define OBJ_TRANSPORTER         (1UL<<28)
 #define OBJ_CANNON_DEBRIS	(1UL<<30)	/* Cannon objects */
 #define OBJ_CANNON_SHOT		(1UL<<31)
 
@@ -179,6 +180,7 @@ typedef struct {
     int		sensors;		/* Number of sensors */
     int		missiles;		/* Number of missiles. */
     int		ecms;			/* Number of ecms. */
+    int		transporters;		/* number of transporters */
     int		shot_max;		/* Maximum number of shots active */
     int		shot_life;		/* Number of ticks shot will live */
     float	shot_speed;		/* Speed of shots fired by player */
@@ -242,6 +244,10 @@ typedef struct {
 	position pos;
     } ecmInfo;
 
+    struct {
+	int count, pl_id;
+    } transInfo;
+
     int	rplay_fd;			/* rplay UDP socket fd */
 
     int conn;				/* connection index, -1 if robot */
@@ -253,3 +259,6 @@ typedef struct {
 } player;
 
 #endif
+
+
+

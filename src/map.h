@@ -1,4 +1,4 @@
-/* $Id: map.h,v 1.2 1993/05/18 16:49:08 kenrsc Exp $
+/* $Id: map.h,v 1.3 1993/05/20 14:38:05 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -51,7 +51,8 @@
 #define ITEM_AFTER_BURNER	9
 #define ITEM_BALL		10
 #define ITEM_TREASURE		11
-#define NUM_ITEMS		12
+#define ITEM_TRANSPORTER	12
+#define NUM_ITEMS		13
 
 /* Do NOT change these! */
 #define MAX_CHECKS		26

@@ -1,4 +1,4 @@
-/* $Id: const.h,v 1.2 1993/05/18 16:48:53 kenrsc Exp $
+/* $Id: const.h,v 1.3 1993/05/20 14:37:59 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -169,6 +169,8 @@
 
 #define ECM_DISTANCE		(VISIBILITY_DISTANCE*0.2)
 #define ECM_MIS_FACT		1.5
+
+#define TRANSPORTER_DISTANCE	ECM_DISTANCE
 
 #define MINE_RANGE              (VISIBILITY_DISTANCE*0.1)
 #define MINE_MASS               30.0

@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 1.2 1993/05/18 16:49:03 kenrsc Exp $
+/* $Id: frame.c,v 1.3 1993/05/20 14:38:02 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 1.2 1993/05/18 16:49:03 kenrsc Exp $";
+    "@(#)$Id: frame.c,v 1.3 1993/05/20 14:38:02 kenrsc Exp $";
 #endif
 
 
@@ -94,6 +94,7 @@ static void Frame_status(int conn, int ind)
 	pl->mines,
 	pl->missiles,
 	pl->ecms,
+	pl->transporters,
 	pl->extra_shots,
 	pl->rear_shots,
 	pl->after_burners,
@@ -217,6 +218,9 @@ static void Frame_shots(int conn, int ind)
 	case OBJ_CLOAKING_DEVICE:
 	    Send_item(conn, x, y, 'C');
 	    break;
+	case OBJ_TRANSPORTER:
+	    Send_item(conn, x, y, 't');
+	    break;
 	default:
 	    error("Frame_shots: Shot type %d not defined.", shot->type);
 	    break;
@@ -253,6 +257,11 @@ static void Frame_ships(int conn, int ind)
 		(int) (pl_i->ecmInfo.pos.x + 0.5),
 		(int) (pl_i->ecmInfo.pos.y + 0.5),
 		pl_i->ecmInfo.size);
+	}
+	if (pl_i->transInfo.count) {
+	    player *pl = Players[GetInd[pl_i->transInfo.pl_id]];
+	    Send_trans(conn, (int) (pl->pos.x + 0.5), (int) (pl->pos.y + 0.5),
+		       (int) (pl_i->pos.x + 0.5), (int) (pl_i->pos.y + 0.5));
 	}
 	if (!pl->visibility[i].canSee
 	    && i != ind

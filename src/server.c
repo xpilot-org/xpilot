@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.2 1993/05/18 16:49:27 kenrsc Exp $Id: server.c,v 1.2 1993/05/18 16:49:27 kenrsc Exp $
+/* $Id: server.c,v 1.3 1993/05/20 14:38:22 kenrsc Exp $Id: server.c,v 1.3 1993/05/20 14:38:22 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -35,7 +35,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.2 1993/05/18 16:49:27 kenrsc Exp $";
+    "@(#)$Id: server.c,v 1.3 1993/05/20 14:38:22 kenrsc Exp $";
 #endif
 
 
@@ -62,7 +62,7 @@ char	**Argv;
 static int	Socket;
 static pack_t	out;
 static char	msg[MSG_LEN];
-static bool	Log = true;
+static bool	Log = false;
 static bool	NoPlayersEnteredYet = true;
 static bool	lock = false;
 static void	Wait_for_new_players(void);

@@ -1,4 +1,4 @@
-/* $Id: event.c,v 1.2 1993/05/18 16:49:01 kenrsc Exp $
+/* $Id: event.c,v 1.3 1993/05/20 14:38:01 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 1.2 1993/05/18 16:49:01 kenrsc Exp $";
+    "@(#)$Id: event.c,v 1.3 1993/05/20 14:38:01 kenrsc Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -248,6 +248,8 @@ int Handle_keyboard(int ind)
 		if (BIT(World.rules->mode, ALLOW_NUKES)
 		    && pl->missiles > NUKE_MIN_SMART) {
 		    Fire_shot(ind, OBJ_NUKE, pl->dir);
+		    sprintf(msg, "%s has launched a nuke!", pl->name);
+		    Set_message(msg);
 		}
 		break;
 
@@ -391,6 +393,15 @@ int Handle_keyboard(int ind)
 			do_ecm(pl);
 			pl->ecms--;
 			Add_fuel(&(pl->fuel), ED_ECM);
+		    }
+		break;
+
+	    case KEY_TRANSPORTER:
+		if (pl->transporters > 0 && pl->fuel.sum > -ED_TRANSPORTER)
+		    {
+			do_transporter(pl);
+			pl->transporters--;
+			Add_fuel(&(pl->fuel), ED_TRANSPORTER);
 		    }
 		break;
 

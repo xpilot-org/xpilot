@@ -53,6 +53,7 @@ typedef enum {
     KEY_CLOAK,
     KEY_ECM,
     KEY_DROP_BALL,
+    KEY_TRANSPORTER,
     NUM_KEYS		/* The number of different keys_t */
 } keys_t;
 

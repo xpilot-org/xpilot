@@ -78,7 +78,7 @@ int Send_self(int ind,
     float power, float turnspeed, float turnresistance,
     int lock_id, int lock_dist, int lock_dir,
     int check, int cloaks, int sensors, int mines,
-    int missiles, int ecms, int extra_shots, int rear_shots,
+    int missiles, int ecms, int transporters, int extra_shots, int rear_shots,
     int after_burners, int num_tanks, int current_tank,
     int fuel_sum, int fuel_max);
 int Send_leave(int ind, int id);

@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.2 1993/05/18 16:48:51 kenrsc Exp $
+/* $Id: collision.c,v 1.3 1993/05/20 14:37:58 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.2 1993/05/18 16:48:51 kenrsc Exp $";
+    "@(#)$Id: collision.c,v 1.3 1993/05/20 14:37:58 kenrsc Exp $";
 #endif
 
 #define in_range(o1, o2, r)	\
@@ -533,6 +533,10 @@ static void PlayerObjectCollision(int i)
 	    pl->ecms++;
 	    sound_play_sensors(pl->pos.x, pl->pos.y, ECM_PICKUP_SOUND);
 	    break;
+	case OBJ_TRANSPORTER:
+	    pl->transporters++;
+	    sound_play_sensors(pl->pos.x, pl->pos.y, TRANSPORTER_PICKUP_SOUND);
+	    break;
 	case OBJ_SENSOR_PACK:
 	    pl->sensors++;
 	    pl->updateVisibility = 1;
@@ -700,7 +704,8 @@ static void PlayerObjectCollision(int i)
 			|| pl->robot_lock_id != Players[killer]->id) {
 			for (k = 0; k < NumPlayers; k++) {
 			    if (Players[k]->conn != NOT_CONNECTED) {
-				Send_war(k, pl->id, Players[killer]->id);
+				Send_war(Players[k]->conn, pl->id, 
+					 Players[killer]->id);
 			    }
 			}
 			sound_play_all(DECLARE_WAR_SOUND);

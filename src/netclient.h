@@ -36,6 +36,7 @@ int Receive_shutdown(void);
 int Receive_debris(void);
 int Receive_shot(void);
 int Receive_ecm(void);
+int Receive_trans(void);
 int Receive_paused(void);
 int Receive_radar(void);
 int Receive_damaged(void);

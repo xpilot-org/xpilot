@@ -79,6 +79,10 @@ typedef struct {
 } ecm_t;
 
 typedef struct {
+    short		x1, y1, x2, y2;
+} trans_t;
+
+typedef struct {
     short		x, y, count;
 } paused_t;
 
@@ -110,6 +114,8 @@ static debris_t		*debris_ptr;
 static int		 num_debris, max_debris;
 static ecm_t		*ecm_ptr;
 static int		 num_ecm, max_ecm;
+static trans_t 		*trans_ptr;
+static int		 num_trans, max_trans;
 static paused_t		*paused_ptr;
 static int		 num_paused, max_paused;
 static radar_t		*radar_ptr;
@@ -454,6 +460,19 @@ static void Paint_ships(client_t *pl)
 	RELEASE(ecm_ptr, num_ecm, max_ecm);
 
     if (num_ship > 0) {
+    if (num_trans > 0) {
+	SET_FG(pl->colors[WHITE].pixel);
+	for (i = 0; i < num_trans; i++) {
+	    x0 = trans_ptr[i].x1;
+	    y0 = trans_ptr[i].y1;
+	    x1 = trans_ptr[i].x2;
+	    y1 = trans_ptr[i].y2;
+	    if ((wrap(pl, &x0, &y0)) && wrap(pl, &x1, &y1))
+		XDrawLine(pl->disp, pl->p_draw, pl->gc, 
+			  X(x0), Y(y0), X(x1), Y(y1));
+	}
+    }
+
     SET_FG(pl->colors[WHITE].pixel);
     for (i = 0; i < num_ship; i++) {
 	x = ship_ptr[i].x;
@@ -767,6 +786,10 @@ static void Paint_HUD()
     }
     if (pl->ecms > 0) {
 	sprintf(p, "E%02d", pl->ecms);
+	p += strlen(p);
+    }
+    if (pl->transporters > 0) {
+	sprintf(p, "t%02d", pl->transporters);
 	p += strlen(p);
     }
 		strcpy(str,"M ");
@@ -1493,6 +1516,7 @@ int Handle_start(long server_loops)
 
     num_debris = 0;
     start_loops = server_loops;
+
     num_refuel = 0;
     num_connector = 0;
     num_smart = 0;
@@ -1514,7 +1538,7 @@ int Handle_self(int x, int y, int vx, int vy, int dir,
     float power, float turnspeed, float turnresistance,
     int lock_id, int lock_dist, int lock_dir,
     int check, int cloaks, int sensors, int mines,
-    int missiles, int ecms, int extra_shots, int rear_shots,
+    int missiles, int ecms, int transporters, int extra_shots, int rear_shots,
     int after_burners, int num_tanks, int current_tank,
     int fuel_sum, int fuel_max)
 
@@ -1537,6 +1561,7 @@ int Handle_self(int x, int y, int vx, int vy, int dir,
     pl->mines = mines;
     pl->missiles = missiles;
     pl->ecms = ecms;
+    pl->transporters = transporters;
     pl->extra_shots = extra_shots;
     pl->rear_shots = rear_shots;
     pl->after_burners = after_burners;
@@ -1701,6 +1726,18 @@ int Handle_debris(int x, int y, int color)
 #undef max
 #undef ptr
 }
+
+int Handle_ecm(int x, int y, int size)
+{
+    ecm_t	t;
+
+    t.x = x;
+    t.y = y;
+    t.size = size;
+    HANDLE(ecm_ptr, num_ecm, max_ecm, t);
+    return 0;
+}
+
 int Handle_trans(int x1, int y1, int x2, int y2)
 {
     trans_t	t;

@@ -1,4 +1,4 @@
-/* $Id: map.c,v 1.2 1993/05/18 16:49:07 kenrsc Exp $
+/* $Id: map.c,v 1.3 1993/05/20 14:38:04 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.2 1993/05/18 16:49:07 kenrsc Exp $";
+    "@(#)$Id: map.c,v 1.3 1993/05/20 14:38:04 kenrsc Exp $";
 #endif
 
 
@@ -757,6 +757,11 @@ void Generate_random_map(void)
 void Find_base_direction(void)
 {
     int	i, x, y, dir;
+
+#ifdef NCD
+    if (!Gravity)
+	return;
+#endif /* NCD */
 
     for (i=0; i<World.NumBases; i++) {
 	x = World.base[i].pos.x;

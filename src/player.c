@@ -1,4 +1,4 @@
-/* $Id: player.c,v 1.2 1993/05/18 16:49:22 kenrsc Exp $
+/* $Id: player.c,v 1.3 1993/05/20 14:38:18 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: player.c,v 1.2 1993/05/18 16:49:22 kenrsc Exp $";
+    "@(#)$Id: player.c,v 1.3 1993/05/20 14:38:18 kenrsc Exp $";
 #endif
 
 
@@ -143,6 +143,8 @@ void Init_player(int ind)
 			   + (((rand()%400)-200) << FUEL_SCALE_BITS) );
     pl->fuel.max        = TANK_CAP(0);
     pl->after_burners   = 0;
+    pl->transporters    = 0;
+    pl->transInfo.count	= 0;
 
     pl->power			= 45.0;
     pl->turnspeed		= 30.0;
@@ -495,6 +497,8 @@ void Kill_player(int ind)
     pl->fuel.sum        = MAX(pl->fuel.sum,
                               MIN_PLAYER_FUEL+(rand()%(int)MIN_PLAYER_FUEL)/5);
     pl->after_burners	= 0;
+    pl->transporters    = 0;
+    pl->transInfo.count	= 0;
 
     if (BIT(World.rules->mode, TIMING))
 	pl->fuel.sum = pl->fuel.tank[0] = RACE_PLAYER_FUEL;
