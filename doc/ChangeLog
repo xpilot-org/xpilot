@@ -28,6 +28,8 @@ a high score.
 When the server option cloakedShield was on then deflectors could
 not be turned on while being cloaked.  Fixed.  Thanks go to Paul Forman.
 
+Kristian Söderblom contributed several important bugfixes.
+
 
 ===============================================================================
 
@@ -1818,6 +1820,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.86 2002/08/24 15:29:11 bertg Exp $
+==== $Id: ChangeLog,v 5.87 2003/09/16 21:44:48 bertg Exp $
 ===============================================================================
 
