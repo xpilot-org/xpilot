@@ -99,6 +99,20 @@ Guido Koopman submitted a patch:
 
 Fixed the saving of recordings to use the proper window dimensions.
 
+Added Ben Jackson's fix for not drawing the border of the active view
+with window scale factors which are equal to one or less.
+
+The order in which radar information about players is sent is now randomized.
+This is to prevent cheat hacks which take advantage of the fixed order
+some information is sent in.
+
+Applied -allowPlacedMines patch from Paul Forman.
+Paul Forman submitted code which adds an option +/-allowPlacedMines
+to the server.  When +allowPlacedMines is in effect then players
+are not allowed to place stationary mines.  His patch discarded the event.
+This has been changed to give the mine a little speed in the direction
+the player was moving or headed.
+
 ===============================================================================
 
 This is a summary of changes of release 4.3.2 compared to release 4.3.1.
@@ -4251,6 +4265,6 @@ Changes in 3.0.5 compared to 3.0.4:
 * Several other small bug fixes
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.9 2001/05/12 18:28:04 bertg Exp $
+==== $Id: ChangeLog,v 5.10 2001/05/13 17:16:58 bertg Exp $
 ===============================================================================
 
