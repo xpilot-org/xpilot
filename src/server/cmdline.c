@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.52 2002/03/21 18:20:20 kimiko Exp $
+/* $Id: cmdline.c,v 5.53 2002/03/26 21:34:51 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2222,7 +2222,7 @@ static option_desc options[] = {
     {
 	"selfDestructScoreMult",
 	"selfDestructScoreMult",
-	"0.5",
+	"0",
 	&selfDestructScoreMult,
 	valReal,
 	tuner_dummy,
