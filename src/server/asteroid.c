@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 1.5 2001/05/14 19:51:29 bertg Exp $
+/* $Id: asteroid.c,v 1.6 2001/05/14 20:47:13 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -348,6 +348,22 @@ void Place_asteroid(void)
 		      (int)(1 + rfrac() * ASTEROID_MAX_SIZE),
 		      (int)(rfrac() * RES),
 		      (DFLOAT)ASTEROID_START_SPEED, 0);
+    }
+}
+
+
+/*
+** Called once each frame update to generate new asteroids.
+*/
+void Asteroid_update(void)
+{
+    if (World.asteroids.chance > 0) {
+	int incr = (1 << (ASTEROID_MAX_SIZE - 1));
+	if (World.asteroids.num + incr < World.asteroids.max) {
+	    if ((rfrac() * World.asteroids.chance) < 1.0f) {
+		Place_asteroid();
+	    }
+	}
     }
 }
 

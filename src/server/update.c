@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.5 2001/05/14 17:46:03 bertg Exp $
+/* $Id: update.c,v 5.6 2001/05/14 20:47:13 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -446,12 +446,7 @@ void Update_objects(void)
     /*
      * Asteroids.
      */
-    if (World.asteroids.num + (1 << (ASTEROID_MAX_SIZE - 1))
-	< World.asteroids.max
-	&& World.asteroids.chance > 0
-	&& (rfrac() * World.asteroids.chance) < 1.0f) {
-	Place_asteroid();
-    }
+    Asteroid_update();
 
     /*
      * Let the fuel stations regenerate some fuel.
