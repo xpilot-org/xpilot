@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.8 1993/03/23 17:54:08 bjoerns Exp $
+/* $Id: play.c,v 1.9 1993/03/23 18:51:07 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.8 1993/03/23 17:54:08 bjoerns Exp $";
+    "@(#)$Id: play.c,v 1.9 1993/03/23 18:51:07 bjoerns Exp $";
 #endif
 
 
@@ -1195,6 +1195,7 @@ void Tank_handle_detach(player *pl)
     dummy->disp_type    = DT_NONE;
     dummy->score	-= 500;		/* It'll hurt to be hit by this */
     updateScores	= True;
+    dummy->count	= -1;		/* Don't commit suicide :) */
 
     /* Fuel is the one from choosen tank */
     dummy->fuel.sum     =
