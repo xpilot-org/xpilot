@@ -1,4 +1,4 @@
-/* $Id: guiobjects.c,v 5.13 2002/01/17 18:15:41 bertg Exp $
+/* $Id: guiobjects.c,v 5.14 2002/01/17 19:49:53 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -66,6 +66,7 @@
 #include "astershape.h"
 #include "guiobjects.h"
 #include "pack.h"
+#include "commonproto.h"
 
 
 char guiobjects_version[] = VERSION;
@@ -631,7 +632,6 @@ static void Gui_paint_ship_name(int x , int y, other_t *other)
 static int Gui_is_my_tank(other_t *other)
 {
     char	tank_name[MAX_NAME_LEN];
-    int		tank_name_len, other_len;
 
     if (self == NULL
 	|| other == NULL
@@ -643,12 +643,6 @@ static int Gui_is_my_tank(other_t *other)
 
     if (strlcpy(tank_name, self->name, MAX_NAME_LEN) < MAX_NAME_LEN) {
 	strlcat(tank_name, "'s tank", MAX_NAME_LEN);
-    }
-
-    tank_name_len = strlen(tank_name);
-
-    if (tank_name_len != strlen(other->name)) {
-	return 0;
     }
 
     if (strcmp(tank_name, other->name)) {
