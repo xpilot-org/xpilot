@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 5.2 2001/06/03 17:28:18 bertg Exp $
+/* $Id: parser.c,v 5.3 2001/06/04 10:43:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -353,7 +353,7 @@ bool Parser(int argc, char **argv)
     /*
      * Read local defaults file
      */
-    if ((fname = getOption("defaultsFileName")) != NULL) {
+    if ((fname = Option_get_value("defaultsFileName", NULL)) != NULL) {
 	parseDefaultsFile(fname);
     }
     else {
@@ -363,8 +363,8 @@ bool Parser(int argc, char **argv)
     /*
      * Read map file if map data not found yet.
      */
-    if (!(fname = getOption("mapData"))) {
-	if ((fname = getOption("mapFileName")) != NULL) {
+    if (!(fname = Option_get_value("mapData", NULL))) {
+	if ((fname = Option_get_value("mapFileName", NULL)) != NULL) {
 	    if (strcasecmp(fname, "wild") && !parseMapFile(fname)) {
 		xpprintf("Unable to read %s, trying to open %s\n",
 			fname, Conf_default_map());

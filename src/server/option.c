@@ -1,4 +1,4 @@
-/* $Id: option.c,v 5.13 2001/06/03 11:03:45 bertg Exp $
+/* $Id: option.c,v 5.14 2001/06/04 10:43:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -456,8 +456,12 @@ static void Option_change_node(
     }
 #if DEVELOPMENT
     else {
-	warn("Not modifying option '%s' set by '%s' by '%s'\n",
-	     node->name, Origin_name(node->value->origin), opt_origin);
+	const char *old_value_origin_name = Origin_name(node->value->origin);
+	const char *new_value_origin_name = Origin_name(opt_origin);
+	warn("Not modifying %s option '%s' from %s\n",
+	     old_value_origin_name,
+	     node->name,
+	     new_value_origin_name);
     }
 #endif
 }
@@ -509,11 +513,14 @@ void Option_set_value(
  * Return the value of the specified option,
  * or NULL if there is no value for that option.
  */
-char *getOption(const char *name)
+char *Option_get_value(const char *name, optOrigin *origin_ptr)
 {
     hash_node	*np = Get_hash_node_by_name(name);
 
     if (np != NULL) {
+	if (origin_ptr != NULL) {
+	    *origin_ptr = np->value->origin;
+	}
 	return np->value->value;
     }
 
@@ -805,6 +812,7 @@ void Options_parse(void)
     int		i;
     hash_node	*np;
     char	*fpsstr;
+    optOrigin	value_origin;
     option_desc	*options;
     int		option_count;
 
@@ -814,11 +822,13 @@ void Options_parse(void)
      * This must be done in order that FPS will return the eventual
      * frames per second for computing valSec and valPerSec.
      */
-    if ((fpsstr = getOption("framesPerSecond")) != NULL) {
+    fpsstr = Option_get_value("framesPerSecond", &value_origin);
+    if (fpsstr != NULL) {
 	int		frames;
 
 	if (Convert_value_to_int(fpsstr, &frames) != TRUE) {
-	    warn("Invalid framesPerSecond specification '%s'.", fpsstr);
+	    warn("Invalid framesPerSecond specification '%s' in %s.",
+		fpsstr, Origin_name(value_origin));
 	}
 	else {
 	    framesPerSecond = frames;

@@ -1,4 +1,4 @@
-/* $Id: fileparser.c,v 5.0 2001/05/27 20:29:01 dik Exp $
+/* $Id: fileparser.c,v 5.1 2001/06/04 10:43:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -320,13 +320,15 @@ static void parseLine(char **map_ptr, optOrigin opt_origin)
 
     /* Deal with `expand: MACRO'. */
     if (strcmp(name, "expand") == 0) {
-	p = getOption(value);
-	if (!p) {
-	    error("Can't expand `%s' since it's not already defined.\n", value);
+	optOrigin expand_origin;
+	p = Option_get_value(value, &expand_origin);
+	if (p == NULL) {
+	    error("Can't expand `%s' because it has not been defined.\n",
+		  value);
 	}
 	else {
 	    while (*p) {
-		parseLine(&p, opt_origin);
+		parseLine(&p, expand_origin);
 	    }
 	}
     }
