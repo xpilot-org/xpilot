@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.12 1993/03/24 23:34:17 bjoerns Exp $
+/* $Id: play.c,v 1.13 1993/03/25 00:44:35 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.12 1993/03/24 23:34:17 bjoerns Exp $";
+    "@(#)$Id: play.c,v 1.13 1993/03/25 00:44:35 bjoerns Exp $";
 #endif
 
 
@@ -156,22 +156,21 @@ void Obj_repel(object *obj1, object *obj2, int repel_dist)
  
     xd = obj2->pos.x - obj1->pos.x;
     yd = obj2->pos.y - obj1->pos.y;
-    force = (repel_dist - LENGTH(xd, yd))/2;
+    force = (repel_dist - LENGTH(xd, yd));
  
     if (force <= 0)
 	return;
  
-    force = MIN(force, 4);
+    force = MIN(force, 10);
  
     obj_theta = findDir(xd, yd);
  
     dm = obj1->mass/obj2->mass;
-    obj2->vel.x += tcos(obj_theta)*force * dm;
-    obj2->vel.y += tsin(obj_theta)*force * dm;
- 
-    dm = obj2->mass/obj1->mass;
-    obj1->vel.x -= tcos(obj_theta)*force * dm;
-    obj1->vel.y -= tsin(obj_theta)*force * dm;
+    obj2->vel.x += tcos(obj_theta) * force * dm;
+    obj2->vel.y += tsin(obj_theta) * force * dm;
+
+    obj1->vel.x -= tcos(obj_theta) * force / dm;
+    obj1->vel.y -= tsin(obj_theta) * force / dm;
 }
 
  
