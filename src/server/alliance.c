@@ -1,4 +1,4 @@
-/* $Id: alliance.c,v 1.6 2001/11/30 17:56:03 bertg Exp $
+/* $Id: alliance.c,v 1.7 2001/11/30 18:52:59 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -22,7 +22,7 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
- 
+
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -36,6 +36,7 @@
 #include "map.h"
 #include "bit.h"
 #include "netserver.h"
+#include "error.h"
 
 
 char alliance_version[] = VERSION;
@@ -57,6 +58,10 @@ static int New_alliance_ID(void);
 static void Alliance_add_player(alliance_t *alliance, player *pl);
 static int Alliance_remove_player(alliance_t *alliance, player *pl);
 static void Set_alliance_message(alliance_t *alliance, const char *msg);
+static int Create_alliance(int ind1, int ind2);
+static void Player_join_alliance(int ind, int ally_ind);
+static void Dissolve_alliance(int id);
+static void Merge_alliances(int id1, int id2);
 
 
 int Invite_player(int ind, int ally_ind)
@@ -225,11 +230,14 @@ static alliance_t *Find_alliance(int id)
 {
     int i;
 
-    for (i = 0; i < NumAlliances; i++) {
-	if (Alliances[i]->id == id) {
-	    return Alliances[i];
+    if (id != ALLIANCE_NOT_SET) {
+	for (i = 0; i < NumAlliances; i++) {
+	    if (Alliances[i]->id == id) {
+		return Alliances[i];
+	    }
 	}
     }
+
     return NULL;
 }
 
@@ -248,13 +256,15 @@ int Get_alliance_member_count(int id)
 }
 
 /* sends a message to all the members of an alliance */
-void Set_alliance_message(alliance_t *alliance, const char *msg)
+static void Set_alliance_message(alliance_t *alliance, const char *msg)
 {
     int	i;
 
     for (i = 0; i < NumPlayers; i++) {
-	if (Players[i]->alliance == alliance->id) {
-	    Set_player_message(Players[i], msg);
+	if (IS_HUMAN_IND(i)) {
+	    if (Players[i]->alliance == alliance->id) {
+		Set_player_message(Players[i], msg);
+	    }
 	}
     }
 }
@@ -281,7 +291,7 @@ static int New_alliance_ID(void)
 }
 
 /* creates an alliance between two players */
-int Create_alliance(int ind1, int ind2)
+static int Create_alliance(int ind1, int ind2)
 {
     player	*pl1 = Players[ind1],
 		*pl2 = Players[ind2];
@@ -289,13 +299,13 @@ int Create_alliance(int ind1, int ind2)
     char	msg[MSG_LEN];
 
     if (alliance == NULL) {
-	printf("Not enough memory for new alliance.\n");
+	error("Not enough memory for new alliance.\n");
 	return 0;
     }
 
     alliance->id = New_alliance_ID();
     if (alliance->id == ALLIANCE_NOT_SET) {
-	printf("Maximum number of alliances reached.\n");
+	warn("Maximum number of alliances reached.\n");
 	free(alliance);
 	return 0;
     }
@@ -319,13 +329,13 @@ int Create_alliance(int ind1, int ind2)
 }
 
 /* adds a player to an existing alliance */
-void Player_join_alliance(int ind, int ally_ind)
+static void Player_join_alliance(int ind, int ally_ind)
 {
     player	*pl = Players[ind],
 		*ally = Players[ally_ind];
     alliance_t	*alliance = Find_alliance(ally->alliance);
     char	msg[MSG_LEN];
-    
+
     /* announce first to avoid sending the player two messages */
     if (announceAlliances) {
 	sprintf(msg, " < %s has joined alliance %d >", pl->name, alliance->id);
@@ -397,22 +407,27 @@ static int Alliance_remove_player(alliance_t *alliance, player *pl)
     return 0;
 }
 
-void Dissolve_alliance(int id)
+static void Dissolve_alliance(int id)
 {
     alliance_t	*alliance = Find_alliance(id);
-    int		i = 0;
+    int		i;
 
     /* remove all remaining members from the alliance */
-    while (alliance->NumMembers > 0) {
-	while (Players[i]->alliance != alliance->id) {
-	    i++;
+    for (i = 0; i < NumPlayers; i++) {
+	if (Players[i]->alliance == id) {
+	    Alliance_remove_player(alliance, Players[i]);
+	    if (!announceAlliances && IS_HUMAN_IND(i)) {
+		Set_player_message(Players[i],
+				   " < Your alliance has been dissolved >");
+	    }
 	}
-	if (!announceAlliances) {
-	    Set_player_message(Players[i],
-			       " < Your alliance has been dissolved >");
-	}
-	Alliance_remove_player(alliance, Players[i]);
     }
+    /* check */
+    if (alliance->NumMembers != 0) {
+	warn("Dissolve_alliance after dissolve %d remain!",
+	     alliance->NumMembers);
+    }
+
     /* find the index of the alliance to be removed */
     for (i = 0; i < NumAlliances; i++) {
 	if (Alliances[i]->id == alliance->id) {
@@ -445,7 +460,7 @@ void Dissolve_all_alliances(void)
 }
 
 /* merges two alliances by moving the members of the second to the first */
-void Merge_alliances(int ind, int id2)
+static void Merge_alliances(int ind, int id2)
 {
     alliance_t	*alliance2 = Find_alliance(id2);
     int		i;
