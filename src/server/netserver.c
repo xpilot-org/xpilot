@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.17 2001/06/08 19:40:50 bertg Exp $
+/* $Id: netserver.c,v 5.18 2001/06/22 05:27:42 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -688,6 +688,10 @@ int Setup_connection(char *real, char *nick, char *dpy, int team,
 		return -1;
     }
     connp = &Conn[free_conn_index];
+    if (clientPortStart && !clientPortEnd)
+	clientPortEnd = 65535;
+    if (clientPortEnd && !clientPortStart)
+	clientPortStart = 1024;
 
     if (!clientPortStart || !clientPortEnd || (clientPortStart > clientPortEnd)) {
         if (sock_open_udp(&sock, serverAddr, 0) == SOCK_IS_ERROR) {
