@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.3 2001/05/08 11:35:29 bertg Exp $
+/* $Id: shot.c,v 5.4 2001/05/13 17:03:53 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -108,8 +108,14 @@ void Place_mine(int ind)
     player *pl = Players[ind];
 
     if (pl->item[ITEM_MINE] <= 0
-	|| (BIT(pl->used, OBJ_SHIELD|OBJ_PHASING_DEVICE) && !shieldedMining))
+	|| (BIT(pl->used, OBJ_SHIELD|OBJ_PHASING_DEVICE) && !shieldedMining)) {
 	return;
+    }
+
+    if (!allowMines) {
+	Place_moving_mine(ind);
+	return;
+    }
 
     Place_general_mine(ind, pl->team, 0,
 		       pl->pos.x, pl->pos.y, 0.0, 0.0, pl->mods);
@@ -118,17 +124,35 @@ void Place_mine(int ind)
 
 void Place_moving_mine(int ind)
 {
-    player *pl = Players[ind];
+    player	*pl = Players[ind];
+    DFLOAT	vx = pl->vel.x;
+    DFLOAT	vy = pl->vel.y;
 
     if (pl->item[ITEM_MINE] <= 0
-	|| (BIT(pl->used, OBJ_SHIELD|OBJ_PHASING_DEVICE) && !shieldedMining))
+	|| (BIT(pl->used, OBJ_SHIELD|OBJ_PHASING_DEVICE) && !shieldedMining)) {
 	return;
+    }
+
+    if (!allowMines) {
+	DFLOAT min_bomb_speed = 5;
+	if (pl->velocity * FPS < min_bomb_speed) {
+	    if (pl->velocity * FPS >= 1) {
+		vx *= (min_bomb_speed / (pl->velocity * FPS));
+		vy *= (min_bomb_speed / (pl->velocity * FPS));
+	    }
+	    else {
+		vx = (min_bomb_speed / FPS) * tcos(pl->dir);
+		vy = (min_bomb_speed / FPS) * tsin(pl->dir);
+	    }
+	}
+    }
 
     Place_general_mine(ind, pl->team, GRAVITY,
-		       pl->pos.x, pl->pos.y, pl->vel.x, pl->vel.y, pl->mods);
+		       pl->pos.x, pl->pos.y, vx, vy, pl->mods);
 }
 
-void Place_general_mine(int ind, unsigned short team, long status, DFLOAT x, DFLOAT y,
+void Place_general_mine(int ind, unsigned short team, long status,
+			DFLOAT x, DFLOAT y,
 			DFLOAT vx, DFLOAT vy, modifiers mods)
 {
     char		msg[MSG_LEN];

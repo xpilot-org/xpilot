@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.4 2001/05/11 09:29:51 dik Exp $
+/* $Id: cmdline.c,v 5.5 2001/05/13 17:03:53 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -185,6 +185,7 @@ DFLOAT		itemConcentratorProb;
 bool		allowSmartMissiles;
 bool		allowHeatSeekers;
 bool		allowTorpedoes;
+bool		allowMines;
 bool		allowNukes;
 bool		allowClusters;
 bool		allowModifiers;
@@ -1543,6 +1544,16 @@ static optionDesc options[] = {
 	valBool,
 	tuner_dummy,
 	"Should torpedoes be allowed?\n",
+	MAP(NULL)
+    },
+    {
+	"allowPlacedMines",
+	"allowMines",
+	"True",
+	&allowMines,
+	valBool,
+	tuner_dummy,
+	"Should mines (placed) be allowed?\n",
 	MAP(NULL)
     },
     {
