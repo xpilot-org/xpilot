@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.3 2001/05/08 11:35:29 bertg Exp $
+/* $Id: cmdline.c,v 5.4 2001/05/11 09:29:51 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -73,6 +73,7 @@ bool		RawMode;		/* Let robots live even if there */
 					/* are no players logged in */
 bool		NoQuit;			/* Don't quit even if there are */
 					/* no human players playing */
+bool		logRobots;		/* log robots coming and going */
 char		*mapFileName;		/* Name of mapfile... */
 char		*mapData;		/* Raw map data... */
 int		mapWidth;		/* Width of the universe */
@@ -647,6 +648,16 @@ static optionDesc options[] = {
 	tuner_dummy,
 	"Does the server wait for new human players to show up\n"
 	"after all players have left.\n",
+	MAP(NULL)
+    },
+    {
+	"logRobots",
+	"logRobots",
+	"true",
+	&logRobots,
+	valBool,
+	tuner_dummy,
+	"Log the comings and goings of robots.\n",
 	MAP(NULL)
     },
     {
@@ -1794,7 +1805,7 @@ static optionDesc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for torpedo kills.\n",
-		MAP(NULL)
+	MAP(NULL)
     },
     {
         "smartKillScoreMult",
@@ -1804,7 +1815,7 @@ static optionDesc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for smart missile kills.\n",
-		MAP(NULL)
+	MAP(NULL)
     },
     {
         "heatKillScoreMult",
@@ -1814,7 +1825,7 @@ static optionDesc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for heatseeker kills.\n",
-		MAP(NULL)
+	MAP(NULL)
     },
     {
         "clusterKillScoreMult",
@@ -1824,7 +1835,7 @@ static optionDesc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for cluster debris kills.\n",
-		MAP(NULL)
+	MAP(NULL)
     },
     {
         "laserKillScoreMult",
@@ -1834,7 +1845,7 @@ static optionDesc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for laser kills.\n",
-		MAP(NULL)
+	MAP(NULL)
     },
     {
         "tankKillScoreMult",
@@ -1844,7 +1855,7 @@ static optionDesc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for tank kills.\n",
-		MAP(NULL)
+	MAP(NULL)
     },
     {
         "runoverKillScoreMult",
@@ -1854,7 +1865,7 @@ static optionDesc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for player runovers.\n",
-		MAP(NULL)
+	MAP(NULL)
     },
     {
         "ballKillScoreMult",
@@ -1864,7 +1875,7 @@ static optionDesc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for ball kills.\n",
-		MAP(NULL)
+	MAP(NULL)
     },
     {
         "explosionKillScoreMult",
@@ -1874,7 +1885,7 @@ static optionDesc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for explosion kills.\n",
-		MAP(NULL)
+	MAP(NULL)
     },
     {
         "shoveKillScoreMult",
@@ -1884,7 +1895,7 @@ static optionDesc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for shove kills.\n",
-		MAP(NULL)
+	MAP(NULL)
     },
     {
         "crashScoreMult",
@@ -1894,7 +1905,7 @@ static optionDesc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for player crashes.\n",
-		MAP(NULL)
+	MAP(NULL)
     },
     {
         "mineScoreMult",
@@ -1904,7 +1915,7 @@ static optionDesc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for mine hits.\n",
-		MAP(NULL)
+	MAP(NULL)
     },
     {
 	"movingItemProb",

@@ -5,6 +5,11 @@
 
 This is a summary of changes of release 4.4.0 compared to release 4.3.2.
 
+New option (bool) logRobots: whether to log robot's comings or not.
+
+Windows only: server config dialog box has a button to allow you to choose a
+map and two url links: local Server Options; and Jarno's Server Options Page.
+
 Removed support for CMW and VMS as these have been broke for a long
 time and are not expected to be updated anymore.
 
@@ -4244,6 +4249,6 @@ Changes in 3.0.5 compared to 3.0.4:
 * Several other small bug fixes
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.7 2001/05/08 20:48:16 bertg Exp $
+==== $Id: ChangeLog,v 5.8 2001/05/11 09:29:51 dik Exp $
 ===============================================================================
 

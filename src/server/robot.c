@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 5.3 2001/05/08 11:35:29 bertg Exp $
+/* $Id: robot.c,v 5.4 2001/05/11 09:29:51 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -649,6 +649,7 @@ static void Robot_talks(enum robot_talk_t says_what,
 	"Enough's enough!  It's only room enough for one of us %s here. [%s]",
 	"I'm sorry %s, but you must... DIE!!!!! [%s]",
 	"Jihad!  Die %s!  Die! [%s]",
+	"%s will be assimilated [%s]",
     };
 
     static int		next_msg = -1;
@@ -816,7 +817,8 @@ static void Robot_create(void)
     Robot_talks(ROBOT_TALK_ENTER, robot->name, "");
 
 #ifndef	SILENT
-    xpprintf("%s %s (%d, %s) starts at startpos %d.\n",
+    if (logRobots)
+	xpprintf("%s %s (%d, %s) starts at startpos %d.\n",
 	   showtime(), robot->name, NumPlayers, robot->realname, robot->home_base);
 #endif
 
