@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.15 2001/05/18 23:05:26 bertg Exp $
+/* $Id: frame.c,v 5.16 2001/05/19 09:34:36 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -598,7 +598,9 @@ static void Frame_shuffle(void)
 static void Frame_shots(int conn, int ind)
 {
     player			*pl = Players[ind];
-    int				i, color, x, y, fuzz = 0, teamshot, len;
+    register int		x, y;
+    int				i, color;
+    int				fuzz = 0, teamshot, len;
     object			*shot;
     DFLOAT			item_prob_sum = 0;
 
@@ -1090,7 +1092,7 @@ static void Frame_parameters(int conn, int ind)
 
 void Frame_update(void)
 {
-    int			i, k,
+    int			i,
 			conn,
 			ind;
     player		*pl;
@@ -1116,8 +1118,7 @@ void Frame_update(void)
 	}
     }
 
-    for (k = 0; k < num_player_shuffle; k++) {
-	i = player_shuffle_ptr[k];
+    for (i = 0; i < num_player_shuffle; i++) {
 	pl = Players[i];
 	conn = pl->conn;
 	if (conn == NOT_CONNECTED) {
