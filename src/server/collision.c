@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.37 2001/07/13 19:19:32 dik Exp $
+/* $Id: collision.c,v 5.38 2001/08/26 19:27:25 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -691,7 +691,7 @@ static void PlayerObjectCollision(int ind)
 	    }
 	}
 	else if (BIT(obj->type, OBJ_HEAT_SHOT | OBJ_SMART_SHOT | OBJ_TORPEDO
-				| OBJ_SHOT | OBJ_AAA)) {
+				| OBJ_SHOT | OBJ_CANNON_SHOT)) {
 	    if (pl->id == obj->id && obj->life > obj->fuselife) {
 		continue;
 	    }
@@ -1258,7 +1258,7 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
 	    break;
 
 	case OBJ_SHOT:
-	case OBJ_AAA:
+	case OBJ_CANNON_SHOT:
 	    sound_play_sensors(pl->pos.x, pl->pos.y,
 			       PLAYER_EAT_SHOT_SOUND);
 	    if (BIT(pl->used, (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
@@ -1268,7 +1268,7 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
 		DFLOAT rel_velocity = LENGTH(pl->vel.x - obj->vel.x,
 					     pl->vel.y - obj->vel.y);
 		drainfactor = (rel_velocity * rel_velocity * ABS(obj->mass))
-			    / (ShotsSpeed * ShotsSpeed * ShotsMass);
+			      / (ShotsSpeed * ShotsSpeed * ShotsMass);
 #else
 		drainfactor = 1;
 #endif
@@ -1294,7 +1294,7 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
 	case OBJ_SMART_SHOT:
 	case OBJ_HEAT_SHOT:
 	case OBJ_SHOT:
-	case OBJ_AAA:
+	case OBJ_CANNON_SHOT:
 	    if (BIT(obj->status, FROMCANNON)) {
 		sound_play_sensors(pl->pos.x, pl->pos.y,
 				   PLAYER_HIT_CANNONFIRE_SOUND);

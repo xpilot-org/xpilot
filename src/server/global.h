@@ -1,4 +1,4 @@
-/* $Id: global.h,v 5.13 2001/05/31 20:52:35 gkoopman Exp $
+/* $Id: global.h,v 5.14 2001/08/26 19:27:25 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -137,6 +137,7 @@ extern bool		teamFuel;
 extern bool		teamCannons;
 extern int		cannonSmartness;
 extern bool		cannonsUseItems;
+extern bool		cannonFlak;
 extern int		cannonDeadTime;
 extern bool		keepShots;
 extern bool		teamAssign;

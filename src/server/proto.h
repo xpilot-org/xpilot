@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.27 2001/07/09 09:32:13 bertg Exp $
+/* $Id: proto.h,v 5.28 2001/08/26 19:27:26 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -142,9 +142,9 @@ void Fire_ecm(int ind);
 void Fire_general_ecm(int ind, unsigned short team, DFLOAT x, DFLOAT y);
 void Move_ball(int ind);
 void Fire_shot(int ind, int type, int dir);
-void Fire_general_shot(int ind, unsigned short team, bool cannon, DFLOAT x, DFLOAT y,
-		       int type, int dir, DFLOAT speed, modifiers mods,
-		       int target);
+void Fire_general_shot(int ind, unsigned short team, bool cannon,
+		       DFLOAT x, DFLOAT y, int type, int dir,
+		       modifiers mods, int target);
 void Fire_normal_shots(int ind);
 void Fire_main_shot(int ind, int type, int dir);
 void Fire_shot(int ind, int type, int dir);

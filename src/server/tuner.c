@@ -1,4 +1,4 @@
-/* $Id: tuner.c,v 1.5 2001/07/09 09:32:13 bertg Exp $
+/* $Id: tuner.c,v 1.6 2001/08/26 19:27:26 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -66,33 +66,6 @@ void tuner_ballmass(void)
 	if (BIT(Obj[i]->type, OBJ_BALL)) {
 	    Obj[i]->mass = ballMass;
 	}
-    }
-}
-
-void tuner_shotmass(void)
-{
-    int i;
-
-    for (i = 0; i < NumPlayers; i++) {
-	Players[i]->shot_mass = ShotsMass;
-    }
-}
-
-void tuner_shotspeed(void)
-{
-    int i;
-
-    for (i = 0; i < NumPlayers; i++) {
-	Players[i]->shot_speed = ShotsSpeed;
-    }
-}
-
-void tuner_shotlife(void)
-{
-    int i;
-
-    for (i = 0; i < NumPlayers; i++) {
-	Players[i]->shot_life = ShotsLife;
     }
 }
 

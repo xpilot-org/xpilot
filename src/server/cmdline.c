@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.29 2001/07/08 09:59:39 bertg Exp $
+/* $Id: cmdline.c,v 5.30 2001/08/26 19:27:25 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -123,6 +123,7 @@ bool		teamFuel;		/* Do fuelstations belong to teams? */
 bool		teamCannons;		/* Do cannons belong to teams? */
 int		cannonSmartness;	/* Accuracy of cannonfire */
 bool		cannonsUseItems;	/* Do cannons use items? */
+bool		cannonFlak;		/* Do cannons fire flak? */
 int		cannonDeadTime;		/* How long do cannons stay dead? */
 bool		keepShots;		/* Keep shots when player leaves? */
 bool		timing;			/* Is this a race? */
@@ -366,7 +367,7 @@ static option_desc options[] = {
 	"0.1",
 	&ShotsMass,
 	valReal,
-	tuner_shotmass,
+	tuner_dummy,
 	"Mass of bullets.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
@@ -376,7 +377,7 @@ static option_desc options[] = {
 	"21.0",
 	&ShotsSpeed,
 	valReal,
-	tuner_shotspeed,
+	tuner_dummy,
 	"Maximum speed of bullets.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
@@ -386,7 +387,7 @@ static option_desc options[] = {
 	"60",
 	&ShotsLife,
 	valInt,
-	tuner_shotlife,
+	tuner_dummy,
 	"Life of bullets in ticks.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
@@ -1170,6 +1171,16 @@ static option_desc options[] = {
 	valBool,
 	tuner_cannonsuseitems,
 	"Do cannons use items?\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"cannonFlak",
+	"cannonAAA",
+	"yes",
+	&cannonFlak,
+	valBool,
+	tuner_dummy,
+	"Do cannons fire flak or normal bullets?\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {

@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.12 2001/05/24 11:26:21 bertg Exp $
+/* $Id: item.c,v 5.13 2001/08/26 19:27:26 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -435,8 +435,7 @@ void Detonate_items(int ind)
 		CLR_BIT(mods.nuclear, NUCLEAR);
 	    }
 	    Fire_general_shot(owner_ind, 0, pl->team, pl->pos.x, pl->pos.y,
-			      type, (int)(rfrac() * RES),
-			      pl->shot_speed, mods, -1);
+			      type, (int)(rfrac() * RES), mods, -1);
 	}
     }
 }
