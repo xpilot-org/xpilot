@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.23 2001/05/31 20:52:34 gkoopman Exp $
+/* $Id: cmdline.c,v 5.24 2001/06/01 15:18:13 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1093,12 +1093,13 @@ static option_desc options[] = {
     {
 	"resetOnHuman",
 	"humanReset",
-	"no",
+	"0",
 	&resetOnHuman,
 	valInt,
 	tuner_dummy,
 	"Is the game restarted when there are less than resetOnHuman\n"
-	"humans present and a new human logs in?\n",
+	"humans present and a new human logs in?  The value 0 means"
+	"false, while values bigger than zero mean yes.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
