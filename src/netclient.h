@@ -1,4 +1,4 @@
-/* $Id: netclient.h,v 3.2 1993/06/14 08:40:54 bjoerns Exp $
+/* $Id: netclient.h,v 3.3 1993/06/19 21:41:37 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -44,6 +44,7 @@ int Receive_leave(void);
 int Receive_war(void);
 int Receive_player(void);
 int Receive_score(void);
+int Receive_score_object(void);
 int Receive_fuel(void);
 int Receive_cannon(void);
 int Receive_target(void);

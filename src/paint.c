@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.13 1993/06/19 18:17:05 bjoerns Exp $
+/* $Id: paint.c,v 3.14 1993/06/19 21:41:43 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -39,6 +39,8 @@ extern float  		tbl_sin[];
 extern wireobj		ships[];
 extern setup_t		*Setup;
 extern int		RadarHeight;
+extern score_object_t	score_objects[10];
+extern int 		score_object;
 
 typedef struct {
     short		x0, y0, x1, y1;
@@ -742,6 +744,28 @@ static void Paint_ships(client_t *pl)
 }
 
 
+static void Paint_score_objects(client_t *pl)
+    int		i;
+    char 	string[MAX_CHARS+10];
+
+    for (i=0; i < MAX_SCORE_OBJECTS; i++) {
+    for(i=0; i < MAX_SCORE_OBJECTS; i++)
+	if (score_objects[i].count != 0) {
+	    if (score_objects[i].count%2) {
+		/* tegner ut noe */
+		SET_FG(pl->colors[RED].pixel);
+		XDrawString(pl->disp, pl->p_draw, pl->gc,
+			    X(score_objects[i].x * BLOCK_SZ + BLOCK_SZ/2), 
+			    Y(score_objects[i].y * BLOCK_SZ + BLOCK_SZ/2),
+			    score_objects[i].msg, 
+			    strlen(score_objects[i].msg));
+	    }
+	    score_objects[i].count++;
+	    if (score_objects[i].count > 100)
+		score_objects[i].count = 0;
+    }
+
+
 static void Paint_meters(client_t *pl)
 {
     if (BIT(pl->instruments, SHOW_FUEL_METER))
@@ -825,6 +849,18 @@ static void Paint_lock(client_t *pl, int hud_pos_x, int hud_pos_y)
 
 /* Draw the item count string on the HUD */
 #define DRAW_ITEM_COUNT_STRING()				      \
+/* Draw the item count string on the HUD */
+#define DRAW_ITEM_COUNT_STRING()					      \
+{									      \
+    int len = strlen(str);						      \
+    vert_pos += pl->gameFont->ascent + pl->gameFont->descent + 1;	      \
+    XDrawString(pl->disp, pl->p_draw, pl->gc,				      \
+		hud_pos_x - HUD_SIZE+HUD_OFFSET-BORDER			      \
+		- XTextWidth(pl->gameFont, str, len),			      \
+		vert_pos,						      \
+		str, len);						      \
+}
+
 static void Paint_HUD(client_t *pl)
     int len = strlen(str);					      \
     vert_pos += gameFont->ascent + gameFont->descent + 1;	      \
@@ -832,7 +868,7 @@ static void Paint_HUD(client_t *pl)
 		hud_pos_x - HUD_SIZE+HUD_OFFSET-BORDER		      \
 		- XTextWidth(gameFont, str, len),		      \
 		vert_pos,					      \
-
+    int	i;
 
 static void Paint_HUD()
 {
@@ -883,17 +919,6 @@ static void Paint_HUD()
     XChangeGC(pl->disp, pl->gc, GCLineStyle, &gcv);
     if (BIT(instruments, SHOW_HUD_VERTICAL)) {
 	XDrawLine(dpy, p_draw, gc,
-/* Draw the item count string on the HUD */
-#define DRAW_ITEM_COUNT_STRING()					      \
-{									      \
-    int len = strlen(str);						      \
-    vert_pos += pl->gameFont->ascent + pl->gameFont->descent + 1;	      \
-    XDrawString(pl->disp, pl->p_draw, pl->gc,				      \
-		hud_pos_x - HUD_SIZE+HUD_OFFSET-BORDER			      \
-		- XTextWidth(pl->gameFont, str, len),			      \
-		vert_pos,						      \
-		str, len);						      \
-}
 		  hud_pos_x-HUD_SIZE+HUD_OFFSET, hud_pos_y-HUD_SIZE, 
 		  hud_pos_x+HUD_SIZE-HUD_OFFSET, hud_pos_y+HUD_SIZE);
     
@@ -1011,6 +1036,15 @@ static void Paint_HUD()
 
     Rectangle_add(BLUE,
 		  hud_pos_x + HUD_SIZE - HUD_OFFSET + FUEL_GAUGE_OFFSET - 1,
+
+    /* Draw last score on hud if it is an message attached to it */
+
+    for (i=0; i < MAX_SCORE_OBJECTS; i++) {
+	int   	num = (i+score_object)%MAX_SCORE_OBJECTS;
+	if (score_objects[num].len > 0) {
+	    
+	}
+    }
 		  hud_pos_y - HUD_SIZE + HUD_OFFSET + FUEL_GAUGE_OFFSET - 1,
 		  HUD_OFFSET - (2*FUEL_GAUGE_OFFSET) + 3,
 static void Paint_messages(client_t *pl)
@@ -1018,7 +1052,7 @@ static void Paint_messages(client_t *pl)
     size = (HUD_FUEL_GAUGE_SIZE * fuelSum) / fuelMax;
     XFillRectangle(dpy, p_draw, gc,
 		SPACING = pl->messageFont->ascent+pl->messageFont->descent+1;
-
+		   hud_pos_y - HUD_SIZE + HUD_OFFSET + FUEL_GAUGE_OFFSET
     for (y = FULL - pl->messageFont->descent - BORDER, i = 0;
 		   HUD_OFFSET - (2*FUEL_GAUGE_OFFSET), size);
 }
@@ -1859,6 +1893,7 @@ void Paint_frame()
 
 	Paint_messages(pl);
 	Paint_radar(pl);
+	Paint_score_objects(pl);
 
 	Paint_meters();
 

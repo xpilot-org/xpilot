@@ -1,4 +1,4 @@
-/* $Id: event.c,v 3.4 1993/06/12 20:35:04 bjoerns Exp $
+/* $Id: event.c,v 3.5 1993/06/19 21:41:34 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 3.4 1993/06/12 20:35:04 bjoerns Exp $";
+    "@(#)$Id: event.c,v 3.5 1993/06/19 21:41:34 kenrsc Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -451,4 +451,3 @@ int Handle_keyboard(int ind)
 
     return 1;
 }
-

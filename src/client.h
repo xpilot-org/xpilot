@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.9 1993/06/19 18:16:58 bjoerns Exp $
+/* $Id: client.h,v 3.10 1993/06/19 21:41:32 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -33,6 +33,8 @@
 #define PACKET_LOSS		0
 #define PACKET_DROP		1
 #define PACKET_DRAW		2
+
+#define MAX_SCORE_OBJECTS	10
 
 typedef struct {
     float	ratio;
@@ -77,6 +79,16 @@ typedef struct {
     short	x,		/* Block index */
 		y;		/* Block index */
 } checkpoint_t;
+
+typedef struct {
+    int		score,
+                x,
+                y,
+                count,
+                len;
+    char	msg[10],
+                hud_msg[MAX_CHARS+10];
+} score_object_t;
 
 typedef struct {
     ipos	pos;
@@ -225,6 +237,7 @@ other_t *Other_by_id(int id);
 int Handle_leave(int id);
 int Handle_player(int id, int team, int mychar, char *name);
 int Handle_score(int id, int score, int life);
+int Handle_score_object(int score, int x, int y, char *msg);
 int Handle_war(int robot_id, int killer_id);
 void Client_score_table(void);
 int Client_init(char *server);

@@ -1,4 +1,4 @@
-/* $Id: player.c,v 3.4 1993/06/14 08:41:06 bjoerns Exp $
+/* $Id: player.c,v 3.5 1993/06/19 21:41:44 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: player.c,v 3.4 1993/06/14 08:41:06 bjoerns Exp $";
+    "@(#)$Id: player.c,v 3.5 1993/06/19 21:41:44 kenrsc Exp $";
 #endif
 
 
@@ -541,4 +541,3 @@ void Kill_player(int ind)
     pl->used	&= ~(USED_KILL);
     pl->used	&= pl->have;
 }
-

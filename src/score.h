@@ -1,4 +1,4 @@
-/* $Id: score.h,v 3.0 1993/05/21 18:36:33 bjoerns Exp $
+/* $Id: score.h,v 3.1 1993/06/19 21:41:45 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -36,11 +36,4 @@
 
 #define RATE_SIZE	    	20
 #define RATE_RANGE	    	1024
-
-#define SCORE(ind, points) 					\
-{								\
-    Players[ind]->score += (points); 				\
-    updateScores = true;					\
-}
-
 #endif

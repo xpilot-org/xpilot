@@ -1,4 +1,4 @@
-/* $Id: object.h,v 3.4 1993/06/18 13:16:11 bjoerns Exp $
+/* $Id: object.h,v 3.5 1993/06/19 21:41:41 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -258,6 +258,3 @@ typedef struct {
 } player;
 
 #endif
-
-
-

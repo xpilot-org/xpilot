@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.6 1993/06/19 18:17:01 bjoerns Exp $
+/* $Id: netclient.c,v 3.7 1993/06/19 21:41:35 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -111,6 +111,7 @@ static void Receive_init(void)
     reliable_tbl[PKT_BASE]	= Receive_base;
     reliable_tbl[PKT_QUIT]	= Receive_quit;
     reliable_tbl[PKT_STRING]	= Receive_string;
+    reliable_tbl[PKT_SCORE_OBJECT] = Receive_score_object;
 }
 
 /*
@@ -1354,6 +1355,25 @@ int Receive_player(void)
     if ((n = Handle_player(id, team, mychar, name)) == -1) {
 	return -1;
     }
+    return 1;
+}
+
+int Receive_score_object(void)
+{
+    int			n;
+    unsigned short	x, y;
+    short		score;
+    char		msg[MAX_CHARS];
+    unsigned char	ch;
+
+    if ((n = Packet_scanf(&cbuf, "%c%hd%hu%hu%s", 
+			  &ch, &score, &x, &y, msg)) <= 0) {
+	return n;
+    }
+    if ((n = Handle_score_object(score, x, y, msg)) == -1) {
+	return -1;
+    }
+
     return 1;
 }
 

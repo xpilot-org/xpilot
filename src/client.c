@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.7 1993/06/15 22:00:35 bjoerns Exp $
+/* $Id: client.c,v 3.8 1993/06/19 21:41:31 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -56,6 +56,9 @@ static target_t		*targets = 0;
 static int		num_targets = 0;
 
 static checkpoint_t	checks[MAX_CHECKPOINT];
+
+score_object_t		score_objects[MAX_SCORE_OBJECTS];
+int			score_object = 0;
 
 static fuelstation_t *Fuelstation_by_pos(int x, int y)
 {
@@ -560,6 +563,24 @@ int Handle_score(int id, int score, int life)
     }
 
     return 0;
+}
+
+int Handle_score_object(int score, int x, int y, char *msg)
+{
+    score_objects[score_object].score = score;
+    score_objects[score_object].x = x;
+    score_objects[score_object].y = y;
+    score_objects[score_object].count = 1;
+
+    if (strlen(msg) > 0) {
+	sprintf(score_objects[score_object].hud_msg,"%s %d", msg, score);
+	score_objects[score_object].len
+	    = strlen(score_objects[score_object].hud_msg);
+    } else score_objects[score_object].len = 0;
+
+    sprintf(score_objects[score_object].msg,"%d", score);
+
+    score_object = (score_object + 1) % MAX_SCORE_OBJECTS;
 }
 
 void Client_score_table()

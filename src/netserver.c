@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.11 1993/06/19 15:18:54 bjoerns Exp $
+/* $Id: netserver.c,v 3.12 1993/06/19 21:41:38 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -1488,6 +1488,21 @@ int Send_fuel(int ind, int num, int fuel)
 {
     return Packet_printf(&Conn[ind].w, "%c%hu%hu", PKT_FUEL,
 	num, fuel >> FUEL_SCALE_BITS);
+}
+
+int Send_score_object(int ind, int score, int x, int y, char *string)
+{
+    connection_t	*connp = &Conn[ind];
+
+    if (connp->state != CONN_PLAYING
+	&& connp->state != CONN_READY) {
+	errno = 0;
+	error("Connection not ready for base info (%d,%d)",
+	    connp->state, connp->id);
+	return 0;
+    }
+    return Packet_printf(&Conn[ind].c, "%c%hd%hu%hu%s",PKT_SCORE_OBJECT, 
+			 score, x, y, string);
 }
 
 int Send_cannon(int ind, int num, int dead_time)

@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.4 1993/06/14 08:41:10 bjoerns Exp $
+/* $Id: server.c,v 3.5 1993/06/19 21:41:46 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -35,7 +35,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.4 1993/06/14 08:41:10 bjoerns Exp $";
+    "@(#)$Id: server.c,v 3.5 1993/06/19 21:41:46 kenrsc Exp $";
 #endif
 
 
@@ -174,13 +174,6 @@ void Send_meta_server()
     char string[MAX_STR_LEN];
     char status[MAX_STR_LEN];	
 
-    if (strcmp(Server.host, "def.mc.bio.uva.nl") == 0) {
-	/*
-	 * Certain experimental (and instable:) servers are not listed.
-	 */
-	return;
-    }
-
     Server_info(status);	
 
     sprintf(string,
@@ -197,10 +190,7 @@ void Send_meta_server()
 	strcpy(&status[sizeof(string) - (strlen(string) + 2)], "\n");
     }
     strcat(string, status);
-    /*
-     * Currently the Meta Server has a status display bug.
-     * Try if sending the null byte too helps :-)
-     */
+
     DgramSend(Socket, META_HOST, META_PORT, string, strlen(string)+1);
 }
 
