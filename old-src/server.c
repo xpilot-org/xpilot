@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.15 1993/04/23 18:12:47 bjoerns Exp $
+/* $Id: server.c,v 1.16 1993/05/14 17:16:50 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -31,7 +31,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.15 1993/04/23 18:12:47 bjoerns Exp $";
+    "@(#)$Id: server.c,v 1.16 1993/05/14 17:16:50 kenrsc Exp $";
 #endif
 
 
@@ -60,6 +60,7 @@ static pack_t	out;
 static char	msg[MSG_LEN];
 static bool	Log = true;
 static bool	NoPlayersEnteredYet = true;
+static bool	lock = false;
 
 
 
@@ -164,6 +165,7 @@ void Main_Loop()
     register int	i, x;
     int			loops = 0, lastLoops;
     time_t		currentTime, lastPlayerCheckTime = 0;
+    time_t		lastMetaCheckTime = 0;
     bool		playerQuit;
 
 #ifndef SILENT
@@ -180,6 +182,27 @@ void Main_Loop()
 	loops++;
 
 #define CHECK_FOR_NEW_PLAYERS 5
+#define GIVE_META_SERVER_A_HINT 180
+
+	if (currentTime - lastMetaCheckTime >= GIVE_META_SERVER_A_HINT) {
+	    char string[MAX_STR_LEN];
+	    char status[MAX_STR_LEN];
+
+	    lastMetaCheckTime = currentTime;
+
+	    Server_info(status);	
+
+	    sprintf(string,
+		    "add server %s\n"
+		    "add users %d\n"
+		    "add version %s\n"
+		    "add map %s\n"
+		    "add port %d\n"
+		    "add status %s",
+		    Server.host, NumPlayers - NumRobots, 
+		    VERSION, World.name, SERVER_PORT, status);
+	    DgramSend(Socket, META_HOST, META_PORT, string, strlen(string));
+	}
 
 	if (NumPlayers == NumRobots
 	    || currentTime - lastPlayerCheckTime >= CHECK_FOR_NEW_PLAYERS) {
@@ -309,6 +332,7 @@ void Main_Loop()
 void End_game(void)
 {
     int i;
+    char string[50];
 
     if (Shutdown == 0) {
 	error("Shutting down...");
@@ -316,6 +340,10 @@ void End_game(void)
 
     while (NumPlayers > 0)	/* Kick out all remaining players */
 	Quit(NumPlayers-1);
+
+    /* Tell meta serve that we are gone */
+    sprintf(string,"server %s\nremove",Server.host);
+    DgramSend(Socket, META_HOST, META_PORT, string, sizeof(string));
 
     SocketClose(Socket);
     Free_players();
@@ -347,7 +375,6 @@ bool Check_new_players(void)
     			bytes;
     char		*in_host;
     XKeyboardState	settings;
-    static bool		lock = false;
     bool		new_player = false,
     			answer = false;
     char		*str;
@@ -705,6 +732,46 @@ bool Check_new_players(void)
     return (new_player);
 }
 
+/*
+ * Return status for server 
+*/
+void Server_info(char *str)
+{
+    int i;
+
+    sprintf(str,
+	    "SERVER VERSION...: %s\n"
+	    "STARTED BY.......: %s\n"
+	    "STATUS...........: %s\n"
+	    "MAX SPEED........: %d fps\n"
+	    "WORLD (%3dx%3d)..: %s\n"
+	    "      AUTHOR.....: %s\n"
+	    "PLAYERS (%2d/%2d)..:\n",
+	    TITLE,
+	    Server.name,
+	    lock && Shutdown == -1 ? "locked" :
+	    !lock && Shutdown != -1 ? "shutting down" :
+	    lock && Shutdown != -1 ? "locked and shutting down" : "ok",
+	    FPS,
+	    World.x, World.y, World.name, World.author,
+	    NumPlayers, World.NumBases);
+
+    if (NumPlayers > 0)
+	strcat(str,
+	       "\nNO:  TM: NAME:             LIFE:   SC:    PLAYER:\n"
+	       "-------------------------------------------------\n");
+	
+    for (i=0; i<NumPlayers; i++) {
+	sprintf(msg, "%2d... %-36s%s@%s\n",
+		i+1, Players[i]->lblstr, Players[i]->realname,
+		Players[i]->robot_mode == RM_NOT_ROBOT
+		? DisplayString(Players[i]->disp)
+		: "noplace:0");
+	if (strlen(msg) + strlen(str) >= MAX_STR_LEN)
+	    break;
+	strcat(str, msg);
+    }
+}
 
 /*
  * Returns true if <name> has owner status of this server.

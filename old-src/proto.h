@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 1.10 1993/04/18 03:48:41 bjoerns Exp $
+/* $Id: proto.h,v 1.11 1993/05/14 17:16:49 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -180,6 +180,7 @@ extern bool Check_new_players(void);
 extern bool Owner(char *name);
 extern void Handle_signal(int sig_no);
 extern void Log_game(char *heading);
+extern void Server_info(char *);
 
 /*
  * Prototypes for syslimit.c
