@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 3.5 1993/06/18 13:16:05 bjoerns Exp $
+/* $Id: frame.c,v 3.6 1993/06/18 14:10:32 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 3.5 1993/06/18 13:16:05 bjoerns Exp $";
+    "@(#)$Id: frame.c,v 3.6 1993/06/18 14:10:32 bjoerns Exp $";
 #endif
 
 #define BLOCK_FULL	((FULL + (BLOCK_SZ - 1)) / BLOCK_SZ)
@@ -571,7 +571,6 @@ void Frame_update(void)
 	    debris_end(conn);
 	}
 	Send_end_of_frame(conn);
-	Send_start_of_frame(conn);
     }
 }
 

@@ -1,4 +1,4 @@
-/* $Id: netserver.h,v 3.4 1993/06/18 13:16:10 bjoerns Exp $
+/* $Id: netserver.h,v 3.5 1993/06/18 14:10:36 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -79,7 +79,6 @@ typedef struct {
     char		*nick;			/* nickname of player */
     char		*disp;			/* display of player */
     char		host[MAXHOSTNAMELEN];	/* hostname of players host */
-    bool		have_sent_SOF;		/* Have we sent a valid SOF? */
 } connection_t;
 
 static int Compress_map(unsigned char *map, int size);
