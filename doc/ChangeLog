@@ -119,6 +119,13 @@ Paul Alexander Drees submitted code to detect when shots are near mines.
 A new server option -mineShotDetonateDistance determines if these
 shots will detonate a mine or not.
 
+Paul Alexander Drees submitted patch to improve the handling of maxRoundTime:
+    I noticed a bug in the server today.  It caused maxRoundTime to be all
+    but disregarded unless gameDuration and roundDelay were set.  I have
+    fixed this bug, and also made it so that when maxRoundTime is set and
+    gameDuration isn't, the time left clock displays how much time is left
+    in the round.
+
 ===============================================================================
 
 This is a summary of changes of release 4.4.2 compared to release 4.4.1.
@@ -1627,6 +1634,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.50 2001/12/10 20:58:31 bertg Exp $
+==== $Id: ChangeLog,v 5.51 2001/12/16 19:36:44 bertg Exp $
 ===============================================================================
 
