@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 5.10 2001/11/28 17:23:49 kimiko Exp $
+/* $Id: netclient.c,v 5.11 2001/11/28 21:59:58 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2176,7 +2176,7 @@ int Receive_score(void)
     int			n;
     short		id, life;
     DFLOAT		score = 0;
-    u_byte		ch, mychar, alliance;
+    u_byte		ch, mychar, alliance = ' ';
 
     if (version < 0x4500) {
 	short	rcv_score;
