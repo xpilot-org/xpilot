@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.4 1993/05/20 17:33:52 kenrsc Exp $Id: server.c,v 1.4 1993/05/20 17:33:52 kenrsc Exp $
+/* $Id: server.c,v 1.5 1993/05/21 18:04:13 kenrsc Exp $Id: server.c,v 1.5 1993/05/21 18:04:13 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -35,7 +35,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.4 1993/05/20 17:33:52 kenrsc Exp $";
+    "@(#)$Id: server.c,v 1.5 1993/05/21 18:04:13 kenrsc Exp $";
 #endif
 
 
@@ -68,6 +68,8 @@ static bool	lock = false;
 static void	Wait_for_new_players(void);
 
 extern int	login_in_progress;
+
+void Send_meta_server();
 
 int main(int argc, char *argv[])
 {
@@ -141,6 +143,12 @@ int main(int argc, char *argv[])
 	End_game();
     }
 
+    /* 
+     * Report to Meta server
+     */
+   
+    Send_meta_server();
+    
     /*
      * If the server is not in raw mode it should run only if
      * there are players logged in.
@@ -162,6 +170,33 @@ int main(int argc, char *argv[])
     return (-1);
 }
 
+void Send_meta_server()
+{
+    char string[MAX_STR_LEN];
+    char status[MAX_STR_LEN];	
+
+    Server_info(status);	
+
+    sprintf(string,
+	    "add server %s\n"
+	    "add users %d\n"
+	    "add version %s\n"
+	    "add map %s\n"
+	    "add port %d\n"
+	    "add status ",
+	    Server.host, NumPlayers - NumRobots, 
+	    VERSION, World.name, SERVER_PORT);
+    if (strlen(string) + strlen(status) >= sizeof(string)) {
+	/* Prevent string overflow */
+	strcpy(&status[sizeof(string) - (strlen(string) + 2)], "\n");
+    }
+    strcat(string, status);
+    /*
+     * Currently the Meta Server has a status display bug.
+     * Try if sending the null byte too helps :-)
+     */
+    DgramSend(Socket, META_HOST, META_PORT, string, strlen(string)+1);
+}
 
 /*
  * Main loop.
@@ -192,32 +227,8 @@ void Main_Loop()
 #define GIVE_META_SERVER_A_HINT 180
 
 	if (currentTime - lastMetaCheckTime >= GIVE_META_SERVER_A_HINT) {
-	    char string[MAX_STR_LEN];
-	    char status[MAX_STR_LEN];
-
 	    lastMetaCheckTime = currentTime;
-
-	    Server_info(status);	
-
-	    sprintf(string,
-		    "add server %s\n"
-		    "add users %d\n"
-		    "add version %s\n"
-		    "add map %s\n"
-		    "add port %d\n"
-		    "add status ",
-		    Server.host, NumPlayers - NumRobots, 
-		    VERSION, World.name, SERVER_PORT);
-	    if (strlen(string) + strlen(status) >= sizeof(string)) {
-		/* Prevent string overflow */
-		strcpy(&status[sizeof(string) - (strlen(string) + 2)], "\n");
-	    }
-	    strcat(string, status);
-	    /*
-	     * Currently the Meta Server has a status display bug.
-	     * Try if sending the null byte too helps :-)
-	     */
-	    DgramSend(Socket, META_HOST, META_PORT, string, strlen(string)+1);
+	    Send_meta_server();
 	}
 
 	if (NumPlayers == NumRobots
@@ -368,6 +379,7 @@ bool Check_new_players(void)
      */
     if ((bytes = DgramReceiveAny(Socket, (char *)&in, sizeof(pack_t))) <= 0) {
 	error("SocketRead (pack from %s)", DgramLastaddr());
+	GetSocketError(Socket);
 	return (new_players);
     }
 

@@ -22,6 +22,7 @@
 #include "paint.h"
 #include "pack.h"
 #include "draw.h"
+#include "client.h"
 
 /*
  * Exported variables.
@@ -1213,11 +1214,12 @@ int Receive_cannon(void)
 int Receive_target(void)
 {
     int			n;
-    unsigned short	num;
-    int			dead_time, damage;
+    unsigned short	num,
+			dead_time,
+			damage;
     unsigned char	ch;
 
-    if ((n = Packet_scanf(&rbuf, "%c%hu%d%d", &ch, 
+    if ((n = Packet_scanf(&rbuf, "%c%hu%hu%hu", &ch, 
 			  &num, &dead_time, &damage)) <= 0) {
 	return n;
     }

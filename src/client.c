@@ -80,7 +80,7 @@ int Target_alive(int x, int y)
 	}
     }
     error("No targets at (%d,%d)", x, y);
-    return NULL;
+    return -1;
 }
 
 int Target_by_pos(int x, int y)
@@ -93,7 +93,7 @@ int Target_by_pos(int x, int y)
 	}
     }
     error("No targets at (%d,%d)", x, y);
-    return NULL;
+    return -1;
 }
 
 int Handle_fuel(int ind, int fuel)
@@ -141,7 +141,7 @@ int Handle_cannon(int ind, int dead_time)
     return 0;
 }
 
-int Handle_target(unsigned short num, int dead_time, int damage)
+int Handle_target(int num, int dead_time, int damage)
 {
     if (num < 0 || num >= num_targets) {
 	errno = 0;

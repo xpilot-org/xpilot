@@ -1,4 +1,4 @@
-/* $Id: map.c,v 1.4 1993/05/21 14:24:51 kenrsc Exp $
+/* $Id: map.c,v 1.5 1993/05/21 18:04:04 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.4 1993/05/21 14:24:51 kenrsc Exp $";
+    "@(#)$Id: map.c,v 1.5 1993/05/21 18:04:04 kenrsc Exp $";
 #endif
 
 
@@ -822,8 +822,8 @@ u_short Find_closest_team(int posx, int posy)
         if (World.base[i].team == TEAM_NOT_SET)
             continue;
         
-        l = LENGTH(posx - World.base[i].pos.x,
-                   posy - World.base[i].pos.y);
+        l = Wrap_length(posx - World.base[i].pos.x,
+			posy - World.base[i].pos.y);
 	
         if (l < closest) {
             team = World.base[i].team;

@@ -1343,7 +1343,7 @@ static void Paint_world(client_t *pl)
 	    case SETUP_TARGET+1:
 	    case SETUP_TARGET+2:
 	    case SETUP_TARGET+3:
-		    if (Target_alive(xi,yi) > 0) break;
+		    if (Target_alive(xi, yi) != 0) break;
 	    case SETUP_TARGET+6:
 		    if (pl->team == type - SETUP_TARGET) {
 			SET_FG(pl->colors[BLUE].pixel);
@@ -1583,12 +1583,14 @@ int Handle_start(long server_loops)
     client.destruct = 0;
     client.shutdown_delay = 0;
     client.shutdown_count = -1;
+    num_vcannon = 0;
     num_vbase = 0;
     for (i = 0; i < DEBRIS_TYPES; i++) {
 	num_debris[i] = 0;
     }
 
     Paint_frame(&client);
+    destruct = 0;
     shutdown_delay = 0;
     shutdown_count = -1;
 int Handle_self(int x, int y, int vx, int vy, int dir,
@@ -1647,22 +1649,26 @@ int Handle_self(int x, int y, int vx, int vy, int dir,
 	    pl->wrappedWorld |= 2;
 	} else if (world.x + FULL >= Setup->x * BLOCK_SZ) {
 	    realWorld.x -= Setup->x * BLOCK_SZ;
+	    wrappedWorld |= 1;
 	}
 	if (world.y < 0) {
 int Handle_damaged(int damaged)
 	} else if (world.y + FULL >= Setup->y * BLOCK_SZ) {
     client.damaged = damaged;
+	    wrappedWorld |= 2;
 	}
     }
 }
 
     client.destruct = count;
+int Handle_damaged(int dam)
 {
     damaged = dam;
 }
 
     client.shutdown_count = count;
     client.shutdown_delay = delay;
+{
     destruct = count;
     return 0;
 
@@ -1821,6 +1827,7 @@ int Handle_paused(int x, int y, int count)
 int Handle_radar(int x, int y)
 {
     radar_t	t;
+
     t.x = x;
     t.y = y;
     HANDLE(radar_ptr, num_radar, max_radar, t);

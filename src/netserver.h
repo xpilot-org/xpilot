@@ -111,6 +111,7 @@ int Send_shot(int ind, int x, int y, int color);
 int Send_smart(int ind, int x, int y, int dir);
 int Send_ball(int ind, int x, int y, int id);
 int Send_mine(int ind, int x, int y);
+int Send_target(int ind, int num, int dead_time, int damage);
 int Send_item(int ind, int x, int y, int type);
 int Send_paused(int ind, int x, int y, int count);
 int Send_ecm(int ind, int x, int y, int size);

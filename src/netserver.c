@@ -1341,9 +1341,9 @@ int Send_mine(int ind, int x, int y)
     return Packet_printf(&Conn[ind].w, "%c%hd%hd", PKT_MINE, x, y);
 }
 
-int Send_target(int ind, unsigned short num, int dead_time, int damage)
+int Send_target(int ind, int num, int dead_time, int damage)
 {
-    return Packet_printf(&Conn[ind].w, "%c%hd%d%d", PKT_TARGET, 
+    return Packet_printf(&Conn[ind].w, "%c%hu%hu%hu", PKT_TARGET, 
 			 num, dead_time, damage);
 }
 

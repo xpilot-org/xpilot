@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.4 1993/05/21 14:24:48 kenrsc Exp $
+/* $Id: collision.c,v 1.5 1993/05/21 18:04:02 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.4 1993/05/21 14:24:48 kenrsc Exp $";
+    "@(#)$Id: collision.c,v 1.5 1993/05/21 18:04:02 kenrsc Exp $";
 #endif
 
 #define in_range(o1, o2, r)	\
@@ -760,6 +760,8 @@ static void WallCollide(object *obj, int x, int y,
 	if (type == SPACE || type == BASE)
 	    ;
 	/* Simple and almost as common, so compute second... */
+	else if (type == FUEL || type == FILLED || type == FILLED_NO_DRAW)
+	    obj->life = 0;
 	else if (type == TREASURE) {
 	    obj->life = 0;
 	    if (obj->type == OBJ_BALL) {
@@ -801,7 +803,7 @@ static void WallCollide(object *obj, int x, int y,
 		return;
 	    obj->life = 0;
 	    /* a normal shot or a direct mine hit work, cannons don't */
-	    if (!BIT(obj->type, KILLING_SHOTS|OBJ_MINE) & (~OBJ_CANNON_SHOT))
+	    if (!BIT(obj->type, (KILLING_SHOTS|OBJ_MINE) & ~OBJ_CANNON_SHOT))
 		return;
 	    killer = GetInd[obj->id];
 	    if (targ->team == Players[killer]->team)
@@ -856,9 +858,7 @@ static void WallCollide(object *obj, int x, int y,
 			    SCORE(j, sc);
 			}
 		}
-	} else if (type == FUEL || type == FILLED || type == FILLED_NO_DRAW)
-	    obj->life = 0;
-	else {
+	} else {
 	    /* These cases are more complicated, because they don't
 	       entirely fill the square they're in.   The algorithm
 	       that got us here basically took the line segment that
