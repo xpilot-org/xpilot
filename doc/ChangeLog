@@ -3,6 +3,10 @@
 ====                         XPilot Change Log                             ====
 ===============================================================================
 
+This is a summary of changes of release 4.5.5 compared to release 4.5.4.
+
+===============================================================================
+
 This is a summary of changes of release 4.5.4 compared to release 4.5.3.
 
 When more than one instance of a sound was generated in a frame, all those
@@ -1797,6 +1801,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.82 2002/08/04 11:20:24 kimiko Exp $
+==== $Id: ChangeLog,v 5.83 2002/08/07 18:21:56 bertg Exp $
 ===============================================================================
 
