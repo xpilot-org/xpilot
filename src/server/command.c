@@ -1,4 +1,4 @@
-/* $Id: command.c,v 5.15 2001/11/30 21:53:43 bertg Exp $
+/* $Id: command.c,v 5.16 2001/11/30 21:58:15 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -139,14 +139,25 @@ typedef struct {
 } Command_info;
 
 
+/*
+ * A list of all the commands sorted alphabetically.
+ */
 static Command_info commands[] = {
     {
 	"advance",
-	"adv",
+	"ad",
 	"/advance <name of player in the queue>. "
 	"Move the player to the front of the queue.  (operator)",
 	1,
 	Cmd_advance
+    },
+    {
+	"ally",
+	"al",
+	"/ally {invite|cancel|refuse|accept|leave|list} [<player name>]. "
+	"Manages alliances and invitations for them.",
+	0,
+	Cmd_ally
     },
     {
 	"get",
@@ -208,7 +219,7 @@ static Command_info commands[] = {
     },
     {
 	"set",
-	"set",
+	"s",
 	"/set <option> <value>.  Sets a server option.  (operator)",
 	1,
 	Cmd_set
@@ -219,14 +230,6 @@ static Command_info commands[] = {
 	"/team <team number> swaps you to given team.",
 	0,
 	Cmd_team
-    },
-    {
-	"ally",
-	"ally",
-	"/ally {invite|cancel|refuse|accept|leave|list} [<player name>]. "
-	"Manages alliances and invitations for them.",
-	0,
-	Cmd_ally
     },
     {
 	"version",
