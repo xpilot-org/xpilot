@@ -1,23 +1,26 @@
-$Id: TESTERS,v 3.8 1993/06/28 11:42:58 bjoerns Exp $
+$Id: TESTERS,v 3.9 1993/08/02 13:54:49 bjoerns Exp $
 
-			  TESTERS for XPilot v3.0
+			  TESTERS for XPilot 3.0
 
-	David J. Bianco		bianco@cs.odu.edu		// sound,
-	Aaron Averill		averila@oes.orst.edu		// map editor
-	Paul Gardner		pgar@excalib.com		// random maps,
-								// optimizer
+	David J. Bianco		bianco@cs.odu.edu		// Sound
+	Aaron Averill		averila@oes.orst.edu		// Map editor
+	Paul Gardner		pgar@excalib.com		// Misc.
 	Randall	Severly		ge!severy%severy@uunet.UU.NET	// HP [47]00
 	Evan Miller		emiller@swatc1.convex.com	// Convex port
 	Eric Flink		flink@hpfcdn.fc.hp.com		// HP release
 M	Maurice Abraham		maurice@hpopd.pwd.hp.com	// Robots etc.
-	Andy Skinner		skinner@stdavids.picker.com	// Map etc.
+	Andy Skinner		skinner@stdavids.picker.com	// Map + target
 	Karthik P. Sheka 	karthik@shadow.cs.columbia.edu  // Sun X11R5,
 	Stig Sæther Bakken	stigb@pvv.unit.no		// Misc.
-								// new features
 	Jim Hickey		jimh@hprpcd.rose.hp.com		// New features
-	Robert Blum		blum@pool.informatik.rwth-aachen.de
-	Harvey Thompson		harveyt@sco.COM
+	Robert Blum		blum@pool.informatik.rwth-aachen.de// Misc.
+	Harvey Thompson		harveyt@sco.COM			// Misc.
 	Greg Renda		greg@ncd.com			// NCD/sound
-								// fixes
+	David Chatterton	davidc@bruce.cs.monash.edu.au	// SGI, Ultrix
+	Curt Hjorring		hjorring@esv1.aukuni.ac.nz	// DEC/Alpha
+	Cliff Click		cliffc@cs.rice.edu		// Misc.
+	Steven Singer		php3ss@ph.surrey.ac.uk		// Suns + misc.
+	Mark Boyns		boyns@hercules.SDSU.edu		// Suns + RPlay
+	Steve Bakke		sbakke@xcuseme.mitre.org	// Misc.
 
 (M = Don't have access to the Internet, mail a copy)
