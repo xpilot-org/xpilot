@@ -1,5 +1,5 @@
 # XPilot.nsi - the script to NSIS, the NullSoft Install System.
-# $Id: XPilot.nsi,v 1.1 2001/05/13 07:12:42 dik Exp $
+# $Id: XPilot.nsi,v 1.2 2001/05/16 06:23:25 dik Exp $
 #              Copyright 2001 Jarno van der Kolk <jarno@j-a-r-n-o.nl>
 #              Released under GNU General Public License Version 2 
 # The NullSoft Install System can be found here http://www.nullsoft.com/free/nsis/
@@ -7,7 +7,8 @@
 # Header stuff
 Name "XPilot"
 Icon "xpilot.ico"
-OutFile XPilot-440NT14.exe
+#OutFile XPilot-440NT14.exe
+!include outfilename.txt
 
 # License text seems to be next
 LicenseText "XPilot works under the GPL license"

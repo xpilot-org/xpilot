@@ -1,5 +1,5 @@
 #!/bin/bash
-# $Id: makeDistribution,v 1.1 2001/05/13 07:12:42 dik Exp $
+# $Id: makeDistribution,v 1.2 2001/05/16 06:23:25 dik Exp $
 # makeDistribution - a script to move things to a directory to make the build script
 #                    and then call makensis to build a Windows binary distribution for
 #                    XPilot, a multiplayer gravity war game.  Copyright (C) 2001 by
@@ -55,6 +55,7 @@ then
 		exit 1
 	fi
 fi
+# make all of our output subdirectories
 if [ ! -d $XDIR/doc ] 
 then
 	mkdir $XDIR/doc
@@ -79,6 +80,12 @@ if [ ! -d $XDIR/XPShipEditor ]
 then
 	mkdir $XDIR/XPShipEditor
 fi
+
+# build our output title string to use as the filename of the installer .exe
+TITLE=`grep TITLE src/common/version.h | grep -v XPilot | cut -f2 -d'"'`
+TITLE="XPilot$TITLE.exe"
+echo "Building $TITLE"
+echo "OutFile $TITLE" >$XDIR/outfilename.txt
 
 $ECHO_ON	# just looking.
 
