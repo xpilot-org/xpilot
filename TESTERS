@@ -1,17 +1,9 @@
-$Id: TESTERS,v 1.12 1993/04/22 10:21:12 bjoerns Exp $
+$Id: TESTERS,v 1.13 1993/05/21 18:24:05 bjoerns Exp $
 
-			  TESTERS for XPilot v2.0
-
-M = Don't have access to the Internet, mail a copy
-
-
-Alpha testers:
+			  TESTERS for XPilot v3.0
 
 	Bert Gijsbergs		bert@mc.bio.uva.nl		// bug fixer
 	David J. Bianco		bianco@cs.odu.edu		// sound,
-								// CS project
-Beta testers:
-
 	Aaron Averill		averila@oes.orst.edu		// map editor
 	Paul Gardner		pgar@excalib.com		// random maps,
 								// optimizer
@@ -25,3 +17,5 @@ M	Maurice Abraham		maurice@hpopd.pwd.hp.com	// Robots etc.
 								// new features
 	Jim Hickey		jimh@hprpcd.rose.hp.com		// New features
 	Robert Blum		blum@pool.informatik.rwth-achen.de
+
+(M = Don't have access to the Internet, mail a copy)
