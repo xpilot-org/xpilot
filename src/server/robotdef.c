@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.11 2001/05/21 21:18:35 bertg Exp $
+/* $Id: robotdef.c,v 5.12 2001/05/21 21:32:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1848,8 +1848,8 @@ static void Robot_default_play_check_objects(int ind,
 {
     player			*pl = Players[ind];
     int				j;
-    object			*shot;
-    int				distance;
+    object			*shot, **obj_list;
+    int				distance, obj_count;
     int				dx, dy;
     int				shield_range;
     long			killing_shots;
@@ -1867,15 +1867,8 @@ static void Robot_default_play_check_objects(int ind,
      *-BA around with thier shields on looking stupid and not doing
      *-BA much.  If too high, your system will slow down too much when
      *-BA the cluster nukes start going off.
-     *
-     *-BD 1000 turned out to be too small for some games, using 2000 instead.
-     *
-     *-BG The max_objs limit is the reason why robots play lousy on big
-     *    maps with lots of objects.  A better solution would be to use the
-     *    Cell mechanism from collision.c to only look at the closest objects.
      */
-    const int                   max_objs = 2000;
-    int                         first_obj, last_obj;
+    const int                   max_objs = 1000;
 
     killing_shots = KILLING_SHOTS;
     if (treasureCollisionMayKill) {
@@ -1888,24 +1881,13 @@ static void Robot_default_play_check_objects(int ind,
 	killing_shots |= OBJ_ASTEROID;
     }
 
-    if (NumObjs <= max_objs) {
-	first_obj = 0;
-	last_obj = NumObjs;
-    }
-    else {
-	first_obj = (int) (rfrac() * (NumObjs - max_objs));
-	last_obj = first_obj + max_objs;
-	LIMIT(last_obj, 0, NumObjs);
-	if (BIT(pl->have, HAS_SHIELD)) {
-	    SET_BIT(pl->used, HAS_SHIELD);
-	}
-	if (!cloakedShield)
-	    CLR_BIT(pl->used, HAS_CLOAKING_DEVICE);
-    }
+    Cell_get_objects(OBJ_X_IN_BLOCKS(pl), OBJ_Y_IN_BLOCKS(pl),
+		     (int)(VISIBILITY_DISTANCE / BLOCK_SZ), max_objs,
+		     &obj_list, &obj_count);
 
-    for (j = first_obj; j < last_obj; j++) {
+    for (j = 0; j < obj_count; j++) {
 
-	shot = Obj[j];
+	shot = obj_list[j];
 
 	/* Get rid of the most common object types first for speed. */
 	if (BIT(shot->type, OBJ_DEBRIS|OBJ_SPARK)) {
@@ -1914,8 +1896,6 @@ static void Robot_default_play_check_objects(int ind,
 
 	dx = WRAP_DX(shot->pos.x - pl->pos.x);
 	dy = WRAP_DY(shot->pos.y - pl->pos.y);
-	if (QUICK_LENGTH(dx, dy) > VISIBILITY_DISTANCE)
-	    continue;
 
 	if (BIT(shot->type, OBJ_BALL)
 	    && !WITHIN(my_data->last_thrown_ball,
