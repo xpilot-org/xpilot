@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 5.0 2001/05/27 20:29:01 dik Exp $
+/* $Id: parser.c,v 5.1 2001/05/28 00:16:42 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -47,6 +47,7 @@
 
 /*
  * Print the option list in "-help" format.
+ * NT uses this to generate the ServerOpts.txt file
  */
 static void Parse_help(char *progname)
 {
@@ -57,17 +58,17 @@ static void Parse_help(char *progname)
 
     options = Get_option_descs(&option_count);
 
-    xpprintf("Usage: %s [ options ]\n"
+    printf("Usage: %s [ options ]\n"
 	   "Where options include:\n"
 	   "\n",
 	   progname);
     for (j = 0; j < option_count; j++) {
-	xpprintf("    %s%s",
+	printf("    %s%s",
 	       options[j].type == valBool ? "-/+" : "-",
 	       options[j].name);
 	if (strcasecmp(options[j].commandLineOption, options[j].name))
 	    xpprintf(" or %s", options[j].commandLineOption);
-	xpprintf(" %s\n",
+	printf(" %s\n",
 	       options[j].type == valInt ? "<integer>" :
 	       options[j].type == valReal ? "<real>" :
 	       options[j].type == valString ? "<string>" :
@@ -86,7 +87,7 @@ static void Parse_help(char *progname)
 	}
 	putchar('\n');
     }
-    xpprintf(
+    printf(
 "    \n"
 "    The probabilities are in the range [0.0-1.0] and they refer to the\n"
 "    probability that an event will occur in a block per second.\n"
