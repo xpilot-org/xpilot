@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.21 1993/06/23 03:06:07 bjoerns Exp $
+/* $Id: paint.c,v 3.22 1993/06/23 16:32:56 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -920,35 +920,23 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
 		&& BIT(Setup->mode, TEAM_PLAY))
 		Arc_add(BLUE,
 			(int)(hud_pos_x + HUD_SIZE * 0.6 * tcos(lock_dir)
-			(int)(hud_pos_y + HUD_SIZE * 0.6 * tcos(theta)
-			    - size * 0.5),
+			(int)(hud_pos_x + HUD_SIZE * 0.6 * tcos(theta)
+			(int)(hud_pos_y - HUD_SIZE * 0.6 * tsin(lock_dir)
 			(int)(hud_pos_y - HUD_SIZE * 0.6 * tsin(theta)
-			    - size * 0.5),
+			size, size, 0, 64*360);
 	    else
 		XFillArc(dpy, p_draw, gc,
 			 (int)(hud_pos_x + HUD_SIZE * 0.6 * tcos(lock_dir)
-			 (int)(hud_pos_y + HUD_SIZE * 0.6 * tcos(theta)
-			    - size * 0.5),
+			 (int)(hud_pos_x + HUD_SIZE * 0.6 * tcos(theta)
+			 (int)(hud_pos_y - HUD_SIZE * 0.6 * tsin(lock_dir)
 			 (int)(hud_pos_y - HUD_SIZE * 0.6 * tsin(theta)
-			    - size * 0.5),
+			 size, size, 0, 64*360);
 	}
     }
 }
 
 /* Draw the item count string on the HUD */
 #define DRAW_ITEM_COUNT_STRING()				      \
-/* Draw the item count string on the HUD */
-#define DRAW_ITEM_COUNT_STRING()				      \
-{								      \
-    int len = strlen(str);					      \
-    vert_pos += gameFont->ascent + gameFont->descent + 1;	      \
-    XDrawString(dpy, p_draw, gc,				      \
-		hud_pos_x - HUD_SIZE+HUD_OFFSET-BORDER		      \
-		- XTextWidth(gameFont, str, len),		      \
-		vert_pos,					      \
-		str, len);					      \
-}
-
 {								      \
     int len = strlen(str);					      \
     vert_pos += gameFont->ascent + gameFont->descent + 1;	      \
@@ -1078,30 +1066,6 @@ static void Paint_HUD()
 			vert_pos + ITEM_SIZE/2 + gameFont->ascent/2,
 			str, len);
 
-/*
-    if (numSensors > 0) {
-	sprintf(str, "I#%d", numSensors);
-	DRAW_ITEM_COUNT_STRING();
-    }
-    if (numTanks > 0) {
- 	sprintf(str, "T#%d", numTanks);
-	DRAW_ITEM_COUNT_STRING();
-    }
-    if (numFrontShots > 0) {
-	sprintf(str, "W#%d", numFrontShots);
-	DRAW_ITEM_COUNT_STRING();
-    }
-    if (numBackShots > 0) {
-	sprintf(str, "B#%d", numBackShots);
-	DRAW_ITEM_COUNT_STRING();
-    }
-    if (numAfterburners > 0) {
- 	sprintf(str, "A#%d", numAfterburners);
-	DRAW_ITEM_COUNT_STRING();
-    }
-*/
-#undef DRAW_ITEM_COUNT_STRING
-
 	    maxWidth = MAX(maxWidth, width + BORDER + ITEM_SIZE);
 	    vert_pos += vertSpacing;
 
@@ -1122,45 +1086,8 @@ static void Paint_HUD()
 		    str, strlen(str));
 	if (numTanks) {
 	    if (fuelCurrent == 0)
-/*
-    p = str;
-
-    if (numMines > 0) {
-	sprintf(p, "M#%d", numMines);
-	p += strlen(p);
-    }
-    if (numRockets > 0) {
-	if (p > str) {
-	    *p++ = ' ';
-	    *p++ = ' ';
-	}
-	sprintf(p, "R#%d", numRockets);
-	p += strlen(p);
-    }
-    if (numEcms > 0) {
-	if (p > str) {
-	    *p++ = ' ';
-	    *p++ = ' ';
-	}
-	sprintf(p, "E#%d", numEcms);
-	p += strlen(p);
-    }
-    if (numTransporters > 0) {
-	if (p > str) {
-	    *p++ = ' ';
-	    *p++ = ' ';
-	}
-	sprintf(p, "t#%d", numTransporters);
-	p += strlen(p);
-    }
 		strcpy(str,"M ");
-    if (p != str)
-	XDrawString(dpy, p_draw, gc,
-		    hud_pos_x - HUD_SIZE+HUD_OFFSET + BORDER,
-		    hud_pos_y + HUD_SIZE-HUD_OFFSET + BORDER
-		    + gameFont->ascent,
-		    str, strlen(str));
-*/
+	    else
 		sprintf(str, "T%d", fuelCurrent);
  	    XDrawString(dpy, p_draw, gc,
 			hud_pos_x + HUD_SIZE-HUD_OFFSET + BORDER,
@@ -2033,7 +1960,6 @@ void Paint_frame()
 	    XStoreName(dpy, top, TITLE);
 	
     }
-	gcv.dash_offset = 0;
 #endif
 
     /*
@@ -2044,8 +1970,10 @@ void Paint_frame()
 	Arc_start();
 	Segment_start();
 
-	Paint_shots();
+	Paint_world();
+
 	Rectangle_end();
+	Segment_end();
 	Rectangle_start();
 	Segment_start();
 

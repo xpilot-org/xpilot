@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 3.9 1993/06/23 03:05:26 bjoerns Exp $
+/* $Id: collision.c,v 3.10 1993/06/23 16:32:51 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,12 +19,12 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.9 1993/06/23 03:05:26 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 3.10 1993/06/23 16:32:51 bjoerns Exp $";
 #endif
 
-#define in_range(o1, o2, r)	\
-    (ABS((o1)->intpos.x-(o2)->intpos.x)<(r) && \
-     ABS((o1)->intpos.y-(o2)->intpos.y)<(r)) \
+#define in_range(o1, o2, r)			\
+    (ABS((o1)->intpos.x-(o2)->intpos.x)<(r)	\
+     && ABS((o1)->intpos.y-(o2)->intpos.y)<(r))	\
     /* this in_range() macro still needs an edgewrap modification */
 
 
@@ -177,8 +177,10 @@ static void PlayerCollision(int max_objs)
 	    SET_BIT(pl->status, KILLED);
 	    sprintf(msg, "%s left the known universe.", pl->name);
 	    Set_message(msg);
-	    SCORE(i, -Rate(WALL_SCORE, pl->score), (int) pl->pos.x/ BLOCK_SZ,
-		  (int) pl->pos.y/BLOCK_SZ, pl->name);
+	    SCORE(i, -Rate(WALL_SCORE, pl->score),
+		  (int) pl->pos.x/ BLOCK_SZ,
+		  (int) pl->pos.y/BLOCK_SZ,
+		  pl->name);
 	    continue;
 	}
 
@@ -209,29 +211,32 @@ static void PlayerCollision(int max_objs)
 			    if (BIT(pl->status, KILLED)) {
 				sprintf(msg, "%s and %s crashed.",
 					pl->name, Players[j]->name);
+				Set_message(msg);
 				sc = Rate(pl->score, Players[j]->score) / 3;
+				sprintf(msg, "[%s]", Players[j]->name);
 				SCORE(i, -sc, 
 				      (int) pl->pos.x/BLOCK_SZ, 
 				      (int) pl->pos.y/BLOCK_SZ,
-				      pl->name);
+				      msg);
+				sprintf(msg, "[%s]", pl->name);
 				SCORE(j, -sc, 
 				      (int) Players[j]->pos.x/BLOCK_SZ, 
 				      (int) Players[j]->pos.y/BLOCK_SZ,
-				      Players[j]->name);
+				      msg);
 			    } else {
 				sprintf(msg, "%s ran over %s.",
 					pl->name, Players[j]->name);
+				Set_message(msg);
 				sc = Rate(pl->score, Players[j]->score) / 3;
-				SCORE(i, sc, 
+				SCORE(i, sc,
 				      (int) pl->pos.x/BLOCK_SZ,
 				      (int) pl->pos.y/BLOCK_SZ,
 				      Players[j]->name);
-				SCORE(j, -sc, 
+				SCORE(j, -sc,
 				      (int) Players[j]->pos.x/BLOCK_SZ, 
 				      (int) Players[j]->pos.y/BLOCK_SZ,
 				      pl->name);
 			    }
-			    Set_message(msg);
 			} else {
 			    if (BIT(pl->status, KILLED)) {
 				sprintf(msg, "%s ran over %s.",
@@ -239,7 +244,8 @@ static void PlayerCollision(int max_objs)
 				sc = Rate(Players[j]->score, pl->score) / 3;
 				SCORE(i, sc, 
 				      (int) pl->pos.x/BLOCK_SZ,
-				      (int) pl->pos.y/BLOCK_SZ, pl->name);
+				      (int) pl->pos.y/BLOCK_SZ,
+				      Players[j]->name);
 				SCORE(j, -sc, 
 				      (int) Players[j]->pos.x/BLOCK_SZ, 
 				      (int) Players[j]->pos.y/BLOCK_SZ,
@@ -358,12 +364,11 @@ static void PlayerCollision(int max_objs)
 			{
 			    target_t *targ = World.targets;
 			    int t = World.NumTargets;
-			    while (t--)
-				{
-				    if (targ->pos.x == x && targ->pos.y == y)
-					break;
-				    targ++;
-				}
+			    while (t--) {
+				if (targ->pos.x == x && targ->pos.y == y)
+				    break;
+				targ++;
+			    }
 			    if (targ->dead_time > 0)
 				break;
 			}
@@ -375,7 +380,8 @@ static void PlayerCollision(int max_objs)
 			    SET_BIT(pl->status, KILLED);
 			    SCORE(i, -Rate(WALL_SCORE, pl->score), 
 				  (int) pl->pos.x/BLOCK_SZ, 
-				  (int) pl->pos.y/BLOCK_SZ, pl->name);
+				  (int) pl->pos.y/BLOCK_SZ,
+				  "[Wall]");
 			}
 			break;
 		    case TREASURE:
@@ -390,9 +396,10 @@ static void PlayerCollision(int max_objs)
 					    "%s crashed with a treasure.",
 					    pl->name);
 				    Set_message(msg);
-				    SCORE(i, -Rate(WALL_SCORE,pl->score), 
+				    SCORE(i, -Rate(WALL_SCORE, pl->score), 
 					  (int) pl->pos.x/BLOCK_SZ,
-					  (int) pl->pos.y/BLOCK_SZ, pl->name);
+					  (int) pl->pos.y/BLOCK_SZ,
+					  "[Treasure]");
 				}
 			    }
 			}
@@ -403,7 +410,8 @@ static void PlayerCollision(int max_objs)
 				SET_BIT(pl->status, KILLED);
 				SCORE(i, -Rate(WALL_SCORE, pl->score), 
 				      (int) pl->pos.x/BLOCK_SZ, 
-				      (int) pl->pos.y/BLOCK_SZ, pl->name);
+				      (int) pl->pos.y/BLOCK_SZ,
+				      "[Wall]");
 			    }
 			}
 			break;
@@ -413,7 +421,8 @@ static void PlayerCollision(int max_objs)
 				SET_BIT(pl->status, KILLED);
 				SCORE(i, -Rate(WALL_SCORE, pl->score), 
 				      (int) pl->pos.x/BLOCK_SZ,
-				      (int) pl->pos.y/BLOCK_SZ, pl->name);
+				      (int) pl->pos.y/BLOCK_SZ,
+				      "[Wall]");
 			    }
 			}
 			break;
@@ -423,7 +432,8 @@ static void PlayerCollision(int max_objs)
 				SET_BIT(pl->status, KILLED);
 				SCORE(i, -Rate(WALL_SCORE, pl->score), 
 				      (int) pl->pos.x/BLOCK_SZ,
-				      (int) pl->pos.y/BLOCK_SZ, pl->name);
+				      (int) pl->pos.y/BLOCK_SZ,
+				      "[Wall]");
 			    }
 			}
 			break;
@@ -433,7 +443,8 @@ static void PlayerCollision(int max_objs)
 				SET_BIT(pl->status, KILLED);
 				SCORE(i, -Rate(WALL_SCORE, pl->score), 
 				      (int) pl->pos.x/BLOCK_SZ,
-				      (int) pl->pos.y/BLOCK_SZ, pl->name);
+				      (int) pl->pos.y/BLOCK_SZ,
+				      "[Wall]");
 			    }
 			}
 			break;
@@ -461,13 +472,14 @@ static void PlayerCollision(int max_objs)
 				    pl->name);
 			    SCORE(i, -Rate(WALL_SCORE, pl->score), 
 				  (int) pl->pos.x/BLOCK_SZ,
-				  (int) pl->pos.y/BLOCK_SZ, pl->name);
+				  (int) pl->pos.y/BLOCK_SZ,
+				  "[Cannon]");
 			    Set_message(msg);
 
 			    World.cannon[t].dead_time = CANNON_DEAD_TIME;
 			    World.block
 				[World.cannon[t].pos.x]
-				    [World.cannon[t].pos.y] = SPACE;
+				[World.cannon[t].pos.y] = SPACE;
 			    World.cannon[t].active = false;
 			    World.cannon[t].conn_mask = 0;
 			    World.cannon[t].last_change = loops;
@@ -681,11 +693,11 @@ static void PlayerObjectCollision(int i, int max_objs)
 		SCORE(killer, sc, 
 		      (int) Players[killer]->pos.x/BLOCK_SZ,
 		      (int) Players[killer]->pos.y/BLOCK_SZ,
-		      Players[killer]->name);
+		      pl->name);
 		SCORE(i, -sc,
 		      (int) Players[i]->pos.x/BLOCK_SZ, 
 		      (int) Players[i]->pos.y/BLOCK_SZ,
-		      pl->name);
+		      Players[killer]->name);
 	    }
 	    Set_message(msg);
 	    break;
@@ -768,8 +780,9 @@ static void PlayerObjectCollision(int i, int max_objs)
 		SET_BIT(pl->status, KILLED);
 		if (obj->id == -1) {
 		    sprintf(msg, "%s was shot down from behind.", pl->name);
-		    SCORE(i, PTS_PR_PL_SHOT, (int) pl->pos.x/BLOCK_SZ,
-			  (int) pl->pos.y/BLOCK_SZ, "n/a");
+		    SCORE(i, PTS_PR_PL_SHOT,
+			  (int) pl->pos.x/BLOCK_SZ,
+			  (int) pl->pos.y/BLOCK_SZ, "N/A");
 		    killer = i;
 		} else {
 		    sprintf(msg, "%s was shot down by %s.", pl->name,
@@ -878,12 +891,11 @@ static void WallCollide(object *obj, int x, int y,
 	    int win_score = 0, lose_score = 0, sc;
 	    int nobody_flag = 0;
 
-	    while (t--)
-		{
-		    if (targ->pos.x == x && targ->pos.y == y)
-			break;
-		    targ++;
-		}
+	    while (t--) {
+		if (targ->pos.x == x && targ->pos.y == y)
+		    break;
+		targ++;
+	    }
 
 	    /* is target currently present? */
 	    if (targ->dead_time > 0)
@@ -896,18 +908,17 @@ static void WallCollide(object *obj, int x, int y,
 	    if (targ->team == Players[killer]->team)
 		return;
 
-	    switch(obj->type)
-		{
-		case OBJ_SHOT:
-		    targ->damage += ED_SHOT_HIT;
-		    break;
-		case OBJ_SMART_SHOT: case OBJ_TORPEDO: case OBJ_HEAT_SHOT:
-		    targ->damage += ED_SMART_SHOT_HIT;
-		    break;
-		case OBJ_MINE:
-		    targ->damage = 0;
-		    break;
-		}
+	    switch(obj->type) {
+	    case OBJ_SHOT:
+		targ->damage += ED_SHOT_HIT;
+		break;
+	    case OBJ_SMART_SHOT: case OBJ_TORPEDO: case OBJ_HEAT_SHOT:
+		targ->damage += ED_SMART_SHOT_HIT;
+		break;
+	    case OBJ_MINE:
+		targ->damage = 0;
+		break;
+	    }
 
 	    targ->conn_mask = 0;
 	    targ->last_change = loops;
@@ -922,33 +933,28 @@ static void WallCollide(object *obj, int x, int y,
 
 	    Explode_object(x*BLOCK_SZ + BLOCK_SZ/2, y*BLOCK_SZ + BLOCK_SZ/2,
 			   0, RES, 200);
-	    for (j = 0; j < NumPlayers; j++)
-		{
-		    if (Players[j]->team == targ->team)
-			{
-			    lose_score += Players[j]->score;
-			    nobody_flag = 1;
-			}
-		    else if (Players[j]->team == Players[killer]->team)
-			win_score += Players[j]->score;
+	    for (j = 0; j < NumPlayers; j++) {
+		if (Players[j]->team == targ->team) {
+		    lose_score += Players[j]->score;
+		    nobody_flag = 1;
 		}
+		else if (Players[j]->team == Players[killer]->team)
+		    win_score += Players[j]->score;
+	    }
 
 	    if (!nobody_flag) return;
 	    sc = Rate(win_score, lose_score);
-	    for (j = 0; j < NumPlayers; j++)
-		{
-		    if (Players[j]->team == targ->team)
-			{
-			    SCORE(j, -sc, targ->pos.x, targ->pos.y,
-				  "Target:");
-			}
-		    else if (Players[j]->team == Players[killer]->team &&
-			     (Players[j]->team != 0 || j == killer))
-			{
-			    SCORE(j, sc, targ->pos.x, targ->pos.y,
-				  "Target:");
-			}
+	    for (j = 0; j < NumPlayers; j++) {
+		if (Players[j]->team == targ->team) {
+		    SCORE(j, -sc, targ->pos.x, targ->pos.y,
+			  "Target:");
 		}
+		else if (Players[j]->team == Players[killer]->team &&
+			 (Players[j]->team != 0 || j == killer)) {
+		    SCORE(j, sc, targ->pos.x, targ->pos.y,
+			  "Target:");
+		}
+	    }
 	} else {
 	    /* These cases are more complicated, because they don't
 	       entirely fill the square they're in.   The algorithm
@@ -973,8 +979,8 @@ static void WallCollide(object *obj, int x, int y,
 	       However, this isn't a very likely case, so it seems
 	       safe to discount it. */
 	    
-	    int ex, ey;                 /* Enter coordinates... */
-	    int lx, ly;                 /* Leave coordinates... */
+	    int ex, ey;		/* Enter coordinates... */
+	    int lx, ly;		/* Leave coordinates... */
 	    
 	    /* We can skip the complicated calculations if the
 	       motion was entirely within this square. */
@@ -999,25 +1005,25 @@ static void WallCollide(object *obj, int x, int y,
 		}
 		/* Nope (groan) */
 		else {
-		    if (max > 0) {	/* Increasing on major axis */
-			if (axis) {	/* Major axis is X axis */
+		    if (max > 0) { /* Increasing on major axis */
+			if (axis) { /* Major axis is X axis */
 			    ex = x * BLOCK_SZ;
 			    ey = obj->prevpos.y
 				+ ddy * (WRAP_DX(ex - obj->prevpos.x) / ddx);
 			}
-			else {		/* Major axis is Y axis */
+			else {	/* Major axis is Y axis */
 			    ey = y * BLOCK_SZ;
 			    ex = obj->prevpos.x
 				+ ddx * (WRAP_DY(ey - obj->prevpos.y) / ddy);
 			}
 		    }
-		    else {		/* Decreasing on major axis */
-			if (axis) {	/* Major axis is X axis */
+		    else {	/* Decreasing on major axis */
+			if (axis) { /* Major axis is X axis */
 			    ex = x * BLOCK_SZ + BLOCK_SZ - 1;
 			    ey = obj->prevpos.y
 				+ ddy * (WRAP_DX(ex - obj->prevpos.x) / ddx);
 			}
-			else {  	/* Major axis is Y axis */
+			else {	/* Major axis is Y axis */
 			    ey = y * BLOCK_SZ + BLOCK_SZ - 1;
 			    ex = obj->prevpos.x
 				+ ddx * (WRAP_DY(ey - obj->prevpos.y) / ddy);
@@ -1032,39 +1038,38 @@ static void WallCollide(object *obj, int x, int y,
 		}
 		/* Nope (groan) */
 		else {
-		    if (max > 0) {		/* Increasing on major axis */
-			if (axis) {		/* Major axis is X axis */
+		    if (max > 0) { /* Increasing on major axis */
+			if (axis) { /* Major axis is X axis */
 			    lx = x * BLOCK_SZ + BLOCK_SZ - 1;
 			    ly = obj->prevpos.y
 				+ ddy * (WRAP_DX(lx - obj->prevpos.x) / ddx);
 			}
-			else {    		/* Major axis is Y axis */
+			else {	/* Major axis is Y axis */
 			    ly = y * BLOCK_SZ + BLOCK_SZ - 1;
 			    lx = obj->prevpos.x
 				+ ddx * (WRAP_DY(ly - obj->prevpos.y) / ddy);
 			}
 		    }
-		    else  {         		/* Decreasing on major axis */
-			if (axis) {		/* Major axis is X axis */
+		    else  {	/* Decreasing on major axis */
+			if (axis) { /* Major axis is X axis */
 			    lx = x * BLOCK_SZ;
 			    ly = obj->prevpos.y
 				+ ddy * (WRAP_DX(lx - obj->prevpos.x) / ddx);
 			}
-			else {     		/* Major axis is Y axis */
+			else {	/* Major axis is Y axis */
 			    ly = y * BLOCK_SZ;
 			    lx = obj->prevpos.x
 				+ ddx * (WRAP_DY(ly - obj->prevpos.y) / ddy);
 			}
 		    }
 		}
-		
 	    }
 
 #ifdef DEBUG
 	    /*
 	     * If debug, draw something to clarify things
 	     */
-	    player *dr = Players[0];	/* This better not be a robot */
+	    player *dr = Players[0]; /* This better not be a robot */
 #define X(co)  ((int)((co) - dr->world.x))
 #define Y(co)  ((int)(FULL - ((co) - dr->world.y)))
 	    XSetForeground(dr->dpy, dr->gc, dr->colors[WHITE].pixel);
@@ -1074,7 +1079,7 @@ static void WallCollide(object *obj, int x, int y,
 #undef X
 #undef Y
 	    XSync(dr->dpy, False);
-#endif	/* DEBUG */
+#endif /* DEBUG */
 
 	    /*
 	     * By default, we have to keep recomputing for oddly-
@@ -1135,8 +1140,9 @@ static void WallCollide(object *obj, int x, int y,
 			    || lx%BLOCK_SZ >= 2*BLOCK_SZ/3))) {
 
 		    World.cannon[t].dead_time		= CANNON_DEAD_TIME;
-		    World.block[World.cannon[t].pos.x]
-			       [World.cannon[t].pos.y]	= SPACE;
+		    World.block
+			[World.cannon[t].pos.x]
+			[World.cannon[t].pos.y]		= SPACE;
 		    World.cannon[t].active    		= false;
 		    World.cannon[t].conn_mask		= 0;
 		    World.cannon[t].last_change		= loops;

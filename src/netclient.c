@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.11 1993/06/23 03:05:54 bjoerns Exp $
+/* $Id: netclient.c,v 3.12 1993/06/23 16:32:53 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -1185,7 +1185,7 @@ int Receive_self(void)
     short	x, y, vx, vy, lock_id, lock_dir, lock_dist,
     		fuelSum, fuelMax;
     u_byte	ch, heading, power, turnspeed, turnresistance,
-		lockBearing, nextCheckPoint,
+		nextCheckPoint,
     		numCloaks, numSensors, numMines, numRockets,
     		numEcms, numTransporters, numFrontShots,
     		numBackShots, numAfterburners, num_tanks, currentTank;
@@ -1227,7 +1227,7 @@ int Receive_refuel(void)
     u_byte	ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%hd%hd",
-	    &ch, &x0, &y0, &x1, &y1)) <= 0) {
+			  &ch, &x0, &y0, &x1, &y1)) <= 0) {
 	return n;
     }
     if ((n = Handle_refuel(x0, y0, x1, y1)) == -1) {
@@ -1243,7 +1243,7 @@ int Receive_connector(void)
     u_byte	ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%hd%hd",
-	    &ch, &x0, &y0, &x1, &y1)) <= 0) {
+			  &ch, &x0, &y0, &x1, &y1)) <= 0) {
 	return n;
     }
     if ((n = Handle_connector(x0, y0, x1, y1)) == -1) {
@@ -1289,7 +1289,7 @@ int Receive_ship(void)
     u_byte	ch, dir, flags;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%hd%c%c",
-	    &ch, &x, &y, &id, &dir, &flags)) <= 0) {
+			  &ch, &x, &y, &id, &dir, &flags)) <= 0) {
 	return n;
     }
     shield = ((flags & 1) != 0);
@@ -1513,7 +1513,7 @@ int Receive_player(void)
     char		name[MAX_CHARS];
 
     if ((n = Packet_scanf(&cbuf, "%c%hd%c%c%s", &ch,
-	&id, &team, &mychar, name)) <= 0) {
+			  &id, &team, &mychar, name)) <= 0) {
 	return n;
     }
     if ((n = Handle_player(id, team, mychar, name)) == -1) {
@@ -1548,7 +1548,7 @@ int Receive_score(void)
     u_byte		ch;
 
     if ((n = Packet_scanf(&cbuf, "%c%hd%hd%hd", &ch,
-	&id, &score, &life)) <= 0) {
+			  &id, &score, &life)) <= 0) {
 	return n;
     }
     if ((n = Handle_score(id, score, life)) == -1) {
@@ -1643,7 +1643,8 @@ int Receive_string(void)
     unsigned short	arg1,
 			arg2;
 
-    if ((n = Packet_scanf(&cbuf, "%c%c%hu%hu", &ch, &type, &arg1, &arg2)) <= 0) {
+    if ((n = Packet_scanf(&cbuf, "%c%c%hu%hu",
+			  &ch, &type, &arg1, &arg2)) <= 0) {
 	return n;
     }
     /*
@@ -1683,7 +1684,7 @@ int Receive_reliable(void)
     }
     if (reliable_offset >= rel + len) {
 	printf("Reliable my=%ld pkt=%ld len=%d loops=%ld\n",
-	    reliable_offset, rel, len, rel_loops);
+	       reliable_offset, rel, len, rel_loops);
     }
     if (len <= 0) {
 	errno = 0;
@@ -1693,7 +1694,7 @@ int Receive_reliable(void)
     if (rbuf.ptr + len > rbuf.buf + rbuf.len) {
 	errno = 0;
 	error("Not all reliable data in packet (%d,%d,%d)",
-	    rbuf.ptr - rbuf.buf, len, rbuf.len);
+	      rbuf.ptr - rbuf.buf, len, rbuf.len);
 	rbuf.ptr += len;
 	Sockbuf_advance(&rbuf, rbuf.ptr - rbuf.buf);
 	return -1;
@@ -1815,7 +1816,7 @@ int Send_turnspeed(float turnspeed)
 int Send_turnspeed_s(float turnspeed_s)
 {
     if (Packet_printf(&wbuf, "%c%hd", PKT_TURNSPEED_S,
-	(int) (turnspeed_s * 256.0)) == -1) {
+		      (int) (turnspeed_s * 256.0)) == -1) {
 	return -1;
     }
     return 0;
@@ -1824,7 +1825,7 @@ int Send_turnspeed_s(float turnspeed_s)
 int Send_turnresistance(float turnresistance)
 {
     if (Packet_printf(&wbuf, "%c%hd", PKT_TURNRESISTANCE,
-	(int) (turnresistance * 256.0)) == -1) {
+		      (int) (turnresistance * 256.0)) == -1) {
 	return -1;
     }
     return 0;
@@ -1833,7 +1834,7 @@ int Send_turnresistance(float turnresistance)
 int Send_turnresistance_s(float turnresistance_s)
 {
     if (Packet_printf(&wbuf, "%c%hd", PKT_TURNRESISTANCE_S,
-	(int) (turnresistance_s * 256.0)) == -1) {
+		      (int) (turnresistance_s * 256.0)) == -1) {
 	return -1;
     }
     return 0;
