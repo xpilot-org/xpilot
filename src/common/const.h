@@ -1,4 +1,4 @@
-/* $Id: const.h,v 5.6 2001/11/29 12:14:55 bertg Exp $
+/* $Id: const.h,v 5.7 2001/11/29 13:11:20 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -205,6 +205,14 @@ extern DFLOAT		tbl_cos[];
  */
 #define TEAM_IMMUNE(i, j)	(teamImmunity && TEAM(i, j))
 
+/*
+ * Used where we wish to know if two players are members of the same alliance.
+ */
+#define ALLIANCE(i, j)	\
+	((Players[i]->alliance != ALLIANCE_NOT_SET) \
+	&& (Players[j]->alliance == Players[i]->alliance))
+
+
 #define CANNON_DEAD_TIME	900
 
 #define	RECOVERY_DELAY		(FPS*3)
@@ -370,6 +378,8 @@ extern DFLOAT		tbl_cos[];
 
 #define TEAM_NOT_SET		0xffff
 #define TEAM_NOT_SET_STR	"4095"
+
+#define ALLIANCE_NOT_SET	(-1)
 
 #define DEBRIS_MASS             4.5
 #define DEBRIS_SPEED(intensity) ((randomMT()%(1+(intensity>>2)))|20)
