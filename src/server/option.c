@@ -1,4 +1,4 @@
-/* $Id: option.c,v 5.1 2001/05/07 15:23:28 bertg Exp $
+/* $Id: option.c,v 5.2 2001/05/26 15:22:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -58,9 +58,9 @@ char option_version[] = VERSION;
 #define PATH_MAX	1023
 #endif
 
-#define	NHASH	199
+#define	NHASH	317
 
-valPair    *hashArray[NHASH];
+static valPair    *hashArray[NHASH];
 
 
 /*
@@ -68,15 +68,16 @@ valPair    *hashArray[NHASH];
  */
 static unsigned int hash(const char *name)
 {
-    unsigned int hashVal = 0;
-    unsigned char *s = (unsigned char *)name;
+    unsigned int	hashVal = 0;
+    unsigned char	*string = (unsigned char *)name;
+    int			i;
 
-    while (*s) {
-	char        c = *s++;
+    for (i = 0; string[i] != '\0'; i++) {
+	unsigned char	c = string[i];
 
 	if (isascii(c) && isalpha(c) && islower(c))
 	    c = toupper(c);
-	hashVal = (hashVal + c) << 1;
+	hashVal = (((hashVal << 1) + c) ^ i);
 	while (hashVal > NHASH)
 	    hashVal = (hashVal % NHASH) + (hashVal / NHASH);
     }
@@ -135,7 +136,7 @@ void addOption(const char *name, const char *value, int override, void *def)
 		vp->value = s;
 	    }
 	    if (def) {
-		vp->def = def;
+		vp->desc = def;
 	    }
 	    return;
 	}
@@ -147,7 +148,7 @@ void addOption(const char *name, const char *value, int override, void *def)
     vp = newOption(name, value);
     if (!vp)
 	return;
-    vp->def = def;
+    vp->desc = def;
     vp->next = hashArray[ix];
     hashArray[ix] = vp;
 }
@@ -846,8 +847,9 @@ void parseOptions(void)
      * This must be done in order that FPS will return the eventual
      * frames per second for computing valSec and valPerSec.
      */
-    if ((fpsstr = getOption("framesPerSecond")) != NULL)
+    if ((fpsstr = getOption("framesPerSecond")) != NULL) {
 	framesPerSecond = atoi(fpsstr);
+    }
     if (FPS <= 0) {
 	errno = 0;
 	error("Can't run with %d frames per second, should be positive\n",
@@ -855,10 +857,10 @@ void parseOptions(void)
 	End_game();
     }
 
-    for (i = 0; i < NHASH; i++)
+    for (i = 0; i < NHASH; i++) {
 	for (vp = hashArray[i]; vp; vp = vp->next) {
 	    /* Does it have a default?   (If so, get a pointer to it) */
-	    if ((desc = (optionDesc *)vp->def) != NULL) {
+	    if ((desc = (optionDesc *)vp->desc) != NULL) {
 		if (desc->variable) {
 		    switch (desc->type) {
 
@@ -943,6 +945,7 @@ void parseOptions(void)
 		}
 	    }
 	}
+    }
 
     for (i = 0; i < NHASH; i++) {
 	for (vp = hashArray[i]; vp; vp = next) {
