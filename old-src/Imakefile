@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 1.7 1993/04/22 16:13:44 bjoerns Exp $
+/* $Id: Imakefile,v 1.8 1993/04/23 18:12:44 bjoerns Exp $
  *
  *      This file is part of the XPilot project, written by
  *
@@ -10,7 +10,7 @@
 
 #
 # Imakefile - XPilot
-# $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/old-src/Imakefile,v 1.7 1993/04/22 16:13:44 bjoerns Exp $
+# $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/old-src/Imakefile,v 1.8 1993/04/23 18:12:44 bjoerns Exp $
 #
 
 /*
@@ -28,24 +28,26 @@ CC = cc -Aa -D_HPUX_SOURCE		# HPUX
  * DEFS should be used for program specific defines.
  * Currently supported flags are:
  *
- *  LIMIT_ACCESS    - extremely local, cannot be used without modification.
- *  LOG             - try to log every server start
- *  SCROLL          - scroll a message in the window title, this is intended
+ *  LIMIT_ACCESS    - Extremely local, cannot be used without modification.
+ *  LOG             - Try to log every server start
+ *  SCROLL          - Scroll a message in the window title, this is intended
  *                    for you people who really wanna burn CPU cycles.
- *  DRAW_GRAV_VECTORS   - slows the game down to an unbearable speed, you
+ *  DRAW_GRAV_VECTORS   - Slows the game down to an unbearable speed, you
  *                        might try it once, the effect is quite... er...
- *  TURN_THRUST     - makes turning drain fuel and gives you a nice spark...
- *  CHEAT           - define this for fun, but don't make it a habit... :)
- *  SILENT          - makes the server real silent.
+ *  TURN_THRUST     - Makes turning drain fuel and gives you a nice spark...
+ *  CHEAT           - Define this for fun, but don't make it a habit... :)
+ *  SILENT          - Makes the server really silent.
  *
  * You should also set these appropriately (see config.h):
  *
- *  LOCALGURU           - define to the person in charge of xpilot on this site.
- *  LIBDIR              - define to where you want the help-files etc.
+ *  LOCALGURU           - Set to the person in charge of xpilot on this site.
+ *  LIBDIR              - Define to where you want the maps, logfile etc.
  *                        (HELPFILE, MOTDFILE, LOGFILE and MAPDIR)
+ *                        If you just want to test the game, set it to this
+ *                        directory's parent directory (`pwd`/..).
  *  XHOST               - Do and xhost +serverhost and xhost -serverhost if
  *                        the server couldn't open your display. (see config.h)
- *  UPDATES_PR_FRAME=1  - number of 'ticks' per drawing (1 is default).
+ *  UPDATES_PR_FRAME=1  - Number of 'ticks' per drawing (1 is default).
  */
 DEFS =
 

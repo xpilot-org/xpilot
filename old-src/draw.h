@@ -1,4 +1,4 @@
-/* $Id: draw.h,v 1.3 1993/03/23 17:54:06 bjoerns Exp $
+/* $Id: draw.h,v 1.4 1993/04/23 18:12:46 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -43,7 +43,7 @@ extern char dashes[];
 #define HUD_SIZE	    90		    /* Size/2 of HUD lines */
 #define HUD_OFFSET	    20		    /* Hud line offset */
 #define FUEL_GAUGE_OFFSET   6
-#define HUD_ITEMS_SPACE	    (2*(HUD_SIZE-HUD_OFFSET)/7.0)
+#define HUD_ITEMS_SPACE	    (2*(HUD_SIZE-HUD_OFFSET)/7)
 #define HUD_FUEL_GAUGE_SIZE (2*(HUD_SIZE-HUD_OFFSET-FUEL_GAUGE_OFFSET))
 
 #define HELP_PAGES	    2

@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.14 1993/04/16 12:22:54 bjoerns Exp $
+/* $Id: server.c,v 1.15 1993/04/23 18:12:47 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -31,7 +31,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.14 1993/04/16 12:22:54 bjoerns Exp $";
+    "@(#)$Id: server.c,v 1.15 1993/04/23 18:12:47 bjoerns Exp $";
 #endif
 
 
@@ -163,7 +163,7 @@ void Main_Loop()
     XClientMessageEvent	*cmev;
     register int	i, x;
     int			loops = 0, lastLoops;
-    time_t		currentTime, lastPlayerCheckTime;
+    time_t		currentTime, lastPlayerCheckTime = 0;
     bool		playerQuit;
 
 #ifndef SILENT
