@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.15 2001/05/18 13:49:31 bertg Exp $
+/* $Id: shot.c,v 5.16 2001/05/18 19:46:04 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -355,6 +355,8 @@ void Make_treasure_ball(int treasure)
     DFLOAT	x = (t->pos.x + 0.5) * BLOCK_SZ,
 		y = (t->pos.y * BLOCK_SZ) + 10;
 
+    if (t->empty)
+	return;
     if (t->have) {
 	xpprintf ("%s Failed Make_treasure_ball(treasure=%d):\n", showtime(), treasure);
 	xpprintf ("\ttreasure: destroyed = %d, team = %d, have = %d\n",
