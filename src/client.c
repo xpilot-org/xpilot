@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.18 1993/06/24 17:56:56 bjoerns Exp $
+/* $Id: client.c,v 3.19 1993/06/24 22:14:48 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -648,6 +648,8 @@ int Handle_score_object(int score, int x, int y, char *msg)
 
     /* Update global index variable */
     score_object = (score_object + 1) % MAX_SCORE_OBJECTS;
+
+    return 0;
 }
 
 void Client_score_table()
