@@ -15,6 +15,11 @@ When the client is started with e.g.:
 then the server will use this range for UDP ports to communicate with clients.
 This is useful for sites which are behind a firewall.
 
+A new server option -passwordFileName gives the path to a file which
+only contains a definition for the server password.  The advantage
+of this is that you can set the file permissions so that others
+cannot read its contents.
+
 ===============================================================================
 
 This is a summary of changes of release 4.4.0 compared to release 4.3.2.
@@ -1405,6 +1410,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.25 2001/06/22 05:27:42 dik Exp $
+==== $Id: ChangeLog,v 5.26 2001/06/26 09:42:36 bertg Exp $
 ===============================================================================
 
