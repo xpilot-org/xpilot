@@ -1,4 +1,4 @@
-/* $Id: map.h,v 1.2 1993/03/09 21:51:14 bjoerns Exp $
+/* $Id: map.h,v 1.3 1993/03/10 02:54:07 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,7 +23,6 @@
 #define DEFAULT_MAP		"newcontinent.map"
 
 #define MAX_CHECKS		10
-#define CRASH_BLASTERS		0
 
 #define SPACE			0
 #define BASE			1

@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 1.2 1993/03/09 21:58:36 bjoerns Exp $
+/* $Id: proto.h,v 1.3 1993/03/10 02:54:10 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -39,12 +39,8 @@ extern void Set_labels(void);
 /*
  * Prototypes for collision.c
  */
-extern int Rate(int winner, int looser);
 extern void Check_collision(void);
-extern bool WallCollide (object *obj, int x, int y, int count,
-			 int max, int axis);
-extern bool Landing(int ind, int point, int blockdir);
-extern void crash_wall(int,int,object*);
+extern int wormXY(int x, int y);
 
 /*
  * Prototypes for dbuff.c
@@ -102,8 +98,6 @@ extern void Free_map(void);
 extern void Alloc_map(void);
 extern void Grok_map(void);
 extern void Generate_random_map(void);
-extern void add_blaster(int,int);
-extern void remove_crash_blaster(int);
 
 /*
  * Prototypes for math.c
@@ -138,7 +132,6 @@ extern void Update_tanks(pl_fuel_t*);
 extern void Place_item(int type, player*);
 extern void Place_mine(int ind);
 extern void Place_moving_mine(int ind, double vx, double vy);
-extern void Blaster_fire(void);
 extern void Cannon_fire(int ind);
 extern void Fire_shot(int ind, int type, int dir);
 extern void Make_ball(int ind, double x, double y);

@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.1 1993/03/09 14:31:08 kenrsc Exp $
+/* $Id: collision.c,v 1.2 1993/03/10 02:54:05 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.1 1993/03/09 14:31:08 kenrsc Exp $";
+    "@(#)$Id: collision.c,v 1.2 1993/03/10 02:54:05 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	( \
@@ -28,8 +28,14 @@ static char sourceid[] =
 extern long KILLING_SHOTS;
 static char msg[MSG_LEN];
 
+static bool WallCollide(object *obj, int x, int y,
+			int count, int max, int axis);
+static bool Landing(int ind, int point, int blockdir);
+static int Rate(int winner, int looser);
 
-int Rate(int winner, int loser)
+
+
+static int Rate(int winner, int loser)
 {
     int t;
 
@@ -62,15 +68,9 @@ void Check_collision(void)
 	dx = (int)(Obj[i]->pos.x / BLOCK_SZ) - sx;
 	dy = (int)(Obj[i]->pos.y / BLOCK_SZ) - sy;
 
-	if (placed)
-	    Obj [i]->placed = 0;
-
-	if (wrapped)
-	    Obj [i]->wrapped = 0;
-
 	if (dx == 0 && dy == 0) {
 	    if (placed) {
-		if (WallCollide (Obj[i], sx, sy, 0, 0, 0) == true)
+		if (WallCollide(Obj[i], sx, sy, 0, 0, 0) == true)
 		    labels = true;
 	    }
 	} else {
@@ -161,17 +161,6 @@ void Check_collision(void)
 			if (Players[j]->fuel.sum <= 0
 			    || !BIT(Players[j]->used, OBJ_SHIELD))
 			    SET_BIT(Players[j]->status, KILLED);
- 
-			if (!BIT(pl->status, KILLED)
-			    && !BIT(Players[j]->status, KILLED)) {
-			    sprintf(msg, "%s%s and %s%s crashed.",
-				    pl->name,
-				    pl->robot_mode==RM_OBJECT?"'s tank":"",
-				    Players[j]->name,
-				    Players[j]->robot_mode == RM_OBJECT
-				    ? "'s tank" : "");
-			    Set_message(msg);
-			}
 
 			if (pl->robot_mode == RM_OBJECT) {
 			    sc = Rate(Players[j]->score,
@@ -330,7 +319,7 @@ void Check_collision(void)
 		case OBJ_BALL_PACK:
 		    if (!BIT(pl->have, OBJ_BALL)) {
 			SET_BIT(pl->have, OBJ_BALL);
-			Make_ball(i,pl->pos.x,pl->pos.y - BALL_STRING_LENGTH);
+			Make_ball(i, pl->pos.x, pl->pos.y-BALL_STRING_LENGTH);
 		    }
 		    break;
 		case OBJ_ECM:
@@ -341,8 +330,8 @@ void Check_collision(void)
 		    pl->updateVisibility = 1;
 		    break;
 		case OBJ_AFTER_BURNER:
-		    SET_BIT(pl->have,OBJ_AFTER_BURNER);
-		    if ((pl->after_burners += 1) > MAX_AFTER_BURNER)
+		    SET_BIT(pl->have, OBJ_AFTER_BURNER);
+		    if (++pl->after_burners > MAX_AFTER_BURNER)
 			pl->after_burners = MAX_AFTER_BURNER;
 		    break;
 		case OBJ_REAR_SHOT:
@@ -358,7 +347,7 @@ void Check_collision(void)
 		    pl->updateVisibility = 1;
 		    break;
 		case OBJ_ENERGY_PACK:
-		    Add_fuel(&(pl->fuel),ENERGY_PACK_FUEL);
+		    Add_fuel(&(pl->fuel), ENERGY_PACK_FUEL);
 		    pl->fuel.count = FUEL_NOTIFY;
 		    break;
 		case OBJ_MINE_PACK:
@@ -449,7 +438,8 @@ void Check_collision(void)
                 switch (Obj[j]->type) {
 		case OBJ_TORPEDO:
 		    Add_fuel(&(pl->fuel),ED_SMART_SHOT_HIT);
-		    if (rand()&3) break;
+		    if (rand()&3)
+			break;
 		case OBJ_SHOT:
 		case OBJ_SMART_SHOT:
 		case OBJ_HEAT_SHOT:
@@ -457,9 +447,9 @@ void Check_collision(void)
 			    Players[killer=Obj[j]->id == -1
 				    ? i :GetInd[Obj[j]->id]]->name);
 		    SET_BIT(pl->status, KILLED);
-		    if (pl->robot_mode!=RM_OBJECT) {
+		    if (pl->robot_mode != RM_OBJECT) {
 			if (killer == i) {
-			    strcat(msg, " How strange!...");
+			    strcat(msg, " How strange!");
 			    SCORE(i, PTS_PR_PL_SHOT);
 			} else {
 			    sc = Rate(Players[killer]->score, pl->score);
@@ -471,7 +461,7 @@ void Check_collision(void)
 		    break;
 		case OBJ_CANNON_SHOT:
 		    SET_BIT(pl->status, KILLED);
-		    if (pl->robot_mode!=RM_OBJECT) {
+		    if (pl->robot_mode != RM_OBJECT) {
 			sprintf(msg, "%s was hit by cannonfire.", pl->name);
 			Set_message(msg);
 			SCORE(i, -Rate(CANNON_RATING, pl->score)/4);
@@ -479,10 +469,10 @@ void Check_collision(void)
 		    break;
 		case OBJ_DUST:
 		    pl->forceVisible += 1;
-		    Add_fuel(&(pl->fuel),ED_SHOT_HIT*Obj[j]->dir/2);
-		    if (pl->fuel.sum<=ED_SHOT_HIT) {
+		    Add_fuel(&pl->fuel, ED_SHOT_HIT * Obj[j]->dir/2);
+		    if (pl->fuel.sum <= ED_SHOT_HIT) {
 			SET_BIT(pl->status, KILLED);
-			if (pl->robot_mode!=RM_OBJECT) {
+			if (pl->robot_mode != RM_OBJECT) {
 			    sprintf(msg, "%s was hit by star dust.", pl->name);
 			    Set_message(msg);
 			    SCORE(i, -Rate(DUST_RATING, pl->score)/4);
@@ -499,30 +489,30 @@ void Check_collision(void)
 	if (!(BIT(pl->used, OBJ_TRAINER) || BIT(pl->status, KILLED))) {
 	    for(j=0; j<3 && !BIT(pl->status, KILLED) &&
 		!BIT(pl->status, WARPING); j++) {
-		x = (int) ((pl->pos.x + ships[pl->dir].pts[j].x) / BLOCK_SZ);
-		y = (int) ((pl->pos.y + ships[pl->dir].pts[j].y) / BLOCK_SZ);
+		x = (int)((pl->pos.x + ships[pl->dir].pts[j].x) / BLOCK_SZ);
+		y = (int)((pl->pos.y + ships[pl->dir].pts[j].y) / BLOCK_SZ);
 		if (x < 0 || x >= World.x || y < 0 || y >= World.y) {
 #ifdef FOO
 		    if (pl->robot_mode != RM_OBJECT) {
 			sprintf(msg, "%s left the known universe.", pl->name);
 			Set_message(msg);
 		    }
-		    SET_BIT (pl->status, KILLED);
-		    SCORE (i, -Rate (WALL_RATING, pl->score));
+		    SET_BIT(pl->status, KILLED);
+		    SCORE(i, -Rate (WALL_RATING, pl->score));
 #endif
 		}
 		else
-		    switch (World.block [x][y]) {
+		    switch (World.block[x][y]) {
 			/* NOTE:
 			 * These should be modified so that it is called with
 			 * the direction (outward normal) of the side crossed
-			 * by the player.
+			 * by the player.  Also, should be called for every
+			 * block the fighter has been into this tick.
 			 */
 		    case FUEL:
 		    case FILLED:
 		    case FILLED_NO_DRAW:
 			if (!Landing(i, j, 0)) {
-			    crash_wall(x,y,0);
 			    SET_BIT(pl->status, KILLED);
 			    if (pl->robot_mode != RM_OBJECT) {
 				SCORE(i, -Rate(WALL_RATING, pl->score));
@@ -537,9 +527,8 @@ void Check_collision(void)
 				       +ships[pl->dir].pts[j].y))
 				% BLOCK_SZ)) {
 			    if (!Landing(i, j, 7*RES/8)) {
-				crash_wall(x,y,0);
 				SET_BIT(pl->status, KILLED);
-				if (pl->robot_mode!=RM_OBJECT) {
+				if (pl->robot_mode != RM_OBJECT) {
 				    SCORE(i, -Rate(WALL_RATING, pl->score));
 				}
 			    }
@@ -552,7 +541,6 @@ void Check_collision(void)
 						  +ships[pl->dir].pts[j].y))
 					   % BLOCK_SZ)) {
 			    if (!Landing(i, j, 5*RES/8)) {
-				crash_wall(x,y,0);
 				SET_BIT(pl->status, KILLED);
 				SCORE(i, -Rate(WALL_RATING, pl->score));
 			    }
@@ -565,9 +553,8 @@ void Check_collision(void)
 						  +ships[pl->dir].pts[j].y))
 					   % BLOCK_SZ)) {
 			    if (!Landing(i, j, RES/8)) {
-				crash_wall(x,y,0);
 				SET_BIT(pl->status, KILLED);
-				if (pl->robot_mode!=RM_OBJECT) {
+				if (pl->robot_mode != RM_OBJECT) {
 				    SCORE(i, -Rate(WALL_RATING, pl->score));
 				}
 			    }
@@ -580,9 +567,8 @@ void Check_collision(void)
 				       +ships[pl->dir].pts[j].y))
 				% BLOCK_SZ)) {
 			    if (!Landing(i, j, 3*RES/8)) {
-				crash_wall(x,y,0);
 				SET_BIT(pl->status, KILLED);
-				if (pl->robot_mode!=RM_OBJECT) {
+				if (pl->robot_mode != RM_OBJECT) {
 				    SCORE(i, -Rate(WALL_RATING, pl->score));
 				}
 			    }
@@ -592,7 +578,7 @@ void Check_collision(void)
 			xd = pl->pos.x + ships[pl->dir].pts[j].x;
 			yd = pl->pos.y + ships[pl->dir].pts[j].y;
 
-			for(t=0;
+			for(t = 0;
 			    World.cannon[t].pos.x != x
 			    || World.cannon[t].pos.y != y;
 			    t++);
@@ -600,16 +586,17 @@ void Check_collision(void)
 			if (World.cannon[t].dead_time > 0)
 			    break;
 
-			if (((World.cannon[t].dir == DIR_UP) &&
-			     (yd%BLOCK_SZ < BLOCK_SZ/3)) ||
-			    ((World.cannon[t].dir == DIR_DOWN) &&
-			     (yd%BLOCK_SZ > 2*BLOCK_SZ/3)) ||
-			    ((World.cannon[t].dir == DIR_RIGHT) &&
-			     (xd%BLOCK_SZ < BLOCK_SZ/3)) ||
-			    ((World.cannon[t].dir == DIR_LEFT) &&
-			     (xd%BLOCK_SZ > 2*BLOCK_SZ/3))) {
+			if ((World.cannon[t].dir == DIR_UP
+			     && yd%BLOCK_SZ < BLOCK_SZ/3)
+			    || (World.cannon[t].dir == DIR_DOWN
+				&& yd%BLOCK_SZ > 2*BLOCK_SZ/3)
+			    || (World.cannon[t].dir == DIR_RIGHT
+				&& xd%BLOCK_SZ < BLOCK_SZ/3)
+			    || (World.cannon[t].dir == DIR_LEFT
+				&& xd%BLOCK_SZ > 2*BLOCK_SZ/3)) {
+
 			    SET_BIT(pl->status, KILLED);
-			    if (pl->robot_mode!=RM_OBJECT) {
+			    if (pl->robot_mode != RM_OBJECT) {
 				sprintf(msg, "%s crashed with a cannon.",
 					pl->name);
 				SCORE(i, -Rate(WALL_RATING, pl->score));
@@ -643,10 +630,9 @@ void Check_collision(void)
 	    }
 	    
 	    /*
-	     * don't re-warp us if we've just warped.  Let us get clear of
-	     * the wormhole first
+	     * Don't re-warp us if we've just warped.
+	     * Let us get clear of the wormhole first.
 	     */
-	    
 	    if (BIT(pl->status, WARPED))
 		if (BIT(pl->status, WARPING) &&
 		    pl->wormHoleDest == pl->wormHoleHit) {
@@ -669,12 +655,12 @@ void Check_collision(void)
 }
 
 
-bool WallCollide (object *obj, int x, int y, int count, int max, int axis)
+static bool WallCollide(object *obj, int x, int y,
+			int count, int max, int axis)
 {
     player *pl;
     int t, killer;
     bool labels = false;
-    int dbg = 0;
     
     if (x < 0 || x >= World.x || y < 0 || y >= World.y)
 	obj->life = 0;
@@ -797,18 +783,23 @@ bool WallCollide (object *obj, int x, int y, int count, int max, int axis)
 		}
 		
 	    }
-	    if (dbg) {
-		player *dr = Players[0];
-#define X(co)  ((int) ((co) - dr->world.x))
-#define Y(co)  ((int) (FULL-((co) - dr->world.y)))
-		XSetForeground(dr->disp, dr->gc, dr->colors[WHITE].pixel);
-		XDrawLine (dr->disp, dr->p_draw, dr->gc,
-			   X (ex), Y (ey), X (lx), Y (ly));
-		XFlush (dr->disp);
+
+#ifdef DEBUG
+	    /*
+	     * If debug, draw something to clarify things
+	     */
+	    player *dr = Players[0];	/* This better not be a robot */
+#define X(co)  ((int)((co) - dr->world.x))
+#define Y(co)  ((int)(FULL - ((co) - dr->world.y)))
+	    XSetForeground(dr->disp, dr->gc, dr->colors[WHITE].pixel);
+	    XDrawLine(dr->disp, dr->p_draw, dr->gc,
+		      X(ex), Y(ey), X(lx), Y(ly));
+	    XFlush(dr->disp);
 #undef X
 #undef Y
-		XSync (dr->disp, False);
-	    }
+	    XSync(dr->disp, False);
+#endif	/* DEBUG */
+
 	    /*
 	     * By default, we have to keep recomputing for oddly-
 	     * shaped objects.
@@ -817,34 +808,30 @@ bool WallCollide (object *obj, int x, int y, int count, int max, int axis)
 		obj->placed = 1;
 	    switch (type) {
 	    case REC_LU:
-		if ((ex % BLOCK_SZ) <= (ey % BLOCK_SZ)
-		    || (lx % BLOCK_SZ) <= (ly % BLOCK_SZ)) {
-		    crash_wall(x,y,obj);
-		    obj->life=0;
+		if ((ex % BLOCK_SZ) < (ey % BLOCK_SZ)
+		    || (lx % BLOCK_SZ) < (ly % BLOCK_SZ)) {
+		    obj->life = 0;
 		}
 		break;
 		
 	    case REC_RU:
-		if (((ex % BLOCK_SZ) >= BLOCK_SZ - (ey % BLOCK_SZ))
-		    || ((lx % BLOCK_SZ) >= BLOCK_SZ - (ly % BLOCK_SZ))) {
-		    crash_wall(x,y,obj);
-		    obj->life=0;
+		if ((ex % BLOCK_SZ) >= BLOCK_SZ - (ey % BLOCK_SZ)
+		    || (lx % BLOCK_SZ) >= BLOCK_SZ - (ly % BLOCK_SZ)) {
+		    obj->life = 0;
 		}
 		break;
 		
 	    case REC_LD:
-		if (((ex % BLOCK_SZ) <= BLOCK_SZ - (ey % BLOCK_SZ))
-		    || ((lx % BLOCK_SZ) <= BLOCK_SZ - (ly % BLOCK_SZ))) {
-		    crash_wall(x,y,obj);
-		    obj->life=0;
+		if ((ex % BLOCK_SZ) <= BLOCK_SZ - (ey % BLOCK_SZ)
+		    || (lx % BLOCK_SZ) <= BLOCK_SZ - (ly % BLOCK_SZ)) {
+		    obj->life = 0;
 		}
 		break;
 		
 	    case REC_RD:
-		if (((ex % BLOCK_SZ) >= (ey % BLOCK_SZ))
-		    || ((lx % BLOCK_SZ) >= (ly % BLOCK_SZ))) {
-		    crash_wall(x,y,obj);
-		    obj->life=0;
+		if ((ex % BLOCK_SZ) > (ey % BLOCK_SZ)
+		    || (lx % BLOCK_SZ) > (ly % BLOCK_SZ)) {
+		    obj->life = 0;
 		}
 		break;
 		
@@ -858,26 +845,26 @@ bool WallCollide (object *obj, int x, int y, int count, int max, int axis)
 		if (World.cannon[t].dead_time > 0)
 		    break;
 		
-		if (((World.cannon[t].dir == DIR_UP)
-		     && ((ey%BLOCK_SZ <= BLOCK_SZ/3)
-			 || (ly%BLOCK_SZ <= BLOCK_SZ/3)))
-		    || ((World.cannon[t].dir == DIR_DOWN)
-			&& ((ey%BLOCK_SZ >= 2*BLOCK_SZ/3)
-			    || (ly%BLOCK_SZ >= 2*BLOCK_SZ/3)))
-		    || ((World.cannon[t].dir == DIR_RIGHT)
-			&& ((ex%BLOCK_SZ <= BLOCK_SZ/3)
-			    || (lx%BLOCK_SZ <= BLOCK_SZ/3)))
-		    || ((World.cannon[t].dir == DIR_LEFT)
-			&& ((ex%BLOCK_SZ >= 2*BLOCK_SZ/3)
-			    || (lx%BLOCK_SZ >= 2*BLOCK_SZ/3)))) {
+		if ((World.cannon[t].dir == DIR_UP
+		     && (ey%BLOCK_SZ <= BLOCK_SZ/3
+			 || ly%BLOCK_SZ <= BLOCK_SZ/3))
+		    || (World.cannon[t].dir == DIR_DOWN
+			&& (ey%BLOCK_SZ >= 2*BLOCK_SZ/3
+			    || ly%BLOCK_SZ >= 2*BLOCK_SZ/3))
+		    || (World.cannon[t].dir == DIR_RIGHT
+			&& (ex%BLOCK_SZ <= BLOCK_SZ/3
+			    || lx%BLOCK_SZ <= BLOCK_SZ/3))
+		    || (World.cannon[t].dir == DIR_LEFT
+			&& (ex%BLOCK_SZ >= 2*BLOCK_SZ/3
+			    || lx%BLOCK_SZ >= 2*BLOCK_SZ/3))) {
 
 		    World.cannon[t].dead_time		= CANNON_DEAD_TIME;
 		    World.block[World.cannon[t].pos.x]
 			       [World.cannon[t].pos.y]	= SPACE;
 		    World.cannon[t].active    		= false;
-		    Explode_object((double)(x*BLOCK_SZ+BLOCK_SZ/2),
-				   (double)(y*BLOCK_SZ+BLOCK_SZ/2),
-				   World.cannon[t].dir, RES*0.4, 80);
+		    Explode_object(x * BLOCK_SZ + BLOCK_SZ/2,
+				   y * BLOCK_SZ + BLOCK_SZ/2,
+				   World.cannon[t].dir, RES * 0.4, 80);
 
 		    if (obj->id >= 0) {
 			killer = GetInd[obj->id];
@@ -903,56 +890,8 @@ bool WallCollide (object *obj, int x, int y, int count, int max, int axis)
 }
 
 
-void crash_wall(int x,int y, object *o)
-{
-    int exp_fac=1;
-    int chance=1;
 
-    switch (World.block[x][y]) {
-    case FUEL: 
-        exp_fac+=2;
-        chance=4;
-        break;
-    case CANNON:
-        chance=3;
-    case FILLED:
-    case FILLED_NO_DRAW:
-        exp_fac+=1;
-    default:
-        break;
-    }
-    if (o)
-        switch (o->type) {
-        case OBJ_MINE:
-            exp_fac+=1;
-            break;
-        case OBJ_HEAT_SHOT:
-        case OBJ_TORPEDO:
-        case OBJ_SMART_SHOT:
-            if (rand()&7>=chance)
-                return;
-            else
-                break;
-        case OBJ_SHOT:
-        case OBJ_CANNON_SHOT:
-            if ((rand()&1023)>=chance)
-                return;
-            else
-                break;
-        default:
-            return;
-        }
-#ifdef ALLOW_BLASTERS
-    add_blaster(x,y);
-#endif
-    Explode_object(
-        (double)(x*BLOCK_SZ+BLOCK_SZ/2),
-        (double)(y*BLOCK_SZ+BLOCK_SZ/2),
-        0, RES, exp_fac*100);
-}
-
-
-bool Landing(int ind, int point, int blockdir)
+static bool Landing(int ind, int point, int blockdir)
 {
     int	x, y, depth;
     int landdir;

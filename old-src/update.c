@@ -1,4 +1,4 @@
-/* $Id: update.c,v 1.2 1993/03/09 21:51:21 bjoerns Exp $
+/* $Id: update.c,v 1.3 1993/03/10 02:54:11 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 1.2 1993/03/09 21:51:21 bjoerns Exp $";
+    "@(#)$Id: update.c,v 1.3 1993/03/10 02:54:11 bjoerns Exp $";
 #endif
 
 
@@ -145,12 +145,6 @@ void Update_objects(void)
 	World.cannon[i].active = false;
     }
     
-#ifdef ALLOW_BLASTERS
-    /*
-     * Updating Blasters, maybe a little bit of dust too?
-     */
-    Blaster_fire();
-#endif
 
     /* * * * * *
      *
@@ -243,10 +237,10 @@ void Update_objects(void)
 	 * Compute energy drainage
 	 */
 	if (BIT(pl->used, OBJ_SHIELD))
-            Add_fuel(&(pl->fuel),ED_SHIELD);
+            Add_fuel(&(pl->fuel), ED_SHIELD);
 
 	if (BIT(pl->used, OBJ_CLOAKING_DEVICE))
-            Add_fuel(&(pl->fuel),ED_CLOAKING_DEVICE);
+            Add_fuel(&(pl->fuel), ED_CLOAKING_DEVICE);
 
 #define UPDATE_RATE 100
 
@@ -256,13 +250,15 @@ void Update_objects(void)
 
 	    if (i == j || !BIT(Players[j]->used, OBJ_CLOAKING_DEVICE))
 		pl->visibility[j].canSee = 1;
-	    else if (pl->updateVisibility || Players[j]->updateVisibility
-		     || rand() % UPDATE_RATE <
-		     ABS(loops - pl->visibility[j].lastChange)) {
+	    else if (pl->updateVisibility
+		     || Players[j]->updateVisibility
+		     || rand() % UPDATE_RATE
+		     < ABS(loops - pl->visibility[j].lastChange)) {
 
 		pl->visibility[j].lastChange = loops;
-		pl->visibility[j].canSee = rand() % (pl->sensors + 1) >
-		    (rand() % (Players[j]->cloaks + 1));
+		pl->visibility[j].canSee
+		    = rand() % (pl->sensors + 1)
+			> (rand() % (Players[j]->cloaks + 1));
 	    }
 	}
 
@@ -409,7 +405,7 @@ void Update_objects(void)
 	    Thrust(i);
 #ifdef TURN_FUEL
 	if (tf)
-            Turn_thrust(i,TURN_SPARKS(tf));
+            Turn_thrust(i, TURN_SPARKS(tf));
 #endif
 
 	/*

@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.1 1993/03/09 14:31:38 kenrsc Exp $
+/* $Id: play.c,v 1.2 1993/03/10 02:54:08 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.1 1993/03/09 14:31:38 kenrsc Exp $";
+    "@(#)$Id: play.c,v 1.2 1993/03/10 02:54:08 bjoerns Exp $";
 #endif
 
 
@@ -398,51 +398,6 @@ void Place_moving_mine(int ind, double vx, double vy)
 }
 
 
-#ifdef ALLOW_BLASTERS
-void Blaster_fire(void)
-{   int i;
-
-    for (i=0; i<World.NumBlasters;) {
-        object *dust;
-        blaster_t *b = &(World.blaster[i]);
-    
-        if (b->orig != BLASTER && ++(b->runtime) > (WALL_RETURN_TIME*FPS)) {
-            remove_crash_blaster(i);
-            continue;
-        }
-    
-        if (!(((rand()&b->chance) != 0) || (NumObjs >= MAX_TOTAL_SHOTS))) {
-            dust = Obj[NumObjs++];
-            dust->type = OBJ_DUST;
-            dust->color =
-              ( b->orig==BLASTER ||
-	        b->runtime<(WALL_RETURN_TIME-WARN_TIME)*FPS ) 
-                ? WHITE 
-                : RED;
-            dust->status = GRAVITY;
-            dust->id = -1;
-            dust->pos.x = b->pos.x*BLOCK_SZ+BLOCK_SZ/2;
-            dust->pos.y = b->pos.y*BLOCK_SZ+BLOCK_SZ/2;
-            dust->acc.x = dust->acc.y = 0.0;
-            dust->dir = (rand()%b->add_size)+b->base_size;
-                        /* used for size of dust! */
-            dust->vel.x =   (rand()%(b->base_size+b->add_size-dust->dir+1))
-                          * b->speed_fact
-                          * (rand()&1?1:-1);
-            dust->vel.y =   (rand()%(b->base_size+b->add_size-dust->dir+1))
-                          * b->speed_fact
-                          * (rand()&1
-                             ? ((Gravity<0) ? 1.3 : -1)
-                             : ((Gravity>0) ? 1 : -1.3));
-            dust->mass = DUST_MASS_FACT*dust->dir;
-            dust->life = b->life*dust->dir;
-        }
-        i++;
-    }
-}
-#endif
-
-
 void Cannon_fire(int ind)
 {
     object *shot;
@@ -459,8 +414,8 @@ void Cannon_fire(int ind)
     speed = 9+(rand()%4);
     shot->color = WHITE;
     shot->id = -1;
-    shot->pos.x = World.cannon[ind].pos.x*BLOCK_SZ+BLOCK_SZ/2;
-    shot->pos.y = World.cannon[ind].pos.y*BLOCK_SZ+BLOCK_SZ/2;
+    shot->pos.x = World.cannon[ind].pos.x * BLOCK_SZ+BLOCK_SZ/2;
+    shot->pos.y = World.cannon[ind].pos.y * BLOCK_SZ+BLOCK_SZ/2;
     shot->prevpos = shot->pos;
     shot->placed = 1;
     shot->status = GRAVITY;
@@ -1323,6 +1278,7 @@ void Explode_object(double x, double y,
 	debris->life = 8 + ((rand() % (1+intensity/4)) * 2);
     }
 }
+
 
 /* Explode a fighter */
 void Explode(int ind)

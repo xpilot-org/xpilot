@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 1.1 1993/03/09 14:32:04 kenrsc Exp $
+/* $Id: xinit.c,v 1.2 1993/03/10 02:54:12 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -26,7 +26,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 1.1 1993/03/09 14:32:04 kenrsc Exp $";
+    "@(#)$Id: xinit.c,v 1.2 1993/03/10 02:54:12 bjoerns Exp $";
 #endif
 
 /*
@@ -519,7 +519,7 @@ void Expose_help_window(int ind)
                        "E\n"
                        "R\n"
 		       "I\n",
-		       pl->colors[WHITE].pixel,pl->colors[BLACK].pixel);
+		       pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
 	DrawShadowText(ind, pl->disp, pl->help_w, pl->gctxt, 180, 7,
 		       "\n\n"
 		       "Rotate left.\n"
@@ -547,7 +547,7 @@ void Expose_help_window(int ind)
                        "Switch to previous tank.\n"
                        "Detach current tank.\n"
 		       "Toggle id mode.\n",
-		       pl->colors[WHITE].pixel,pl->colors[BLACK].pixel);
+		       pl->colors[WHITE].pixel, pl->colors[BLACK].pixel);
 	break;
 
     case 1:
