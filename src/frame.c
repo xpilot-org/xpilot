@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 3.1 1993/05/28 18:03:34 bjoerns Exp $
+/* $Id: frame.c,v 3.2 1993/05/29 01:42:48 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 3.1 1993/05/28 18:03:34 bjoerns Exp $";
+    "@(#)$Id: frame.c,v 3.2 1993/05/29 01:42:48 bjoerns Exp $";
 #endif
 
 #define BLOCK_FULL	((FULL + (BLOCK_SZ - 1)) / BLOCK_SZ)
@@ -105,9 +105,17 @@ static void Frame_status(int conn, int ind)
 	    && (pl->visibility[lock_ind].canSee
 		|| TEAM(ind, lock_ind))
 #endif
-	    && ((lock_dist = (int) pl->lock.distance) != 0)) {
+	    && pl->lock.distance != 0) {
 	    lock_dir = Wrap_findDir(Players[lock_ind]->pos.x - pl->pos.x,
 				    Players[lock_ind]->pos.y - pl->pos.y);
+
+	    /* Don't send direction and distance if we are in 'blind' mode */
+	    if (!playersOnRadar && !inview(pl,
+					   Players[lock_ind]->pos.x,
+					   Players[lock_ind]->pos.y))
+		lock_dist = 0.0;
+	    else
+		lock_dist = pl->lock.distance;
 	}
     }
 
@@ -329,11 +337,15 @@ static void Frame_ships(int conn, int ind)
 	    Send_trans(conn, (int) (pl->pos.x + 0.5), (int) (pl->pos.y + 0.5),
 		       (int) (pl_i->pos.x + 0.5), (int) (pl_i->pos.y + 0.5));
 	}
+
+	/* Don't transmit inforation is fighter is invisible */
 	if (!pl->visibility[i].canSee
 	    && i != ind
 	    && !TEAM(i, ind)) {
 	    continue;
 	}
+
+	/* Transmit ship information */
 	Send_ship(conn,
 	    (int) (pl_i->pos.x + 0.5),
 	    (int) (pl_i->pos.y + 0.5),
