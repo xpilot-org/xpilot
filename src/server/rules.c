@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 5.8 2001/08/26 19:27:26 gkoopman Exp $
+/* $Id: rules.c,v 5.9 2001/09/18 18:20:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -282,6 +282,11 @@ void Set_misc_item_limits(void)
 
     LIMIT(itemConcentratorRadius, 1, World.diagonal);
     LIMIT(itemConcentratorProb, 0.0, 1.0);
+
+    LIMIT(asteroidItemProb, 0.0, 1.0);
+
+    if (asteroidMaxItems < 0)
+	asteroidMaxItems = 0;
 }
 
 

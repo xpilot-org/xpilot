@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.32 2001/09/10 06:39:51 bertg Exp $
+/* $Id: cmdline.c,v 5.33 2001/09/18 18:20:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -182,6 +182,8 @@ DFLOAT		dropItemOnKillProb;	/* Probability for players items to */
 DFLOAT		detonateItemOnKillProb;	/* Probaility for remaining items to */
 					/* detonate when player is killed */
 DFLOAT		destroyItemInCollisionProb;
+DFLOAT		asteroidItemProb;	/* prob. that a broken asteroid will */
+int		asteroidMaxItems;	/* have one or more items */
 DFLOAT		rogueHeatProb;          /* prob. that unclaimed rocketpack */
 DFLOAT		rogueMineProb;          /* or minepack will "activate" */
 DFLOAT		itemProbMult;
@@ -2090,6 +2092,26 @@ static option_desc options[] = {
 	valReal,
 	Set_misc_item_limits,
 	"Probability for items (some items) to be destroyed in a collision.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"asteroidItemProb",
+	"asteroidItemProb",
+	"0.0",
+	&asteroidItemProb,
+	valReal,
+	Set_misc_item_limits,
+	"Probability for an asteroid to release items when it breaks.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"asteroidMaxItems",
+	"asteroidMaxItems",
+	"0",
+	&asteroidMaxItems,
+	valInt,
+	Set_misc_item_limits,
+	"The maximum number of items a broken asteroid can release.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {

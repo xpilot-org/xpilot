@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.13 2001/08/26 19:27:26 gkoopman Exp $
+/* $Id: item.c,v 5.14 2001/09/18 18:20:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -129,10 +129,34 @@ void Item_damage(int ind, DFLOAT prob)
     }
 }
 
+int Choose_random_item(void)
+{
+    int i;
+    DFLOAT item_prob_sum = 0, sum = 0;
+
+    for (i = 0; i < NUM_ITEMS; i++) {
+	item_prob_sum += World.items[i].prob;
+    }
+
+    if (item_prob_sum > 0.0) {
+	DFLOAT sum = item_prob_sum * rfrac();
+
+	for (i = 0; i < NUM_ITEMS; i++) {
+	    sum -= World.items[i].prob;
+	    if (sum <= 0) {
+		break;
+	    }
+	}
+	if (i >= NUM_ITEMS) {
+	    i = ITEM_FUEL;
+        }
+    }
+
+    return i;
+}
 
 void Place_item(int item, int ind)
 {
-    object		*obj;
     int			num_lose, num_per_pack,
 			bx, by,
 			place_count,
@@ -306,11 +330,27 @@ void Place_item(int item, int ind)
 	}
     }
 
+    Make_item(px, py,
+	      vx, vy,
+	      item, num_per_pack,
+	      grav | rand);
+}
+
+void Make_item(int px, int py,
+	       int vx, int vy,
+	       int item, int num_per_pack,
+	       long status)
+{
+    object *obj;
+
+    if (NumObjs >= MAX_TOTAL_SHOTS)
+	return;
+
     obj = Obj[NumObjs++];
     obj->type = OBJ_ITEM;
     obj->info = item;
     obj->color = RED;
-    obj->status = grav | rand;
+    obj->status = status;
     obj->id = NO_ID;
     obj->team = TEAM_NOT_SET;
     Object_position_init_pixels(obj, px, py);
@@ -327,7 +367,6 @@ void Place_item(int item, int ind)
     World.items[item].num++;
     Cell_add_object(obj);
 }
-
 
 void Throw_items(int ind)
 {

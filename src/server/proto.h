@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.28 2001/08/26 19:27:26 gkoopman Exp $
+/* $Id: proto.h,v 5.29 2001/09/18 18:20:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -129,6 +129,7 @@ void Tank_handle_detach(player*);
 void Add_fuel(pl_fuel_t*, long);
 void Update_tanks(pl_fuel_t *);
 void Place_item(int type, int ind);
+int Choose_random_item(void);
 void Tractor_beam(int ind);
 void General_tractor_beam(int ind, DFLOAT x, DFLOAT y,
 			  int items, int target, bool pressor);
@@ -195,6 +196,10 @@ void Make_wreckage(
 	    /* min,max speed  */ DFLOAT min_speed,  DFLOAT max_speed,
 	    /* min,max life   */ int    min_life,   int    max_life
 	    );
+void Make_item(int px, int py,
+	       int vx, int vy,
+	       int item, int num_per_pack,
+	       long status);
 void Explode(int ind);
 void Explode_fighter(int ind);
 void Throw_items(int ind);
