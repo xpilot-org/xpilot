@@ -1,4 +1,4 @@
-$Id: TESTERS,v 3.1 1993/05/22 19:10:25 bjoerns Exp $
+$Id: TESTERS,v 3.2 1993/05/28 17:57:12 bjoerns Exp $
 
 			  TESTERS for XPilot v3.0
 
@@ -13,6 +13,7 @@ $Id: TESTERS,v 3.1 1993/05/22 19:10:25 bjoerns Exp $
 M	Maurice Abraham		maurice@hpopd.pwd.hp.com	// Robots etc.
 	Andy Skinner		skinner@stdavids.picker.com	// Map etc.
 	Karthik P. Sheka 	karthik@shadow.cs.columbia.edu  // Sun X11R5,
+	Stig Sæther Bakken	stigb@pvv.unit.no		// Misc.
 								// new features
 	Jim Hickey		jimh@hprpcd.rose.hp.com		// New features
 	Robert Blum		blum@pool.informatik.rwth-achen.de
