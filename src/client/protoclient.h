@@ -1,4 +1,4 @@
-/* $Id: protoclient.h,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: protoclient.h,v 5.2 2001/05/04 08:12:47 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -108,6 +108,11 @@ extern bool		Is_allowed(char *);
  */
 extern void Record_cleanup(void);
 extern void Record_init(char *filename);
+
+/*
+ * sim.c
+ */
+extern void Simulate(void);
 
 /*
  * textinterface.c
