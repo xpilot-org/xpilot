@@ -130,6 +130,10 @@ SOURCE=..\event.c
 # End Source File
 # Begin Source File
 
+SOURCE=..\fileparser.c
+# End Source File
+# Begin Source File
+
 SOURCE=..\frame.c
 # End Source File
 # Begin Source File
@@ -163,6 +167,10 @@ SOURCE=..\objpos.c
 # Begin Source File
 
 SOURCE=..\option.c
+# End Source File
+# Begin Source File
+
+SOURCE=..\parser.c
 # End Source File
 # Begin Source File
 
