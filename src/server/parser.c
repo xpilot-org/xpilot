@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 5.12 2001/06/24 20:15:16 bertg Exp $
+/* $Id: parser.c,v 5.13 2001/06/25 07:50:30 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -179,6 +179,9 @@ static void Parser_dump_flags(char *progname)
 	strlcpy(msg, "{", sizeof(msg));
 	if ((options[j].flags & OPT_COMMAND) != 0) {
 	    strlcat(msg, "command, ", sizeof(msg));
+	}
+	if ((options[j].flags & OPT_PASSWORD) != 0) {
+	    strlcat(msg, "passwordfile, ", sizeof(msg));
 	}
 	if ((options[j].flags & OPT_DEFAULTS) != 0) {
 	    strlcat(msg, "defaults, ", sizeof(msg));
