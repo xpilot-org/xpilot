@@ -1,4 +1,4 @@
-/* $Id: default.h,v 1.1 2001/05/04 08:04:33 dik Exp $
+/* $Id: default.h,v 5.0 2001/05/04 08:09:38 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
