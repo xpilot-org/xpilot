@@ -23,7 +23,7 @@ cat FAQ |
 sed \
     -e '/^From:/,/^Keywords:/d' \
     -e 's|<URL:\([^>]*\)>|<A HREF="\1">\1</A>|g' \
-    -e '/^Questions:/,/^Answers:/s|^\([0-9]\+\)) \(.*\)|<A NAME="Q\1" HREF="#A\1">\1. \2</A>|' \
+    -e '/^Questions:/,/^Answers:/s|^\([0-9]\+\)) \(.*\)|\1. <A NAME="Q\1" HREF="#A\1">\2</A>|' \
     -e '/^Answers:/,/^EOFAQ/s|^\([0-9]\+\)) \(.*\)|<B><A NAME="A\1" HREF="#Q\1">\1.</A> \2</B>|' \
     -e '/^New questions .*:/s|\([0-9]\+\)|<A HREF="#A\1">\1</A>|g' \
     -e '/^Questions changed .*:/s|\([0-9]\+\)|<A HREF="#A\1">\1</A>|g' \
