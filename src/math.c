@@ -1,10 +1,10 @@
-/* $Id: math.c,v 3.1 1993/06/23 03:05:50 bjoerns Exp $
+/* $Id: math.c,v 3.2 1993/06/28 20:53:46 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */
@@ -16,7 +16,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: math.c,v 3.1 1993/06/23 03:05:50 bjoerns Exp $";
+    "@(#)$Id: math.c,v 3.2 1993/06/28 20:53:46 bjoerns Exp $";
 #endif
 
 float  	tbl_sin[TABLE_SIZE];

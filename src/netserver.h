@@ -1,10 +1,10 @@
-/* $Id: netserver.h,v 3.9 1993/06/28 12:05:57 bjoerns Exp $
+/* $Id: netserver.h,v 3.10 1993/06/28 20:53:56 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */

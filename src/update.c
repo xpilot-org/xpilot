@@ -1,10 +1,10 @@
-/* $Id: update.c,v 3.9 1993/06/28 12:06:05 bjoerns Exp $
+/* $Id: update.c,v 3.10 1993/06/28 20:54:28 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */
@@ -20,7 +20,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 3.9 1993/06/28 12:06:05 bjoerns Exp $";
+    "@(#)$Id: update.c,v 3.10 1993/06/28 20:54:28 bjoerns Exp $";
 #endif
 
 

@@ -1,10 +1,10 @@
-/* $Id: paint.c,v 3.29 1993/06/28 11:43:29 bjoerns Exp $
+/* $Id: paint.c,v 3.30 1993/06/28 20:54:03 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */

@@ -1,10 +1,10 @@
-/* $Id: collision.c,v 3.13 1993/06/28 17:47:26 kenrsc Exp $
+/* $Id: collision.c,v 3.14 1993/06/28 20:53:26 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.13 1993/06/28 17:47:26 kenrsc Exp $";
+    "@(#)$Id: collision.c,v 3.14 1993/06/28 20:53:26 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)			\

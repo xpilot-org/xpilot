@@ -1,10 +1,10 @@
-/* $Id: default.c,v 3.15 1993/06/28 12:05:47 bjoerns Exp $
+/* $Id: default.c,v 3.16 1993/06/28 20:53:33 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */
@@ -25,7 +25,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.15 1993/06/28 12:05:47 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.16 1993/06/28 20:53:33 bjoerns Exp $";
 #endif
 
 /*

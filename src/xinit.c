@@ -1,10 +1,10 @@
-/* $Id: xinit.c,v 3.19 1993/06/28 16:31:21 bjoerns Exp $
+/* $Id: xinit.c,v 3.20 1993/06/28 20:54:32 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */
@@ -34,7 +34,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.19 1993/06/28 16:31:21 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.20 1993/06/28 20:54:32 bjoerns Exp $";
 #endif
 
 extern message_t	*Msg[];
@@ -682,7 +682,7 @@ void Expose_about_window(void)
 	"For more info, read the man pages for xpilot(6) and xpilots(6).\n"
 	"\n\n"
 	"Good luck as a future xpilot,\n"
-	"Bjørn Stabell, Ken Ronny Schouten & Bert Gijsbers",
+	"Bjørn Stabell, Ken Ronny Schouten & Bert Gÿsbers",
 	colors[WHITE].pixel, colors[BLACK].pixel);
 	break;
 

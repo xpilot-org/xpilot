@@ -1,10 +1,10 @@
-/* $Id: xpilot.c,v 3.6 1993/06/28 11:43:45 bjoerns Exp $
+/* $Id: xpilot.c,v 3.7 1993/06/28 20:54:36 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */
@@ -37,7 +37,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 3.6 1993/06/28 11:43:45 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 3.7 1993/06/28 20:54:36 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -687,7 +687,7 @@ int main(int argc, char *argv[])
 #ifndef LINUX
 /*
  * Code which uses 'real' broadcasting to find server.  Provided by
- * Bert Gijsbers.  Thanks alot!
+ * Bert Gÿsbers.  Thanks alot!
  */
 
 #ifndef MAX_INTERFACE

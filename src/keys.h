@@ -1,10 +1,10 @@
-/* $Id: keys.h,v 3.3 1993/06/23 03:05:45 bjoerns Exp $
+/* $Id: keys.h,v 3.4 1993/06/28 20:53:43 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */

@@ -1,10 +1,10 @@
-/* $Id: xinit.h,v 3.6 1993/06/28 11:43:44 bjoerns Exp $
+/* $Id: xinit.h,v 3.7 1993/06/28 20:54:34 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
  *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
  *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
- *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *	    Bert Gÿsbers (bert@mc.bio.uva.nl)
  *
  *	Copylefts are explained in the LICENSE file.
  */

@@ -18,68 +18,72 @@
  * Changed SocketReadable to check for return value of select()
  * and changed unused fd sets to NULL pointers.
  *
- * Revision so-and-so, Id: bla-bla, Code: too.  Bert Gijsbers April/Mai 93
+ * Revision so-and-so, Id: bla-bla, Code: too.  Bert Gÿsbers April/Mai 93
  * Added several interface calls to get/setsockopt/ioctl calls for use
  * in the client/server version of XPilot.
  * Also, (Please Note!) I removed the linger stuff from the SocketAccept()
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 3.3 1993/06/28 11:43:36 bjoerns Exp $
+ * RCS:      $Id: socklib.c,v 3.4 1993/06/28 20:54:22 bjoerns Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 3.3  1993/06/28 11:43:36  bjoerns
- * Log:      Applied PL8 which was handled completely by Bert Gijsbers.
+ * Log:      Revision 3.4  1993/06/28 20:54:22  bjoerns
+ * Log:      Added an Imakefile and renamed Makefile to Makefile.std.
+ * Log:      Made Bert's last name 8-bit.
  * Log:
- * Log:
- * Log:      SUMMARY OF CHANGES
- * Log:
- * Log:      Andy Skinner contributed a new targetKillTeam option.
- * Log:      When turned on it will kill all players in the team that just
- * Log:      lost their target.  The default value is off/inactive.
- * Log:
- * Log:      Any remaining problems  with the login sequence should be fixed
- * Log:      due to a thorough revision/rewrite of the receive-window-size code.
- * Log:      E.g., the `ufo-problem' reported by Andy should be gone.
- * Log:
- * Log:      Player info is now transmitted and stored in a less bugprone way.
- * Log:      All problems with player names and radar visibility should
- * Log:      now be fixed.
- * Log:
- * Log:      The flashing of the 'F' in fuelstations should now be gone.
- * Log:      The solution was to use the proper pre-xored pixel value as
- * Log:      foreground for xor operations.
- * Log:
- * Log:      Drawing the new score objects now also work across edge wrap.
- * Log:
- * Log:      Shots are now killed if they hit a cannon.
- * Log:
- * Log:      In Move_smart_shot() `min' wasn't allways initialised before use.
- * Log:
- * Log:      The PacketDrawMeter is removed (was overkill).
- * Log:
- * Log:      The mineDraw resource is removed (was overkill).
- * Log:
- * Log:      Mines are now drawn like they already appeared in the new
- * Log:      items and HUD instead of a small-blue-almost-invisible circle.
- * Log:
- * Log:      Several functions have now a (void) prototype when no arguments
- * Log:      to shut up the compiler.
- * Log:
- * Log:      The backgroundPointDist resource code is now checking for division
- * Log:      by zero.
- * Log:
- * Log:      The printing of duplicate reliable data packet info is commented out.
- * Log:
- * Log:      The drawing of fuelstations is buffered and optimised to reduce
- * Log:      changing of GCs.
- * Log:
- * Log:      The '#ifdef SOUND' statement in sound.c is now on top of the sound.c file
- * Log:      like suggested in alt.games.xpilot.
- * Log:
- * Log:      DrawShadowText() wasn't always returning a value.
- * Log:
- * Log:      Small changes to pixmaps for Tank, Transporter and Cloak items.
- * Log:
+ * Revision 3.3  1993/06/28  11:43:36  bjoerns
+ * Applied PL8 which was handled completely by Bert Gÿsbers.
+ *
+ *
+ * SUMMARY OF CHANGES
+ *
+ * Andy Skinner contributed a new targetKillTeam option.
+ * When turned on it will kill all players in the team that just
+ * lost their target.  The default value is off/inactive.
+ *
+ * Any remaining problems  with the login sequence should be fixed
+ * due to a thorough revision/rewrite of the receive-window-size code.
+ * E.g., the `ufo-problem' reported by Andy should be gone.
+ *
+ * Player info is now transmitted and stored in a less bugprone way.
+ * All problems with player names and radar visibility should
+ * now be fixed.
+ *
+ * The flashing of the 'F' in fuelstations should now be gone.
+ * The solution was to use the proper pre-xored pixel value as
+ * foreground for xor operations.
+ *
+ * Drawing the new score objects now also work across edge wrap.
+ *
+ * Shots are now killed if they hit a cannon.
+ *
+ * In Move_smart_shot() `min' wasn't allways initialised before use.
+ *
+ * The PacketDrawMeter is removed (was overkill).
+ *
+ * The mineDraw resource is removed (was overkill).
+ *
+ * Mines are now drawn like they already appeared in the new
+ * items and HUD instead of a small-blue-almost-invisible circle.
+ *
+ * Several functions have now a (void) prototype when no arguments
+ * to shut up the compiler.
+ *
+ * The backgroundPointDist resource code is now checking for division
+ * by zero.
+ *
+ * The printing of duplicate reliable data packet info is commented out.
+ *
+ * The drawing of fuelstations is buffered and optimised to reduce
+ * changing of GCs.
+ *
+ * The '#ifdef SOUND' statement in sound.c is now on top of the sound.c file
+ * like suggested in alt.games.xpilot.
+ *
+ * DrawShadowText() wasn't always returning a value.
+ *
+ * Small changes to pixmaps for Tank, Transporter and Cloak items.
+ *
  * Revision 3.2  1993/06/12  20:35:37  bjoerns
  * Applied yet anoter patch from Bert, this time he has implemented clustering of objects (sparks for the moment).
  *
@@ -511,7 +515,7 @@ int	fd;
  * Called By
  *	User applications
  *
- * Originally coded by Bert Gijsbers
+ * Originally coded by Bert Gÿsbers
  */
 int 
 #ifdef __STDC__
@@ -756,7 +760,7 @@ int	fd;
  * Called By
  *	User applications.
  *
- * Originally coded by Bert Gijsbers
+ * Originally coded by Bert Gÿsbers
  */
 int 
 #ifdef __STDC__
@@ -800,7 +804,7 @@ int	size;
  * Called By
  *	User applications.
  *
- * Originally coded by Bert Gijsbers
+ * Originally coded by Bert Gÿsbers
  */
 int 
 #ifdef __STDC__
@@ -844,7 +848,7 @@ int	size;
  * Called By
  *	User applications.
  *
- * Originally coded by Bert Gijsbers
+ * Originally coded by Bert Gÿsbers
  */
 int 
 #ifdef __STDC__
@@ -888,7 +892,7 @@ int	flag;
  * Called By
  *	User applications.
  *
- * Originally coded by Bert Gijsbers
+ * Originally coded by Bert Gÿsbers
  */
 int 
 #ifdef __STDC__
@@ -930,7 +934,7 @@ int	flag;
  * Called By
  *	User applications.
  *
- * Originally coded by Bert Gijsbers
+ * Originally coded by Bert Gÿsbers
  */
 int 
 #ifdef __STDC__
@@ -1317,7 +1321,7 @@ int	port;
  * Called By
  *	User applications.
  *
- * Originally coded by Bert Gijsbers
+ * Originally coded by Bert Gÿsbers
  */
 int 
 #ifdef __STDC__
