@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.14 1993/03/25 20:58:54 bjoerns Exp $
+/* $Id: play.c,v 1.15 1993/03/26 15:15:32 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.14 1993/03/25 20:58:54 bjoerns Exp $";
+    "@(#)$Id: play.c,v 1.15 1993/03/26 15:15:32 kenrsc Exp $";
 #endif
 
 
@@ -465,7 +465,7 @@ void Make_ball(int ind, double x, double y)
   ball->length = BALL_STRING_LENGTH;
   ball->life = LONG_MAX;
   ball->mass = 50;
-  ball->vel.x = 0;  	/* make the ball stuck a little */
+  ball->vel.x = 0;	  	/* make the ball stuck a little */
   ball->vel.y = 0;		/* longer to the ground */
   ball->pos.x = x;
   ball->pos.y = y;
@@ -477,6 +477,24 @@ void Make_ball(int ind, double x, double y)
   NumObjs++;
 }
 
+void Punish_team(int ind, int treasureNum)
+{
+    u_short team = World.treasures[treasureNum].team;
+    player *pl = Players[ind];
+    int i;
+
+    static char msg[MSG_LEN];
+
+    sprintf(msg, "%s's team has destroyed team %d treasure",
+	    pl->name, team);
+    Set_message(msg);    
+
+    for (i=0; i < NumPlayers; i++)
+	if (Players[i]->team == team) 
+	    Players[i]->life = 0;
+
+    updateScores = true;
+}
 
 void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
 {

@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 1.10 1993/03/25 22:08:06 bjoerns Exp $
+/* $Id: cmdline.c,v 1.11 1993/03/26 15:15:29 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 1.10 1993/03/25 22:08:06 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 1.11 1993/03/26 15:15:29 kenrsc Exp $";
 #endif
 
 double		Gravity;		/* Power of gravity */
@@ -191,8 +191,6 @@ static optionDesc options[] = {
 };
   
 #define NUM_OPTIONS	(sizeof(options) / sizeof(options[0]))
-
-
 
 void Parser(int argc, char *argv[])
 {

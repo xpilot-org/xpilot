@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.12 1993/03/25 22:08:08 bjoerns Exp $
+/* $Id: collision.c,v 1.13 1993/03/26 15:15:31 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.12 1993/03/25 22:08:08 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 1.13 1993/03/26 15:15:31 kenrsc Exp $";
 #endif
 
 #define in_range(o1, o2, r)	( \
@@ -684,8 +684,12 @@ static void WallCollide(object *obj, int x, int y,
 			&& obj->id != -1
 			&& (World.treasures[t].team
 			    == Players[GetInd[obj->id]]->team)) {
+			/* Treasure have been stolen and brought back */
+			/* too home treasure. The team should be */
+			/* punished */
+			Punish_team(GetInd[obj->id], obj->new_info);
 			World.treasures[t].count = 10;
-			obj->count = 0;
+			obj->count = 0;   			
 		    }
 		}
 	    }
