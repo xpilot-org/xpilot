@@ -1,4 +1,4 @@
-/* $Id: painthud.c,v 5.7 2001/09/19 09:31:52 bertg Exp $
+/* $Id: painthud.c,v 5.8 2001/09/19 14:12:15 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -387,6 +387,7 @@ void Paint_hudradar(void)
 
         int sz = radar_ptr[i].size;
 
+	/* skip non-enemy objects */
         if ((sz & 0x80) == 0) {
 
             int x = radar_ptr[i].x * hrscale - 
@@ -394,6 +395,11 @@ void Paint_hudradar(void)
 
             int y = radar_ptr[i].y * hrscale - 
                 (world.y + ext_view_height / 2) * yf;
+
+	    /* skip objects that would be drawn over our ship */
+	    if (x < SHIP_SZ && x > -SHIP_SZ
+		&& y < SHIP_SZ && y > -SHIP_SZ)
+		continue;
 
             if (BIT(Setup->mode, WRAP_PLAY)) {
                 if (x < 0) {
