@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.16 1993/06/20 00:44:37 bjoerns Exp $
+/* $Id: paint.c,v 3.17 1993/06/20 17:55:39 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -888,15 +888,14 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
     XDrawString(dpy, p_draw, gc,
     XDrawString(disp, p_draw, gc,
 		hud_pos_y - HUD_SIZE+HUD_OFFSET - gameFont->descent - BORDER,
-		hud_pos_y - HUD_SIZE+HUD_OFFSET
-		- gameFont->descent - BORDER,
+		target->name, target->name_len);
     if (lock_dist != 0) {
 	sprintf(str, "%03d", lock_dist / BLOCK_SZ);
 	XDrawString(dpy, p_draw, gc,
 	XDrawString(disp, p_draw, gc,
 		    hud_pos_y - HUD_SIZE+HUD_OFFSET
-		    hud_pos_y - HUD_SIZE+HUD_OFFSET - gameFont->descent
-		    - BORDER,
+		    - gameFont->descent - BORDER,
+		    str, 3);
 	if (lock_dist > WARNING_DISTANCE || warningCount++ % 2 == 0) {
 	    int size = 10000 / (800 + lock_dist);
 	    if (self != NULL
@@ -922,15 +921,15 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
 /* Draw the item count string on the HUD */
 #define DRAW_ITEM_COUNT_STRING()				      \
 /* Draw the item count string on the HUD */
-#define DRAW_ITEM_COUNT_STRING()					      \
-{									      \
-    int len = strlen(str);						      \
+#define DRAW_ITEM_COUNT_STRING()				      \
+{								      \
+    int len = strlen(str);					      \
     vert_pos += gameFont->ascent + gameFont->descent + 1;	      \
     XDrawString(disp, p_draw, gc,				      \
-		hud_pos_x - HUD_SIZE+HUD_OFFSET-BORDER			      \
-		- XTextWidth(gameFont, str, len),			      \
-		vert_pos,						      \
-		str, len);						      \
+		hud_pos_x - HUD_SIZE+HUD_OFFSET-BORDER		      \
+		- XTextWidth(gameFont, str, len),		      \
+		vert_pos,					      \
+		str, len);					      \
 }
 
 {								      \
@@ -1026,8 +1025,7 @@ static void Paint_HUD()
 	    if (vert_pos+vertSpacing > hud_pos_y+HUD_SIZE-HUD_OFFSET-BORDER) {
  	XDrawString(disp, p_draw, gc,
 		horiz_pos -= maxWidth + 2*BORDER;
- 		    hud_pos_y + HUD_SIZE-HUD_OFFSET+BORDER
-		    + gameFont->ascent,
+		maxWidth = -1;
 	    }
 	}
     }
@@ -1436,14 +1434,26 @@ static void Paint_world()
 	    }
 	    else
 		ydot = 0;
+
 	    if (yi >= Setup->y)
 		yi -= Setup->y;
-		size = (BLOCK_SZ - 1) * fuel / MAX_STATION_FUEL;
+
+	    x = (xb + rxb) * BLOCK_SZ;
 		XFillRectangle(disp, p_draw, gc,
-			       X(x)+1,
-			       Y(y+1+size),
-			       BLOCK_SZ - 1,
-			       size);
+
+	    switch (type = Setup->map_data[xi * Setup->y + yi]) {
+		
+	    case SETUP_FUEL:
+#define FUEL_BORDER 2
+		SET_FG(colors[RED].pixel);
+		fuel = Fuel_by_pos(xi, yi);
+		XSetFunction(disp, gc, GXxor);
+		XDrawString(disp, p_draw, gc,
+		XFillRectangle(dpy, p_draw, gc,
+			       X(x) + FUEL_BORDER,
+			       Y(y) - FUEL_BORDER - size,
+			       BLOCK_SZ - 2*FUEL_BORDER + 1,
+		XSetFunction(disp, gc, GXcopy);
 
 		/* Draw F in fuel cell */
 		s[0] = 'F'; s[1] = '\0';

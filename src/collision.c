@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 3.5 1993/06/20 00:16:59 kenrsc Exp $
+/* $Id: collision.c,v 3.6 1993/06/20 17:55:36 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.5 1993/06/20 00:16:59 kenrsc Exp $";
+    "@(#)$Id: collision.c,v 3.6 1993/06/20 17:55:36 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	\
@@ -224,7 +224,8 @@ static void PlayerCollision(int max_objs)
 				sc = Rate(pl->score, Players[j]->score) / 3;
 				SCORE(i, sc, 
 				      (int) pl->pos.x/BLOCK_SZ,
-				      (int) pl->pos.y/BLOCK_SZ, pl->name);
+				      (int) pl->pos.y/BLOCK_SZ,
+				      Players[j]->name);
 				SCORE(j, -sc, 
 				      (int) Players[j]->pos.x/BLOCK_SZ, 
 				      (int) Players[j]->pos.y/BLOCK_SZ,
