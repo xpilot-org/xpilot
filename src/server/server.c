@@ -1,4 +1,4 @@
-/* $Id: server.c,v 5.8 2001/05/27 14:24:44 bertg Exp $
+/* $Id: server.c,v 5.9 2001/05/28 16:31:32 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -88,6 +88,7 @@ int			NumTransporters = 0;
 player			**Players;
 int			obj_1;
 object			*Obj[MAX_TOTAL_SHOTS];
+int			obj_2;
 pulse_t			*Pulses[MAX_TOTAL_PULSES];
 ecm_t			*Ecms[MAX_TOTAL_ECMS];
 trans_t			*Transporters[MAX_TOTAL_TRANSPORTERS];
