@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.25 2001/06/03 11:03:25 bertg Exp $
+/* $Id: cmdline.c,v 5.26 2001/06/05 13:36:29 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -116,7 +116,7 @@ DFLOAT		maxVisibilityDistance;	/* Maximum visibility */
 bool		limitedLives;		/* Are lives limited? */
 int		worldLives;		/* If so, what's the max? */
 bool		endOfRoundReset;	/* Reset the world when round ends? */
-int		resetOnHuman;		/* Restart when human enters? */
+int		resetOnHuman;		/* Last human to reset round for */
 bool		teamPlay;		/* Are teams allowed? */
 bool		teamFuel;		/* Do fuelstations belong to teams? */
 bool		teamCannons;		/* Do cannons belong to teams? */
@@ -269,7 +269,7 @@ int		tankScoreDecrement;	/* Amount by which the tank's score */
 					/* is decreased from the player's */
 
 bool		turnThrust;		/* Does turning use fuel and shoot sparks? */
-bool		selfImmunity;		/* Is a player immune to his own weapons? */
+bool		selfImmunity;		/* Are players immune to their own weapons? */
 
 char		*defaultShipShape;	/* What ship shape is used for players */
 					/* who do not define their own? */
@@ -577,7 +577,7 @@ static option_desc options[] = {
 	&selfImmunity,
 	valBool,
 	tuner_dummy,
-	"Is a player immune to his own weapons?\n",
+	"Are players immune to their own weapons?\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
@@ -1097,9 +1097,23 @@ static option_desc options[] = {
 	&resetOnHuman,
 	valInt,
 	tuner_dummy,
-	"Is the game restarted when there are less than resetOnHuman\n"
-	"humans present and a new human logs in?  The value 0 means"
-	"false, while values bigger than zero mean yes.\n",
+	"Normally, new players have to wait until a round is finished\n"
+	"before they can start playing. With this option, the first N\n"
+	"human players to enter will cause the round to be restarted.\n"
+	"In other words, if this option is set to 0, nothing special\n"
+	"happens and you have to wait as usual until the round ends (if\n"
+	"there are rounds at all, otherwise this option doesn't do\n"
+	"anything). If it is set to 1, the round is ended when the first\n"
+	"human player enters. This is useful if the robots have already\n"
+	"started a round and you don't want to wait for them to finish.\n"
+	"If it is set to 2, this also happens for the second human player.\n"
+	"This is useful when you got bored waiting for another player to\n"
+	"show up and have started playing against the robots. When someone\n"
+	"finally joins you, they won't have to wait for you to finish the\n"
+	"round before they can play too. For higher numbers it works the\n"
+	"same. So this option gives the last human player for whom the\n"
+	"round is restarted. Anyone who enters after that does have to\n"
+	"wait until the round is over.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
@@ -1183,8 +1197,8 @@ static option_desc options[] = {
 	&teamAssign,
 	valBool,
 	tuner_dummy,
-	"If a player has not specified which team he likes to join\n"
-	"should the server choose a team for him automatically?\n",
+	"If players have not specified which team they like to join\n"
+	"should the server choose a team for them automatically?\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
@@ -1988,8 +2002,8 @@ static option_desc options[] = {
 	valReal,
 	Set_misc_item_limits,
 	"Probability for an item to appear random.\n"
-	"Random items change their appearance every frame, so a player\n"
-	"cannot tell what item he has until he gets it.\n",
+	"Random items change their appearance every frame, so players\n"
+	"cannot tell what item they have until they get it.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
