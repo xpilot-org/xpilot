@@ -1,4 +1,4 @@
-/* $Id: shipshape.c,v 5.3 2001/05/17 13:31:08 bertg Exp $
+/* $Id: shipshape.c,v 5.4 2001/05/25 02:47:49 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -250,7 +250,7 @@ static int shape2wire(char *ship_shape_str, shipobj *w)
 	}
 	for (teststr = &buf[++i]; (buf[i] = str[i]) != '\0'; i++) {
 	    if (buf[i] == ')' ) {
-		buf[++i] = '\0';
+		buf[i++] = '\0';
 		break;
 	    }
 	}
