@@ -1,4 +1,4 @@
-/* $Id: global.h,v 1.2 1993/03/09 21:51:12 bjoerns Exp $
+/* $Id: global.h,v 1.3 1993/03/09 21:58:35 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -11,7 +11,7 @@
 #ifndef	GLOBAL_H
 #define	GLOBAL_H
 
-#ifdef hpux
+#if defined(hpux)
 #   pragma HP_ALIGN NATURAL
 #endif
 
@@ -87,7 +87,6 @@ extern bool		teamPlay;
 extern bool		onePlayerOnly;
 extern bool		timing;
 extern bool		edgeWrap;
-extern bool		edgeBounce;
 extern ipos		gravityPoint;
 extern double		gravityAngle;
 extern bool		gravityPointSource;
@@ -96,7 +95,7 @@ extern bool		gravityAnticlockwise;
 extern int		MovingItemsRand;
 extern int 		ThrowItemOnKillRand;
 
-#ifdef __sun__
+#if defined(__sun__)
 #  define srand(s)	srandom(s)
 #  define rand()	random()
 #endif /* __sun__ */

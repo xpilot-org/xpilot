@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 1.2 1993/03/09 21:51:06 bjoerns Exp $
+/* $Id: cmdline.c,v 1.3 1993/03/09 21:58:34 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 1.2 1993/03/09 21:51:06 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 1.3 1993/03/09 21:58:34 bjoerns Exp $";
 #endif
 
 double		Gravity;		/* Power of gravity */
@@ -56,7 +56,6 @@ bool		onePlayerOnly;		/* Can there be multiple players? */
 bool		timing;			/* Is this a race? */
 bool		edgeWrap;		/* Do objects wrap when they cross
 					   the edge of the Universe? */
-bool		edgeBounce;		/* Do objects bounce when '' */
 ipos		gravityPoint;		/* Where does gravity originate? */
 double		gravityAngle;		/* If gravity is along a uniform line,
 					   at what angle is that line? */

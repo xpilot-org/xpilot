@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 1.2 1993/03/09 21:51:24 bjoerns Exp $
+/* $Id: xpilot.c,v 1.3 1993/03/09 21:58:38 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -32,7 +32,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 1.2 1993/03/09 21:51:24 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 1.3 1993/03/09 21:58:38 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -631,8 +631,7 @@ int main(int argc, char *argv[])
 	    while (DgramSend(socket_c, server_host, SERVER_PORT, (char *)&req,
 			     sizeof(contact_pack_t)) < sizeof(contact_pack_t))
 		    sleep(1);
-	    usleep(10000);	/* UDP isn't reliable, so we'd better */
-	}			/* not push the net. */
+	}
 
 	D( printf("\n"); );
 

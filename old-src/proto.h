@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 1.1 1993/03/09 14:31:41 kenrsc Exp $
+/* $Id: proto.h,v 1.2 1993/03/09 21:58:36 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -196,12 +196,6 @@ extern bool Is_allowed(void);
  * Prototypes for update.c
  */
 extern void Update_objects(void);
-
-/*
- * Prototypes for usleep.c
- */
-extern int usleep(unsigned long usec);
-extern long seconds(void);
 
 /*
  * Prototypes for xpilot.c
