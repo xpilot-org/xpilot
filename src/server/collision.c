@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.4 2001/05/14 13:07:03 bertg Exp $
+/* $Id: collision.c,v 5.5 2001/05/14 16:16:32 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -260,6 +260,12 @@ static void PlayerCollision(void);
 static void LaserCollision(void);
 static void PlayerObjectCollision(int ind);
 static void AsteroidCollision(void);
+static void Player_collides_with_ball(int ind, object *obj, int radius);
+static void Player_collides_with_item(int ind, object *obj);
+static void Player_collides_with_mine(int ind, object *obj);
+static void Player_collides_with_debris(int ind, object *obj);
+static void Player_collides_with_asteroid(int ind, object *obj);
+static void Player_collides_with_killing_shot(int ind, object *obj);
 
 
 void Free_cells(void)
@@ -852,14 +858,12 @@ int CountDefensiveItems(player *pl)
     return count;
 }
 
+
 static void PlayerObjectCollision(int ind)
 {
-    int		j, killer, old_have, range, radius, sc, hit, obj_count;
-    long	drain;
+    int		j, range, radius, hit, obj_count;
     player	*pl = Players[ind];
     object	*obj, **obj_list;
-    DFLOAT   	rel_velocity, drainfactor;
-    enum Item	item_index;
 
 
     /*
@@ -871,10 +875,11 @@ static void PlayerObjectCollision(int ind)
     Cell_objects_get(OBJ_X_IN_BLOCKS(pl), OBJ_Y_IN_BLOCKS(pl), 4,
 		     &obj_list, &obj_count);
 
-    for (j=0; j<obj_count; j++) {
+    for (j = 0; j < obj_count; j++) {
 	obj = obj_list[j];
-	if (obj->life <= 0)
+	if (obj->life <= 0) {
 	    continue;
+	}
 
 	range = SHIP_SZ + obj->pl_range;
 	if (!anaColDet) {
@@ -882,8 +887,10 @@ static void PlayerObjectCollision(int ind)
 		continue;
 	    }
 	} else {
-	    if (!in_range_acd(pl->prevpos.x, pl->prevpos.y, pl->pos.x, pl->pos.y,
-			      obj->prevpos.x, obj->prevpos.y, obj->pos.x, obj->pos.y,
+	    if (!in_range_acd(pl->prevpos.x, pl->prevpos.y,
+			      pl->pos.x, pl->pos.y,
+			      obj->prevpos.x, obj->prevpos.y,
+			      obj->pos.x, obj->pos.y,
 			      range)) {
 		continue;
 	    }
@@ -938,408 +945,55 @@ static void PlayerObjectCollision(int ind)
 	    if (!anaColDet) {
 		hit = in_range_old((object *)pl, obj, radius);
 	    } else {
-		hit = in_range_acd(pl->prevpos.x,pl->prevpos.y,pl->pos.x,pl->pos.y,
-				   obj->prevpos.x,obj->prevpos.y,obj->pos.x,obj->pos.y,
+		hit = in_range_acd(pl->prevpos.x, pl->prevpos.y,
+				   pl->pos.x, pl->pos.y,
+				   obj->prevpos.x, obj->prevpos.y,
+				   obj->pos.x, obj->pos.y,
 				   range);
 	    }
 	}
-	rel_velocity = LENGTH(pl->vel.x - obj->vel.x, pl->vel.y - obj->vel.y);
 
 	/*
 	 * Object collision.
 	 */
 	switch (obj->type) {
 	case OBJ_BALL:
-	    if (! hit)
+	    if (! hit) {
 		continue;
-
-	    /*
-	     * The ball is special, usually players bounce off of it with
-	     * shields up, or die with shields down.  The treasure may
-	     * be destroyed.
-	     */
-	    Obj_repel((object *)pl, obj, radius);
-	    if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
-		!= (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
-		Add_fuel(&(pl->fuel), (long)ED_BALL_HIT);
-		if (treasureCollisionDestroys) {
-		    obj->life = 0;
-		}
 	    }
-	    if (pl->fuel.sum > 0) {
-		if (!treasureCollisionMayKill || BIT(pl->used, OBJ_SHIELD))
-		    continue;
-		if (!BIT(pl->used, OBJ_SHIELD) && BIT(pl->have, OBJ_ARMOR)) {
-		    Player_hit_armor(ind);
-		    continue;
-		}
+	    Player_collides_with_ball(ind, obj, radius);
+	    if (BIT(pl->status, KILLED)) {
+		return;
 	    }
-	    if (obj->owner == -1) {
-		sprintf(msg, "%s was killed by a ball.", pl->name);
-		SCORE(ind, PTS_PR_PL_SHOT,
-		      OBJ_X_IN_BLOCKS(pl),
-		      OBJ_Y_IN_BLOCKS(pl),
-		      "Ball");
-	    } else {
-		killer = GetInd[obj->owner];
-
-		sprintf(msg, "%s was killed by a ball owned by %s.",
-			pl->name, Players[killer]->name);
-
-		if (killer == ind) {
-		    strcat(msg, "  How strange!");
-		    SCORE(ind, PTS_PR_PL_SHOT,
-			  OBJ_X_IN_BLOCKS(pl),
-			  OBJ_Y_IN_BLOCKS(pl),
-			  Players[killer]->name);
-		} else {
-		    Players[killer]->kills++;
-		    sc = (int)floor(Rate(Players[killer]->score, pl->score)
-			       * ballKillScoreMult);
-		    Score_players(killer, sc, pl->name,
-				  ind, -sc, Players[killer]->name);
-		    Robot_war(ind, killer);
-		}
-	    }
-	    Set_message(msg);
-	    SET_BIT(pl->status, KILLED);
-	    return;
+	    continue;
 
 	case OBJ_ITEM:
-	    if (IsOffensiveItem((enum Item) obj->info)) {
-		int off_items = CountOffensiveItems(pl);
-		if (off_items >= maxOffensiveItems) {
-		    /* Set_player_message(pl, "No space left for offensive items."); */
-		    Delta_mv((object *)pl, obj);
-		    continue;
-		} 
-		else if (obj->count > 1
-			 && off_items + obj->count > maxOffensiveItems) {
-		    obj->count = maxOffensiveItems - off_items;
-		}
-	    } 
-	    else if (IsDefensiveItem((enum Item) obj->info)) {
-		int def_items = CountDefensiveItems(pl);
-		if (def_items >= maxDefensiveItems) {
-		    /* Set_player_message(pl, "No space for left for defensive items."); */
-		    Delta_mv((object *)pl, obj);
-		    continue;
-		} 
-		else if (obj->count > 1
-			 && def_items + obj->count > maxDefensiveItems) {
-		    obj->count = maxDefensiveItems - def_items;
-		}
-	    }
-
-	    item_index = (enum Item) obj->info;
-
-	    switch (item_index) {
-	    case ITEM_WIDEANGLE:
-		pl->item[item_index] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		sound_play_sensors(pl->pos.x, pl->pos.y,
-				   WIDEANGLE_SHOT_PICKUP_SOUND);
-		break;
-	    case ITEM_ECM:
-		pl->item[item_index] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		sound_play_sensors(pl->pos.x, pl->pos.y, ECM_PICKUP_SOUND);
-		break;
-	    case ITEM_ARMOR:
-		pl->item[item_index]++;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		if (pl->item[item_index] > 0)
-		    SET_BIT(pl->have, OBJ_ARMOR);
-		sound_play_sensors(pl->pos.x, pl->pos.y,
-				   ARMOR_PICKUP_SOUND);
-		break;
-	    case ITEM_TRANSPORTER:
-		pl->item[item_index] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		sound_play_sensors(pl->pos.x, pl->pos.y, TRANSPORTER_PICKUP_SOUND);
-		break;
-	    case ITEM_MIRROR:
-		pl->item[ITEM_MIRROR] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		if (pl->item[item_index] > 0)
-		    SET_BIT(pl->have, OBJ_MIRROR);
-		sound_play_sensors(pl->pos.x, pl->pos.y, MIRROR_PICKUP_SOUND);
-		break;
-	    case ITEM_DEFLECTOR:
-		pl->item[ITEM_DEFLECTOR] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		if (pl->item[item_index] > 0)
-		    SET_BIT(pl->have, OBJ_DEFLECTOR);
-		sound_play_sensors(pl->pos.x, pl->pos.y, DEFLECTOR_PICKUP_SOUND);
-		break;
-	    case ITEM_HYPERJUMP:
-		pl->item[item_index] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		sound_play_sensors(pl->pos.x, pl->pos.y, HYPERJUMP_PICKUP_SOUND);
-		break;
-	    case ITEM_PHASING:
-		pl->item[item_index] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		if (pl->item[item_index] > 0)
-		    SET_BIT(pl->have, OBJ_PHASING_DEVICE);
-		sound_play_sensors(pl->pos.x, pl->pos.y, PHASING_DEVICE_PICKUP_SOUND);
-		break;
-	    case ITEM_SENSOR:
-		pl->item[item_index] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		pl->updateVisibility = 1;
-		sound_play_sensors(pl->pos.x, pl->pos.y, SENSOR_PACK_PICKUP_SOUND);
-		break;
-	    case ITEM_AFTERBURNER:
-		pl->item[item_index] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		if (pl->item[item_index] > 0)
-		    SET_BIT(pl->have, OBJ_AFTERBURNER);
-		sound_play_sensors(pl->pos.x, pl->pos.y, AFTERBURNER_PICKUP_SOUND);
-		break;
-	    case ITEM_REARSHOT:
-		pl->item[item_index] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		sound_play_sensors(pl->pos.x, pl->pos.y, BACK_SHOT_PICKUP_SOUND);
-		break;
-	    case ITEM_MISSILE:
-		pl->item[item_index] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		sound_play_sensors(pl->pos.x, pl->pos.y, ROCKET_PACK_PICKUP_SOUND);
-		break;
-	    case ITEM_CLOAK:
-		pl->item[item_index] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		if (pl->item[item_index] > 0)
-		    SET_BIT(pl->have, OBJ_CLOAKING_DEVICE);
-		pl->updateVisibility = 1;
-		sound_play_sensors(pl->pos.x, pl->pos.y, CLOAKING_DEVICE_PICKUP_SOUND);
-		break;
-	    case ITEM_FUEL:
-		Add_fuel(&(pl->fuel), ENERGY_PACK_FUEL);
-		sound_play_sensors(pl->pos.x, pl->pos.y, ENERGY_PACK_PICKUP_SOUND);
-		break;
-	    case ITEM_MINE:
-		pl->item[item_index] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		sound_play_sensors(pl->pos.x, pl->pos.y, MINE_PACK_PICKUP_SOUND);
-		break;
-	    case ITEM_LASER:
-		pl->item[item_index] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		sound_play_sensors(pl->pos.x, pl->pos.y, LASER_PICKUP_SOUND);
-		break;
-	    case ITEM_EMERGENCY_THRUST:
-		pl->item[item_index] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		if (pl->item[item_index] > 0)
-		    SET_BIT(pl->have, OBJ_EMERGENCY_THRUST);
-		sound_play_sensors(pl->pos.x, pl->pos.y,
-				   EMERGENCY_THRUST_PICKUP_SOUND);
-		break;
-	    case ITEM_EMERGENCY_SHIELD:
-		old_have = pl->have;
-		pl->item[item_index] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		if (pl->item[item_index] > 0)
-		    SET_BIT(pl->have, OBJ_EMERGENCY_SHIELD);
-		sound_play_sensors(pl->pos.x, pl->pos.y,
-				   EMERGENCY_SHIELD_PICKUP_SOUND);
-	        /*
-	         * New feature since 3.2.7:
-	         * If we're playing in a map where shields are not allowed
-	         * and a player picks up her first emergency shield item
-	         * then we'll immediately turn on emergency shield.
-	         */
-	        if (!BIT(old_have, OBJ_SHIELD | OBJ_EMERGENCY_SHIELD)
-		    && pl->item[ITEM_EMERGENCY_SHIELD] == 1) {
-		    Emergency_shield(ind, 1);
-		}
-		break;
-	    case ITEM_TRACTOR_BEAM:
-		pl->item[item_index] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		if (pl->item[item_index] > 0)
-		    SET_BIT(pl->have, OBJ_TRACTOR_BEAM);
-		sound_play_sensors(pl->pos.x, pl->pos.y,
-				   TRACTOR_BEAM_PICKUP_SOUND);
-		break;
-	    case ITEM_AUTOPILOT:
-		pl->item[item_index] += obj->count;
-		LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
-		if (pl->item[item_index] > 0)
-		    SET_BIT(pl->have, OBJ_AUTOPILOT);
-		sound_play_sensors(pl->pos.x, pl->pos.y,
-				   AUTOPILOT_PICKUP_SOUND);
-		break;
-
-	    case ITEM_TANK:
-		if (pl->fuel.num_tanks < World.items[ITEM_TANK].limit) {
-		    Player_add_tank(ind, TANK_FUEL(pl->fuel.num_tanks + 1));
-		} else {
-		    Add_fuel(&(pl->fuel), TANK_FUEL(MAX_TANKS));
-		}
-		sound_play_sensors(pl->pos.x, pl->pos.y, TANK_PICKUP_SOUND);
-		break;
-	    case NUM_ITEMS:
-		/* impossible */
-		break;
+	    Player_collides_with_item(ind, obj);
+	    /* if life is non-zero then no collision occurred */
+	    if (obj->life != 0) {
+		continue;
 	    }
 	    break;
 
 	case OBJ_MINE:
-	    sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_MINE_SOUND);
-	    killer = -1;
-	    if (obj->id == -1 && obj->owner == -1) {
-		sprintf(msg, "%s hit %s.",
-			pl->name,
-			Describe_shot(obj->type, obj->status, obj->mods, 1));
-	    }
-	    else if (obj->owner == obj->id) {
-		killer = GetInd[obj->owner];
-		sprintf(msg, "%s hit %s %s by %s.", pl->name,
-			Describe_shot(obj->type, obj->status, obj->mods,1),
-			BIT(obj->status, GRAVITY) ? "thrown " : "dropped ",
-			Players[killer]->name);
-	    }
-	    else if (obj->owner == -1) {
-		const char *reprogrammer_name = "some jerk";
-		if (obj->id != -1) {
-		    killer = GetInd[obj->id];
-		    reprogrammer_name = Players[killer]->name;
-		}
-		sprintf(msg, "%s hit %s reprogrammed by %s.",
-			pl->name,
-			Describe_shot(obj->type, obj->status, obj->mods, 1),
-			reprogrammer_name);
-	    }
-	    else {
-		const char *reprogrammer_name = "some jerk";
-		if (obj->id != -1) {
-		    killer = GetInd[obj->id];
-		    reprogrammer_name = Players[killer]->name;
-		}
-		sprintf(msg, "%s hit %s %s by %s and reprogrammed by %s.",
-			pl->name,
-			Describe_shot(obj->type, obj->status, obj->mods,1),
-			BIT(obj->status, GRAVITY) ? "thrown " : "dropped ",
-			Players[GetInd[obj->owner]]->name,
-			reprogrammer_name);
-	    }
-	    if (killer != -1) {
-		/*
-		 * Question with this is if we want to give the same points for
-		 * a high-scored-player hitting a low-scored-player's mine as
-		 * for a low-scored-player hitting a high-scored-player's mine.
-		 * Maybe not.
-		 */
-		sc = (int)floor(Rate(Players[killer]->score, pl->score)
-			   * mineScoreMult);
-		Score_players(killer, sc, pl->name,
-			      ind, -sc, Players[killer]->name);
-	    }
-	    Set_message(msg);
+	    Player_collides_with_mine(ind, obj);
 	    break;
 
 	case OBJ_WRECKAGE:
-	case OBJ_DEBRIS: {
-		DFLOAT		v = VECTOR_LENGTH(obj->vel);
-		long		tmp = (long) (2 * obj->mass * v);
-		long		cost = ABS(tmp);
-
-		if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
-		    != (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
-		    Add_fuel(&pl->fuel, - cost);
-		if (pl->fuel.sum == 0
-		    || (obj->type == OBJ_WRECKAGE
-			&& wreckageCollisionMayKill
-			&& !BIT(pl->used, OBJ_SHIELD)
-			&& !BIT(pl->have, OBJ_ARMOR))) {
-		    SET_BIT(pl->status, KILLED);
-		    sprintf(msg, "%s succumbed to an explosion.", pl->name);
-		    killer = -1;
-		    if (obj->id != -1) {
-			killer = GetInd[obj->id];
-			sprintf(msg + strlen(msg) - 1, " from %s.",
-				Players[killer]->name);
-			if (obj->id == pl->id) {
-			    sprintf(msg + strlen(msg), "  How strange!");
-			}
-		    }
-		    Set_message(msg);
-		    if (killer == -1 || killer == ind) {
-			SCORE(ind, PTS_PR_PL_SHOT,
-			      OBJ_X_IN_BLOCKS(pl),
-			      OBJ_Y_IN_BLOCKS(pl),
-			      (killer == -1) ? "[Explosion]" : pl->name);
-		    } else {
-			Players[killer]->kills++;
-			sc = (int)floor(Rate(Players[killer]->score, pl->score)
-				   * explosionKillScoreMult);
-			Score_players(killer, sc, pl->name,
-				      ind, -sc, Players[killer]->name);
-		    }
-		    obj->life = 0;
-		    return;
-		}
-		if (obj->type == OBJ_WRECKAGE
-		    && wreckageCollisionMayKill
-		    && !BIT(pl->used, OBJ_SHIELD)
-		    && BIT(pl->have, OBJ_ARMOR)) {
-		    Player_hit_armor(ind);
-		}
+	case OBJ_DEBRIS:
+	    Player_collides_with_debris(ind, obj);
+	    if (BIT(pl->status, KILLED)) {
+		return;
 	    }
 	    break;
 
 	case OBJ_ASTEROID:
-	    {
-		DFLOAT	v = VECTOR_LENGTH(obj->vel);
-		long	tmp = (long) (2 * obj->mass * v);
-		long	cost = ABS(tmp);
-		int	sc;
-
-		if (!hit)
-		    continue;
-		if (asteroidScoring) {
-		    sc = (int)Rate(pl->score, ASTEROID_SCORE);
-		    SCORE(ind, sc, OBJ_X_IN_BLOCKS(obj),
-			  OBJ_Y_IN_BLOCKS(obj), "");
-		}
-		if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
-		    != (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
-		    Add_fuel(&pl->fuel, -cost);
-		}
-		if (asteroidCollisionMayKill
-		    && (pl->fuel.sum == 0
-			|| (!BIT(pl->used, OBJ_SHIELD)
-			    && !BIT(pl->have, OBJ_ARMOR)))) {
-		    SET_BIT(pl->status, KILLED);
-		    if (pl->velocity > v) {
-			/* player moves faster than asteroid */
-			sprintf(msg, "%s smashed into an asteroid.", pl->name);
-		    } else {
-			sprintf(msg, "%s was hit by an asteroid.", pl->name);
-		    }
-		    Set_message(msg);
-		    SCORE(ind, PTS_PR_PL_SHOT,
-			  OBJ_X_IN_BLOCKS(pl),
-			  OBJ_Y_IN_BLOCKS(pl),
-			  "[Asteroid]");
-		    if (IS_TANK_PTR(pl) && asteroidScoring) {
-			int owner = GetInd[pl->lock.pl_id];
-			sc = (int)Rate(Players[owner]->score, ASTEROID_SCORE);
-			SCORE(owner, sc,
-			      OBJ_X_IN_BLOCKS(obj), OBJ_Y_IN_BLOCKS(obj),
-			      "");
-		    }
-		    obj->life = 0;
-		    return;
-		}
-		if (asteroidCollisionMayKill
-		    && !BIT(pl->used, OBJ_SHIELD)
-		    && BIT(pl->have, OBJ_ARMOR)) {
-		    Player_hit_armor(ind);
-		}
+	    if (!hit) {
+		continue;
+	    }
+	    Player_collides_with_asteroid(ind, obj);
+	    if (BIT(pl->status, KILLED)) {
+		return;
 	    }
 	    break;
 
@@ -1348,175 +1002,604 @@ static void PlayerObjectCollision(int ind)
 	}
 
 	obj->life = 0;
-	if (hit) Delta_mv((object *)pl, (object *)obj);
+	if (hit) {
+	    Delta_mv((object *)pl, (object *)obj);
+	}
 
-	if (!BIT(obj->type, KILLING_SHOTS))
-	    continue;
-
-	/*
-	 * Player got hit by a potentially deadly object.
-	 *
-	 * When a player has shields up, and not enough fuel
-	 * to `absorb' the shot then shields are lowered.
-	 * This is not very logical, rather in this case
-	 * the shot should be considered to be deadly too.
-	 *
-	 * Sound effects are missing when shot is deadly.
-	 */
-
-	if (BIT(pl->used, OBJ_SHIELD)
-	    || BIT(pl->have, OBJ_ARMOR)
-	    || (obj->type == OBJ_TORPEDO
-		&& BIT(obj->mods.nuclear, NUCLEAR)
-		&& (int)(rfrac() >= 0.25f))) {
-	    switch (obj->type) {
-	    case OBJ_TORPEDO:
-		sound_play_sensors(pl->pos.x, pl->pos.y,
-				   PLAYER_EAT_TORPEDO_SHOT_SOUND);
-		break;
-	    case OBJ_HEAT_SHOT:
-		sound_play_sensors(pl->pos.x, pl->pos.y,
-				   PLAYER_EAT_HEAT_SHOT_SOUND);
-		break;
-	    case OBJ_SMART_SHOT:
-		sound_play_sensors(pl->pos.x, pl->pos.y,
-				   PLAYER_EAT_SMART_SHOT_SOUND);
-		break;
-	    }
-
-	    switch(obj->type) {
-	    case OBJ_TORPEDO:
-	    case OBJ_HEAT_SHOT:
-	    case OBJ_SMART_SHOT:
-		if (obj->id == -1)
-		    sprintf(msg, "%s ate %s.", pl->name,
-			    Describe_shot(obj->type, obj->status,
-					  obj->mods, 1));
-		else
-		    sprintf(msg, "%s ate %s from %s.", pl->name,
-			    Describe_shot(obj->type, obj->status,
-					  obj->mods, 1),
-			    Players[ killer=GetInd[obj->id] ]->name);
-		drain = (long)(ED_SMART_SHOT_HIT /
-		    ((obj->mods.mini + 1) * (obj->mods.power + 1)));
-		if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
-		    != (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
-		    Add_fuel(&(pl->fuel), drain);
-		pl->forceVisible += 2;
-		Set_message(msg);
-		break;
-
-	    case OBJ_SHOT:
-		sound_play_sensors(pl->pos.x, pl->pos.y,
-				   PLAYER_EAT_SHOT_SOUND);
-		if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
-		    != (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
-#ifdef DRAINFACTOR
-/* BG: this is bad: one shot causes way too much damage. */
-		    drainfactor = (rel_velocity * rel_velocity * ABS(obj->mass))
-				/ (ShotsSpeed * ShotsSpeed * ShotsMass);
-#else
-		    drainfactor = 1;
-#endif
-		    drain = (long)(ED_SHOT_HIT * drainfactor * SHOT_MULT(obj));
-		    Add_fuel(&(pl->fuel), drain);
-		}
-		pl->forceVisible = (int)(pl->forceVisible + SHOT_MULT(obj));
-		break;
-
-	    default:
-		xpprintf("%s You were hit by what?\n", showtime());
-		break;
-	    }
-	    if (pl->fuel.sum <= 0) {
-		CLR_BIT(pl->used, OBJ_SHIELD);
-	    }
-	    if (!BIT(pl->used, OBJ_SHIELD) && BIT(pl->have, OBJ_ARMOR)) {
-		Player_hit_armor(ind);
-	    }
-	} else {
-	    switch (obj->type) {
-	    case OBJ_TORPEDO:
-	    case OBJ_SMART_SHOT:
-	    case OBJ_HEAT_SHOT:
-	    case OBJ_SHOT:
-		if (BIT(obj->status, FROMCANNON)) {
-		    sound_play_sensors(pl->pos.x, pl->pos.y,
-				       PLAYER_HIT_CANNONFIRE_SOUND);
-		    sprintf(msg, "%s was hit by cannonfire.", pl->name);
-		    Set_message(msg);
-		    sc = Rate(CANNON_SCORE, pl->score)/4;
-		    SCORE(ind, -sc,
-			  OBJ_X_IN_BLOCKS(pl),
-			  OBJ_Y_IN_BLOCKS(pl),
-			  "Cannon");
-		    SET_BIT(pl->status, KILLED);
-		    return;
-		}
-
-		if (obj->id == -1) {
-		    sprintf(msg, "%s was killed by %s.", pl->name,
-			    Describe_shot(obj->type, obj->status,
-					  obj->mods, 1));
-		    SCORE(ind, PTS_PR_PL_SHOT,
-			  OBJ_X_IN_BLOCKS(pl),
-			  OBJ_Y_IN_BLOCKS(pl),
-			  "N/A");
-		    killer = ind;
-		} else {
-		    sprintf(msg, "%s was killed by %s from %s.", pl->name,
-			    Describe_shot(obj->type, obj->status,
-					  obj->mods, 1),
-			    Players[killer=GetInd[obj->id]]->name);
-		    if (killer == ind) {
-			sound_play_sensors(pl->pos.x, pl->pos.y,
-					   PLAYER_SHOT_THEMSELF_SOUND);
-			strcat(msg, "  How strange!");
-			SCORE(ind, PTS_PR_PL_SHOT,
-			      OBJ_X_IN_BLOCKS(pl),
-			      OBJ_Y_IN_BLOCKS(pl),
-			      Players[killer]->name);
-		    } else {
-			DFLOAT factor;
-			Players[killer]->kills++;
-			switch (obj->type) {
-			case OBJ_SHOT:
-			    if (BIT(obj->mods.warhead, CLUSTER)) {
-				factor = clusterKillScoreMult;
-			    } else {
-				factor = shotKillScoreMult;
-			    }
-			    break;
-			case OBJ_TORPEDO:
-			    factor = torpedoKillScoreMult;
-			    break;
-			case OBJ_SMART_SHOT:
-			    factor = smartKillScoreMult;
-			    break;
-			case OBJ_HEAT_SHOT:
-			    factor = heatKillScoreMult;
-			    break;
-			default:
-			    factor = shotKillScoreMult;
-			    break;
-			}
-			sc = (int)floor(Rate(Players[killer]->score, pl->score)
-				   * factor);
-			Score_players(killer, sc, pl->name,
-				      ind, -sc, Players[killer]->name);
-		    }
-		}
-		Set_message(msg);
-		SET_BIT(pl->status, KILLED);
-		Robot_war(ind, killer);
-		return;
-
-	    default:
-		break;
-	    }
+	if (BIT(obj->type, KILLING_SHOTS)) {
+	    Player_collides_with_killing_shot(ind, obj);
 	}
     }
 }
+
+
+static void Player_collides_with_ball(int ind, object *obj, int radius)
+{
+    player	*pl = Players[ind];
+    int		sc;
+    int		killer;
+
+    /*
+     * The ball is special, usually players bounce off of it with
+     * shields up, or die with shields down.  The treasure may
+     * be destroyed.
+     */
+    Obj_repel((object *)pl, obj, radius);
+    if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
+	!= (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
+	Add_fuel(&(pl->fuel), (long)ED_BALL_HIT);
+	if (treasureCollisionDestroys) {
+	    obj->life = 0;
+	}
+    }
+    if (pl->fuel.sum > 0) {
+	if (!treasureCollisionMayKill || BIT(pl->used, OBJ_SHIELD))
+	    return;
+	if (!BIT(pl->used, OBJ_SHIELD) && BIT(pl->have, OBJ_ARMOR)) {
+	    Player_hit_armor(ind);
+	    return;
+	}
+    }
+    if (obj->owner == -1) {
+	sprintf(msg, "%s was killed by a ball.", pl->name);
+	SCORE(ind, PTS_PR_PL_SHOT,
+	      OBJ_X_IN_BLOCKS(pl),
+	      OBJ_Y_IN_BLOCKS(pl),
+	      "Ball");
+    } else {
+	killer = GetInd[obj->owner];
+
+	sprintf(msg, "%s was killed by a ball owned by %s.",
+		pl->name, Players[killer]->name);
+
+	if (killer == ind) {
+	    strcat(msg, "  How strange!");
+	    SCORE(ind, PTS_PR_PL_SHOT,
+		  OBJ_X_IN_BLOCKS(pl),
+		  OBJ_Y_IN_BLOCKS(pl),
+		  Players[killer]->name);
+	} else {
+	    Players[killer]->kills++;
+	    sc = (int)floor(Rate(Players[killer]->score, pl->score)
+		       * ballKillScoreMult);
+	    Score_players(killer, sc, pl->name,
+			  ind, -sc, Players[killer]->name);
+	    Robot_war(ind, killer);
+	}
+    }
+    Set_message(msg);
+    SET_BIT(pl->status, KILLED);
+}
+
+
+static void Player_collides_with_item(int ind, object *obj)
+{
+    player	*pl = Players[ind];
+    int		old_have;
+    enum Item	item_index;
+
+    if (IsOffensiveItem((enum Item) obj->info)) {
+	int off_items = CountOffensiveItems(pl);
+	if (off_items >= maxOffensiveItems) {
+	    /* Set_player_message(pl, "No space left for offensive items."); */
+	    Delta_mv((object *)pl, obj);
+	    return;
+	} 
+	else if (obj->count > 1
+		 && off_items + obj->count > maxOffensiveItems) {
+	    obj->count = maxOffensiveItems - off_items;
+	}
+    } 
+    else if (IsDefensiveItem((enum Item) obj->info)) {
+	int def_items = CountDefensiveItems(pl);
+	if (def_items >= maxDefensiveItems) {
+	    /* Set_player_message(pl, "No space for left for defensive items."); */
+	    Delta_mv((object *)pl, obj);
+	    return;
+	} 
+	else if (obj->count > 1
+		 && def_items + obj->count > maxDefensiveItems) {
+	    obj->count = maxDefensiveItems - def_items;
+	}
+    }
+
+    item_index = (enum Item) obj->info;
+
+    switch (item_index) {
+    case ITEM_WIDEANGLE:
+	pl->item[item_index] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	sound_play_sensors(pl->pos.x, pl->pos.y,
+			   WIDEANGLE_SHOT_PICKUP_SOUND);
+	break;
+    case ITEM_ECM:
+	pl->item[item_index] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	sound_play_sensors(pl->pos.x, pl->pos.y, ECM_PICKUP_SOUND);
+	break;
+    case ITEM_ARMOR:
+	pl->item[item_index]++;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	if (pl->item[item_index] > 0)
+	    SET_BIT(pl->have, OBJ_ARMOR);
+	sound_play_sensors(pl->pos.x, pl->pos.y,
+			   ARMOR_PICKUP_SOUND);
+	break;
+    case ITEM_TRANSPORTER:
+	pl->item[item_index] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	sound_play_sensors(pl->pos.x, pl->pos.y, TRANSPORTER_PICKUP_SOUND);
+	break;
+    case ITEM_MIRROR:
+	pl->item[ITEM_MIRROR] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	if (pl->item[item_index] > 0)
+	    SET_BIT(pl->have, OBJ_MIRROR);
+	sound_play_sensors(pl->pos.x, pl->pos.y, MIRROR_PICKUP_SOUND);
+	break;
+    case ITEM_DEFLECTOR:
+	pl->item[ITEM_DEFLECTOR] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	if (pl->item[item_index] > 0)
+	    SET_BIT(pl->have, OBJ_DEFLECTOR);
+	sound_play_sensors(pl->pos.x, pl->pos.y, DEFLECTOR_PICKUP_SOUND);
+	break;
+    case ITEM_HYPERJUMP:
+	pl->item[item_index] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	sound_play_sensors(pl->pos.x, pl->pos.y, HYPERJUMP_PICKUP_SOUND);
+	break;
+    case ITEM_PHASING:
+	pl->item[item_index] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	if (pl->item[item_index] > 0)
+	    SET_BIT(pl->have, OBJ_PHASING_DEVICE);
+	sound_play_sensors(pl->pos.x, pl->pos.y, PHASING_DEVICE_PICKUP_SOUND);
+	break;
+    case ITEM_SENSOR:
+	pl->item[item_index] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	pl->updateVisibility = 1;
+	sound_play_sensors(pl->pos.x, pl->pos.y, SENSOR_PACK_PICKUP_SOUND);
+	break;
+    case ITEM_AFTERBURNER:
+	pl->item[item_index] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	if (pl->item[item_index] > 0)
+	    SET_BIT(pl->have, OBJ_AFTERBURNER);
+	sound_play_sensors(pl->pos.x, pl->pos.y, AFTERBURNER_PICKUP_SOUND);
+	break;
+    case ITEM_REARSHOT:
+	pl->item[item_index] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	sound_play_sensors(pl->pos.x, pl->pos.y, BACK_SHOT_PICKUP_SOUND);
+	break;
+    case ITEM_MISSILE:
+	pl->item[item_index] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	sound_play_sensors(pl->pos.x, pl->pos.y, ROCKET_PACK_PICKUP_SOUND);
+	break;
+    case ITEM_CLOAK:
+	pl->item[item_index] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	if (pl->item[item_index] > 0)
+	    SET_BIT(pl->have, OBJ_CLOAKING_DEVICE);
+	pl->updateVisibility = 1;
+	sound_play_sensors(pl->pos.x, pl->pos.y, CLOAKING_DEVICE_PICKUP_SOUND);
+	break;
+    case ITEM_FUEL:
+	Add_fuel(&(pl->fuel), ENERGY_PACK_FUEL);
+	sound_play_sensors(pl->pos.x, pl->pos.y, ENERGY_PACK_PICKUP_SOUND);
+	break;
+    case ITEM_MINE:
+	pl->item[item_index] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	sound_play_sensors(pl->pos.x, pl->pos.y, MINE_PACK_PICKUP_SOUND);
+	break;
+    case ITEM_LASER:
+	pl->item[item_index] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	sound_play_sensors(pl->pos.x, pl->pos.y, LASER_PICKUP_SOUND);
+	break;
+    case ITEM_EMERGENCY_THRUST:
+	pl->item[item_index] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	if (pl->item[item_index] > 0)
+	    SET_BIT(pl->have, OBJ_EMERGENCY_THRUST);
+	sound_play_sensors(pl->pos.x, pl->pos.y,
+			   EMERGENCY_THRUST_PICKUP_SOUND);
+	break;
+    case ITEM_EMERGENCY_SHIELD:
+	old_have = pl->have;
+	pl->item[item_index] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	if (pl->item[item_index] > 0)
+	    SET_BIT(pl->have, OBJ_EMERGENCY_SHIELD);
+	sound_play_sensors(pl->pos.x, pl->pos.y,
+			   EMERGENCY_SHIELD_PICKUP_SOUND);
+	/*
+	 * New feature since 3.2.7:
+	 * If we're playing in a map where shields are not allowed
+	 * and a player picks up her first emergency shield item
+	 * then we'll immediately turn on emergency shield.
+	 */
+	if (!BIT(old_have, OBJ_SHIELD | OBJ_EMERGENCY_SHIELD)
+	    && pl->item[ITEM_EMERGENCY_SHIELD] == 1) {
+	    Emergency_shield(ind, 1);
+	}
+	break;
+    case ITEM_TRACTOR_BEAM:
+	pl->item[item_index] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	if (pl->item[item_index] > 0)
+	    SET_BIT(pl->have, OBJ_TRACTOR_BEAM);
+	sound_play_sensors(pl->pos.x, pl->pos.y,
+			   TRACTOR_BEAM_PICKUP_SOUND);
+	break;
+    case ITEM_AUTOPILOT:
+	pl->item[item_index] += obj->count;
+	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
+	if (pl->item[item_index] > 0)
+	    SET_BIT(pl->have, OBJ_AUTOPILOT);
+	sound_play_sensors(pl->pos.x, pl->pos.y,
+			   AUTOPILOT_PICKUP_SOUND);
+	break;
+
+    case ITEM_TANK:
+	if (pl->fuel.num_tanks < World.items[ITEM_TANK].limit) {
+	    Player_add_tank(ind, TANK_FUEL(pl->fuel.num_tanks + 1));
+	} else {
+	    Add_fuel(&(pl->fuel), TANK_FUEL(MAX_TANKS));
+	}
+	sound_play_sensors(pl->pos.x, pl->pos.y, TANK_PICKUP_SOUND);
+	break;
+    case NUM_ITEMS:
+	/* impossible */
+	break;
+    }
+
+    obj->life = 0;
+}
+
+
+static void Player_collides_with_mine(int ind, object *obj)
+{
+    player	*pl = Players[ind];
+    int		sc;
+    int		killer;
+
+    sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_MINE_SOUND);
+    killer = -1;
+    if (obj->id == -1 && obj->owner == -1) {
+	sprintf(msg, "%s hit %s.",
+		pl->name,
+		Describe_shot(obj->type, obj->status, obj->mods, 1));
+    }
+    else if (obj->owner == obj->id) {
+	killer = GetInd[obj->owner];
+	sprintf(msg, "%s hit %s %s by %s.", pl->name,
+		Describe_shot(obj->type, obj->status, obj->mods,1),
+		BIT(obj->status, GRAVITY) ? "thrown " : "dropped ",
+		Players[killer]->name);
+    }
+    else if (obj->owner == -1) {
+	const char *reprogrammer_name = "some jerk";
+	if (obj->id != -1) {
+	    killer = GetInd[obj->id];
+	    reprogrammer_name = Players[killer]->name;
+	}
+	sprintf(msg, "%s hit %s reprogrammed by %s.",
+		pl->name,
+		Describe_shot(obj->type, obj->status, obj->mods, 1),
+		reprogrammer_name);
+    }
+    else {
+	const char *reprogrammer_name = "some jerk";
+	if (obj->id != -1) {
+	    killer = GetInd[obj->id];
+	    reprogrammer_name = Players[killer]->name;
+	}
+	sprintf(msg, "%s hit %s %s by %s and reprogrammed by %s.",
+		pl->name,
+		Describe_shot(obj->type, obj->status, obj->mods,1),
+		BIT(obj->status, GRAVITY) ? "thrown " : "dropped ",
+		Players[GetInd[obj->owner]]->name,
+		reprogrammer_name);
+    }
+    if (killer != -1) {
+	/*
+	 * Question with this is if we want to give the same points for
+	 * a high-scored-player hitting a low-scored-player's mine as
+	 * for a low-scored-player hitting a high-scored-player's mine.
+	 * Maybe not.
+	 */
+	sc = (int)floor(Rate(Players[killer]->score, pl->score)
+		   * mineScoreMult);
+	Score_players(killer, sc, pl->name,
+		      ind, -sc, Players[killer]->name);
+    }
+    Set_message(msg);
+}
+
+
+static void Player_collides_with_debris(int ind, object *obj)
+{
+    player		*pl = Players[ind];
+    DFLOAT		v = VECTOR_LENGTH(obj->vel);
+    long		tmp = (long) (2 * obj->mass * v);
+    long		cost = ABS(tmp);
+    int			killer;
+    int			sc;
+
+    if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
+	!= (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
+	Add_fuel(&pl->fuel, - cost);
+    if (pl->fuel.sum == 0
+	|| (obj->type == OBJ_WRECKAGE
+	    && wreckageCollisionMayKill
+	    && !BIT(pl->used, OBJ_SHIELD)
+	    && !BIT(pl->have, OBJ_ARMOR))) {
+	SET_BIT(pl->status, KILLED);
+	sprintf(msg, "%s succumbed to an explosion.", pl->name);
+	killer = -1;
+	if (obj->id != -1) {
+	    killer = GetInd[obj->id];
+	    sprintf(msg + strlen(msg) - 1, " from %s.",
+		    Players[killer]->name);
+	    if (obj->id == pl->id) {
+		sprintf(msg + strlen(msg), "  How strange!");
+	    }
+	}
+	Set_message(msg);
+	if (killer == -1 || killer == ind) {
+	    SCORE(ind, PTS_PR_PL_SHOT,
+		  OBJ_X_IN_BLOCKS(pl),
+		  OBJ_Y_IN_BLOCKS(pl),
+		  (killer == -1) ? "[Explosion]" : pl->name);
+	} else {
+	    Players[killer]->kills++;
+	    sc = (int)floor(Rate(Players[killer]->score, pl->score)
+		       * explosionKillScoreMult);
+	    Score_players(killer, sc, pl->name,
+			  ind, -sc, Players[killer]->name);
+	}
+	obj->life = 0;
+	return;
+    }
+    if (obj->type == OBJ_WRECKAGE
+	&& wreckageCollisionMayKill
+	&& !BIT(pl->used, OBJ_SHIELD)
+	&& BIT(pl->have, OBJ_ARMOR)) {
+	Player_hit_armor(ind);
+    }
+}
+
+
+static void Player_collides_with_asteroid(int ind, object *obj)
+{
+    player	*pl = Players[ind];
+    DFLOAT	v = VECTOR_LENGTH(obj->vel);
+    long	tmp = (long) (2 * obj->mass * v);
+    long	cost = ABS(tmp);
+    int	sc;
+
+    if (asteroidScoring) {
+	sc = (int)Rate(pl->score, ASTEROID_SCORE);
+	SCORE(ind, sc, OBJ_X_IN_BLOCKS(obj),
+	      OBJ_Y_IN_BLOCKS(obj), "");
+    }
+    if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
+	!= (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
+	Add_fuel(&pl->fuel, -cost);
+    }
+    if (asteroidCollisionMayKill
+	&& (pl->fuel.sum == 0
+	    || (!BIT(pl->used, OBJ_SHIELD)
+		&& !BIT(pl->have, OBJ_ARMOR)))) {
+	SET_BIT(pl->status, KILLED);
+	if (pl->velocity > v) {
+	    /* player moves faster than asteroid */
+	    sprintf(msg, "%s smashed into an asteroid.", pl->name);
+	} else {
+	    sprintf(msg, "%s was hit by an asteroid.", pl->name);
+	}
+	Set_message(msg);
+	SCORE(ind, PTS_PR_PL_SHOT,
+	      OBJ_X_IN_BLOCKS(pl),
+	      OBJ_Y_IN_BLOCKS(pl),
+	      "[Asteroid]");
+	if (IS_TANK_PTR(pl) && asteroidScoring) {
+	    int owner = GetInd[pl->lock.pl_id];
+	    sc = (int)Rate(Players[owner]->score, ASTEROID_SCORE);
+	    SCORE(owner, sc,
+		  OBJ_X_IN_BLOCKS(obj), OBJ_Y_IN_BLOCKS(obj),
+		  "");
+	}
+	obj->life = 0;
+	return;
+    }
+    if (asteroidCollisionMayKill
+	&& !BIT(pl->used, OBJ_SHIELD)
+	&& BIT(pl->have, OBJ_ARMOR)) {
+	Player_hit_armor(ind);
+    }
+}
+
+
+static void Player_collides_with_killing_shot(int ind, object *obj)
+{
+    player	*pl = Players[ind];
+    int		sc;
+    DFLOAT   	drainfactor;
+    long	drain;
+    int		killer;
+
+    /*
+     * Player got hit by a potentially deadly object.
+     *
+     * When a player has shields up, and not enough fuel
+     * to `absorb' the shot then shields are lowered.
+     * This is not very logical, rather in this case
+     * the shot should be considered to be deadly too.
+     *
+     * Sound effects are missing when shot is deadly.
+     */
+
+    if (BIT(pl->used, OBJ_SHIELD)
+	|| BIT(pl->have, OBJ_ARMOR)
+	|| (obj->type == OBJ_TORPEDO
+	    && BIT(obj->mods.nuclear, NUCLEAR)
+	    && (int)(rfrac() >= 0.25f))) {
+	switch (obj->type) {
+	case OBJ_TORPEDO:
+	    sound_play_sensors(pl->pos.x, pl->pos.y,
+			       PLAYER_EAT_TORPEDO_SHOT_SOUND);
+	    break;
+	case OBJ_HEAT_SHOT:
+	    sound_play_sensors(pl->pos.x, pl->pos.y,
+			       PLAYER_EAT_HEAT_SHOT_SOUND);
+	    break;
+	case OBJ_SMART_SHOT:
+	    sound_play_sensors(pl->pos.x, pl->pos.y,
+			       PLAYER_EAT_SMART_SHOT_SOUND);
+	    break;
+	}
+
+	switch(obj->type) {
+	case OBJ_TORPEDO:
+	case OBJ_HEAT_SHOT:
+	case OBJ_SMART_SHOT:
+	    if (obj->id == -1)
+		sprintf(msg, "%s ate %s.", pl->name,
+			Describe_shot(obj->type, obj->status,
+				      obj->mods, 1));
+	    else
+		sprintf(msg, "%s ate %s from %s.", pl->name,
+			Describe_shot(obj->type, obj->status,
+				      obj->mods, 1),
+			Players[ killer=GetInd[obj->id] ]->name);
+	    drain = (long)(ED_SMART_SHOT_HIT /
+		((obj->mods.mini + 1) * (obj->mods.power + 1)));
+	    if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
+		!= (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
+		Add_fuel(&(pl->fuel), drain);
+	    pl->forceVisible += 2;
+	    Set_message(msg);
+	    break;
+
+	case OBJ_SHOT:
+	    sound_play_sensors(pl->pos.x, pl->pos.y,
+			       PLAYER_EAT_SHOT_SOUND);
+	    if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
+		!= (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
+#ifdef DRAINFACTOR
+/* BG: this is bad: one shot causes way too much damage at higher speeds. */
+		DFLOAT rel_velocity = LENGTH(pl->vel.x - obj->vel.x,
+					     pl->vel.y - obj->vel.y);
+		drainfactor = (rel_velocity * rel_velocity * ABS(obj->mass))
+			    / (ShotsSpeed * ShotsSpeed * ShotsMass);
+#else
+		drainfactor = 1;
+#endif
+		drain = (long)(ED_SHOT_HIT * drainfactor * SHOT_MULT(obj));
+		Add_fuel(&(pl->fuel), drain);
+	    }
+	    pl->forceVisible = (int)(pl->forceVisible + SHOT_MULT(obj));
+	    break;
+
+	default:
+	    xpprintf("%s You were hit by what?\n", showtime());
+	    break;
+	}
+	if (pl->fuel.sum <= 0) {
+	    CLR_BIT(pl->used, OBJ_SHIELD);
+	}
+	if (!BIT(pl->used, OBJ_SHIELD) && BIT(pl->have, OBJ_ARMOR)) {
+	    Player_hit_armor(ind);
+	}
+    } else {
+	switch (obj->type) {
+	case OBJ_TORPEDO:
+	case OBJ_SMART_SHOT:
+	case OBJ_HEAT_SHOT:
+	case OBJ_SHOT:
+	    if (BIT(obj->status, FROMCANNON)) {
+		sound_play_sensors(pl->pos.x, pl->pos.y,
+				   PLAYER_HIT_CANNONFIRE_SOUND);
+		sprintf(msg, "%s was hit by cannonfire.", pl->name);
+		Set_message(msg);
+		sc = Rate(CANNON_SCORE, pl->score)/4;
+		SCORE(ind, -sc,
+		      OBJ_X_IN_BLOCKS(pl),
+		      OBJ_Y_IN_BLOCKS(pl),
+		      "Cannon");
+		SET_BIT(pl->status, KILLED);
+		return;
+	    }
+
+	    if (obj->id == -1) {
+		sprintf(msg, "%s was killed by %s.", pl->name,
+			Describe_shot(obj->type, obj->status,
+				      obj->mods, 1));
+		SCORE(ind, PTS_PR_PL_SHOT,
+		      OBJ_X_IN_BLOCKS(pl),
+		      OBJ_Y_IN_BLOCKS(pl),
+		      "N/A");
+		killer = ind;
+	    } else {
+		sprintf(msg, "%s was killed by %s from %s.", pl->name,
+			Describe_shot(obj->type, obj->status,
+				      obj->mods, 1),
+			Players[killer=GetInd[obj->id]]->name);
+		if (killer == ind) {
+		    sound_play_sensors(pl->pos.x, pl->pos.y,
+				       PLAYER_SHOT_THEMSELF_SOUND);
+		    strcat(msg, "  How strange!");
+		    SCORE(ind, PTS_PR_PL_SHOT,
+			  OBJ_X_IN_BLOCKS(pl),
+			  OBJ_Y_IN_BLOCKS(pl),
+			  Players[killer]->name);
+		} else {
+		    DFLOAT factor;
+		    Players[killer]->kills++;
+		    switch (obj->type) {
+		    case OBJ_SHOT:
+			if (BIT(obj->mods.warhead, CLUSTER)) {
+			    factor = clusterKillScoreMult;
+			} else {
+			    factor = shotKillScoreMult;
+			}
+			break;
+		    case OBJ_TORPEDO:
+			factor = torpedoKillScoreMult;
+			break;
+		    case OBJ_SMART_SHOT:
+			factor = smartKillScoreMult;
+			break;
+		    case OBJ_HEAT_SHOT:
+			factor = heatKillScoreMult;
+			break;
+		    default:
+			factor = shotKillScoreMult;
+			break;
+		    }
+		    sc = (int)floor(Rate(Players[killer]->score, pl->score)
+			       * factor);
+		    Score_players(killer, sc, pl->name,
+				  ind, -sc, Players[killer]->name);
+		}
+	    }
+	    Set_message(msg);
+	    SET_BIT(pl->status, KILLED);
+	    Robot_war(ind, killer);
+	    return;
+
+	default:
+	    break;
+	}
+    }
+}
+
 
 static void AsteroidCollision(void)
 {
