@@ -1,5 +1,5 @@
 #!/bin/bash
-# $Id: makeDistribution,v 5.2 2001/05/20 01:50:11 dik Exp $
+# $Id: makeDistribution,v 5.3 2001/05/24 04:12:03 dik Exp $
 # makeDistribution - a script to move things to a directory to make the build script
 #                    and then call makensis to build a Windows binary distribution for
 #                    XPilot, a multiplayer gravity war game.  
@@ -122,7 +122,8 @@ then
 	cd $BASE/src/client/NT
 	if [ $ALL = Y ]
 	then
-		nmake CLEAN /f xpilot.mak CFG="XPilot - Win32 Release"
+		echo "CLEAN `pwd`"
+		nmake CLEAN /NOLOGO /f xpilot.mak CFG="XPilot - Win32 Release"
 	fi
 	nmake /f xpilot.mak CFG="XPilot - Win32 Release"
 	if [ $? != 0 ]
@@ -139,7 +140,8 @@ then
 	cd $BASE/src/server/NT
 	if [ $ALL = Y ]
 	then
-		nmake CLEAN /f xpilots.mak CFG="XPilotServer - Win32 Release"
+		echo "CLEAN `pwd`"
+		nmake CLEAN /NOLOGO /f xpilots.mak CFG="XPilotServer - Win32 Release"
 	fi
 	nmake /f xpilots.mak CFG="XPilotServer - Win32 Release"
 	if [ $? != 0 ]
@@ -156,7 +158,8 @@ then
 	cd $BASE/../$XPWHODIR
 	if [ $ALL = Y ]
 	then
-		nmake CLEAN /f xpwho.mak CFG="XPwho - Win32 Release"
+		echo "CLEAN `pwd`"
+		nmake CLEAN /NOLOGO /f xpwho.mak CFG="XPwho - Win32 Release"
 	fi
 	nmake /f xpwho.mak CFG="XPwho - Win32 Release"
 	if [ $? != 0 ]
@@ -173,7 +176,8 @@ then
 	cd $BASE/../$MAPXPRESSDIR
 	if [ $ALL = Y ]
 	then
-		nmake CLEAN /f MapXpress.mak CFG="MapXpress - Win32 Release"
+		echo "CLEAN `pwd`"
+		nmake CLEAN /NOLOGO /f MapXpress.mak CFG="MapXpress - Win32 Release"
 	fi
 	nmake /f MapXpress.mak CFG="MapXpress - Win32 Release"
 	if [ $? != 0 ]
