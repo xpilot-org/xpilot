@@ -1,4 +1,4 @@
-/* $Id: strdup.c,v 5.2 2001/05/27 12:25:22 bertg Exp $
+/* $Id: strdup.c,v 5.3 2001/05/27 12:27:20 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "error.h"
 #include "commonproto.h"
 
 char *xp_strdup(const char *old_string)
