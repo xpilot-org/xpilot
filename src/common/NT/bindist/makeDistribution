@@ -1,9 +1,9 @@
 #!/bin/bash
-# $Id: makeDistribution,v 1.2 2001/05/16 06:23:25 dik Exp $
+# $Id: makeDistribution,v 1.3 2001/05/18 08:55:50 dik Exp $
 # makeDistribution - a script to move things to a directory to make the build script
 #                    and then call makensis to build a Windows binary distribution for
-#                    XPilot, a multiplayer gravity war game.  Copyright (C) 2001 by
-#                    XPilot Team <xpilot@xpilot.org>
+#                    XPilot, a multiplayer gravity war game.  
+#                    Copyright (C) 2001 by XPilot Team <xpilot@xpilot.org>
 #                    Released under GNU General Public License Version 2 
 #
 # If you're wondering what the heck this file is...
@@ -24,7 +24,8 @@ XDIR=//e/XPilot
 #	//e/source/mapxpress
 
 XPWHODIR="xpwho"	# sibling of our parent's dirname
-MAPXPRESSDIR="staged/mapxpress"
+#MAPXPRESSDIR="staged/mapxpress"
+MAPXPRESSDIR="mapxpress"
 XPSHIPEDITORDIR="staged/XPShipEditor"
 
 ECHO_ON="set -x"
@@ -43,7 +44,8 @@ then
 fi
 if [ ! -d "$XDIR" ]
 then
-	read "$XDIR doesn't exist. Create [y]" K
+	echo -n "$XDIR doesn't exist. Create? [y] "
+	read K
 	if [ "x$K" = "x" ] 
 	then
 		K=y
@@ -55,6 +57,7 @@ then
 		exit 1
 	fi
 fi
+
 # make all of our output subdirectories
 if [ ! -d $XDIR/doc ] 
 then
@@ -81,14 +84,69 @@ then
 	mkdir $XDIR/XPShipEditor
 fi
 
+# go make XPilot.exe
+echo go make XPilot.exe
+cd $BASE/src/client/NT
+nmake /f xpilot.mak CFG="XPilot - Win32 Release"
+if [ $? != 0 ]
+then
+	echo "makeDistribution: failed to build XPilot.exe"
+	exit 1
+fi
+
+# go make XPilotServer.exe
+echo go make XPilotServer.exe
+cd $BASE/src/server/NT
+nmake /f xpilots.mak CFG="XPilotServer - Win32 Release"
+if [ $? != 0 ]
+then
+	echo "makeDistribution: failed to build XPilotServer.exe"
+	exit 1
+fi
+
+# go make XPwho.exe
+echo go make XPwho.exe
+cd $BASE/../$XPWHODIR
+nmake /f xpwho.mak CFG="XPwho - Win32 Release"
+if [ $? != 0 ]
+then
+	echo "makeDistribution: failed to build XPwho.exe"
+	exit 1
+fi
+
+# go make MapXpress.exe 
+echo go make MapXpress.exe 
+cd $BASE/../$MAPXPRESSDIR
+nmake /f MapXpress.mak CFG="MapXpress - Win32 Release"
+if [ $? != 0 ]
+then
+	echo "makeDistribution: failed to build MapXpress.exe"
+	exit 1
+fi
+# and go make mapxpress.chm
+echo and go make mapxpress.chm
+cd html_help
+//c/Program\ Files/HTML\ Help\ Workshop/hhc mapxpress
+RET=$?
+if [ $RET != 1 ]
+then
+	echo "makeDistribution: failed to build MapXpress.chm (RET=$RET)"
+	exit 1
+fi
+
 # build our output title string to use as the filename of the installer .exe
+echo build our output title string to use as the filename of the installer .exe
+cd $BASE
 TITLE=`grep TITLE src/common/version.h | grep -v XPilot | cut -f2 -d'"'`
 TITLE="XPilot$TITLE.exe"
 echo "Building $TITLE"
 echo "OutFile $TITLE" >$XDIR/outfilename.txt
 
-$ECHO_ON	# just looking.
+$ECHO_ON	# thanks for looking.
 
+#
+# copy all files over to the staged dir
+#
 cd $BASE
 cp -p LICENSE $XDIR/License.txt
 
@@ -110,6 +168,19 @@ cp -p READMEbin.txt		$XDIR/README.txt
 
 cd $BASE/../$XPWHODIR/WinRel
 cp -p XPwho.exe 		$XDIR
+
+cd $BASE/../$MAPXPRESSDIR
+cp -p Release/MapXpress.exe		$XDIR/MapXpress
+cp -p html_help/MapXpress.chm	$XDIR/MapXpress
+cp -p Changelog.txt				$XDIR/MapXpress
+cp -p Copyright.txt				$XDIR/MapXpress
+cp -p License.txt				$XDIR/MapXpress
+cp -p todo.txt					$XDIR/MapXpress
+cp -p readme.txt				$XDIR/MapXpress
+
+cd $BASE/../$XPSHIPEDITORDIR
+cp -p XPShipEditor.exe	$XDIR/XPShipEditor
+cp -p XPShipEditor.txt	$XDIR/XPShipEditor
 
 cd $BASE/doc
 cp -p BUGS 				$XDIR/doc/Bugs.txt
@@ -201,20 +272,6 @@ cp -p wall_ull.ppm		$XDIR/lib/textures
 cp -p wall_ur.ppm		$XDIR/lib/textures
 cp -p wall_url.ppm		$XDIR/lib/textures
 cp -p wormhole.ppm		$XDIR/lib/textures
-
-# Need to fix this to the mapxpress 
-cd $BASE/../$MAPXPRESSDIR
-cp -p MapXpress.exe		$XDIR/MapXpress
-cp -p MapXpress.chm		$XDIR/MapXpress
-cp -p Changelog.txt		$XDIR/MapXpress
-cp -p Copyright.txt		$XDIR/MapXpress
-cp -p License.txt		$XDIR/MapXpress
-cp -p todo.txt			$XDIR/MapXpress
-cp -p readme.txt		$XDIR/MapXpress
-
-cd $BASE/../$XPSHIPEDITORDIR
-cp -p XPShipEditor.exe	$XDIR/XPShipEditor
-cp -p XPShipEditor.txt	$XDIR/XPShipEditor
 
 $ECHO_OFF
 
