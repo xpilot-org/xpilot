@@ -1,4 +1,4 @@
-/* $Id: config.h,v 3.1 1993/05/28 18:03:29 bjoerns Exp $
+/* $Id: config.h,v 3.2 1993/05/28 18:26:33 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -75,7 +75,7 @@
 #undef COMPRESSED_MAPS
 
 #ifndef ZCAT_FORMAT
-#    define ZCAT_FORMAT "zcat < %s"
+#    define ZCAT_FORMAT "gzip -d -c < %s"
 #endif
 
 /*
@@ -88,8 +88,8 @@
  * X environments where Xauthority is used.
  */
 #define	XHOST
-#define XHOST_OPEN	"/usr/bin/X11/xhost +%s >/dev/null"
-#define XHOST_CLOSE	"/usr/bin/X11/xhost -%s >/dev/null"
+#define XHOST_OPEN	"/usr/local/X11/bin/xhost +%s >/dev/null"
+#define XHOST_CLOSE	"/usr/local/X11/bin/xhost -%s >/dev/null"
 
 /*
  * Leave these alone.

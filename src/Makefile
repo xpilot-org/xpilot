@@ -4,13 +4,13 @@
 #
 VERSION=3.0betaPL0
 
-INSTALLDIR=/mcb/games/xpilot/bin
+INSTALLDIR=//home/bianco/xpilot/xpilot-3.0b/bin
 
 #
 # Generic flags.  Probably won't work.  Use one of the specifics below.
 #
-CC = cc
-CFLAGS = $(DEFS) -O
+CC = gcc
+CFLAGS = $(DEFS) -O -I/usr/local/X11/include -L/usr/local/X11/lib
 MLIB = -lm
 XLIB = -lX11
 
@@ -44,7 +44,7 @@ HPPA_MLIB = -lm
 # Flags for Sun with GCC.
 #
 SUN_CC = gcc
-SUN_CFLAGS = $(DEFS)
+SUN_CFLAGS = $(DEFS) $(RPLAYLIB)
 SUN_OPT = -O
 SUN_DEBUG = -g
 SUN_MLIB = -lm
@@ -119,10 +119,11 @@ USLEEP_OBJ = usleep.o
 #
 OBJS1 = server.o event.o map.o math.o cmdline.o net.o netserver.o \
         play.o player.o rules.o update.o collision.o error.o frame.o \
-        robot.o option.o socklib.o timer.o $(USLEEP_OBJ) $(STRCASECMP_OBJ)
+        robot.o option.o socklib.o timer.o sound.o \
+        $(USLEEP_OBJ) $(STRCASECMP_OBJ)
 SRCS1 = server.c event.c map.c math.c cmdline.c net.c netserver.c \
         play.c player.c rules.c update.c collision.c error.c frame.c \
-        robot.c option.c socklib.c timer.c
+        robot.c option.c socklib.c timer.c sound.c
 
 #
 # Client program, xpilot...
@@ -271,7 +272,7 @@ server.o : server.c global.h config.h types.h rules.h object.h const.h bit.h \
 socklib.o : socklib.c socklib.h 
 sound.o : sound.c global.h config.h types.h rules.h object.h const.h bit.h \
         keys.h map.h draw.h version.h proto.h pack.h socklib.h error.h \
-        rplay.h sound.h 
+        sound.h 
 strcasecmp.o : strcasecmp.c 
 syslimit.o : syslimit.c
 timer.o : timer.c

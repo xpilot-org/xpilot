@@ -8,10 +8,11 @@
 #include "global.h"
 #include "const.h"
 #include "limits.h"
-#include "rplay.h"
 #include "sound.h"
 
 #ifdef SOUND
+
+#include "rplay.h"
 
 /*
  * The sound table
@@ -121,14 +122,16 @@ int	sound_player_init(player *p)
 		sounds_initialized = 1;
 	}
 
-	strcpy(host, p->disp->display_name);
+	strcpy(host, p->dispname);
 	q = strrchr(host, ':');
-	*q = '\0';
+	if(q != NULL) {
+	  *q = '\0';
+        }
 	if (*host == '\0')
 	{
 		strcat(host, "localhost");
 	}
-
+	fprintf(stderr, "Directing sound to: %s\n", host);
 	p->rplay_fd = rplay_open(host);
 	if (p->rplay_fd < 0)
 	{
@@ -244,5 +247,4 @@ static int	sound_read(char *filename)
 	return 0;
 }
 
-#endif SOUND
-
+#endif /* SOUND */

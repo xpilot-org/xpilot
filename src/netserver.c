@@ -28,6 +28,8 @@
 #include "packet.h"
 #include "setup.h"
 #include "robot.h"
+#include "sound.h"
+
 
 #define MAX_SELECT_FD	(sizeof(int) * 8 - 1)
 
@@ -1437,6 +1439,13 @@ int Send_start_of_frame(int ind)
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
     }
+
+#ifdef SOUND
+    if (sound_player_init(pl) < 0) {
+	error("Silent mode\n");
+    }
+    sound_play_all(START_SOUND);
+#endif
 
     return 0;
 }

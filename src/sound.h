@@ -7,10 +7,10 @@
  * Define like this to avoid having to put #ifdef SOUND
  * all over the place.
  */
-#define sound_player_init(player)
-#define sound_play_player(player, index)
-#define sound_play_all(index)
-#define sound_play_sensors(x, y, index)
+#define sound_player_init(player)		(-1)
+#define sound_play_player(player, index)	(-1)
+#define sound_play_all(index)			(-1)
+#define sound_play_sensors(x, y, index)		(-1)
 
 #else /* SOUND */
 
