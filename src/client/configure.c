@@ -1,4 +1,4 @@
-/* $Id: configure.c,v 5.4 2001/05/07 11:32:32 dik Exp $
+/* $Id: configure.c,v 5.5 2001/05/07 15:23:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1487,7 +1487,7 @@ static void Config_save_keys(FILE *fp)
 	}
 
 	if ((res = Get_keyResourceString(key)) != NULL) {
-	    strcpy(buf, str);
+	    strlcpy(buf, str, sizeof(buf));
 	    /* find all other keysyms which map to the same key. */
 	    j = i;
 	    while (Config_find_key(key, j + 1, maxKeyDefs, &j) == TRUE) {
@@ -1523,7 +1523,6 @@ static int Config_save(int widget_desc, void *button_str, const char **strptr)
     }
     if ((fp = fopen(oldfile, "r")) != NULL) {
 	while (fgets(buf, sizeof buf, fp)) {
-	    buf[sizeof buf - 1] = '\0';
 	    Xpilotrc_add(buf);
 	}
 	fclose(fp);

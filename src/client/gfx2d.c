@@ -1,4 +1,4 @@
-/* $Id: gfx2d.c,v 5.2 2001/05/01 10:02:02 bertg Exp $
+/* $Id: gfx2d.c,v 5.3 2001/05/07 15:23:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -44,6 +44,7 @@
 #include "error.h"
 #include "const.h"
 #include "portability.h"
+#include "commonproto.h"
 
 
 #ifndef PATH_MAX
@@ -104,7 +105,7 @@ int Picture_init(xp_picture_t *picture, int height, int width, int images)
 /*
  * Find full path for a picture filename.
  */
-static int Picture_find_path(const char *filename, char *path)
+static int Picture_find_path(const char *filename, char *path, size_t path_size)
 {
     char		*dir, *colon;
     int			len;
@@ -118,7 +119,7 @@ static int Picture_find_path(const char *filename, char *path)
      * without using the texturePath.
      */
     if (access(filename, 4) == 0) {
-	strcpy(path, filename);
+	strlcpy(path, filename, path_size);
 	return TRUE;
     }
 
@@ -136,12 +137,12 @@ static int Picture_find_path(const char *filename, char *path)
 		len = colon - dir;
 		colon++;
 	    }
-	    if (len > 0 && len + strlen(filename) + 1 < PATH_MAX) {
+	    if (len > 0 && len + strlen(filename) + 1 < path_size) {
 		memcpy(path, dir, len);
 		if (path[len - 1] != PATHNAME_SEP) {
 		    path[len++] = PATHNAME_SEP;
 		}
-		strcpy(&path[len], filename);
+		strlcpy(&path[len], filename, path_size - len);
 		if (access(path, 4) == 0) {
 		    return TRUE;
 		}
@@ -224,7 +225,7 @@ int Picture_load(xp_picture_t *picture, const char *filename)
     char		path[PATH_MAX + 1];
 
 
-    if (!Picture_find_path(filename, path)) {
+    if (!Picture_find_path(filename, path, sizeof(path))) {
 	error("Cannot find picture file \"%s\"", filename);
 	return -1;
     }

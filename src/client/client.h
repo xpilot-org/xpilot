@@ -1,4 +1,4 @@
-/* $Id: client.h,v 5.1 2001/04/24 20:40:18 bertg Exp $
+/* $Id: client.h,v 5.2 2001/05/07 15:23:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -192,6 +192,7 @@ typedef struct {
         int     y2;
     } draw;
     char	*txt;   /* allocated when needed */
+    int		txt_size;	/* size of txt buffer */
     int		len;
     /* when a message `jumps' from talk window to the player messages: */
     bool	keep_emphasizing;

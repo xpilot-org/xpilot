@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: robotdef.c,v 5.1 2001/05/07 15:23:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -54,10 +54,11 @@
 #include "robot.h"
 #include "error.h"
 #include "portability.h"
+#include "commonproto.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: robotdef.c,v 5.0 2001/04/07 20:01:00 dik Exp $";
+    "@(#)$Id: robotdef.c,v 5.1 2001/05/07 15:23:28 bertg Exp $";
 #endif
 
 #define WITHIN(NOW,THEN,DIFF) (NOW<=THEN && (THEN-NOW)<DIFF)
@@ -276,13 +277,12 @@ static void Robot_default_message(int ind, const char *message)
     }
     while (*--ptr != '[');	/* skip back over receiver name */
     while (*--ptr != '[');	/* skip back over sender name */
-    strncpy(sender_name, ptr + 1, sizeof sender_name);	/* copy sender */
+    strlcpy(sender_name, ptr + 1, sizeof sender_name);	/* copy sender */
     len = ptr - message;	/* find read message length */
     if (message[len] == ' ') {	/* ignore the readability space */
 	len--;
     }
-    strncpy(msg, message, len);	/* copy real message */
-    msg[len] = '\0';		/* make it a string */
+    strlcpy(msg, message, len);	/* copy real message */
     if ((ptr = strchr(sender_name, ']')) != NULL) {
 	*ptr = '\0';	/* remove the ']' separator */
     }

@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 5.2 2001/05/04 08:41:07 dik Exp $
+/* $Id: xpilot.c,v 5.3 2001/05/07 15:23:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -57,13 +57,14 @@
 #include "protoclient.h"
 #include "portability.h"
 #include "checknames.h"
+#include "commonproto.h"
 
 char xpilot_version[] = VERSION;
 
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 5.2 2001/05/04 08:41:07 dik Exp $";
+    "@(#)$Id: xpilot.c,v 5.3 2001/05/07 15:23:28 bertg Exp $";
 #endif
 
 #define MAX_LINE	256	/* should not be smaller than MSG_LEN */
@@ -149,7 +150,7 @@ int main(int argc, char *argv[])
 
     cp = getenv("XPILOTHOST");
     if (cp) {
-	strncpy(hostname, cp, sizeof(hostname) - 1);
+	strlcpy(hostname, cp, sizeof(hostname));
     }
     else {
         sock_get_local_hostname(hostname, sizeof hostname, 0);
@@ -162,7 +163,7 @@ int main(int argc, char *argv[])
 
     cp = getenv("XPILOTUSER");
     if (cp) {
-	strncpy(conpar->real_name, cp, sizeof(conpar->real_name) - 1);
+	strlcpy(conpar->real_name, cp, sizeof(conpar->real_name));
     }
     else {
 	Get_login_name(conpar->real_name, sizeof(conpar->real_name) - 1);

@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: robot.c,v 5.1 2001/05/07 15:23:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -53,6 +53,7 @@
 #include "robot.h"
 #include "error.h"
 #include "server.h"
+#include "commonproto.h"
 
 #define DEFAULT_ROBOT_TYPE	"default"
 
@@ -499,8 +500,7 @@ void Parse_robot_file(void)
 			while (isspace(*ptr)) {
 			    ptr++;
 			}
-			strncpy(dst, ptr, size);
-			dst[size - 1] = '\0';
+			strlcpy(dst, ptr, size);
 			ptr = &dst[strlen(dst)];
 			while (--ptr >= dst && isspace(*ptr)) {
 			    *ptr = '\0';
@@ -771,9 +771,9 @@ static void Robot_create(void)
     SET_BIT(robot->type_ext, OBJ_EXT_ROBOT);
     robot->robot_data_ptr = new_data;
 
-    strcpy(robot->name, rob->name);
-    strcpy(robot->realname, "robot");
-    strcpy(robot->hostname, "xpilot.org");
+    strlcpy(robot->name, rob->name, MAX_CHARS);
+    strlcpy(robot->realname, "robot", MAX_CHARS);
+    strlcpy(robot->hostname, "xpilot.org", MAX_CHARS);
 
     robot->color = WHITE;
     robot->turnspeed = MAX_PLAYER_TURNSPEED;

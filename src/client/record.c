@@ -1,4 +1,4 @@
-/* $Id: record.c,v 5.0 2001/04/07 20:00:58 dik Exp $
+/* $Id: record.c,v 5.1 2001/05/07 15:23:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -179,7 +179,7 @@ static void RWriteHeader(void)
     RWriteString(servername);
     RWriteByte(FPS);
     time(&t);
-    strcpy(buf, ctime(&t));
+    strlcpy(buf, ctime(&t), sizeof(buf));
     if ((ptr = strchr(buf, '\n')) != NULL) {
 	*ptr = '\0';
     }

@@ -1,4 +1,4 @@
-/* $Id: paintdata.c,v 5.0 2001/04/07 20:00:58 dik Exp $
+/* $Id: paintdata.c,v 5.1 2001/05/07 15:23:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -51,6 +51,7 @@
 #include "xinit.h"
 #include "protoclient.h"
 #include "dbuff.h"
+#include "commonproto.h"
 
 char paintdata_version[] = VERSION;
 
@@ -530,8 +531,7 @@ int Handle_damaged(int dam)
 
 int Handle_modifiers(char *m)
 {
-    strncpy(mods, m, MAX_CHARS);
-    mods[MAX_CHARS-1] = '\0';
+    strlcpy(mods, m, MAX_CHARS);
     return 0;
 }
 

@@ -1,4 +1,4 @@
-/* $Id: painthud.c,v 5.0 2001/04/07 20:00:58 dik Exp $
+/* $Id: painthud.c,v 5.1 2001/05/07 15:23:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -56,6 +56,7 @@
 #include "xinit.h"
 #include "protoclient.h"
 #include "blockbitmaps.h"
+#include "commonproto.h"
 
 char painthud_version[] = VERSION;
 
@@ -992,7 +993,7 @@ void Add_message(char *message)
     msg_set[0] = tmp;
 
     msg_set[0]->life = MSG_DURATION;
-    strcpy(msg_set[0]->txt, message);
+    strlcpy(msg_set[0]->txt, message, MSG_LEN);
     msg_set[0]->len = len;
 
 #ifndef _WINDOWS
@@ -1030,7 +1031,10 @@ void Add_message(char *message)
 #endif
 
 #ifdef DEVELOPMENT
-    /* anti-censor hack */
+    /* Anti-censor hack restores original 4 letter words.
+     * XPilot is not assumed to be a game for children
+     * who are still under parental guidance.
+     */
     for (i = 0; i < len - 3; i++) {
 	static char censor_text[] = "@&$*";
 	static char rough_text[][5] = { "fuck", "shit", "damn" };
@@ -1040,7 +1044,7 @@ void Add_message(char *message)
 	    if (++rough_index >= 3) {
 		rough_index = 0;
 	    }
-	    strncpy(&msg_set[0]->txt[i], rough_text[rough_index], 4);
+	    memcpy(&msg_set[0]->txt[i], rough_text[rough_index], 4);
 	}
     }
 #endif

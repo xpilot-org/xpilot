@@ -1,4 +1,4 @@
-/* $Id: sim.c,v 5.2 2001/04/24 13:41:07 bertg Exp $
+/* $Id: sim.c,v 5.3 2001/05/07 15:23:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -60,6 +60,7 @@ int simulating;
 #include "pack.h"
 #include "protoclient.h"
 #include "portability.h"
+#include "commonproto.h"
 
 DFLOAT findDir(DFLOAT x, DFLOAT y);
 
@@ -136,8 +137,9 @@ static int Fake_setup(void)
 	Setup->width = x * BLOCK_SZ;
 	Setup->height = y * BLOCK_SZ;
 	Setup->frames_per_second = 12; /* unused? */
-	strcpy(Setup->name, "Simulated Map");
-	strcpy(Setup->author, "Ben Jackson <ben@ben.com>");
+	strlcpy(Setup->name, "Simulated Map", sizeof(Setup->name));
+	strlcpy(Setup->author, "Ben Jackson <ben@ben.com>",
+		sizeof(Setup->author));
 #if RANDOM_MAP
 	Random_map();
 #else
@@ -168,7 +170,7 @@ static void Fake_others(void)
 			}
 			*p = '\0';
 		} else {
-			strcpy(fakename, name);
+			strlcpy(fakename, name, sizeof(fakename));
 		}
 
 		Handle_player(i, i > 3 ? 4 : 2, ' ', fakename,

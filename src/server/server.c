@@ -1,4 +1,4 @@
-/* $Id: server.c,v 5.2 2001/05/07 11:42:17 dik Exp $
+/* $Id: server.c,v 5.3 2001/05/07 15:23:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -76,7 +76,7 @@ char server_version[] = VERSION;
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 5.2 2001/05/07 11:42:17 dik Exp $";
+    "@(#)$Id: server.c,v 5.3 2001/05/07 15:23:28 bertg Exp $";
 #endif
 
 /*
@@ -183,7 +183,7 @@ int main(int argc, char **argv)
 	    return 1;
 	}
 	serverAddr = xp_strdup(addr);
-	strncpy(Server.host, serverHost, sizeof(Server.host) - 1);
+	strlcpy(Server.host, serverHost, sizeof(Server.host));
     } else {
 	sock_get_local_hostname(Server.host, sizeof Server.host,
 				(reportToMetaServer != 0 &&
@@ -483,6 +483,8 @@ int Pick_team(int pick_for_type)
 
 /*
  * Return status for server
+ *
+ * TODO
 */
 void Server_info(char *str, unsigned max_size)
 {
@@ -555,7 +557,7 @@ void Server_info(char *str, unsigned max_size)
     }
     for (i=0; i<NumPlayers; i++) {
 	pl = order[i];
-	strcpy(name, pl->name);
+	strlcpy(name, pl->name, MAX_CHARS);
 	if (IS_ROBOT_PTR(pl)) {
 	    if ((k = Robot_war_on_player(GetInd[pl->id])) != -1) {
 		sprintf(name + strlen(name), " (%s)", Players[GetInd[k]]->name);

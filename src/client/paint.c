@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 5.0 2001/04/07 20:00:58 dik Exp $
+/* $Id: paint.c,v 5.1 2001/05/07 15:23:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -62,6 +62,7 @@
 #include "blockbitmaps.h"
 #include "portability.h"
 #include "client.h"
+#include "commonproto.h"
 
 char paint_version[] = VERSION;
 
@@ -437,21 +438,22 @@ void Paint_score_start(void)
     thisLine = SCORE_BORDER + scoreListFont->ascent;
 
     if (showRealName) {
-	strcpy(headingStr, "NICK=USER@HOST");
+	strlcpy(headingStr, "NICK=USER@HOST", sizeof(headingStr));
     } else {
-	strcpy(headingStr, "  ");
+	strlcpy(headingStr, "  ", sizeof(headingStr));
 	if (BIT(Setup->mode, TIMING)) {
 	    if (version >= 0x3261) {
 		strcat(headingStr, "LAP ");
 	    }
 	}
 	else if (BIT(Setup->mode, TEAM_PLAY)) {
-	    strcpy(headingStr, " TM ");
+	    strlcpy(headingStr, " TM ", sizeof(headingStr));
 	}
 	strcat(headingStr, "SCORE ");
-	if (BIT(Setup->mode, LIMITED_LIVES))
-	    strcat(headingStr, "LIFE");
-	strcat(headingStr, " NAME");
+	if (BIT(Setup->mode, LIMITED_LIVES)) {
+	    strlcat(headingStr, "LIFE", sizeof(headingStr));
+	}
+	strlcat(headingStr, " NAME", sizeof(headingStr));
     }
     Paint_score_background(thisLine);
 

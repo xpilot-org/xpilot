@@ -1,4 +1,4 @@
-/* $Id: portability.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: portability.c,v 5.2 2001/05/07 15:23:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -51,6 +51,8 @@
 #include "version.h"
 #include "config.h"
 #include "portability.h"
+#include "commonproto.h"
+
 
 char portability_version[] = VERSION;
 
@@ -64,6 +66,7 @@ int Get_process_id(void)
 #endif
 }
 
+
 void Get_login_name(char *buf, int size)
 {
 #if defined(_WINDOWS)
@@ -73,10 +76,10 @@ void Get_login_name(char *buf, int size)
 #else
     /* Unix */
     struct passwd *pwent = getpwuid(geteuid());
-    strncpy(buf, pwent->pw_name, size);
-    buf[size - 1] = '\0';
+    strlcpy(buf, pwent->pw_name, size);
 #endif
 }
+
 
 #ifdef sony_news
 int sigprocmask(int how, const sigset_t *set, sigset_t *oset)

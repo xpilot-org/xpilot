@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: netserver.c,v 5.2 2001/05/07 15:23:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -394,10 +394,8 @@ static int Init_setup(void)
     Setup->mode = World.rules->mode;
     Setup->x = World.x;
     Setup->y = World.y;
-    strncpy(Setup->name, World.name, sizeof(Setup->name) - 1);
-    Setup->name[sizeof(Setup->name) - 1] = '\0';
-    strncpy(Setup->author, World.author, sizeof(Setup->author) - 1);
-    Setup->author[sizeof(Setup->author) - 1] = '\0';
+    strlcpy(Setup->name, World.name, sizeof(Setup->name));
+    strlcpy(Setup->author, World.author, sizeof(Setup->author));
 
     return 0;
 }
@@ -557,9 +555,8 @@ void Destroy_connection(int ind, const char *reason)
     sock = &connp->w.sock;
     remove_input(sock->fd);
 
-    strncpy(&pkt[1], reason, sizeof(pkt) - 2);
-    pkt[sizeof(pkt) - 1] = '\0';
     pkt[0] = PKT_QUIT;
+    strlcpy(&pkt[1], reason, sizeof(pkt) - 1);
     len = strlen(pkt) + 1;
     if (sock_write(sock, pkt, len) != len) {
 	sock_get_error(sock);
@@ -1005,9 +1002,9 @@ static int Handle_login(int ind)
 	return -1;
     }
     pl = Players[NumPlayers];
-    strcpy(pl->name, connp->nick);
-    strcpy(pl->realname, connp->real);
-    strcpy(pl->hostname, connp->host);
+    strlcpy(pl->name, connp->nick, MAX_CHARS);
+    strlcpy(pl->realname, connp->real, MAX_CHARS);
+    strlcpy(pl->hostname, connp->host, MAX_CHARS);
     pl->isowner = (!strcmp(pl->realname, Server.owner) &&
 		   !strcmp(connp->addr, "127.0.0.1"));
     if (connp->team != TEAM_NOT_SET) {

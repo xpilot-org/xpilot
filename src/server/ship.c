@@ -1,4 +1,4 @@
-/* $Id: ship.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: ship.c,v 5.1 2001/05/07 15:23:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -49,7 +49,7 @@ char ship_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: ship.c,v 5.0 2001/04/07 20:01:00 dik Exp $";
+    "@(#)$Id: ship.c,v 5.1 2001/05/07 15:23:28 bertg Exp $";
 #endif
 
 
@@ -408,10 +408,10 @@ void Tank_handle_detach(player *pl)
     dummy->turnacc	= pl->turnacc;
     dummy->power	= pl->power;
 
-    strcpy(dummy->name, pl->name);
-    strcat(dummy->name, "'s tank");
-    strcpy(dummy->realname, "tank");
-    strcpy(dummy->hostname, "tanks.org");
+    strlcpy(dummy->name, pl->name, MAX_CHARS);
+    strlcat(dummy->name, "'s tank", MAX_CHARS);
+    strlcpy(dummy->realname, "tank", MAX_CHARS);
+    strlcpy(dummy->hostname, "tanks.org", MAX_CHARS);
     dummy->home_base	= pl->home_base;
     dummy->team		= pl->team;
     dummy->pseudo_team	= pl->pseudo_team;

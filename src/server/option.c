@@ -1,4 +1,4 @@
-/* $Id: option.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: option.c,v 5.1 2001/05/07 15:23:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -94,19 +94,20 @@ static valPair *newOption(const char *name, const char *value)
     if (!tmp)
 	return (valPair *) 0;
 
-    tmp->name = (char *)malloc(strlen(name) + 1);
-    tmp->value = (char *)malloc(strlen(value) + 1);
+    tmp->name = xp_strdup(name);
+    tmp->value = xp_strdup(value);
 
     if (!tmp->name || !tmp->value) {
-	if (tmp->name)
+	if (tmp->name) {
 	    free(tmp->name);
-	if (tmp->value)
+	}
+	if (tmp->value) {
 	    free(tmp->value);
+	}
 	free(tmp);
-	return (valPair *) 0;
+	return (valPair *) NULL;
     }
-    strcpy(tmp->name, name);
-    strcpy(tmp->value, value);
+
     return tmp;
 }
 
@@ -120,33 +121,35 @@ static valPair *newOption(const char *name, const char *value)
  */
 void addOption(const char *name, const char *value, int override, void *def)
 {
-    valPair    *tmp;
+    valPair    *vp;
     int         ix = hash(name);
 
-    for (tmp = hashArray[ix]; tmp; tmp = tmp->next)
-	if (!strcasecmp(name, tmp->name)) {
+    for (vp = hashArray[ix]; vp; vp = vp->next)
+	if (!strcasecmp(name, vp->name)) {
 	    if (override && value) {
-		char       *s = (char *)malloc(strlen(value) + 1);
+		char       *s = xp_strdup(value);
 
 		if (!s)
 		    return;
-		free(tmp->value);
-		strcpy(s, value);
-		tmp->value = s;
+		free(vp->value);
+		vp->value = s;
 	    }
-	    if (def)
-		tmp->def = def;
+	    if (def) {
+		vp->def = def;
+	    }
 	    return;
 	}
-    if (!value)
-	return;
 
-    tmp = newOption(name, value);
-    if (!tmp)
+    if (!value) {
 	return;
-    tmp->def = def;
-    tmp->next = hashArray[ix];
-    hashArray[ix] = tmp;
+    }
+
+    vp = newOption(name, value);
+    if (!vp)
+	return;
+    vp->def = def;
+    vp->next = hashArray[ix];
+    hashArray[ix] = vp;
 }
 
 
@@ -156,12 +159,12 @@ void addOption(const char *name, const char *value, int override, void *def)
  */
 char *getOption(const char *name)
 {
-    valPair    *tmp;
+    valPair    *vp;
     int         ix = hash(name);
 
-    for (tmp = hashArray[ix]; tmp; tmp = tmp->next)
-	if (!strcasecmp(name, tmp->name))
-	    return tmp->value;
+    for (vp = hashArray[ix]; vp; vp = vp->next)
+	if (!strcasecmp(name, vp->name))
+	    return vp->value;
 
     return (char *)0;
 }
@@ -385,7 +388,7 @@ static void parseLine(char **map_ptr)
 	/* name becomes value */
 	free(name);
 	name = (char *)malloc(p - value + 1);
-	strcpy (name, value);
+	strcpy(name, value);	/* TODO fix this overflow bug. */
 
 	/* Move value to \multiline */
 	while (*p && isspace(*p)) {
@@ -835,7 +838,7 @@ bool parseMapFile(const char *filename)
 void parseOptions(void)
 {
     int         i;
-    valPair    *tmp, *next;
+    valPair    *vp, *next;
     char       *fpsstr;
     optionDesc *desc;
 
@@ -853,9 +856,9 @@ void parseOptions(void)
     }
 
     for (i = 0; i < NHASH; i++)
-	for (tmp = hashArray[i]; tmp; tmp = tmp->next) {
+	for (vp = hashArray[i]; vp; vp = vp->next) {
 	    /* Does it have a default?   (If so, get a pointer to it) */
-	    if ((desc = (optionDesc *)tmp->def) != NULL) {
+	    if ((desc = (optionDesc *)vp->def) != NULL) {
 		if (desc->variable) {
 		    switch (desc->type) {
 
@@ -866,7 +869,7 @@ void parseOptions(void)
 			{
 			    int        *ptr = (int *)desc->variable;
 
-			    *ptr = atoi(tmp->value);
+			    *ptr = atoi(vp->value);
 			    break;
 			}
 
@@ -874,7 +877,7 @@ void parseOptions(void)
 			{
 			    DFLOAT     *ptr = (DFLOAT *)desc->variable;
 
-			    *ptr = atof(tmp->value);
+			    *ptr = atof(vp->value);
 			    break;
 			}
 
@@ -882,17 +885,17 @@ void parseOptions(void)
 			{
 			    bool	*ptr = (bool *)desc->variable;
 
-			    if (!strcasecmp(tmp->value, "yes")
-				|| !strcasecmp(tmp->value, "on")
-				|| !strcasecmp(tmp->value, "true"))
+			    if (!strcasecmp(vp->value, "yes")
+				|| !strcasecmp(vp->value, "on")
+				|| !strcasecmp(vp->value, "true"))
 				*ptr = true;
-			    else if (!strcasecmp(tmp->value, "no")
-				     || !strcasecmp(tmp->value, "off")
-				     || !strcasecmp(tmp->value, "false"))
+			    else if (!strcasecmp(vp->value, "no")
+				     || !strcasecmp(vp->value, "off")
+				     || !strcasecmp(vp->value, "false"))
 				*ptr = false;
 			    else {
 				error("Invalid boolean value for %s - %s\n",
-				      desc->name, tmp->value);
+				      desc->name, vp->value);
 			    }
 			    break;
 			}
@@ -902,13 +905,13 @@ void parseOptions(void)
 			    ipos       *ptr = (ipos *)desc->variable;
 			    char       *s;
 
-			    s = strchr(tmp->value, ',');
+			    s = strchr(vp->value, ',');
 			    if (!s) {
 				error("Invalid coordinate pair for %s - %s\n",
-				      desc->name, tmp->value);
+				      desc->name, vp->value);
 				break;
 			    }
-			    ptr->x = atoi(tmp->value);
+			    ptr->x = atoi(vp->value);
 			    ptr->y = atoi(++s);
 			    break;
 			}
@@ -917,7 +920,7 @@ void parseOptions(void)
 			{
 			    char      **ptr = (char **)desc->variable;
 
-			    *ptr = tmp->value;
+			    *ptr = vp->value;
 			    break;
 			}
 
@@ -925,7 +928,7 @@ void parseOptions(void)
 			{
 			    int		*ptr = (int *)desc->variable;
 
-			    *ptr = (int)(atof(tmp->value) * FPS);
+			    *ptr = (int)(atof(vp->value) * FPS);
 			    break;
 			}
 
@@ -933,7 +936,7 @@ void parseOptions(void)
 			{
 			    DFLOAT	*ptr = (DFLOAT *)desc->variable;
 
-			    *ptr = (DFLOAT)(atof(tmp->value) / FPS);
+			    *ptr = (DFLOAT)(atof(vp->value) / FPS);
 			    break;
 			}
 		    }
@@ -942,12 +945,12 @@ void parseOptions(void)
 	}
 
     for (i = 0; i < NHASH; i++) {
-	for (tmp = hashArray[i]; tmp; tmp = next) {
-	    free(tmp->name);
-	    /* free(tmp->value); */
-	    next = tmp->next;
-	    memset((void *)tmp, 0, sizeof(*tmp));
-	    free(tmp);
+	for (vp = hashArray[i]; vp; vp = next) {
+	    free(vp->name);
+	    /* free(vp->value); */
+	    next = vp->next;
+	    memset((void *)vp, 0, sizeof(*vp));
+	    free(vp);
 	}
     }
 }
@@ -958,7 +961,7 @@ void parseOptions(void)
 void	FreeOptions()
 {
 	int		i;
-    /* valPair    *tmp, *next; */
+    /* valPair    *vp, *next; */
 
 	for (i=0; i<NHASH; i++) {
 	}

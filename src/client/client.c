@@ -1,4 +1,4 @@
-/* $Id: client.c,v 5.1 2001/04/24 20:40:18 bertg Exp $
+/* $Id: client.c,v 5.2 2001/05/07 15:23:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -56,6 +56,7 @@
 #include "protoclient.h"
 #include "portability.h"
 #include "talk.h"
+#include "commonproto.h"
 
 char client_version[] = VERSION;
 
@@ -1084,12 +1085,9 @@ int Handle_player(int id, int player_team, int mychar, char *player_name,
     other->mychar = mychar;
     other->war_id = -1;
     other->name_width = 0;
-    strncpy(other->name, player_name, sizeof(other->name));
-    other->name[sizeof(other->name) - 1] = '\0';
-    strncpy(other->real, real_name, sizeof(other->real));
-    other->real[sizeof(other->real) - 1] = '\0';
-    strncpy(other->host, host_name, sizeof(other->host));
-    other->host[sizeof(other->host) - 1] = '\0';
+    strlcpy(other->name, player_name, sizeof(other->name));
+    strlcpy(other->real, real_name, sizeof(other->real));
+    strlcpy(other->host, host_name, sizeof(other->host));
     scoresChanged = 1;
     other->ship = Convert_shape_str(shape);
     Calculate_shield_radius(other->ship);
@@ -1447,7 +1445,7 @@ int Client_init(char *server, unsigned server_version)
 	return -1;
     }
 
-    strncpy(servername, server, sizeof(servername) - 1);
+    strlcpy(servername, server, sizeof(servername));
 
     return 0;
 }

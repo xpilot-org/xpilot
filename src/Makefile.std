@@ -1,4 +1,4 @@
-# $Id: Makefile.std,v 5.4 2001/05/06 10:10:40 bertg Exp $
+# $Id: Makefile.std,v 5.5 2001/05/07 15:23:27 bertg Exp $
 #
 # XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
 #
@@ -543,35 +543,38 @@ depend-replay:
 
 # DO NOT DELETE
 checknames.o: checknames.c version.h config.h const.h types.h error.h \
- pack.h checknames.h
+ pack.h checknames.h commonproto.h
 config.o: config.c version.h config.h
 error.o: error.c version.h config.h const.h types.h error.h \
- portability.h
+ portability.h commonproto.h
 list.o: list.c list.h
 math.o: math.c version.h config.h const.h types.h error.h \
  commonproto.h
 net.o: net.c version.h config.h const.h types.h error.h net.h \
  socklib.h packet.h bit.h
-portability.o: portability.c version.h config.h portability.h
+portability.o: portability.c version.h config.h portability.h \
+ commonproto.h types.h
 randommt.o: randommt.c
 shipshape.o: shipshape.c version.h config.h const.h types.h draw.h \
  error.h
-socklib.o: socklib.c version.h socklib.h
+socklib.o: socklib.c version.h socklib.h commonproto.h types.h
 strcasecmp.o: strcasecmp.c
 strdup.o: strdup.c commonproto.h types.h
+strlcpy.o: strlcpy.c
 about.o: about.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h ../common/keys.h paint.h client.h \
  ../common/draw.h ../common/item.h xinit.h widget.h configure.h \
  ../common/error.h netclient.h dbuff.h protoclient.h
 blockbitmaps.o: blockbitmaps.c blockbitmaps.h gfx2d.h \
  ../common/error.h ../common/const.h ../common/types.h paint.h \
- client.h ../common/draw.h ../common/item.h paintdata.h
+ client.h ../common/draw.h ../common/item.h ../common/portability.h \
+ paintdata.h
 caudio.o: caudio.c ../common/version.h
 client.o: client.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h ../common/setup.h \
  ../common/error.h ../common/rules.h ../common/bit.h netclient.h \
  paint.h client.h ../common/draw.h ../common/item.h xinit.h \
- protoclient.h ../common/portability.h talk.h
+ protoclient.h ../common/portability.h talk.h ../common/commonproto.h
 colors.o: colors.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h paint.h client.h ../common/draw.h \
  ../common/item.h xinit.h ../common/error.h dbuff.h protoclient.h
@@ -590,10 +593,10 @@ default.o: default.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h paint.h client.h ../common/draw.h \
  ../common/item.h ../common/pack.h ../common/bit.h ../common/keys.h \
  netclient.h xinit.h ../common/error.h protoclient.h ../common/audio.h \
- talk.h ../common/commonproto.h
+ ../common/commonproto.h ../common/portability.h talk.h default.h
 gfx2d.o: gfx2d.c ../common/version.h ../common/config.h gfx2d.h \
  ../common/error.h ../common/const.h ../common/types.h \
- ../common/portability.h
+ ../common/portability.h ../common/commonproto.h
 gfx3d.o: gfx3d.c gfx3d.h ../common/const.h ../common/types.h
 guimap.o: guimap.c gfx2d.h ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h ../common/error.h ../common/bit.h \
@@ -614,23 +617,25 @@ netclient.o: netclient.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h ../common/error.h ../common/net.h \
  ../common/socklib.h netclient.h ../common/setup.h ../common/packet.h \
  ../common/bit.h paint.h client.h ../common/draw.h ../common/item.h \
- xinit.h ../common/pack.h protoclient.h ../common/portability.h talk.h
+ xinit.h ../common/pack.h protoclient.h ../common/portability.h talk.h \
+ ../common/commonproto.h
 paint.o: paint.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h ../common/error.h ../common/bit.h \
  ../common/keys.h ../common/rules.h ../common/setup.h dbuff.h \
  texture.h paint.h client.h ../common/draw.h ../common/item.h \
  paintdata.h record.h xinit.h blockbitmaps.h gfx2d.h \
- ../common/portability.h
+ ../common/portability.h ../common/commonproto.h
 paintdata.o: paintdata.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h ../common/error.h ../common/bit.h \
  client.h ../common/draw.h ../common/item.h ../common/setup.h \
  ../common/rules.h paint.h paintdata.h record.h xinit.h protoclient.h \
- dbuff.h
+ dbuff.h ../common/commonproto.h
 painthud.o: painthud.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h ../common/error.h ../common/bit.h \
  ../common/keys.h ../common/rules.h ../common/setup.h texture.h \
  paint.h client.h ../common/draw.h ../common/item.h paintdata.h \
- record.h xinit.h protoclient.h blockbitmaps.h gfx2d.h
+ record.h xinit.h protoclient.h blockbitmaps.h gfx2d.h \
+ ../common/commonproto.h
 paintmap.o: paintmap.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h ../common/error.h ../common/bit.h \
  ../common/keys.h ../common/rules.h ../common/setup.h texture.h \
@@ -652,16 +657,12 @@ record.o: record.c ../common/version.h ../common/config.h \
  ../common/error.h ../common/const.h ../common/types.h client.h \
  ../common/draw.h ../common/item.h paint.h ../common/setup.h record.h \
  recordfmt.h xpmread.h ../common/commonproto.h
-sim.o: sim.c ../common/version.h ../common/config.h ../common/const.h \
- ../common/types.h ../common/setup.h ../common/error.h \
- ../common/rules.h ../common/bit.h netclient.h paint.h client.h \
- ../common/draw.h ../common/item.h xinit.h ../common/pack.h \
- protoclient.h ../common/portability.h
+sim.o: sim.c
 syslimit.o: syslimit.c
 talk.o: talk.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h paint.h client.h ../common/draw.h \
  ../common/item.h xinit.h ../common/error.h netclient.h protoclient.h \
- ../common/keys.h ../common/bit.h
+ ../common/keys.h ../common/bit.h ../common/commonproto.h
 talkmacros.o: talkmacros.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h client.h ../common/draw.h \
  ../common/item.h netclient.h ../common/setup.h ../common/bit.h \
@@ -671,7 +672,8 @@ textinterface.o: textinterface.c ../common/version.h \
  ../common/config.h ../common/const.h ../common/types.h \
  ../common/pack.h ../common/bit.h ../common/error.h \
  ../common/socklib.h ../common/net.h protoclient.h datagram.h \
- ../common/portability.h ../common/checknames.h connectparam.h
+ ../common/portability.h ../common/checknames.h connectparam.h \
+ ../common/commonproto.h
 texture.o: texture.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h paint.h client.h ../common/draw.h \
  ../common/item.h xinit.h ../common/error.h xpmread.h texture.h \
@@ -717,7 +719,8 @@ xinit.o: xinit.c ../common/version.h ../common/config.h \
 xpilot.o: xpilot.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h ../common/pack.h ../common/bit.h \
  ../common/error.h ../common/socklib.h ../common/net.h connectparam.h \
- protoclient.h ../common/portability.h ../common/checknames.h
+ protoclient.h ../common/portability.h ../common/checknames.h \
+ ../common/commonproto.h
 xpmread.o: xpmread.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h paint.h client.h ../common/draw.h \
  ../common/item.h xinit.h ../common/error.h ../common/commonproto.h \
@@ -737,11 +740,11 @@ collision.o: collision.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
  click.h map.h ../common/rules.h proto.h score.h saudio.h netserver.h \
- ../common/pack.h ../common/error.h objpos.h
+ ../common/pack.h ../common/error.h ../common/portability.h objpos.h
 command.o: command.c ../common/version.h ../common/const.h \
  ../common/types.h global.h object.h ../common/keys.h ../common/bit.h \
  ../common/draw.h ../common/item.h click.h map.h ../common/rules.h \
- proto.h ../common/error.h netserver.h
+ proto.h ../common/error.h netserver.h ../common/commonproto.h
 contact.o: contact.c ../common/version.h ../common/config.h \
  ../common/types.h ../common/const.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
@@ -770,12 +773,13 @@ item.o: item.c ../common/version.h ../common/config.h \
 map.o: map.c ../common/version.h ../common/config.h ../common/const.h \
  ../common/types.h global.h object.h ../common/keys.h ../common/bit.h \
  ../common/draw.h ../common/item.h click.h map.h ../common/rules.h \
- proto.h ../common/error.h
+ proto.h ../common/error.h ../common/commonproto.h
 metaserver.o: metaserver.c ../common/config.h ../common/version.h \
  ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
  click.h map.h ../common/rules.h proto.h ../common/socklib.h \
- ../common/pack.h metaserver.h saudio.h ../common/error.h netserver.h
+ ../common/pack.h metaserver.h saudio.h ../common/error.h netserver.h \
+ ../common/commonproto.h
 netserver.o: netserver.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
@@ -805,12 +809,14 @@ robot.o: robot.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
  click.h map.h ../common/rules.h proto.h score.h saudio.h netserver.h \
- ../common/pack.h robot.h ../common/error.h server.h
+ ../common/pack.h robot.h ../common/error.h server.h \
+ ../common/commonproto.h
 robotdef.o: robotdef.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
  click.h map.h ../common/rules.h proto.h score.h saudio.h netserver.h \
- ../common/pack.h robot.h ../common/error.h
+ ../common/pack.h robot.h ../common/error.h ../common/portability.h \
+ ../common/commonproto.h
 rules.o: rules.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \

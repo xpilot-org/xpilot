@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: frame.c,v 5.2 2001/05/07 15:23:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -56,7 +56,7 @@ char frame_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 5.1 2001/04/24 13:51:06 bertg Exp $";
+    "@(#)$Id: frame.c,v 5.2 2001/05/07 15:23:28 bertg Exp $";
 #endif
 
 
@@ -1135,8 +1135,7 @@ void Set_message(const char *message)
 	errno = 0;
 	error("Max message len exceed (%d,%s)", i, message);
 #endif
-	strncpy(tmp, message, MSG_LEN - 1);
-	tmp[MSG_LEN - 1] = '\0';
+	strlcpy(tmp, message, MSG_LEN);
 	msg = tmp;
     } else {
 	msg = message;

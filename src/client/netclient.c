@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: netclient.c,v 5.2 2001/05/07 15:23:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -74,6 +74,7 @@
 #include "protoclient.h"
 #include "portability.h"
 #include "talk.h"
+#include "commonproto.h"
 
 #ifdef	SOUND
 # include "audio.h"
@@ -2463,7 +2464,7 @@ int Receive_quit(void)
 	error("Can't read quit packet");
     } else {
 	if (Packet_scanf(sbuf, "%s", reason) <= 0) {
-	    strcpy(reason, "unknown reason");
+	    strlcpy(reason, "unknown reason", MAX_CHARS);
 	}
 	errno = 0;
 	error("Got quit packet: \"%s\"", reason);
@@ -2507,7 +2508,7 @@ int Receive_talk_ack(void)
 
 int Net_talk(char *str)
 {
-    strncpy(talk_str, str, sizeof talk_str - 1);
+    strlcpy(talk_str, str, sizeof talk_str);
     talk_pending = ++talk_sequence_num;
     talk_last_send = last_loops - TALK_RETRY;
     return 0;

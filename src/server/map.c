@@ -1,4 +1,4 @@
-/* $Id: map.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: map.c,v 5.1 2001/05/07 15:23:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -47,6 +47,7 @@
 #include "map.h"
 #include "bit.h"
 #include "error.h"
+#include "commonproto.h"
 
 char map_version[] = VERSION;
 
@@ -54,7 +55,7 @@ char map_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 5.0 2001/04/07 20:01:00 dik Exp $";
+    "@(#)$Id: map.c,v 5.1 2001/05/07 15:23:28 bertg Exp $";
 #endif
 
 
@@ -258,10 +259,8 @@ int Grok_map(void)
     World.width = World.x * BLOCK_SZ;
     World.height = World.y * BLOCK_SZ;
     World.hypotenuse = (int) LENGTH(World.width, World.height);
-    strncpy(World.name, mapName, sizeof(World.name) - 1);
-    World.name[sizeof(World.name) - 1] = '\0';
-    strncpy(World.author, mapAuthor, sizeof(World.author) - 1);
-    World.author[sizeof(World.author) - 1] = '\0';
+    strlcpy(World.name, mapName, sizeof(World.name));
+    strlcpy(World.author, mapAuthor, sizeof(World.author));
 
     if (!mapData) {
 	errno = 0;

@@ -1,4 +1,4 @@
-/* $Id: error.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: error.c,v 5.2 2001/05/07 15:23:28 bertg Exp $
  *
  * Adapted from 'The UNIX Programming Environment' by Kernighan & Pike
  * and an example from the manualpage for vprintf by
@@ -10,7 +10,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: error.c,v 5.1 2001/04/24 13:51:06 bertg Exp $";
+    "@(#)$Id: error.c,v 5.2 2001/05/07 15:23:28 bertg Exp $";
 #endif
 
 #include <stdlib.h>
@@ -33,6 +33,7 @@ static char sourceid[] =
 #include "const.h"
 #include "error.h"
 #include "portability.h"
+#include "commonproto.h"
 
 
 char error_version[] = VERSION;
@@ -64,9 +65,9 @@ void init_error(const char *prog)
 #ifndef _WINDOWS
     char *p = strrchr(prog, '/');
 
-    strncpy(progname, p ? p+1 : prog, MAX_PROG_LENGTH);   /* Beautify arv[0] */
+    strlcpy(progname, p ? (p+1) : prog, MAX_PROG_LENGTH);   /* Beautify arv[0] */
 #else
-	strcpy(progname, "xpilot");
+    strlcpy(progname, "xpilot", MAX_PROG_LENGTH);
 #endif
 }
 

@@ -1,4 +1,4 @@
-/* $Id: shipshape.c,v 5.0 2001/04/07 20:00:59 dik Exp $
+/* $Id: shipshape.c,v 5.1 2001/05/07 15:23:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -49,7 +49,7 @@ char shipshape_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: shipshape.c,v 5.0 2001/04/07 20:00:59 dik Exp $";
+    "@(#)$Id: shipshape.c,v 5.1 2001/05/07 15:23:28 bertg Exp $";
 #endif
 
 
@@ -476,17 +476,15 @@ static int shape2wire(char *ship_shape_str, wireobj *w)
 
 	case 8:		/* Keyword is 'name' */
 #ifdef	_NAMEDSHIPS
-	    w->name = (char*)malloc(strlen(teststr)+1);
-	    strcpy(w->name, teststr);
-	    w->name[strlen(w->name)-1] = '\0';
+	    w->name = xp_strdup(teststr);
+	    /* w->name[strlen(w->name)-1] = '\0'; */
 #endif
 	    break;
 
 	case 9:		/* Keyword is 'author' */
 #ifdef	_NAMEDSHIPS
-	    w->author = (char*)malloc(strlen(teststr)+1);
-	    strcpy(w->author, teststr);
-	    w->author[strlen(w->author)-1] = '\0';
+	    w->author = xp_strdup(teststr);
+	    /* w->author[strlen(w->author)-1] = '\0'; */
 #endif
 	    break;
 

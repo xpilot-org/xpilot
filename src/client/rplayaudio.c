@@ -1,4 +1,4 @@
-/* $Id: rplayaudio.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: rplayaudio.c,v 5.2 2001/05/07 15:23:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -51,7 +51,7 @@ int audioDeviceInit(char *display)
 {
     char host[MAXHOSTNAMELEN], *p;
 
-    strcpy(host, display);
+    strlcpy(host, display, sizeof(host));
 
     if (p = strrchr(host, ':'))
 	*p = 0;

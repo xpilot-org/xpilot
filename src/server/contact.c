@@ -1,4 +1,4 @@
-/* $Id: contact.c,v 5.1 2001/05/07 13:06:09 dik Exp $
+/* $Id: contact.c,v 5.2 2001/05/07 15:23:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -67,7 +67,7 @@ char contact_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: contact.c,v 5.1 2001/05/07 13:06:09 dik Exp $";
+    "@(#)$Id: contact.c,v 5.2 2001/05/07 15:23:28 bertg Exp $";
 #endif
 
 /*
@@ -330,7 +330,7 @@ void Contact(int fd, void *arg)
     }
     ibuf.len = bytes;
 
-    strcpy(host_addr, sock_get_last_addr(&contactSocket));
+    strlcpy(host_addr, sock_get_last_addr(&contactSocket), sizeof(host_addr));
     if (Check_address(host_addr)) {
 	return;
     }
@@ -1042,11 +1042,11 @@ static int Queue_player(char *real, char *nick, char *disp, int team,
 	return E_SOCKET;
     }
     ++*qpos;
-    strcpy(qp->real_name, real);
-    strcpy(qp->nick_name, nick);
-    strcpy(qp->disp_name, disp);
-    strcpy(qp->host_name, host);
-    strcpy(qp->host_addr, addr);
+    strlcpy(qp->real_name, real, MAX_CHARS);
+    strlcpy(qp->nick_name, nick, MAX_CHARS);
+    strlcpy(qp->disp_name, disp, MAX_CHARS);
+    strlcpy(qp->host_name, host, MAX_CHARS);
+    strlcpy(qp->host_addr, addr, MAX_CHARS);
     qp->port = port;
     qp->team = team;
     qp->version = version;

@@ -1,4 +1,4 @@
-/* $Id: default.c,v 5.6 2001/05/04 08:41:06 dik Exp $
+/* $Id: default.c,v 5.7 2001/05/07 15:23:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -72,7 +72,7 @@ char default_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 5.6 2001/05/04 08:41:06 dik Exp $";
+    "@(#)$Id: default.c,v 5.7 2001/05/07 15:23:27 bertg Exp $";
 #endif
 
 #define DISPLAY_ENV	"DISPLAY"
@@ -2059,8 +2059,7 @@ char* Get_keyHelpString(keys_t key)
 
     for (i = 0; i < NELEM(options); i++) {
 	if (options[i].key == key) {
-	    strncpy(buf, options[i].help, sizeof buf);
-	    buf[sizeof buf - 1] = '\0';
+	    strlcpy(buf, options[i].help, sizeof buf);
 	    if ((nl = strchr(buf, '\n')) != NULL) {
 		*nl = '\0';
 	    }
@@ -2168,13 +2167,12 @@ static int Find_resource(XrmDatabase db, const char *resource,
 	    len = 0;
 	} else {
 	    len = MIN(rmValue.size, size - 1);
-	    strncpy(result, rmValue.addr, len);
+	    memcpy(result, rmValue.addr, len);
 	}
 	result[len] = '\0';
 	return 1;
     }
-    strncpy(result, options[*index].fallback, size);
-    result[size - 1] = '\0';
+    strlcpy(result, options[*index].fallback, size);
 
     return 0;
 
@@ -2323,18 +2321,15 @@ void Get_xpilotrc_file(char *path, unsigned size)
     const char		*optionalFile = getenv("XPILOTRC");
 
     if (optionalFile != NULL) {
-	strncpy(path, optionalFile, size);
+	strlcpy(path, optionalFile, size);
     }
     else if (home != NULL) {
-	strncpy(path, home, size);
-	strncat(path, "/", size);
-	strncat(path, defaultFile, size);
+	strlcpy(path, home, size);
+	strlcat(path, "/", size);
+	strlcat(path, defaultFile, size);
     }
     else {
-	strncpy(path, "", size);
-    }
-    if (size > 0) {
-	path[size - 1] = '\0';
+	strlcpy(path, "", size);
     }
 }
 #endif
@@ -2514,17 +2509,16 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     if (Get_string_resource(argDB, "display", dispName, MAX_DISP_LEN) == 0
 	|| dispName[0] == '\0') {
 	if ((ptr = getenv(DISPLAY_ENV)) != NULL) {
-	    strncpy(dispName, ptr, MAX_DISP_LEN);
-	    dispName[MAX_DISP_LEN - 1] = '\0';
+	    strlcpy(dispName, ptr, MAX_DISP_LEN);
 	} else {
-	    strcpy(dispName, DISPLAY_DEF);
+	    strlcpy(dispName, DISPLAY_DEF, MAX_DISP_LEN);
 	}
     }
     if ((dpy = XOpenDisplay(dispName)) == NULL) {
 	error("Can't open display '%s'", dispName);
 	if (strcmp(dispName, "NO_X") == 0) {
 	    /* user does not want X stuff.  experimental.  use at own risk. */
-	    strcpy(nickName, realName);
+	    strlcpy(nickName, realName, MAX_NAME_LEN);
 	    *my_team = TEAM_NOT_SET;
 	    Get_int_resource(argDB, "port", port);
 	    Get_bool_resource(argDB, "list", list);
@@ -2541,8 +2535,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     if (Get_string_resource(argDB, "keyboard", resValue, MAX_DISP_LEN) == 0
 	|| resValue[0] == '\0') {
 	if ((ptr = getenv(KEYBOARD_ENV)) != NULL) {
-	    strncpy(resValue, ptr, MAX_DISP_LEN);
-	    resValue[MAX_DISP_LEN - 1] = '\0';
+	    strlcpy(resValue, ptr, MAX_DISP_LEN);
 	}
     }
     if (resValue[0] == '\0') {
@@ -2584,7 +2577,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
 
     Get_resource(rDB, "name", nickName, MAX_NAME_LEN);
     if (!nickName[0]) {
-	strcpy(nickName, realName);
+	strlcpy(nickName, realName, MAX_NAME_LEN);
     }
     CAP_LETTER(nickName[0]);
     if (nickName[0] < 'A' || nickName[0] > 'Z') {
@@ -2601,8 +2594,8 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
 	    break;
 	}
     }
-    strncpy(realname, realName, sizeof(realname) - 1);
-    strncpy(name, nickName, sizeof(name) - 1);
+    strlcpy(realname, realName, sizeof(realname));
+    strlcpy(name, nickName, sizeof(name));
 
     Get_int_resource(rDB, "team", my_team);
 
@@ -2688,10 +2681,10 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
 	sprintf(buf, "color%d", i);
 	if (!Get_string_resource(rDB, buf, resValue, MAX_COLOR_LEN)) {
 	    if (i < NUM_COLORS) {
-		strcpy(resValue, color_names[i]);
+		strlcpy(resValue, color_names[i], MAX_COLOR_LEN);
 	    }
 	}
-	strcpy(color_names[i], resValue);
+	strlcpy(color_names[i], resValue, MAX_COLOR_LEN);
     }
     Get_int_resource(rDB, "hudColor", &hudColor);
     Get_int_resource(rDB, "hudLockColor", &hudLockColor);

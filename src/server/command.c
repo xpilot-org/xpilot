@@ -1,4 +1,4 @@
-/* $Id: command.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: command.c,v 5.1 2001/05/07 15:23:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -43,6 +43,7 @@
 #include "proto.h"
 #include "error.h"
 #include "netserver.h"
+#include "commonproto.h"
 
 
 char command_version[] = VERSION;
@@ -50,7 +51,7 @@ char command_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: command.c,v 5.0 2001/04/07 20:01:00 dik Exp $";
+    "@(#)$Id: command.c,v 5.1 2001/05/07 15:23:28 bertg Exp $";
 #endif
 
 
@@ -233,7 +234,9 @@ void Handle_player_command(player *pl, char *cmd)
     char		msg[MSG_LEN];
 
     if (!cmd || !*cmd) {
-	strcpy(msg, "No command given.  Type /help for help.  [*Server reply*]");
+	strlcpy(msg,
+		"No command given.  Type /help for help.  [*Server reply*]",
+		sizeof(msg));
 	Set_player_message(pl, msg);
 	return;
     }
@@ -267,19 +270,23 @@ void Handle_player_command(player *pl, char *cmd)
 
     case CMD_RESULT_ERROR:
 	if (msg[0] == '\0') {
-	    strcpy(msg, "Error.");
+	    strcpy(msg, "ErrOr.");
 	}
 	break;
 
     case CMD_RESULT_NOT_OPERATOR:
 	if (msg[0] == '\0') {
-	    strcpy(msg, "You need operator status to use this command.");
+	    strlcpy(msg,
+		    "You need operator status to use this command.",
+		    sizeof(msg));
 	}
 	break;
 
     case CMD_RESULT_NO_NAME:
 	if (msg[0] == '\0') {
-	    strcpy(msg, "You must give a player name as an argument.");
+	    strlcpy(msg,
+		    "You must give a player name as an argument.",
+		    sizeof(msg));
 	}
 	break;
 
