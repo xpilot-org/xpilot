@@ -176,6 +176,8 @@ messages) sent to standard output. You can change it in the config menu.
 
 Jarno van der Kolk submitted code to draw asteroid concentrators.
 
+Fixed two bugs which allowed one to obtain normal shields on maps where
+shields were not allowed, but emergency shield items were available.
 
 ===============================================================================
 
@@ -1685,6 +1687,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.61 2002/02/10 19:33:22 bertg Exp $
+==== $Id: ChangeLog,v 5.62 2002/03/05 23:08:17 bertg Exp $
 ===============================================================================
 
