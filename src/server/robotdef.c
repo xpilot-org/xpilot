@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.18 2001/06/10 17:36:58 bertg Exp $
+/* $Id: robotdef.c,v 5.19 2001/07/14 12:52:45 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2176,7 +2176,7 @@ static void Robot_default_play(int ind)
     if (BIT(pl->have, HAS_CLOAKING_DEVICE) && pl->fuel.sum > pl->fuel.l2)
 	SET_BIT(pl->used, HAS_CLOAKING_DEVICE);
 
-    if (BIT(pl->have, ITEM_EMERGENCY_THRUST)
+    if (BIT(pl->have, HAS_EMERGENCY_THRUST)
 	&& !BIT(pl->used, HAS_EMERGENCY_THRUST)) {
 	Emergency_thrust(ind, 1);
     }
