@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: main.h,v 5.1 2001/05/19 23:08:37 millerjl Exp $
+ * $Id: main.h,v 5.2 2001/05/31 00:55:30 millerjl Exp $
  */
 
 #include                 <X11/Xlib.h>
@@ -82,7 +82,6 @@ typedef struct {
    char         fireRepeatRate[7];
    char         minRobots[3];
    char         maxRobots[3];
-   max_str_t	robotFile;
    int          robotsTalk;
    int          robotsLeave;
    char         robotLeaveLife[7];
@@ -102,11 +101,6 @@ typedef struct {
    max_str_t    tankShipShape;
    char         maxPlayerShots[4];
    int          shotsGravity;
-   int          idleRun;
-   int          noQuit;
-   int          logRobots;
-   char         contactPort[7];
-   max_str_t    serverHost;
    int          allowPlayerCrashes;
    int          allowPlayerBounces;
    int          allowPlayerKilling;
@@ -132,9 +126,6 @@ typedef struct {
    char         objectWallBounceLifeFactor[20];
    char         wallBounceFuelDrainMult[20];
    char         wallBounceDestroyItemProb[20];
-   int          reportToMetaServer;
-   int          searchDomainForXPilot;
-   char         denyHosts[255];
    int          limitedVisibility;
    char         minVisibilityDistance[20];
    char         maxVisibilityDistance[20];
@@ -167,7 +158,6 @@ typedef struct {
    char         ballConnectorLength[20];
    int          wreckageCollisionMayKill;
    int          asteroidCollisionMayKill;
-   int          ignore20MaxFPS;
    int          onePlayerOnly;
    int          timing;
    int          edgeWrap;
@@ -182,8 +172,6 @@ typedef struct {
    int          wormholeVisible;
    int          itemConcentratorVisible;
    char         wormTime[20];
-   max_str_t    defaultsFileName;
-   max_str_t	scoreTableFileName;
    char         framesPerSecond[20];
    int          allowSmartMissiles;
    int          allowHeatSeekers;
@@ -322,11 +310,6 @@ typedef struct {
    char         maxRoundTime[20];
    char         roundsToPlay[20];
    int          analyticalCollisionDetection;
-   int          pLockServer;
-   char         timerResolution[20];
-   max_str_t    password;
-   char         clientPortStart[20];
-   char         clientPortEnd[20];
 } xpmap_t;
 
 /* RTT */
@@ -365,7 +348,7 @@ typedef struct {
 } prefs_t;
 
 extern int               numprefs;
-extern prefs_t           prefs[259];
+extern prefs_t           prefs[242];
 
 
 

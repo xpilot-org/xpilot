@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: main.c,v 5.1 2001/05/19 23:08:37 millerjl Exp $
+ * $Id: main.c,v 5.2 2001/05/31 00:55:30 millerjl Exp $
  */
 
 #include                 "main.h"
@@ -52,8 +52,8 @@ int                      prefssheet;
 map_data_t               clipdata;
 xpmap_t                    map;
 
-int                      num_default_settings=258;
-charlie                  default_settings[258] = {
+int                      num_default_settings=241;
+charlie                  default_settings[241] = {
 	{ "gravity","-0.14" },
 	{ "shipmass","20.0" },
 	{ "ballmass", "50.0" },
@@ -63,7 +63,6 @@ charlie                  default_settings[258] = {
 	{ "firerepeatrate","2" },
 	{ "maxrobots","4" },
 	{ "minrobots","-1" },
-	{ "robotfile","\0" },
 	{ "robotstalk","no" },
 	{ "robotsleave","yes" },
 	{ "robotleavelife","50" },
@@ -83,15 +82,10 @@ charlie                  default_settings[258] = {
 	{ "tankshipshape","(NM:fueltank)(AU:John E. Norlin)(SH: 15,0 14,-5 9,-8 -5,-8 -3,-8 -3,0 2,0 2,2 -3,2 -3,6 5,6 5,8 -5,8 -5,-8 -9,-8 -14,-5 -15,0 -14,5 -9,8 9,8 14,5)(EN: -15,0)(MG: 15,0)" },
 	{ "maxplayershots","256" },
 	{ "shotsgravity","yes" },
-	{ "idlerun","no" },
-	{ "noquit","no" },
-	{ "logrobots","yes" },
 	{ "mapwidth","100" },
 	{ "mapheight","100" },
 	{ "mapname","<New Map>" },
 	{ "mapauthor","<Your Name>" },
-	{ "contactport","15345" },
-	{ "serverhost","\0" },
 	{ "allowplayercrashes","yes" },
 	{ "allowplayerbounces","yes" },
 	{ "allowplayerkilling","yes" },
@@ -117,9 +111,6 @@ charlie                  default_settings[258] = {
 	{ "objectwallbouncelifefactor","0.80" },
 	{ "wallbouncefueldrainmult","1.0" },
 	{ "wallbouncedestroyitemprob","0.0" },
-	{ "reporttometaserver","yes" },
-	{ "searchdomainforxpilot","no" },
-	{ "denyhosts","\0" },
 	{ "limitedvisibility","no" },
 	{ "minvisibilitydistance","0.0" },
 	{ "maxvisibilitydistance","0.0" },
@@ -152,7 +143,6 @@ charlie                  default_settings[258] = {
 	{ "treasurecollisionmaykill","no" },
 	{ "wreckagecollisionmaykill","no" },
 	{ "asteroidcollisionmaykill","yes" },
-	{ "ignore20maxfps","yes" },
 	{ "oneplayeronly","no" },
 	{ "timing","no" },
 	{ "edgewrap","no" },
@@ -167,8 +157,6 @@ charlie                  default_settings[258] = {
 	{ "wormholevisible","yes" },
 	{ "itemconcentratorvisible","yes" },
 	{ "wormtime","0" },
-	{ "defaultsfilename","\0"},
-	{ "scoretablefilename","\0"},
 	{ "framespersecond","14" },
 	{ "allowsmartmissiles","yes" },
 	{ "allowheatseekers","yes" },
@@ -306,22 +294,16 @@ charlie                  default_settings[258] = {
 	{ "rounddelay","0" },
 	{ "maxroundtime","0" },
 	{ "roundstoplay","0" },
-	{ "analyticalcollisiondetection", "yes" },
-	{ "plockserver","no" },
-	{ "timerresolution","0" },
-	{ "password","\0" },
-	{ "clientportstart","0" },
-	{ "clientportend","0" }
+	{ "analyticalcollisiondetection", "yes" }
 };
 
 /* JLM Reorganized for new options */
-int                      numprefs = 259;
-prefs_t                  prefs[259] = {
+int                      numprefs = 242;
+prefs_t                  prefs[242] = {
 { "mapwidth"     ,"", "Width:"     ,3,MAPWIDTH, map.width_str,0,0,0,0,0 },
 { "mapheight"    ,"", "Height:"    ,3,MAPHEIGHT,map.height_str,0,1,0,0,0 },
 { "mapname"      ,"", "Name:"          ,255,STRING,map.mapName,0,2,0,0,0 },
 { "mapauthor"    ,"", "Author:"        ,255,STRING,map.mapAuthor,0,3,0,0,0 },
-{ "defaultsfilename","defaults","Defaults File:",255,STRING,map.defaultsFileName,0,5,0,0,0},
 { "oneplayeronly","", "One Player?"    ,0,YESNO   ,0,&map.onePlayerOnly,7,0,0,0},
 { "limitedlives","","Limited Lives?",0,YESNO,0,&map.limitedLives,8,0,0,0},
 { "worldlives"   ,"lives", "Lives:"    ,3,POSINT  ,map.worldLives,0,9,0,0,0},
@@ -361,10 +343,8 @@ prefs_t                  prefs[259] = {
 { "reserverobotteam","","Resrve Rob Team?",0,YESNO,0,&map.reserveRobotTeam,7,0,1,0},
 { "minrobots","","Min. Robots",19,FLOAT,map.minRobots,0,8,0,1,0},
 { "maxrobots"    ,"robots", "Max. Robots:"   ,2,POSINT  ,map.maxRobots,0,9,0,1,0},
-{ "robotfile","","Robot File:",255,STRING,map.robotFile,0,10,0,1,0},
 { "robotrealname","","RobotRealName:",255,STRING,map.robotRealName,0,11,0,1,0},
 { "robothostname","","RobotHostName:",255,STRING,map.robotHostName,0,12,0,1,0},
-{ "logrobots"  ,"", "Log Robots?",0,YESNO,0,&map.logRobots,13,0,1,0},
 { "shotswallbounce","","Shots Bounce?",0,YESNO,0,&map.shotsWallBounce,0,1,1,0},
 { "ballswallbounce","","Balls Bounce?",0,YESNO,0,&map.ballsWallBounce,1,1,1,0},
 { "mineswallbounce","","Mines Bounce?",0,YESNO,0,&map.minesWallBounce,2,1,1,0},
@@ -461,33 +441,20 @@ prefs_t                  prefs[259] = {
 { "laserisstungun","stungun","Laser Stun Gun?",0,YESNO,0,&map.laserIsStunGun,13,2,3,0},
 
 { "maxroundtime","","MaxRoundTime:",19,POSINT,map.maxRoundTime,0,0,0,4,0},
-{ "gameduration","","Game Duration:",6,POSINT,map.gameDuration,0,1,0,4,0},
+{ "gameduration","","Game Duration:",19,POSFLOAT,map.gameDuration,0,1,0,4,0},
 { "rounddelay","","Round Delay:",19,POSINT,map.roundDelay,0,2,0,4,0},
 { "roundstoplay","","Rounds2Play:",19,POSINT,map.roundsToPlay,0,3,0,4,0},
 { "reset","","World Reset?",0,YESNO,0,&map.reset,5,0,4,0},
-{ "timing"     ,"race", "Race-Timing?"      ,0,YESNO   ,0,&map.timing,7,0,4,0},
-{ "checkpointradius","","Checkpoint Rad:",19,POSFLOAT,map.checkpointRadius,0,8,0,4,0},
-{ "racelaps","","Race Laps:",6,POSINT,map.raceLaps,0,9,0,4,0},
-{ "analyticalcollisiondetection","acd","Analic.Col.Det",0,YESNO,0,&map.analyticalCollisionDetection,11,0,4,0},
-{ "usewreckage","","Use Wreckage?",6,YESNO,0,&map.useWreckage,12,0,4,0},
-{ "itemconcentratorradius","itemconcentratorrange","Item Con Radius:",19,POSFLOAT,map.itemConcentratorRadius,0,13,0,4,0},
-{ "clientportstart","","ClientPortStart:",19,INT,map.clientPortStart,0,0,1,4,0},
-{ "contactport","port","Contact Port:",19,INT,map.contactPort,0,1,1,4,0},
-{ "searchdomainforxpilot","","SrchDmnForXPilot?",0,YESNO,0,&map.searchDomainForXPilot,2,1,4,0},
-{ "serverhost","","Server Host:",255,STRING,map.serverHost,0,3,1,4,0},
-{ "reporttometaserver","reportmeta","Report to Meta?",0,YESNO,0,&map.reportToMetaServer,4,1,4,0},
-{ "resetonhuman","humanreset","ResetOnHuman?",0,YESNO,0,&map.resetOnHuman,7,1,4,0},
-{ "noquit","","No Quit?",0,YESNO,0,&map.noQuit,8,1,4,0},
-{ "idlerun","rawmode","Idle Run?",0,YESNO,0,&map.idleRun,9,1,4,0},
-{ "clientportend","","ClientPortEnd:",19,INT,map.clientPortEnd,0,0,2,4,0},
-{ "denyhosts","","Deny Hosts:",255,STRING,map.denyHosts,0,2,2,4,0},
-{ "plockserver","","pLockServer?",0,YESNO,0,&map.pLockServer,4,2,4,0},
-{ "lockotherteam","","Lock Other Team?",0,YESNO,0,&map.lockOtherTeam,5,2,4,0},
-{ "allowviewing","","Allow Viewing?",0,YESNO,0,&map.allowViewing,6,2,4,0},
-{ "ignore20maxfps","","Ignore FPS20",0,YESNO,0,&map.ignore20MaxFPS,7,2,4,0},
-{ "framespersecond","FPS","Frames/Second:",6,POSINT,map.framesPerSecond,0,8,2,4,0},
-{ "timerresolution","","Timer Resolution:",6,POSINT,map.timerResolution,0,10,2,4,0},
-{ "password","","Password:",255,STRING,map.password,0,13,2,4,0},
+{ "resetonhuman","humanreset","ResetOnHuman?",0,YESNO,0,&map.resetOnHuman,6,0,4,0},
+{ "timing"     ,"race", "Race-Timing?"      ,0,YESNO   ,0,&map.timing,0,1,4,0},
+{ "checkpointradius","","Checkpoint Rad:",19,POSFLOAT,map.checkpointRadius,0,1,1,4,0},
+{ "racelaps","","Race Laps:",6,POSINT,map.raceLaps,0,2,1,4,0},
+{ "itemconcentratorradius","itemconcentratorrange","Item Con Radius:",19,POSFLOAT,map.itemConcentratorRadius,0,4,1,4,0},
+{ "analyticalcollisiondetection","acd","Analic.Col.Det",0,YESNO,0,&map.analyticalCollisionDetection,0,2,4,0},
+{ "usewreckage","","Use Wreckage?",6,YESNO,0,&map.useWreckage,2,2,4,0},
+{ "lockotherteam","","Lock Other Team?",0,YESNO,0,&map.lockOtherTeam,3,2,4,0},
+{ "allowviewing","","Allow Viewing?",0,YESNO,0,&map.allowViewing,4,2,4,0},
+{ "framespersecond","FPS","Frames/Second:",6,POSINT,map.framesPerSecond,0,6,2,4,0},
 
 { "initialfuel","","Initial Fuel:",19,POSFLOAT,map.initialFuel,0,0,0,5,0},
 { "initialtanks","","Initial Tanks:",19,POSFLOAT,map.initialTanks,0,1,0,5,0},
@@ -581,9 +548,8 @@ prefs_t                  prefs[259] = {
 { "shovekillscoremult","","ShveKillScoreMlt:",19,POSFLOAT,map.shoveKillScoreMult,0,10,0,8,0},
 { "crashscoremult","","CrashScoreMlt:",19,POSFLOAT,map.crashScoreMult,0,11,0,8,0},
 { "minescoremult","","MineScoreMlt:",19,POSFLOAT,map.mineScoreMult,0,12,0,8,0},
-{ "scoretablefilename","scoretable","Score File:",255,STRING,map.scoreTableFileName,0,0,1,8,0},
-{ "tankscoredecrement","","Tank Decrement:",6,INT,map.tankScoreDecrement,0,3,1,8,0},
-{ "asteroidscoring","","Asteroid Scoring?",0,YESNO,0,&map.asteroidScoring,5,1,8,0},
+{ "tankscoredecrement","","Tank Decrement:",6,INT,map.tankScoreDecrement,0,0,1,8,0},
+{ "asteroidscoring","","Asteroid Scoring?",0,YESNO,0,&map.asteroidScoring,2,1,8,0},
 
 { "mapdata","",NULL,0,MAPDATA,NULL,0,0,0,0,0 }
 };
@@ -631,7 +597,7 @@ int main(int argc, char *argv[])
       
    mapwin = T_MakeWindow(50, (int)((root_height-mapwin_height)/2),
         mapwin_width, mapwin_height, "white","black");
-   T_SetWindowName(mapwin, "XMapEdit", "XMapEdit");
+   T_SetWindowName(mapwin, "XP-MapEdit", "XP-MapEdit");
    XSelectInput( display, mapwin, ExposureMask | ButtonPressMask |
         KeyPressMask | StructureNotifyMask | ButtonReleaseMask |
         PointerMotionMask );
