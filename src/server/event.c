@@ -1,4 +1,4 @@
-/* $Id: event.c,v 5.10 2002/01/17 18:15:41 bertg Exp $
+/* $Id: event.c,v 5.11 2002/03/05 22:49:32 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -865,7 +865,7 @@ int Handle_keyboard(int ind)
 			 * tractor beams.  Other items are allowed (esp.
 			 * cloaking).
 			 */
-			pl->used &= ~USED_KILL;
+			Player_used_kill(ind);
 			if (BIT(pl->have, HAS_SHIELD))
 			    SET_BIT(pl->used, HAS_SHIELD);
 		    } else if (pl->count <= 0) {

@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.23 2001/12/07 11:47:47 bertg Exp $
+/* $Id: player.c,v 5.24 2002/03/05 22:49:32 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -193,7 +193,7 @@ void Go_home(int ind)
     pl->turnacc = pl->turnvel = 0.0;
     memset(pl->last_keyv, 0, sizeof(pl->last_keyv));
     memset(pl->prev_keyv, 0, sizeof(pl->prev_keyv));
-    pl->used &= ~USED_KILL;
+    Player_used_kill(ind);
 
     if (playerStartsShielded != 0) {
 	SET_BIT(pl->used, HAS_SHIELD);
@@ -311,6 +311,16 @@ void Player_hit_armor(int ind)
 
     if (--pl->item[ITEM_ARMOR] <= 0)
 	CLR_BIT(pl->have, HAS_ARMOR);
+}
+
+void Player_used_kill(int ind)
+{
+    player		*pl = Players[ind];
+
+    pl->used &= ~USED_KILL;
+    if (!BIT(DEF_HAVE, HAS_SHIELD)) {
+	CLR_BIT(pl->have, HAS_SHIELD);
+    }
 }
 
 /*
