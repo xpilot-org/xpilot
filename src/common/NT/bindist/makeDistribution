@@ -1,5 +1,5 @@
 #!/bin/bash
-# $Id: makeDistribution,v 5.10 2002/06/15 18:16:31 dik Exp $
+# $Id: makeDistribution,v 5.11 2002/06/15 21:28:02 dik Exp $
 # makeDistribution - a script to move things to a directory to make the build script
 #                    and then call makensis to build a Windows binary distribution for
 #                    XPilot, a multiplayer gravity war game.  
@@ -285,7 +285,7 @@ cp -p Release/ServerOpts.txt $XDIR/doc
 
 cd $BASE/src/common/NT/bindist
 #cp -p XPilot.nsi 		$XDIR		# don't install the NSI, but we use it there.
-sed "s/\[RELEASE\]/XPilot$TITLE/g" <XPilot.nsi >$XDIR/XPilot.nsi
+sed "s/\[RELEASE\]/$TITLE/g" <XPilot.nsi >$XDIR/XPilot.nsi
 cp -p xp_off.bmp 		$XDIR		# nsi helper bitmap
 cp -p xp_on.bmp 		$XDIR		# nsi helper bitmap
 cp -p READMEbin.txt		$XDIR/README.txt
