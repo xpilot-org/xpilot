@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.1 2001/04/02 16:30:30 bertg Exp $
+/* $Id: server.c,v 1.1.1.4 2001/04/02 17:48:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -75,7 +75,7 @@ char server_version[] = VERSION;
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.1 2001/04/02 16:30:30 bertg Exp $";
+    "@(#)$Id: server.c,v 1.1.1.4 2001/04/02 17:48:27 bertg Exp $";
 #endif
 
 /*
@@ -83,11 +83,20 @@ static char sourceid[] =
  */
 int			NumPlayers = 0;
 int			NumObjs = 0;
+int			NumPulses = 0;
+int			NumEcms = 0;
+int			NumTransporters = 0;
 player			**Players;
+int			obj_1;
 object			*Obj[MAX_TOTAL_SHOTS];
+pulse_t			*Pulses[MAX_TOTAL_PULSES];
+ecm_t			*Ecms[MAX_TOTAL_ECMS];
+trans_t			*Transporters[MAX_TOTAL_TRANSPORTERS];
+int			GetInd_1;
 int			GetInd[NUM_IDS+1];
-server			Server;
-int			ShutdownServer = -1, ShutdownDelay = 1000;
+server_t		Server;
+int			ShutdownServer = -1;
+int			ShutdownDelay = 1000;
 char			ShutdownReason[MAX_CHARS];
 int 			framesPerSecond = 18;
 long			main_loops = 0;		/* needed in events.c */
@@ -110,6 +119,8 @@ static void Handle_signal(int sig_no);
 
 int main(int argc, char **argv)
 {
+    int			timer_tick_rate;
+
 
     /*
      * Make output always linebuffered.  By default pipes
@@ -133,7 +144,12 @@ int main(int argc, char **argv)
     init_error(argv[0]);
     srand(time((time_t *)0) * Get_process_id());
     Check_server_versions();
-    Parser(argc, argv);
+    if (!Parser(argc, argv))
+#ifndef	_WINDOWS
+		exit(0);
+#else
+		return(0);
+#endif
     plock_server(pLockServer);           /* Lock the server into memory */
     Make_table();			/* Make trigonometric tables */
     Compute_gravity();
@@ -159,9 +175,9 @@ int main(int argc, char **argv)
     /*
      * Get server's official name.
      */
-    GetLocalHostName(Server.host, sizeof Server.host);
+    GetLocalHostName(Server.host, sizeof Server.host, (reportToMetaServer != 0));
 
-    Get_login_name(Server.name, sizeof Server.name);
+    Get_login_name(Server.owner, sizeof Server.owner);
 
     /*
      * Log, if enabled.
@@ -197,11 +213,17 @@ int main(int argc, char **argv)
     xpprintf("%s Server runs at %d frames per second\n", showtime(), framesPerSecond);
 #endif
 
+    if (timerResolution > 0) {
+	timer_tick_rate = timerResolution;
+    }
+    else {
+	timer_tick_rate = FPS;
+    }
 #ifdef	_WINDOWS
     /* Windows returns here, we let the worker thread call sched() */
-    install_timer_tick(ServerThreadTimerProc, FPS);
+    install_timer_tick(ServerThreadTimerProc, timer_tick_rate);
 #else
-    install_timer_tick(Main_loop, FPS);
+    install_timer_tick(Main_loop, timer_tick_rate);
 
     sched();
     xpprintf("sched returned!?");
@@ -384,7 +406,7 @@ int Pick_team(int pick_for_type)
 	    playing_teams++;
 	}
 	if (IS_HUMAN_PTR(pl) || IS_ROBOT_PTR(pl)) {
-	    team_score[i] += pl->score;
+	    team_score[pl->team] += pl->score;
 	}
     }
     if (playing_teams <= 1) {
@@ -396,6 +418,7 @@ int Pick_team(int pick_for_type)
     } else {
 	least_players = NumPlayers;
 	for (i = 0; i < MAX_TEAMS; i++) {
+	    /* We fill teams with players first. */
 	    if (playing[i] > 0 && free_bases[i] > 0) {
 		if (playing[i] < least_players) {
 		    least_players = playing[i];
@@ -494,7 +517,7 @@ void Server_info(char *str, unsigned max_size)
     }
     for (i=0; i<NumPlayers; i++) {
 	pl = Players[i];
-	if (BIT(pl->mode, LIMITED_LIVES)) {
+	if (BIT(World.rules->mode, LIMITED_LIVES)) {
 	    ratio = (DFLOAT) pl->score;
 	} else {
 	    ratio = (DFLOAT) pl->score / (pl->life + 1);
@@ -595,13 +618,13 @@ void Log_game(const char *heading)
 
     sprintf(str,"%-50.50s\t%10.10s@%-15.15s\tWorld: %-25.25s\t%10.10s\n",
 	    timenow,
-	    Server.name,
+	    Server.owner,
 	    Server.host,
 	    World.name,
 	    heading);
 
-    if ((fp = fopen(LOGFILE, "a")) == NULL) {	/* Couldn't open file */
-	error("Couldn't open log file, contact " LOCALGURU "");
+    if ((fp = fopen(Conf_logfile(), "a")) == NULL) {	/* Couldn't open file */
+	error("Couldn't open log file, contact %s", Conf_localguru());
 	return;
     }
 
@@ -706,12 +729,14 @@ void Game_Over(void)
  */
 static void Check_server_versions(void)
 {
-    extern char		cmdline_version[],
+    extern char		cannon_version[],
+			cmdline_version[],
 			collision_version[],
 			error_version[],
 			event_version[],
 			frame_version[],
 			id_version[],
+			item_version[],
 			map_version[],
 			math_version[],
 			metaserver_version[],
@@ -727,18 +752,22 @@ static void Check_server_versions(void)
 			server_version[],
 			socklib_version[],
 			sched_version[],
+			ship_version[],
+			shot_version[],
 			update_version[],
 			walls_version[];
     static struct file_version {
 	char		filename[16];
 	char		*versionstr;
     } file_versions[] = {
+	{ "cannon", cannon_version },
 	{ "cmdline", cmdline_version },
 	{ "collision", collision_version },
 	{ "error", error_version },
 	{ "event", event_version },
 	{ "frame", frame_version },
 	{ "id", id_version },
+	{ "item", item_version },
 	{ "map", map_version },
 	{ "math", math_version },
 	{ "metaserver", metaserver_version },
@@ -754,6 +783,8 @@ static void Check_server_versions(void)
 	{ "server", server_version },
 	{ "socklib", socklib_version },
 	{ "sched", sched_version },
+	{ "ship", ship_version },
+	{ "shot", shot_version },
 	{ "update", update_version },
 	{ "walls", walls_version },
     };

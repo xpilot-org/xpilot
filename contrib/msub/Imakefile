@@ -1,6 +1,9 @@
-/* $Id: Imakefile,v 1.1 2001/04/02 16:26:38 bertg Exp $ */
+/* $Id: Imakefile,v 1.1.1.2 2001/04/02 16:55:10 bertg Exp $ */
 
-/* Some systems _still_ hasn't defined NullParameter... *sigh* */
+/* need config to compile msub.c. */
+#include "Local.config"
+
+/* Some systems _still_ don't define NullParameter... *sigh* */
 #ifndef NullParameter
 #define NullParameter
 #endif

@@ -1,4 +1,4 @@
-/* $Id: datagram.c,v 1.1 2001/04/02 17:24:39 bertg Exp $
+/* $Id: datagram.c,v 1.1.1.1 2001/04/02 17:24:39 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -51,7 +51,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: datagram.c,v 1.1 2001/04/02 17:24:39 bertg Exp $";
+    "@(#)$Id: datagram.c,v 1.1.1.1 2001/04/02 17:24:39 bertg Exp $";
 #endif
 
 

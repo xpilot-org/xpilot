@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 1.1 2001/04/02 16:28:59 bertg Exp $
+/* $Id: paint.c,v 1.1.1.4 2001/04/02 17:46:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -122,12 +122,18 @@ Colormap	colormap;	/* Private colormap */
 int	maxColors;		/* Max. number of colors to use */
 bool	gotFocus;
 bool	players_exposed;
-short	view_width, view_height;	/* Visible area according to server */
-u_byte	spark_rand;		/* Sparkling effect */
+short	view_width;		/* Width of visible area according to server */
+short	view_height;		/* Height of visible area according to server */
+int	real_view_width;	/* Width of map area displayed. */
+int	real_view_height;	/* Height of map area displayed. */
+int	view_x_offset;		/* Offset of view_width wrt. real_view_width */
+int	view_y_offset;		/* Offset of view_height wrt. real_view_height */
+
 int	titleFlip;		/* Do special title bar flipping? */
 int	shieldDrawMode = -1;	/* Either LineOnOffDash or LineSolid */
 char	modBankStr[NUM_MODBANKS][MAX_CHARS];	/* modifier banks */
 char	*texturePath = NULL;		/* Path list of texture directories */
+bool	useErase;		/* use Erase hack for slow X */
 
 int		maxKeyDefs;
 keydefs_t	*keyDefs = NULL;
@@ -201,7 +207,8 @@ void Paint_frame(void)
      * Do we really need to draw all this if the player is damaged?
      */
     if (damaged <= 0) {
-	if (prev_prev_damaged) {
+	if (prev_damaged || prev_prev_damaged) {
+	    /* clean up ecm damage */
 	    SET_FG(colors[BLACK].pixel);
 	    XFillRectangle(dpy, draw, gc, 0, 0, draw_width, draw_height);
 	}
@@ -275,7 +282,7 @@ void Paint_frame(void)
 		      0, 0, 256, RadarHeight, 0, 0);
 #else
 	    WinXBltPixToWin(p_radar, radar, 
-			  0, 0, 256, RadarHeight, 0, 0);
+			    0, 0, 256, RadarHeight, 0, 0);
 #endif
 	} else {
 	    int x, y, w, h;
@@ -311,6 +318,7 @@ void Paint_frame(void)
     else if (radar_exposures > 2) {
 	Paint_world_radar();
     }
+
 #ifndef _WINDOWS
     if (dbuf_state->type == PIXMAP_COPY) {
 	XCopyArea(dpy, p_draw, draw, gc,
@@ -324,24 +332,24 @@ void Paint_frame(void)
 	XSetPlaneMask(dpy, messageGC, dbuf_state->drawing_planes);
     }
 #endif
+
     if (!damaged) {
 	/* Prepare invisible buffer for next frame by clearing. */
-#if ERASE
-	Erase_end();
-#else
-	/* DBE's XdbeBackground switch option is probably faster than
-	   XFillRectangle */
-#ifdef DBE
-	if (dbuf_state->type != MULTIBUFFER) {
-#endif
-	SET_FG(colors[BLACK].pixel);
-#ifndef	_WINDOWS
-	XFillRectangle(dpy, p_draw, gc, 0, 0, draw_width, draw_height);
-#endif
-#ifdef DBE
+	if (useErase) {
+	    Erase_end();
 	}
+	else {
+	    /*
+	     * DBE's XdbeBackground switch option is
+	     * probably faster than XFillRectangle.
+	     */
+#ifndef	_WINDOWS
+	    if (dbuf_state->multibuffer_type != MULTIBUFFER_DBE) {
+		SET_FG(colors[BLACK].pixel);
+		XFillRectangle(dpy, p_draw, gc, 0, 0, draw_width, draw_height);
+	    }
 #endif
-#endif
+	}
     }
 
 #ifndef	_WINDOWS

@@ -1,4 +1,4 @@
-/* $Id: portability.c,v 1.1 2001/04/02 16:28:19 bertg Exp $
+/* $Id: portability.c,v 1.1.1.2 2001/04/02 17:24:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -111,4 +111,13 @@ int sigprocmask(int how, const sigset_t *set, sigset_t *oset)
     return 0;
 }
 #endif	/* sony_news */
+
+void move_memory(void *dst, void *src, size_t len)
+{
+#if defined(__hpux) || defined(VMS) || defined(__apollo) || defined(SVR4) || defined(_SEQUENT_) || defined(SYSV) || defined(_WINDOWS)
+        memmove(dst, src, len);
+#else
+        bcopy(src, dst, len);
+#endif
+}
 

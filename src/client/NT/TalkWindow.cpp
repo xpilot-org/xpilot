@@ -1,4 +1,4 @@
-/* $Id: TalkWindow.cpp,v 1.1 2001/04/02 16:29:48 bertg Exp $
+/* $Id: TalkWindow.cpp,v 1.1.1.1 2001/04/02 16:29:48 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *

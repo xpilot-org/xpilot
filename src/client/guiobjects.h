@@ -1,4 +1,4 @@
-/* $Id: guiobjects.h,v 1.1 2001/04/02 17:25:26 bertg Exp $
+/* $Id: guiobjects.h,v 1.1.1.2 2001/04/02 17:47:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *

@@ -1,4 +1,4 @@
-/* $Id: welcome.c,v 1.1 2001/04/02 17:24:36 bertg Exp $
+/* $Id: welcome.c,v 1.1.1.2 2001/04/02 17:46:34 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -61,7 +61,7 @@ char welcome_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: welcome.c,v 1.1 2001/04/02 17:24:36 bertg Exp $";
+    "@(#)$Id: welcome.c,v 1.1.1.2 2001/04/02 17:46:34 bertg Exp $";
 #endif
 
 
@@ -962,8 +962,10 @@ static int Get_meta_data(void)
 		    /* we've read n new bytes. */
 		    md[i].end += n;
 		    /* process data for as far as we have lines ending in '\n'. */
-		    while ((newline = memchr(md[i].ptr, '\n',
-					     md[i].end - md[i].ptr)) != NULL) {
+		    while ((newline = (char *) memchr(md[i].ptr, '\n',
+						      md[i].end - md[i].ptr))
+			      != NULL) {
+
 			*newline = '\0';
 			if (newline > md[i].ptr && newline[-1] == '\r') {
 			    newline[-1] = '\0';

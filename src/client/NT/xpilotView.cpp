@@ -1,4 +1,4 @@
-/* $Id: xpilotView.cpp,v 1.1 2001/04/02 16:29:27 bertg Exp $
+/* $Id: xpilotView.cpp,v 1.1.1.1 2001/04/02 16:29:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -27,7 +27,7 @@
 *																			*
 *  XPilot.exe uses the standard MFC doc/view model in an SDI format.		*
 *  The view (and this file) are the primary interface into the XPilot code.	*
-*  $Id: xpilotView.cpp,v 1.1 2001/04/02 16:29:27 bertg Exp $					*
+*  $Id: xpilotView.cpp,v 1.1.1.1 2001/04/02 16:29:27 bertg Exp $					*
 \***************************************************************************/
 
 #include "stdafx.h"

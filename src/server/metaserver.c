@@ -1,4 +1,4 @@
-/* $Id: metaserver.c,v 1.1 2001/04/02 16:30:58 bertg Exp $
+/* $Id: metaserver.c,v 1.1.1.3 2001/04/02 17:49:01 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -64,7 +64,7 @@ char metaserver_version[] = VERSION;
 
 #ifndef	lint
 char sourceid[] =
-    "@(#)$Id: metaserver.c,v 1.1 2001/04/02 16:30:58 bertg Exp $";
+    "@(#)$Id: metaserver.c,v 1.1.1.3 2001/04/02 17:49:01 bertg Exp $";
 #endif
 
 struct MetaServer {
@@ -87,7 +87,6 @@ static char	msg[MSG_LEN];
 
 extern int	NumPlayers, NumRobots, NumPseudoPlayers, NumQueuedPlayers;
 extern int	login_in_progress;
-extern int	game_lock;
 extern time_t	serverTime;
 
 void Meta_send(char *mesg, int len)
@@ -138,7 +137,7 @@ void Meta_init(int fd)
     }
 
 #ifndef SILENT
-    xpprintf("%s Locating Meta... ", showtime()); fflush(stdout);
+    xpprintf("%s Locating Internet Meta server... ", showtime()); fflush(stdout);
 #endif
     for (i = 0; i < NELEM(meta_servers); i++) {
 	addr = GetAddrByName(meta_servers[i].name);
@@ -237,7 +236,7 @@ void Meta_update(int change)
 	if (j) { freebases[j-1] = '\0'; }
     }
     else {
-	sprintf(freebases, "=%d", World.NumBases - num_active_players);
+	sprintf(freebases, "=%d", World.NumBases - num_active_players - login_in_progress);
     }
 
     sprintf(string,

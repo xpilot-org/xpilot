@@ -1,4 +1,4 @@
-/* $Id: winSvrThread.h,v 1.1 2001/04/02 16:31:11 bertg Exp $
+/* $Id: winSvrThread.h,v 1.1.1.1 2001/04/02 16:31:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -25,7 +25,7 @@
 /***************************************************************************\
 *  winSvrThread.h - The worker thread for the XPilot server on NT			*
 *																			*
-*  $Id: winSvrThread.h,v 1.1 2001/04/02 16:31:11 bertg Exp $					*
+*  $Id: winSvrThread.h,v 1.1.1.1 2001/04/02 16:31:11 bertg Exp $					*
 \***************************************************************************/
 #ifndef	_WINSVRTHREAD_H_
 #define	_WINSVRTHREAD_H_

@@ -1,4 +1,4 @@
-/* $Id: xeventhandlers.c,v 1.1 2001/04/02 17:24:42 bertg Exp $
+/* $Id: xeventhandlers.c,v 1.1.1.2 2001/04/02 17:46:41 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -182,7 +182,8 @@ static void Selection_send(const XSelectionRequestEvent *rq)
     } 
     else if (rq->target == XA_STRING) {
 	XChangeProperty(dpy, rq->requestor, rq->property,
-	    rq->target, 8, PropModeReplace, selection.txt, selection.len);
+			rq->target, 8, PropModeReplace,
+			(unsigned char *) selection.txt, selection.len);
 	ev.xselection.property = rq->property;
     }
     XSendEvent(dpy, rq->requestor, False, 0, &ev);
