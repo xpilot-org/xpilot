@@ -1,4 +1,4 @@
-/* $Id: netserver.h,v 5.4 2001/05/24 11:26:44 bertg Exp $
+/* $Id: netserver.h,v 5.5 2001/05/24 22:41:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -114,7 +114,7 @@ static int Compress_map(unsigned char *map, int size);
 static int Init_setup(void);
 static int Handle_listening(int ind);
 static int Handle_setup(int ind);
-static int Handle_login(int ind);
+static int Handle_login(int ind, char *errmsg, int errsize);
 static void Handle_input(int fd, void *arg);
 
 

@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.11 2001/05/20 10:59:18 bertg Exp $
+/* $Id: cmdline.c,v 5.12 2001/05/24 22:41:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -3223,7 +3223,8 @@ int Parser(int argc, char **argv)
     if (!(fname = getOption("mapData"))) {
 	if ((fname = getOption("mapFileName")) != NULL) {
 	    if (strcasecmp(fname, "wild") && !parseMapFile(fname)) {
-		xpprintf("Unable to read %s, trying to open %s\n", fname, Conf_default_map());
+		xpprintf("Unable to read %s, trying to open %s\n",
+			fname, Conf_default_map());
 		if (!parseMapFile(Conf_default_map()))
 		    xpprintf("Unable to read %s\n", Conf_default_map());
 	    }

@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.9 2001/05/24 11:26:37 bertg Exp $
+/* $Id: netserver.c,v 5.10 2001/05/24 22:41:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -955,7 +955,7 @@ static int Handle_setup(int ind)
  * and if this succeeds update the player information
  * to all connected players.
  */
-static int Handle_login(int ind)
+static int Handle_login(int ind, char *errmsg, int errsize)
 {
     connection_t	*connp = &Conn[ind];
     player		*pl;
@@ -966,7 +966,8 @@ static int Handle_login(int ind)
 
     if (NumPlayers - NumPseudoPlayers >= World.NumBases) {
 	errno = 0;
-	error("Not enough bases for players");
+	strlcpy(errmsg, "Not enough bases for players", errsize);
+	error("%s", errmsg);
 	return -1;
     }
     if (BIT(World.rules->mode, TEAM_PLAY)) {
@@ -990,7 +991,8 @@ static int Handle_login(int ind)
 	    if (connp->team == TEAM_NOT_SET ||
 		(connp->team == robotTeam && reserveRobotTeam)) {
 		errno = 0;
-		error("Can't pick team");
+		strlcpy(errmsg, "Can't pick team", errsize);
+		error("%s", errmsg);
 		return -1;
 	    }
 	}
@@ -1001,10 +1003,12 @@ static int Handle_login(int ind)
 	if (strcasecmp(Players[i]->name, connp->nick) == 0) {
 	    errno = 0;
 	    error("Name already in use %s", connp->nick);
+	    strlcpy(errmsg, "Name already in use", errsize);
 	    return -1;
 	}
     }
-    if (!Init_player(NumPlayers, connp->ship)) {
+    if (Init_player(NumPlayers, connp->ship) <= 0) {
+	strlcpy(errmsg, "Init_player failed: no free ID", errsize);
 	return -1;
     }
     pl = Players[NumPlayers];
@@ -1033,7 +1037,8 @@ static int Handle_login(int ind)
     Conn_set_state(connp, CONN_READY, CONN_PLAYING);
 
     if (Send_reply(ind, PKT_PLAY, PKT_SUCCESS) <= 0) {
-	error("Cannot send play reply");
+	strlcpy(errmsg, "Cannot send play reply", errsize);
+	error("%s", errmsg);
 	return -1;
     }
 
@@ -2091,6 +2096,7 @@ static int Receive_play(int ind)
     connection_t	*connp = &Conn[ind];
     unsigned char	ch;
     int			n;
+    char		errmsg[MAX_CHARS];
 
     if ((n = Packet_scanf(&connp->r, "%c", &ch)) != 1) {
 	errno = 0;
@@ -2121,8 +2127,9 @@ static int Receive_play(int ind)
 	return 0;
     }
     Sockbuf_clear(&connp->w);
-    if (Handle_login(ind) == -1) {
-	Destroy_connection(ind, "login failed");
+    strlcpy(errmsg, "login failed", sizeof(errmsg));
+    if (Handle_login(ind, errmsg, sizeof(errmsg)) == -1) {
+	Destroy_connection(ind, errmsg);
 	return -1;
     }
 
