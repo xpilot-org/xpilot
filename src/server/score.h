@@ -1,4 +1,4 @@
-/* $Id: score.h,v 5.3 2001/11/28 17:23:50 kimiko Exp $
+/* $Id: score.h,v 5.4 2002/01/21 22:04:03 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -47,7 +47,6 @@
 
 #define CANNON_SCORE	    	-1436
 #define WALL_SCORE	    	2000
-#define ASTEROID_SCORE		-9116
 
 #define RATE_SIZE	    	20
 #define RATE_RANGE	    	1024

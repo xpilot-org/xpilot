@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.24 2001/11/29 14:48:12 bertg Exp $
+/* $Id: walls.c,v 5.25 2002/01/21 22:04:04 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1551,7 +1551,6 @@ static void Cannon_dies(move_state_t *ms)
     cannon_t           *cannon = World.cannon + ms->cannon;
     int			x = (int)cannon->pix_pos.x;
     int			y = (int)cannon->pix_pos.y;
-    DFLOAT		sc;
     int			killer = -1;
     player		*pl = NULL;
 
@@ -1602,13 +1601,18 @@ static void Cannon_dies(move_state_t *ms)
 	killer = GetInd[pl->id];
     }
     if (pl) {
-	sc = Rate(pl->score, CANNON_SCORE) / 4;
-	if (BIT(World.rules->mode, TEAM_PLAY)
-	    && pl->team == cannon->team) {
-	    TEAM_SCORE(cannon->team, sc);
-	    sc = -sc;
+	if (cannonPoints > 0) {
+	    if (BIT(World.rules->mode, TEAM_PLAY)
+		&& teamCannons) {
+		TEAM_SCORE(cannon->team, -cannonPoints);
+	    }
+	    if (pl->score <= cannonMaxScore
+		&& !(BIT(World.rules->mode, TEAM_PLAY)
+		     && pl->team == cannon->team)) {
+		SCORE(killer, cannonPoints, cannon->blk_pos.x,
+					    cannon->blk_pos.y, "");
+	    }
 	}
-	SCORE(killer, sc, cannon->blk_pos.x, cannon->blk_pos.y, "");
     }
 }
 

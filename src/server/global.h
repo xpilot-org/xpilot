@@ -1,4 +1,4 @@
-/* $Id: global.h,v 5.26 2001/12/11 12:45:13 bertg Exp $
+/* $Id: global.h,v 5.27 2002/01/21 22:04:03 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -196,7 +196,10 @@ extern DFLOAT		explosionKillScoreMult;
 extern DFLOAT		shoveKillScoreMult;
 extern DFLOAT		crashScoreMult;
 extern DFLOAT		mineScoreMult;
-extern bool		asteroidScoring;
+extern DFLOAT		asteroidPoints;
+extern DFLOAT		cannonPoints;
+extern DFLOAT		asteroidMaxScore;
+extern DFLOAT		cannonMaxScore;
 
 extern DFLOAT		destroyItemInCollisionProb;
 extern bool		updateScores;

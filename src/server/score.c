@@ -1,4 +1,4 @@
-/* $Id: score.c,v 5.6 2001/11/30 17:47:44 bertg Exp $
+/* $Id: score.c,v 5.7 2002/01/21 22:04:03 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -139,8 +139,8 @@ void Score_players(int winner, DFLOAT winner_score, char *winner_msg,
 	    loser_score = -loser_score;
     }
     SCORE(winner, winner_score,
-	  OBJ_X_IN_BLOCKS(Players[winner]),
-	  OBJ_Y_IN_BLOCKS(Players[winner]),
+	  OBJ_X_IN_BLOCKS(Players[loser]),
+	  OBJ_Y_IN_BLOCKS(Players[loser]),
 	  winner_msg);
     SCORE(loser, loser_score,
 	  OBJ_X_IN_BLOCKS(Players[loser]),

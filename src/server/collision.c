@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.51 2002/01/17 18:15:41 bertg Exp $
+/* $Id: collision.c,v 5.52 2002/01/21 22:04:03 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1123,15 +1123,15 @@ static void Player_collides_with_asteroid(int ind, wireobject *ast)
     DFLOAT	v = VECTOR_LENGTH(ast->vel);
     long	tmp = (long) (2 * ast->mass * v);
     long	cost = ABS(tmp);
-    DFLOAT	sc;
 
     ast->life += ASTEROID_FUEL_HIT(ED_PL_CRASH, ast->size);
     if (ast->life < 0)
 	ast->life = 0;
-    if (ast->life == 0 && asteroidScoring) {
-	sc = Rate(pl->score, ASTEROID_SCORE);
-	SCORE(ind, sc, OBJ_X_IN_BLOCKS(ast),
-	      OBJ_Y_IN_BLOCKS(ast), "");
+    if (ast->life == 0
+	&& asteroidPoints > 0
+	&& pl->score <= asteroidMaxScore) {
+	SCORE(ind, asteroidPoints, OBJ_X_IN_BLOCKS(ast),
+				   OBJ_Y_IN_BLOCKS(ast), "");
     }
     if (BIT(pl->used, (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
 	!= (HAS_SHIELD|HAS_EMERGENCY_SHIELD)) {
@@ -1153,12 +1153,12 @@ static void Player_collides_with_asteroid(int ind, wireobject *ast)
 	      OBJ_X_IN_BLOCKS(pl),
 	      OBJ_Y_IN_BLOCKS(pl),
 	      "[Asteroid]");
-	if (IS_TANK_PTR(pl) && asteroidScoring) {
+	if (IS_TANK_PTR(pl) && asteroidPoints > 0) {
 	    int owner = GetInd[pl->lock.pl_id];
-	    sc = Rate(Players[owner]->score, ASTEROID_SCORE);
-	    SCORE(owner, sc,
-		  OBJ_X_IN_BLOCKS(ast), OBJ_Y_IN_BLOCKS(ast),
-		  "");
+	    if (Players[owner]->score <= asteroidMaxScore) {
+		SCORE(owner, asteroidPoints, OBJ_X_IN_BLOCKS(ast),
+					     OBJ_Y_IN_BLOCKS(ast), "");
+	    }
 	}
 	return;
     }
@@ -1539,7 +1539,7 @@ static void AsteroidCollision(void)
 		    ast->life = 0;
 		}
 		if (ast->life == 0) {
-		    if (asteroidScoring
+		    if (asteroidPoints > 0
 			&& (obj->id != NO_ID
 			    || (obj->type == OBJ_BALL
 				&& BALL_PTR(obj)->owner != NO_ID))) {
@@ -1547,12 +1547,12 @@ static void AsteroidCollision(void)
 					? BALL_PTR(obj)->owner
 					: obj->id);
 			int ind = GetInd[owner_id];
-			DFLOAT sc = Rate(Players[ind]->score,
-					   ASTEROID_SCORE);
-			SCORE(ind, sc,
-			      OBJ_X_IN_BLOCKS(ast),
-			      OBJ_Y_IN_BLOCKS(ast),
-			      "");
+			if (Players[ind]->score <= asteroidMaxScore) {
+			    SCORE(ind, asteroidPoints,
+				  OBJ_X_IN_BLOCKS(ast),
+				  OBJ_Y_IN_BLOCKS(ast),
+				  "");
+			}
 		    }
 
 		    /* break; */

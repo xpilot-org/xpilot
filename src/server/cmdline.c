@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.45 2001/12/10 19:13:07 bertg Exp $
+/* $Id: cmdline.c,v 5.46 2002/01/21 22:03:54 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -182,7 +182,10 @@ DFLOAT		explosionKillScoreMult;
 DFLOAT		shoveKillScoreMult;
 DFLOAT		crashScoreMult;
 DFLOAT		mineScoreMult;
-bool		asteroidScoring;
+DFLOAT		asteroidPoints;
+DFLOAT		cannonPoints;
+DFLOAT		asteroidMaxScore;
+DFLOAT		cannonMaxScore;
 
 DFLOAT 		movingItemProb;		/* Probability for moving items */
 DFLOAT		randomItemProb;		/* Probability for random-appearing items */
@@ -2164,13 +2167,43 @@ static option_desc options[] = {
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
-	"asteroidScoring",
-	"asteroidScoring",
-	"yes",
-	&asteroidScoring,
-	valBool,
+	"asteroidPoints",
+	"asteroidPoints",
+	"1.0",
+	&asteroidPoints,
+	valReal,
 	tuner_dummy,
-	"Are points awarded for shooting asteroids?\n",
+	"Points awarded for breaking an asteroid.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"cannonPoints",
+	"cannonPoints",
+	"1.0",
+	&cannonPoints,
+	valReal,
+	tuner_dummy,
+	"Points awarded for killing a cannon.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"asteroidMaxScore",
+	"asteroidMaxScore",
+	"100.0",
+	&asteroidMaxScore,
+	valReal,
+	tuner_dummy,
+	"Maximum score to receive points for breaking an asteroid.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"cannonMaxScore",
+	"cannonMaxScore",
+	"100.0",
+	&cannonMaxScore,
+	valReal,
+	tuner_dummy,
+	"Maximum score to receive points for killing a cannon.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
