@@ -1,4 +1,4 @@
-/* $Id: cannon.c,v 5.12 2001/11/29 14:48:12 bertg Exp $
+/* $Id: cannon.c,v 5.13 2001/12/11 12:45:12 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -96,6 +96,8 @@ void Cannon_throw_items(int ind)
 {
     cannon_t	*c = World.cannon + ind;
     int		i, dir;
+    object	*obj;
+    DFLOAT	velocity;
 
     for (i = 0; i < NUM_ITEMS; i++) {
 	if (i == ITEM_FUEL)
@@ -107,11 +109,8 @@ void Cannon_throw_items(int ind)
 					    - World.items[i].min_per_pack));
 	    LIMIT(amount, 0, c->item[i]);
 	    if (rfrac() < (dropItemOnKillProb * CANNON_DROP_ITEM_PROB)
-		&& NumObjs < MAX_TOTAL_SHOTS) {
-		DFLOAT velocity = rfrac() * 6;
-		object *obj;
+		&& (obj = Object_allocate()) != NULL) {
 
-		obj = Obj[NumObjs++];
 		obj->type = OBJ_ITEM;
 		obj->info = i;
 		obj->color = RED;
@@ -123,6 +122,7 @@ void Cannon_throw_items(int ind)
 		obj->id = NO_ID;
 		obj->team = TEAM_NOT_SET;
 		Object_position_init_pixels(obj, c->pix_pos.x, c->pix_pos.y);
+		velocity = rfrac() * 6;
 		obj->vel.x = tcos(dir) * velocity;
 		obj->vel.y = tsin(dir) * velocity;
 		obj->acc.x = 0;

@@ -1,4 +1,4 @@
-/* $Id: server.c,v 5.18 2001/11/30 17:56:06 bertg Exp $
+/* $Id: server.c,v 5.19 2001/12/11 12:45:13 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -81,18 +81,8 @@ char xpilots_versionid[] = "@(#)$" TITLE " $";
  * Global variables
  */
 int			NumPlayers = 0;
-int			NumObjs = 0;
-int			NumPulses = 0;
-int			NumEcms = 0;
-int			NumTransporters = 0;
 int			NumAlliances = 0;
 player			**Players;
-int			obj_1;
-object			*Obj[MAX_TOTAL_SHOTS];
-int			obj_2;
-pulse_t			*Pulses[MAX_TOTAL_PULSES];
-ecm_t			*Ecms[MAX_TOTAL_ECMS];
-trans_t			*Transporters[MAX_TOTAL_TRANSPORTERS];
 int			GetInd_1;
 int			GetInd[NUM_IDS+1];
 server_t		Server;

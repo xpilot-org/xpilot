@@ -1,4 +1,4 @@
-/* $Id: ship.c,v 5.16 2001/11/30 20:05:57 bertg Exp $
+/* $Id: ship.c,v 5.17 2001/12/11 12:45:13 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -590,11 +590,26 @@ void Make_wreckage(
 
     CLEAR_MODS(mods);
 
-    for (i = 0; i < max_wreckage && sum_mass < total_mass; i++, NumObjs++) {
+    for (i = 0; i < max_wreckage && sum_mass < total_mass; i++) {
+
 	DFLOAT		speed;
 	int		dir, radius;
 
-	wreckage = WIRE_IND(NumObjs);
+	/* Calculate mass */
+	mass = min_mass + rfrac() * (max_mass - min_mass);
+	if ( sum_mass + mass > total_mass ) {
+	    mass = total_mass - sum_mass;
+	}
+	if (mass < min_mass) {
+	    /* not enough mass available. */
+	    break;
+	}
+
+	/* Allocate object */
+	if ((wreckage = WIRE_PTR(Object_allocate())) == NULL) {
+	    break;
+	}
+
 	wreckage->color = color;
 	wreckage->id = id;
 	wreckage->team = team;
@@ -614,14 +629,8 @@ void Make_wreckage(
 	wreckage->acc.y = 0;
 
 	/* Mass */
-	mass = min_mass + rfrac() * (max_mass - min_mass);
-	if ( sum_mass + mass > total_mass )
-	    mass = total_mass - sum_mass;
 	wreckage->mass = mass;
 	sum_mass += mass;
-	if (mass < min_mass) {
-	    break;
-	}
 
 	/* Lifespan  */
 	life = (int)(min_life + rfrac() * (max_life - min_life) + 1);

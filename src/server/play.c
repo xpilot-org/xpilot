@@ -1,4 +1,4 @@
-/* $Id: play.c,v 5.9 2001/11/29 14:48:12 bertg Exp $
+/* $Id: play.c,v 5.10 2001/12/11 12:45:13 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -200,11 +200,14 @@ void Make_debris(
     if (num_debris > MAX_TOTAL_SHOTS - NumObjs) {
 	num_debris = MAX_TOTAL_SHOTS - NumObjs;
     }
-    for (i = 0; i < num_debris; i++, NumObjs++) {
+    for (i = 0; i < num_debris; i++) {
 	DFLOAT		speed, dx, dy, diroff;
 	int		dir, dirplus;
 
-	debris = Obj[NumObjs];
+	if ((debris = Object_allocate()) == NULL) {
+	    break;
+	}
+
 	debris->color = color;
 	debris->id = id;
 	debris->team = team;

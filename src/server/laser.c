@@ -1,4 +1,4 @@
-/* $Id: laser.c,v 5.8 2001/11/29 14:48:12 bertg Exp $
+/* $Id: laser.c,v 5.9 2001/12/11 12:45:13 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -419,7 +419,6 @@ void Laser_pulse_collision(void)
     int				p;
     int				max, hits;
     DFLOAT			sc = 0;
-    int				objnum = -1;
     bool			refl;
     vicbuf_t			vicbuf;
     DFLOAT			x, y, x1, x2, y1, y2;
@@ -431,7 +430,11 @@ void Laser_pulse_collision(void)
     list_t			obj_list = NULL;
     list_iter_t			iter;
 
-    if (NumObjs >= MAX_TOTAL_SHOTS) {
+    /*
+     * Allocate one object with which we will
+     * do pulse wall bounce checking.
+     */
+    if ((obj = Object_allocate()) == NULL) {
 	/* overload.  we can't do bounce checking. */
 	Laser_pulse_destroy_all();
 	return;
@@ -441,13 +444,6 @@ void Laser_pulse_collision(void)
     vicbuf.num_vic = 0;
     vicbuf.max_vic = 0;
     vicbuf.vic_ptr = NULL;
-
-    /*
-     * Allocate one object with which we will
-     * do pulse wall bounce checking.
-     */
-    objnum = NumObjs++;
-    obj = Obj[objnum];
 
     for (p = NumPulses - 1; p >= 0; --p) {
 	pulse = Pulses[p];
@@ -554,6 +550,7 @@ void Laser_pulse_collision(void)
 	obj->id = pulse->id;
 	obj->team = pulse->team;
 	obj->count = 0;
+	obj->status = 0;
 	if (pulse->id == NO_ID) {
 	    obj->status = FROMCANNON;
 	}
@@ -651,11 +648,11 @@ void Laser_pulse_collision(void)
     if (vicbuf.max_vic > 0 && vicbuf.vic_ptr != NULL) {
 	free(vicbuf.vic_ptr);
     }
-    if (objnum >= 0 && obj != NULL) {
-	obj->type = OBJ_DEBRIS;
-	obj->life = 0;
-	Cell_add_object(obj);
-    }
+
+    obj->type = OBJ_DEBRIS;
+    obj->life = 0;
+    Cell_add_object(obj);
+
     if (obj_list != NULL) {
 	List_delete(obj_list);
     }

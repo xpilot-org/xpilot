@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 5.8 2001/11/28 17:23:49 kimiko Exp $ */
+/* $Id: Imakefile,v 5.9 2001/12/11 12:45:12 bertg Exp $ */
 
 TOP=../..
 COMMON = ../common/
@@ -43,7 +43,7 @@ SRCS = \
 	event.c fileparser.c frame.c \
 	id.c item.c laser.c \
 	map.c metaserver.c netserver.c \
-	objpos.c option.c \
+	object.c objpos.c option.c \
 	parser.c play.c player.c \
 	robot.c robotdef.c rules.c \
 	saudio.c sched.c score.c \
@@ -57,7 +57,7 @@ OBJS = \
 	event.o fileparser.o frame.o \
 	id.o item.o laser.o \
 	map.o metaserver.o netserver.o \
-	objpos.o option.o \
+	object.o objpos.o option.o \
 	parser.o play.o player.o \
 	robot.o robotdef.o rules.o \
 	saudio.o sched.o score.o \

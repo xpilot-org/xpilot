@@ -1,4 +1,4 @@
-/* $Id: global.h,v 5.25 2001/12/10 19:13:09 bertg Exp $
+/* $Id: global.h,v 5.26 2001/12/11 12:45:13 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -56,6 +56,7 @@ typedef struct {
  * Global data.
  */
 #define FPS		framesPerSecond
+#define NumObjs		(ObjCount + 0)
 
 extern player		**Players;
 extern object		*Obj[];
@@ -66,7 +67,7 @@ extern long		frame_loops;
 extern int		NumPlayers;
 extern int		NumPseudoPlayers;
 extern int		NumQueuedPlayers;
-extern int		NumObjs;
+extern int		ObjCount;
 extern int		NumPulses;
 extern int		NumEcms;
 extern int		NumTransporters;
