@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: main.c,v 5.7 2002/01/27 23:43:49 millerjl Exp $
+ * $Id: main.c,v 5.8 2002/02/26 00:41:18 millerjl Exp $
  */
 
 #include                 "main.h"
@@ -52,8 +52,8 @@ int                      prefssheet;
 map_data_t               clipdata;
 xpmap_t                    map;
 
-int                      num_default_settings=257;
-charlie                  default_settings[257] = {
+int                      num_default_settings=259;
+charlie                  default_settings[259] = {
 	{ "gravity","-0.14" },
 	{ "shipmass","20.0" },
 	{ "ballmass", "50.0" },
@@ -220,6 +220,8 @@ charlie                  default_settings[257] = {
 	{ "randomitemprob","0.0" },
 	{ "detonateitemonkillprob","0.5" },
 	{ "destroyitemincollisionprob","0.0" },
+	{ "asteroiditemprob","0.0" },
+	{ "asteroidmaxitems","0" },
 	{ "itemprobmult","1.0" },
 	{ "cannonitemprobmult","1.0" },
 	{ "maxitemdensity","0.00012" },
@@ -314,8 +316,8 @@ charlie                  default_settings[257] = {
 };
 
 /* JLM Reorganized for new options */
-int                      numprefs = 258;
-prefs_t                  prefs[258] = {
+int                      numprefs = 260;
+prefs_t                  prefs[260] = {
 { "mapwidth"     ,"", "Width:"     ,3,MAPWIDTH, map.width_str,0,0,0,0,0 },
 { "mapheight"    ,"", "Height:"    ,3,MAPHEIGHT,map.height_str,0,1,0,0,0 },
 { "mapname"      ,"", "Name:"          ,255,STRING,map.mapName,0,2,0,0,0 },
@@ -451,6 +453,7 @@ prefs_t                  prefs[258] = {
 { "maxasteroiddensity","","MaxAsteroidDnsty:",19,POSFLOAT,map.maxAsteroidDensity,0,11,1,3,0},
 { "asteroidconcentratorvisible","","AsteroidConcVis?",0,YESNO,0,&map.asteroidConcentratorVisible,12,1,3,0},
 { "asteroidconcentratorradius","asteroidconcentratorrange","AstrdConcRadius:",19,POSINT,map.asteroidConcentratorRadius,0,13,1,3,0},
+{ "asteroidmaxitems","","AstrdMaxItems:",19,POSINT,map.asteroidMaxItems,0,14,1,3,0},
 
 { "allowshipshapes","shipshapes","Ship Shapes?",0,YESNO,0,&map.allowShipShapes,0,2,3,0},
 { "allowsmartmissiles","allowsmarts","Allow Smarts?",6,YESNO,0,&map.allowSmartMissiles,1,2,3,0},
@@ -563,6 +566,7 @@ prefs_t                  prefs[258] = {
 { "randomitemprob","","RandomItemProb:",19,POSFLOAT,map.randomItemProb,0,10,2,7,0},
 { "asteroidprob","","AsteroidProb:",19,POSFLOAT,map.asteroidProb,0,12,2,7,0},
 { "asteroidconcentratorprob","","AstrdConcProb:",19,POSFLOAT,map.asteroidConcentratorProb,0,13,2,7,0},
+{ "asteroiditemprob","","AstrdItemProb:",19,POSFLOAT,map.asteroidItemProb,0,14,2,7,0},
 
 { "shotkillscoremult","","ShotKillScoreMlt:",19,POSFLOAT,map.shotKillScoreMult,0,0,0,8,0},
 { "torpedokillscoremult","","TorpKillScoreMlt:",19,POSFLOAT,map.torpedoKillScoreMult,0,1,0,8,0},

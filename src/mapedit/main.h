@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: main.h,v 5.7 2002/01/27 23:43:49 millerjl Exp $
+ * $Id: main.h,v 5.8 2002/02/26 00:41:18 millerjl Exp $
  */
 
 #include                 <X11/Xlib.h>
@@ -235,6 +235,8 @@ typedef struct {
    char         dropItemOnKillProb[20];
    char         detonateItemOnKillProb[20];
    char         destroyItemInCollisionProb[20];
+   char         asteroidItemProb[20];
+   char         asteroidMaxItems[20];
    char         itemProbMult[20];
    char         cannonItemProbMult[20];
    char         maxItemDensity[20];
@@ -364,7 +366,7 @@ typedef struct {
 } prefs_t;
 
 extern int               numprefs;
-extern prefs_t           prefs[258];
+extern prefs_t           prefs[260];
 
 
 
