@@ -1,4 +1,4 @@
-/* $Id: command.c,v 5.13 2001/11/30 21:30:50 bertg Exp $
+/* $Id: command.c,v 5.14 2001/11/30 21:51:01 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -449,11 +449,12 @@ static int Cmd_ally(char *arg, player *pl, int oper, char *msg)
 	result = CMD_RESULT_ERROR;
     }
     else if (!arg
-	     || !(command = strsep(&arg, " "))) {
+	     || !(command = strtok(arg, " "))) {
 	strlcpy(msg, usage, MSG_LEN);
 	result = CMD_RESULT_ERROR;
     }
     else {
+	arg = strtok(NULL, "\n");
 	if (arg) {
 	    /* a name is specified */
 	    int i = Get_player_index_by_name(arg);
