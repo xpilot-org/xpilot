@@ -1,4 +1,4 @@
-/* $Id: xevent.c,v 5.3 2001/07/03 16:20:09 bertg Exp $
+/* $Id: xevent.c,v 5.4 2001/07/08 09:02:44 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -76,7 +76,7 @@ static BITV_DECL(keyv, NUM_KEYS);
 
 int		initialPointerControl = false;
 bool		pointerControl = false;
-extern keys_t	buttonDefs[MAX_POINTER_BUTTONS];
+extern keys_t	buttonDefs[MAX_POINTER_BUTTONS][MAX_BUTTON_DEFS+1];
 extern Cursor	pointerControlCursor;
 
 #if defined(JOYSTICK) && defined(__linux__)
