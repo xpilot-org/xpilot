@@ -262,6 +262,10 @@ SOURCE=..\..\common\error.c
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\common\list.c
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\common\math.c
 # End Source File
 # Begin Source File
