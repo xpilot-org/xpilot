@@ -1,4 +1,4 @@
-/* $Id: audio.h,v 3.3 1993/06/28 20:53:18 bjoerns Exp $
+/* $Id: audio.h,v 3.4 1993/08/03 12:02:24 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -89,7 +89,7 @@ static char    *soundNames[] =
     "cloaking_device_pickup",
     "energy_pack_pickup",
     "mine_pack_pickup",
-    "refeul",
+    "refuel",
     "thrust",
     "cloak",
     "change_home",
