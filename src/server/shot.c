@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.6 2001/05/14 13:07:03 bertg Exp $
+/* $Id: shot.c,v 5.7 2001/05/14 19:32:45 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -969,7 +969,7 @@ void Fire_general_shot(int ind, unsigned short team, bool cannon, DFLOAT x, DFLO
     }
 
     for (r = 0, i = 0; i < minis; i++, r++) {
-	object *shot = Obj[NumObjs++];
+	object *shot = Obj[NumObjs];
 
 	shot->life 	= life / minis;
 	shot->fuselife	= shot->life - fuse;
@@ -1006,7 +1006,6 @@ void Fire_general_shot(int ind, unsigned short team, bool cannon, DFLOAT x, DFLO
 	shotpos.y = WRAP_YPIXEL(shotpos.y);
 	if (shotpos.x < 0 || shotpos.x >= World.width
 	    || shotpos.y < 0 || shotpos.y >= World.height) {
-	    NumObjs--;
 	    continue;
 	}
 	Object_position_init_pixels(shot, shotpos.x, shotpos.y);
@@ -1069,6 +1068,7 @@ void Fire_general_shot(int ind, unsigned short team, bool cannon, DFLOAT x, DFLO
 	shot->pl_range  = pl_range;
 	shot->pl_radius = pl_radius;
 	fired++;
+	NumObjs++;
     }
 
     /*
@@ -1244,14 +1244,13 @@ void Delete_shot(int ind)
 	    status |= FROMCANNON;
 	}
 
-	if (BIT(shot->type, OBJ_MINE)) {
+	if (BIT(shot->mods.nuclear, NUCLEAR)) {
+	    sound_play_all(NUKE_EXPLOSION_SOUND);
+	}
+	else if (BIT(shot->type, OBJ_MINE)) {
 	    sound_play_sensors(shot->pos.x, shot->pos.y, MINE_EXPLOSION_SOUND);
 	} else {
 	    sound_play_sensors(shot->pos.x, shot->pos.y, OBJECT_EXPLOSION_SOUND);
-	}
-
-	if (BIT(shot->mods.nuclear, NUCLEAR)) {
-	    sound_play_all(NUKE_EXPLOSION_SOUND);
 	}
 
 	if (BIT(shot->mods.warhead, CLUSTER)) {
@@ -1297,12 +1296,14 @@ void Delete_shot(int ind)
 	}
 
 	if (BIT(shot->mods.nuclear, NUCLEAR)) {
+	    DFLOAT nuke_factor;
 	    if (shot->type == OBJ_MINE) {
-		intensity = (int)(intensity * (NUKE_MINE_EXPL_MULT * shot->mass / MINE_MASS));
+		nuke_factor = NUKE_MINE_EXPL_MULT * shot->mass / MINE_MASS;
 	    } else {
-		intensity = (int)(intensity * (NUKE_SMART_EXPL_MULT * shot->mass / MISSILE_MASS));
+		nuke_factor = NUKE_SMART_EXPL_MULT * shot->mass / MISSILE_MASS;
 	    }
-	    intensity = (int)(intensity * (shot->mods.mini + 1) / SHOT_MULT(shot));
+	    nuke_factor = (nuke_factor * (shot->mods.mini + 1)) / SHOT_MULT(shot);
+	    intensity = (int)(intensity * nuke_factor);
 	}
 
 	if (BIT(shot->mods.warhead, IMPLOSION)) {
@@ -1342,13 +1343,12 @@ void Delete_shot(int ind)
     case OBJ_SHOT:
 	if (shot->id == -1
 	    || BIT(shot->status, FROMCANNON)
-	    || BIT(shot->mods.warhead, CLUSTER))
+	    || BIT(shot->mods.warhead, CLUSTER)) {
 	    break;
+	}
 	pl = Players[GetInd[shot->id]];
-	if (shot->type == OBJ_SHOT) {
-	    if (--pl->shots <= 0) {
-		pl->shots = 0;
-	    }
+	if (--pl->shots <= 0) {
+	    pl->shots = 0;
 	}
 	break;
 
@@ -1385,10 +1385,12 @@ void Delete_shot(int ind)
 	break;
 
     default:
-	xpprintf("%s Delete_shot(): Unkown shot type %d.\n", showtime(), shot->type);
+	xpprintf("%s Delete_shot(): Unkown shot type %d.\n",
+		 showtime(), shot->type);
 	break;
     }
 
+    /* This should be the only place in the code which decrements NumObjs. */
     Obj[ind] = Obj[--NumObjs];
     Obj[NumObjs] = shot;
 
@@ -1407,13 +1409,16 @@ void Delete_shot(int ind)
 	    mods.power = (int)(rfrac() * (MODS_POWER_MAX + 1));
 	}
 	if (addMine) {
-	    Place_general_mine (-1, TEAM_NOT_SET, ((rfrac() < 0.5f) ? GRAVITY : 0),
-				shot->pos.x, shot->pos.y, 0.0, 0.0, mods);
+	    long gravity_status = ((rfrac() < 0.5f) ? GRAVITY : 0);
+	    Place_general_mine(-1, TEAM_NOT_SET, gravity_status,
+			       shot->pos.x, shot->pos.y,
+			       0.0, 0.0, mods);
 	}
 	else if (addHeat) {
-	    Fire_general_shot (-1, TEAM_NOT_SET, 0, shot->pos.x, shot->pos.y,
-			       OBJ_HEAT_SHOT, (int)(rfrac() * RES), 1.0f,
-			       mods, -1);
+	    Fire_general_shot(-1, TEAM_NOT_SET, 0,
+			      shot->pos.x, shot->pos.y,
+			      OBJ_HEAT_SHOT, (int)(rfrac() * RES), 1.0f,
+			      mods, -1);
 	}
     }
     else if (addBall) {
