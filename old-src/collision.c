@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.3 1993/03/11 23:40:19 bjoerns Exp $
+/* $Id: collision.c,v 1.4 1993/03/12 02:06:25 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.3 1993/03/11 23:40:19 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 1.4 1993/03/12 02:06:25 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	( \
@@ -917,7 +917,7 @@ static bool Landing(int ind, int point, int blockdir)
     x = pl->pos.x + ships[pl->dir].pts[point].x;
     y = pl->pos.y + ships[pl->dir].pts[point].y;
 
-    landdir = ((pl->dir+(RES/16)) / (RES/8)) * (RES/8);
+    landdir = ((pl->dir + RES/16) / (RES/8)) * (RES/8);
     diagonal = (landdir % (RES/4) != 0);
  
     if (diagonal && blockdir != landdir) { /* Wrong angle? */

@@ -1,4 +1,4 @@
-/* $Id: map.c,v 1.3 1993/03/09 23:28:05 bjoerns Exp $
+/* $Id: map.c,v 1.4 1993/03/12 02:06:32 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.3 1993/03/09 23:28:05 bjoerns Exp $";
+    "@(#)$Id: map.c,v 1.4 1993/03/12 02:06:32 bjoerns Exp $";
 #endif
 
 
@@ -409,6 +409,13 @@ void Grok_map()
 		    line[y] = BASE;
 		    World.base[World.NumBases].pos.x = x;
 		    World.base[World.NumBases].pos.y = y;
+		    /*
+		     * The direction of the base should be so that it points
+		     * up with respect to the gravity in the region.  This
+		     * is fixed in Find_base_dir() when the gravity has
+		     * been computed.
+		     */
+		    World.base[World.NumBases].dir = DIR_UP;
 		    World.NumBases++;
 		    break;
 
@@ -634,5 +641,24 @@ void Generate_random_map(void)
         x = rand() % (World.x-2) + 1;
         y = rand() % (World.y-2) + 1;
         World.block[x][y] = i;
+    }
+}
+
+
+/*
+ * Find the correct direction of the base, according to the gravity in
+ * the base region.
+ */
+void Find_base_direction(void)
+{
+    int	i, x, y, dir;
+
+    for (i=0; i<World.NumBases; i++) {
+	x = World.base[i].pos.x;
+	y = World.base[i].pos.y;
+	dir = findDir(-World.gravity[x][y].x, -World.gravity[x][y].y)*RES;
+
+	dir = ((dir + RES/8) / (RES/4)) * (RES/4);
+	World.base[i].dir = dir;
     }
 }

@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.5 1993/03/11 23:40:38 bjoerns Exp $
+/* $Id: server.c,v 1.6 1993/03/12 02:06:39 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -30,7 +30,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.5 1993/03/11 23:40:38 bjoerns Exp $";
+    "@(#)$Id: server.c,v 1.6 1993/03/12 02:06:39 bjoerns Exp $";
 #endif
 
 
@@ -77,6 +77,7 @@ int main(int argc, char *argv[])
     RadarHeight = (256.0/World.x) * World.y;
     Make_table();			/* Make trigonometric tables */
     Compute_gravity();
+    Find_base_direction();
 
     /* Allocate memory for players, shots and messages */
     Alloc_players(World.NumBases + MAX_PSEUDO_PLAYERS);

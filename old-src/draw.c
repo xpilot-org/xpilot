@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.4 1993/03/11 23:40:22 bjoerns Exp $
+/* $Id: draw.c,v 1.5 1993/03/12 02:06:28 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.4 1993/03/11 23:40:22 bjoerns Exp $";
+    "@(#)$Id: draw.c,v 1.5 1993/03/12 02:06:28 bjoerns Exp $";
 #endif
 
 
@@ -151,6 +151,7 @@ void Draw_objects()
 	    Draw_ships(j, i);
 	    XSetForeground(dr->disp, dr->gc, dr->colors[WHITE].pixel);
 	    Draw_cannon(j, i);
+	    Draw_bases(j, i);
 	    Draw_meters(j, i);
 	    Display_message(j, i);
 	    Draw_radar(j, i);
@@ -831,6 +832,53 @@ void Display_hud(int draw, int data)
 }
 
 
+#define xadj 0
+#define yadj 0
+void Draw_bases(int draw, int data)
+{
+    player *pl = Players[data];
+    player *dr = Players[draw];
+    int i;
+    double x, y;
+
+    XSetForeground(dr->disp, dr->gc, dr->colors[WHITE].pixel);
+    for (i=0; i<World.NumBases; i++) {
+	x = World.base[i].pos.x * BLOCK_SZ;
+	y = World.base[i].pos.y * BLOCK_SZ;
+	if (!inview(dr, x, y))
+	    continue;
+
+	switch (World.base[i].dir) {
+	case DIR_UP:
+	    XDrawLine(dr->disp, dr->p_draw, dr->gc,
+		      X(data, x), Y(data, y-1),
+		      X(data, x+BLOCK_SZ), Y(data, y-1));
+	    break;
+	case DIR_DOWN:
+	    XDrawLine(dr->disp, dr->p_draw, dr->gc,
+		      X(data, x), Y(data, y+BLOCK_SZ+1),
+		      X(data, x+BLOCK_SZ), Y(data, y+BLOCK_SZ+1));
+	    break;
+	case DIR_LEFT:
+	    XDrawLine(dr->disp, dr->p_draw, dr->gc,
+		      X(data, x+BLOCK_SZ+1), Y(data, y+BLOCK_SZ),
+		      X(data, x+BLOCK_SZ+1), Y(data, y));
+	    break;
+	case DIR_RIGHT:
+	    XDrawLine(dr->disp, dr->p_draw, dr->gc,
+		      X(data, x-1), Y(data, y+BLOCK_SZ),
+		      X(data, x-1), Y(data, y));
+	    break;
+	default:
+	    error("Wrong direction of base.");
+	    break;
+	}
+    }
+}
+#undef xadj
+#undef yadj
+
+
 void Draw_cannon(int draw, int data)
 {
     player *pl = Players[data];
@@ -841,8 +889,9 @@ void Draw_cannon(int draw, int data)
     
     for (i=0; i<World.NumCannons; i++) {
 	if ((World.cannon[i].dead_time == 0)
-	    && (flag = inview (pl, (double)(World.cannon[i].pos.x*BLOCK_SZ),
-			       (double)(World.cannon[i].pos.y*BLOCK_SZ)))) {
+	    && (flag = inview(pl,
+			      (double)(World.cannon[i].pos.x * BLOCK_SZ),
+			      (double)(World.cannon[i].pos.y * BLOCK_SZ)))) {
 
 	    if (flag & 2)
 	      xadj = -World.x * BLOCK_SZ;
@@ -862,7 +911,6 @@ void Draw_cannon(int draw, int data)
 		points[2].x = World.cannon[i].pos.x*BLOCK_SZ+BLOCK_SZ/2;
 		points[2].y = World.cannon[i].pos.y*BLOCK_SZ+BLOCK_SZ/3;
 		break;
-
 	      case DIR_DOWN:
 		points[0].x = World.cannon[i].pos.x*BLOCK_SZ;
 		points[0].y = World.cannon[i].pos.y*BLOCK_SZ+BLOCK_SZ;
@@ -871,7 +919,6 @@ void Draw_cannon(int draw, int data)
 		points[2].x = World.cannon[i].pos.x*BLOCK_SZ+BLOCK_SZ/2;
 		points[2].y = World.cannon[i].pos.y*BLOCK_SZ+2*BLOCK_SZ/3;
 		break;
-
 	      case DIR_RIGHT:
 		points[0].x = World.cannon[i].pos.x*BLOCK_SZ;
 		points[0].y = World.cannon[i].pos.y*BLOCK_SZ;
@@ -880,7 +927,6 @@ void Draw_cannon(int draw, int data)
 		points[2].x = World.cannon[i].pos.x*BLOCK_SZ+BLOCK_SZ/3;
 		points[2].y = World.cannon[i].pos.y*BLOCK_SZ+BLOCK_SZ/2;
 		break;
-
 	      case DIR_LEFT:
 		points[0].x = World.cannon[i].pos.x*BLOCK_SZ+BLOCK_SZ;
 		points[0].y = World.cannon[i].pos.y*BLOCK_SZ;
@@ -1377,11 +1423,6 @@ void Draw_world(int draw, int data)
 		break;
             }
 	    case BASE:
-		XSetForeground(dr->disp, dr->gc, dr->colors[WHITE].pixel);
-		XDrawLine(dr->disp, dr->p_draw, dr->gc,
-			  X(data, x), Y(data, y-1),
-			  X(data, x+BLOCK_SZ), Y(data, y-1));
-		XSetForeground(dr->disp, dr->gc, dr->colors[BLUE].pixel);
 		break;
 	    case TREASURE:
 		for(i=0; i<World.NumTreasures; i++)

@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 1.4 1993/03/11 23:40:33 bjoerns Exp $
+/* $Id: proto.h,v 1.5 1993/03/12 02:06:38 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -70,6 +70,7 @@ extern void Display_velocity_gauge(int draw, int data);
 extern void Display_power_gauge(int draw, int data);
 extern void Display_compass(int draw, int data);
 extern void Draw_cannon(int draw, int data);
+extern void Draw_bases(int draw, int data);
 extern void Display_message(int draw, int ind);
 extern void Set_message(char *message);
 extern void Draw_radar(int draw, int data);
@@ -98,6 +99,7 @@ extern void Free_map(void);
 extern void Alloc_map(void);
 extern void Grok_map(void);
 extern void Generate_random_map(void);
+extern void Find_base_direction(void);
 
 /*
  * Prototypes for math.c

@@ -1,4 +1,4 @@
-/* $Id: map.h,v 1.4 1993/03/11 23:40:27 bjoerns Exp $
+/* $Id: map.h,v 1.5 1993/03/12 02:06:33 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,9 +20,11 @@
  * If set to a nonexisting map ("N/A" for instance),
  * we will generate a random map.
  */
-#define DEFAULT_MAP		"newcontinent.map"
+#ifndef	DEFAULT_MAP
+#  define DEFAULT_MAP		"newcontinent.map"
+#endif
 
-#define MAX_CHECKS		10
+#define MAX_CHECKS		26
 
 #define SPACE			0
 #define BASE			1
@@ -44,7 +46,7 @@
 #define TREASURE		25
 
 #ifndef MAP_DIR
-#define MAP_DIR			(LIBDIR "maps/")
+#  define MAP_DIR		(LIBDIR "maps/")
 #endif
 
 #define DIR_RIGHT		0

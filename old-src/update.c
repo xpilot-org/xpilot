@@ -1,4 +1,4 @@
-/* $Id: update.c,v 1.4 1993/03/11 23:40:41 bjoerns Exp $
+/* $Id: update.c,v 1.5 1993/03/12 02:06:41 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 1.4 1993/03/11 23:40:41 bjoerns Exp $";
+    "@(#)$Id: update.c,v 1.5 1993/03/12 02:06:41 bjoerns Exp $";
 #endif
 
 
@@ -37,13 +37,12 @@ static char sourceid[] =
 	LIMIT((obj).pos.y, 0.0, BLOCK_SZ*World.y-1.0);		    	\
     } else {								\
 	(obj).prevpos = (obj).pos;					\
-	if (!BIT((obj).status, GRAVITY)) {				\
-	    (obj).pos.x += (obj).vel.x += (obj).acc.x;			\
-	    (obj).pos.y += (obj).vel.y += (obj).acc.y;			\
-	    (obj).velocity = LENGTH((obj).vel.x, (obj).vel.y);		\
-	} else {							\
+	if (BIT((obj).status, GRAVITY)) {				\
 	    (obj).pos.x += (obj).vel.x += (obj).acc.x +World.gravity[x][y].x;\
 	    (obj).pos.y += (obj).vel.y += (obj).acc.y +World.gravity[x][y].y;\
+	} else {							\
+	    (obj).pos.x += (obj).vel.x += (obj).acc.x;			\
+	    (obj).pos.y += (obj).vel.y += (obj).acc.y;			\
 	}								\
 	if (!BIT(World.rules->mode, WRAP_PLAY)) {			\
 	    if ((obj).pos.x < 0) (obj).pos.x = 0;	    		\
