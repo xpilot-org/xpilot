@@ -1,4 +1,4 @@
-/* $Id: wildmap.c,v 5.4 2001/05/28 17:53:09 bertg Exp $
+/* $Id: wildmap.c,v 5.5 2001/05/31 21:15:34 gkoopman Exp $
  *
  * Wildmap, a random map generator for XPilot.  Copyright (C) 1993-2001 by
  *
@@ -164,7 +164,7 @@ static void Option_map(int argc, char **argv)
 			j,
 			intval;
     unsigned		unsval;
-    char		*opt,
+    char		*opt = NULL,
 			*arg = NULL;
     double		dblval;
 
