@@ -1,0 +1,29 @@
+/* $Id: rules.h,v 1.1 1993/03/09 14:31:48 kenrsc Exp $
+ *
+ *	This file is part of the XPilot project, written by
+ *
+ *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
+ *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *
+ *	Copylefts are explained in the LICENSE file.
+ */
+
+#ifndef RULES_H
+#define RULES_H
+
+#define CRASH_WITH_PLAYER   (1<<0)
+#define PLAYER_KILLINGS	    (1<<1)
+#define LIMITED_LIVES	    (1<<2)
+#define TIMING		    (1<<3)
+#define ONE_PLAYER_ONLY	    (1<<4)
+#define PLAYER_SHIELDING    (1<<5)
+#define LIMITED_VISIBILITY  (1<<6)
+#define TEAM_PLAY	    (1<<7)
+#define WRAP_PLAY	    (1<<8)
+
+typedef struct {
+    int lives;
+    long mode;
+} rules_t;
+
+#endif

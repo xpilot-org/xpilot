@@ -1,0 +1,226 @@
+/* $Id: cmdline.c,v 1.1 1993/03/09 14:31:07 kenrsc Exp $
+ *
+ *	This file is part of the XPilot project, written by
+ *
+ *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
+ *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *
+ *	Copylefts are explained in the LICENSE file.
+ *
+ *	Options parsing code contributed by Ted Lemon <mellon@ncd.com>
+ */
+
+#include <stdlib.h>
+#include "global.h"
+#include "robot.h"
+#include "map.h"
+#include "defaults.h"
+
+#ifndef	lint
+static char sourceid[] =
+    "@(#)$Id: cmdline.c,v 1.1 1993/03/09 14:31:07 kenrsc Exp $";
+#endif
+
+double		Gravity;		/* Power of gravity */
+double		ShipMass;		/* Default mass of ship */
+double		ShotsMass;		/* Default mass of shots */
+double		ShotsSpeed;		/* Default speed of shots */
+int		ShotsLife;		/* Default number of ticks */
+					/* each shot will live */
+int		WantedNumRobots;	/* How many robots should enter */
+					/* the game? */
+int		ShotsMax;		/* Max shots pr. player */
+bool		ShotsGravity;		/* Shots affected by gravity */
+bool		LooseMass;		/* Loose mass when firering */
+
+bool		RawMode;		/* Let robots live even if there */
+					/* are no players logged in */
+bool		NoQuit;			/* Don't quit even if there are */
+					/* no human players playing */
+char		*mapFileName;		/* Name of mapfile... */
+int		mapRule;		/* Old map rule value... */
+char		*mapData;		/* Raw map data... */
+int		mapWidth;		/* Width of the universe */
+int		mapHeight;		/* Height of the universe */
+char		*mapName;		/* Name of the universe */
+char		*mapAuthor;		/* Name of the creator */
+
+bool		crashWithPlayer;	/* Can a player hit another player? */
+bool		playerKillings;		/* Can players kill each other? */
+bool		playerShielding;	/* Can players use shields? */
+bool		limitedVisibility;	/* Is visibility limited? */
+bool		limitedLives;		/* Are lives limited? */
+int		worldLives;		/* If so, what's the max? */
+bool		teamPlay;		/* Are teams allowed? */
+bool		onePlayerOnly;		/* Can there be multiple players? */
+bool		timing;			/* Is this a race? */
+bool		edgeWrap;		/* Do objects wrap when they cross
+					   the edge of the Universe? */
+bool		edgeBounce;		/* Do objects bounce when '' */
+ipos		gravityPoint;		/* Where does gravity originate? */
+double		gravityAngle;		/* If gravity is along a uniform line,
+					   at what angle is that line? */
+bool		gravityPointSource;	/* Is gravity a point source? */
+bool		gravityClockwise;	/* If so, is it clockwise? */
+bool		gravityAnticlockwise;	/* If not clockwise, anticlockwise? */
+char		*defaultsFileName;	/* Name of defaults file... */
+
+int 		MovingItemsRand;	/* probability for moving items */
+int		ThrowItemOnKillRand;	/* probability for players items to */
+					/* drop upon beeing killed */
+static optionDesc options [] = {
+  { "help", "help", "Print out this message", "0", NULL, NULL },
+  { "gravity", "gravity", " Sets gravity power", "-0.14", 
+	&Gravity, valReal },
+  { "shipMass", "shipmass", "Mass of player's ship", 
+	"20.0", &ShipMass, valReal },
+  { "shotMass", "shotmass", " Mass of player's shot", "0.1", 
+	&ShotsMass, valReal },
+  { "shotSpeed", "shotspeed", " Maximum speed of shots", 
+	"21.0", &ShotsSpeed, valReal },
+  { "shotLife", "shotlife", "<ticks> How long should shots last", 
+	"90", &ShotsLife, valInt },
+  { "maxRobots", "robots", " How many robots do you wan't ?", 
+	"-1", &WantedNumRobots, valInt },
+  { "maxPlayerShots", "shots", " How many shots can a player have", 
+	"256", &ShotsMax, valInt },
+  { "shotsGravity", "shotsGravity", " Do shot's have gravity ?", 
+	"true", &ShotsGravity, valBool },
+  { "idleRun", "rawmode", 
+	" The robots keep playing even if all human \n\t\tplayers quit", "false", &RawMode, valBool },
+  { "noQuit", "noquit", 
+	" The server keeps running until a killed -9 is prosessed", "false", &NoQuit, valBool },
+  { "mapWidth", "mapWidth", "Width of world", "100", &mapWidth, valInt },
+  { "mapHeight", "mapHeight", "Height of world", "100", &mapHeight, valInt },
+  { "mapFileName", "map", "use alternative map", DEFAULT_MAP, 
+	&mapFileName, valString },
+  { "mapName", "mapName", "", "unknown", &mapName, valString },
+  { "mapAuthor", "mapAuthor", "", "anonymous", &mapAuthor, valString },
+  { "mapData", "mapData", "", (char *)0, &mapData, valString },
+  { "mapRule", "mapRule", "", "-1", &mapRule, valInt },
+  { "crashWithPlayer", "crashWithPlayer", 
+	" Can player's crash into each other", 
+	"yes", &crashWithPlayer, valBool },
+  { "playerKillings", "playerKillings", "", "yes", &playerKillings, valBool },
+  { "playerShielding", "playerShielding", " Allow shield ?", 
+	"yes", &playerShielding, valBool },
+  { "limitedVisibility", "limitedVisibility", "",
+      "no", &limitedVisibility, valBool },
+  { "limitedLives", "limitedLives", " Limited lives",
+      "no", &limitedLives, valBool },
+  { "worldLives", "lives", " How many lives shall each player have", 
+	"0", &worldLives, valInt },
+  { "teamPlay", "teamPlay", "", "yes", &teamPlay, valBool },
+  { "onePlayerOnly", "onePlayerOnly", " Only one player ?", 
+	"no", &onePlayerOnly, valBool },
+  { "timing", "timing", " Time you on a race ?", 
+	"no", &timing, valBool },
+  { "edgeWrap", "edgeWrap", "", "no", &edgeWrap, valBool },
+  { "edgeBounce", "edgeBounce", "", "no", &edgeBounce, valBool },
+  { "gravityPoint", "gravityPoint", "", "0,0", &gravityPoint, valIPos },
+  { "gravityAngle", "gravityAngle", "", "0", &gravityAngle, valReal },
+  { "gravityPointSource", "gravityPointSource", "",
+      "false", &gravityPointSource, valBool },
+  { "gravityClockwise", "gravityClockwise", "",
+      "false", &gravityClockwise, valBool },
+  { "gravityAnticlockwise", "gravityAnticlockwise", "",
+      "false", &gravityAnticlockwise, valBool },
+  { "defaultsFileName", "defaults", "", (char *)0, &defaultsFileName, valString },
+  { "MovingItemsRand", "MovingItemsRand", 
+	"<1..128> probability for items to drop", "0", 
+	&MovingItemsRand, valInt },
+  { "ThrowItemOnKillRand", "ThrowItemOnKillRand", 
+	"<1..128> Probability for items to fall out of a player's ship \n\t\twhen he/she is killed", "128", &ThrowItemOnKillRand, valInt },
+  { "framesPerSecond", "FPS", 
+	"How many frames per second shall the server run at", "18", 
+	&framesPerSecond, valInt },
+};
+  
+#define NUM_OPTIONS (sizeof options / sizeof (optionDesc))
+
+
+void Parser(int argc, char *argv[])
+{
+    int i, j;
+    char *fname;   
+    for (i=1; i<argc; i++) {
+	if (strncmp("-help", argv[i], 2) == 0) {
+	    printf("Usage:	%s [-options ..]\n\n"
+		   "Where options include:\n",argv[0]);
+	    for(j = 0;j < NUM_OPTIONS; j++) {
+		printf("\t-%s",options[j].commandLineOption);
+		if (strcmp(options[j].commandLineOption,options[j].name))
+		    printf(" or %s",options[j].name);
+		printf(" %s\n\t\t%s\n",options[j].type == valInt ? "<int>" : 
+		       options[j].type == valReal ? "<real>" :
+		       options[j].type == valBool ? "<true/false>" :
+		       options[j].type == valString ? "<string>" :
+		       options[j].type == valIPos ? "<integer position>" :
+		       "", options[j].helpLine);
+	    }
+	    exit(0);
+	}
+	
+	if (argv [i][0] == '-') {
+	    for (j = 0; j < NUM_OPTIONS; j++) {
+		if (!strcasecmp (options [j].commandLineOption, argv [i] + 1)
+		    || !strcasecmp (options [j].name, argv [i] + 1)) {
+		    if (options[j].type == valBool)
+			addOption(options[j].name, "true", 0, (optionDesc *)0);
+		    else {
+			if (i + 1 == argc)
+			    printf ("Option %s needs an argument!\n",
+				    options [j].commandLineOption);
+			else
+			    addOption (options [j].name,
+				       argv [++i], 1, (void *)0);
+		    }
+		    break;
+		}
+	    }
+	    continue;
+	}
+	printf("Unkown option \"%s\".\n", argv[i]);
+    }
+    
+    if (!(fname = getOption("mapData"))) {
+	if (!(fname = getOption("mapFileName"))) {
+#ifndef SILENT
+	    printf("Map not specified, trying to open " DEFAULT_MAP ".\n");
+#endif
+	    parseDefaultsFile(DEFAULT_MAP);
+
+	} else {
+	    if (!parseDefaultsFile(fname)) {
+#ifndef SILENT
+		printf("Unable to read %s, trying to open " DEFAULT_MAP ".\n",
+		       fname);
+#endif
+		parseDefaultsFile(DEFAULT_MAP);
+	    }
+	}
+    }
+    
+    if (fname = getOption("defaultsFileName"))
+	parseDefaultsFile(fname);
+    else
+	parseDefaultsFile(DEFAULTS_FILE_NAME);
+    
+    for (j = 0; j < NUM_OPTIONS; j++)
+	addOption(options[j].name, options[j].defaultValue, 0, &options [j]);
+    parseOptions();
+    Grok_map();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
