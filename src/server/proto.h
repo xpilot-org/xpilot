@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.29 2001/09/18 18:20:06 bertg Exp $
+/* $Id: proto.h,v 5.30 2001/11/26 21:22:24 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -349,7 +349,7 @@ bool Convert_string_to_bool(const char *value_str, bool *bool_ptr);
 int Parser_list_option(int *index, char *buf);
 bool Parser(int argc, char **argv);
 int Tune_option(char *name, char *val);
-int Get_option_value(const char *name, char *value);
+int Get_option_value(const char *name, char *value, unsigned size);
 
 /*
  * Prototypes for fileparser.c

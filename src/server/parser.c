@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 5.13 2001/06/25 07:50:30 bertg Exp $
+/* $Id: parser.c,v 5.14 2001/11/26 21:22:24 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -526,9 +526,13 @@ int Tune_option(char *name, char *val)
 }
 
 
-int Get_option_value(const char *name, char *value)
+int Get_option_value(const char *name, char *value, unsigned size)
 {
     option_desc		*opt;
+
+    if (size < 12) {
+	return -1;	/* Generic error. */
+    }
 
     if (!(opt = Find_option_by_name(name))) {
 	return -2;	/* Variable not found */
@@ -545,7 +549,7 @@ int Get_option_value(const char *name, char *value)
 	sprintf(value, "%s", *((bool *)opt->variable) ? "true" : "false");
 	break;
     case valString:
-	sprintf(value, "%s", *((char **)opt->variable));
+	strlcpy(value, *((char **)opt->variable), size);
 	break;
     case valSec:
 	sprintf(value, "%d", *((int *)opt->variable) / FPS);
@@ -558,9 +562,10 @@ int Get_option_value(const char *name, char *value)
 		((ipos *)opt->variable)->x,
 		((ipos *)opt->variable)->y);
     default:
-	return -1;
+	return -1;	/* Generic error. */
     }
-    return 1;
+
+    return 1;	/* Success. */
 }
 
 
