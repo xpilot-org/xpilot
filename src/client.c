@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.30 1993/08/27 18:49:44 bjoerns Exp $
+/* $Id: client.c,v 3.31 1993/08/29 20:20:36 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -803,7 +803,8 @@ int Client_power(void)
 	|| Send_turnspeed(turnspeed) == -1
 	|| Send_turnspeed_s(turnspeed_s) == -1
 	|| Send_turnresistance(turnresistance) == -1
-	|| Send_turnresistance_s(turnresistance_s) == -1) {
+	|| Send_turnresistance_s(turnresistance_s) == -1
+	|| Send_display() == -1) {
 	return -1;
     }
     return 0;

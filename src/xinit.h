@@ -1,4 +1,4 @@
-/* $Id: xinit.h,v 3.12 1993/08/27 18:50:27 bjoerns Exp $
+/* $Id: xinit.h,v 3.13 1993/08/29 20:21:23 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,6 +21,13 @@
 
 #define MAX_VISUAL_NAME	12
 
+#define MIN_TOP_WIDTH	(1024 + 2)
+#define MAX_TOP_WIDTH	(1280)
+#define DEF_TOP_WIDTH	MIN_TOP_WIDTH
+#define MIN_TOP_HEIGHT	768
+#define MAX_TOP_HEIGHT	1024
+#define DEF_TOP_HEIGHT	MIN_TOP_HEIGHT
+
 extern Atom		ProtocolAtom, KillAtom;
 extern int		buttonColor, windowColor, borderColor;
 extern int		ButtonHeight;
@@ -30,6 +37,8 @@ extern int		dispDepth;
 extern bool		mono;
 extern bool		colorSwitch;
 extern char		color_names[MAX_COLORS][MAX_COLOR_LEN];
+extern int		top_width, top_height;
+extern int		draw_width, draw_height;
 
 /*
  * Prototypes for xinit.c
@@ -50,6 +59,7 @@ extern void Talk_event(XEvent *event);
 extern void Quit(void);
 extern int FatalError(Display *dpy);
 extern void Draw_score_table(void);
+extern void Resize(Window w, int width, int height);
 
 extern int DrawShadowText(Display*, Window w, GC gc,
 			  int x_border, int start_y,

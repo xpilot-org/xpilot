@@ -1,4 +1,4 @@
-/* $Id: netserver.h,v 3.13 1993/08/24 12:17:11 bjoerns Exp $
+/* $Id: netserver.h,v 3.14 1993/08/29 20:20:58 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -78,6 +78,8 @@ typedef struct {
     int			last_key_change;	/* last keyboard change */
     unsigned		version;		/* XPilot version of client */
     long		talk_sequence_num;	/* talk acknowledgement */
+    int			view_width, view_height;/* Viewable area dimensions */
+    int			debris_colors;		/* Max. debris intensities */
     char		*real;			/* real login name of player */
     char		*nick;			/* nickname of player */
     char		*dpy;			/* display of player */
@@ -105,6 +107,7 @@ static int Receive_ack_target(int ind);
 static int Receive_discard(int ind);
 static int Receive_undefined(int ind);
 static int Receive_talk(int ind);
+static int Receive_display(int ind);
 
 #endif	/* NETSERVER_C */
 
@@ -156,6 +159,8 @@ int Send_message(int ind, char *msg);
 int Send_start_of_frame(int ind);
 int Send_end_of_frame(int ind);
 int Send_reliable(int ind);
+int Send_time_left(int ind, long sec);
+void Get_display_parameters(int ind, int *width, int *height, int *colors);
 
 #endif
 

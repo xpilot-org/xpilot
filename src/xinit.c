@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.29 1993/08/27 18:50:24 bjoerns Exp $
+/* $Id: xinit.c,v 3.30 1993/08/29 20:21:20 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,7 +37,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.29 1993/08/27 18:50:24 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.30 1993/08/29 20:21:20 bjoerns Exp $";
 #endif
 
 #define MAX_VISUAL_CLASS	6
@@ -58,6 +58,8 @@ Visual	*visual;
 int	dispDepth;
 bool	mono;
 bool	colorSwitch;
+int	top_width, top_height;
+int	draw_width, draw_height;
 
 
 static XFontStruct	*font;
@@ -154,8 +156,9 @@ char dashes[NUM_DASHES] = { 8, 4 };
 #define TALK_INSIDE_BORDER	3
 #define TALK_WINDOW_HEIGHT	(TALK_TEXT_HEIGHT + 2 * TALK_INSIDE_BORDER)
 #define TALK_WINDOW_X		(50 - TALK_OUTSIDE_BORDER)
-#define TALK_WINDOW_Y		(768*3/4 - TALK_WINDOW_HEIGHT/2)
-#define TALK_WINDOW_WIDTH	(768 - 2*(TALK_WINDOW_X + TALK_OUTSIDE_BORDER))
+#define TALK_WINDOW_Y		(draw_width*3/4 - TALK_WINDOW_HEIGHT/2)
+#define TALK_WINDOW_WIDTH	(draw_height \
+				    - 2*(TALK_WINDOW_X + TALK_OUTSIDE_BORDER))
 
 #define CTRL(c)			((c) & 0x1F)
 
@@ -189,17 +192,14 @@ static struct visual_class_name {
 char		color_names[MAX_COLORS][MAX_COLOR_LEN];
 static char	*color_defaults[MAX_COLORS] = {
     "#000000", "#FFFFFF", "#4E7CFF", "#FF3A27",
-/*    "#FFCC22", "#FF8822", "#9922FF", "#FF2222",*/
-    "#660000", "#AA2200", "#FFFFFF", "#FF7700",
-/*    last       second     unkown     first 
-    cyan -> purpur -> orange*/
-    "", "", "", "",
+    "#330000", "#882200", "#BB7700", "#EE9900",
+    "#660000", "#AA4400", "#DD8800", "#FFBB11",
     "", "", "", ""
 };
 static char	*gray_defaults[MAX_COLORS] = {
     "#000000", "#FFFFFF", "#AAAAAA", "#CCCCCC",
-    "", "", "", "",
-    "", "", "", "",
+    "#666666", "#888888", "#AAAAAA", "#CCCCCC",
+    "#777777", "#999999", "#BBBBBB", "#DDDDDD",
     "", "", "", ""
 };
 
@@ -574,10 +574,22 @@ int Init_window(void)
 	? colormap
 	: DefaultColormap(dpy, DefaultScreen(dpy));
     mask |= CWColormap;
+    if (DisplayWidth(dpy, DefaultScreen(dpy)) >= MAX_TOP_WIDTH
+	&& version >= 0x3041) {
+	top_width = MAX_TOP_WIDTH;
+    } else {
+	top_width = DEF_TOP_WIDTH;
+    }
+    if (DisplayHeight(dpy, DefaultScreen(dpy)) >= MAX_TOP_HEIGHT
+	&& version >= 0x3041) {
+	top_height = MAX_TOP_HEIGHT;
+    } else {
+	top_height = DEF_TOP_HEIGHT;
+    }
     top = XCreateWindow(dpy,
 			DefaultRootWindow(dpy),
 			0, 0,
-			1026, 768,
+			top_width, top_height,
 			0, dispDepth,
 			InputOutput, visual,
 			mask, &sattr);
@@ -689,8 +701,11 @@ int Init_window(void)
 	borderColor = WHITE;
     }
 
+    draw_width = top_width - (256 + 2);
+    draw_height = top_height;
     draw = XCreateSimpleWindow(dpy, top, 258, 0,
-			       768, 768, 0, 0, colors[BLACK].pixel);
+			       draw_width, draw_height,
+			       0, 0, colors[BLACK].pixel);
     radar = XCreateSimpleWindow(dpy, top, 0, 0,
 				256, RadarHeight, 0, 0,
 				colors[BLACK].pixel);
@@ -730,8 +745,9 @@ int Init_window(void)
 
     /* Create score list window */
     players
-	= XCreateSimpleWindow(dpy, top, 0, RadarHeight+ButtonHeight+2,
-			      256, 768 - (RadarHeight - ButtonHeight - 2),
+	= XCreateSimpleWindow(dpy, top, 0, RadarHeight + ButtonHeight + 2,
+			      256, top_height
+				  - (RadarHeight + ButtonHeight + 2),
 			      0, 0,
 			      colors[windowColor].pixel);
 
@@ -763,9 +779,15 @@ int Init_window(void)
 						   (char *)icon_bits,
 						   icon_width, icon_height);
 
-	xsh.flags = (PPosition|PSize|PMinSize|PMaxSize|PBaseSize);
-	xsh.width = xsh.base_width = xsh.min_width = xsh.max_width = 1026;
-	xsh.height = xsh.base_height = xsh.min_height = xsh.max_height = 768;
+	xsh.flags = (PPosition|PSize|PMinSize|PMaxSize|PBaseSize|PResizeInc);
+	xsh.width = top_width;
+	xsh.base_width = xsh.min_width = MIN_TOP_WIDTH;
+	xsh.max_width = (version >= 0x3041) ? MAX_TOP_WIDTH : MIN_TOP_WIDTH;
+	xsh.width_inc = 1;
+	xsh.height = top_height;
+	xsh.base_height = xsh.min_height = MIN_TOP_HEIGHT;
+	xsh.max_height = (version >= 0x3041) ? MAX_TOP_HEIGHT : MIN_TOP_HEIGHT;
+	xsh.height_inc = 1;
 	xsh.x = (DisplayWidth(dpy, DefaultScreen(dpy)) - xsh.width) /2;
 	xsh.y = (DisplayHeight(dpy, DefaultScreen(dpy)) - xsh.height) /2;
 
@@ -805,7 +827,7 @@ int Init_window(void)
     if (colorSwitch == false) {
 	p_radar = XCreatePixmap(dpy, radar, 256, RadarHeight, dispDepth);
 	s_radar = XCreatePixmap(dpy, radar, 256, RadarHeight, dispDepth);
-	p_draw  = XCreatePixmap(dpy, draw, 768, 768, dispDepth);
+	p_draw  = XCreatePixmap(dpy, draw, draw_width, draw_height, dispDepth);
     }
     else {
 	s_radar = radar;
@@ -1536,6 +1558,36 @@ void Talk_event(XEvent *event)
 
     default:
 	break;
+    }
+}
+
+
+void Resize(Window w, int width, int height)
+{
+    if (w != top) {
+	return;
+    }
+    /* ignore illegal resizes */
+    LIMIT(width, MIN_TOP_WIDTH, MAX_TOP_WIDTH);
+    LIMIT(height, MIN_TOP_HEIGHT, MAX_TOP_HEIGHT);
+    if (width == top_width && height == top_height) {
+	return;
+    }
+    top_width = width;
+    top_height = height;
+    draw_width = top_width - 258;
+    draw_height = top_height;
+    XResizeWindow(dpy, draw, draw_width, draw_height);
+    if (p_draw != draw) {
+	XFreePixmap(dpy, p_draw);
+	p_draw = XCreatePixmap(dpy, draw, draw_width, draw_height, dispDepth);
+    }
+    XResizeWindow(dpy, players,
+		  256, top_height - (RadarHeight + ButtonHeight + 2));
+    if (talk_created) {
+	XMoveResizeWindow(dpy, talk_w,
+			  TALK_WINDOW_X, TALK_WINDOW_Y,
+			  TALK_WINDOW_WIDTH, TALK_WINDOW_HEIGHT);
     }
 }
 

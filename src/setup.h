@@ -1,4 +1,4 @@
-/* $Id: setup.h,v 3.5 1993/08/02 12:41:39 bjoerns Exp $
+/* $Id: setup.h,v 3.6 1993/08/29 20:21:13 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -72,8 +72,10 @@ typedef struct {
     long		map_data_len;		/* num. compressed map bytes */
     long		mode;			/* playing mode */
     short		lives;			/* max. number of lives */
-    short		x;			/* width */
-    short		y;			/* height */
+    short		x;			/* width in blocks */
+    short		y;			/* height in blocks */
+    short		width;			/* width in pixels */
+    short		height;			/* height in pixels */
     short		frames_per_second;	/* FPS */
     short		map_order;		/* row major or col major */
     char		name[MAX_CHARS];	/* name of map */

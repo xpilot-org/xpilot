@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 3.19 1993/08/24 12:16:51 bjoerns Exp $
+/* $Id: collision.c,v 3.20 1993/08/29 20:20:41 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.19 1993/08/24 12:16:51 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 3.20 1993/08/29 20:20:41 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)			\
@@ -174,8 +174,8 @@ static void PlayerCollision(int max_objs)
 	    continue;
 
 	if (pl->pos.x < 0 || pl->pos.y < 0
-	    || pl->pos.x >= World.x * BLOCK_SZ
-	    || pl->pos.y >= World.y * BLOCK_SZ) {
+	    || pl->pos.x >= World.width
+	    || pl->pos.y >= World.height) {
 	    SET_BIT(pl->status, KILLED);
 	    sprintf(msg, "%s left the known universe.", pl->name);
 	    Set_message(msg);
@@ -339,13 +339,13 @@ static void PlayerCollision(int max_objs)
 		float ty = pl->pos.y + ships[pl->dir].pts[j].y;
 		if (BIT(World.rules->mode, WRAP_PLAY)) {
 		    if (tx < 0)
-			tx += World.x * BLOCK_SZ;
-		    if (tx >= World.x * BLOCK_SZ)
-			tx -= World.x * BLOCK_SZ;
+			tx += World.width;
+		    if (tx >= World.width)
+			tx -= World.width;
 		    if (ty < 0)
-			ty += World.y * BLOCK_SZ;
-		    if (ty >= World.y * BLOCK_SZ)
-			ty -= World.y * BLOCK_SZ;
+			ty += World.height;
+		    if (ty >= World.height)
+			ty -= World.height;
 		}
 		xd = (int) tx;
 		yd = (int) ty;
@@ -1086,22 +1086,6 @@ static void WallCollide(object *obj, int x, int y,
 		}
 	    }
 
-#ifdef DEBUG
-	    /*
-	     * If debug, draw something to clarify things
-	     */
-	    player *dr = Players[0]; /* This better not be a robot */
-#define X(co)  ((int)((co) - dr->world.x))
-#define Y(co)  ((int)(FULL - ((co) - dr->world.y)))
-	    XSetForeground(dr->dpy, dr->gc, dr->colors[WHITE].pixel);
-	    XDrawLine(dr->dpy, dr->p_draw, dr->gc,
-		      X(ex), Y(ey), X(lx), Y(ly));
-	    XFlush(dr->dpy);
-#undef X
-#undef Y
-	    XSync(dr->dpy, False);
-#endif /* DEBUG */
-
 	    /*
 	     * By default, we have to keep recomputing for oddly-
 	     * shaped objects.
@@ -1227,13 +1211,13 @@ static bool Landing(int ind, int point, int blockdir)
     ty = pl->pos.y + ships[pl->dir].pts[point].y;
     if (BIT(World.rules->mode, WRAP_PLAY)) {
 	if (tx < 0)
-	    tx += World.x * BLOCK_SZ;
-	if (tx >= World.x * BLOCK_SZ)
-	    tx -= World.x * BLOCK_SZ;
+	    tx += World.width;
+	if (tx >= World.width)
+	    tx -= World.width;
 	if (ty < 0)
-	    ty += World.y * BLOCK_SZ;
-	if (ty >= World.y * BLOCK_SZ)
-	    ty -= World.y * BLOCK_SZ;
+	    ty += World.height;
+	if (ty >= World.height)
+	    ty -= World.height;
     }
     x = (int) tx;
     y = (int) ty;
@@ -1293,9 +1277,9 @@ static bool Landing(int ind, int point, int blockdir)
 	pl->vel.x = ABS(pl->vel.x);
 	if (BIT(World.rules->mode, WRAP_PLAY)) {
 	    if (pl->pos.x < 0)
-		pl->pos.x += World.x * BLOCK_SZ;
-	    if (pl->pos.x >= World.x * BLOCK_SZ)
-		pl->pos.x -= World.x * BLOCK_SZ;
+		pl->pos.x += World.width;
+	    if (pl->pos.x >= World.width)
+		pl->pos.x -= World.width;
 	}
     }
     if (landdir > RES/4 && landdir < 3*RES/4) {
@@ -1303,9 +1287,9 @@ static bool Landing(int ind, int point, int blockdir)
 	pl->vel.x = -ABS(pl->vel.x);
 	if (BIT(World.rules->mode, WRAP_PLAY)) {
 	    if (pl->pos.x < 0)
-		pl->pos.x += World.x * BLOCK_SZ;
-	    if (pl->pos.x >= World.x * BLOCK_SZ)
-		pl->pos.x -= World.x * BLOCK_SZ;
+		pl->pos.x += World.width;
+	    if (pl->pos.x >= World.width)
+		pl->pos.x -= World.width;
 	}
     }
     if (landdir > 0 && landdir < RES/2) {
@@ -1313,9 +1297,9 @@ static bool Landing(int ind, int point, int blockdir)
 	pl->vel.y = ABS(pl->vel.y);
 	if (BIT(World.rules->mode, WRAP_PLAY)) {
 	    if (pl->pos.y < 0)
-		pl->pos.y += World.y * BLOCK_SZ;
-	    if (pl->pos.y >= World.y * BLOCK_SZ)
-		pl->pos.y -= World.y * BLOCK_SZ;
+		pl->pos.y += World.height;
+	    if (pl->pos.y >= World.height)
+		pl->pos.y -= World.height;
 	}
     }
     if (landdir > RES/2 && landdir < RES) {
@@ -1323,9 +1307,9 @@ static bool Landing(int ind, int point, int blockdir)
 	pl->vel.y = -ABS(pl->vel.y);
 	if (BIT(World.rules->mode, WRAP_PLAY)) {
 	    if (pl->pos.y < 0)
-		pl->pos.y += World.y * BLOCK_SZ;
-	    if (pl->pos.y >= World.y * BLOCK_SZ)
-		pl->pos.y -= World.y * BLOCK_SZ;
+		pl->pos.y += World.height;
+	    if (pl->pos.y >= World.height)
+		pl->pos.y -= World.height;
 	}
     }
  

@@ -1,4 +1,4 @@
-/* $Id: xevent.c,v 3.15 1993/08/27 18:50:21 bjoerns Exp $
+/* $Id: xevent.c,v 3.16 1993/08/29 20:21:18 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -133,6 +133,7 @@ int xevent(int new_input)
     int			i, n, type;
     XEvent		event;
     XClientMessageEvent	*cmev;
+    XConfigureEvent	*conf;
 
 #ifdef SOUND
     audioEvents();
@@ -244,6 +245,11 @@ int xevent(int new_input)
 
 	case MappingNotify:
 	    XRefreshKeyboardMapping(&event.xmapping);
+	    break;
+
+	case ConfigureNotify:
+	    conf = &event.xconfigure;
+	    Resize(conf->window, conf->width, conf->height);
 	    break;
 
 	default:

@@ -1,4 +1,4 @@
-/* $Id: play.c,v 3.14 1993/08/24 12:17:21 bjoerns Exp $
+/* $Id: play.c,v 3.15 1993/08/29 20:21:09 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 3.14 1993/08/24 12:17:21 bjoerns Exp $";
+    "@(#)$Id: play.c,v 3.15 1993/08/29 20:21:09 bjoerns Exp $";
 #endif
 
 
@@ -34,11 +34,14 @@ void Thrust(int ind)
 {
     player *pl = Players[ind];
     object *spark;
-    int dir, num_sparks, the_color, alt_thrust;
+    int dir, num_sparks, the_color, alt_thrust, spread;
     float the_mass;
-    const int spread = RES*0.3;
-    const int spreadoffset = spread/2;
-    float x, y;
+    const int max_spread = 1 + RES*0.4;
+    const int half_spread = max_spread / 2;
+    const int spreadoffset = pl->dir + RES/2 - half_spread;
+    const int max_speed = 1 + (int)(pl->power * 0.14);
+    const int max_life = 1 + (int)(pl->power * 0.35);
+    float x, y, speed;
 
     sound_play_sensors(pl->pos.x, pl->pos.y, THRUST_SOUND);
     num_sparks = (pl->power*0.3) + (rand()%3) + 2;
@@ -52,25 +55,24 @@ void Thrust(int ind)
     y = pl->pos.y + (ships[pl->dir].pts[1].y + ships[pl->dir].pts[2].y) / 2;
 
     for (;num_sparks && NumObjs<MAX_TOTAL_SHOTS; NumObjs++) {
-	spark	= Obj[NumObjs];
-	dir	= pl->dir + (RES/2) + (rand()%(1+spread)) - spreadoffset - 1;
-	spark->color	= the_color;
-	spark->id	= pl->id;
+	spread		= rand() % max_spread;
+	dir		= MOD2(spreadoffset + spread, RES);
+	speed		= 1 + rand() % max_speed;
+	spark		= Obj[NumObjs];
+	spark->dir	= dir;
+	spark->vel.x	= pl->vel.x + tcos(dir) * speed;
+	spark->vel.y	= pl->vel.y + tsin(dir) * speed;
 	spark->pos.x	= x;
 	spark->pos.y	= y;
 	spark->prevpos  = spark->pos;
 	spark->placed   = 1;
-	spark->vel.x	= pl->vel.x + tcos(dir) *
-					(1+rand()%(int)(1+pl->power*0.2));
-	spark->vel.y	= pl->vel.y + tsin(dir) *
-					(1+rand()%(int)(1+pl->power*0.2));
 	spark->status	= GRAVITY;
 	spark->acc.x	= spark->acc.y = 0.0;
-	/* spark->dir	= mod(spark->dir, RES); */
-	spark->dir	= MOD2(dir, RES);
 	spark->mass	= the_mass;
 	spark->type	= OBJ_SPARK;
-	spark->life	= 3 + (rand()%(int)(1+pl->power*0.3));
+	spark->life	= 3 + (rand() % max_life);
+	spark->color	= the_color;
+	spark->id	= pl->id;
         if (--num_sparks==alt_thrust) {
             the_color = BLUE;
             the_mass = THRUST_MASS*ALT_SPARK_MASS_FACT;
@@ -564,8 +566,8 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
 	shot->mass = pl->shot_mass;
 	shot->max_speed = SPEED_LIMIT;
  	Add_fuel(&(pl->fuel), ED_SHOT);
-	shot->vel.x = pl->vel.x + ((tcos(dir) * pl->shot_speed));
-	shot->vel.y = pl->vel.y + ((tsin(dir) * pl->shot_speed));
+	shot->vel.x = pl->vel.x + tcos(dir) * pl->shot_speed;
+	shot->vel.y = pl->vel.y + tsin(dir) * pl->shot_speed;
 	break;
 
     case OBJ_NUKE:
@@ -640,8 +642,6 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
 	    shot->info = lock;
 	    Add_fuel(&(pl->fuel), ED_SMART_SHOT);
 	    pl->missiles--;
-	    shot->vel.x = pl->vel.x + tcos(dir) * pl->shot_speed;
-	    shot->vel.y = pl->vel.y + tsin(dir) * pl->shot_speed;
 	    if (type == OBJ_HEAT_SHOT) {
 		shot->max_speed = SMART_SHOT_MAX_SPEED * HEAT_SPEED_FACT;
 		shot->turnspeed = SMART_TURNSPEED * HEAT_SPEED_FACT;
@@ -649,9 +649,15 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
 		    pl->vel.x + tcos(dir) * pl->shot_speed * HEAT_SPEED_FACT;
 		shot->vel.y =
 		    pl->vel.y + tsin(dir) * pl->shot_speed * HEAT_SPEED_FACT;
+	    } else {
+		shot->vel.x = pl->vel.x + (tcos(dir) * pl->shot_speed);
+		shot->vel.y = pl->vel.y + (tsin(dir) * pl->shot_speed);
 	    }
 	    break;
 	}
+
+    default:
+	return;
     }
     shot->type	= type;
     shot->id	= pl->id;
@@ -660,8 +666,6 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
     shot->pos.y = pl->pos.y + ships[dir].pts[0].y;
     shot->prevpos = shot->pos;
     shot->placed = 1;
-    shot->vel.x = pl->vel.x + ((tcos(dir) * pl->shot_speed));
-    shot->vel.y = pl->vel.y + ((tsin(dir) * pl->shot_speed));
     shot->status= GRAVITY;
     shot->acc.x = shot->acc.y = 0;
     shot->dir	= dir;
@@ -734,9 +738,9 @@ void Delete_shot(int ind)
     case OBJ_TORPEDO:
     case OBJ_SMART_SHOT:
 	Explode_object(shot->pos.x, shot->pos.y, 0, RES, 30);
+    case OBJ_SHOT:
         if (shot->id == -1)
 	    break;
-    case OBJ_SHOT:
 	Players[GetInd[shot->id]]->shots--;
 	break;
 
@@ -844,13 +848,13 @@ void Delete_shot(int ind)
 		 * be towards the center of the map, but add just a bit
 		 * of randomness so that it doesn't get boring...
 		 */
-	heat->vel.x = ((float)(World.x * BLOCK_SZ / 2 - xh)
-			 / (World.x * BLOCK_SZ / 2)
+	heat->vel.x = ((float)(World.width / 2 - xh)
+			 / (World.width / 2)
 			 * SMART_SHOT_MAX_SPEED);
  	  + ((rand() >> 2) % (int)(SMART_SHOT_MAX_SPEED / 6)
 	     - SMART_SHOT_MAX_SPEED / 12);
-	heat->vel.y = ((float)(World.y * BLOCK_SZ / 2 - yh)
-			 / (World.y * BLOCK_SZ / 2)
+	heat->vel.y = ((float)(World.height / 2 - yh)
+			 / (World.height / 2)
 			 * SMART_SHOT_MAX_SPEED);
 	  + ((rand() >> 2) % (int)(SMART_SHOT_MAX_SPEED / 6)
 	     - SMART_SHOT_MAX_SPEED / 12);

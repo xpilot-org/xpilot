@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 3.14 1993/08/27 18:49:58 bjoerns Exp $
+/* $Id: frame.c,v 3.15 1993/08/29 20:20:48 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,14 +20,26 @@
 #include "version.h"
 #include "bit.h"
 #include "netserver.h"
+#include "saudio.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 3.14 1993/08/27 18:49:58 bjoerns Exp $";
+    "@(#)$Id: frame.c,v 3.15 1993/08/29 20:20:48 bjoerns Exp $";
 #endif
 
-#define BLOCK_FULL	((FULL + (BLOCK_SZ - 1)) / BLOCK_SZ)
-#define BLOCK_CENTER	((CENTER + (BLOCK_SZ - 1)) / BLOCK_SZ)
+
+/*
+ * Structure for calculating if a pixel is visible by a player.
+ */
+typedef struct {
+    position	world;			/* Lower left hand corner is this */
+					/* world coordinate */
+    position	realWorld;		/* If the player is on the edge of
+					   the screen, these are the world
+					   coordinates before adjustment... */
+    int		wrappedWorld;		/* Nonzero if we're near the edge
+					   of the world (realWorld != world) */
+} pixel_visibility_t;
 
 /*
  * Structure with player position info measured in blocks instead of pixels.
@@ -47,55 +59,64 @@ typedef struct {
 long			loops = 0;
 
 
+static pixel_visibility_t pv;
+static int		view_width,
+			view_height,
+			horizontal_blocks,
+			vertical_blocks,
+			debris_x_areas,
+			debris_y_areas,
+			debris_areas,
+			debris_colors;
 static debris_t		*debris_ptr[DEBRIS_TYPES];
 static int		debris_num[DEBRIS_TYPES],
 			debris_max[DEBRIS_TYPES];
 
 
-static int inview(player *pl, float x, float y)
+static int inview(float x, float y)
 {
-    if (x > pl->world.x
-	&& x < pl->world.x + FULL
-	&& y > pl->world.y
-	&& y < pl->world.y + FULL) {
+    if (x > pv.world.x
+	&& x < pv.world.x + view_width
+	&& y > pv.world.y
+	&& y < pv.world.y + view_height) {
 	return 1;
     }
-    if (!pl->wrappedWorld) {
+    if (!pv.wrappedWorld) {
 	return 0;
     }
-    if ((pl->wrappedWorld & 1) && x > FULL) {
-	x -= World.x * BLOCK_SZ;
+    if ((pv.wrappedWorld & 1) && x > view_width) {
+	x -= World.width;
     }
-    if ((pl->wrappedWorld & 2) && y > FULL) {
-	y -= World.y * BLOCK_SZ;
+    if ((pv.wrappedWorld & 2) && y > view_height) {
+	y -= World.height;
     }
-    return (x > pl->realWorld.x
-	&& x < pl->realWorld.x + FULL
-	&& y > pl->realWorld.y
-	&& y < pl->realWorld.y + FULL);
+    return (x > pv.realWorld.x
+	&& x < pv.realWorld.x + view_width
+	&& y > pv.realWorld.y
+	&& y < pv.realWorld.y + view_height);
 }
 
 static int block_inview(block_visibility_t *pl, int x, int y)
 {
     if (x >= pl->world.x
-	&& x <= pl->world.x + BLOCK_FULL
+	&& x <= pl->world.x + horizontal_blocks
 	&& y >= pl->world.y
-	&& y <= pl->world.y + BLOCK_FULL) {
+	&& y <= pl->world.y + vertical_blocks) {
 	return 1;
     }
     if (!pl->wrappedWorld) {
 	return 0;
     }
-    if ((pl->wrappedWorld & 1) && x > BLOCK_FULL) {
+    if ((pl->wrappedWorld & 1) && x > horizontal_blocks) {
 	x -= World.x;
     }
-    if ((pl->wrappedWorld & 2) && y > BLOCK_FULL) {
+    if ((pl->wrappedWorld & 2) && y > vertical_blocks) {
 	y -= World.y;
     }
     return (x >= pl->realWorld.x
-	&& x <= pl->realWorld.x + BLOCK_FULL
+	&& x <= pl->realWorld.x + horizontal_blocks
 	&& y >= pl->realWorld.y
-	&& y <= pl->realWorld.y + BLOCK_FULL);
+	&& y <= pl->realWorld.y + vertical_blocks);
 }
 
 static void debris_store(float xf, float yf, int color)
@@ -109,35 +130,24 @@ static void debris_store(float xf, float yf, int color)
 			yd;
 
     if (xf < 0) {
-	xf += World.x * BLOCK_SZ;
+	xf += World.width;
     }
     if (yf < 0) {
-	yf += World.y * BLOCK_SZ;
+	yf += World.height;
     }
     xd = (int) (xf + 0.5);
     yd = (int) (yf + 0.5);
-    if ((unsigned) xd >= FULL || (unsigned) yd >= FULL) {
+    if ((unsigned) xd >= view_width || (unsigned) yd >= view_height) {
 	/*
 	 * There's some rounding error or so somewhere.
 	 * Should be possible to resolve it.
 	 */
-	if (xd == FULL) {
-	    xd--;
-	}
-	if (yd == FULL) {
-	    yd--;
-	}
-#ifndef SILENT
-	if ((unsigned) xd >= FULL || (unsigned) yd >= FULL) {
-	    printf("debris %d,%d\n", xd, yd);
-	}
-#endif
 	return;
     }
 
-    i = color * 9
-	+ (((yd >> 8) % 3) * 3)
-	+ ((xd >> 8) % 3);
+    i = color * debris_areas
+	+ (((yd >> 8) % debris_y_areas) * debris_x_areas)
+	+ ((xd >> 8) % debris_x_areas);
 
     if (num >= 255) {
 	return;
@@ -205,7 +215,7 @@ static int Frame_status(int conn, int ind)
 #endif
 	    && BIT(Players[lock_ind]->status, PLAYING|GAME_OVER) == PLAYING
 	    && (playersOnRadar
-	    || inview(pl, Players[lock_ind]->pos.x, Players[lock_ind]->pos.y))
+	    || inview(Players[lock_ind]->pos.x, Players[lock_ind]->pos.y))
 	    && pl->lock.distance != 0) {
 	    lock_dir = Wrap_findDir(Players[lock_ind]->pos.x - pl->pos.x,
 				    Players[lock_ind]->pos.y - pl->pos.y);
@@ -264,22 +274,22 @@ static void Frame_map(int conn, int ind)
 
     x = pl->pos.x / BLOCK_SZ;
     y = pl->pos.y / BLOCK_SZ;
-    bv.world.x = x - BLOCK_CENTER;
-    bv.world.y = y - BLOCK_CENTER;
+    bv.world.x = x - (horizontal_blocks >> 1);
+    bv.world.y = y - (vertical_blocks >> 1);
     bv.wrappedWorld = 0;
     if (BIT(World.rules->mode, WRAP_PLAY)) {
 	bv.realWorld = bv.world;
 	if (bv.world.x < 0) {
 	    bv.wrappedWorld |= 1;
 	    bv.world.x += World.x;
-	} else if (bv.world.x + BLOCK_FULL > World.x) {
+	} else if (bv.world.x + horizontal_blocks > World.x) {
 	    bv.realWorld.x -= World.x;
 	    bv.wrappedWorld |= 1;
 	}
 	if (bv.world.y < 0) {
 	    bv.wrappedWorld |= 2;
 	    bv.world.y += World.y;
-	} else if (bv.world.y + BLOCK_FULL > World.y) {
+	} else if (bv.world.y + vertical_blocks > World.y) {
 	    bv.realWorld.y -= World.y;
 	    bv.wrappedWorld |= 2;
 	}
@@ -328,7 +338,7 @@ static void Frame_shots(int conn, int ind)
 
     for (i = 0; i < NumObjs; i++) {
 	shot = Obj[i];
-	if (!inview(pl, shot->pos.x, shot->pos.y)) {
+	if (!inview(shot->pos.x, shot->pos.y)) {
 	    continue;
 	}
 	x = (int) (shot->pos.x + 0.5);
@@ -341,19 +351,33 @@ static void Frame_shots(int conn, int ind)
 	case OBJ_SPARK:
 	case OBJ_DEBRIS:
 	case OBJ_CANNON_DEBRIS:
-	    if (shot->id != -1
-		&& shot->id != pl->id
-		&& TEAM(ind, GetInd[shot->id])) {
-		color = BLUE;
-	    }
-	    else if (pl->version >= 0x3041 && color != BLUE) {
-		if ((color = (shot->life >> 2)) >= 4 || color == BLUE) {
-		    color = RED;
+	    if (debris_colors >= 4) {
+		if (debris_colors >= 8) {
+		    if (color == BLUE) {
+			if ((color = (shot->life >> 1)) >= 8) {
+			    color = 7;
+			}
+		    } else {
+			if ((color = (shot->life >> 2)) >= 7) {
+			    color = 7;
+			}
+		    }
+		} else {
+		    if (color == BLUE) {
+			if ((color = (shot->life >> 2)) >= 4) {
+			    color = 3;
+			}
+		    } else {
+			if ((color = (shot->life >> 3)) >= 3) {
+			    color = 2;
+			}
+		    }
+
 		}
 	    }
-	    debris_store(shot->pos.x - pl->world.x,
-			 shot->pos.y - pl->world.y,
-			 color);
+	    debris_store(shot->pos.x - pv.world.x,
+			 shot->pos.y - pv.world.y,
+                         color);
 	    break;
 	case OBJ_SHOT:
 	    if (shot->id != -1
@@ -437,7 +461,7 @@ static void Frame_ships(int conn, int ind)
 	if (BIT(pl_i->status, GAME_OVER)) {
 	    continue;
 	}
-	if (!inview(pl, pl_i->pos.x, pl_i->pos.y)) {
+	if (!inview(pl_i->pos.x, pl_i->pos.y)) {
 	    continue;
 	}
 	if (BIT(pl_i->status, PAUSE)) {
@@ -495,8 +519,8 @@ static void Frame_ships(int conn, int ind)
 	    );
 	}
 	if (BIT(pl_i->used, OBJ_REFUEL)) {
-	    if (inview(pl, World.fuel[pl_i->fs].pos.x,
-			   World.fuel[pl_i->fs].pos.y)) {
+	    if (inview(World.fuel[pl_i->fs].pos.x,
+		       World.fuel[pl_i->fs].pos.y)) {
 		Send_refuel(conn,
 		    (int) (World.fuel[pl_i->fs].pos.x + 0.5),
 		    (int) (World.fuel[pl_i->fs].pos.y + 0.5),
@@ -506,7 +530,7 @@ static void Frame_ships(int conn, int ind)
 	}
 	if (pl_i->ball != NULL
 	    /* && BIT(pl_i->used, OBJ_CONNECTOR) */
-	    && inview(pl, pl_i->ball->pos.x, pl_i->ball->pos.y)) {
+	    && inview(pl_i->ball->pos.x, pl_i->ball->pos.y)) {
 	    Send_connector(conn,
 		(int) (pl_i->ball->pos.x + 0.5),
 		(int) (pl_i->ball->pos.y + 0.5),
@@ -566,15 +590,48 @@ static void Frame_radar(int conn, int ind)
     }
 }
 
+static void Frame_parameters(int conn, int ind)
+{
+    player		*pl = Players[ind];
+
+    Get_display_parameters(conn, &view_width, &view_height, &debris_colors);
+    debris_x_areas = (view_width + 255) >> 8;
+    debris_y_areas = (view_height + 255) >> 8;
+    debris_areas = debris_x_areas * debris_y_areas;
+    horizontal_blocks = (view_width + (BLOCK_SZ - 1)) / BLOCK_SZ;
+    vertical_blocks = (view_height + (BLOCK_SZ - 1)) / BLOCK_SZ;
+
+    pv.world.x = pl->pos.x - view_width / 2;	/* Scroll */
+    pv.world.y = pl->pos.y - view_height / 2;
+    pv.wrappedWorld = 0;
+    if (BIT (World.rules->mode, WRAP_PLAY)) {
+	pv.realWorld = pv.world;
+	if (pv.world.x < 0) {
+	    pv.wrappedWorld |= 1;
+	    pv.world.x += World.width;
+	} else if (pv.world.x + view_width >= World.width) {
+	    pv.realWorld.x -= World.width;
+	    pv.wrappedWorld |= 1;
+	}
+
+	if (pv.world.y < 0) {
+	    pv.wrappedWorld |= 2;
+	    pv.world.y += World.height;
+	} else if (pv.world.y + view_height >= World.height) {
+	    pv.realWorld.y -= World.height;
+	    pv.wrappedWorld |= 2;
+	}
+    }
+}
+
 void Frame_update(void)
 {
     int			i,
 			conn,
 			ind;
     player		*pl;
-    bool		sendTimeLeft = false;
-    time_t		newTimeLeft;
-    static time_t	oldTimeLeft = -1;
+    time_t		newTimeLeft = 0;
+    static time_t	oldTimeLeft;
     static bool		game_over_called = false;
     
     if (++loops >= LONG_MAX)	/* Used for misc. timing purposes */
@@ -586,9 +643,7 @@ void Frame_update(void)
 	/*
 	 * Do this once a second.
 	 */
-	oldTimeLeft = newTimeLeft;
-	sendTimeLeft = true;
-	if (newTimeLeft == 0) {
+	if (newTimeLeft <= 0) {
 	    Game_Over();
 	    Shutdown = 30 * FPS;	/* Shutdown in 30 seconds */
 	    game_over_called = true;
@@ -604,8 +659,8 @@ void Frame_update(void)
 	if (Send_start_of_frame(conn) == -1) {
 	    continue;
 	}
-	if (sendTimeLeft) {
-	    Send_time_left(conn, (long)newTimeLeft);
+	if (newTimeLeft != oldTimeLeft) {
+	    Send_time_left(conn, newTimeLeft);
 	}
 	/*
 	 * If status is GAME_OVER, the user may look through the other
@@ -626,19 +681,17 @@ void Frame_update(void)
 	    if (Frame_status(conn, ind) <= 0) {
 		continue;
 	    }
+	    Frame_parameters(conn, ind);
 	    Frame_map(conn, ind);
 	    Frame_shots(conn, ind);
 	    Frame_ships(conn, ind);
 	    Frame_radar(conn, ind);
 	    debris_end(conn);
 	}
-#ifdef SOUND
 	sound_play_queued(Players[ind]);
-#endif /* SOUND */
 	Send_end_of_frame(conn);
     }
-
-    sendTimeLeft = false;
+    oldTimeLeft = newTimeLeft;
 }
 
 void Set_message(char *message)

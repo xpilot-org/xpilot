@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.28 1993/08/27 18:50:07 bjoerns Exp $
+/* $Id: netserver.c,v 3.29 1993/08/29 20:20:55 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -107,6 +107,7 @@
 #undef NETSERVER_C
 #include "robot.h"
 #include "saudio.h"
+#include "draw.h"
 
 
 #define MAX_SELECT_FD	(sizeof(int) * 8 - 1)
@@ -401,6 +402,7 @@ void Init_receive(void)
     login_receive[PKT_TURNSPEED_S]		= Receive_power;
     login_receive[PKT_TURNRESISTANCE]		= Receive_power;
     login_receive[PKT_TURNRESISTANCE_S]		= Receive_power;
+    login_receive[PKT_DISPLAY]			= Receive_display;
 
     playing_receive[PKT_ACK]			= Receive_ack;
     playing_receive[PKT_VERIFY]			= Receive_discard;
@@ -418,6 +420,7 @@ void Init_receive(void)
     playing_receive[PKT_ACK_FUEL]		= Receive_ack_fuel;
     playing_receive[PKT_ACK_TARGET]		= Receive_ack_target;
     playing_receive[PKT_TALK]			= Receive_talk;
+    playing_receive[PKT_DISPLAY]		= Receive_display;
 }
 
 /*
@@ -619,6 +622,9 @@ int Setup_connection(char *real, char *nick, char *dpy,
     connp->rtt_timeouts = 0;
     connp->acks = 0;
     connp->setup = 0;
+    connp->view_width = DEF_VIEW_SIZE;
+    connp->view_height = DEF_VIEW_SIZE;
+    connp->debris_colors = 0;
     strncpy(connp->host, host, sizeof(connp->host) - 1);
     if (connp->w.buf == NULL
 	|| connp->r.buf == NULL
@@ -1376,7 +1382,9 @@ int Send_self(int ind,
 	return n;
     }
     if (connp->version >= 0x3041) {
-	n = Packet_printf(&connp->w, "%c", lasers);
+	n = Packet_printf(&connp->w, "%c%hd%hd%c", lasers,
+			  connp->view_width, connp->view_height,
+			  connp->debris_colors);
     }
     return n;
 }
@@ -2298,3 +2306,33 @@ static int Receive_talk(int ind)
     return 1;
 }
 
+static int Receive_display(int ind)
+{
+    connection_t	*connp = &Conn[ind];
+    unsigned char	ch, colors;
+    short		width, height;
+    int			n;
+
+    if ((n = Packet_scanf(&connp->r, "%c%hd%hd%c", &ch,
+	&width, &height, &colors)) <= 0) {
+	if (n == -1) {
+	    Destroy_connection(ind, __FILE__, __LINE__);
+	}
+	return n;
+    }
+    LIMIT(width, MIN_VIEW_SIZE, MAX_VIEW_SIZE);
+    LIMIT(height, MIN_VIEW_SIZE, MAX_VIEW_SIZE);
+    connp->view_width = width;
+    connp->view_height = height;
+    connp->debris_colors = colors;
+    return 1;
+}
+
+void Get_display_parameters(int ind, int *width, int *height, int *colors)
+{
+    connection_t	*connp = &Conn[ind];
+
+    *width = connp->view_width;
+    *height = connp->view_height;
+    *colors = connp->debris_colors;
+}

@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.28 1993/08/27 18:50:04 bjoerns Exp $
+/* $Id: netclient.c,v 3.29 1993/08/29 20:20:51 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -32,6 +32,7 @@
 #include "packet.h"
 #include "bit.h"
 #include "paint.h"
+#include "xinit.h"
 #include "pack.h"
 #include "draw.h"
 #include "client.h"
@@ -265,6 +266,8 @@ int Net_setup(void)
 			Setup->map_data_len, Setup->x, Setup->y);
 		    return -1;
 		}
+		Setup->width = Setup->x * BLOCK_SZ;
+		Setup->height = Setup->y * BLOCK_SZ;
 		if (Setup->map_order != SETUP_MAP_ORDER_XY
 		    && Setup->map_order != SETUP_MAP_UNCOMPRESSED) {
 		    errno = 0;
@@ -597,6 +600,7 @@ int Net_flush(void)
 	return 0;
     }
     Send_talk();
+    Send_display();
     if (Sockbuf_flush(&wbuf) == -1) {
 	return -1;
     }
@@ -1219,12 +1223,16 @@ int Receive_self(void)
 	return n;
     }
     if (version >= 0x3041) {
-	n = Packet_scanf(&rbuf, "%c", &numLasers);
+	n = Packet_scanf(&rbuf, "%c%hd%hd%c", &numLasers,
+			 &view_width, &view_height, &debris_colors);
 	if (n <= 0) {
 	    return n;
 	}
     } else {
 	numLasers = 0;
+	view_width = MIN_VIEW_SIZE;
+	view_height = MIN_VIEW_SIZE;
+	debris_colors = 0;
     }
     n = Handle_self(x, y, vx, vy, heading,
 		    (float) power,
@@ -1845,6 +1853,7 @@ int Send_keyboard(u_byte *keyboard_vector)
     wbuf.len += KEYBOARD_SIZE;
     last_keyboard_update = last_loops;
     Send_talk();
+    Send_display();
     if (Sockbuf_flush(&wbuf) == -1) {
 	error("Can't send keyboard update");
 	return -1;
@@ -1990,5 +1999,32 @@ int Send_talk(void)
 	return -1;
     }
     talk_last_send = last_loops;
+    return 0;
+}
+
+
+int Send_display(void)
+{
+    int			debris_colors_wanted;
+
+    if (version < 0x3041) {
+	return 0;
+    }
+    if (maxColors == 8) {
+	debris_colors_wanted = 4;
+    }
+    else if (maxColors == 16) {
+	debris_colors_wanted = 8;
+    } else {
+	debris_colors_wanted = 0;
+    }
+    if (draw_width == view_width && draw_height == view_height
+	&& debris_colors_wanted == debris_colors) {
+	return 0;
+    }
+    if (Packet_printf(&wbuf, "%c%hd%hd%c", PKT_DISPLAY,
+		      draw_width, draw_height, debris_colors_wanted) == -1) {
+	return -1;
+    }
     return 0;
 }

@@ -1,4 +1,4 @@
-/* $Id: object.h,v 3.14 1993/08/24 12:17:12 bjoerns Exp $
+/* $Id: object.h,v 3.15 1993/08/29 20:20:59 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -196,13 +196,6 @@ typedef struct {
     int		last_lap;		/* Time on last pass */
     int		last_lap_time;		/* What was your last pass? */
     int		last_time;		/* What was the time? */
-    position	world;			/* Lower left hand corner is this */
-					/* world coordinate */
-    position	realWorld;		/* If the player is on the edge of
-					   the screen, these are the world
-					   coordinates before adjustment... */
-    int		wrappedWorld;		/* Nonzero if we're near the edge
-					   of the world (realWorld != world) */
 
     int		home_base;		/* Num of home base */
     struct {

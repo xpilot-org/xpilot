@@ -1,4 +1,4 @@
-/* $Id: paint.h,v 3.17 1993/08/27 18:50:17 bjoerns Exp $
+/* $Id: paint.h,v 3.18 1993/08/29 20:21:08 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -96,6 +96,8 @@ extern Colormap	colormap;		/* Private colormap */
 extern int	maxColors;		/* Max. number of colors to use */
 extern bool	gotFocus;
 extern bool	talk_mapped;
+extern short	view_width, view_height;	/* Visible area from server */
+extern u_byte	debris_colors;		/* Number of debris intensities */
 
 extern int		maxKeyDefs;
 extern keydefs_t	*keyDefs;

@@ -1,4 +1,4 @@
-/* $Id: draw.h,v 3.7 1993/08/27 18:49:57 bjoerns Exp $
+/* $Id: draw.h,v 3.8 1993/08/29 20:20:47 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -15,9 +15,8 @@
 #include "types.h"
 
 /*
- * The server will not use more than 4 different colors.
- * However, the client is free to use more.
- * To that extent the client also uses a MAX_COLORS definition.
+ * The server supports only 4 colors, except for spark/debris, which
+ * may have 8 different colors.
  */
 #define NUM_COLORS	    4
 
@@ -25,6 +24,13 @@
 #define WHITE		    1
 #define BLUE		    2
 #define RED		    3
+
+/*
+ * The minimum and maximum playing window sizes supported by the server.
+ */
+#define MIN_VIEW_SIZE	    768
+#define MAX_VIEW_SIZE	    1024
+#define DEF_VIEW_SIZE	    768
 
 #define FULL		    768
 #define CENTER		    (FULL/2)

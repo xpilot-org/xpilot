@@ -1,4 +1,4 @@
-/* $Id: update.c,v 3.14 1993/08/24 12:17:32 bjoerns Exp $
+/* $Id: update.c,v 3.15 1993/08/29 20:21:15 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,7 +20,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 3.14 1993/08/24 12:17:32 bjoerns Exp $";
+    "@(#)$Id: update.c,v 3.15 1993/08/29 20:21:15 bjoerns Exp $";
 #endif
 
 
@@ -37,8 +37,8 @@ static char sourceid[] =
     int x=(int)((obj).pos.x/BLOCK_SZ), y=(int)((obj).pos.y/BLOCK_SZ);	\
     (obj).wrapped = 0;                                               	\
     if (x<0 || x>=World.x || y<0 || y>=World.y) {			\
-	LIMIT((obj).pos.x, 0.0, BLOCK_SZ*World.x-1.0);		    	\
-	LIMIT((obj).pos.y, 0.0, BLOCK_SZ*World.y-1.0);		    	\
+	LIMIT((obj).pos.x, 0.0, World.width-1.0);		    	\
+	LIMIT((obj).pos.y, 0.0, World.height-1.0);		    	\
     } else {								\
 	(obj).prevpos = (obj).pos;					\
 	if (BIT((obj).status, GRAVITY)) {				\
@@ -49,9 +49,9 @@ static char sourceid[] =
 	    (obj).pos.y += (obj).vel.y += (obj).acc.y;			\
 	}								\
 	if ((obj).pos.x < 0 ||						\
-	    (obj).pos.x >= World.x * BLOCK_SZ ||			\
+	    (obj).pos.x >= World.width ||				\
 	    (obj).pos.y < 0 ||						\
-	    (obj).pos.y >= World.y * BLOCK_SZ) {			\
+	    (obj).pos.y >= World.height) {				\
 	    Limit_object_pos((object *)&(obj));				\
 	}								\
     }									\
@@ -91,9 +91,9 @@ static void Limit_object_pos(object *obj)
 		}
 	    }
 	}
-	if (obj->pos.x >= World.x * BLOCK_SZ) {
+	if (obj->pos.x >= World.width) {
 	    if (edgeBounce) {
-		obj->pos.x = 2 * World.x * BLOCK_SZ - obj->pos.x;
+		obj->pos.x = 2 * World.width - obj->pos.x;
 		if (obj->vel.x > 0) {
 		    obj->vel.x = -obj->vel.x;
 		    if (obj->type != OBJ_PLAYER) {
@@ -101,7 +101,7 @@ static void Limit_object_pos(object *obj)
 		    }
 		}
 	    } else {
-		obj->pos.x = World.x * BLOCK_SZ - 1;    
+		obj->pos.x = World.width - 1;    
 		if (obj->vel.x > 0) {
 		    obj->vel.x = 0;
 		    if (obj->type != OBJ_PLAYER) {
@@ -129,9 +129,9 @@ static void Limit_object_pos(object *obj)
 		}
 	    }
 	}
-	if (obj->pos.y >= World.y * BLOCK_SZ) {
+	if (obj->pos.y >= World.height) {
 	    if (edgeBounce) {
-		obj->pos.y = 2 * World.y * BLOCK_SZ - obj->pos.y;
+		obj->pos.y = 2 * World.height - obj->pos.y;
 		if (obj->vel.y > 0) {
 		    obj->vel.y = -obj->vel.y;
 		    if (obj->type != OBJ_PLAYER) {
@@ -139,7 +139,7 @@ static void Limit_object_pos(object *obj)
 		    }
 		}
 	    } else {
-		obj->pos.y = World.y * BLOCK_SZ - 1;
+		obj->pos.y = World.height - 1;
 		if (obj->vel.y > 0) {
 		    obj->vel.y = 0;
 		    if (obj->type != OBJ_PLAYER) {
@@ -150,19 +150,19 @@ static void Limit_object_pos(object *obj)
 	}
     } else {
 	if (obj->pos.x < 0) {
-	    obj->pos.x += World.x * BLOCK_SZ;	    
+	    obj->pos.x += World.width;	    
 	    obj->wrapped |= 1;
 	}
-	if (obj->pos.x >= World.x * BLOCK_SZ) {
-	    obj->pos.x -= World.x * BLOCK_SZ;
+	if (obj->pos.x >= World.width) {
+	    obj->pos.x -= World.width;
 	    obj->wrapped |= 1;
 	}
 	if (obj->pos.y < 0) {
-	    obj->pos.y += World.y * BLOCK_SZ;
+	    obj->pos.y += World.height;
 	    obj->wrapped |= 2;
 	}
-	if (obj->pos.y >= World.y * BLOCK_SZ) {
-	    obj->pos.y -= World.y * BLOCK_SZ;
+	if (obj->pos.y >= World.height) {
+	    obj->pos.y -= World.height;
 	    obj->wrapped |= 2;
 	}
     }
@@ -640,28 +640,6 @@ void Update_objects(void)
 	}
 
 	pl->used &= pl->have;
-
-	pl->world.x = pl->pos.x - CENTER;	/* Scroll */
-	pl->world.y = pl->pos.y - CENTER;
-	pl->wrappedWorld = 0;
-	if (BIT (World.rules->mode, WRAP_PLAY)) {
-	    pl->realWorld = pl->world;
-	    if (pl->world.x < 0) {
-		pl->wrappedWorld |= 1;
-		pl->world.x += World.x * BLOCK_SZ;
-	    } else if (pl->world.x + FULL >= World.x * BLOCK_SZ) {
-		pl->realWorld.x -= World.x * BLOCK_SZ;
-		pl->wrappedWorld |= 1;
-	    }
-
-	    if (pl->world.y < 0) {
-		pl->wrappedWorld |= 2;
-		pl->world.y += World.y * BLOCK_SZ;
-	    } else if (pl->world.y + FULL >= World.y * BLOCK_SZ) {
-		pl->realWorld.y -= World.y * BLOCK_SZ;
-		pl->wrappedWorld |= 2;
-	    }
-	}
     }
 
     for (i=0; i<World.NumWormholes; i++)

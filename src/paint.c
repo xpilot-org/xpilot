@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.39 1993/08/27 18:50:14 bjoerns Exp $
+/* $Id: paint.c,v 3.40 1993/08/29 20:21:05 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -40,7 +40,7 @@
 #define BLUE_DOWN	8
 
 #define X(co)  ((int) ((co) - world.x))
-#define Y(co)  ((int) (FULL - (co) + world.y))
+#define Y(co)  ((int) (view_height - (co) + world.y))
 
 extern float  		tbl_sin[];
 extern wireobj		ships[];
@@ -98,6 +98,8 @@ int	maxColors;		/* Max. number of colors to use */
 bool	gotFocus;
 bool	radar_exposed;
 bool	players_exposed;
+short	view_width, view_height;	/* Visible area according to server */
+u_byte	debris_colors;		/* Number of debris intensities from server */
 
 dbuff_state_t   *dbuf_state;	/* Holds current dbuff state */
 
@@ -432,32 +434,32 @@ static int wrap(int *x, int *y)
     int x1, y1;
 
     if (*x >= world.x
-	&& *x <= world.x + FULL
+	&& *x <= world.x + view_width
 	&& *y >= world.y
-	&& *y <= world.y + FULL) {
+	&& *y <= world.y + view_height) {
 	return 1;
     }
     if (BIT(Setup->mode, WRAP_PLAY) && wrappedWorld) {
-	if ((wrappedWorld & 1) && *x > FULL) {
-	    x1 = *x - Setup->x * BLOCK_SZ;
+	if ((wrappedWorld & 1) && *x > view_width) {
+	    x1 = *x - Setup->width;
 	} else {
 	    x1 = *x;
 	}
-	if ((wrappedWorld & 2) && *y > FULL) {
-	    y1 = *y - Setup->y * BLOCK_SZ;
+	if ((wrappedWorld & 2) && *y > view_height) {
+	    y1 = *y - Setup->height;
 	} else {
 	    y1 = *y;
 	}
 	if (x1 >= realWorld.x
-	    && x1 <= realWorld.x + FULL
+	    && x1 <= realWorld.x + view_width
 	    && y1 >= realWorld.y
-	    && y1 <= realWorld.y + FULL) {
+	    && y1 <= realWorld.y + view_height) {
 	    
 	    if ((wrappedWorld & 1) && *x == x1) {
-		*x = x1 + Setup->x * BLOCK_SZ;
+		*x = x1 + Setup->width;
 	    }
 	    if ((wrappedWorld & 2) && *y == y1) {
-		*y = y1 + Setup->y * BLOCK_SZ;
+		*y = y1 + Setup->height;
 	    }
 	    return 1;
 	}
@@ -516,6 +518,7 @@ void Paint_item(u_byte type, Drawable d, GC gc, int x, int y)
 static void Paint_shots(void)
 {
     int		color, i, j, id, x, y, xs, ys, size, x1, x2, y1, y2;
+    int		x_offset, y_offset, x_areas, y_areas, areas, max;
     char	*p, str[2];
 
     if (num_itemtype > 0) {
@@ -616,20 +619,27 @@ static void Paint_shots(void)
 	RELEASE(mine_ptr, num_mine, max_mine);
     }
 
-    for (i = 0; i < DEBRIS_TYPES; i++) {
+    x_areas = (view_width + 255) >> 8;
+    y_areas = (view_height + 255) >> 8;
+    areas = x_areas * y_areas;
+    max = areas * debris_colors;
+    for (i = 0; i < max; i++) {
 	if (num_debris[i] > 0) {
-	    x = ((i % 3) << 8);
-	    y = (((i / 3) % 3) << 8);
-	    color = (i / 9);
-	    if (color != BLUE) {
-		if (maxColors > 4) {
-		    color += 4;
-		} else {
-		    color = RED;
-		}
+	    x = ((i % x_areas) << 8);
+	    y = (((i / x_areas) % y_areas) << 8);
+	    color = i / areas;
+	    if (debris_colors >= 8) {
+		color = 4 + (((color & 1) << 2) | (color >> 1));
 	    }
-	    y = FULL - 1 - y;
+	    else if (debris_colors >= 4) {
+		color += 4;
+	    }
+	    y = view_height - 1 - y;
 	    for (j = 0; j < num_debris[i]; j++) {
+		spark_size = rand()&3 - 1;
+		if (spark_size < 0)
+		    spark_size = 0;
+
 		Rectangle_add(color,
 			      x + debris_ptr[i][j].x,
 			      y - debris_ptr[i][j].y,
@@ -921,10 +931,10 @@ static void Paint_meters(void)
 	Paint_meter(10, 120, "Drop", packet_drop, FPS);
 
     if (destruct > 0)
-	Paint_meter((FULL-300)/2 -32, 3*FULL/4,
+	Paint_meter((view_width-300)/2 -32, 3*view_height/4,
 		   "Self destructing", destruct, 150);
     if (shutdown_count >= 0)
-	Paint_meter((FULL-300)/2 -32, 4*FULL/5,
+	Paint_meter((view_width-300)/2 -32, 4*view_height/5,
 		   "SHUTDOWN", shutdown_count, shutdown_delay);
 }
 
@@ -997,10 +1007,10 @@ static void Paint_HUD(void)
 	&& selfVisible != 0
 	&& (vel.x != 0 || vel.y != 0)) {
         Segment_add(RED,
-		    CENTER,
-		    CENTER,
-		    CENTER - ptr_move_fact*vel.x,
-		    CENTER + ptr_move_fact*vel.y);
+		    view_width / 2,
+		    view_height / 2,
+		    view_width / 2 - ptr_move_fact*vel.x,
+		    view_height / 2 + ptr_move_fact*vel.y);
     }
 
     if (!BIT(instruments, SHOW_HUD_INSTRUMENTS)) {
@@ -1012,8 +1022,8 @@ static void Paint_HUD(void)
      */
     SET_FG(colors[BLUE].pixel);
 
-    hud_pos_x = CENTER - hud_move_fact*vel.x;
-    hud_pos_y = CENTER + hud_move_fact*vel.y;
+    hud_pos_x = view_width / 2 - hud_move_fact*vel.x;
+    hud_pos_y = view_height / 2 + hud_move_fact*vel.y;
 
     /* HUD frame */
     gcv.line_style = LineOnOffDash;
@@ -1195,7 +1205,7 @@ static void Paint_messages(void)
     const int	BORDER = 10,
 		SPACING = messageFont->ascent+messageFont->descent+1;
     
-    for (y = FULL - messageFont->descent - BORDER, i = 0;
+    for (y = view_height - messageFont->descent - BORDER, i = 0;
 	 i < MAX_MSGS;
 	 i++, y -= SPACING) {
 	if (Msg[i]->life-- > MSG_FLASH)
@@ -1235,8 +1245,8 @@ void Add_message(char *message)
 static void Paint_radar(void)
 {
     int			i, x, y, x1, y1, xw, yw;
-    const float		xf = 256.0f / (float)(Setup->x * BLOCK_SZ),
-    			yf = (float)RadarHeight / (float)(Setup->y * BLOCK_SZ);
+    const float		xf = 256.0f / (float)Setup->width,
+    			yf = (float)RadarHeight / (float)Setup->height;
 
     if (radar_exposed == false) {
 	return;
@@ -1527,7 +1537,8 @@ static void Paint_world(void)
     int xdot;
     int ydot;
     int x, y;
-    static const int WS_PR_SC=1+(float)FULL/BLOCK_SZ;
+    const int WS_PR_SC_W = 1+(float)view_width/BLOCK_SZ;
+    const int WS_PR_SC_H = 1+(float)view_height/BLOCK_SZ;
     static const int INSIDE_WS=BLOCK_SZ-2;
     static int wormDrawCount;
     int type;
@@ -1561,26 +1572,26 @@ static void Paint_world(void)
 	if (world.x < 0) {
 	    Segment_add(BLUE,
 			X(0), Y(0),
-			X(0), Y(Setup->y * BLOCK_SZ));
+			X(0), Y(Setup->height));
 	}
-	if (world.x + FULL >= Setup->x * BLOCK_SZ) {
+	if (world.x + view_width >= Setup->width) {
 	    Segment_add(BLUE,
-			X(Setup->x * BLOCK_SZ), Y(0),
-			X(Setup->x * BLOCK_SZ), Y(Setup->y * BLOCK_SZ));
+			X(Setup->width), Y(0),
+			X(Setup->width), Y(Setup->height));
 	}
 	if (world.y < 0) {
 	    Segment_add(BLUE,
 			X(0), Y(0),
-			X(Setup->x * BLOCK_SZ), Y(0));
+			X(Setup->width), Y(0));
 	}
-	if (world.y + FULL >= Setup->y * BLOCK_SZ) {
+	if (world.y + view_height >= Setup->height) {
 	    Segment_add(BLUE,
-			X(0), Y(Setup->y * BLOCK_SZ),
-			X(Setup->x * BLOCK_SZ), Y(Setup->y * BLOCK_SZ));
+			X(0), Y(Setup->height),
+			X(Setup->width), Y(Setup->height));
 	}
     }
 
-    for (rxb = sx; rxb <= WS_PR_SC; rxb++) {
+    for (rxb = sx; rxb <= WS_PR_SC_W; rxb++) {
 	xi = xb + rxb;
 	if (xi == Setup->x) {
 	    if (!BIT(Setup->mode, WRAP_PLAY))
@@ -1592,7 +1603,7 @@ static void Paint_world(void)
 	    xi -= Setup->x;
 	x = (xb + rxb) * BLOCK_SZ;
 
-	for (ryb = sy; ryb <= WS_PR_SC; ryb++) {
+	for (ryb = sy; ryb <= WS_PR_SC_H; ryb++) {
 	    yi = ryb + yb;
 	    if (yi == Setup->y) {
 		if (!BIT(Setup->mode, WRAP_PLAY))
@@ -2286,8 +2297,8 @@ void Paint_frame(void)
 	    int x, y, w, h;
 	    float xp, yp, xo, yo;
 
-	    xp = (float) (pos.x * 256) / (Setup->x * BLOCK_SZ);
-	    yp = (float) (pos.y * RadarHeight) / (Setup->y * BLOCK_SZ);
+	    xp = (float) (pos.x * 256) / Setup->width;
+	    yp = (float) (pos.y * RadarHeight) / Setup->height;
 	    xo = (float) 256 / 2;
 	    yo = (float) RadarHeight / 2;
 	    if (xo <= xp) {
@@ -2315,7 +2326,7 @@ void Paint_frame(void)
     }
     if (p_draw != draw)
 	XCopyArea(dpy, p_draw, draw, gc,
-		  0, 0, 768, 768, 0, 0);
+		  0, 0, view_width, view_height, 0, 0);
 
     dbuff_switch(dbuf_state);
 
@@ -2327,12 +2338,12 @@ void Paint_frame(void)
     if (damaged > 0) {
 	XSetFunction(dpy, gc, GXxor);
 	SET_FG(colors[BLACK].pixel ^ colors[BLUE].pixel);
-	XFillRectangle(dpy, draw, gc, 0, 0, 768, 768);
+	XFillRectangle(dpy, draw, gc, 0, 0, draw_width, draw_height);
 	XSetFunction(dpy, gc, GXcopy);
     }
     else {
 	SET_FG(colors[BLACK].pixel);
-	XFillRectangle(dpy, p_draw, gc, 0, 0, 768, 768);
+	XFillRectangle(dpy, p_draw, gc, 0, 0, draw_width, draw_height);
     }
 
     if (talk_mapped == true) {
@@ -2436,23 +2447,23 @@ int Handle_self(int x, int y, int vx, int vy, int newHeading,
 	packet_size = newPacketSize;
     }
 
-    world.x = pos.x - CENTER;
-    world.y = pos.y - CENTER;
+    world.x = pos.x - (view_width / 2);
+    world.y = pos.y - (view_height / 2);
     realWorld = world;
     wrappedWorld = 0;
     if (BIT(Setup->mode, WRAP_PLAY)) {
 	if (world.x < 0) {
 	    wrappedWorld |= 1;
-	    world.x += Setup->x * BLOCK_SZ;
-	} else if (world.x + FULL >= Setup->x * BLOCK_SZ) {
-	    realWorld.x -= Setup->x * BLOCK_SZ;
+	    world.x += Setup->width;
+	} else if (world.x + view_width >= Setup->width) {
+	    realWorld.x -= Setup->width;
 	    wrappedWorld |= 1;
 	}
 	if (world.y < 0) {
 	    wrappedWorld |= 2;
-	    world.y += Setup->y * BLOCK_SZ;
-	} else if (world.y + FULL >= Setup->y * BLOCK_SZ) {
-	    realWorld.y -= Setup->y * BLOCK_SZ;
+	    world.y += Setup->height;
+	} else if (world.y + view_height >= Setup->height) {
+	    realWorld.y -= Setup->height;
 	    wrappedWorld |= 2;
 	}
     }

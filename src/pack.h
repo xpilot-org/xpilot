@@ -1,4 +1,4 @@
-/* $Id: pack.h,v 3.14 1993/08/27 18:50:11 bjoerns Exp $
+/* $Id: pack.h,v 3.15 1993/08/29 20:21:01 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -52,6 +52,8 @@
  * 3.0.4.1: new laser weapon introduces another packet change.
  * Because there is an unofficial (and forbidden) 3.0.4 version floating
  * around the sub patchlevel number is used to distinguish versions.
+ * A new display packet to tell the server what the view sizes are
+ * and how many different debris intensities the client wants.
  */
 #define	MAGIC		0x3041F4ED
 

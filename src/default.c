@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.28 1993/08/27 18:49:55 bjoerns Exp $
+/* $Id: default.c,v 3.29 1993/08/29 20:20:45 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,7 +37,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.28 1993/08/27 18:49:55 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.29 1993/08/29 20:20:45 bjoerns Exp $";
 #endif
 
 #ifndef PATH_MAX
@@ -712,7 +712,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
     mono = (i != 0) ? true : false;
     Get_bool_resource(rDB, myName, myClass, "colorSwitch", "True", &i);
     colorSwitch = (i != 0) ? true : false;
-    Get_int_resource(rDB, myName, myClass, "maxColors", 4,
+    Get_int_resource(rDB, myName, myClass, "maxColors", 8,
 		     &maxColors);
     Get_string_resource(rDB, myName, myClass, "black", "",
 			color_names[BLACK], sizeof(color_names[BLACK]));

@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 3.18 1993/08/27 18:49:48 bjoerns Exp $
+/* $Id: cmdline.c,v 3.19 1993/08/29 20:20:38 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 3.18 1993/08/27 18:49:48 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 3.19 1993/08/29 20:20:38 bjoerns Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -324,7 +324,9 @@ void Parser(int argc, char *argv[])
 		    break;
 		}
 	    }
-	    continue;
+	    if (j < NELEM(options)) {
+		continue;
+	    }
 	}
 	errno = 0;
 	error("Unknown option '%s'", argv[i]);

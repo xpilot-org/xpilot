@@ -1,4 +1,4 @@
-/* $Id: const.h,v 3.13 1993/08/25 15:34:12 bjoerns Exp $
+/* $Id: const.h,v 3.14 1993/08/29 20:20:43 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -71,19 +71,19 @@
  */
 #define WRAP_DX(dx)	\
 	(BIT(World.rules->mode, WRAP_PLAY) \
-	    ? ((dx) < - (World.x * BLOCK_SZ >> 1) \
-		? (dx) + World.x * BLOCK_SZ \
-		: ((dx) > (World.x * BLOCK_SZ >> 1) \
-		    ? (dx) - World.x * BLOCK_SZ \
+	    ? ((dx) < - (World.width >> 1) \
+		? (dx) + World.width \
+		: ((dx) > (World.width >> 1) \
+		    ? (dx) - World.width \
 		    : (dx))) \
 	    : (dx))
 
 #define WRAP_DY(dy)	\
 	(BIT(World.rules->mode, WRAP_PLAY) \
-	    ? ((dy) < - (World.y * BLOCK_SZ >> 1) \
-		? (dy) + World.y * BLOCK_SZ \
-		: ((dy) > (World.y * BLOCK_SZ >> 1) \
-		    ? (dy) - World.y * BLOCK_SZ \
+	    ? ((dy) < - (World.height >> 1) \
+		? (dy) + World.height \
+		: ((dy) > (World.height >> 1) \
+		    ? (dy) - World.height \
 		    : (dy))) \
 	    : (dy))
 
@@ -245,7 +245,7 @@
 #define DEBRIS_MASS             4.5
 #define DEBRIS_SPEED(intensity) ((rand()%(1+(intensity>>2)))|20)
 #define DEBRIS_LIFE(intensity)  ((rand()%(1+intensity>>1))|8)
-#define DEBRIS_TYPES		(NUM_COLORS * 3 * 3)
+#define DEBRIS_TYPES		(8 * 4 * 4)
 
 #define PL_DEBRIS_MASS          3.5
 #define PL_DEBRIS_SPEED(mass)   DEBRIS_SPEED(((int)mass)<<1)
