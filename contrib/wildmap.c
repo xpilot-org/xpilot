@@ -146,7 +146,7 @@ static void Option_map(int argc, char **argv)
 	{ "seed", 0, &map.seed, 0, 0, MAX_FUZZ },
 	{ "seedRatio", 0, 0, &map.seed_ratio, 0.02, 0.22 },
 	{ "fillRatio", 0, 0, &map.fill_ratio, 0.02, 0.80 },
-	{ "numBases", &map.num_bases, 0, 0, 2, 50 },
+	{ "numBases", &map.num_bases, 0, 0, 2, 300 },
 	{ "numTeams", &map.num_teams, 0, 0, 3, 10 },
 	{ "cannonRatio", 0, 0, &map.cannon_ratio, 0.0, 0.2 },
 	{ "fuelRatio", 0, 0, &map.fuel_ratio, 0.0, 0.1 },
