@@ -5,16 +5,22 @@
 
 This is a summary of changes of release 4.5.5 compared to release 4.5.4.
 
-===============================================================================
-
-This is a summary of changes of release 4.5.4 compared to release 4.5.3.
-
 When more than one instance of a sound was generated in a frame, all those
 instances would be sent to the client, causing unnecessary network load and
 deafening playback. This has been fixed by eliminating duplicate sounds in
 single frames.
 
 Added client support for playing sound through the Esound daemon.
+
+Added a new server option -minItemMass.  This option gives
+the mass per carried item for a player.  It's default value is 1.0.
+This makes your ship really heavy when carrying lots of items.
+Therefore player must become careful which items they pick up
+and which ones to drop when they become too heavy.
+
+===============================================================================
+
+This is a summary of changes of release 4.5.4 compared to release 4.5.3.
 
 Team cannons could kill teammates with laser pulses.  Fixed.
 
@@ -1801,6 +1807,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.83 2002/08/07 18:21:56 bertg Exp $
+==== $Id: ChangeLog,v 5.84 2002/08/21 14:11:43 bertg Exp $
 ===============================================================================
 

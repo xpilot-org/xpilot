@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.30 2002/06/11 03:59:39 dik Exp $
+/* $Id: update.c,v 5.31 2002/08/21 14:11:44 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1048,9 +1048,7 @@ void Update_objects(void)
 	    pl->acc.x = pl->acc.y = 0.0;
 	}
 
-	pl->mass = pl->emptymass
-		   + FUEL_MASS(pl->fuel.sum)
-		   + pl->item[ITEM_ARMOR] * ARMOR_MASS;
+	Player_set_mass(i);
 
 	if (BIT(pl->status, WARPING)) {
 	    position w;

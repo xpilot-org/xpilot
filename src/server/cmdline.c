@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.53 2002/03/26 21:34:51 bertg Exp $
+/* $Id: cmdline.c,v 5.54 2002/08/21 14:11:44 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -52,6 +52,7 @@ list_t		expandList;		/* List of predefined settings. */
 DFLOAT		Gravity;		/* Power of gravity */
 DFLOAT		ShipMass;		/* Default mass of ship */
 DFLOAT		ballMass;		/* Default mass of balls */
+DFLOAT		minItemMass;		/* Minimum mass of each item */
 DFLOAT		ShotsMass;		/* Default mass of shots */
 DFLOAT		ShotsSpeed;		/* Default speed of shots */
 int		ShotsLife;		/* Default number of ticks */
@@ -400,6 +401,16 @@ static option_desc options[] = {
 	valReal,
 	tuner_ballmass,
 	"Mass of balls.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"minItemMass",
+	"minItemMass",
+	"1.0",
+	&minItemMass,
+	valReal,
+	tuner_dummy,
+	"The minimum mass per item when carried by a ship.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
