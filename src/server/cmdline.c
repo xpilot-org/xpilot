@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.21 2001/05/28 19:23:18 bertg Exp $
+/* $Id: cmdline.c,v 5.22 2001/05/29 08:49:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1366,7 +1366,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Ignore client maxFPS request if it is 20 (the default setting).\n",
-	OPT_ORIGIN_ANY | OPT_VISIBLE
+	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
     },
     {
 	"onePlayerOnly",
