@@ -1,4 +1,4 @@
-/* $Id: talkmacros.c,v 5.2 2001/07/08 10:09:06 bertg Exp $
+/* $Id: talkmacros.c,v 5.3 2001/07/08 10:14:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -49,6 +49,7 @@
 #include "portability.h"
 #include "talk.h"
 #include "rules.h"		/* TEAM_PLAY, LIMITED_LIVES */
+#include "commonproto.h"
 
 
 char talkmacros_version[] = VERSION;

@@ -1,4 +1,4 @@
-/* $Id: cannon.c,v 5.7 2001/05/28 15:54:49 bertg Exp $
+/* $Id: cannon.c,v 5.8 2001/07/08 10:14:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -43,6 +43,7 @@
 #include "objpos.h"
 #include "cannon.h"
 #include "saudio.h"
+#include "commonproto.h"
 
 char cannon_version[] = VERSION;
 
