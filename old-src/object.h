@@ -1,4 +1,4 @@
-/* $Id: object.h,v 1.4 1993/03/15 19:33:51 kenrsc Exp $
+/* $Id: object.h,v 1.5 1993/03/21 02:56:44 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,10 +37,9 @@
 #define OBJ_SENSOR_PACK		(1L<<21)
 #define OBJ_TANK		(1L<<22)
 #define OBJ_ECM			(1L<<23)
-#define OBJ_DUST		(1L<<24)
-#define OBJ_TORPEDO		(1L<<25)
-#define OBJ_HEAT_SHOT		(1L<<26)
-#define OBJ_AFTER_BURNER	(1L<<27)
+#define OBJ_TORPEDO		(1L<<24)
+#define OBJ_HEAT_SHOT		(1L<<25)
+#define OBJ_AFTER_BURNER	(1L<<26)
 #define OBJ_CANNON_DEBRIS	(1L<<30)	/* Cannon objects */
 #define OBJ_CANNON_SHOT		(1L<<31)
 
@@ -315,8 +314,8 @@ typedef struct {
 #endif
 
     struct _visibility {
-	int		canSee;
-	unsigned long	lastChange;
+	int	canSee;
+	long	lastChange;
     } *visibility;
 
     int updateVisibility, forceVisible, damaged;

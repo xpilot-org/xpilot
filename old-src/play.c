@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.5 1993/03/21 01:42:29 bjoerns Exp $
+/* $Id: play.c,v 1.6 1993/03/21 02:56:46 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.5 1993/03/21 01:42:29 bjoerns Exp $";
+    "@(#)$Id: play.c,v 1.6 1993/03/21 02:56:46 bjoerns Exp $";
 #endif
 
 
@@ -588,11 +588,6 @@ void Delete_shot(int ind)
     int addHeat = 0, xh, yh;
 
     switch (shot->type) {
-    case OBJ_DUST:
-	if (shot->dir >= DUST_EXPLODE_LIMIT)
-	    Explode_object(shot->pos.x, shot->pos.y, 0, RES,
-			   shot->dir - DUST_EXPLODE_LIMIT);
-	break;
     case OBJ_MINE:
 	Explode_object(shot->prevpos.x, shot->prevpos.y, 0, RES, 500);
     case OBJ_SPARK:
@@ -836,7 +831,6 @@ void Move_smart_shot(int ind)
     int	   angle, theta;
     double min;
     double acc;
-    extern unsigned long loops;
     double x_dif = 0.0;
     double y_dif = 0.0;
 

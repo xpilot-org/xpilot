@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.8 1993/03/21 01:42:22 bjoerns Exp $
+/* $Id: draw.c,v 1.9 1993/03/21 02:56:41 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.8 1993/03/21 01:42:22 bjoerns Exp $";
+    "@(#)$Id: draw.c,v 1.9 1993/03/21 02:56:41 bjoerns Exp $";
 #endif
 
 
@@ -50,7 +50,7 @@ static char sourceid[] =
 /*
  * Globals.
  */
-unsigned long		loops = 0;
+long			loops = 0;
 message_t		*Msg[MAX_MSGS];
 
 static XPoint		points[5];
@@ -89,12 +89,12 @@ void Draw_objects()
     player *dr;
     
     
-    if (++loops >= ULONG_MAX)	/* Used for misc. timing purposes */
+    if (++loops >= LONG_MAX)	/* Used for misc. timing purposes */
 	loops = 0;
     
 #ifdef SCROLL
     if ((loops%SCROLL_DELAY) == 0)
-	if (++scroll_i >= ULONG_MAX)
+	if (++scroll_i >= LONG_MAX)
 	    scroll_i = 0;
 #else
     if ((loops%TITLE_DELAY) == 0)
@@ -492,10 +492,6 @@ void Draw_shots(int draw, int data)
 			      Y(data, Players[ GetInd[shot->id] ]->pos.y));
 		break;
 
-	    case OBJ_DUST:
-		XDrawArc(dr->disp, dr->p_draw, dr->gc,
-			 x, y, shot->dir, shot->dir, 0, 64*360);
-		break;
 	    case OBJ_MINE:
 		XDrawArc(dr->disp, dr->p_draw, dr->gc, x, y, 8, 8, 0, 64*360);
 		break;

@@ -1,4 +1,4 @@
-/* $Id: global.h,v 1.4 1993/03/11 23:40:26 bjoerns Exp $
+/* $Id: global.h,v 1.5 1993/03/21 02:56:43 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -46,7 +46,7 @@ typedef struct {
 extern player		**Players;
 extern object		*Obj[];
 extern wireobj		ships[];
-extern unsigned long	loops;
+extern long		loops;
 extern long		Id;
 extern int		NumPlayers;
 extern int		NumPseudoPlayers;

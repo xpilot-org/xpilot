@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 1.4 1993/03/12 21:42:21 bjoerns Exp $
+/* $Id: cmdline.c,v 1.5 1993/03/21 02:56:37 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 1.4 1993/03/12 21:42:21 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 1.5 1993/03/21 02:56:37 bjoerns Exp $";
 #endif
 
 double		Gravity;		/* Power of gravity */
@@ -68,15 +68,12 @@ int 		MovingItemsRand;	/* probability for moving items */
 int		ThrowItemOnKillRand;	/* probability for players items to */
 					/* drop upon beeing killed */
 static optionDesc options [] = {
-  { "help", "help", "Print out this message", "0", NULL, NULL },
-  { "gravity", "gravity", "Gravity strength", "-0.14", 
-	&Gravity, valReal },
-  { "shipMass", "shipmass", "Mass of fighters",
-	"20.0", &ShipMass, valReal },
-  { "shotMass", "shotmass", "Mass of bullets", "0.1", 
-	&ShotsMass, valReal },
-  { "shotSpeed", "shotspeed", "Maximum speed of bullets", 
-	"21.0", &ShotsSpeed, valReal },
+  { "help", "help", "Print out this message", "0", NULL, valInt },
+  { "gravity", "gravity", "Gravity strength", "-0.14", &Gravity, valReal },
+  { "shipMass", "shipmass", "Mass of fighters", "20.0", &ShipMass, valReal },
+  { "shotMass", "shotmass", "Mass of bullets", "0.1", &ShotsMass, valReal },
+  { "shotSpeed", "shotspeed", "Maximum speed of bullets", "21.0",
+	&ShotsSpeed, valReal },
   { "shotLife", "shotlife", "Life of bullets in ticks",
 	"90", &ShotsLife, valInt },
   { "maxRobots", "robots", "How many robots do you want?", 

@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.6 1993/03/15 19:33:46 kenrsc Exp $
+/* $Id: collision.c,v 1.7 1993/03/21 02:56:39 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.6 1993/03/15 19:33:46 kenrsc Exp $";
+    "@(#)$Id: collision.c,v 1.7 1993/03/21 02:56:39 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	( \
@@ -28,7 +28,7 @@ static char sourceid[] =
 extern long KILLING_SHOTS;
 static char msg[MSG_LEN];
 
-static bool WallCollide(object *obj, int x, int y,
+static void WallCollide(object *obj, int x, int y,
 			int count, int max, int axis);
 static bool Landing(int ind, int point, int blockdir);
 static int Rate(int winner, int looser);
@@ -71,8 +71,7 @@ void Check_collision(void)
 
 	if (dx == 0 && dy == 0) {
 	    if (placed) {
-		if (WallCollide(Obj[i], sx, sy, 0, 0, 0) == true)
-		    updateScores = true;
+		WallCollide(Obj[i], sx, sy, 0, 0, 0);
 	    }
 	} else {
 	    if (ABS(dx) > ABS(dy)) {
@@ -83,9 +82,7 @@ void Check_collision(void)
 			start = !placed;
 
 		    for (t = start; t <= dx && Obj[i]->life > 0; t++) {
-			if (WallCollide(Obj[i], sx + t, sy + dy * t / dx,
-					t, dx, 1) == true)
-			    updateScores = true;
+			WallCollide(Obj[i], sx + t, sy + dy * t/dx, t, dx, 1);
 		    }
 		} else {
 		    if (wrapped)
@@ -94,9 +91,7 @@ void Check_collision(void)
 			start = -!placed;
 
 		    for (t = start; t >= dx && Obj[i]->life > 0; t--) {
-			if (WallCollide(Obj[i], sx + t, sy + dy * t / dx,
-					t, dx, 1) == true)
-			    updateScores = true;
+			WallCollide(Obj[i], sx + t, sy + dy * t/dx, t, dx, 1);
 		    }
 		}
 	    } else {
@@ -107,9 +102,7 @@ void Check_collision(void)
 			start = !placed;
 
 		    for (t = start; t <= dy && Obj[i]->life > 0; t++) {
-			if (WallCollide(Obj[i], sx + dx * t / dy, sy + t,
-					t, dy, 0) == true)
-			    updateScores = true;
+			WallCollide(Obj[i], sx + dx * t/dy, sy + t, t, dy, 0);
 		    }
 		} else {
 		    if (wrapped)
@@ -118,9 +111,7 @@ void Check_collision(void)
 			start = -!placed;
 
 		    for (t = start; t >= dy && Obj[i]->life > 0; t--) {
-			if (WallCollide(Obj[i], sx + dx * t / dy, sy + t,
-					t, dy, 0) == true)
-			    updateScores = true;
+		        WallCollide(Obj[i], sx + dx * t/dy, sy + t, t, dy, 0);
 		    }
 		}
 	    }
@@ -137,8 +128,13 @@ void Check_collision(void)
 
 	if (pl->pos.x < 0 || pl->pos.y < 0
 	    || pl->pos.x >= World.x * BLOCK_SZ
-	    || pl->pos.y >= World.y * BLOCK_SZ)
+	    || pl->pos.y >= World.y * BLOCK_SZ) {
 	    SET_BIT(pl->status, KILLED);
+	    sprintf(msg, "%s left the known universe.", pl->name);
+	    Set_message(msg);
+	    SCORE(i, -Rate(WALL_RATING, pl->score));
+	}
+		
 
 	/* Player - player */
 	if (BIT(World.rules->mode, CRASH_WITH_PLAYER)) {
@@ -148,8 +144,8 @@ void Check_collision(void)
 		    && in_range((object *)pl, (object *)Players[j],
 				2*SHIP_SZ-6)) {
 		    if (!TEAM(i, j) && !PSEUDO_TEAM(i,j)) {
-			Add_fuel(&(pl->fuel),ED_PL_CRASH);
-			Add_fuel(&(Players[j]->fuel),ED_PL_CRASH);
+			Add_fuel(&(pl->fuel), ED_PL_CRASH);
+			Add_fuel(&(Players[j]->fuel), ED_PL_CRASH);
 			Item_damage(i);
 			Item_damage(j);
 			pl->forceVisible = 20;
@@ -162,6 +158,24 @@ void Check_collision(void)
 			if (Players[j]->fuel.sum <= 0
 			    || !BIT(Players[j]->used, OBJ_SHIELD))
 			    SET_BIT(Players[j]->status, KILLED);
+
+			if (BIT(Players[j]->status, KILLED)) {
+			    /* Left to do: ADD SCORES */
+			    if (BIT(pl->status, KILLED)) {
+				sprintf(msg, "%s and %s crashed.",
+					pl->name, Players[j]->name);
+			    } else {
+				sprintf(msg, "%s ran over %s.",
+					pl->name, Players[j]->name);
+			    }
+			    Set_message(msg);
+			} else {
+			    if (BIT(pl->status, KILLED)) {
+				sprintf(msg, "%s ran over %s.",
+				        Players[j]->name, pl->name);
+				Set_message(msg);
+			    }
+			}
 
 			if (pl->robot_mode == RM_OBJECT) {
 			    sc = Rate(Players[j]->score,
@@ -176,17 +190,16 @@ void Check_collision(void)
 			    SCORE(pl->id, -sc);
 			}
 
-			if (Players[j]->robot_mode != RM_NOT_ROBOT &&
-			    BIT(Players[j]->status, KILLED) &&
-                            Players[j]->robot_lock == LOCK_PLAYER &&
-			    Players[j]->robot_lock == LOCK_PLAYER &&
-			    Players[j]->robot_lock_id == pl->id)
+			if (Players[j]->robot_mode != RM_NOT_ROBOT
+			    && BIT(Players[j]->status, KILLED)
+			    && Players[j]->robot_lock == LOCK_PLAYER
+			    && Players[j]->robot_lock_id == pl->id)
 			    Players[j]->robot_lock = LOCK_NONE;
 
-			if (pl->robot_mode != RM_NOT_ROBOT &&
-			    BIT(pl->status, KILLED) &&
-			    pl->robot_lock == LOCK_PLAYER &&
-			    pl->robot_lock_id == Players[j]->id)
+			if (pl->robot_mode != RM_NOT_ROBOT
+			    && BIT(pl->status, KILLED)
+			    && pl->robot_lock == LOCK_PLAYER
+			    && pl->robot_lock_id == Players[j]->id)
 			    pl->robot_lock = LOCK_NONE;
 		    }
 		}
@@ -194,32 +207,28 @@ void Check_collision(void)
 
 	/* Player checkpoint */
 	if (BIT(World.rules->mode, TIMING))
-	    if (LENGTH(Players[i]->pos.x
-		       - World.check[Players[i]->check].x * BLOCK_SZ,
-		       Players[i]->pos.y
-		       - World.check[Players[i]->check].y * BLOCK_SZ) < 200) {
+	    if (LENGTH(pl->pos.x - World.check[pl->check].x*BLOCK_SZ,
+		       pl->pos.y - World.check[pl->check].y*BLOCK_SZ) < 200) {
 
-		if (Players[i]->check == 0) {
-		    Players[i]->round++;
-		    if (((Players[i]->best_lap > 
-			  Players[i]->time - Players[i]->last_lap) ||
-			 (Players[i]->best_lap == 0)) && 
-			(Players[i]->time != 0))
-			Players[i]->best_lap = 
-			    Players[i]->time - Players[i]->last_lap;
-		    Players[i]->last_lap_time = Players[i]->time 
-			- Players[i]->last_lap;
-		    Players[i]->last_lap = Players[i]->time;
+		if (pl->check == 0) {
+		    pl->round++;
+		    if (((pl->best_lap > pl->time - pl->last_lap)
+			 || (pl->best_lap == 0))
+			&& (pl->time != 0)) {
+			pl->best_lap = pl->time - pl->last_lap;
+		    }
+		    pl->last_lap_time = pl->time - pl->last_lap;
+		    pl->last_lap = pl->time;
 		}
 
-		Players[i]->check++;
+		pl->check++;
 
-		if (Players[i]->check == World.NumChecks)
-		    Players[i]->check = 0;
+		if (pl->check == World.NumChecks)
+		    pl->check = 0;
 	    }
 
 	/* Player picking up treasure */
-	if (!BIT(Players[i]->used, OBJ_SHIELD)) {
+	if (!BIT(pl->used, OBJ_SHIELD)) {
 	    if (pl->treasure != -1)
 		World.treasures[pl->treasure].id = -1;
 	    pl->treasure = -1;
@@ -227,10 +236,10 @@ void Check_collision(void)
 	    if (pl->treasure != -1) {
 		if ((LENGTH(pl->pos.x
 			    - (World.treasures[pl->treasure].pos.x 
-			    * BLOCK_SZ + BLOCK_SZ/2),
+			       * BLOCK_SZ + BLOCK_SZ/2),
 			    pl->pos.y
-			    - (World.treasures[pl->treasure].pos.y 
-			    * BLOCK_SZ + 10)) 
+			    - (World.treasures[pl->treasure].pos.y
+			       * BLOCK_SZ + 10)) 
 		     > BALL_STRING_LENGTH)) {
 	
 		    World.treasures[pl->treasure].have = false;
@@ -241,9 +250,9 @@ void Check_collision(void)
 		    SET_BIT(pl->have, OBJ_BALL);
 		    Make_ball(i, 
 			      (World.treasures[pl->treasure].pos.x
-			      *BLOCK_SZ + BLOCK_SZ/2),
+			       *BLOCK_SZ + BLOCK_SZ/2),
 			      (World.treasures[pl->treasure].pos.y
-			      *BLOCK_SZ + 10));
+			       *BLOCK_SZ + 10));
 		    pl->treasure = -1;
 		}
 	    } else if (!BIT(pl->have, OBJ_BALL)) {
@@ -284,9 +293,6 @@ void Check_collision(void)
                 break;
             case OBJ_MINE:
                 range = SHIP_SZ + MINE_RANGE;
-                break;
-            case OBJ_DUST:
-                range = SHIP_SZ + Obj[j]->dir;
                 break;
             default:
                 range = SHIP_SZ;
@@ -403,8 +409,6 @@ void Check_collision(void)
 
 	    if (BIT(pl->used, OBJ_SHIELD)) {
 		switch (Obj[j]->type) {
-                case OBJ_DUST:
-                    break;
 
 		case OBJ_TORPEDO:
 		    type = "torpedo";
@@ -487,17 +491,6 @@ void Check_collision(void)
 			SCORE(i, -Rate(CANNON_RATING, pl->score)/4);
 		    }
 		    break;
-		case OBJ_DUST:
-		    pl->forceVisible += 1;
-		    Add_fuel(&pl->fuel, ED_SHOT_HIT * Obj[j]->dir/2);
-		    if (pl->fuel.sum <= ED_SHOT_HIT) {
-			SET_BIT(pl->status, KILLED);
-			if (pl->robot_mode != RM_OBJECT) {
-			    sprintf(msg, "%s was hit by star dust.", pl->name);
-			    Set_message(msg);
-			    SCORE(i, -Rate(DUST_RATING, pl->score)/4);
-			}
-		    }
 		default:
 		    break;
                 }
@@ -640,7 +633,7 @@ void Check_collision(void)
 			    World.cannon[t].dead_time = CANNON_DEAD_TIME;
 			    World.block
 				[World.cannon[t].pos.x]
-				[World.cannon[t].pos.y] = SPACE;
+				    [World.cannon[t].pos.y] = SPACE;
 			    World.cannon[t].active = false;
 			    Explode_object((double)(x*BLOCK_SZ),
 					   (double)(y*BLOCK_SZ),
@@ -688,7 +681,7 @@ void Check_collision(void)
 }
 
 
-static bool WallCollide(object *obj, int x, int y,
+static void WallCollide(object *obj, int x, int y,
 			int count, int max, int axis)
 {
     player *pl;
