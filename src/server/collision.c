@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.41 2001/10/14 08:19:21 gkoopman Exp $
+/* $Id: collision.c,v 5.42 2001/10/15 18:09:14 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1490,6 +1490,7 @@ static void AsteroidCollision(void)
 		    obj->life = 0;
 		break;
 	    case OBJ_SHOT:
+	    case OBJ_CANNON_SHOT:
 		obj->life = 0;
 		Delta_mv(ast, obj);
 		damage = ED_SHOT_HIT;
