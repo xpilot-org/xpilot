@@ -1,7 +1,0 @@
-KNOWN BUGS
-==========
-- Doesn't handle limited dogfight properly, don't use until fixed (the mode
-  isn't very popular).
-- Doesn't always manage to contact server (could be I'm pouring too many
-  packets into the buffers at once).
-- Sometimes you're able to lock on yourself.
