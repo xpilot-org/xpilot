@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.23 2001/05/25 08:48:48 bertg Exp $
+/* $Id: frame.c,v 5.24 2001/05/28 19:22:09 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -57,7 +57,7 @@ char frame_version[] = VERSION;
 
 
 #define MAX_SHUFFLE_INDEX	65535
-#define MAX_VISIBLE_OBJECTS	500
+#define MAX_VISIBLE_OBJECTS	maxVisibleObject
 
 
 typedef unsigned short shuffle_t;

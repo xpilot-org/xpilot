@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.19 2001/05/27 14:27:17 bertg Exp $
+/* $Id: cmdline.c,v 5.20 2001/05/28 19:22:09 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -253,6 +253,7 @@ int		maxRoundTime;		/* max. duration of each round */
 int		roundsToPlay;		/* # of rounds to play. */
 int		roundsPlayed;		/* # of rounds played sofar. */
 
+int		maxVisibleObject;	/* how many objects a player can see */
 bool		anaColDet;		/* use Analytical Collision Detection?  */
 bool		pLockServer;		/* Is server swappable out of memory?  */
 bool		ignore20MaxFPS;		/* ignore client maxFPS request if 20 */
@@ -2919,6 +2920,16 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"The number of rounds to play.  Unlimited if 0.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"maxVisibleObject",
+	"maxVisibleObjects",
+	"700",
+	&maxVisibleObject,
+	valInt,
+	tuner_dummy,
+	"What is the maximum number of objects a player can see.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
