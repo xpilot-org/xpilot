@@ -5,14 +5,20 @@
 
 This is a summary of changes of release 4.5.4 compared to release 4.5.3.
 
-Team cannons could kill teammates.  Fixed.
+Team cannons could kill teammates with laser pulses.  Fixed.
 
 On the map Death Star one can destroy a large number of targets with
 one FNC.  This results in packet buffer overflows and slow updates.
-To overcome this a smarter map update algorithm is implemented
-while map updates won't take more than 2 KB of one packet.
+To overcome this a smarter map update algorithm is implemented in the
+server and also map updates are now limited to max 2 KB per network packet.
 
 The default score font was reduced from 15 to 13.
+
+When the server sends map updates to the client these are now always
+acknowledged immediately by the client.  This should help prevent stalls
+or lock-ups on maps where are a large number of targets or cannons
+can be destroyed.  It should also reduce the number of very big
+server frame update packets.
 
 ===============================================================================
 
@@ -1769,6 +1775,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.77 2002/05/18 22:31:37 bertg Exp $
+==== $Id: ChangeLog,v 5.78 2002/05/22 11:26:58 bertg Exp $
 ===============================================================================
 
