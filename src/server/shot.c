@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.17 2001/05/18 21:42:41 bertg Exp $
+/* $Id: shot.c,v 5.18 2001/05/19 20:54:13 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1390,6 +1390,8 @@ void Delete_shot(int ind)
 		 showtime(), shot->type);
 	break;
     }
+
+    shot->life = 0;
 
     /* This should be the only place in the code which decrements NumObjs. */
     Obj[ind] = Obj[--NumObjs];
