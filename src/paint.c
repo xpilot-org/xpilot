@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.7 1993/06/14 08:41:03 bjoerns Exp $
+/* $Id: paint.c,v 3.8 1993/06/14 09:14:12 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -491,20 +491,24 @@ static void Paint_shots(client_t *pl)
 	    x = itemtype_ptr[i].x;
 	    y = itemtype_ptr[i].y;
 	    if (wrap(pl, &x, &y)) {
+		const int SIZE = 12;
 		x = X(x);
 		y = Y(y);
-		points[0].x = x-10;
-		points[0].y = y+10;
+		points[0].x = x - SIZE;
+		points[0].y = y + SIZE;
 		points[1].x = x;
-		points[1].y = y-10;
-		points[2].x = x+10;
-		points[2].y = y+10;
+		points[1].y = y - SIZE;
+		points[2].x = x + SIZE;
+		points[2].y = y + SIZE;
 		points[3] = points[0];
 		XDrawLines(pl->disp, pl->p_draw, pl->gc,
 			   points, 4, CoordModeOrigin);
 		str[0] = itemtype_ptr[i].type;
 		str[1] = '\0';
-		XDrawString(pl->disp, pl->p_draw, pl->gc, x-3, y+8, str, 1);
+		XDrawString(pl->disp, pl->p_draw, pl->gc,
+			    x - XTextWidth(pl->font, str, 1)/2,
+			    y + pl->font->ascent - 2,
+			    str, 1);
 	    }
 	}
 	RELEASE(itemtype_ptr, num_itemtype, max_itemtype);
