@@ -3,13 +3,15 @@
 ====                         XPilot Change Log                             ====
 ===============================================================================
 
-
 This is a summary of changes of release 4.3.2 compared to release 4.3.1.
 
 There is now a Visual C++ XPilot.dsp in the project root directory to
 allow easier building of Windows code.
 
 Nasty shots now use the shot_size variable.
+
+Since at least version 4.2.1 there was a bug in saving keys to the XPilot
+client config file.  This has now been fixed.
 
 ===============================================================================
 This is a summary of changes of release 4.3.1 compared to release 4.3.0.
@@ -4149,6 +4151,6 @@ Changes in 3.0.5 compared to 3.0.4:
 * Several other small bug fixes
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.1 2001/04/10 21:45:26 dik Exp $
+==== $Id: ChangeLog,v 5.2 2001/04/22 10:22:10 bertg Exp $
 ===============================================================================
 
