@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.22 2001/11/02 01:52:25 dik Exp $
+/* $Id: robotdef.c,v 5.23 2001/11/02 13:19:56 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2089,15 +2089,14 @@ static void Robot_default_play_check_objects(int ind,
 	}
     }
 
-    // Convert *item_i from index in local obj_list[] to index in Obj[]
+    /* Convert *item_i from index in local obj_list[] to index in Obj[] */
     if (*item_i >= 0) {
-    for (j=0; (j < NumObjs) && (Obj[j]->id != obj_list[*item_i]->id); j++);
-    if (j >= NumObjs) {
-        *item_i = -1;  // Perhaps an error should be printed, too?
-    }
-    else {
-        *item_i = j;
-    }
+	for (j=0; (j < NumObjs) && (Obj[j]->id != obj_list[*item_i]->id); j++);
+	if (j >= NumObjs) {
+	    *item_i = -1;	/* Perhaps an error should be printed, too? */
+	} else {
+	    *item_i = j;
+	}
     }
 
 }
