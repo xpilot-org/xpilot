@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 1.3 2001/05/27 08:27:07 bertg Exp $
+/* $Id: parser.c,v 1.4 2001/05/27 09:01:33 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -275,7 +275,9 @@ bool Parser(int argc, char **argv)
     char		*fname;
     option_desc		*desc;
 
-    Init_options();
+    if (Init_options() == FALSE) {
+	return FALSE;
+    }
 
     for (i = 1; i < argc; i++) {
 	if (Parse_check_info_request(argv, i) == TRUE) {

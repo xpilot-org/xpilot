@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.16 2001/05/27 08:29:12 bertg Exp $
+/* $Id: cmdline.c,v 5.17 2001/05/27 09:01:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2983,12 +2983,12 @@ static option_desc options[] = {
 };
 
 
-static int options_inited;
+static bool options_inited;
 
 
 option_desc* Get_option_descs(int *count_ptr)
 {
-    if (options_inited == 0) {
+    if (options_inited == FALSE) {
 	error("options not initialized");
 	exit(1);
     }
@@ -3008,9 +3008,29 @@ bool Init_options(void)
 	}
     }
 
-    options_inited = 1;
+    options_inited = TRUE;
 
     return TRUE;
+}
+
+
+void Free_options(void)
+{
+    int			i;
+
+    if (options_inited == TRUE) {
+	options_inited = FALSE;
+	for (i = 0; i < NELEM(options); i++) {
+	    if (options[i].type == valString) {
+		char **str_ptr = (char **)options[i].variable;
+		char *str = *str_ptr;
+		if (str != NULL && str != options[i].defaultValue) {
+		    free(str);
+		    *str_ptr = NULL;
+		}
+	    }
+	}
+    }
 }
 
 
