@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: file.c,v 5.2 2001/06/01 23:19:21 gkoopman Exp $
+ * $Id: file.c,v 5.3 2001/06/07 01:29:46 millerjl Exp $
  */
 
 #include                 "main.h"
@@ -118,11 +118,32 @@ int SavePrompt(HandlerInfo info)
 /***************************************************************************/
 int SaveOk(HandlerInfo info)
 {
-   if(strcmp(&filepromptname[strlen(filepromptname)-3], ".xp") && \
-      strcmp(&filepromptname[strlen(filepromptname)-4], ".map"))
+   int len;
+
+   len = strlen(filepromptname);
+
+   if(len > 3)
+   {
+       if(strcmp(&filepromptname[len-3], ".xp"))
+       {
+           if(len > 4)
+           {
+               if(strcmp(&filepromptname[len-4], ".map"))
+               {
+                   strcat(filepromptname, ".xp");
+               }
+           }
+           else
+           {
+               strcat(filepromptname, ".xp");
+           }
+       }
+   }
+   else
    {
        strcat(filepromptname, ".xp");
    }
+
    SaveMap(filepromptname);
    T_PopupClose(info.form->window);
    map.changed = 0;
