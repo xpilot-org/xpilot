@@ -12,6 +12,13 @@ Removed support for antique 0.x versions of Linux which did not have
 support for sending broadcasts to the network and had small socket
 buffer limitations.
 
+Add strlcpy and strlcat.  Replaced most of the calls to strcpy, strncpy,
+strcat and strlcat with calls to strlcpy and strlcat.  New code should
+preferably only use strlcpy and strlcat.
+
+Removed sourceid strings as they only produced compilation warnings
+and haven't ever turned out to be useful.
+
 Paul Alexander Drees, a.k.a. Zemyla, submitted a big patch with a large
 number of small new features:
   - A small pair of client options (-user and -host) to be abls to set
@@ -4237,6 +4244,6 @@ Changes in 3.0.5 compared to 3.0.4:
 * Several other small bug fixes
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.6 2001/05/07 17:04:18 bertg Exp $
+==== $Id: ChangeLog,v 5.7 2001/05/08 20:48:16 bertg Exp $
 ===============================================================================
 
