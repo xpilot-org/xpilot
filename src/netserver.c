@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.15 1993/06/24 16:52:12 bjoerns Exp $
+/* $Id: netserver.c,v 3.16 1993/06/24 17:57:01 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -1682,7 +1682,7 @@ int Send_start_of_frame(int ind)
     }
 
 #ifdef SOUND
-    if (sound_player_init(pl) < 0) {
+    if (sound_player_init(Players[ind]) < 0) {
 	error("Silent mode\n");
     }
     sound_play_all(START_SOUND);

@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.14 1993/06/24 13:48:21 bjoerns Exp $
+/* $Id: netclient.c,v 3.15 1993/06/24 17:56:58 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -1370,7 +1370,7 @@ int Receive_debris(void)
     if (rbuf.ptr - rbuf.buf + (n * 2) > rbuf.len) {
 	return 0;
     }
-    r = Handle_debris(type - PKT_DEBRIS, rbuf.ptr, n);
+    r = Handle_debris(type - PKT_DEBRIS, (u_byte*)rbuf.ptr, n);
     rbuf.ptr += n * 2;
 
     return (r == -1) ? -1 : 1;

@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.17 1993/06/24 08:48:13 bjoerns Exp $
+/* $Id: client.c,v 3.18 1993/06/24 17:56:56 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -331,8 +331,8 @@ static void Map_optimize(void)
     right[SETUP_FILLED] = 1;
     right[SETUP_FUEL] = 1;
 
-    line = Setup->map_data;
-    n_line = Setup->map_data + Setup->y;
+    line = (byte*)Setup->map_data;
+    n_line = (byte*)(Setup->map_data + Setup->y);
 
     for (x = 1; x < Setup->x - 1; x++) {
 	p_line = line;

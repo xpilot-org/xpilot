@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.14 1993/06/23 03:06:35 bjoerns Exp $
+/* $Id: xinit.c,v 3.15 1993/06/24 17:57:04 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -31,7 +31,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.14 1993/06/23 03:06:35 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.15 1993/06/24 17:57:04 bjoerns Exp $";
 #endif
 
 extern message_t	*Msg[];
@@ -172,10 +172,10 @@ int Init_window()
     colors[WHITE].red	= 65535;
     colors[WHITE].green	= 65535;
     colors[WHITE].blue	= 65535;
-    colors[BLUE].red	= 10000;
-    colors[BLUE].green	= 30000;
+    colors[BLUE].red	= 40000;
+    colors[BLUE].green	= 50000;
     colors[BLUE].blue	= 65535;
-    colors[RED].red		= 65535;
+    colors[RED].red	= 65535;
     colors[RED].green	= 15000;
     colors[RED].blue	= 10000;
     colormap		= NULL;
