@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: default_colors.h,v 1.1 2001/04/02 16:28:10 bertg Exp $
+ * $Id: default_colors.h,v 1.1.1.1 2001/04/02 16:28:10 bertg Exp $
  */
 
 #define COLOR_BACKGROUND "black"

@@ -1,4 +1,4 @@
-/* $Id: dbuff.c,v 1.1 2001/04/02 16:28:51 bertg Exp $
+/* $Id: dbuff.c,v 1.1.1.1 2001/04/02 16:28:51 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -59,7 +59,7 @@ char dbuff_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: dbuff.c,v 1.1 2001/04/02 16:28:51 bertg Exp $";
+    "@(#)$Id: dbuff.c,v 1.1.1.1 2001/04/02 16:28:51 bertg Exp $";
 #endif
 
 #ifdef SPARC_CMAP_HACK

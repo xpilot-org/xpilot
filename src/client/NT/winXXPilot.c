@@ -1,4 +1,4 @@
-/* $Id: winXXPilot.c,v 1.1 2001/04/02 16:29:30 bertg Exp $
+/* $Id: winXXPilot.c,v 1.1.1.1 2001/04/02 16:29:30 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -28,7 +28,7 @@
 *  This file is mostly Win32 translations of the X calls that xpilot uses.	*
 *  Anything starting with WinX is a special wedge function that i needed	*
 *																			*
-*  $Id: winXXPilot.c,v 1.1 2001/04/02 16:29:30 bertg Exp $						*
+*  $Id: winXXPilot.c,v 1.1.1.1 2001/04/02 16:29:30 bertg Exp $						*
 \***************************************************************************/
 #include "winXXPilot.h"
 #include "../winX_.h"

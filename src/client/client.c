@@ -1,4 +1,4 @@
-/* $Id: client.c,v 1.1 2001/04/02 16:28:50 bertg Exp $
+/* $Id: client.c,v 1.1.1.2 2001/04/02 16:57:24 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -97,6 +97,7 @@ int	map_point_size;		/* size of navigation points */
 int	spark_size;		/* size of debris and spark */
 int	shot_size;		/* size of shot */
 int	teamshot_size;		/* size of team shot */
+bool	showNastyShots = false;		/* show original flavor shots or the new "nasty shots" */
 long	control_count;		/* Display control for how long? */
 
 long	fuelSum;			/* Sum of fuel in all tanks */

@@ -1,4 +1,4 @@
-/* $Id: list.c,v 1.1 2001/04/02 16:28:22 bertg Exp $
+/* $Id: list.c,v 1.1.1.1 2001/04/02 16:28:22 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *

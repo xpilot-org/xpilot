@@ -1,4 +1,4 @@
-/* $Id: widget.c,v 1.1 2001/04/02 16:29:04 bertg Exp $
+/* $Id: widget.c,v 1.1.1.1 2001/04/02 16:29:04 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *

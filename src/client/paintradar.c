@@ -1,4 +1,4 @@
-/* $Id: paintradar.c,v 1.1 2001/04/02 16:29:18 bertg Exp $
+/* $Id: paintradar.c,v 1.1.1.2 2001/04/02 16:57:53 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -169,8 +169,9 @@ void Paint_radar(void)
 	    }
 	}
     }
-    if (num_radar)
+    if (num_radar) {
 	RELEASE(radar_ptr, num_radar, max_radar);
+    }
 }
 
 

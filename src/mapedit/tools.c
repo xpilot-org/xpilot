@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: tools.c,v 1.1 2001/04/02 16:27:59 bertg Exp $
+ * $Id: tools.c,v 1.1.1.1 2001/04/02 16:27:59 bertg Exp $
  */
 
 #include                 "main.h"

@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 1.1 2001/04/02 16:28:30 bertg Exp $ */
+/* $Id: Imakefile,v 1.1.1.1 2001/04/02 16:28:30 bertg Exp $ */
 
 TOPDIR=../../..
 

@@ -1,4 +1,4 @@
-/* $Id: buttons.c,v 1.1 2001/04/02 16:30:01 bertg Exp $
+/* $Id: buttons.c,v 1.1.1.1 2001/04/02 16:30:01 bertg Exp $
  *
  * XP-Replay, playback an XPilot session.  Copyright (C) 1994-98 by
  *

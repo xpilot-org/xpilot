@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: forms.c,v 1.1 2001/04/02 16:28:06 bertg Exp $
+ * $Id: forms.c,v 1.1.1.1 2001/04/02 16:28:06 bertg Exp $
  */
 
 #include                 "main.h"

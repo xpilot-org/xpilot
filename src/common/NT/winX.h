@@ -1,4 +1,4 @@
-/* $Id: winX.h,v 1.1 2001/04/02 16:28:30 bertg Exp $
+/* $Id: winX.h,v 1.1.1.1 2001/04/02 16:28:30 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -28,7 +28,7 @@
 *  This file is the public interface to the Winodoze -> X11 translator.		*
 *  Any function that has a unix man page belongs in this file.				*
 *																			*
-*  $Id: winX.h,v 1.1 2001/04/02 16:28:30 bertg Exp $							*
+*  $Id: winX.h,v 1.1.1.1 2001/04/02 16:28:30 bertg Exp $							*
 \***************************************************************************/
 #ifndef	_WINX_H_
 #define	_WINX_H_

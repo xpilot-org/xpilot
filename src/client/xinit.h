@@ -1,4 +1,4 @@
-/* $Id: xinit.h,v 1.1 2001/04/02 16:29:10 bertg Exp $
+/* $Id: xinit.h,v 1.1.1.2 2001/04/02 16:57:44 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -43,6 +43,7 @@ extern char		visualName[MAX_VISUAL_NAME];
 extern Visual		*visual;
 extern int		dispDepth;
 extern bool		mono;
+extern bool		useErase;
 extern bool		colorSwitch;
 extern bool		multibuffer;
 extern char		color_names[MAX_COLORS][MAX_COLOR_LEN];
@@ -54,6 +55,7 @@ extern bool		refreshMotd;
 extern char		sparkColors[MSG_LEN];
 extern int		spark_color[MAX_COLORS];
 extern int		num_spark_colors;
+extern int		ignoreWindowManager;
 
 /*
  * Prototypes for xinit.c

@@ -1,4 +1,4 @@
-/* $Id: caudio.c,v 1.1 2001/04/02 16:29:18 bertg Exp $
+/* $Id: caudio.c,v 1.1.1.2 2001/04/02 16:57:54 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -74,8 +74,14 @@ void audioInit(char *display)
     char	    snddir[MAX_CHARS];
 #endif
 
-    if (!maxVolume || !(fp = fopen(sounds, "r")))
+    if (!maxVolume) {
+	printf("maxVolume is 0: no sound.\n");
 	return;
+    }
+    if (!(fp = fopen(sounds, "r"))) {
+	error("Could not open soundfile %s", sounds);
+	return;
+    }
 
 #ifdef _WINDOWS
     strcpy(snddir, sounds);

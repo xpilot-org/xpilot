@@ -1,4 +1,4 @@
-$Id: INSTALL.txt,v 1.1 2001/04/02 16:25:52 bertg Exp $
+$Id: INSTALL.txt,v 1.1.1.1 2001/04/02 16:25:52 bertg Exp $
 
 See contrib/NT/README.txt for instructions
 

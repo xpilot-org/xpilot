@@ -1,4 +1,4 @@
-$Id: xmkmf-patch,v 1.1 2001/04/02 16:25:57 bertg Exp $
+$Id: xmkmf-patch,v 1.1.1.1 2001/04/02 16:25:57 bertg Exp $
 
 This patch adds functionality to xmkmf to specify additional defines.  It
 can be used to specify your own config file to override the values

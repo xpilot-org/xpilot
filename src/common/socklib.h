@@ -14,7 +14,7 @@
  *
  * This software is provided "as is" without any express or implied warranty.
  *
- * RCS:      $Id: socklib.h,v 1.1 2001/04/02 16:28:18 bertg Exp $
+ * RCS:      $Id: socklib.h,v 1.1.1.1 2001/04/02 16:28:18 bertg Exp $
  *
  * Revision 1.1.1.1  1992/05/11  12:32:34  bjoerns
  * XPilot v1.0

@@ -1,4 +1,4 @@
-/* $Id: metaserver.c,v 1.1 2001/04/02 16:30:58 bertg Exp $
+/* $Id: metaserver.c,v 1.1.1.1 2001/04/02 16:30:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -64,7 +64,7 @@ char metaserver_version[] = VERSION;
 
 #ifndef	lint
 char sourceid[] =
-    "@(#)$Id: metaserver.c,v 1.1 2001/04/02 16:30:58 bertg Exp $";
+    "@(#)$Id: metaserver.c,v 1.1.1.1 2001/04/02 16:30:58 bertg Exp $";
 #endif
 
 struct MetaServer {

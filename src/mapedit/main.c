@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: main.c,v 1.1 2001/04/02 16:28:08 bertg Exp $
+ * $Id: main.c,v 1.1.1.2 2001/04/02 16:56:40 bertg Exp $
  */
 
 #include                 "main.h"
@@ -352,14 +352,14 @@ prefs_t                  prefs[151] = {
 };
 
 /***************************************************************************/
-/* void main                                                               */
+/* int main                                                                */
 /* Arguments :                                                             */
 /*   argc                                                                  */
 /*   argv                                                                  */
 /* Purpose :                                                               */
 /***************************************************************************/
 
-void main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
    SetDefaults(argc,argv);
 
@@ -414,6 +414,7 @@ void main(int argc, char *argv[])
 
    MainEventLoop();
 
+    return 0;
 }
 
 

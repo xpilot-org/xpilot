@@ -8,7 +8,7 @@
  *
  * You can do anything you like to this... :)
  *
- * $Id: strdup.c,v 1.1 2001/04/02 16:28:18 bertg Exp $
+ * $Id: strdup.c,v 1.1.1.1 2001/04/02 16:28:18 bertg Exp $
  */
 
 #include <stdlib.h>

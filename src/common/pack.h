@@ -1,4 +1,4 @@
-/* $Id: pack.h,v 1.1 2001/04/02 16:28:29 bertg Exp $
+/* $Id: pack.h,v 1.1.1.2 2001/04/02 16:57:01 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -88,8 +88,9 @@
  * 3.4.0.0: Lose/drop item key.
  * 3.5.0.0: Player waiting queue.
  * 3.8.0.0: new items (deflector, hyperjump, phasing), keyboardsize and rounddelay.
+ * 4.1.0.0: new item (mirror).
  */
-#define	MAGIC		0x3800F4ED
+#define	MAGIC		0x4100F4ED
 
 #define MAGIC2VERSION(M)	(((M) >> 16) & 0xFFFF)
 #define VERSION2MAGIC(V)	((((V) & 0xFFFF) << 16) | (MAGIC & 0xFFFF))

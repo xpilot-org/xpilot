@@ -1,4 +1,4 @@
-/* $Id: about.c,v 1.1 2001/04/02 16:28:55 bertg Exp $
+/* $Id: about.c,v 1.1.1.1 2001/04/02 16:28:55 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -56,7 +56,7 @@ char about_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: about.c,v 1.1 2001/04/02 16:28:55 bertg Exp $";
+    "@(#)$Id: about.c,v 1.1.1.1 2001/04/02 16:28:55 bertg Exp $";
 #endif
 
 /* How far away objects should be placed from each other etc... */

@@ -1,4 +1,4 @@
-/* $Id: winAbout.cpp,v 1.1 2001/04/02 16:29:50 bertg Exp $
+/* $Id: winAbout.cpp,v 1.1.1.1 2001/04/02 16:29:50 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -26,7 +26,7 @@
 *  winAbout.cpp - XPilot.exe credits box									*
 *																			*
 *  This file contains the Windows about dialog and scrolling credits box.	*
-*  $Id: winAbout.cpp,v 1.1 2001/04/02 16:29:50 bertg Exp $						*
+*  $Id: winAbout.cpp,v 1.1.1.1 2001/04/02 16:29:50 bertg Exp $						*
 \***************************************************************************/
 
 #include "stdafx.h"

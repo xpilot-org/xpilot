@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 1.1 2001/04/02 16:29:01 bertg Exp $
+/* $Id: xpilot.c,v 1.1.1.1 2001/04/02 16:29:01 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -66,7 +66,7 @@ char xpilot_version[] = VERSION;
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 1.1 2001/04/02 16:29:01 bertg Exp $";
+    "@(#)$Id: xpilot.c,v 1.1.1.1 2001/04/02 16:29:01 bertg Exp $";
 #endif
 
 #define MAX_LINE	256	/* should not be smaller than MSG_LEN */
