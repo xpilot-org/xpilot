@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.9 2001/05/14 20:21:59 bertg Exp $
+/* $Id: cmdline.c,v 5.10 2001/05/15 17:37:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1966,7 +1966,7 @@ static optionDesc options[] = {
     {
 	"asteroidScoring",
 	"asteroidScoring",
-	"no",
+	"yes",
 	&asteroidScoring,
 	valBool,
 	tuner_none,
