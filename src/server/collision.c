@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.9 2001/05/14 19:31:38 bertg Exp $
+/* $Id: collision.c,v 5.10 2001/05/14 19:35:37 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1624,10 +1624,15 @@ static void AsteroidCollision(void)
 	    obj = obj_list[j];
 	    if (obj->life <= 0)
 		continue;
+	    /* don't collide with self */
+	    if (obj == ast)
+		continue;
 
 	    /* asteroids don't hit these objects */
-	    if (BIT(obj->type, OBJ_ITEM | OBJ_DEBRIS | OBJ_SPARK | OBJ_WRECKAGE
-			       | OBJ_ASTEROID))
+	    if (BIT(obj->type, OBJ_ITEM|OBJ_DEBRIS|OBJ_SPARK|OBJ_WRECKAGE))
+		continue;
+	    /* don't collide while still overlapping  after breaking */
+	    if (BIT(obj->type, OBJ_ASTEROID) && ast->life > ast->fuselife)
 		continue;
 
 	    radius = ast->pl_radius + obj->pl_radius;

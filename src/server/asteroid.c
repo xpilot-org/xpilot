@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 1.3 2001/05/14 19:30:52 bertg Exp $
+/* $Id: asteroid.c,v 1.4 2001/05/14 19:35:37 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -112,7 +112,7 @@ void Break_asteroid(int ind)
 {
     object	*asteroid = Obj[ind];
     DFLOAT	mass, mass3;
-    DFLOAT	speed, speed1, speed2;
+    DFLOAT	speed, speed1, speed2, split_speed;
     DFLOAT	velx1, vely1, velx2, vely2, velx3, vely3;
     int		dir1, dir2;
 
@@ -163,12 +163,13 @@ void Break_asteroid(int ind)
 	vely1 = tsin(dir1) * speed1;
 	velx2 = tcos(dir2) * speed2;
 	vely2 = tsin(dir2) * speed2;
+	split_speed = LENGTH(velx1 - velx2, vely1 - vely2);
 	velx3 = asteroid->vel.x;
 	vely3 = asteroid->vel.y;
 	Make_asteroid(asteroid->pos.x, asteroid->pos.y,
-		      asteroid->size - 1, dir1, speed1);
+		      asteroid->size - 1, dir1, speed1, split_speed);
 	Make_asteroid(asteroid->pos.x, asteroid->pos.y,
-		      asteroid->size - 1, dir2, speed2);
+		      asteroid->size - 1, dir2, speed2, split_speed);
 	Make_wreckage(asteroid->pos.x, asteroid->pos.y,
 		      velx3, vely3,
 		      -1,
@@ -202,7 +203,8 @@ void Break_asteroid(int ind)
 /*
  * Creates an asteroid with the given characteristics.
  */
-void Make_asteroid(DFLOAT x, DFLOAT y, int size, int dir, DFLOAT speed)
+void Make_asteroid(DFLOAT x, DFLOAT y, int size, int dir, DFLOAT speed,
+		   DFLOAT split_speed)
 {
     object	*asteroid;
     DFLOAT	radius;
@@ -239,7 +241,7 @@ void Make_asteroid(DFLOAT x, DFLOAT y, int size, int dir, DFLOAT speed)
     asteroid->vel.y = tsin(dir) * speed;
     asteroid->acc.x = asteroid->acc.y = 0;
     asteroid->mass = ASTEROID_MASS(size);
-    asteroid->life = asteroid->fuselife = ASTEROID_LIFE;
+    asteroid->life = ASTEROID_LIFE;
     asteroid->turnspeed = 0.02 + rfrac() * 0.05;
     asteroid->rotation = (int)(rfrac() * RES);
     asteroid->size = size;
@@ -248,6 +250,11 @@ void Make_asteroid(DFLOAT x, DFLOAT y, int size, int dir, DFLOAT speed)
     radius = 0.7 * SHIP_SZ * size;
     asteroid->pl_range = radius;
     asteroid->pl_radius = radius;
+    if (split_speed > 0) {
+	asteroid->fuselife = asteroid->life - 2 * radius / split_speed;
+    } else {
+	asteroid->fuselife = asteroid->life;
+    }
     asteroid->status = GRAVITY;
     CLEAR_MODS(asteroid->mods);
 
@@ -306,7 +313,7 @@ void Place_asteroid(void)
 	Make_asteroid(px, py,
 		      (int)(1 + rfrac() * ASTEROID_MAX_SIZE),
 		      (int)(rfrac() * RES),
-		      (DFLOAT)ASTEROID_START_SPEED);
+		      (DFLOAT)ASTEROID_START_SPEED, 0);
     }
 }
 

@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.5 2001/05/14 13:07:03 bertg Exp $
+/* $Id: proto.h,v 5.6 2001/05/14 19:35:37 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -186,7 +186,8 @@ void remove_temp_wormhole(int ind);
 /*
  * Prototypes for asteroid.c
  */
-void Make_asteroid(DFLOAT x, DFLOAT y, int size, int dir, DFLOAT speed);
+void Make_asteroid(DFLOAT x, DFLOAT y, int size, int dir, DFLOAT speed,
+		   DFLOAT split_speed);
 void Break_asteroid(int ind);
 void Place_asteroid(void);
 
