@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.20 2001/11/28 17:23:49 kimiko Exp $
+/* $Id: object.h,v 5.21 2001/11/29 14:54:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -25,6 +25,10 @@
 #ifndef	OBJECT_H
 #define	OBJECT_H
 
+#ifndef SERVERCONST_H
+/* need MAX_TANKS */
+#include "serverconst.h"
+#endif
 #ifndef KEYS_H
 /* need NUM_KEYS */
 #include "keys.h"
