@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.31 1993/08/30 16:00:37 kenrsc Exp $
+/* $Id: xinit.c,v 3.32 1993/08/30 19:45:55 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,7 +37,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.31 1993/08/30 16:00:37 kenrsc Exp $";
+    "@(#)$Id: xinit.c,v 3.32 1993/08/30 19:45:55 bjoerns Exp $";
 #endif
 
 #define MAX_VISUAL_CLASS	6
@@ -192,8 +192,8 @@ static struct visual_class_name {
 char		color_names[MAX_COLORS][MAX_COLOR_LEN];
 static char	*color_defaults[MAX_COLORS] = {
     "#000000", "#FFFFFF", "#4E7CFF", "#FF3A27",
-    "#330000", "#882200", "#BB7700", "#EE9900",
-    "#660000", "#AA4400", "#DD8800", "#FFBB11",
+    "#440000", "#992200", "#BB7700", "#EE9900",
+    "#770000", "#CC4400", "#DD8800", "#FFBB11",
     "", "", "", ""
 };
 static char	*gray_defaults[MAX_COLORS] = {

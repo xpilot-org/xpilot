@@ -1,4 +1,4 @@
-/* $Id: xinit.h,v 3.13 1993/08/29 20:21:23 bjoerns Exp $
+/* $Id: xinit.h,v 3.14 1993/08/30 19:45:57 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 #define MAX_VISUAL_NAME	12
 
 #define MIN_TOP_WIDTH	(1024 + 2)
-#define MAX_TOP_WIDTH	(1280)
+#define MAX_TOP_WIDTH	(1280 + 2)
 #define DEF_TOP_WIDTH	MIN_TOP_WIDTH
 #define MIN_TOP_HEIGHT	768
 #define MAX_TOP_HEIGHT	1024

@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.42 1993/08/30 16:00:34 kenrsc Exp $
+/* $Id: paint.c,v 3.43 1993/08/30 19:45:51 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -622,7 +622,7 @@ static void Paint_shots(void)
     x_areas = (view_width + 255) >> 8;
     y_areas = (view_height + 255) >> 8;
     areas = x_areas * y_areas;
-    max = areas * (debris_colors) ? debris_colors : 4;
+    max = areas * (debris_colors > 0 ? debris_colors : 4);
     for (i = 0; i < max; i++) {
 	if (num_debris[i] > 0) {
 	    x = ((i % x_areas) << 8);
@@ -636,10 +636,26 @@ static void Paint_shots(void)
 	    }
 	    y = view_height - 1 - y;
 	    for (j = 0; j < num_debris[i]; j++) {
+		int bits = 3;
+		/*
+		 * Vary the size of the debris to make a 'sparkeling'
+		 * effect.  Reuse the rand() as long as possible for
+		 * efficiency.  'bits' is the number of bits too use
+		 * for indexing the width and height arrays, it can
+		 * be 1, 2 or 3.  The lower 'bits' is, the smaller
+		 * the sparks will be.
+		 */
+		static int width[] = { 1, 0, 1, 1, 2, 2, 3, 2 };
+		static int height[] = { 0, 1, 1, 2, 1, 2, 2, 3 };
+		static int fuzz = 0;
+		if ((fuzz >> (2*bits)) == 0)
+		    fuzz = rand();
 		Rectangle_add(color,
 			      x + debris_ptr[i][j].x,
 			      y - debris_ptr[i][j].y,
-			      rand()&3 - 1, rand()&3 - 1);
+			      width[fuzz % (1<<bits)],
+			      height[(fuzz>>bits) % (1<<bits)]);
+		fuzz >>= bits;
 	    }
 	    RELEASE(debris_ptr[i], num_debris[i], max_debris[i]);
 	}
