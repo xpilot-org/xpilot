@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.11 1993/06/16 17:30:06 bjoerns Exp $
+/* $Id: paint.c,v 3.12 1993/06/18 13:30:28 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -1765,6 +1765,14 @@ void Paint_world_radar(client_t *pl)
 			points[npoint].y = RadarHeight - 1 - start;
 			npoint++;
 			if (npoint >= max || yi == RadarHeight - 1) {
+			    XDrawPoints(dpy, s_radar, radarGC,
+	XDrawSegments(pl->disp, pl->s_radar, pl->gcr,
+			    npoint = 0;
+			}
+		    }
+	XDrawPoints(pl->disp, pl->s_radar, pl->gcr,
+		}
+	    }
 	}
     if (pl->s_radar == pl->p_radar)
 	XSetPlaneMask(pl->disp, pl->gcr, 

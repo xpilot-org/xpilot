@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.8 1993/06/18 13:16:08 bjoerns Exp $
+/* $Id: netserver.c,v 3.9 1993/06/18 13:30:25 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -371,10 +371,8 @@ int Setup_net_server(int maxconn)
 void Destroy_connection(int ind, char *file, int line)
 {
     connection_t	*connp = &Conn[ind];
-    int			i,
-			id,
-			sock,
-			conn_bit;
+    int			id,
+			sock;
     char		ch;
 
     if (connp->state == CONN_FREE) {
@@ -413,18 +411,6 @@ void Destroy_connection(int ind, char *file, int line)
     }
     if (connp->c.buf != NULL) {
 	free(connp->c.buf);
-    }
-    if (connp->state == CONN_PLAYING || connp->state == CONN_READY) {
-	conn_bit = (1 << ind);
-	for (i = 0; i < World.NumCannons; i++) {
-	    CLR_BIT(World.cannon[i].conn_mask, conn_bit);
-	}
-	for (i = 0; i < World.NumFuels; i++) {
-	    CLR_BIT(World.fuel[i].conn_mask, conn_bit);
-	}
-	for (i = 0; i < World.NumTargets; i++) {
-	    CLR_BIT(World.targets[i].conn_mask, conn_bit);
-	}
     }
     memset(connp, 0, sizeof(*connp));
     ch = PKT_QUIT;
@@ -752,7 +738,8 @@ static int Handle_login(int ind)
     connection_t	*connp = &Conn[ind];
     player		*pl;
     int			i,
-			n;
+			n,
+			conn_bit;
     char		msg[MSG_LEN];
 
     if (NumPlayers >= World.NumBases) {
@@ -855,6 +842,39 @@ static int Handle_login(int ind)
 		pl->name, pl->realname, World.name, World.author);
     }
     Set_message(msg);
+
+    conn_bit = (1 << ind);
+    for (i = 0; i < World.NumCannons; i++) {
+	/*
+	 * The client assumes at startup that all cannons are active.
+	 */
+	if (World.cannon[i].dead_time == 0) {
+	    SET_BIT(World.cannon[i].conn_mask, conn_bit);
+	} else {
+	    CLR_BIT(World.cannon[i].conn_mask, conn_bit);
+	}
+    }
+    for (i = 0; i < World.NumFuels; i++) {
+	/*
+	 * The client assumes at startup that all fuelstations are filled.
+	 */
+	if (World.fuel[i].fuel == MAX_STATION_FUEL) {
+	    SET_BIT(World.fuel[i].conn_mask, conn_bit);
+	} else {
+	    CLR_BIT(World.fuel[i].conn_mask, conn_bit);
+	}
+    }
+    for (i = 0; i < World.NumTargets; i++) {
+	/*
+	 * The client assumes at startup that all targets are not damaged.
+	 */
+	if (World.targets[i].dead_time == 0
+	    && World.targets[i].damage == TARGET_DAMAGE) {
+	    SET_BIT(World.cannon[i].conn_mask, conn_bit);
+	} else {
+	    CLR_BIT(World.cannon[i].conn_mask, conn_bit);
+	}
+    }
 
     return 0;
 }

@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.4 1993/06/14 08:40:52 bjoerns Exp $
+/* $Id: netclient.c,v 3.5 1993/06/18 13:30:22 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -56,6 +56,13 @@ static long		last_loops,
 			last_send_anything,
 			reliable_offset;
 
+/*
+ * Initialise the function dispatch tables.
+ * There are two tables.  One for the semi-important unreliable
+ * data like frame updates.
+ * The other one is for the reliable data stream, which is
+ * received as part of the unreliable data packets.
+ */
 static void Receive_init(void)
 {
     int			i;
@@ -105,6 +112,18 @@ static void Receive_init(void)
     reliable_tbl[PKT_STRING]	= Receive_string;
 }
 
+/*
+ * Uncompress the map which is compressed using a simple
+ * Run-Length-Encoding algorithm.
+ * The map object type is encoded in the lower seven bits
+ * of a byte.
+ * If the high bit of a byte is set then the next byte
+ * means the number of contiguous map data bytes that
+ * have the same type.  Otherwise only one map byte
+ * has this type.
+ * Because we uncompress the map backwards to save on
+ * memory usage there is some complexity involved.
+ */
 static int Uncompress_map(void)
 {
     unsigned char	*cmp,		/* compressed map pointer */
@@ -168,6 +187,10 @@ static int Uncompress_map(void)
     return 0;
 }
 
+/*
+ * Receive the map data and some game parameters from 
+ * the server.  The map data may be in compressed form.
+ */
 int Net_setup(void)
 {
     int			len,
@@ -315,6 +338,13 @@ int Net_setup(void)
     return 0;
 }
 
+/*
+ * Send the first packet to the server with our name,
+ * nick and display contained in it.
+ * The server uses this data to verify that the packet
+ * is from the right UDP connection, it already has 
+ * this info from the ENTER_GAME_pack.
+ */
 int Net_verify(char *real, char *nick, char *disp)
 {
     int			n,
@@ -396,10 +426,24 @@ int Net_verify(char *real, char *nick, char *disp)
 	}
 	break;
     }
+#ifndef SILENT
     printf("Verified correctly\n");
+#endif
     return 0;
 }
 
+/*
+ * Open the datagram socket and allocate the network data
+ * structures like buffers.
+ * Currently there are four different buffers used:
+ * 1) wbuf is used only for sending packets (write/printf).
+ * 2) rbuf is used for receiving packets in (read/scanf).
+ * 3) tbuf is a temporary buffer which is used to
+ *    try to read a more recent frame from the net if
+ *    we just read a frame into rbuf.
+ * 4) cbuf is used to copy the reliable data stream
+ *    into from the raw and unreliable rbuf packets.
+ */
 int Net_init(char *server, int port)
 {
     int			sock;
@@ -469,6 +513,12 @@ int Net_init(char *server, int port)
     return 0;
 }
 
+/* 
+ * Cleanup all the network buffers and close the datagram socket.
+ * Also try to send the server a quit packet if possible.
+ * Because this quit packet may get lost we send one at the
+ * beginning and one on the end.
+ */
 void Net_cleanup(void)
 {
     int			sock = wbuf.sock;
@@ -501,6 +551,11 @@ void Net_cleanup(void)
     }
 }
 
+/*
+ * Calculate a new `keyboard-changed-id' which the server has
+ * to ack.  To save space in the server-to-client packets only
+ * a byte is used which gives some trouble with overflow.
+ */
 void Net_key_change(void)
 {
     last_keyboard_change = (last_keyboard_change + 1 & 0xFF);
@@ -515,6 +570,10 @@ void Net_key_change(void)
     Key_update();
 }
 
+/*
+ * Flush the network output buffer if it has some data in it.
+ * Called by the main loop before blocking on a select(2) call.
+ */
 int Net_flush(void)
 {
     if (wbuf.len == 0) {
@@ -529,11 +588,20 @@ int Net_flush(void)
     return 1;
 }
 
+/*
+ * Return the socket filedescriptor for use in a select(2) call.
+ */
 int Net_fd(void)
 {
     return rbuf.sock;
 }
 
+/*
+ * Try to send a `start play' packet to the server and get an
+ * acknowledgement from the server.  This is called after
+ * we have initialised all our other stuff like the user interface
+ * and we also have the map already.
+ */
 int Net_start(void)
 {
     int			retries,
@@ -649,6 +717,10 @@ int Net_start(void)
     return 0;
 }
 
+/*
+ * Process a packet which most likely is a frame update,
+ * perhaps with some reliable data in it.
+ */
 static int Net_packet(void)
 {
     int			type,
@@ -705,6 +777,16 @@ static int Net_packet(void)
     return 0;
 }
 
+/*
+ * Read a packet into one of the two input buffers.
+ * If it is a frame update then we check to see
+ * if it is an old or duplicate one.  If it isn't
+ * a new frame then the packet is discarded and
+ * we retry to read a packet once more.
+ * It's a non-blocking read.
+ * We should perhaps try to extract any reliable
+ * data from the packet if is old.
+ */
 static int Net_read(sockbuf_t *sbuf, long *sloops)
 {
     int			n;
@@ -740,6 +822,13 @@ static int Net_read(sockbuf_t *sbuf, long *sloops)
     }
 }
 
+/*
+ * Read frames from the net until there are no more
+ * available.  We only want to process the most recent
+ * one, because or X server may be too slow to keep
+ * up with the rate of the XPilot server or there
+ * may have been a network hickup if the net is overloaded.
+ */
 int Net_input(void)
 {
     int			n,
@@ -794,6 +883,10 @@ int Net_input(void)
     return frame;
 }
 
+/*
+ * Receive the beginning of a new frame update packet,
+ * which contains the loops number.
+ */
 int Receive_start(void)
 {
     int			n;
@@ -819,6 +912,12 @@ int Receive_start(void)
     return 1;
 }
 
+/*
+ * Receive the end of a new frame update packet,
+ * which should contain the same loops number
+ * as the frame head.  If this terminating packet
+ * is missing then the packet is corrupt or incomplete.
+ */
 int Receive_end(void)
 {
     int			n;
@@ -834,6 +933,10 @@ int Receive_end(void)
     return 1;
 }
 
+/*
+ * Receive a message string.  This currently is rather
+ * inefficiently encoded as an ascii string.
+ */
 int Receive_message(void)
 {
     int			n;
@@ -849,6 +952,12 @@ int Receive_message(void)
     return 1;
 }
 
+/*
+ * Receive the packet with all player information for the HUD.
+ * If this packet is missing from the frame update then the player
+ * isn't actively playing, which means he's either damaged, dead,
+ * paused or has game over.
+ */
 int Receive_self(void)
 {
     int			n;
