@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.33 2001/11/29 20:31:36 bertg Exp $
+/* $Id: proto.h,v 5.34 2001/11/30 11:47:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -28,6 +28,11 @@
 #ifndef OBJECT_H
 /* need player */
 #include "object.h"
+#endif
+
+#ifndef LIST_H_INCLUDED
+/* need list_t */
+#include "list.h"
 #endif
 
 /*
@@ -346,9 +351,12 @@ void Phasing(int ind, int on);
  * Prototypes for option.c
  */
 void Options_parse(void);
+void Options_free(void);
 bool Convert_string_to_int(const char *value_str, int *int_ptr);
 bool Convert_string_to_float(const char *value_str, DFLOAT *float_ptr);
 bool Convert_string_to_bool(const char *value_str, bool *bool_ptr);
+void Convert_list_to_string(list_t list, char **string);
+void Convert_string_to_list(const char *value, list_t *list_ptr);
 
 /*
  * Prototypes for parser.c

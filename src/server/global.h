@@ -1,4 +1,4 @@
-/* $Id: global.h,v 5.22 2001/11/28 17:23:49 kimiko Exp $
+/* $Id: global.h,v 5.23 2001/11/30 11:47:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -29,9 +29,15 @@
 /* need player */
 #include "object.h"
 #endif
+
 #ifndef MAP_H
 /* need World_map */
 #include "map.h"
+#endif
+
+#ifndef LIST_H_INCLUDED
+/* need list_t */
+#include "list.h"
 #endif
 
 #ifndef MAX
@@ -76,6 +82,7 @@ extern int		robotTeam;
 extern bool		restrictRobots, reserveRobotTeam;
 extern World_map	World;
 extern server_t		Server;
+extern list_t		expandList;
 extern DFLOAT		ShotsMass, ShipMass, ShotsSpeed, Gravity;
 extern DFLOAT		ballMass;
 extern int		ShotsMax, ShotsLife;

@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 5.16 2001/11/29 20:31:36 bertg Exp $
+/* $Id: parser.c,v 5.17 2001/11/30 11:47:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -43,7 +43,6 @@
 #include "portability.h"
 #include "checknames.h"
 #include "commonproto.h"
-#include "list.h"
 
 
 char parser_version[] = VERSION;
@@ -94,6 +93,7 @@ static void Parse_help(char *progname)
 	       options[j].type == valIPos ? "<position>" :
 	       options[j].type == valSec ? "<seconds>" :
 	       options[j].type == valPerSec ? "<per-second>" :
+	       options[j].type == valList ? "<list>" :
 	       "");
 	for (str = options[j].helpLine; *str; str++) {
 	    if (str == options[j].helpLine || str[-1] == '\n') {
@@ -294,6 +294,26 @@ int Parser_list_option(int *index, char *buf)
 	sprintf(buf, "%s:%s", options[i].name,
 		*(char **)options[i].variable);
 	break;
+    case valList:
+	{
+	    list_t list = *(list_t *)options[i].variable;
+	    sprintf(buf, "%s:", options[i].name);
+	    if (list) {
+		list_iter_t iter;
+		for (iter = List_begin(list);
+		     iter != List_end(list);
+		     LI_FORWARD(iter)) {
+		    char *str = LI_DATA(iter);
+		    if (iter != List_begin(list)) {
+			strlcat(buf, ",", MSG_LEN);
+		    }
+		    if (strlcat(buf, str, MSG_LEN) >= MSG_LEN) {
+			break;
+		    }
+		}
+	    }
+	}
+	break;
     default:
 	return 0;
     }
@@ -354,7 +374,6 @@ bool Parser(int argc, char **argv)
     bool		status;
     char		*fname;
     option_desc		*desc;
-    list_t		expand_list = NULL;
 
     if (Init_options() == FALSE) {
 	return FALSE;
@@ -387,24 +406,6 @@ bool Parser(int argc, char **argv)
 		    else {
 			i++;
 			Option_set_value(desc->name, argv[i], 1, OPT_COMMAND);
-		    }
-		}
-	    }
-	    else if (!strcmp(argv[i], "-expand")) {
-		if (i + 1 == argc) {
-		    warn("Option '%s' needs an argument", argv[i]);
-		}
-		else {
-		    char *expand_keyword = argv[i+1];
-		    i++;
-		    if (expand_list == NULL) {
-			expand_list = List_new();
-			if (expand_list == NULL) {
-			    fatal("Not enough memory for -expand");
-			}
-		    }
-		    if (List_push_back(expand_list, expand_keyword) == NULL) {
-			fatal("Not enough memory for -expand");
 		    }
 		}
 	    }
@@ -462,20 +463,11 @@ bool Parser(int argc, char **argv)
     }
 
     /*
-     * Expand any "expand" arguments.
-     */
-    if (expand_list != NULL) {
-	char *expand_name;
-	while ((expand_name = (char *) List_pop_front(expand_list)) != NULL) {
-	    expandKeyword(expand_name);
-	}
-	List_delete(expand_list);
-    }
-
-    /*
      * Parse the options database and `internalise' it.
      */
     Options_parse();
+
+    Options_free();
 
     /*
      * Construct the World structure from the options.

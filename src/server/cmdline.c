@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.42 2001/11/29 18:16:33 bertg Exp $
+/* $Id: cmdline.c,v 5.43 2001/11/30 11:47:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -48,6 +48,7 @@
 char cmdline_version[] = VERSION;
 
 
+list_t		expandList;		/* List of predefined settings. */
 DFLOAT		Gravity;		/* Power of gravity */
 DFLOAT		ShipMass;		/* Default mass of ship */
 DFLOAT		ballMass;		/* Default mass of balls */
@@ -346,6 +347,18 @@ static option_desc options[] = {
 	tuner_none,
 	"Print all options with their default values in defaultsfile format.\n",
 	OPT_NONE
+    },
+    {
+	"expand",
+	"expand",
+	"",
+	&expandList,
+	valList,
+	tuner_none,
+	"Expand a comma separated list of predefined settings.\n"
+	"These settings can be defined in either the defaults file\n"
+	"or in a map file using the \"define:\" operator.\n",
+	OPT_COMMAND
     },
     {
 	"gravity",
