@@ -1,4 +1,4 @@
-/* $Id: config.h,v 1.2 1993/05/18 16:48:52 kenrsc Exp $
+/* $Id: config.h,v 1.3 1993/05/18 17:54:08 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
  * Configure these, that's what they're here for.
  */
 #ifndef LOCALGURU
-#    define LOCALGURU		"bert@mc.bio.uva.nl"
+#    define LOCALGURU		"xpilot@cs.uit.no"
 #endif
 
 #ifndef	DEFAULT_MAP
@@ -27,7 +27,7 @@
 #endif
 
 #ifndef LIBDIR
-#    define LIBDIR		"/mcb/games/xpilot/beta2/lib/"
+#    define LIBDIR		"/usr/local/games/lib/xpilot/"
 #endif
 
 #ifndef DEFAULTS_FILE_NAME
