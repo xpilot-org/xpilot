@@ -1,4 +1,4 @@
-/* $Id: paint.h,v 5.5 2002/01/18 22:34:25 kimiko Exp $
+/* $Id: paint.h,v 5.6 2002/01/30 21:29:39 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -177,6 +177,7 @@ extern int	(*radarDrawRectanglePtr)	/* Function to draw player on radar */
 extern int	maxKeyDefs;
 extern long	loops;
 extern int	maxMessages;
+extern int	messagesToStdout;
 extern bool	selectionAndHistory;
 
 #ifdef	WINDOWSCALING

@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 5.6 2001/11/29 21:57:21 bertg Exp $
+/* $Id: paint.c,v 5.7 2002/01/30 21:29:39 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -118,6 +118,7 @@ Pixmap	p_draw;			/* Saved pixmap for the drawing */
 Window	players;		/* Player list window */
 				/* monochromes) */
 int	maxMessages;		/* Max. number of messages to display */
+int	messagesToStdout;	/* Send messages to standard output */
 Window	about_w;		/* About window */
 Window	about_close_b;		/* About window's close button */
 Window	about_next_b;		/* About window's next button */

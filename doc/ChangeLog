@@ -175,6 +175,11 @@ Kimiko Koopman submitted a patch to make cannons defend themselves:
     the position of the loser. This way, the displayed score reflects the
     actual location of the kill.
 
+ml@htb.gun.de was getting sick of missing messages, so she hacked in
+some lines so that one can decide to have messages (with or without
+status messages) sent to standard output. You can change it in the
+config menu.
+
 
 ===============================================================================
 
@@ -1684,6 +1689,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.56 2002/01/27 23:16:49 kimiko Exp $
+==== $Id: ChangeLog,v 5.57 2002/01/30 21:29:39 bertg Exp $
 ===============================================================================
 
