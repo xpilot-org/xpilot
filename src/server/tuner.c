@@ -1,4 +1,4 @@
-/* $Id: tuner.c,v 1.1 2001/07/08 10:14:41 bertg Exp $
+/* $Id: tuner.c,v 1.2 2001/07/08 10:16:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -23,11 +23,13 @@
  */
 
 #define	SERVER
+#include <stdlib.h>
 #include <time.h>
 #include "const.h"
 #include "global.h"
 #include "proto.h"
 #include "error.h"
+#include "commonproto.h"
 
 void filter_mods(modifiers *mods);
 extern time_t		gameOverTime;
