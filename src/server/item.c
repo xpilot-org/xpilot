@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.14 2001/09/18 18:20:06 bertg Exp $
+/* $Id: item.c,v 5.15 2001/09/21 11:57:47 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -344,6 +344,9 @@ void Make_item(int px, int py,
     object *obj;
 
     if (NumObjs >= MAX_TOTAL_SHOTS)
+	return;
+
+    if (World.items[item].num >= World.items[item].max)
 	return;
 
     obj = Obj[NumObjs++];
