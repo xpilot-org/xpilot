@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.6 2001/05/19 21:31:25 bertg Exp $
+/* $Id: item.c,v 5.7 2001/05/20 17:20:02 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -524,15 +524,19 @@ void Do_deflector(int ind)
     for (i = 0; i < NumObjs; i++) {
 	obj = Obj[i];
 
-	if (obj->life <= 0
-	    || ABS(obj->mass) == 0)
+	if (obj->life <= 0)
+	    continue;
+
+	dx = (obj->pos.x - pl->pos.x);
+	dy = (obj->pos.y - pl->pos.y);
+	dx = WRAP_DX(dx);
+	dy = WRAP_DY(dy);
+
+	/* get rid of out-of-range objects quickly */
+	if (sqr(dx) + sqr(dy) > sqr(range) + sqr(SHIP_SZ))
 	    continue;
 
 	if (obj->id == pl->id) {
-	    /* don't deflect self */
-	    if (BIT(obj->type, OBJ_PLAYER))
-		continue;
-
 	    if (BIT(obj->status, OWNERIMMUNE)
 		|| obj->fuselife < obj->life
 		|| selfImmunity)
@@ -547,13 +551,6 @@ void Do_deflector(int ind)
 	/* don't push balls out of treasure boxes */
 	if (BIT(obj->type, OBJ_BALL)
 	    && !BIT(obj->status, GRAVITY))
-	    continue;
-
-	dx = WRAP_DX(obj->pos.x - pl->pos.x);
-	dy = WRAP_DY(obj->pos.y - pl->pos.y);
-
-	/* get rid of out-of-range objects quickly */
-	if (QUICK_LENGTH(dx, dy) > range)
 	    continue;
 
 	dist = (long)(LENGTH(dx, dy) - SHIP_SZ);
