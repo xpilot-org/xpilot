@@ -1,7 +1,7 @@
 #
 # XPilot RPM spec file.
 #
-# $Id: xpilot.spec,v 5.14 2002/05/01 16:41:48 bertg Exp $
+# $Id: xpilot.spec,v 5.15 2002/06/16 14:23:25 bertg Exp $
 #
 
 Summary:      A multiplayer Internet client/server 2D space game
@@ -71,11 +71,14 @@ make install.man
 gzip -fnq9 /usr/X11R6/man/man6/xpilot.6
 gzip -fnq9 /usr/X11R6/man/man6/xpilots.6
 gzip -fnq9 /usr/X11R6/man/man6/xp-replay.6
+gzip -fnq9 /usr/X11R6/man/man6/xp-mapedit.6
 
 %clean
 rm -rf $RPM_BUILD_ROOT
 
 %files
+%doc LICENSE
+%doc README.txt
 %doc doc/CREDITS
 %doc doc/ChangeLog
 %doc doc/FAQ
@@ -83,6 +86,7 @@ rm -rf $RPM_BUILD_ROOT
 %doc /usr/X11R6/man/man6/xpilot.6.gz
 %doc /usr/X11R6/man/man6/xpilots.6.gz
 %doc /usr/X11R6/man/man6/xp-replay.6.gz
+%doc /usr/X11R6/man/man6/xp-mapedit.6.gz
 /usr/X11R6/bin/xpilot
 /usr/X11R6/bin/xpilots
 /usr/X11R6/bin/xp-replay
