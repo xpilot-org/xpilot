@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.25 2002/01/21 22:04:04 kimiko Exp $
+/* $Id: walls.c,v 5.26 2002/01/27 22:58:55 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -783,6 +783,10 @@ void Move_segment(move_state_t *ms)
 	}
 	ms->cannon = i;
 
+	if (BIT(World.cannon[i].used, HAS_PHASING_DEVICE)) {
+	    break;
+	}
+	
 	if (BIT(World.rules->mode, TEAM_PLAY)
 	    && (teamImmunity
 		|| BIT(mi->obj->status, FROMCANNON))
@@ -1882,10 +1886,12 @@ static void Object_crash(move_state_t *ms)
 	if (BIT(obj->type, OBJ_ITEM)) {
 	    Cannon_add_item(ms->cannon, obj->info, obj->count);
 	} else {
-	    if (World.cannon[ms->cannon].item[ITEM_ARMOR] > 0)
-		World.cannon[ms->cannon].item[ITEM_ARMOR]--;
-	    else
-		Cannon_dies(ms);
+	    if (!BIT(World.cannon[ms->cannon].used, HAS_EMERGENCY_SHIELD)) {
+		if (World.cannon[ms->cannon].item[ITEM_ARMOR] > 0)
+		    World.cannon[ms->cannon].item[ITEM_ARMOR]--;
+		else
+		    Cannon_dies(ms);
+	    }
 	}
 	break;
 
@@ -2081,7 +2087,9 @@ static void Player_crash(move_state_t *ms, int pt, bool turning)
 	    hudmsg = "[Cannon]";
 	    sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_CANNON_SOUND);
 	}
-	Cannon_dies(ms);
+	if (!BIT(World.cannon[ms->cannon].used, HAS_EMERGENCY_SHIELD)) {
+	    Cannon_dies(ms);
+	}
 	break;
 
     case CrashUniverse:

@@ -1,4 +1,4 @@
-/* $Id: map.h,v 5.6 2002/01/18 22:34:26 kimiko Exp $
+/* $Id: map.h,v 5.7 2002/01/27 22:58:55 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -142,6 +142,9 @@ typedef struct {
     int			tractor_count;
     bool		tractor_is_pressor;
     unsigned short	team;
+    long		used;
+    int			emergency_shield_left;
+    int			phasing_left;
 } cannon_t;
 
 typedef struct {

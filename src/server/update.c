@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.20 2002/01/18 22:34:26 kimiko Exp $
+/* $Id: update.c,v 5.21 2002/01/27 22:58:55 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -542,9 +542,19 @@ void Update_objects(void)
 		cannon->last_change = frame_loops;
 	    }
 	    continue;
-	} else if (!cannon->damaged
-		   && !cannon->tractor_count) {
-	    if (rfrac() * 16 < 1) {
+	} else {
+	    /* don't check too often, because this gets quite expensive
+	       on maps with many cannons with defensive items */
+	    if (cannonsUseItems
+		&& cannonsDefend
+		&& rfrac() < 0.65) {
+		Cannon_check_defense(i);
+	    }
+	    if (!BIT(cannon->used, HAS_EMERGENCY_SHIELD)
+		&& !BIT(cannon->used, HAS_PHASING_DEVICE)
+		&& !cannon->damaged
+		&& !cannon->tractor_count
+		&& rfrac() * 16 < 1) {
 		Cannon_check_fire(i);
 	    }
 	    else if (cannonsUseItems
@@ -579,6 +589,14 @@ void Update_objects(void)
 	    } else {
 		cannon->tractor_count = 0;
 	    }
+	}
+	if (cannon->emergency_shield_left > 0) {
+	    if (--cannon->emergency_shield_left <= 0)
+		CLR_BIT(cannon->used, HAS_EMERGENCY_SHIELD);
+	}
+	if (cannon->phasing_left > 0) {
+	    if (--cannon->phasing_left <= 0)
+		CLR_BIT(cannon->used, HAS_PHASING_DEVICE);
 	}
     }
 

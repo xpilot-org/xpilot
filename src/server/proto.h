@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.43 2002/01/26 13:03:58 bertg Exp $
+/* $Id: proto.h,v 5.44 2002/01/27 22:58:55 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -232,10 +232,8 @@ list_t Asteroid_get_list(void);
 void Cannon_init(int ind);
 void Cannon_add_item(int ind, int item, int amount);
 void Cannon_throw_items(int ind);
+void Cannon_check_defense(int ind);
 void Cannon_check_fire(int ind);
-int Cannon_select_weapon(int ind);
-void Cannon_aim(int ind, int weapon, int *target, int *dir);
-void Cannon_fire(int ind, int weapon, int target, int dir);
 
 /*
  * Prototypes for command.c

@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.48 2002/01/26 14:39:07 bertg Exp $
+/* $Id: cmdline.c,v 5.49 2002/01/27 22:58:55 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -129,6 +129,7 @@ bool		teamFuel;		/* Do fuelstations belong to teams? */
 bool		teamCannons;		/* Do cannons belong to teams? */
 int		cannonSmartness;	/* Accuracy of cannonfire */
 bool		cannonsUseItems;	/* Do cannons use items? */
+bool		cannonsDefend;		/* Do cannons defend themselves? */
 bool		cannonFlak;		/* Do cannons fire flak? */
 int		cannonDeadTime;		/* How long do cannons stay dead? */
 bool		keepShots;		/* Keep shots when player leaves? */
@@ -1278,6 +1279,18 @@ static option_desc options[] = {
 	valBool,
 	tuner_cannonsuseitems,
 	"Do cannons use items?\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"cannonsDefend",
+	"cannonsDefend",
+	"yes",
+	&cannonsDefend,
+	valBool,
+	tuner_none,
+	"Do cannons actively use defensive items like emergency shields and\n"
+	"phasing devices?\n"
+	"This only works if cannons are actually allowed to use items.\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
