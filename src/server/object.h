@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.4 2001/05/17 13:31:08 bertg Exp $
+/* $Id: object.h,v 5.5 2001/05/17 13:38:35 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -174,9 +174,9 @@ struct _objposition {
 
 typedef struct _object object;
 struct _object {
+    int			id;		/* For shots => id of player */
     u_byte		color;		/* Color of object */
     u_byte		dir;		/* Direction of acceleration */
-    int			id;		/* For shots => id of player */
     unsigned short	team;		/* Team of player or cannon */
     objposition		pos;		/* World coordinates */
     ipos		prevpos;	/* Object's previous position... */
@@ -290,9 +290,9 @@ struct robot_data;
  */
 typedef struct player player;
 struct player {
+    int		id;			/* Unique id of object */
     u_byte	color;			/* Color of object */
     u_byte	dir;			/* Direction of acceleration */
-    int		id;			/* Unique id of object */
     unsigned short	team;		/* What team is the player on? */
     objposition	pos;			/* World coordinates */
     ipos	prevpos;		/* Previous position... */
