@@ -1,16 +1,14 @@
 Hi priority:
 ------------
 - Fix team option
-	- Ball as treasure object
+	- Ball as treasure object and it's destroyer
 	- Limited lives
 	- Commune score
-- Remove rules
 - Add options for selecting special item frequency
 - Fix limited lives
 
 Medium priority:
 ----------------
-- Selectable Frames Per Second
 
 Low priority:
 ----------------
