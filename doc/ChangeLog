@@ -113,6 +113,8 @@ are not allowed to place stationary mines.  His patch discarded the event.
 This has been changed to give the mine a little speed in the direction
 the player was moving or headed.
 
+Fixed bug which caused lowering of number of robots not to work.
+
 ===============================================================================
 
 This is a summary of changes of release 4.3.2 compared to release 4.3.1.
@@ -4265,6 +4267,6 @@ Changes in 3.0.5 compared to 3.0.4:
 * Several other small bug fixes
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.10 2001/05/13 17:16:58 bertg Exp $
+==== $Id: ChangeLog,v 5.11 2001/05/14 09:13:42 bertg Exp $
 ===============================================================================
 
