@@ -1,4 +1,4 @@
-/* $Id: server.c,v 5.15 2001/11/28 17:23:50 kimiko Exp $
+/* $Id: server.c,v 5.16 2001/11/29 12:08:37 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -141,9 +141,9 @@ int main(int argc, char **argv)
 	   "  provided LICENSE file.\n\n");
 
     init_error(argv[0]);
-    srand(time((time_t *)0) * Get_process_id());
-    seedMT(time((time_t *)0) * Get_process_id());
     Check_server_versions();
+
+    seedMT((unsigned)time((time_t *)0) * Get_process_id());
 
     if (Parser(argc, argv) == FALSE) {
 	exit(1);
