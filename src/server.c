@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.19 1993/08/07 02:23:44 kenrsc Exp $
+/* $Id: server.c,v 3.20 1993/08/09 14:12:06 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -28,6 +28,7 @@
 #include <netinet/in.h>
 #include <netdb.h>
 
+#include "config.h"
 #include "global.h"
 #include "socklib.h"
 #include "version.h"
@@ -43,7 +44,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.19 1993/08/07 02:23:44 kenrsc Exp $";
+    "@(#)$Id: server.c,v 3.20 1993/08/09 14:12:06 kenrsc Exp $";
 #endif
 
 
@@ -861,6 +862,7 @@ void Handle_signal(int sig_no)
     case SIGALRM:
 	error("First player has yet to show his butt, I'm bored... Bye!");
 	SocketClose(Socket);
+	Log_game("NOSHOW");
 	break;
 
     case SIGTERM:
@@ -890,14 +892,23 @@ void Log_game(char *heading)
 #ifdef LOG
     char str[1024];
     FILE *fp;
+    char timenow[81];
+    struct tm *ptr;
+    time_t lt;
 
     if (!Log)
 	return;
 
-    sprintf(str,
-	    "%s (%s) - %s@%s, map '%s' (%d)\n",
-	    heading, VERSION, Server.name, Server.host,
-	    World.name, Server.max_num);
+    lt=time(NULL);
+    ptr=localtime(&lt);
+    strftime(timenow,79,"%I:%M:%S %p %Z %A, %B %d, %Y",ptr);
+
+    sprintf(str,"%-50.50s\t%10.10s@%-15.15s\tWorld: %-25.25s\t%10.10s\n",
+	    timenow,
+	    Server.name,
+	    Server.host,
+	    World.name,
+	    heading);
 
     if ((fp=fopen(LOGFILE, "a")) == NULL) {	/* Couldn't open file */
 	error("Couldn't open log file, contact " LOCALGURU "");
