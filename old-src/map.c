@@ -1,4 +1,4 @@
-/* $Id: map.c,v 1.14 1993/04/16 12:22:46 bjoerns Exp $
+/* $Id: map.c,v 1.15 1993/04/18 03:48:37 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.14 1993/04/16 12:22:46 bjoerns Exp $";
+    "@(#)$Id: map.c,v 1.15 1993/04/18 03:48:37 bjoerns Exp $";
 #endif
 
 
@@ -169,6 +169,25 @@ void Alloc_map(void)
 }
 
 
+static void Map_error(int line_num)
+{
+#ifndef SILENT
+    static int prev_line_num, error_count;
+    const int max_error = 5;
+
+    if (line_num > prev_line_num) {
+	prev_line_num = line_num;
+	if (++error_count <= max_error) {
+	    printf("Not enough map data on map data line %d\n", line_num);
+	}
+	else if (error_count - max_error == 1) {
+	    printf("And so on...\n");
+	}
+    }
+#endif
+}
+
+
 void Grok_map()
 {
     int i, x, y, c;
@@ -179,6 +198,10 @@ void Grok_map()
     
     World.x = mapWidth;
     World.y = mapHeight;
+    if (extraBorder) {
+	World.x += 2;
+	World.y += 2;
+    }
     strcpy(World.name, mapName);
     strcpy(World.author, mapAuthor);
     
@@ -190,14 +213,46 @@ void Grok_map()
     Set_world_rules();
 
     if (!mapData) {
+	error("Generating random map");
 	Generate_random_map();
     } else {
 	s = mapData;
-	while ((c = *s++) && (y >= 0)) {
+	while (y >= 0) {
 		
 	    x++;
 	    done_line = false;
 
+	    if (extraBorder && (x == 0 || x == World.x - 1
+		|| y == 0 || y == World.y - 1)) {
+		if (x >= World.x) {
+		    x = -1;
+		    y--;
+		    continue;
+		} else {
+		    /* make extra border of solid rock */
+		    c = 'x';
+		}
+	    }
+	    else {
+		c = *s;
+		if (c == '\0' || c == EOF) {
+		    if (x < World.x) {
+			/* not enough map data on this line */
+			Map_error(World.y - y);
+			c = ' ';
+		    } else {
+			c = '\n';
+		    }
+		} else {
+		    if (c == '\n' && x < World.x) {
+			/* not enough map data on this line */
+			Map_error(World.y - y);
+			c = ' ';
+		    } else {
+			s++;
+		    }
+		}
+	    }
 	    if (x >= World.x || c == '\n') {
 		y--; x = -1;
 		done_line = true;

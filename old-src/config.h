@@ -1,4 +1,4 @@
-/* $Id: config.h,v 1.3 1993/04/16 12:22:41 bjoerns Exp $
+/* $Id: config.h,v 1.4 1993/04/18 03:48:31 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,17 +22,16 @@
 #    define LOCALGURU		"xpilot@cs.uit.no"
 #endif
 
-/* This file must be located in MAPDIR */
 #ifndef	DEFAULT_MAP
-#  define DEFAULT_MAP		"continent.map"
+#  define DEFAULT_MAP		"globe.map"
 #endif
 
 #ifndef LIBDIR
-#    define LIBDIR		"/usr/local/lib/xpilot/"
+#    define LIBDIR		"/usr/local/games/lib/xpilot/"
 #endif
 
 #ifndef DEFAULTS_FILE_NAME
-#    define DEFAULTS_FILE_NAME	LIBDIR "server-defaults"
+#    define DEFAULTS_FILE_NAME	LIBDIR "defaults"
 #endif
 #ifndef MOTDFILE
 #    define MOTDFILE		LIBDIR "motd"
@@ -68,7 +67,7 @@
 #endif
 
 /*
- *  If COMPRESSED_MAPS is defined, the server will attempt to uncompress
+ * If COMPRESSED_MAPS is defined, the server will attempt to uncompress
  * maps on the fly (but only if neccessary). ZCAT_FORMAT should produce
  * a command that will unpack the given .Z file to stdout (for use in popen).
  */

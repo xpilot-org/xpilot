@@ -1,4 +1,4 @@
-/* $Id: map.h,v 1.12 1993/04/16 12:22:47 bjoerns Exp $
+/* $Id: map.h,v 1.13 1993/04/18 03:48:38 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,10 +14,6 @@
 #include "types.h"
 #include "rules.h"
 #include "const.h"
-
-#ifndef MAP_DIR
-#  define MAP_DIR		(LIBDIR "maps/")
-#endif
 
 #define SPACE			0
 #define BASE			1

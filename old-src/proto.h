@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 1.9 1993/04/14 16:50:04 bjoerns Exp $
+/* $Id: proto.h,v 1.10 1993/04/18 03:48:41 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -64,11 +64,7 @@ extern void Draw_objects(void);
 extern void Draw_ships(int draw, int data);
 extern void Draw_shots(int draw, int data);
 extern void Draw_meters(int draw, int data);
-extern void Display_hud(int draw, int data);
-extern void Display_fuel_gauge(int draw, int data);
-extern void Display_velocity_gauge(int draw, int data);
-extern void Display_power_gauge(int draw, int data);
-extern void Display_compass(int draw, int data);
+extern void Draw_HUD(int draw, int data);
 extern void Draw_cannon(int draw, int data);
 extern void Draw_bases(int draw, int data);
 extern void Display_message(int draw, int ind);
