@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.32 2002/05/27 16:50:13 bertg Exp $
+/* $Id: robotdef.c,v 5.33 2002/05/27 16:51:00 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2383,7 +2383,7 @@ static void Robot_default_play(int ind)
 	if (BIT(Players[GetInd[my_data->robot_lock_id]]->status,
 		PLAYING|GAME_OVER|PAUSE) == PLAYING) {
 
-	    if (Detect(ind, j)) {
+	    if (Detect_hunt(ind, j)) {
 
 		if (BIT(my_data->robot_lock, LOCK_PLAYER)
 		    && my_data->robot_lock_id == ship->id) {
@@ -2418,7 +2418,7 @@ static void Robot_default_play(int ind)
 		|| Team_immune(pl->id, ship->id))
 		continue;
 
-	    if (!Detect(ind, j))
+	    if (!Detect_hunt(ind, j))
 		continue;
 
 	    dx = ship->pos.x - pl->pos.x, dx = WRAP_DX(dx);
@@ -2493,7 +2493,7 @@ static void Robot_default_play(int ind)
 		&& my_data->robot_lock_id != pl->lock.pl_id
 		&& BIT(Players[GetInd[my_data->robot_lock_id]]->status,
 		       PLAYING|PAUSE|GAME_OVER) == PLAYING)
-	    || !Detect(ind, GetInd[ship->id])
+	    || !Detect_hunt(ind, GetInd[ship->id])
 	    || (pl->fuel.sum <= pl->fuel.l3
 		&& !BIT(World.rules->mode, TIMING))
 	    || (BIT(World.rules->mode, TIMING)
@@ -2572,7 +2572,7 @@ static void Robot_default_play(int ind)
 	}
     }
     if (BIT(pl->lock.tagged, LOCK_PLAYER) &&
-	Detect(ind, GetInd[pl->lock.pl_id])) {
+	Detect_hunt(ind, GetInd[pl->lock.pl_id])) {
 
 	ship = Players[GetInd[pl->lock.pl_id]];
 	shoot_time = (int)(pl->lock.distance / (ShotsSpeed + 1));
