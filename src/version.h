@@ -1,4 +1,4 @@
-/* $Id: version.h,v 3.19 1993/08/16 17:03:45 kenrsc Exp $
+/* $Id: version.h,v 3.20 1993/08/31 14:48:51 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -13,16 +13,25 @@
 #define	VERSION_H
 
 /*
- * Update these
+ * Update these for each new released version.
+ *
+ * IMPORTANT!!!!!
+ *
+ * If you're working on an unofficial version, please change the
+ * VERSION_STATUS field to avoid confusion.  Only the OFFICIAL
+ * version can have a VERSION_STATUS field that is empty or contains
+ * the word "beta" or "alpha".
  */
-#define MAJOR		"3"
-#define MINOR		"0"
-#define PATCHLEVEL	"4"
+#define VERSION_MAJOR		"3"
+#define VERSION_MINOR		"0"
+#define VERSION_PATCHLEVEL	"4"
+#define VERSION_STATUS		"beta"
 
 /*
  * Don't change these
  */
-#define VERSION		MAJOR "." MINOR "." PATCHLEVEL
+#define VERSION		\
+	VERSION_MAJOR "." VERSION_MINOR "." VERSION_PATCHLEVEL VERSION_STATUS
 #define TITLE		"XPilot " VERSION
 
 #if defined(__hpux)
@@ -33,5 +42,4 @@
 
 #define COPYRIGHT	\
 	"© 1991-93 by Bjørn Stabell, Ken Ronny Schouten & Bert Gÿsbers" 
-
 #endif
