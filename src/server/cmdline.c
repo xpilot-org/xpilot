@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.15 2001/05/27 08:25:45 bertg Exp $
+/* $Id: cmdline.c,v 5.16 2001/05/27 08:29:12 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -339,7 +339,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_none,
 	"Gravity strength.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"shipMass",
@@ -349,7 +349,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_none,
 	"Mass of fighters.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"ballMass",
@@ -359,7 +359,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_none,
 	"Mass of balls.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"shotMass",
@@ -369,7 +369,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_none,
 	"Mass of bullets.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"shotSpeed",
@@ -379,7 +379,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_none,
 	"Maximum speed of bullets.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"shotLife",
@@ -389,7 +389,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_none,
 	"Life of bullets in ticks.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"fireRepeatRate",
@@ -399,7 +399,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"Number of frames per automatic fire (0=off).\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxRobots",
@@ -410,7 +410,7 @@ static option_desc options[] = {
 	tuner_none,
 	"The maximum number of robots wanted.\n"
 	"Adds robots if there are less than maxRobots players.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"minRobots",
@@ -421,7 +421,7 @@ static option_desc options[] = {
 	tuner_none,
 	"The minimum number of robots wanted.\n"
 	"At least minRobots robots will be in the game, if there is room.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"robotFile",
@@ -431,7 +431,7 @@ static option_desc options[] = {
 	valString,
 	tuner_none,
 	"The file containing parameters for robot details.\n",
-	OPT_COMMAND | OPT_DEFAULTS | OPT_VIEWABLE
+	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
     },
     {
 	"robotsTalk",
@@ -441,7 +441,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Do robots talk when they kill, die etc.?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"robotsLeave",
@@ -451,7 +451,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Do robots leave the game?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"robotLeaveLife",
@@ -461,7 +461,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"Max life per robot (0=off).\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"robotLeaveScore",
@@ -471,7 +471,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"Min score for robot to play (0=off).\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"robotLeaveRatio",
@@ -481,7 +481,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"Min ratio for robot to play (0=off).\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"robotTeam",
@@ -491,7 +491,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"Team to use for robots.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"restrictRobots",
@@ -501,7 +501,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Are robots restricted to their own team?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"reserveRobotTeam",
@@ -511,7 +511,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Is the robot team only for robots?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"robotRealName",
@@ -521,7 +521,7 @@ static option_desc options[] = {
 	valString,
 	Tune_robot_real_name,
 	"What is the robots' apparent real name?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"robotHostName",
@@ -531,7 +531,7 @@ static option_desc options[] = {
 	valString,
 	Tune_robot_host_name,
 	"What is the robots' apparent host name?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"tankRealName",
@@ -541,7 +541,7 @@ static option_desc options[] = {
 	valString,
 	Tune_tank_real_name,
 	"What is the tanks' apparent real name?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"tankHostName",
@@ -551,7 +551,7 @@ static option_desc options[] = {
 	valString,
 	Tune_tank_host_name,
 	"What is the tanks' apparent host name?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"tankScoreDecrement",
@@ -561,7 +561,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"How much lower is the tank's score than the player's?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"turnThrust",
@@ -571,7 +571,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Does turning use fuel and create sparks?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"selfImmunity",
@@ -581,7 +581,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Is a player immune to his own weapons?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"defaultShipShape",
@@ -594,7 +594,7 @@ static option_desc options[] = {
 	tuner_none,
 	"What is the default ship shape for people who do not have a ship\n"
 	"shape defined?",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"tankShipShape",
@@ -608,7 +608,7 @@ static option_desc options[] = {
 	valString,
 	tuner_none,
 	"What is the ship shape used for tanks?",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxPlayerShots",
@@ -618,7 +618,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_none,
 	"Maximum allowed bullets per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"shotsGravity",
@@ -628,7 +628,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Are bullets afflicted by gravity.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"idleRun",
@@ -638,7 +638,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Do robots keep on playing even if all human players quit?\n",
-	OPT_COMMAND | OPT_DEFAULTS | OPT_VIEWABLE
+	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
     },
     {
 	"noQuit",
@@ -653,7 +653,7 @@ static option_desc options[] = {
 	tuner_dummy,
 	"Does the server wait for new human players to show up\n"
 	"after all players have left.\n",
-	OPT_COMMAND | OPT_DEFAULTS | OPT_VIEWABLE
+	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
     },
     {
 	"logRobots",
@@ -663,7 +663,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Log the comings and goings of robots.\n",
-	OPT_COMMAND | OPT_DEFAULTS | OPT_VIEWABLE
+	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
     },
     {
 	"mapWidth",
@@ -673,7 +673,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_none,
 	"Width of the world in blocks.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"mapHeight",
@@ -683,7 +683,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_none,
 	"Height of the world in blocks.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"mapFileName",
@@ -704,7 +704,7 @@ static option_desc options[] = {
 	valString,
 	tuner_none,
 	"The title of the map.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"mapAuthor",
@@ -714,7 +714,7 @@ static option_desc options[] = {
 	valString,
 	tuner_none,
 	"The name of the map author.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"contactPort",
@@ -724,7 +724,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_none,
 	"The server contact port number.\n",
-	OPT_COMMAND | OPT_DEFAULTS | OPT_VIEWABLE
+	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
     },
     {
 	"serverHost",
@@ -734,7 +734,7 @@ static option_desc options[] = {
 	valString,
 	tuner_none,
 	"The server's fully qualified domain name (for multihomed hosts).\n",
-	OPT_COMMAND | OPT_DEFAULTS | OPT_VIEWABLE
+	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
     },
     {
 	"mapData",
@@ -744,7 +744,7 @@ static option_desc options[] = {
 	valString,
 	tuner_none,
 	"The map's topology.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"allowPlayerCrashes",
@@ -754,7 +754,7 @@ static option_desc options[] = {
 	valBool,
 	Set_world_rules,
 	"Can players overrun other players?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"allowPlayerBounces",
@@ -764,7 +764,7 @@ static option_desc options[] = {
 	valBool,
 	Set_world_rules,
 	"Can players bounce with other players?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"allowPlayerKilling",
@@ -774,7 +774,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Should players be allowed to kill one other?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"allowShields",
@@ -784,7 +784,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Are shields allowed?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"playerStartsShielded",
@@ -794,7 +794,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Do players start with shields up?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"shotsWallBounce",
@@ -804,7 +804,7 @@ static option_desc options[] = {
 	valBool,
 	Move_init,
 	"Do shots bounce off walls?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"ballsWallBounce",
@@ -814,7 +814,7 @@ static option_desc options[] = {
 	valBool,
 	Move_init,
 	"Do balls bounce off walls?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"minesWallBounce",
@@ -824,7 +824,7 @@ static option_desc options[] = {
 	valBool,
 	Move_init,
 	"Do mines bounce off walls?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemsWallBounce",
@@ -834,7 +834,7 @@ static option_desc options[] = {
 	valBool,
 	Move_init,
 	"Do items bounce off walls?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"missilesWallBounce",
@@ -844,7 +844,7 @@ static option_desc options[] = {
 	valBool,
 	Move_init,
 	"Do missiles bounce off walls?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"sparksWallBounce",
@@ -854,7 +854,7 @@ static option_desc options[] = {
 	valBool,
 	Move_init,
 	"Do thrust spark particles bounce off walls to give reactive thrust?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"debrisWallBounce",
@@ -864,7 +864,7 @@ static option_desc options[] = {
 	valBool,
 	Move_init,
 	"Do explosion debris particles bounce off walls?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"asteroidsWallBounce",
@@ -874,7 +874,7 @@ static option_desc options[] = {
 	valBool,
 	Move_init,
 	"Do asteroids bounce off walls?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"cloakedExhaust",
@@ -884,7 +884,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Do engines of cloaked ships generate exhaust?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"cloakedShield",
@@ -894,7 +894,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Can players use shields when cloaked?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxObjectWallBounceSpeed",
@@ -904,7 +904,7 @@ static option_desc options[] = {
 	valReal,
 	Move_init,
 	"The maximum allowed speed for objects to bounce off walls.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxShieldedWallBounceSpeed",
@@ -914,7 +914,7 @@ static option_desc options[] = {
 	valReal,
 	Move_init,
 	"The maximum allowed speed for a shielded player to bounce off walls.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxUnshieldedWallBounceSpeed",
@@ -924,7 +924,7 @@ static option_desc options[] = {
 	valReal,
 	Move_init,
 	"Maximum allowed speed for an unshielded player to bounce off walls.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxShieldedPlayerWallBounceAngle",
@@ -934,7 +934,7 @@ static option_desc options[] = {
 	valReal,
 	Move_init,
 	"Maximum allowed angle for a shielded player to bounce off walls.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxUnshieldedPlayerWallBounceAngle",
@@ -944,7 +944,7 @@ static option_desc options[] = {
 	valReal,
 	Move_init,
 	"Maximum allowed angle for an unshielded player to bounce off walls.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"playerWallBounceBrakeFactor",
@@ -954,7 +954,7 @@ static option_desc options[] = {
 	valReal,
 	Move_init,
 	"Factor to slow down players when they hit the wall (between 0 and 1).\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"objectWallBounceBrakeFactor",
@@ -964,7 +964,7 @@ static option_desc options[] = {
 	valReal,
 	Move_init,
 	"Factor to slow down objects when they hit the wall (between 0 and 1).\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"objectWallBounceLifeFactor",
@@ -974,7 +974,7 @@ static option_desc options[] = {
 	valReal,
 	Move_init,
 	"Factor to reduce the life of objects after bouncing (between 0 and 1).\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"wallBounceFuelDrainMult",
@@ -984,7 +984,7 @@ static option_desc options[] = {
 	valReal,
 	Move_init,
 	"Multiplication factor for player wall bounce fuel cost.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"wallBounceDestroyItemProb",
@@ -995,7 +995,7 @@ static option_desc options[] = {
 	Move_init,
 	"The probability for each item a player owns to get destroyed\n"
 	"when the player bounces against a wall.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"reportToMetaServer",
@@ -1005,7 +1005,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Keep the meta server informed about our game?\n",
-	OPT_COMMAND | OPT_DEFAULTS | OPT_VIEWABLE
+	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
     },
     {
 	"searchDomainForXPilot",
@@ -1015,7 +1015,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Search the local domain for the existence of xpilot.domain?\n",
-	OPT_COMMAND | OPT_DEFAULTS | OPT_VIEWABLE
+	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
     },
     {
 	"denyHosts",
@@ -1026,7 +1026,7 @@ static option_desc options[] = {
 	Set_deny_hosts,
 	"List of network addresses of computers which are denied service.\n"
 	"Each address may optionally be followed by a slash and a network mask.\n",
-	OPT_COMMAND | OPT_DEFAULTS | OPT_VIEWABLE
+	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
     },
     {
 	"limitedVisibility",
@@ -1036,7 +1036,7 @@ static option_desc options[] = {
 	valBool,
 	Set_world_rules,
 	"Should the players have a limited visibility?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"minVisibilityDistance",
@@ -1046,7 +1046,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_none,
 	"Minimum block distance for limited visibility, 0 for default.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxVisibilityDistance",
@@ -1056,7 +1056,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_none,
 	"Maximum block distance for limited visibility, 0 for default.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"limitedLives",
@@ -1067,7 +1067,7 @@ static option_desc options[] = {
 	tuner_none,
 	"Should players have limited lives?\n"
 	"See also worldLives.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"worldLives",
@@ -1077,7 +1077,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_none,
 	"Number of lives each player has (no sense without limitedLives).\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"reset",
@@ -1091,7 +1091,7 @@ static option_desc options[] = {
 	"removed from the world and all players including the winner(s)\n"
 	"will be transported back to their homebases.\n"
 	"This option is only effective when limitedLives is turned on.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"resetOnHuman",
@@ -1102,7 +1102,7 @@ static option_desc options[] = {
 	tuner_dummy,
 	"Is the game restarted when there are less than resetOnHuman\n"
 	"humans present and a new human logs in?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"teamPlay",
@@ -1112,7 +1112,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Is the map a team play map?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"teamFuel",
@@ -1122,7 +1122,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Are fuelstations only available to team members?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"teamCannons",
@@ -1132,7 +1132,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Do cannons choose sides in teamPlay?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"cannonSmartness",
@@ -1146,7 +1146,7 @@ static option_desc options[] = {
 	"2: good (small error),\n"
 	"3: accurate (aims at predicted player position).\n"
 	"Also influences use of weapons if cannonsUseItems is on.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"cannonsUseItems",
@@ -1156,7 +1156,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Do cannons use items?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"cannonDeadTime",
@@ -1166,7 +1166,7 @@ static option_desc options[] = {
 	valSec,
 	tuner_dummy,
 	"How many seconds do cannons stay dead?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"keepShots",
@@ -1176,7 +1176,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Do shots, mines and missiles remain after their owner leaves?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"teamAssign",
@@ -1187,7 +1187,7 @@ static option_desc options[] = {
 	tuner_dummy,
 	"If a player has not specified which team he likes to join\n"
 	"should the server choose a team for him automatically?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"teamImmunity",
@@ -1197,7 +1197,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Should other team members be immune to various shots thrust etc.?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"ecmsReprogramMines",
@@ -1207,7 +1207,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Is it possible to reprogram mines with ECMs?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"ecmsReprogramRobots",
@@ -1217,7 +1217,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Are robots reprogrammed by ECMs instead of blinded?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"targetKillTeam",
@@ -1227,7 +1227,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Do team members die when their last target explodes?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"targetTeamCollision",
@@ -1237,7 +1237,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Do team members collide with their own target or not.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"targetSync",
@@ -1247,7 +1247,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Do all the targets of a team reappear/repair at the same time?",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"targetDeadTime",
@@ -1257,7 +1257,7 @@ static option_desc options[] = {
 	valSec,
 	tuner_dummy,
 	"How man seconds do targets stay destroyed?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"treasureKillTeam",
@@ -1267,7 +1267,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Do team members die when their treasure is destroyed?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"captureTheFlag",
@@ -1278,7 +1278,7 @@ static option_desc options[] = {
 	tuner_dummy,
 	"Does a team's treasure have to be safe before enemy balls can be\n"
 	"cashed?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"treasureCollisionDestroys",
@@ -1288,7 +1288,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Are balls destroyed when a player touches it?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"ballConnectorSpringConstant",
@@ -1298,7 +1298,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_dummy,
 	"What is the spring constant for connectors?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"ballConnectorDamping",
@@ -1308,7 +1308,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_dummy,
 	"What is the damping force on connectors?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxBallConnectorRatio",
@@ -1318,7 +1318,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_dummy,
 	"How much longer or shorter can a connecter get before it breaks?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"ballConnectorLength",
@@ -1328,7 +1328,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_dummy,
 	"How long is a normal connector string?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"treasureCollisionMayKill",
@@ -1338,7 +1338,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Does a ball kill a player when the player touches it unshielded?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"wreckageCollisionMayKill",
@@ -1348,7 +1348,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Can ships be destroyed when hit by wreckage?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"asteroidCollisionMayKill",
@@ -1358,7 +1358,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Can ships be destroyed when hit by an asteroid?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {   "ignore20MaxFPS",
 	"ignore20MaxFPS",
@@ -1367,7 +1367,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Ignore client maxFPS request if it is 20 (the default setting).\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"onePlayerOnly",
@@ -1377,7 +1377,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"One player modus.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"timing",
@@ -1387,7 +1387,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Is the map a race mode map?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"edgeWrap",
@@ -1397,7 +1397,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Wrap around edges.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"edgeBounce",
@@ -1407,7 +1407,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Players and bullets bounce when they hit the (non-wrapping) edge.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"extraBorder",
@@ -1417,7 +1417,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Give map an extra border of solid rock.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"gravityPoint",
@@ -1428,7 +1428,7 @@ static option_desc options[] = {
 	tuner_none,
 	"If the gravity is a point source where does that gravity originate?\n"
 	"Specify the point int the form: x,y.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"gravityAngle",
@@ -1438,7 +1438,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_none,
 	"If gravity is along a uniform line, at what angle is that line?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"gravityPointSource",
@@ -1448,7 +1448,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Is gravity originating from a single point?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"gravityClockwise",
@@ -1458,7 +1458,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"If the gravity is a point source, is it clockwise?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"gravityAnticlockwise",
@@ -1468,7 +1468,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"If the gravity is a point source, is it anticlockwise?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"gravityVisible",
@@ -1478,7 +1478,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Are gravity mapsymbols visible to players?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"wormholeVisible",
@@ -1488,7 +1488,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Are wormhole mapsymbols visible to players?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemConcentratorVisible",
@@ -1498,7 +1498,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Are itemconcentrator mapsymbols visible to players?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"wormTime",
@@ -1508,7 +1508,7 @@ static option_desc options[] = {
 	valSec,
 	tuner_none,
 	"Number of seconds wormholes will remain stable.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"defaultsFileName",
@@ -1518,7 +1518,7 @@ static option_desc options[] = {
 	valString,
 	tuner_none,
 	"The filename of the defaults file to read on startup.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"scoreTableFileName",
@@ -1528,7 +1528,7 @@ static option_desc options[] = {
 	valString,
 	tuner_none,
 	"The filename for the score table to be dumped to.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"framesPerSecond",
@@ -1538,7 +1538,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_none,
 	"The number of frames per second the server should strive for.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"allowSmartMissiles",
@@ -1548,7 +1548,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Should smart missiles be allowed?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"allowHeatSeekers",
@@ -1558,7 +1558,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Should heatseekers be allowed?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"allowTorpedoes",
@@ -1568,7 +1568,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Should torpedoes be allowed?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"allowNukes",
@@ -1578,7 +1578,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Should nuclear weapons be allowed?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"allowClusters",
@@ -1588,7 +1588,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Should cluster weapons be allowed?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"allowModifiers",
@@ -1598,7 +1598,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Should the weapon modifiers be allowed?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"allowLaserModifiers",
@@ -1608,7 +1608,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Can lasers be modified to be a different weapon?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"allowShipShapes",
@@ -1618,7 +1618,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Are players allowed to define their own ship shape?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"playersOnRadar",
@@ -1628,7 +1628,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Are players visible on the radar.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"missilesOnRadar",
@@ -1638,7 +1638,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Are missiles visible on the radar.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"minesOnRadar",
@@ -1648,7 +1648,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Are mines visible on the radar.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"nukesOnRadar",
@@ -1658,7 +1658,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Are nukes visible or highlighted on the radar.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"treasuresOnRadar",
@@ -1668,7 +1668,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Are treasure balls visible or highlighted on the radar.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"asteroidsOnRadar",
@@ -1678,7 +1678,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Are asteroids visible on the radar.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"distinguishMissiles",
@@ -1688,7 +1688,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Are different types of missiles distinguished (by length).\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxMissilesPerPack",
@@ -1698,7 +1698,7 @@ static option_desc options[] = {
 	valInt,
 	Tune_item_packs,
 	"The number of missiles gotten by picking up one missile item.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxMinesPerPack",
@@ -1708,7 +1708,7 @@ static option_desc options[] = {
 	valInt,
 	Tune_item_packs,
 	"The number of mines gotten by picking up one mine item.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"identifyMines",
@@ -1718,7 +1718,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Are mine owner's names displayed.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"shieldedItemPickup",
@@ -1728,7 +1728,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Can items be picked up while shields are up?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"shieldedMining",
@@ -1738,7 +1738,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Can mines be thrown and placed while shields are up?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"laserIsStunGun",
@@ -1748,7 +1748,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Is the laser weapon a stun gun weapon?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"nukeMinSmarts",
@@ -1758,7 +1758,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"The minimum number of missiles needed to fire one nuclear missile.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"nukeMinMines",
@@ -1768,7 +1768,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"The minimum number of mines needed to make a nuclear mine.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"nukeClusterDamage",
@@ -1780,7 +1780,7 @@ static option_desc options[] = {
 	"How much each cluster debris does damage wise from a nuke mine.\n"
 	"This helps to reduce the number of particles caused by nuclear mine\n"
 	"explosions, which improves server response time for such explosions.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"mineFuseTime",
@@ -1790,7 +1790,7 @@ static option_desc options[] = {
 	valSec,
 	tuner_dummy,
 	"Number of seconds after which owned mines become deadly, zero means never.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"mineLife",
@@ -1800,7 +1800,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_none,
 	"Life of mines in ticks, zero means use default.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"minMineSpeed",
@@ -1810,7 +1810,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_dummy,
 	"Minimum speed of mines.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"missileLife",
@@ -1820,7 +1820,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_none,
 	"Life of missiles in ticks, zero means use default.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"baseMineRange",
@@ -1830,7 +1830,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"Range within which mines/bombs are not allowed.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"shotKillScoreMult",
@@ -1840,7 +1840,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_none,
 	"Multiplication factor to scale score for shot kills.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
         "torpedoKillScoreMult",
@@ -1850,7 +1850,7 @@ static option_desc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for torpedo kills.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
         "smartKillScoreMult",
@@ -1860,7 +1860,7 @@ static option_desc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for smart missile kills.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
         "heatKillScoreMult",
@@ -1870,7 +1870,7 @@ static option_desc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for heatseeker kills.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
         "clusterKillScoreMult",
@@ -1880,7 +1880,7 @@ static option_desc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for cluster debris kills.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
         "laserKillScoreMult",
@@ -1890,7 +1890,7 @@ static option_desc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for laser kills.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
         "tankKillScoreMult",
@@ -1900,7 +1900,7 @@ static option_desc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for tank kills.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
         "runoverKillScoreMult",
@@ -1910,7 +1910,7 @@ static option_desc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for player runovers.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
         "ballKillScoreMult",
@@ -1920,7 +1920,7 @@ static option_desc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for ball kills.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
         "explosionKillScoreMult",
@@ -1930,7 +1930,7 @@ static option_desc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for explosion kills.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
         "shoveKillScoreMult",
@@ -1940,7 +1940,7 @@ static option_desc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for shove kills.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
         "crashScoreMult",
@@ -1950,7 +1950,7 @@ static option_desc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for player crashes.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
         "mineScoreMult",
@@ -1960,7 +1960,7 @@ static option_desc options[] = {
         valReal,
         tuner_none,
         "Multiplication factor to scale score for mine hits.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"asteroidScoring",
@@ -1970,7 +1970,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Are points awarded for shooting asteroids?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"movingItemProb",
@@ -1980,7 +1980,7 @@ static option_desc options[] = {
 	valReal,
 	Set_misc_item_limits,
 	"Probability for an item to appear as moving.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"randomItemProb",
@@ -1992,7 +1992,7 @@ static option_desc options[] = {
 	"Probability for an item to appear random.\n"
 	"Random items change their appearance every frame, so a player\n"
 	"cannot tell what item he has until he gets it.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"dropItemOnKillProb",
@@ -2002,7 +2002,7 @@ static option_desc options[] = {
 	valReal,
 	Set_misc_item_limits,
 	"Probability for dropping an item (each item) when you are killed.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"detonateItemOnKillProb",
@@ -2012,7 +2012,7 @@ static option_desc options[] = {
 	valReal,
 	Set_misc_item_limits,
 	"Probability for undropped items to detonate when you are killed.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"destroyItemInCollisionProb",
@@ -2022,7 +2022,7 @@ static option_desc options[] = {
 	valReal,
 	Set_misc_item_limits,
 	"Probability for items (some items) to be destroyed in a collision.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemProbMult",
@@ -2032,7 +2032,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Item Probability Multiplication Factor scales all item probabilities.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"cannonItemProbMult",
@@ -2042,7 +2042,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_none,
 	"Average number of items a cannon gets per minute.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxItemDensity",
@@ -2052,7 +2052,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Maximum density [0.0-1.0] for items (max items per block).\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"asteroidProb",
@@ -2062,7 +2062,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_asteroid_prob,
 	"Probability for an asteroid to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxAsteroidDensity",
@@ -2072,7 +2072,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_asteroid_prob,
 	"Maximum density [0.0-1.0] for asteroids (max asteroids per block.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemConcentratorRadius",
@@ -2088,7 +2088,7 @@ static option_desc options[] = {
 	"with probability itemConcentratorProb and anywhere the remainder of the time.\n"
 	"An item concentrator is drawn on screen as three rotating triangles.\n"
 	"The map symbol is the percentage symbol '%'.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemConcentratorProb",
@@ -2100,7 +2100,7 @@ static option_desc options[] = {
 	"The probability, if any item concentrators are present, that they will be\n"
 	"used.  This proportion of items will be placed near item concentrators,\n"
 	"within itemConcentratorRadius.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"rogueHeatProb",
@@ -2110,7 +2110,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_dummy,
 	"Probability that unclaimed missile packs will go rogue.",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"rogueMineProb",
@@ -2120,7 +2120,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_dummy,
 	"Probability that unclaimed mine items will activate.",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemEnergyPackProb",
@@ -2130,7 +2130,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for an energy pack to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemTankProb",
@@ -2140,7 +2140,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for an extra tank to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemECMProb",
@@ -2150,7 +2150,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for an ECM item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemArmorProb",
@@ -2160,7 +2160,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for an armor item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemMineProb",
@@ -2170,7 +2170,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for a mine item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemMissileProb",
@@ -2180,7 +2180,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for a missile item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemCloakProb",
@@ -2190,7 +2190,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for a cloak item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemSensorProb",
@@ -2200,7 +2200,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for a sensor item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemWideangleProb",
@@ -2210,7 +2210,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for a wideangle item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemRearshotProb",
@@ -2220,7 +2220,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for a rearshot item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemAfterburnerProb",
@@ -2230,7 +2230,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for an afterburner item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemTransporterProb",
@@ -2240,7 +2240,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for a transporter item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemMirrorProb",
@@ -2250,7 +2250,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for a mirror item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemDeflectorProb",
@@ -2260,7 +2260,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for a deflector item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemHyperJumpProb",
@@ -2270,7 +2270,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for a hyperjump item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemPhasingProb",
@@ -2280,7 +2280,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for a phasing item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemLaserProb",
@@ -2290,7 +2290,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for a Laser item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemEmergencyThrustProb",
@@ -2300,7 +2300,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for an Emergency Thrust item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemTractorBeamProb",
@@ -2310,7 +2310,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for a Tractor Beam item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemAutopilotProb",
@@ -2320,7 +2320,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for an Autopilot item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"itemEmergencyShieldProb",
@@ -2330,7 +2330,7 @@ static option_desc options[] = {
 	valReal,
 	Tune_item_probs,
 	"Probability for an Emergency Shield item to appear.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialFuel",
@@ -2340,7 +2340,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How much fuel players start with, or the minimum after being killed.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialTanks",
@@ -2350,7 +2350,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many tanks players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialECMs",
@@ -2360,7 +2360,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many ECMs players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialArmor",
@@ -2370,7 +2370,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How much armor players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialMines",
@@ -2380,7 +2380,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many mines players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialMissiles",
@@ -2390,7 +2390,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many missiles players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialCloaks",
@@ -2400,7 +2400,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many cloaks players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialSensors",
@@ -2410,7 +2410,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many sensors players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialWideangles",
@@ -2420,7 +2420,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many wideangles players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialRearshots",
@@ -2430,7 +2430,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many rearshots players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialAfterburners",
@@ -2440,7 +2440,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many afterburners players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialTransporters",
@@ -2450,7 +2450,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many transporters players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialMirrors",
@@ -2460,7 +2460,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many mirrors players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxArmor",
@@ -2470,7 +2470,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the amount of armor per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialDeflectors",
@@ -2480,7 +2480,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many deflectors players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialHyperJumps",
@@ -2490,7 +2490,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many hyperjumps players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialPhasings",
@@ -2500,7 +2500,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many phasing devices players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialLasers",
@@ -2510,7 +2510,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many lasers players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialEmergencyThrusts",
@@ -2520,7 +2520,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many emergency thrusts players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialTractorBeams",
@@ -2530,7 +2530,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many tractor/pressor beams players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialAutopilots",
@@ -2540,7 +2540,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many autopilots players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"initialEmergencyShields",
@@ -2550,7 +2550,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"How many emergency shields players start with.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxFuel",
@@ -2560,7 +2560,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the amount of fuel per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxTanks",
@@ -2570,7 +2570,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of tanks per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxECMs",
@@ -2580,7 +2580,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of ECMs per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxMines",
@@ -2590,7 +2590,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of mines per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxMissiles",
@@ -2600,7 +2600,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of missiles per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxCloaks",
@@ -2610,7 +2610,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of cloaks per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxSensors",
@@ -2620,7 +2620,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of sensors per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxWideangles",
@@ -2630,7 +2630,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of wides per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxRearshots",
@@ -2640,7 +2640,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of rearshots per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxAfterburners",
@@ -2650,7 +2650,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of afterburners per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxTransporters",
@@ -2660,7 +2660,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of transporters per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxMirrors",
@@ -2670,7 +2670,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of mirrors per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxDeflectors",
@@ -2680,7 +2680,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of deflectors per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxPhasings",
@@ -2690,7 +2690,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of phasing devices per players.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxHyperJumps",
@@ -2700,7 +2700,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of hyperjumps per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxEmergencyThrusts",
@@ -2710,7 +2710,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of emergency thrusts per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxLasers",
@@ -2720,7 +2720,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of lasers per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxTractorBeams",
@@ -2730,7 +2730,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of tractorbeams per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxAutopilots",
@@ -2740,7 +2740,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of autopilots per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxEmergencyShields",
@@ -2750,7 +2750,7 @@ static option_desc options[] = {
 	valInt,
 	Set_initial_resources,
 	"Upper limit on the number of emergency shields per player.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"gameDuration",
@@ -2760,7 +2760,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_none,
 	"The duration of the game in minutes (aka. pizza mode).\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"allowViewing",
@@ -2770,7 +2770,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Are players allowed to watch any other player while paused, waiting or dead?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"friction",
@@ -2780,7 +2780,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_dummy,
 	"Fraction of velocity ship loses each frame.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"blockFriction",
@@ -2790,7 +2790,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_dummy,
 	"Fraction of velocity ship loses each frame when it is in friction blocks.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"blockFrictionVisible",
@@ -2801,7 +2801,7 @@ static option_desc options[] = {
 	tuner_none,
 	"Are friction blocks visible?\n"
 	"If true, friction blocks show up as decor; if false, they don't show up at all.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"coriolis",
@@ -2811,7 +2811,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"The clockwise angle (in degrees) a ship's velocity turns each frame.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"checkpointRadius",
@@ -2821,7 +2821,7 @@ static option_desc options[] = {
 	valReal,
 	tuner_dummy,
 	"How close you have to be to a checkpoint to register - in blocks.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"raceLaps",
@@ -2831,7 +2831,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_none,
 	"How many laps a race is run over.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"lockOtherTeam",
@@ -2841,7 +2841,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Can you lock on players from other teams when you're dead.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"loseItemDestroys",
@@ -2851,7 +2851,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_none,
 	"Destroy item that player drops. Otherwise drop it.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"useWreckage",
@@ -2861,7 +2861,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Do destroyed ships leave wreckage?\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxOffensiveItems",
@@ -2871,7 +2871,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"How many offensive items a player can carry.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxDefensiveItems",
@@ -2881,7 +2881,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"How many defensive items a player can carry.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"roundDelay",
@@ -2891,7 +2891,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"Delay before start of each round, in seconds.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"maxRoundTime",
@@ -2901,7 +2901,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"The maximum duration of each round, in seconds.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"roundsToPlay",
@@ -2911,7 +2911,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"The number of rounds to play.  Unlimited if 0.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"analyticalCollisionDetection",
@@ -2921,7 +2921,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_dummy,
 	"Use Rakk's Analytical Collision Detection.\n",
-	OPT_ORIGIN_ANY | OPT_VIEWABLE
+	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {
 	"pLockServer",
@@ -2935,7 +2935,7 @@ static option_desc options[] = {
 	valBool,
 	tuner_plock,
 	"Whether the server is prevented from being swapped out of memory.\n",
-	OPT_COMMAND | OPT_DEFAULTS | OPT_VIEWABLE
+	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
     },
     {
 	"timerResolution",
@@ -2947,7 +2947,7 @@ static option_desc options[] = {
 	"If set to nonzero xpilots will requests signals from the OS at\n"
 	"1/timerResolution second intervals.  The server will then compute\n"
 	"a new frame FPS times out of every timerResolution signals.\n",
-	OPT_COMMAND | OPT_DEFAULTS | OPT_VIEWABLE
+	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
     },
     {
 	"password",
@@ -2967,7 +2967,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"Use UDP ports clientPortStart - clientPortEnd (for firewalls)\n",
-	OPT_COMMAND | OPT_DEFAULTS | OPT_VIEWABLE
+	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
     },
     {
 	"clientPortEnd",
@@ -2977,7 +2977,7 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"Use UDP ports clientPortStart - clientPortEnd (for firewalls)\n",
-	OPT_COMMAND | OPT_DEFAULTS | OPT_VIEWABLE
+	OPT_COMMAND | OPT_DEFAULTS | OPT_VISIBLE
     },
 
 };

@@ -1,4 +1,4 @@
-/* $Id: defaults.h,v 5.4 2001/05/27 06:33:26 bertg Exp $
+/* $Id: defaults.h,v 5.5 2001/05/27 08:29:12 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -48,7 +48,7 @@ typedef enum _optOrigin optOrigin;
 
 enum _optOriginAny {
     OPT_ORIGIN_ANY	= 7,	/* allow any origin for value */
-    OPT_VIEWABLE	= 8,	/* can we query this option value? */
+    OPT_VISIBLE	= 8,	/* can we query this option value? */
 };
 
 
