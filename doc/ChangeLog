@@ -24,6 +24,11 @@ Kimiko Koopman added another option, selfDestructScoreMult, because some
 folks didn't like how selfKillScoreMult applied to self-destructing as well.
     - same default as selfKillScoreMult, 0.5.
 
+At end-of-round paused players would keep their items.  This enabled
+players to cheat by pausing right before the end-of-round reset
+and unpausing soon after.  To prevent this at paused players are
+now reset too at end-of-round.
+
 ===============================================================================
 
 This is a summary of changes of release 4.5.0 compared to release 4.4.2.
@@ -1710,6 +1715,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.67 2002/03/21 18:25:43 kimiko Exp $
+==== $Id: ChangeLog,v 5.68 2002/03/26 17:09:13 bertg Exp $
 ===============================================================================
 
