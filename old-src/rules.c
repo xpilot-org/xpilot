@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 1.10 1993/04/18 16:46:25 kenrsc Exp $
+/* $Id: rules.c,v 1.11 1993/04/18 17:11:04 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,7 +14,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: rules.c,v 1.10 1993/04/18 16:46:25 kenrsc Exp $";
+    "@(#)$Id: rules.c,v 1.11 1993/04/18 17:11:04 bjoerns Exp $";
 #endif
 
 
@@ -69,6 +69,7 @@ void Set_world_rules(void)
 	   | (teamPlay ? TEAM_PLAY : 0)
 	   | (onePlayerOnly ? ONE_PLAYER_ONLY : 0)
 	   | (timing ? TIMING : 0)
+	   | (allowNukes ? ALLOW_NUKES : 0)
 	   | (edgeWrap ? WRAP_PLAY : 0));
 	rules.lives = worldLives;
 	World.rules = &rules;

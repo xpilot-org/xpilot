@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 1.16 1993/04/18 15:13:52 bjoerns Exp $
+/* $Id: cmdline.c,v 1.17 1993/04/18 17:10:59 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 1.16 1993/04/18 15:13:52 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 1.17 1993/04/18 17:10:59 bjoerns Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -82,6 +82,7 @@ float		itemWideangleProb;
 float		itemRearshotProb;
 float		itemAfterburnerProb;
 float		maxItemDensity;
+bool		allowNukes;
 
 static optionDesc options[] = {
   { "help", "help", "Print out this message", "0", NULL, valInt },
@@ -152,6 +153,8 @@ static optionDesc options[] = {
   { "framesPerSecond", "FPS", 
 	"Number of frames per second the server should strive for",
 	"18", &framesPerSecond, valInt },
+  { "allowNukes", "nukes", "Should nukes be allowed",
+	"False", &allowNukes, valBool },
   { "movingItemProb", "movingItemProb",
 	"Probability for an item to appear as moving",
 	"0.2", &movingItemProb, valReal },

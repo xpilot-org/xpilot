@@ -1,4 +1,4 @@
-/* $Id: global.h,v 1.9 1993/04/18 03:48:34 bjoerns Exp $
+/* $Id: global.h,v 1.10 1993/04/18 17:11:02 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -97,6 +97,7 @@ extern bool		gravityAnticlockwise;
 extern int		MovingItemsRand;
 extern int 		ThrowItemOnKillRand;
 extern bool		updateScores;
+extern bool 		allowNukes;
 extern float 		dropItemOnKillProb;
 extern float 		movingItemProb;
 extern float 		itemEnergyPackProb;
