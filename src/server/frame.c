@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.4 2001/05/08 11:35:29 bertg Exp $
+/* $Id: frame.c,v 5.5 2001/05/13 17:01:45 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -555,19 +555,7 @@ static void Frame_shots(int conn, int ind)
     player			*pl = Players[ind];
     int				i, color, x, y, fuzz = 0, teamshot, len;
     object			*shot;
-    static DFLOAT		sumProb[NUM_ITEMS];
-    DFLOAT			sum;
-
-    sum = 0.0;
-    for(i = 0; i < NUM_ITEMS; i++) {
-	sumProb[i] = (sum += World.items[i].prob);
-    }
-
-    if (sum > 0.0) {
-	for(i = 0; i < NUM_ITEMS; i++) {
-	    sumProb[i] /= sum;
-	}
-    }
+    DFLOAT			item_prob_sum = 0;
 
     for (i = 0; i < NumObjs; i++) {
 	shot = Obj[object_shuffle[i]];
@@ -699,23 +687,37 @@ static void Frame_shots(int conn, int ind)
 		Send_mine(conn, x, y, laid_by_team, id);
 	    }
 	    break;
+
 	case OBJ_ITEM:
 	    {
-		int itemType;
+		int item_type = shot->info;
 
-		if (BIT(shot->status, RANDOM_ITEM) && sum > 0.0) {
-		    DFLOAT prob = rfrac();
-
-		    for(itemType = 0; itemType < NUM_ITEMS; itemType++) {
-			if (prob < sumProb[itemType]) break;
+		if (BIT(shot->status, RANDOM_ITEM)) {
+		    if (item_prob_sum == 0) {
+			for (i = 0; i < NUM_ITEMS; i++) {
+			    item_prob_sum += World.items[i].prob;
+			}
 		    }
-		} else {
-		    itemType = shot->info;
+
+		    if (item_prob_sum > 0.0) {
+			DFLOAT cum = item_prob_sum * rfrac();
+
+			for (item_type = 0; item_type < NUM_ITEMS; item_type++) {
+			    cum -= World.items[i].prob;
+			    if (cum <= 0) {
+				break;
+			    }
+			}
+			if (item_type >= NUM_ITEMS) {
+			    item_type = ITEM_FUEL;
+			}
+		    }
 		}
 
-		Send_item(conn, x, y, itemType);
+		Send_item(conn, x, y, item_type);
 	    }
 	    break;
+
 	default:
 	    error("Frame_shots: Shot type %d not defined.", shot->type);
 	    break;
@@ -905,7 +907,7 @@ static void Frame_ships(int conn, int ind)
 
 static void Frame_radar(int conn, int ind)
 {
-    int			i, mask, shownuke, s;
+    int			i, k, mask, shownuke, s;
     player		*pl = Players[ind];
     object		*shot;
     DFLOAT		x, y;
@@ -959,7 +961,8 @@ static void Frame_radar(int conn, int ind)
 #endif
 
     if (playersOnRadar || BIT(World.rules->mode, TEAM_PLAY)) {
-	for (i = 0; i < NumPlayers; i++) {
+	for (k = 0; k < NumPlayers; k++) {
+	    i = player_shuffle[k];
 	    /*
 	     * Don't show on the radar:
 	     *		Ourselves (not necessarily same as who we watch).
