@@ -1,4 +1,4 @@
-# $Id: Makefile.std,v 3.1 1993/06/28 20:53:16 bjoerns Exp $
+# $Id: Makefile.std,v 3.2 1993/06/28 20:55:07 bjoerns Exp $
 #
 # Set the version number here so that we can we use it when installing
 # the binaries in the destination directory.
@@ -24,7 +24,7 @@ XLIB = -L/usr/local/X11/lib -lX11
 #
 # Flags for Apollo's running Domain/OS 10.4 and using Apollo's C compiler 6.9.
 # Note that you MUST specify `-W0,-natural' to the Apollo C compiler.
-# Boy, how that cost me a LOT of trouble to discover (Bert Gijsbers).
+# Boy, how that cost me a LOT of trouble to discover (Bert Gÿsbers).
 # Apollo's don't need any of the normal system libraries as they are shared :)
 #
 APOLLO_CC = cc
