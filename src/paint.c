@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.45 1993/08/31 12:37:13 bjoerns Exp $
+/* $Id: paint.c,v 3.46 1993/08/31 14:25:30 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -1388,12 +1388,13 @@ static void Paint_vfuel(void)
     char		s[2];
 
     if (num_vfuel > 0) {
+	SET_FG(colors[RED].pixel);
 	for (i = 0; i < num_vfuel; i++) {
 	    x = vfuel_ptr[i].x;
 	    y = vfuel_ptr[i].y;
 	    fuel = vfuel_ptr[i].fuel;
 	    size = (BLOCK_SZ - 2*FUEL_BORDER) * fuel / MAX_STATION_FUEL;
-	    Rectangle_add(RED,
+	    XFillRectangle(dpy, p_draw, gc,
 			  X(x + FUEL_BORDER), Y(y + FUEL_BORDER + size),
 			  BLOCK_SZ - 2*FUEL_BORDER + 1, size + 1);
 	}
