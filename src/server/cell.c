@@ -1,4 +1,4 @@
-/* $Id: cell.c,v 1.4 2001/05/21 11:02:16 bertg Exp $
+/* $Id: cell.c,v 1.5 2001/05/21 21:20:20 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -42,8 +42,91 @@
 #include "object.h"
 
 
+/* we only search for objects which are at most 28 blocks away. */
+#define MAX_CELL_DIST		28
+#define CELL_DIST_WIDTH		(MAX_CELL_DIST + 1 + MAX_CELL_DIST)
+#define CELL_DIST_HEIGHT	(MAX_CELL_DIST + 1 + MAX_CELL_DIST)
+#define CELL_DIST_SIZE		(CELL_DIST_WIDTH * CELL_DIST_HEIGHT)
+
+/* sqrt(2) */
+#undef SQRT2
+#define SQRT2	1.41421356237309504880
+
+
+typedef struct cell_dist_ cell_dist_t;
+struct cell_dist_ {
+    float	dist;
+    short	x;
+    short	y;
+};
+
+typedef struct cell_offset_ cell_offset_t;
+struct cell_offset_ {
+    short	x;
+    short	y;
+};
+
+
 static cell_node **Cells;
 static int object_node_offset;
+static cell_dist_t *cell_dist;
+
+
+static void Free_cell_dist(void)
+{
+    if (cell_dist) {
+	free(cell_dist);
+	cell_dist = NULL;
+    }
+}
+
+
+static int Compare_cell_dist(const void *a, const void *b)
+{
+    const cell_dist_t	*c = (const cell_dist_t *) a;
+    const cell_dist_t	*d = (const cell_dist_t *) b;
+    int acx, acy, adx, ady, maxc, maxd;
+
+    if (c->dist < d->dist) return -1;
+    if (c->dist > d->dist) return +1;
+    acx = ABS(c->x);
+    acy = ABS(c->y);
+    adx = ABS(d->x);
+    ady = ABS(d->y);
+    maxc = MAX(acx, acy);
+    maxd = MAX(adx, ady);
+    if (maxc < maxd) return -1;
+    if (maxc > maxd) return +1;
+    return 0;
+}
+
+
+static void Init_cell_dist(void)
+{
+    cell_dist_t	*dists;
+    int		x, y;
+
+
+    Free_cell_dist();
+
+    cell_dist = (cell_dist_t *)malloc(CELL_DIST_SIZE * sizeof(cell_dist_t));
+    if (cell_dist == NULL) {
+	error("No cell dist mem");
+	End_game();
+    }
+
+    dists = cell_dist;
+    for (y = -MAX_CELL_DIST; y <= MAX_CELL_DIST; y++) {
+	for (x = -MAX_CELL_DIST; x <= MAX_CELL_DIST; x++) {
+	    dists->x = x;
+	    dists->y = y;
+	    dists->dist = (float) LENGTH(x, y);
+	    dists++;
+	}
+    }
+
+    qsort(cell_dist, CELL_DIST_SIZE, sizeof(cell_dist_t), Compare_cell_dist);
+}
 
 
 void Free_cells(void)
@@ -52,6 +135,8 @@ void Free_cells(void)
 	free(Cells);
 	Cells = NULL;
     }
+
+    Free_cell_dist();
 }
 
 
@@ -79,6 +164,8 @@ void Alloc_cells(void)
 	    cell_ptr++;
 	}
     }
+
+    Init_cell_dist();
 }
 
 
@@ -94,7 +181,7 @@ void Cell_init_object(object *obj)
 }
 
 
-void Cell_add_object_debug(object *obj, const char *file, int line)
+void Cell_add_object(object *obj)
 {
     int			bx, by;
     cell_node		*obj_node_ptr, *cell_node_ptr;
@@ -108,11 +195,11 @@ void Cell_add_object_debug(object *obj, const char *file, int line)
     prev = obj_node_ptr->prev;
 
     if (next->prev != obj_node_ptr) {
-	printf("%s:%d: obj next prev != obj node\n", file, line);
+	printf("obj next prev != obj node\n");
 	abort();
     }
     if (prev->next != obj_node_ptr) {
-	printf("%s:%d: obj prev next != obj node\n", file, line);
+	printf("obj prev next != obj node\n");
 	abort();
     }
 
@@ -136,7 +223,7 @@ void Cell_add_object_debug(object *obj, const char *file, int line)
 }
 
 
-void Cell_remove_object_debug(object *obj, const char *file, int line)
+void Cell_remove_object(object *obj)
 {
     cell_node		*obj_node_ptr;
     cell_node		*next, *prev;
@@ -146,11 +233,11 @@ void Cell_remove_object_debug(object *obj, const char *file, int line)
     prev = obj_node_ptr->prev;
 
     if (next->prev != obj_node_ptr) {
-	printf("%s:%d: obj next prev != obj node\n", file, line);
+	printf("obj next prev != obj node\n");
 	abort();
     }
     if (prev->next != obj_node_ptr) {
-	printf("%s:%d: obj prev next != obj node\n", file, line);
+	printf("obj prev next != obj node\n");
 	abort();
     }
 
@@ -165,16 +252,20 @@ void Cell_remove_object_debug(object *obj, const char *file, int line)
 }
 
 
-void Cell_get_objects(int x, int y, int r, object ***list, int *count)
+void Cell_get_objects(int x, int y, int r, int max, object ***list, int *count)
 {
     static object	*ObjectList[MAX_TOTAL_SHOTS + 1];
-    int			minx, maxx, miny, maxy,
-			xr, yr, xw, yw;
+    int			i, j;
+    int			xw, yw;
+    int			wrap;
     object		**object_store;
     object		*obj;
     cell_node		*cell_node_ptr, *next;
+    float		dist;
 
-    if (BIT(World.rules->mode, WRAP_PLAY)) {
+
+    wrap = (BIT(World.rules->mode, WRAP_PLAY) != 0);
+    if (wrap) {
 	if (2*r > World.x) {
 	    r = World.x / 2;
 	}
@@ -190,57 +281,59 @@ void Cell_get_objects(int x, int y, int r, object ***list, int *count)
 	    r = World.y;
 	}
     }
-    minx = x - r;
-    maxx = x + r;
-    miny = y - r;
-    maxy = y + r;
-    if (BIT(World.rules->mode, WRAP_PLAY)) {
-	if (minx < 0) {
-	    minx += World.x;
-	    maxx += World.x;
-	}
-	if (miny < 0) {
-	    miny += World.y;
-	    maxy += World.y;
-	}
-    }
-    else {
-	if (minx < 0) {
-	    minx = 0;
-	}
-	if (miny < 0) {
-	    miny = 0;
-	}
-	if (maxx >= World.x) {
-	    maxx = World.x - 1;
-	}
-	if (maxy >= World.y) {
-	    maxy = World.y - 1;
-	}
-    }
 
     object_store = ObjectList;
-    for (xr = xw = minx; xr <= maxx; xr++, xw++) {
-	if (xw >= World.x) {
-	    xw -= World.x;
+    dist = (float) (r * SQRT2);
+    j = 0;
+    for (i = 0; i < CELL_DIST_SIZE && j < max; i++) {
+	if (dist < cell_dist[i].dist) {
+	    break;
 	}
-	for (yr = yw = miny; yr <= maxy; yr++, yw++) {
-	    if (yw >= World.y) {
-		yw -= World.y;
+	else {
+	    xw = x + cell_dist[i].x;
+	    yw = y + cell_dist[i].y;
+	    if (xw < 0) {
+		if (wrap) {
+		    xw += World.x;
+		} else {
+		    continue;
+		}
+	    }
+	    else if (xw >= World.x) {
+		if (wrap) {
+		    xw -= World.x;
+		} else {
+		    continue;
+		}
+	    }
+	    if (yw < 0) {
+		if (wrap) {
+		    yw += World.y;
+		} else {
+		    continue;
+		}
+	    }
+	    else if (yw >= World.y) {
+		if (wrap) {
+		    yw -= World.y;
+		} else {
+		    continue;
+		}
 	    }
 	    cell_node_ptr = &Cells[xw][yw];
 	    next = cell_node_ptr->next;
-	    while (next != cell_node_ptr) {
+	    while (next != cell_node_ptr && j < max) {
 		obj = (object *)((char *)next - object_node_offset);
-		*object_store++ = obj;
+		ObjectList[j++] = obj;
 		next = next->next;
 	    }
 	}
     }
-    *object_store = NULL;
+
+    ObjectList[j] = NULL;
     *list = &ObjectList[0];
     if (count != NULL) {
-	*count = (object_store - ObjectList);
+	*count = j;
     }
 }
 
