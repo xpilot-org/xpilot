@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.8 2001/05/17 14:42:21 bertg Exp $
+/* $Id: object.h,v 5.9 2001/05/17 14:46:16 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -219,6 +219,7 @@ struct _object {
 			_object() {}
 #endif
 
+#define OBJ_IND(ind)	(Obj[(ind)])
 #define OBJ_PTR(ptr)	((object *)(ptr))
 };
 
