@@ -13,13 +13,16 @@ and unownedKillScoreMult (the latter is based on an idea from Paul Drees):
       (like an asteroid) are now rated the same way other kills are, which
       means that players with higher scores get penalized more than players
       with lower scores.
-    - selfKillScoreMult, default 0.5, rates the score for killing oneself,
-      including self-destructing.
+    - selfKillScoreMult, default 0.5, rates the score for killing oneself
     - unownedKillScoreMult, default 0.5, rates the score for being killed
       by asteroids and unowned shots, balls, etc.
     - with these defaults, the base penalty for such kills is 5 points, just
       like before, only now the player's score and different kill methods (the
       other *KillScoreMult options) are also taken into account.
+
+Kimiko Koopman added another option, selfDestructScoreMult, because some
+folks didn't like how selfKillScoreMult applied to self-destructing as well.
+    - same default as selfKillScoreMult, 0.5.
 
 ===============================================================================
 
@@ -1707,6 +1710,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.66 2002/03/17 21:19:40 kimiko Exp $
+==== $Id: ChangeLog,v 5.67 2002/03/21 18:25:43 kimiko Exp $
 ===============================================================================
 
