@@ -1,4 +1,4 @@
-/* $Id: cannon.c,v 5.2 2001/05/17 12:33:56 bertg Exp $
+/* $Id: cannon.c,v 5.3 2001/05/17 16:12:34 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -127,7 +127,6 @@ void Cannon_throw_items(int ind)
 		obj->dir = MOD2(obj->dir, RES);
 		obj->id = -1;
 		obj->team = TEAM_NOT_SET;
-		obj->owner = -1;
 		Object_position_init_pixels(obj, c->pix_pos.x, c->pix_pos.y);
 		obj->vel.x = tcos(obj->dir) * velocity;
 		obj->vel.y = tsin(obj->dir) * velocity;

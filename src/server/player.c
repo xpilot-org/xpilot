@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.8 2001/05/17 13:31:08 bertg Exp $
+/* $Id: player.c,v 5.9 2001/05/17 16:12:34 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -658,10 +658,11 @@ void Reset_all_players(void)
 	/* We are starting all over again */
 	for (j = NumObjs - 1; j >= 0 ; j--) {
 	    if (BIT(Obj[j]->type, OBJ_BALL)) {
-		Obj[j]->id = -1;
-		Obj[j]->life = 0;
-		Obj[j]->owner = 0;	/* why not -1 ??? */
-		CLR_BIT(Obj[j]->status, RECREATE);
+		ballobject *ball = BALL_IND(j);
+		ball->id = -1;
+		ball->life = 0;
+		ball->owner = 0;	/* why not -1 ??? */
+		CLR_BIT(ball->status, RECREATE);
 		Delete_shot(j);
 	    }
 	}
@@ -769,7 +770,7 @@ void Check_team_treasures(int team)
 {
     int 		i, j, ownerind, idind;
     treasure_t		*t;
-    object		*obj;
+    ballobject		*ball;
 
     if (! BIT(World.rules->mode, TEAM_PLAY))
 	return;
@@ -781,13 +782,15 @@ void Check_team_treasures(int team)
 	    continue;
 
 	for (j = 0; j < NumObjs; j++) {
-	    obj = Obj[j];
-
-	    if (! BIT(obj->type, OBJ_BALL)
-		|| obj->treasure != i)
+	    if (! BIT(Obj[j]->type, OBJ_BALL))
 		continue;
-	    ownerind = (obj->owner == -1 ? -1 : GetInd[obj->owner]);
-	    idind = (obj->id == -1 ? -1 : GetInd[obj->id]);
+
+	    ball = BALL_IND(j);
+	    if (ball->treasure != i)
+		continue;
+
+	    ownerind = (ball->owner == -1 ? -1 : GetInd[ball->owner]);
+	    idind = (ball->id == -1 ? -1 : GetInd[ball->id]);
 	}
     }
 }
@@ -1650,7 +1653,7 @@ void Delete_player(int ind)
 	if (obj->id == id) {
 	    if (obj->type == OBJ_BALL) {
 		Delete_shot(i);
-		obj->owner = -1;
+		BALL_PTR(obj)->owner = -1;
 	    }
 	    else if (BIT(obj->type, OBJ_DEBRIS | OBJ_SPARK)) {
 		/* Okay, so you want robot explosions to exist,
@@ -1666,15 +1669,24 @@ void Delete_player(int ind)
 		    }
 		}
 	        obj->id = -1;
+		if (BIT(obj->type, OBJ_MINE)) {
+		    MINE_PTR(obj)->owner = -1;
+		}
 	    }
 	}
-	else if (obj->owner == id) {
-	    obj->owner = -1;
-	    if (!keepShots) {
-		if (BIT(obj->type, OBJ_MINE)) {
-		    obj->life = 0;
-		    obj->mass = 0;
+	else {
+	    if (BIT(obj->type, OBJ_MINE)) {
+		mineobject *mine = MINE_PTR(obj);
+		if (mine->owner == id) {
+		    mine->owner = -1;
+		    if (!keepShots) {
+			obj->life = 0;
+			obj->mass = 0;
+		    }
 		}
+	    }
+	    else if (BIT(obj->type, OBJ_BALL)) {
+		BALL_PTR(obj)->owner = -1;
 	    }
 	}
     }
@@ -1775,7 +1787,7 @@ void Detach_ball(int ind, int obj)
 {
     int			i, cnt;
 
-    if (obj == -1 || Obj[obj] == Players[ind]->ball) {
+    if (obj == -1 || BALL_PTR(Obj[obj]) == Players[ind]->ball) {
 	Players[ind]->ball = NULL;
 	CLR_BIT(Players[ind]->used, HAS_CONNECTOR);
     }

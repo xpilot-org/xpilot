@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.11 2001/05/17 14:42:21 bertg Exp $
+/* $Id: shot.c,v 5.12 2001/05/17 16:12:34 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -89,7 +89,7 @@ void Alloc_shots(int number)
     objArray = x;
     for (i = 0; i < number; i++) {
 	Obj[i] = &(x->obj);
-	Obj[i]->owner = -1;
+	MINE_PTR(Obj[i])->owner = -1;
 	x++;
     }
 }
@@ -259,7 +259,7 @@ void Place_general_mine(int ind, unsigned short team, long status,
     SET_BIT(status, OWNERIMMUNE);
 
     for (i = 0; i < minis; i++) {
-	object *mine = Obj[NumObjs++];
+	mineobject *mine = MINE_PTR(Obj[NumObjs]);
 
 	mine->type = OBJ_MINE;
 	mine->color = BLUE;
@@ -269,7 +269,7 @@ void Place_general_mine(int ind, unsigned short team, long status,
 	mine->id = (pl ? pl->id : -1);
 	mine->team = team;
 	mine->owner = mine->id;
-	Object_position_init_pixels(mine, x, y);
+	Object_position_init_pixels(OBJ_PTR(mine), x, y);
 	if (minis > 1) {
 	    int		space = RES/minis;
 	    int		dir;
@@ -307,6 +307,7 @@ void Place_general_mine(int ind, unsigned short team, long status,
 	mine->mods = mods;
 	mine->pl_range = (int)(MINE_RANGE / minis);
 	mine->pl_radius = MINE_RADIUS;
+	NumObjs++;
     }
 }
 
@@ -355,9 +356,9 @@ void Detonate_mines(int ind)
 
 void Make_treasure_ball(int treasure)
 {
-    object *ball;
+    ballobject *ball;
     treasure_t *t = &(World.treasures[treasure]);
-   DFLOAT	x = (t->pos.x + 0.5) * BLOCK_SZ,
+    DFLOAT	x = (t->pos.x + 0.5) * BLOCK_SZ,
 		y = (t->pos.y * BLOCK_SZ) + 10;
 
     if (t->have) {
@@ -368,7 +369,7 @@ void Make_treasure_ball(int treasure)
     }
     t->have = true;
 
-    ball = Obj[NumObjs];
+    ball = BALL_IND(NumObjs);
 
     ball->length = ballConnectorLength;
     ball->life = LONG_MAX;
@@ -378,8 +379,9 @@ void Make_treasure_ball(int treasure)
     ball->acc.x = 0;
     ball->acc.y = 0;
     ball->dir = 0;
-    Object_position_init_pixels(ball, x, y);
-    ball->id = ball->owner = -1;
+    Object_position_init_pixels(OBJ_PTR(ball), x, y);
+    ball->id = -1;
+    ball->owner = -1;
     ball->team = t->team;
     ball->type = OBJ_BALL;
     ball->color = WHITE;
@@ -981,7 +983,6 @@ void Fire_general_shot(int ind, unsigned short team, bool cannon, DFLOAT x, DFLO
 	shot->type	= type;
 	shot->id	= (pl ? pl->id : -1);
 	shot->team	= team;
-	shot->owner	= -1;
 	shot->color	= (pl ? pl->color : WHITE);
 
 	shotpos.x	= x;
@@ -1150,6 +1151,7 @@ void Fire_normal_shots(int ind)
 void Delete_shot(int ind)
 {
     object		*shot = Obj[ind];	/* Used when swapping places */
+    ballobject		*ball;
     player		*pl;
     int			addMine = 0;
     int			addHeat = 0;
@@ -1174,38 +1176,39 @@ void Delete_shot(int ind)
 	break;
 
     case OBJ_BALL:
-	if (shot->id != -1)
-	    Detach_ball(GetInd[shot->id], ind);
+	ball = BALL_PTR(shot);
+	if (ball->id != -1)
+	    Detach_ball(GetInd[ball->id], ind);
 	else {
 	    /*
 	     * Maybe some player is still busy trying to connect to this ball.
 	     */
 	    for (i = 0; i < NumPlayers; i++) {
-		if (Players[i]->ball == shot) {
+		if (Players[i]->ball == ball) {
 		    Players[i]->ball = NULL;
 		}
 	    }
 	}
-	if (shot->owner == -1) {
+	if (ball->owner == -1) {
 	    /*
 	     * If the ball has never been owned, the only way it could
 	     * have been destroyed is by being knocked out of the goal.
 	     * Therefore we force the ball to be recreated.
 	     */
-	    World.treasures[shot->treasure].have = false;
-	    SET_BIT(shot->status, RECREATE);
+	    World.treasures[ball->treasure].have = false;
+	    SET_BIT(ball->status, RECREATE);
 	}
-	if (BIT(shot->status, RECREATE)) {
+	if (BIT(ball->status, RECREATE)) {
 	    addBall = 1;
-	    if (BIT(shot->status, NOEXPLOSION))
+	    if (BIT(ball->status, NOEXPLOSION))
 		break;
-	    sound_play_sensors(shot->pos.x, shot->pos.y, EXPLODE_BALL_SOUND);
+	    sound_play_sensors(ball->pos.x, ball->pos.y, EXPLODE_BALL_SOUND);
 	    if (!anaColDet){
 		Make_debris(
-		    /* pos.x, pos.y   */ shot->prevpos.x, shot->prevpos.y,
-		    /* vel.x, vel.y   */ shot->vel.x, shot->vel.y,
-		    /* owner id       */ shot->id,
-		    /* owner team	  */ shot->team,
+		    /* pos.x, pos.y   */ ball->prevpos.x, ball->prevpos.y,
+		    /* vel.x, vel.y   */ ball->vel.x, ball->vel.y,
+		    /* owner id       */ ball->id,
+		    /* owner team	  */ ball->team,
 		    /* kind           */ OBJ_DEBRIS,
 		    /* mass           */ DEBRIS_MASS,
 		    /* status         */ GRAVITY,
@@ -1218,8 +1221,8 @@ void Delete_shot(int ind)
 		    );
 	    } else {
 		Make_debris(
-		    shot->prevpos.x, shot->prevpos.y, shot->vel.x, shot->vel.y,
-		    shot->id, shot->team, OBJ_DEBRIS, DEBRIS_MASS, GRAVITY,
+		    ball->prevpos.x, ball->prevpos.y, ball->vel.x, ball->vel.y,
+		    ball->id, ball->team, OBJ_DEBRIS, DEBRIS_MASS, GRAVITY,
 		    RED, 8, 10, 20, 0, RES-1, 10, 50, 10, 2*(FPS+15));
 	    }
 
@@ -1421,7 +1424,8 @@ void Delete_shot(int ind)
 	}
     }
     else if (addBall) {
-	Make_treasure_ball(shot->treasure);
+	ball = BALL_PTR(shot);
+	Make_treasure_ball(ball->treasure);
     }
 }
 
@@ -1499,7 +1503,7 @@ void Move_ball(int ind)
      * It can be enabled by adding -DORIGINAL_BALL to the compilation flags.
      */
 
-    object		*ball = Obj[ind];
+    ballobject		*ball = BALL_IND(ind);
     player		*pl = Players[ GetInd[ball->id] ];
     vector		F;
     const DFLOAT		k = 10.0,
@@ -1573,10 +1577,11 @@ void Move_ball(int ind)
      * from 0.25 to 0.30.  Not sure if that helps enough, or too much.
      */
 
-    object		*ball = Obj[ind];
+    ballobject		*ball = BALL_IND(ind);
     player		*pl = Players[ GetInd[ball->id] ];
     vector		D;
-    DFLOAT		length, force, ratio, accell, cosine, pl_damping, ball_damping;
+    DFLOAT		length, force, ratio, accell, cosine;
+    DFLOAT		pl_damping, ball_damping;
     /* const DFLOAT		k = 1500.0, b = 2.0; */
     /* const DFLOAT		max_spring_ratio = 0.30; */
 
@@ -1754,8 +1759,10 @@ void Move_smart_shot(int ind)
 		 *  50		75
 		 *   0		50
 		 */
-		if ((int)(rfrac() * 100) <= ((int)(range/2)+50))
-		    shot->info = shot->new_info;
+		if ((int)(rfrac() * 100) <= ((int)(range/2)+50)) {
+		    smartobject *smart = SMART_PTR(shot);
+		    smart->info = smart->new_info;
+		}
 	    }
 	}
 	pl = Players[GetInd[shot->info]];

@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.11 2001/05/17 14:29:11 bertg Exp $
+/* $Id: frame.c,v 5.12 2001/05/17 16:12:34 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -669,24 +669,26 @@ static void Frame_shots(int conn, int ind)
 		int id = 0;
 		int laid_by_team = 0;
 		int confused = 0;
+		mineobject *mine = MINE_PTR(shot);
+
 		/* calculate whether ownership of mine can be determined */
 		if (identifyMines
-		    && (Wrap_length(pl->pos.x - shot->pos.x,
-				    pl->pos.y - shot->pos.y)
+		    && (Wrap_length(pl->pos.x - mine->pos.x,
+				    pl->pos.y - mine->pos.y)
 			< (SHIP_SZ + MINE_SENSE_BASE_RANGE
 			   + pl->item[ITEM_SENSOR] * MINE_SENSE_RANGE_FACTOR))) {
-		    id = shot->id;
-		    if (id==-1)
+		    id = mine->id;
+		    if (id == -1)
 			id = EXPIRED_MINE_ID;
-		    if (BIT(shot->status, CONFUSED))
+		    if (BIT(mine->status, CONFUSED))
 			confused = 1;
 		}
 		laid_by_team = ((BIT(World.rules->mode, TEAM_PLAY)
 				 && teamImmunity
-				 && shot->team == pl->team
-				 && shot->id != pl->id)
-				|| (BIT(shot->status, OWNERIMMUNE)
-				    && shot->owner == pl->id));
+				 && mine->team == pl->team
+				 && mine->id != pl->id)
+				|| (BIT(mine->status, OWNERIMMUNE)
+				    && mine->owner == pl->id));
 		if (confused) {
 		    id = 0;
 		    laid_by_team = (rfrac() < 0.5f);

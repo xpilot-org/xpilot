@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.16 2001/05/17 14:29:11 bertg Exp $
+/* $Id: collision.c,v 5.17 2001/05/17 16:12:34 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -685,7 +685,7 @@ static void PlayerCollision(void)
 	    pl->ball = NULL;
 	}
 	else if (pl->ball != NULL) {
-	    object *ball = pl->ball;
+	    ballobject *ball = pl->ball;
 	    if (ball->life <= 0 || ball->id != -1)
 		pl->ball = NULL;
 	    else {
@@ -698,7 +698,7 @@ static void PlayerCollision(void)
 		       found through the ball's treasure */
 		    ball->team = pl->team;
 		    if (ball->owner == -1)
-			ball->life=LONG_MAX;  /* for frame counter */
+			ball->life = LONG_MAX;  /* for frame counter */
 		    ball->owner = pl->id;
 		    ball->length = distance;
 		    SET_BIT(ball->status, GRAVITY);
@@ -721,7 +721,7 @@ static void PlayerCollision(void)
 		    dist = Wrap_length(pl->pos.x - Obj[j]->pos.x,
 				       pl->pos.y - Obj[j]->pos.y);
 		    if (dist < mindist) {
-			object *ball = Obj[j];
+			ballobject *ball = BALL_PTR(Obj[j]);
 			int bteam = -1;
 
 			if (ball->treasure != -1)
@@ -737,7 +737,7 @@ static void PlayerCollision(void)
 			if (!BIT(World.rules->mode, TEAM_PLAY)
 			    || ball->owner != -1
 			    || pl->team != bteam) {
-			    pl->ball = Obj[j];
+			    pl->ball = BALL_PTR(Obj[j]);
 			    mindist = dist;
 			}
 		    }
@@ -1024,6 +1024,7 @@ static void Player_collides_with_ball(int ind, object *obj, int radius)
     player	*pl = Players[ind];
     int		sc;
     int		killer;
+    ballobject	*ball = BALL_PTR(obj);
 
     /*
      * The ball is special, usually players bounce off of it with
@@ -1035,7 +1036,7 @@ static void Player_collides_with_ball(int ind, object *obj, int radius)
 	!= (HAS_SHIELD|HAS_EMERGENCY_SHIELD)) {
 	Add_fuel(&(pl->fuel), (long)ED_BALL_HIT);
 	if (treasureCollisionDestroys) {
-	    obj->life = 0;
+	    ball->life = 0;
 	}
     }
     if (pl->fuel.sum > 0) {
@@ -1046,14 +1047,14 @@ static void Player_collides_with_ball(int ind, object *obj, int radius)
 	    return;
 	}
     }
-    if (obj->owner == -1) {
+    if (ball->owner == -1) {
 	sprintf(msg, "%s was killed by a ball.", pl->name);
 	SCORE(ind, PTS_PR_PL_SHOT,
 	      OBJ_X_IN_BLOCKS(pl),
 	      OBJ_Y_IN_BLOCKS(pl),
 	      "Ball");
     } else {
-	killer = GetInd[obj->owner];
+	killer = GetInd[ball->owner];
 
 	sprintf(msg, "%s was killed by a ball owned by %s.",
 		pl->name, Players[killer]->name);
@@ -1273,43 +1274,44 @@ static void Player_collides_with_mine(int ind, object *obj)
     player	*pl = Players[ind];
     int		sc;
     int		killer;
+    mineobject	*mine = MINE_PTR(obj);
 
     sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_MINE_SOUND);
     killer = -1;
-    if (obj->id == -1 && obj->owner == -1) {
+    if (mine->id == -1 && mine->owner == -1) {
 	sprintf(msg, "%s hit %s.",
 		pl->name,
-		Describe_shot(obj->type, obj->status, obj->mods, 1));
+		Describe_shot(mine->type, mine->status, mine->mods, 1));
     }
-    else if (obj->owner == obj->id) {
-	killer = GetInd[obj->owner];
+    else if (mine->owner == mine->id) {
+	killer = GetInd[mine->owner];
 	sprintf(msg, "%s hit %s %s by %s.", pl->name,
-		Describe_shot(obj->type, obj->status, obj->mods,1),
-		BIT(obj->status, GRAVITY) ? "thrown " : "dropped ",
+		Describe_shot(mine->type, mine->status, mine->mods,1),
+		BIT(mine->status, GRAVITY) ? "thrown " : "dropped ",
 		Players[killer]->name);
     }
-    else if (obj->owner == -1) {
+    else if (mine->owner == -1) {
 	const char *reprogrammer_name = "some jerk";
-	if (obj->id != -1) {
-	    killer = GetInd[obj->id];
+	if (mine->id != -1) {
+	    killer = GetInd[mine->id];
 	    reprogrammer_name = Players[killer]->name;
 	}
 	sprintf(msg, "%s hit %s reprogrammed by %s.",
 		pl->name,
-		Describe_shot(obj->type, obj->status, obj->mods, 1),
+		Describe_shot(mine->type, mine->status, mine->mods, 1),
 		reprogrammer_name);
     }
     else {
 	const char *reprogrammer_name = "some jerk";
-	if (obj->id != -1) {
-	    killer = GetInd[obj->id];
+	if (mine->id != -1) {
+	    killer = GetInd[mine->id];
 	    reprogrammer_name = Players[killer]->name;
 	}
 	sprintf(msg, "%s hit %s %s by %s and reprogrammed by %s.",
 		pl->name,
-		Describe_shot(obj->type, obj->status, obj->mods,1),
-		BIT(obj->status, GRAVITY) ? "thrown " : "dropped ",
-		Players[GetInd[obj->owner]]->name,
+		Describe_shot(mine->type, mine->status, mine->mods,1),
+		BIT(mine->status, GRAVITY) ? "thrown " : "dropped ",
+		Players[GetInd[mine->owner]]->name,
 		reprogrammer_name);
     }
     if (killer != -1) {
@@ -1682,8 +1684,10 @@ static void AsteroidCollision(void)
 	    if (ast->life == 0
 		&& asteroidScoring
 		&& (obj->id != -1
-		    || (obj->type == OBJ_BALL && obj->owner != -1))) {
-		int owner_id = (obj->type == OBJ_BALL ? obj->owner : obj->id);
+		    || (obj->type == OBJ_BALL && BALL_PTR(obj)->owner != -1))) {
+		int owner_id = ((obj->type == OBJ_BALL)
+				? BALL_PTR(obj)->owner
+				: obj->id);
 		int ind = GetInd[owner_id];
 		int sc = (int)Rate(Players[ind]->score, ASTEROID_SCORE);
 		SCORE(ind, sc,
@@ -1866,7 +1870,6 @@ static void LaserCollision(void)
 
 	obj->type = OBJ_PULSE;
 	obj->life = 1;
-	obj->owner = pulse->id;
 	obj->id = pulse->id;
 	obj->team = pulse->team;
 	obj->count = 0;

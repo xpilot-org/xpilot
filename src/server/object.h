@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.9 2001/05/17 14:46:16 bertg Exp $
+/* $Id: object.h,v 5.10 2001/05/17 16:12:34 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -191,13 +191,9 @@ struct _objposition {
 /* up to here all object types are the same as all player types. */
 
 #define OBJECT_EXTEND	\
+    object		*cell_list;	/* cell lookup list */		\
     DFLOAT		turnspeed;	/* for missiles only */		\
     long		fuselife;	/* fuse duration ticks */	\
-    object		*cell_list;	/* cell lookup list */		\
-    int 		owner;		/* Who's object is this ? */	\
-    int			treasure;	/* treasure for ball */		\
-    int			new_info;	/* smart re-lock id */		\
-    DFLOAT		length;		/* distance ball to player */	\
     DFLOAT		ecm_range;	/* Range from last ecm center */\
     int			spread_left;	/* how much spread time left */	\
     int			pl_range;	/* distance for collision */	\
@@ -221,6 +217,71 @@ struct _object {
 
 #define OBJ_IND(ind)	(Obj[(ind)])
 #define OBJ_PTR(ptr)	((object *)(ptr))
+};
+
+
+/*
+ * Mine object
+ */
+typedef struct _mineobject mineobject;
+struct _mineobject {
+
+    OBJECT_BASE
+
+    OBJECT_EXTEND
+
+    int 		owner;		/* Who's object is this ? */	\
+
+#ifdef __cplusplus
+			_mineobject() {}
+#endif
+
+#define MINE_IND(ind)	((mineobject *)Obj[(ind)])
+#define MINE_PTR(ptr)	((mineobject *)(ptr))
+};
+
+
+/*
+ * Smart missile object
+ */
+typedef struct _smartobject smartobject;
+struct _smartobject {
+
+    OBJECT_BASE
+
+    OBJECT_EXTEND
+
+    int			new_info;	/* smart re-lock id */
+
+#ifdef __cplusplus
+			_smartobject() {}
+#endif
+
+#define SMART_IND(ind)	((smartobject *)Obj[(ind)])
+#define SMART_PTR(ptr)	((smartobject *)(ptr))
+};
+
+
+/*
+ * The ball object.
+ */
+typedef struct _ballobject ballobject;
+struct _ballobject {
+
+    OBJECT_BASE
+
+    OBJECT_EXTEND
+
+    int 		owner;		/* Who's object is this ? */
+    int			treasure;	/* treasure for ball */	
+    DFLOAT		length;		/* distance ball to player */
+
+#ifdef __cplusplus
+			_ballobject() {}
+#endif
+
+#define BALL_IND(ind)	((ballobject *)Obj[(ind)])
+#define BALL_PTR(obj)	((ballobject *)(obj))
 };
 
 
@@ -252,6 +313,9 @@ struct _wireobject {
 typedef union _anyobject anyobject;
 union _anyobject {
     object		obj;
+    ballobject		ball;
+    mineobject		mine;
+    smartobject		smart;
     wireobject		wireobj;
 };
 
@@ -417,7 +481,7 @@ struct player {
     char	hostname[MAX_CHARS];	/* Hostname of client player uses */
     unsigned short	pseudo_team;	/* Which team is used for my tanks */
 					/* (detaching!) */
-    object	*ball;
+    ballobject	*ball;
 
     /*
      * Pointer to robot private data (dynamically allocated).

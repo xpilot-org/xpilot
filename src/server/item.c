@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.3 2001/05/17 12:33:56 bertg Exp $
+/* $Id: item.c,v 5.4 2001/05/17 16:12:34 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -316,7 +316,6 @@ void Place_item(int item, int ind)
     obj->dir = (u_byte)findDir(vx, vy);
     obj->id = -1;
     obj->team = TEAM_NOT_SET;
-    obj->owner = -1;
     Object_position_init_pixels(obj, px, py);
     obj->vel.x = vx;
     obj->vel.y = vy;
@@ -917,6 +916,7 @@ void Fire_general_ecm(int ind, unsigned short team, DFLOAT x, DFLOAT y)
 {
     object		*shot;
     object		*closest_mine = NULL;
+    smartobject		*smart;
     DFLOAT		closest_mine_range = World.hypotenuse;
     int			i, j, owner;
     DFLOAT		range, perim, damage;
@@ -985,23 +985,24 @@ void Fire_general_ecm(int ind, unsigned short team, DFLOAT x, DFLOAT y)
 	     * See Move_smart_shot() for re-lock probablities after confusion
 	     * ends.
 	     */
-	    SET_BIT(shot->status, CONFUSED);
-	    shot->ecm_range = range;
-	    shot->count = CONFUSED_TIME;
+	    smart = SMART_PTR(shot);
+	    SET_BIT(smart->status, CONFUSED);
+	    smart->ecm_range = range;
+	    smart->count = CONFUSED_TIME;
 	    if (pl
 		&& BIT(pl->lock.tagged, LOCK_PLAYER)
 		&& (pl->lock.distance <= pl->sensor_range
 		    || !BIT(World.rules->mode, LIMITED_VISIBILITY))
 		&& pl->visibility[GetInd[pl->lock.pl_id]].canSee)
-		shot->new_info = pl->lock.pl_id;
+		smart->new_info = pl->lock.pl_id;
 	    else
-		shot->new_info = Players[(int)(rfrac() * NumPlayers)]->id;
+		smart->new_info = Players[(int)(rfrac() * NumPlayers)]->id;
 	    /* Can't redirect missiles to team mates. */
 	    /* So let the missile keep on following this unlucky player. */
 	    /*-BA Why not redirect missiles to team mates?
 	     *-BA It's not ideal, but better them than me...
-	     *if (TEAM_IMMUNE(ind, GetInd[shot->new_info])) {
-	     *	shot->new_info = ind;
+	     *if (TEAM_IMMUNE(ind, GetInd[smart->new_info])) {
+	     *	smart->new_info = ind;
 	     * }
 	     */
 	    break;
@@ -1124,9 +1125,13 @@ void Fire_general_ecm(int ind, unsigned short team, DFLOAT x, DFLOAT y)
 	    if (BIT(p->have, HAS_BALL)) {
 		for (j = 0; j < NumObjs; j++) {
 		    shot = Obj[j];
-		    if (BIT(shot->type, OBJ_BALL) && shot->owner == p->id) {
-			if ((int)(rfrac() * 100.0f) < ((int)(20*range)+5))
-			    Detach_ball(i, j);
+		    if (BIT(shot->type, OBJ_BALL)) {
+			ballobject *ball = BALL_PTR(shot);
+			if (ball->owner == p->id) {
+			    if ((int)(rfrac() * 100.0f) < ((int)(20*range)+5)) {
+				Detach_ball(i, j);
+			    }
+			}
 		    }
 		}
 	    }

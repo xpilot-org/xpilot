@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.7 2001/05/17 14:29:11 bertg Exp $
+/* $Id: robotdef.c,v 5.8 2001/05/17 16:12:34 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1602,7 +1602,7 @@ static bool Ball_handler(int ind)
 	}
     }
     if (BIT(pl->have, HAS_BALL) || pl->ball) {
-	object *ball = 0;
+	ballobject *ball = NULL;
 	int dist_np = LONG_MAX;
 	int xdist, ydist;
 	int dx, dy;
@@ -1611,7 +1611,7 @@ static bool Ball_handler(int ind)
 	} else {
 	    for (i = 0; i < NumObjs; i++) {
 		if (BIT(Obj[i]->type, OBJ_BALL) && Obj[i]->id == pl->id) {
-		    ball = Obj[i];
+		    ball = BALL_PTR(Obj[i]);
 		    break;
 		}
 	    }
@@ -1680,11 +1680,12 @@ static bool Ball_handler(int ind)
 
 	for (i = 0; i < NumObjs; i++) {
 	    if (Obj[i]->type == OBJ_BALL) {
-		if ((Obj[i]->id == -1)
-		    ? (Obj[i]->owner != -1)
-		    : (Players[GetInd[Obj[i]->id]]->team != pl->team)) {
-		    ball_dist = (int)LENGTH(pl->pos.x - Obj[i]->pos.x,
-					    pl->pos.y - Obj[i]->pos.y);
+		ballobject *ball = BALL_IND(i);
+		if ((ball->id == -1)
+		    ? (ball->owner != -1)
+		    : (Players[GetInd[ball->id]]->team != pl->team)) {
+		    ball_dist = (int)LENGTH(pl->pos.x - ball->pos.x,
+					    pl->pos.y - ball->pos.y);
 		    if (ball_dist < closest_ball_dist) {
 			closest_ball_dist = ball_dist;
 			closest_ball = i;

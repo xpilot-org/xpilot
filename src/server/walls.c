@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.4 2001/05/17 12:33:56 bertg Exp $
+/* $Id: walls.c,v 5.5 2001/05/17 16:12:34 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -529,6 +529,7 @@ static void Move_segment(move_state_t *ms)
     clpos		mid;		/* the mean of (offset+off2)/2 */
     const move_info_t	*const mi = ms->mip;	/* alias */
     int			hole;		/* which wormhole */
+    ballobject		*ball;
 
     /*
      * Fill in default return values.
@@ -981,7 +982,8 @@ static void Move_segment(move_state_t *ms)
 		    return;
 		}
 
-		if (ms->treasure == mi->obj->treasure) {
+		ball = BALL_PTR(mi->obj);
+		if (ms->treasure == ball->treasure) {
 		    /*
 		     * Ball has been replaced back in the hoop from whence
 		     * it came.  If the player is on the same team as the
@@ -992,20 +994,20 @@ static void Move_segment(move_state_t *ms)
 		    player	*pl = NULL;
 		    treasure_t	*tt = &World.treasures[ms->treasure];
 
-		    if (mi->obj->owner != -1)
-			pl = Players[GetInd[mi->obj->owner]];
+		    if (ball->owner != -1)
+			pl = Players[GetInd[ball->owner]];
 
 		    if (!BIT(World.rules->mode, TEAM_PLAY)
 			|| !pl
 			|| (pl->team !=
-			    World.treasures[mi->obj->treasure].team)) {
-			mi->obj->life = LONG_MAX;
+			    World.treasures[ball->treasure].team)) {
+			ball->life = LONG_MAX;
 			ms->crash = NotACrash;
 			break;
 		    }
 
-		    mi->obj->life = 0;
-		    SET_BIT(mi->obj->status, (NOEXPLOSION|RECREATE));
+		    ball->life = 0;
+		    SET_BIT(ball->status, (NOEXPLOSION|RECREATE));
 
 		    SCORE(GetInd[pl->id], 5,
 			  tt->pos.x, tt->pos.y, "Treasure: ");
@@ -1014,30 +1016,30 @@ static void Move_segment(move_state_t *ms)
 		    Set_message(msg);
 		    break;
 		}
-		if (mi->obj->owner == -1) {
-		    mi->obj->life = 0;
+		if (ball->owner == -1) {
+		    ball->life = 0;
 		    return;
 		}
 		if (BIT(World.rules->mode, TEAM_PLAY)
 		    && World.treasures[ms->treasure].team ==
-		       Players[GetInd[mi->obj->owner]]->team) {
+		       Players[GetInd[ball->owner]]->team) {
 		    /*
 		     * Ball has been brought back to home treasure.
 		     * The team should be punished.
 		     */
 		    sprintf(msg," < The ball was loose for %ld frames >",
-			    LONG_MAX - mi->obj->life);
+			    LONG_MAX - ball->life);
 		    Set_message(msg);
 		    if (captureTheFlag
 			&& !World.treasures[ms->treasure].have
 			&& !World.treasures[ms->treasure].empty) {
 			strcpy(msg, "Your treasure must be safe before you can cash an opponent's!");
-			Set_player_message(Players[GetInd[mi->obj->owner]], msg);
-		    } else if (Punish_team(GetInd[mi->obj->owner],
-				    mi->obj->treasure, ms->treasure))
-			CLR_BIT(mi->obj->status, RECREATE);
+			Set_player_message(Players[GetInd[ball->owner]], msg);
+		    } else if (Punish_team(GetInd[ball->owner],
+				    ball->treasure, ms->treasure))
+			CLR_BIT(ball->status, RECREATE);
 		}
-		mi->obj->life = 0;
+		ball->life = 0;
 		return;
 	    }
 	}
@@ -1066,8 +1068,9 @@ static void Move_segment(move_state_t *ms)
 			team = mi->pl->team;
 		    }
 		    else if (BIT(mi->obj->type, OBJ_BALL)) {
-			if (mi->obj->owner != -1) {
-			    team = Players[GetInd[mi->obj->owner]]->team;
+			ballobject *ball = BALL_PTR(mi->obj);
+			if (ball->owner != -1) {
+			    team = Players[GetInd[ball->owner]]->team;
 			} else {
 			    team = TEAM_NOT_SET;
 			}
