@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.5 2001/05/17 16:12:34 bertg Exp $
+/* $Id: walls.c,v 5.6 2001/05/20 10:59:18 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -76,10 +76,6 @@ static char msg[MSG_LEN];
  */
 static unsigned char **walldist;
 
-/*
- * Coriolis x and y velocity shifts.  Calculated once per coriolis setting.
- */
-static DFLOAT corc, cors;
 
 /*
  * Allocate memory for the two dimensional "walldist" array.
@@ -2211,6 +2207,7 @@ void Move_player(int ind)
     int			crash;
     int			bounce;
     int			moves_made = 0;
+    int			cor_rad;
     clpos		pos;
     clvec		todo;
     clvec		done;
@@ -2251,8 +2248,9 @@ void Move_player(int ind)
     oldvx = pl->vel.x;
     oldvy = pl->vel.y;
 
-    pl->vel.x = (1.0f - fric) * (oldvx * corc + oldvy * cors);
-    pl->vel.y = (1.0f - fric) * (oldvy * corc - oldvx * cors);
+    cor_rad = MOD2(coriolis * RES / 360, RES);
+    pl->vel.x = (1.0f - fric) * (oldvx * tcos(cor_rad) + oldvy * tsin(cor_rad));
+    pl->vel.y = (1.0f - fric) * (oldvy * tcos(cor_rad) - oldvx * tsin(cor_rad));
 
     Player_position_remember(pl);
 
@@ -2721,12 +2719,3 @@ void Turn_player(int ind)
 
 }
 
-void Tune_coriolis(void) {
-    int cor_rad;
-
-    coriolis = coriolis % 360;
-    cor_rad = coriolis * TABLE_SIZE / 360;
-
-    corc = tcos(cor_rad);
-    cors = tsin(cor_rad);
-}

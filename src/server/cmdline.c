@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.10 2001/05/15 17:37:19 bertg Exp $
+/* $Id: cmdline.c,v 5.11 2001/05/20 10:59:18 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -222,7 +222,7 @@ bool		targetTeamCollision;	/* Does team collide with target? */
 bool		targetSync;		/* all targets reappear together */
 int		targetDeadTime;		/* How long do targgets stay dead? */
 bool		treasureKillTeam;	/* die if treasure is destroyed? */
-bool		captureTheFlag;		/* does treasure have to be safe when balls are cashed? */
+bool		captureTheFlag;		/* must treasure be safe to cash balls? */
 bool		treasureCollisionDestroys;
 bool		treasureCollisionMayKill;
 bool		wreckageCollisionMayKill;
@@ -237,7 +237,7 @@ DFLOAT		friction;		/* friction only affects ships */
 DFLOAT		blockFriction;		/* friction in friction blocks */
 bool		blockFrictionVisible;	/* if yes, friction blocks are decor; */
 					/* if no, friction blocks are space */
-int		coriolis;		/* angle the ship's velocity turns in a frame */
+int		coriolis;		/* angle velocity turns each frame */
 DFLOAT		checkpointRadius;      	/* in blocks */
 int		raceLaps;		/* how many laps per race */
 bool		lockOtherTeam;		/* lock ply from other teams when dead? */
@@ -2810,8 +2810,8 @@ static optionDesc options[] = {
 	"0",
 	&coriolis,
 	valInt,
-	Tune_coriolis,
-	"The clockwise angle (in degrees) that a ship's velocity turns in a frame.\n",
+	tuner_dummy,
+	"The clockwise angle (in degrees) a ship's velocity turns each frame.\n",
 	MAP(NULL)
     },
     {
