@@ -5,7 +5,8 @@ then please don't hesitate to complain to the authors at xpilot@xpilot.org.
 
 Release 4.5 credits:
 
-	Jarno van der Kolk		Bugfix, Windows recording.
+	Jarno van der Kolk		Bugfix, Windows recording,
+					draw asteroid concentrators.
 	Paul Alexander Drees		Asteroid Concentrators.
 	Kimiko Koopman			Ball racing, kinetic energy in
 					shot hits, scores as floats,
