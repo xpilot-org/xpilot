@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.13 1993/03/28 18:11:50 kenrsc Exp $
+/* $Id: draw.c,v 1.14 1993/03/31 08:09:12 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.13 1993/03/28 18:11:50 kenrsc Exp $";
+    "@(#)$Id: draw.c,v 1.14 1993/03/31 08:09:12 bjoerns Exp $";
 #endif
 
 
@@ -309,7 +309,8 @@ void Draw_ships(int draw, int data)
 			    Y(data,pl_i->pos.y-30),
 			    pl_i->name, strlen(pl_i->name));
 	    
-	    if (BIT(pl_i->used, OBJ_REFUEL|OBJ_SHIELD|OBJ_CLOAKING_DEVICE)) {
+	    if (BIT(pl_i->used, OBJ_REFUEL|OBJ_SHIELD
+		    |OBJ_CLOAKING_DEVICE|OBJ_CONNECTOR)) {
 		
 		mask = GCLineStyle;
 		gcv.line_style = LineOnOffDash;
@@ -346,14 +347,13 @@ void Draw_ships(int draw, int data)
 			      X(data, pl_i->pos.x),
 			      Y(data, pl_i->pos.y));  
 		}				    
-
 	    }
 	    
 	    gcv.line_style = LineSolid;
 	    XChangeGC(dr->disp, dr->gc, GCLineStyle, &gcv);
 	    
-	    if (!BIT(pl_i->used, OBJ_CLOAKING_DEVICE) &&
-		((i == data) || pl->visibility[i].canSee)) {
+	    if (!BIT(pl_i->used, OBJ_CLOAKING_DEVICE)
+		&& ((i == data) || pl->visibility[i].canSee)) {
 		if (pl->lock.tagged==LOCK_PLAYER && GetInd[pl->lock.pl_id]==i)
 		    XFillPolygon(dr->disp, dr->p_draw, dr->gc, points, 4,
 				 Convex, CoordModeOrigin);

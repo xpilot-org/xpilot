@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.14 1993/03/28 18:11:48 kenrsc Exp $
+/* $Id: collision.c,v 1.15 1993/03/31 08:09:07 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.14 1993/03/28 18:11:48 kenrsc Exp $";
+    "@(#)$Id: collision.c,v 1.15 1993/03/31 08:09:07 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	( \
@@ -220,7 +220,7 @@ void Check_collision(void)
 	    }
 
 	/* Player picking up treasure */
-	if (!BIT(pl->used, OBJ_STRING)) {
+	if (!BIT(pl->used, OBJ_CONNECTOR)) {
 	    if (pl->treasure != -1)
 		World.treasures[pl->treasure].id = -1;
 	    pl->treasure = -1;
@@ -302,9 +302,9 @@ void Check_collision(void)
 		    && (Obj[j]->id == pl->id || TEAM(GetInd[Obj[j]->id], i))))
 		continue;
 
-	    if ((Obj[j]->id != -1)
-		&& (TEAM(i, GetInd[Obj[j]->id]))
-		&& (pl->id != Obj[j]->id))
+	    if (Obj[j]->id != -1
+		&& TEAM(i, GetInd[Obj[j]->id])
+		&& pl->id != Obj[j]->id)
 		continue;
 	    else
 		Obj[j]->life = 0;

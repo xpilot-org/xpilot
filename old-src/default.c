@@ -1,4 +1,4 @@
-/* $Id: default.c,v 1.2 1993/03/09 23:00:21 bjoerns Exp $
+/* $Id: default.c,v 1.3 1993/03/31 08:09:10 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -15,12 +15,16 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 1.2 1993/03/09 23:00:21 bjoerns Exp $";
+    "@(#)$Id: default.c,v 1.3 1993/03/31 08:09:10 bjoerns Exp $";
 #endif
 
-#define ON(x)	      ( (strcasecmp(x, "true")==0) || (strcasecmp(x, "on")==0) )
-#define NELEM(a)	(sizeof(a) / sizeof((a)[0]))
 
+static int ON(char *optval)
+{
+    return (strcasecmp(optval, "true") == 0
+	    || strcasecmp(optval, "on") == 0
+	    || strcasecmp(optval, "yes") == 0);
+}
 
 
 static double atod(char *str)
@@ -62,6 +66,7 @@ void Get_defaults(int ind)
 	"keyToggleCompass",	KEY_TOGGLE_COMPASS,
 	"keySwapSettings",	KEY_SWAP_SETTINGS,
 	"keyRefuel",		KEY_REFUEL,
+	"keyConnector",		KEY_CONNECTOR,
 	"keyIncreasePower",	KEY_INCREASE_POWER,
 	"keyDecreasePower",	KEY_DECREASE_POWER,
 	"keyIncreaseTurnspeed",	KEY_INCREASE_TURNSPEED,
@@ -71,7 +76,7 @@ void Get_defaults(int ind)
         "keyTankDetach",        KEY_TANK_DETACH,
 	"keyThrust",		KEY_THRUST,
 	"keyCloak",		KEY_CLOAK,
-	"keyEcm",		KEY_ECM,
+	"keyECM",		KEY_ECM,
     };
     static struct _keyDefs keyDefs[MAX_KEY_DEFS] =
     {
@@ -103,6 +108,7 @@ void Get_defaults(int ind)
 	XK_Escape,		KEY_SWAP_SETTINGS,
 	XK_f,			KEY_REFUEL,
 	XK_Control_L,		KEY_REFUEL,
+	XK_Control_L,		KEY_CONNECTOR,
 	XK_KP_Multiply,		KEY_INCREASE_POWER,
 	XK_KP_Divide,		KEY_DECREASE_POWER,
 	XK_KP_Add,		KEY_INCREASE_TURNSPEED,
@@ -268,7 +274,11 @@ void Get_defaults(int ind)
 	    char *p, *p1;
 	    int j;
 
-	    p1 = (char *)malloc(sizeof(char) * (strlen(str) + 1));
+	    if ((p1 = (char *)malloc(sizeof(char) * (strlen(str) + 1)))
+		== NULL) {
+		error("No memory for key bindings");
+		continue;
+	    }
 	    strcpy(p1, str);
 	    p = strtok(p1, " \t\n");
 

@@ -1,4 +1,4 @@
-/* $Id: const.h,v 1.5 1993/03/24 23:34:11 bjoerns Exp $
+/* $Id: const.h,v 1.6 1993/03/31 08:09:09 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -43,6 +43,8 @@
 #define TABLE_SIZE	RES
 #define tsin(x)		(tbl_sin[MOD2(x, TABLE_SIZE)])
 #define tcos(x)		(tbl_sin[MOD2((x)+TABLE_SIZE/4, TABLE_SIZE)])
+
+#define NELEM(a)	(sizeof(a) / sizeof((a)[0]))
 
 #define ABS(x)			( (x)<0 ? -(x) : (x) )
 #ifndef MAX

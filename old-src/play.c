@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.16 1993/03/27 10:12:20 kenrsc Exp $
+/* $Id: play.c,v 1.17 1993/03/31 08:09:17 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.16 1993/03/27 10:12:20 kenrsc Exp $";
+    "@(#)$Id: play.c,v 1.17 1993/03/31 08:09:17 bjoerns Exp $";
 #endif
 
 
@@ -136,8 +136,10 @@ void Delta_mv(object *ship, object *obj)
     double	dm;
 
 
-    dvx = ABS(obj->vel.x - ship->vel.x);
-    dvy = ABS(obj->vel.y - ship->vel.y);
+/*    dvx = ABS(obj->vel.x - ship->vel.x);
+    dvy = ABS(obj->vel.y - ship->vel.y);*/
+    dvx = obj->vel.x - ship->vel.x;
+    dvy = obj->vel.y - ship->vel.y;
     ship_theta = findDir(ship->vel.x, ship->vel.y);
     obj_theta = findDir(obj->vel.x, obj->vel.y);
 

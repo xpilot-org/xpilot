@@ -1,4 +1,4 @@
-/* $Id: object.h,v 1.6 1993/03/28 18:11:52 kenrsc Exp $
+/* $Id: object.h,v 1.7 1993/03/31 08:09:15 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,6 @@
 #define OBJ_PLAYER		(1L<<0)		/* Types of objects */
 #define OBJ_DEBRIS		(1L<<1)
 #define OBJ_SPARK		(1L<<2)
-#define OBJ_STRING		(1L<<5)	       
 #define OBJ_BALL_PACK		(1L<<6)
 #define OBJ_BALL		(1L<<7)
 #define OBJ_SHOT		(1L<<8)		/* Misc. objects */
@@ -41,6 +40,7 @@
 #define OBJ_TORPEDO		(1L<<24)
 #define OBJ_HEAT_SHOT		(1L<<25)
 #define OBJ_AFTER_BURNER	(1L<<26)
+#define OBJ_CONNECTOR		(1L<<26)
 #define OBJ_CANNON_DEBRIS	(1L<<30)	/* Cannon objects */
 #define OBJ_CANNON_SHOT		(1L<<31)
 
@@ -129,6 +129,7 @@ typedef enum {
     KEY_TOGGLE_COMPASS,
     KEY_SWAP_SETTINGS,
     KEY_REFUEL,
+    KEY_CONNECTOR,
     KEY_INCREASE_POWER,
     KEY_DECREASE_POWER,
     KEY_INCREASE_TURNSPEED,
