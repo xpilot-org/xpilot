@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: proto.h,v 5.2 2001/05/07 13:06:09 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -251,7 +251,7 @@ void Set_misc_item_limits(void);
 /*
  * Prototypes for server.c
  */
-void End_game(void);
+int End_game(void);
 int Pick_team(int pick_for_type);
 void Server_info(char *str, unsigned max_size);
 void Log_game(const char *heading);
@@ -265,7 +265,7 @@ void Main_loop(void);
  * Prototypes for contact.c
  */
 void Contact_cleanup(void);
-void Contact_init(void);
+int Contact_init(void);
 void Contact(int fd, void *arg);
 void Queue_loop(void);
 int Queue_advance_player(char *name, char *msg);

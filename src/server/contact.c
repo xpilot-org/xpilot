@@ -1,4 +1,4 @@
-/* $Id: contact.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: contact.c,v 5.1 2001/05/07 13:06:09 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -67,7 +67,7 @@ char contact_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: contact.c,v 5.0 2001/04/07 20:01:00 dik Exp $";
+    "@(#)$Id: contact.c,v 5.1 2001/05/07 13:06:09 dik Exp $";
 #endif
 
 /*
@@ -102,7 +102,7 @@ void Contact_cleanup(void)
     sock_close(&contactSocket);
 }
 
-void Contact_init(void)
+int Contact_init(void)
 {
     int		status;
 
@@ -112,20 +112,22 @@ void Contact_init(void)
     if ((status = sock_open_udp(&contactSocket, serverAddr,
 			        contactPort)) == -1) {
 	error("Could not create Dgram contactSocket");
-	End_game();
+	error("Perhaps %s is already running?", APPNAME);
+	return(End_game());
     }
     sock_set_timeout(&contactSocket, 0, 0);
     if (sock_set_non_blocking(&contactSocket, 1) == -1) {
 	error("Can't make contact socket non-blocking");
-	End_game();
+	return(End_game());
     }
     if (Sockbuf_init(&ibuf, &contactSocket, SERVER_SEND_SIZE,
 		     SOCKBUF_READ | SOCKBUF_WRITE | SOCKBUF_DGRAM) == -1) {
 	error("No memory for contact buffer");
-	End_game();
-    }
+	return(End_game());
+   }
 
     install_input(Contact, contactSocket.fd, (void *) &contactSocket);
+	return(TRUE);
 }
 
 /*
