@@ -1,4 +1,4 @@
-/* $Id: strlcpy.c,v 5.1 2001/05/06 10:04:42 bertg Exp $
+/* $Id: strlcpy.c,v 5.2 2001/05/06 10:07:01 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
