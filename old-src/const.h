@@ -1,4 +1,4 @@
-/* $Id: const.h,v 1.9 1993/04/18 14:53:18 kenrsc Exp $
+/* $Id: const.h,v 1.10 1993/04/18 15:13:54 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,9 +19,7 @@
  * MAXFLOAT and INT_MAX instead.
  */
 #ifndef	FLT_MAX
-#   ifdef apollo
-#       include <math.h>	/* MAXFLOAT for apollo */
-#   else
+#   if defined(__sun__)
 #       include <values.h>	/* MAXFLOAT for suns */
 #   endif
 #   define  FLT_MAX	MAXFLOAT
@@ -32,9 +30,9 @@
 
 /* Not everyone has PI (or M_PI defined). */
 #ifndef	M_PI
-#define PI		3.14159265358979323846
+#   define PI		3.14159265358979323846
 #else
-#define	PI		M_PI
+#   define	PI		M_PI
 #endif
 
 #define RES		        128
@@ -49,11 +47,11 @@
 
 #define ABS(x)			( (x)<0 ? -(x) : (x) )
 #ifndef MAX
-#define MIN(x, y)		( (x)>(y) ? (y) : (x) )
-#define MAX(x, y)		( (x)>(y) ? (x) : (y) )
+#   define MIN(x, y)		( (x)>(y) ? (y) : (x) )
+#   define MAX(x, y)		( (x)>(y) ? (x) : (y) )
 #endif
 #define sqr(x)			( (x)*(x) )
-#define LENGTH(x, y)		( sqrt( (double) sqr(x) + sqr(y)) )
+#define LENGTH(x, y)		( sqrt( (double) (sqr(x) + sqr(y)) ) )
 #define LIMIT(val, lo, hi)	( val = val>hi ? hi : (val<lo ? lo : val) )
 
 /*
