@@ -1,4 +1,4 @@
-/* $Id: datagram.c,v 5.3 2001/06/22 05:27:42 dik Exp $
+/* $Id: datagram.c,v 5.4 2001/06/26 09:51:49 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -65,13 +65,16 @@ int create_dgram_addr_socket(sock_t *sock, char *dotaddr, int port)
     int			i;
 
     if (saved == 0) {
-	if (clientPortStart && !clientPortEnd)
+	if (clientPortStart && (!clientPortEnd || clientPortEnd > 65535)) {
 	    clientPortEnd = 65535;
-	if (clientPortEnd && !clientPortStart)
+	}
+	if (clientPortEnd && (!clientPortStart || clientPortStart < 1024)) {
 	    clientPortStart = 1024;
+	}
 
 	if (port || !clientPortStart || (clientPortStart > clientPortEnd)) {
-	    if ((status = sock_open_udp(sock, dotaddr, port)) == SOCK_IS_ERROR) {
+	    status = sock_open_udp(sock, dotaddr, port);
+	    if (status == SOCK_IS_ERROR) {
 		error("Cannot create datagram socket (%d)", sock->error.error);
 		return -1;
 	    }
@@ -79,13 +82,15 @@ int create_dgram_addr_socket(sock_t *sock, char *dotaddr, int port)
 	else {
 	    int found_socket = 0;
 	    for (i = clientPortStart; i <= clientPortEnd; i++) {
-		if ((status = sock_open_udp(sock, dotaddr, i)) != SOCK_IS_ERROR) {
+		status = sock_open_udp(sock, dotaddr, i);
+		if (status != SOCK_IS_ERROR) {
 		    found_socket = 1;
 		    break;
 		}
 	    }
 	    if (found_socket == 0) {
-		error("Could not find a usable port in given port range");
+		error("Could not find a usable port in port range [%d,%d]",
+		      clientPortStart, clientPortEnd);
 		return -1;
 	    }
 	}
