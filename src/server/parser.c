@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 1.4 2001/05/27 09:01:33 bertg Exp $
+/* $Id: parser.c,v 1.5 2001/05/27 10:08:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -124,6 +124,44 @@ static void Parser_dump_options(char *progname)
 
 
 /*
+ * Print the option flags.
+ */
+static void Parser_dump_flags(char *progname)
+{
+    int			j;
+    option_desc		*options;
+    int			option_count;
+    char		msg[MSG_LEN];
+
+    options = Get_option_descs(&option_count);
+
+    for (j = 0; j < option_count; j++) {
+	int len = strlen(options[j].name);
+	strlcpy(msg, "{", sizeof(msg));
+	if ((options[j].flags & OPT_COMMAND) != 0) {
+	    strlcat(msg, "command, ", sizeof(msg));
+	}
+	if ((options[j].flags & OPT_DEFAULTS) != 0) {
+	    strlcat(msg, "defaults, ", sizeof(msg));
+	}
+	if ((options[j].flags & OPT_MAP) != 0) {
+	    strlcat(msg, "map, ", sizeof(msg));
+	}
+	if ((options[j].flags & OPT_VISIBLE) != 0) {
+	    strlcat(msg, "visible, ", sizeof(msg));
+	}
+	if ((strlen(msg) >= 2)) {
+	    msg[strlen(msg) - 2] = '\0';
+	}
+	strlcat(msg, "}", sizeof(msg));
+	xpprintf("%s:%*s%s\n", options[j].name,
+	       (len < 40) ? (40 - len) : 1, "", msg);
+    }
+    xpprintf("\n");
+}
+
+
+/*
  * Print some compile time configuration parameters.
  */
 static void Parser_dump_config(char *progname)
@@ -143,6 +181,7 @@ static void Parser_dump_config(char *progname)
     xpprintf("# MAPDIR = %s\n", Conf_mapdir());
     xpprintf("# DEFAULT_MAP = %s\n", Conf_default_map());
     xpprintf("# SERVERMOTDFILE = %s\n", Conf_servermotdfile());
+    xpprintf("# ROBOTFILE = %s\n", Conf_robotfile());
     xpprintf("# \n");
     for (j = 0; j < option_count; j++) {
 	if (options[j].type != valVoid) {
@@ -252,6 +291,10 @@ static bool Parse_check_info_request(char **argv, int i)
     }
     if (strcmp("-dumpWindows", argv[i]) == 0) {
 	Parser_dump_options(*argv);
+	return TRUE;
+    }
+    if (strcmp("-dumpFlags", argv[i]) == 0) {
+	Parser_dump_flags(*argv);
 	return TRUE;
     }
     if (strcmp("-version", argv[i]) == 0 || strcmp("-v", argv[i]) == 0) {
