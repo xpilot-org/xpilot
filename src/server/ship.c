@@ -1,4 +1,4 @@
-/* $Id: ship.c,v 5.10 2001/05/20 19:08:27 bertg Exp $
+/* $Id: ship.c,v 5.11 2001/05/21 07:58:24 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -639,6 +639,7 @@ void Make_wreckage(
 	wreckage->pl_radius = radius;
 	wreckage->status = status;
 	wreckage->mods = mods;
+	Cell_add_object((object *) wreckage);
     }
 }
 

@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.7 2001/05/20 17:20:02 bertg Exp $
+/* $Id: item.c,v 5.8 2001/05/21 07:58:24 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -326,6 +326,7 @@ void Place_item(int item, int ind)
     obj->pl_radius = ITEM_SIZE/2;
 
     World.items[item].num++;
+    Cell_add_object(obj);
 }
 
 

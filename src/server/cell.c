@@ -1,4 +1,4 @@
-/* $Id: cell.c,v 1.1 2001/05/20 20:41:14 bertg Exp $
+/* $Id: cell.c,v 1.2 2001/05/21 07:58:24 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -27,6 +27,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <limits.h>
+#include <assert.h>
 
 #ifdef _WINDOWS
 # include "NT/winServer.h"
@@ -38,11 +39,11 @@
 #include "const.h"
 #include "global.h"
 #include "proto.h"
+#include "error.h"
+#include "object.h"
 
 
-static object ***Cells;
-static object **CellsUsed[MAX_TOTAL_SHOTS];
-static int cells_used_count;
+static cell_node **Cells;
 
 
 void Free_cells(void)
@@ -51,76 +52,121 @@ void Free_cells(void)
 	free(Cells);
 	Cells = NULL;
     }
-    cells_used_count = 0;
 }
 
 
 void Alloc_cells(void)
 {
     unsigned		size;
-    object		**objp;
+    cell_node		*cell_ptr;
     int			x, y;
 
     Free_cells();
 
-    size = sizeof(object ***) * World.x;
-    size += sizeof(object **) * World.x * World.y;
-    if (!(Cells = (object ***) malloc(size))) {
+    size = sizeof(cell_node *) * World.x;
+    size += sizeof(cell_node) * World.x * World.y;
+    if (!(Cells = (cell_node **) malloc(size))) {
 	error("No Cell mem");
 	End_game();
     }
-    objp = (object **) &Cells[World.x];
+    cell_ptr = (cell_node *) &Cells[World.x];
     for (x = 0; x < World.x; x++) {
-	Cells[x] = objp;
+	Cells[x] = cell_ptr;
 	for (y = 0; y < World.y; y++) {
-	    *objp++ = NULL;
+	    cell_ptr->next = cell_ptr;
+	    cell_ptr->prev = cell_ptr;
+	    cell_ptr->obj = NULL;
+	    cell_ptr->head = cell_ptr;
+	    cell_ptr++;
 	}
     }
 }
 
 
-static void Cell_objects_reset(void)
+void Cell_init_object(object *obj)
 {
-    register object	***cell_used;
-    register object	***max_cell_used;
-
-    max_cell_used = &CellsUsed[cells_used_count];
-    for (cell_used = CellsUsed; cell_used < max_cell_used; cell_used++) {
-	**cell_used = NULL;
-    }
-    cells_used_count = 0;
+    obj->cell.next = &(obj->cell);
+    obj->cell.prev = &(obj->cell);
+    obj->cell.obj = obj;
+    obj->cell.head = NULL;
 }
 
 
-void Cell_objects_init(void)
+void Cell_add_object_debug(object *obj, const char *file, int line)
 {
-    int			i,
-			x,
-			y;
-    register object	*obj,
-			**cell;
+    int			bx, by;
+    cell_node		*obj_node_ptr, *cell_node_ptr;
+    cell_node		*prev, *next;
 
-    Cell_objects_reset();
-
-    for (i = 0; i < NumObjs; i++) {
-	obj = Obj[i];
-	x = OBJ_X_IN_BLOCKS(obj);
-	y = OBJ_Y_IN_BLOCKS(obj);
-	cell = &Cells[x][y];
-	if (!(obj->cell_next = *cell)) {
-	    CellsUsed[cells_used_count++] = cell;
-	}
-	*cell = obj;
+    if (obj->cell.obj != obj) {
+	printf("%s:%d: obj cell obj != obj\n", file, line);
+	abort();
     }
+
+    bx = obj->pos.bx;
+    by = obj->pos.by;
+    if (bx < 0 || bx >= World.x || by < 0 || by >= World.y) {
+	return;
+    }
+
+    obj_node_ptr = &(obj->cell);
+    next = obj_node_ptr->next;
+    prev = obj_node_ptr->prev;
+    next->prev = prev;
+    prev->next = next;
+    cell_node_ptr = &Cells[bx][by];
+    obj_node_ptr->next = cell_node_ptr->next;
+    obj_node_ptr->prev = cell_node_ptr;
+    cell_node_ptr->next->prev = obj_node_ptr;
+    cell_node_ptr->next = obj_node_ptr;
+    obj_node_ptr->head = cell_node_ptr;
 }
 
 
-void Cell_objects_get(int x, int y, int r, object ***list, int *count)
+void Cell_remove_object_debug(object *obj, const char *file, int line)
+{
+    cell_node		*obj_node_ptr;
+    cell_node		*next, *prev;
+
+    if (obj == NULL) {
+	printf("%s:%d: obj == NULL\n", file, line);
+	abort();
+    }
+    if (obj->cell.obj != obj) {
+	printf("%s:%d: obj cell obj != obj\n", file, line);
+	abort();
+    }
+
+    obj_node_ptr = &(obj->cell);
+    next = obj_node_ptr->next;
+    prev = obj_node_ptr->prev;
+
+    if (next->prev != obj_node_ptr) {
+	printf("%s:%d: obj next prev != obj node\n", file, line);
+	abort();
+    }
+    if (prev->next != obj_node_ptr) {
+	printf("%s:%d: obj prev next != obj node\n", file, line);
+	abort();
+    }
+
+    next->prev = prev;
+    prev->next = next;
+
+    obj_node_ptr->next = obj_node_ptr;
+    obj_node_ptr->prev = obj_node_ptr;
+
+    obj_node_ptr->head = NULL;
+}
+
+
+void Cell_get_objects(int x, int y, int r, object ***list, int *count)
 {
     static object	*ObjectList[MAX_TOTAL_SHOTS + 1];
     int			minx, maxx, miny, maxy,
 			xr, yr, xw, yw;
-    register object	*obj, **object_store;
+    register object	**object_store;
+    cell_node		*cell_node_ptr, *next;
 
     if (BIT(World.rules->mode, WRAP_PLAY)) {
 	if (2*r > World.x) {
@@ -176,8 +222,15 @@ void Cell_objects_get(int x, int y, int r, object ***list, int *count)
 	    if (yw >= World.y) {
 		yw -= World.y;
 	    }
-	    for (obj = Cells[xw][yw]; obj; obj = obj->cell_next) {
-		*object_store++ = obj;
+	    cell_node_ptr = &Cells[xw][yw];
+	    assert(cell_node_ptr->obj == NULL);
+	    assert(cell_node_ptr->head == cell_node_ptr);
+	    next = cell_node_ptr->next;
+	    while (next != cell_node_ptr) {
+		assert(next->obj != NULL);
+		assert(next->head == cell_node_ptr);
+		*object_store++ = next->obj;
+		next = next->next;
 	    }
 	}
     }

@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.18 2001/05/19 20:54:13 bertg Exp $
+/* $Id: shot.c,v 5.19 2001/05/21 07:58:24 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -84,6 +84,7 @@ void Alloc_shots(int number)
     for (i = 0; i < number; i++) {
 	Obj[i] = &(x->obj);
 	MINE_PTR(Obj[i])->owner = -1;
+	Cell_init_object(Obj[i]);
 	x++;
     }
 }
@@ -301,6 +302,7 @@ void Place_general_mine(int ind, unsigned short team, long status,
 	mine->mods = mods;
 	mine->pl_range = (int)(MINE_RANGE / minis);
 	mine->pl_radius = MINE_RADIUS;
+	Cell_add_object((object *) mine);
 	NumObjs++;
     }
 }
@@ -387,6 +389,7 @@ void Make_treasure_ball(int treasure)
     CLEAR_MODS(ball->mods);
     ball->status = RECREATE;
     ball->treasure = treasure;
+    Cell_add_object((object *) ball);
     NumObjs++;
 }
 
@@ -1067,6 +1070,7 @@ void Fire_general_shot(int ind, unsigned short team, bool cannon, DFLOAT x, DFLO
 	shot->mods  	= mods;
 	shot->pl_range  = pl_range;
 	shot->pl_radius = pl_radius;
+	Cell_add_object(shot);
 	fired++;
 	NumObjs++;
     }
@@ -1388,10 +1392,15 @@ void Delete_shot(int ind)
     default:
 	xpprintf("%s Delete_shot(): Unkown shot type %d.\n",
 		 showtime(), shot->type);
+	printf("%s Delete_shot(): Unkown shot type %d.\n",
+		 showtime(), shot->type);
 	break;
     }
 
+    Cell_remove_object(shot);
     shot->life = 0;
+    shot->type = 0;
+    shot->mass = 0;
 
     /* This should be the only place in the code which decrements NumObjs. */
     Obj[ind] = Obj[--NumObjs];

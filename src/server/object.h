@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.14 2001/05/20 20:44:08 bertg Exp $
+/* $Id: object.h,v 5.15 2001/05/21 07:58:24 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -171,6 +171,19 @@ struct _objposition {
 #define OBJ_X_IN_BLOCKS(obj)	((obj)->pos.bx)
 #define OBJ_Y_IN_BLOCKS(obj)	((obj)->pos.by)
 
+
+/*
+ * Node within a Cell list.
+ */
+typedef struct _cell_node cell_node;
+struct _cell_node {
+    cell_node		*next;
+    cell_node		*prev;
+    struct _object	*obj;
+    cell_node		*head;
+};
+
+
 #define OBJECT_BASE	\
     int			id;		/* For shots => id of player */	\
     u_byte		color;		/* Color of object */		\
@@ -189,8 +202,7 @@ struct _objposition {
 /* up to here all object types are the same as all player types. */
 
 #define OBJECT_EXTEND	\
-    object		*cell_next;	/* next object in cell list */	\
-    object		*cell_prev;	/* prev object in cell list */	\
+    cell_node		cell;		/* node in cell linked list */	\
     long		info;		/* Miscellaneous info */	\
     long		fuselife;	/* fuse duration ticks */	\
     int			pl_range;	/* distance for collision */	\

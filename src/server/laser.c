@@ -1,4 +1,4 @@
-/* $Id: laser.c,v 5.2 2001/05/20 15:24:08 bertg Exp $
+/* $Id: laser.c,v 5.3 2001/05/21 07:58:24 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -650,6 +650,7 @@ void Laser_pulse_collision(void)
     if (objnum >= 0 && obj != NULL) {
 	obj->type = OBJ_DEBRIS;
 	obj->life = 0;
+	Cell_add_object(obj);
     }
     if (obj_list != NULL) {
 	List_delete(obj_list);

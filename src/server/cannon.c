@@ -1,4 +1,4 @@
-/* $Id: cannon.c,v 5.3 2001/05/17 16:12:34 bertg Exp $
+/* $Id: cannon.c,v 5.4 2001/05/21 07:58:24 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -138,6 +138,7 @@ void Cannon_throw_items(int ind)
 		obj->pl_range = ITEM_SIZE / 2;
 		obj->pl_radius = ITEM_SIZE / 2;
 		World.items[i].num++;
+		Cell_add_object(obj);
 	    }
 	    c->item[i] -= amount;
 	}

@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.24 2001/05/20 20:44:08 bertg Exp $
+/* $Id: collision.c,v 5.25 2001/05/21 07:58:24 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -256,7 +256,6 @@ static void Player_collides_with_killing_shot(int ind, object *obj);
 void Check_collision(void)
 {
     if (round_delay == 0) {
-	Cell_objects_init();
 	PlayerCollision();
     }
     Laser_pulse_collision();
@@ -667,7 +666,7 @@ static void PlayerObjectCollision(int ind)
     if (BIT(pl->status, PLAYING|PAUSE|GAME_OVER|KILLED) != PLAYING)
 	return;
 
-    Cell_objects_get(OBJ_X_IN_BLOCKS(pl), OBJ_Y_IN_BLOCKS(pl), 4,
+    Cell_get_objects(OBJ_X_IN_BLOCKS(pl), OBJ_Y_IN_BLOCKS(pl), 4,
 		     &obj_list, &obj_count);
 
     for (j = 0; j < obj_count; j++) {
@@ -1426,7 +1425,7 @@ static void AsteroidCollision(void)
 	    continue;
 	}
 
-	Cell_objects_get(OBJ_X_IN_BLOCKS(ast), OBJ_Y_IN_BLOCKS(ast),
+	Cell_get_objects(OBJ_X_IN_BLOCKS(ast), OBJ_Y_IN_BLOCKS(ast),
 			 ast->pl_radius / BLOCK_SZ + 1,
 			 &obj_list, &obj_count);
 

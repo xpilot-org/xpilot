@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.14 2001/05/20 20:44:08 bertg Exp $
+/* $Id: proto.h,v 5.15 2001/05/21 07:58:24 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -30,8 +30,12 @@
  */
 void Free_cells(void);
 void Alloc_cells(void);
-void Cell_objects_init(void);
-void Cell_objects_get(int x, int y, int r, object ***list, int *count);
+void Cell_init_object(object *obj);
+void Cell_add_object_debug(object *obj, const char *file, int line);
+void Cell_remove_object_debug(object *obj, const char *file, int line);
+#define Cell_add_object(o) Cell_add_object_debug((o),__FILE__,__LINE__)
+#define Cell_remove_object(o) Cell_remove_object_debug((o),__FILE__,__LINE__)
+void Cell_get_objects(int x, int y, int r, object ***list, int *count);
 
 /*
  * Prototypes for collision.c
