@@ -24,20 +24,21 @@ xpilot \- XPilot/UX  Multiplayer gravity war game client
 
 .SH SYNOPSIS
 
-.C xpilot
-.C [-join]
-.C [-list]
-.C [-name \fInickname\fC]
-.C [-team \fIteam-number\fC]
-.C [-help]
-.C [-version]
-.C [\fIserver-host\fC]
+.B xpilot
+.B [-join]
+.B [-list]
+.B [-name \fInickname\fC]
+.B [-team \fIteam-number\fC]
+.B [-help]
+.B [-version]
+.B [-port \fIport-number\fC]
+.B [\fIserver-host\fC]
 
 
 .SH OVERVIEW
 
 XPilot is a multiplayer game which looks a bit like Thrust for
-the Commodore 64.  Thrust have some similarities with Atari's
+the Commodore 64.  Thrust has some similarities with Atari's
 coin-up games Gravitar and Asteriods (not a misspelling) - they
 were the originals.  Several clones have appeared for various
 computers, among others Gravity Force for the Commodore Amiga.
@@ -49,27 +50,27 @@ game modes, although the only modes supported as of today are
 each other down, while the latter is more a piloting test than
 anything else.
 
-To start playing, you need only to connect to a \fBserver\fP by
+To start playing, you need to connect to a \fBserver\fP by
 using a \fBclient\fP program called \fIxpilot\fP.  If there are
-no servers running, you will have to start one on your own (see
+no servers running, you will have to start one of your own (see
 man-page \fIxpilots(6)\fP).
 
 
 .SS Options
 
 .TP 15
-.C -help
+.B -help
 Prints some help, including commandline options.
 .TP 15
-.C -version
+.B -version
 Prints the current version.
 .TP 15
-.C -name \fIplayer-name\fP
+.B -name \fIplayer-name\fP
 Lets you use an alternative name during the play (may be handy :).  If this
 option isn't specified, and you haven't set the X resource \fPname\fP, you
 will be known by your \fIlogin name\fR.
 .TP 15
-.C -team \fIteam-number\fP
+.B -team \fIteam-number\fP
 Joins team number \fBteam-number\fR.  See below for notes about team play.
 
 REMOTE THIS:This has various effects - you cannot
@@ -78,17 +79,22 @@ harm another team member (and they cannot harm you), and you can see
 still harm yourself.  This option will probably be much more enhanced
 in the future.  You may also specify a team number using X resources, see
 below for details.  Team 0 is equivalent to no team.
+
+When the server is not playing in team mode then this option has no effect.
 .TP 15
-.C -join
+.B -join
 Automatically joins the first server you get response from.
 .TP 15
-.C -list
+.B -list
 Queries status information from all servers found.
 .TP 15
-.C -shutdown [\fImessage\fP]
+.B -shutdown [\fImessage\fP]
 Sends a shutdown to the server, the message part is optional.
 .TP 15
-.C \fIserver-host\fP
+.B -port \fIport-number\fP
+Specifies the port number to use when contacting a server.
+.TP 15
+.B \fIserver-host\fP
 Tries to connect to server at host \fIserver-host\fP.  The default is to
 search through the \fBsub-domains\fP your machine is connected to.
 
@@ -97,9 +103,9 @@ search through the \fBsub-domains\fP your machine is connected to.
 
 When you startup \fBxpilot\fP without the \fB-join\fP option, you
 will get a prompt asking you for directions.  You may type
-.C h
+.B h
 or
-.C ?
+.B ?
 to list the available commands.  These are quite obvious and
 deal with communication to the current server only.  You may
 enter the game by pressing CR (Return/Enter).
@@ -129,11 +135,11 @@ with a stipled line.
 
 First on each line, you might find a letter which gives you some
 information about the status of the player:
-.C R
+.B R
 means the player is a robot,
-.C D
+.B D
 means player is dead (only possible in limited lives mode) and
-.C P
+.B P
 means the player is paused.
 
 Depending on the current game mode, you will also find
@@ -581,16 +587,16 @@ machines on your \fBsub-domain\fP.
 Say you know where the server is, and you don't want to be
 prompted (handy in scripts etc.), you may type for example:
 .IP
-.C xpilot -join lglab08
+.B xpilot -join lglab08
 .PP
 In the examples above your name would be your \fBlogin name\fP.
 Let's say you want to be really cool and your login name is
-.C gudmari,
+.B gudmari,
 well - you're in loads of trouble if you don't know about the
-.C -name
+.B -name
 option;
 .IP
-.C xpilot -name FireEater
+.B xpilot -name FireEater
 .PP
 will fix the problem for you.
 
@@ -600,7 +606,7 @@ will fix the problem for you.
 If the client crashes, you will be without autorepeat on your
 keyboard.  To re-enable autorepeat, issue this command:
 .IP
-.C xset r
+.B xset r
 .PP
 Please also note that xpilot can be addictive, and strenous
 for both you and your keyboard.  We take no responsibility. :)
@@ -610,7 +616,7 @@ for both you and your keyboard.  We take no responsibility. :)
 
 The \fIXPilot\fP product was developed by Bjoern Stabell
 (bjoerns@staff.cs.uit.no), Ken Ronny Schouten
-(kenrsc@stud.cs.uit.no) and Bert Gisjbers (bert@mc.bio.uva.nl).
+(kenrsc@stud.cs.uit.no) and Bert Gijsbers (bert@mc.bio.uva.nl).
 
 
 .SH BUG REPORTS
@@ -625,6 +631,8 @@ the following information:
 \(bu The platforms the bug occurs on
 .TP
 \(bu What kind of display you have (depth, color, type)
+.TP
+\(bu Which resources you're using.
 .TP
 \(bu The full version of XPilot (e.g. 3.0.0)
 .TP
@@ -644,7 +652,23 @@ de-ANSI-fy the code (unproto, unprotoize etc).
 
 .SH NOTES
 If you experience any problems with `jerkiness', you should try
-the \fBreceiveWindowSize\fP Xresource.
+the \fBreceiveWindowSize\fP Xresource.  The problem may be that
+your X server can't display as fast as the XPilot server is
+generating new frame updates.  So another option is setting
+the number of frames for the server to a lower number or
+get a faster X display system :)
+The \fBreceiveWindowSize\fP resource allows you to tune the
+buffering of frame updates a little.  When set to one then
+there is no buffering and \fIxpilot\fP will just read the next frame
+and display it.  When the display is slower than the XPilot server
+this may give all sorts of problems like lagging behind and lack
+of keyboard control.  When you set \fBreceiveWindowSize\fP to two
+then \fIxpilot\fP will always try to read a second frame from
+the network and if this succeeds it will discard the oldest frame.
+A better number for \fBreceiveWindowSize\fP is three which will
+discard the oldest frame out of three and therefore be less subject
+to small changes in network delivery times.
+The maximum value of \fBreceiveWindowSize\fP is four.
 
 For credit list, see \fIxpilots(6)\fP.
 
@@ -652,10 +676,10 @@ For credit list, see \fIxpilots(6)\fP.
 .SH FILES
 .PD 0
 .TP 40
-.C /usr/local/games/lib/xpilot/motd
+.B /usr/local/games/lib/xpilot/motd
 Message of the day.
 .TP
-.C /usr/local/games/lib/xpilot/maps/
+.B /usr/local/games/lib/xpilot/maps/
 Directory containing maps.
 .PD
 
