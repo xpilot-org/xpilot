@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.18 2001/05/27 10:09:19 bertg Exp $
+/* $Id: cmdline.c,v 5.19 2001/05/27 14:27:17 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -142,6 +142,7 @@ bool		wormholeVisible;	/* Are wormholes visible? */
 bool		itemConcentratorVisible;/* Are itemconcentrators visible? */
 int		wormTime;
 char		*defaultsFileName;	/* Name of defaults file... */
+char		*motdFileName;		/* Name of motd file */
 char		*scoreTableFileName;	/* Name of score table file */
 
 int		nukeMinSmarts;		/* minimum smarts for a nuke */
@@ -274,9 +275,6 @@ bool		selfImmunity;		/* Is a player immune to his own weapons? */
 char		*defaultShipShape;	/* What ship shape is used for players */
 					/* who do not define their own? */
 char		*tankShipShape;		/* What ship shape is used for tanks? */
-
-extern char	conf_default_map_string[];	/* from common/config.c */
-extern char	conf_robotfile_string[];	/* from common/config.c */
 
 
 /*
@@ -426,7 +424,7 @@ static option_desc options[] = {
     {
 	"robotFile",
 	"robotFile",
-	conf_robotfile_string,
+	NULL,
 	&robotFile,
 	valString,
 	tuner_none,
@@ -688,7 +686,7 @@ static option_desc options[] = {
     {
 	"mapFileName",
 	"map",
-	conf_default_map_string,
+	NULL,
 	&mapFileName,
 	valString,
 	tuner_none,
@@ -1513,7 +1511,7 @@ static option_desc options[] = {
     {
 	"defaultsFileName",
 	"defaults",
-	"",
+	NULL,
 	&defaultsFileName,
 	valString,
 	tuner_none,
@@ -1521,9 +1519,19 @@ static option_desc options[] = {
 	OPT_COMMAND,
     },
     {
+	"motdFileName",
+	"motd",
+	NULL,
+	&motdFileName,
+	valString,
+	tuner_none,
+	"The filename of the MOTD file to show to clients when they join.\n",
+	OPT_COMMAND | OPT_DEFAULTS,
+    },
+    {
 	"scoreTableFileName",
 	"scoretable",
-	"",
+	NULL,
 	&scoreTableFileName,
 	valString,
 	tuner_none,
@@ -2998,11 +3006,46 @@ option_desc* Get_option_descs(int *count_ptr)
 }
 
 
+static void Init_default_options(void)
+{
+    option_desc*	desc;
+
+    if ((desc = Find_option_by_name("mapFileName")) == NULL) {
+	dumpcore("Could not find map file option");
+    }
+    desc->defaultValue = Conf_default_map();
+
+    if ((desc = Find_option_by_name("motdFileName")) == NULL) {
+	dumpcore("Could not find motd file option");
+    }
+    desc->defaultValue = Conf_servermotdfile();
+
+    if ((desc = Find_option_by_name("robotFile")) == NULL) {
+	dumpcore("Could not find robot file option");
+    }
+    desc->defaultValue = Conf_robotfile();
+
+    if ((desc = Find_option_by_name("defaultsFileName")) == NULL) {
+	dumpcore("Could not find defaults file option");
+    }
+    desc->defaultValue = Conf_defaults_file_name();
+}
+
+
 bool Init_options(void)
 {
     int			i;
+    int			option_count = NELEM(options);
 
-    for (i = 0; i < NELEM(options); i++) {
+    if (options_inited != FALSE) {
+	errno = 0;
+	error("Can't init options twice.");
+	return FALSE;
+    }
+
+    Init_default_options();
+
+    for (i = 0; i < option_count; i++) {
 	if (Option_add_desc(&options[i]) == FALSE) {
 	    return FALSE;
 	}
@@ -3017,10 +3060,11 @@ bool Init_options(void)
 void Free_options(void)
 {
     int			i;
+    int			option_count = NELEM(options);
 
     if (options_inited == TRUE) {
 	options_inited = FALSE;
-	for (i = 0; i < NELEM(options); i++) {
+	for (i = 0; i < option_count; i++) {
 	    if (options[i].type == valString) {
 		char **str_ptr = (char **)options[i].variable;
 		char *str = *str_ptr;
@@ -3033,4 +3077,19 @@ void Free_options(void)
     }
 }
 
+
+option_desc* Find_option_by_name(const char* name)
+{
+    int			j;
+    int			option_count = NELEM(options);
+
+    for (j = 0; j < option_count; j++) {
+	if (!strcasecmp(options[j].commandLineOption, name)
+	    || !strcasecmp(options[j].name, name))
+	{
+	    return(&options[j]);
+	}
+    }
+    return NULL;
+}
 
