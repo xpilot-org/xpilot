@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.4 2001/05/13 17:03:53 bertg Exp $
+/* $Id: shot.c,v 5.5 2001/05/14 09:12:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -134,7 +134,7 @@ void Place_moving_mine(int ind)
     }
 
     if (!allowMines) {
-	DFLOAT min_bomb_speed = 5;
+	DFLOAT min_bomb_speed = 5 * FPS;
 	if (pl->velocity * FPS < min_bomb_speed) {
 	    if (pl->velocity * FPS >= 1) {
 		vx *= (min_bomb_speed / (pl->velocity * FPS));
