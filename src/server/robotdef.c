@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.25 2001/11/28 17:23:50 kimiko Exp $
+/* $Id: robotdef.c,v 5.26 2001/11/29 13:15:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -320,16 +320,18 @@ static void Robot_default_invite(int ind, int inv_ind)
 				*inviter = Players[inv_ind];
     int				war_id = Robot_default_war_on_player(ind);
     robot_default_data_t	*my_data = Robot_default_get_data(pl);
-    int				i, accept = 1;	/* accept by default */
+    int				i;
     DFLOAT			limit;
+    int				accept = 1;	/* accept by default */
 
-    if (pl->alliance >= 0) {
+    if (pl->alliance != ALLIANCE_NOT_SET) {
 	/* if there is a human in our alliance, they should decide
 	   let robots refuse in this case */
 	for (i = 0; i < NumPlayers; i++) {
-	    if (Players[i]->alliance == pl->alliance
-		&& IS_HUMAN_IND(i))
-	    accept = 0;
+	    if (IS_HUMAN_IND(i) && ALLIANCE(ind, i)) {
+		accept = 0;
+		break;
+	    }
 	}
 	if (!accept) {
 	    Refuse_alliance(ind, inv_ind);
@@ -338,7 +340,7 @@ static void Robot_default_invite(int ind, int inv_ind)
     }
     limit = MAX(ABS(pl->score / MAX((my_data->attack / 10), 10)),
 		my_data->defense);
-    if (inviter->alliance < 0) {
+    if (inviter->alliance == ALLIANCE_NOT_SET) {
 	/* don't accept players we are at war with */
 	if (inviter->id == war_id)
 	    accept = 0;
@@ -348,24 +350,32 @@ static void Robot_default_invite(int ind, int inv_ind)
 	/* don't accept players with scores substantially lower than ours */
 	else if (inviter->score < (pl->score - limit))
 	    accept = 0;
-    } else {
+    }
+    else {
 	DFLOAT		avg_score = 0;
 	alliance_t	*alliance = Find_alliance(inviter->alliance);
 	for (i = 0; i < NumPlayers; i++) {
 	    if (Players[i]->alliance == inviter->alliance) {
-		if (Players[i]->id == war_id)
+		if (Players[i]->id == war_id) {
 		    accept = 0;
+		    break;
+		}
 		avg_score += Players[i]->score;
 	    }
 	}
-	avg_score = avg_score / alliance->NumMembers;
-	if (avg_score < (pl->score - limit))
-	    accept = 0;
+	if (accept) {
+	    avg_score = avg_score / alliance->NumMembers;
+	    if (avg_score < (pl->score - limit)) {
+		accept = 0;
+	    }
+	}
     }
-    if (accept)
+    if (accept) {
 	Accept_alliance(ind, inv_ind);
-    else
+    }
+    else {
 	Refuse_alliance(ind, inv_ind);
+    }
 }
 
 

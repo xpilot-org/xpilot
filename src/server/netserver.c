@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.24 2001/11/28 17:23:49 kimiko Exp $
+/* $Id: netserver.c,v 5.25 2001/11/29 13:15:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1052,7 +1052,8 @@ static int Handle_login(int ind, char *errmsg, int errsize)
      * Tell him about himself first.
      */
     Send_player(pl->conn, pl->id);
-    Send_score(pl->conn, pl->id, pl->score, pl->life, pl->mychar, pl->alliance);
+    Send_score(pl->conn, pl->id, pl->score,
+	       pl->life, pl->mychar, pl->alliance);
     Send_base(pl->conn, pl->id, pl->home_base);
     /*
      * And tell him about all the others.

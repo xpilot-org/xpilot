@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.33 2001/11/28 21:37:11 kimiko Exp $
+/* $Id: frame.c,v 5.34 2001/11/29 13:15:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1068,7 +1068,9 @@ static void Frame_radar(int conn, int ind)
     }
 #endif
 
-    if (playersOnRadar || BIT(World.rules->mode, TEAM_PLAY) || NumAlliances > 0) {
+    if (playersOnRadar
+	|| BIT(World.rules->mode, TEAM_PLAY)
+	|| NumAlliances > 0) {
 	for (k = 0; k < num_player_shuffle; k++) {
 	    i = player_shuffle_ptr[k];
 	    /*
@@ -1081,7 +1083,7 @@ static void Frame_radar(int conn, int ind)
 	    if (Players[i]->conn == conn
 		|| BIT(Players[i]->status, PLAYING|PAUSE|GAME_OVER) != PLAYING
 		|| (!TEAM(i, ind)
-		    && !(pl->alliance >= 0 && pl->alliance == Players[i]->alliance)
+		    && !ALLIANCE(ind, i)
 		    && (!playersOnRadar || !pl->visibility[i].canSee))) {
 		continue;
 	    }
@@ -1099,7 +1101,7 @@ static void Frame_radar(int conn, int ind)
 		continue;
 	    }
 	    size = 3;
-	    if (TEAM(i, ind) || (pl->alliance >= 0 && pl->alliance == Players[i]->alliance)) {
+	    if (TEAM(i, ind) || ALLIANCE(ind, i)) {
 		size |= 0x80;
 	    }
 	    Frame_radar_buffer_add((int)x, (int)y, size);

@@ -1,4 +1,4 @@
-/* $Id: alliance.c,v 1.1 2001/11/28 17:30:40 kimiko Exp $
+/* $Id: alliance.c,v 1.2 2001/11/29 13:15:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -48,7 +48,7 @@ int Invite_player(int ind, int ally_ind)
     player	*pl = Players[ind],
 		*ally = Players[ally_ind];
 
-    if (pl->alliance >= 0 && pl->alliance == ally->alliance) {
+    if (ALLIANCE(ind, ally_ind)) {
 	/* we're already in the same alliance */
 	return 0;
     }
@@ -154,8 +154,8 @@ int Accept_alliance(int ind, int ally_ind)
 	return 0;
     }
     ally->invite = NO_ID;
-    if (ally->alliance >= 0) {
-	if (pl->alliance >= 0) {
+    if (ally->alliance != ALLIANCE_NOT_SET) {
+	if (pl->alliance != ALLIANCE_NOT_SET) {
 	    /* both players are in alliances */
 	    Merge_alliances(ally_ind, pl->alliance);
 	} else {
@@ -163,7 +163,7 @@ int Accept_alliance(int ind, int ally_ind)
 	    Player_join_alliance(ind, ally_ind);
 	}
     } else {
-	if (pl->alliance >= 0) {
+	if (pl->alliance != ALLIANCE_NOT_SET) {
 	    /* accepting player is in an alliance */
 	    Player_join_alliance(ally_ind, ind);
 	} else {
@@ -327,7 +327,7 @@ int Leave_alliance(int ind)
     alliance_t	*alliance;
     char	msg[MSG_LEN];
 
-    if (pl->alliance < 0) {
+    if (pl->alliance == ALLIANCE_NOT_SET) {
 	/* we're not in any alliance */
 	return 0;
     }

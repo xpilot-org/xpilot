@@ -1,4 +1,4 @@
-/* $Id: score.c,v 5.3 2001/11/28 17:23:50 kimiko Exp $
+/* $Id: score.c,v 5.4 2001/11/29 13:15:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -55,7 +55,7 @@ void SCORE(int ind, DFLOAT points, int x, int y, const char *msg)
 	}
 	TEAM_SCORE(pl->team, points);
     } else {
-	if (pl->alliance >= 0 && teamShareScore) {
+	if (pl->alliance != ALLIANCE_NOT_SET && teamShareScore) {
 	    Alliance_score(pl->alliance, points);
 	} else {
 	    pl->score += points;
@@ -129,7 +129,7 @@ void Score_players(int winner, DFLOAT winner_score, char *winner_msg,
 		   int loser, DFLOAT loser_score, char *loser_msg)
 {
     if (TEAM(winner, loser)
-	|| (Players[winner]->alliance >= 0
+	|| (Players[winner]->alliance != ALLIANCE_NOT_SET
 	    && Players[winner]->alliance == Players[loser]->alliance)
 	|| (IS_TANK_IND(loser)
 	    && GetInd[Players[loser]->lock.pl_id] == winner)) {

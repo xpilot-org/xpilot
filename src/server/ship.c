@@ -1,4 +1,4 @@
-/* $Id: ship.c,v 5.13 2001/11/28 17:23:50 kimiko Exp $
+/* $Id: ship.c,v 5.14 2001/11/29 13:15:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -523,7 +523,8 @@ void Tank_handle_detach(player *pl)
     for (i = 0; i < NumPlayers - 1; i++) {
 	if (Players[i]->conn != NOT_CONNECTED) {
 	    Send_player(Players[i]->conn, dummy->id);
-	    Send_score(Players[i]->conn, dummy->id, dummy->score, dummy->life,
+	    Send_score(Players[i]->conn, dummy->id,
+		       dummy->score, dummy->life,
 		       dummy->mychar, dummy->alliance);
 	}
     }

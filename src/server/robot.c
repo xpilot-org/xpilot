@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 5.15 2001/11/28 17:23:50 kimiko Exp $
+/* $Id: robot.c,v 5.16 2001/11/29 13:15:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -965,8 +965,8 @@ void Robot_war(int ind, int killer)
 
     if (IS_ROBOT_PTR(pl)
 	&& (int)(rfrac() * 100) < kp->score - pl->score
-	&& !(BIT(World.rules->mode, TEAM_PLAY) && pl->team == kp->team)
-	&& !(pl->alliance >= 0 && pl->alliance == kp->alliance)) {
+	&& !TEAM(ind, killer)
+	&& !ALLIANCE(ind, killer)) {
 
 	Robot_talks(ROBOT_TALK_WAR, pl->name, kp->name);
 

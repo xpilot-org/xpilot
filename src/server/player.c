@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.20 2001/11/28 17:23:50 kimiko Exp $
+/* $Id: player.c,v 5.21 2001/11/29 13:15:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -474,11 +474,11 @@ int Init_player(int ind, shipobj *ship)
 	}
     }
 
-    pl->team = TEAM_NOT_SET;
+    pl->team		= TEAM_NOT_SET;
 
-    pl->alliance = -1;
-    pl->prev_alliance = pl->alliance;
-    pl->invite = NO_ID;
+    pl->alliance	= ALLIANCE_NOT_SET;
+    pl->prev_alliance	= ALLIANCE_NOT_SET;
+    pl->invite		= NO_ID;
 
     pl->lock.tagged	= LOCK_NONE;
     pl->lock.pl_id	= 0;
@@ -580,7 +580,8 @@ void Update_score_table(void)
 	    for (i = 0; i < NumPlayers; i++) {
 		if (Players[i]->conn != NOT_CONNECTED) {
 		    Send_score(Players[i]->conn, pl->id,
-			       pl->score, pl->life, pl->mychar, pl->alliance);
+			       pl->score, pl->life,
+			       pl->mychar, pl->alliance);
 		}
 	    }
 	}
@@ -1945,7 +1946,7 @@ void Player_death_reset(int ind)
 /* determines if two players are immune to eachother */
 int Team_immune(int id1, int id2)
 {
-    player	*pl1, *pl2;
+    int		ind1, ind2;
 
     if (id1 == id2) {
 	/* owned stuff is never team immune */
@@ -1959,17 +1960,20 @@ int Team_immune(int id1, int id2)
 	/* can't find owner for cannon stuff */
 	return 0;
     }
-    pl1 = Players[GetInd[id1]];
-    pl2 = Players[GetInd[id2]];
-    if (BIT(World.rules->mode, TEAM_PLAY)
-	&& pl1->team == pl2->team) {
+
+    ind1 = GetInd[id1];
+    ind2 = GetInd[id2];
+
+    if (TEAM(ind1, ind2)) {
 	/* players are teammates */
 	return 1;
     }
-    if (pl1->alliance >= 0
-	&& pl1->alliance == pl2->alliance) {
+
+    if (ALLIANCE(ind1, ind2)) {
 	/* players are allies */
 	return 1;
     }
+
     return 0;
 }
+
