@@ -1,4 +1,4 @@
-/* $Id: keys.h,v 3.17 1994/02/13 15:38:25 bert Exp $
+/* $Id: keys.h,v 3.19 1994/04/14 08:14:07 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -25,7 +25,7 @@
 #define KEYS_H
 
 #ifndef SERVER
-#include <X11/Intrinsic.h>
+#include <X11/X.h>
 
 #define CONTROL_DELAY	100
 #endif

@@ -1,6 +1,6 @@
 #!WISH -f
 #
-# TkXpInterface Version 3.0pl0 - funky interface to xpilots(6)
+# TkXpInterface Version 3.1pl0 - funky interface to xpilots(6)
 # Copyright (C) 1994 Yves-Henri Berne.
 # Copyright (C) 1994 Ramdane Ferhati
 # Special thanks for : Andrew Scherpbier. (for maps2image Program)
@@ -75,7 +75,10 @@ proc maj_buttons nom {
   }
 
   if {$allowShields == 1} { .mainpanel.menu.shield configure -state normal
-  } else { .mainpanel.menu.shield configure -state disabled }
+  } else { 
+      .mainpanel.menu.shield configure -state disabled 
+      catch { destroy .mainpanel.menu.bshield }
+  }
 
   if {$gravity != 0} {.mainpanel.menu.gravity configure -state normal
   } else { .mainpanel.menu.gravity configure -state disabled }
@@ -272,23 +275,10 @@ proc gravity_check {w but} {
     global gravityClockwise gravityAnticlockwise \
            gravityLine  gravityPointSource col
 
-    if {$but == "gravityClockwise"} {
-        set button1 $w.b.gravityAnticlockwise
-        set button2 $w.b.gravityLine
-    }
-    if {$but == "gravityAnticlockwise"} {
-        set button1 $w.b.gravityLine
-        set button2 $w.b.gravityClockwise
-    }
-    if {$but == "gravityLine"} {
-        set button1 $w.b.gravityClockwise
-        set button2 $w.b.gravityAnticlockwise
-    }
-    upvar #0 $but sodoff
-    if {$sodoff == 1} {
-        $button1 deselect
-        $button2 deselect
-    }
+    $w.b.gravityClockwise deselect
+    $w.b.gravityAnticlockwise deselect
+    $w.b.gravityLine deselect
+    $w.b.$but select
 
     if {$gravityLine == 1} { set gravityPointSource 0
     } else { set gravityPointSource 1 }
@@ -390,17 +380,18 @@ proc get_metaserver {args} {
 
     if {$seenew == 1} {
       catch {eval exec telnet $telnet_arg | sed -e "s/\"//g" > $temp_dir/TkXpi.tm} msg
+      catch {eval exec chmod 666 $temp_dir/TkXpi.tm} msg
       set x  [string first ":no:" [exec cat $temp_dir/TkXpi.tm]]
       if {$x == -1} {set x  [string first ":yes:" [exec cat $temp_dir/TkXpi.tm]]}
-      if {$x != -1} {eval exec mv -f $temp_dir/TkXpi.tm $temp_dir/TkXpi.tmp}
+      if {$x != -1} {eval exec mv -f $temp_dir/TkXpi.tm $temp_dir/TkXpi.srv}
     } else {
-      if {[file exist $temp_dir/TkXpi.tmp] == 0} {
+      if {[file exist $temp_dir/TkXpi.srv] == 0} {
         set x -1
-        set msg "\"$temp_dir/TkXpi.tmp\" doesn't exist you must first select \"New server\" button."
+        set msg "\"$temp_dir/TkXpi.srv\" doesn't exist you must first select \"New server\" button."
       } else {
-        set x [string first ":no:" [exec cat $temp_dir/TkXpi.tmp]]
-        if {$x == -1} {set x  [string first ":yes:" [exec cat $temp_dir/TkXpi.tmp]]}
-        if {$x == -1}  {set msg [exec cat $temp_dir/TkXpi.tmp]}
+        set x [string first ":no:" [exec cat $temp_dir/TkXpi.srv]]
+        if {$x == -1} {set x  [string first ":yes:" [exec cat $temp_dir/TkXpi.srv]]}
+        if {$x == -1}  {set msg [exec cat $temp_dir/TkXpi.srv]}
       }
     }
     set w .mainpanel.main.metaserver
@@ -415,7 +406,7 @@ proc get_metaserver {args} {
     set c $w.frame.c
 
     frame $w.frame -relief raised -bd 2
-    button $w.ok -text "Quit" -command "eval exec rm -f $temp_dir/TkXpi.tms ; destroy $w"
+    button $w.ok -text "Quit" -command "destroy $w"
     pack $w.ok -side bottom -pady 5
     pack $w.frame -side top -expand yes -fill both
 
@@ -439,24 +430,25 @@ proc get_metaserver {args} {
         if { $metsort == 10 } {set num "-n" }
 
         set sortcom [concat "$sortsens -t: $num -k $metsort "] 
-        set x [catch {eval exec sort $sortcom $temp_dir/TkXpi.tmp > $temp_dir/TkXpi.tms}]
+        set x [catch {eval exec sort $sortcom $temp_dir/TkXpi.srv > $temp_dir/TkXpi.tms}]
        if { $x != 0 } {
              # If SUN-UX
              set sortcom [concat "$sortsens -t: $num +[expr $metsort -1]" ]
-             set x [catch {eval exec sort $sortcom $temp_dir/TkXpi.tmp > $temp_dir/TkXpi.tms}]
+             set x [catch {eval exec sort $sortcom $temp_dir/TkXpi.srv > $temp_dir/TkXpi.tms}]
        }
       if { $x != 0 } {
         # If Unknown sort options for unknown platform -> No Sort
         set metsort 0
-        eval exec cp $temp_dir/TkXpi.tmp $temp_dir/TkXpi.tms
+        eval exec cp $temp_dir/TkXpi.srv $temp_dir/TkXpi.tms
       }
 
   } else {
-        eval exec cp $temp_dir/TkXpi.tmp $temp_dir/TkXpi.tms
+        eval exec cp $temp_dir/TkXpi.srv $temp_dir/TkXpi.tms
   }
     set j 0
     set k 0
-    set msg1 [exec cat $temp_dir/TkXpi.tms | grep "3."]
+    set msg1 [exec grep "3." $temp_dir/TkXpi.tms ]
+    eval exec rm -f $temp_dir/TkXpi.tms
     set msg1 [split $msg1 \n]
     canvas $c -scrollregion {0c 0c 50c 40 } -yscroll "$w.frame.vscroll set" -scrollincrement 20
 
@@ -486,7 +478,7 @@ proc get_metaserver {args} {
     }
     label $w.frame.sort1 -text "$k $txt" -relief flat -anchor c
     label $w.frame.sort2 -text "Play.Base FPS  Serveur names" -relief flat -anchor w \
--font -Adobe-Times-Medium-R-Normal-*-120-*
+          -font -Adobe-Times-Medium-R-Normal-*-120-*
     scrollbar $w.frame.vscroll  -relief sunken -command "$c yview"
     pack $w.frame.vscroll -side right  -fill y
 
@@ -496,7 +488,7 @@ proc get_metaserver {args} {
 
     $c bind all <Any-Leave> "scrollLeave $c"
     $c bind all <Any-Enter> "ChoosenMeta  $c .buttons.meta2"
-    $c bind all <Double-1> " eval exec rm -f $temp_dir/TkXpi.tms ; destroy $w ; playgame"
+    $c bind all <Double-1> " destroy $w ; playgame"
   } else {
     wm geometry $w +300+500
         wm title $w "Connection Error"
@@ -645,7 +637,7 @@ proc setmaps w {
 
     if { [file isdirectory $sub_dir] == 0 } { set sub_dir $maps_dir}
     set mg " "
-    if { [catch {set mg [lsort [glob $sub_dir/*]]}] != 0 } {set mg " "}
+    if { [catch {set mg [exec ls  $sub_dir | sort]}] != 0 } {set mg " "}
 
     $w.list delete 0 end
     $w.list insert  end " Go to default dir"
@@ -657,10 +649,10 @@ proc setmaps w {
 
     #Directory first !
     foreach i  $mg  {
-       set tp [file isdirectory $i]
-       set f [catch {set fi [file tail $i] } msg]
-       if { $tp == 1 } { $w.list insert end $rc$fi }
+       set tp [file isdirectory $sub_dir/$i]
+       if { $tp == 1 } { $w.list insert end $rc$i }
     }
+
     #Mapfile
     set k 0
     foreach i  $mg  {
@@ -692,7 +684,7 @@ proc mkmaps w {
 
 # Read-Write a map file and launch the server
 proc read_write_exec_mapfile {file rwei} {
-  global robotsLeave   shotsGravity   rawMode noQuit      allowPlayerCrashes \
+  global robotsTalk robotsLeave shotsGravity rawMode noQuit allowPlayerCrashes \
     allowPlayerKilling allowShields   playerStartShielded targetKillTeam \
     limitedVisibility  limitedLives   teamPlay onePlayerOnly race edgeWrap \
     edgeBounce         extraBorder    nukes playersRadar missilesRadar \
@@ -726,6 +718,7 @@ proc read_write_exec_mapfile {file rwei} {
     itemTractorBeamProb itemAutopilotProb \
     nukeMinSmarts nukeMinMines initialEmergencyThrusts \
     initialTractorBeams initialAutopilots \
+    ecmsReprogramMines identifyMines \
     cur_dir maps_dir
 
 if {$rwei=="I"} { #Init All default values
@@ -738,6 +731,7 @@ if {$rwei=="I"} { #Init All default values
        catch { .mainpanel.main.check.motd configure -state disabled }
     }
     set cur_dir $maps_dir
+    set robotsTalk 0
     set robotsLeave 1
     set shotsGravity 1
     set rawMode 0
@@ -773,7 +767,7 @@ if {$rwei=="I"} { #Init All default values
     set shotSpeed 21.0
 
   # Slider options
-    set shotLife 90
+    set shotLife 60
     set fireRepeat 2
     set robots 4
     set robotLeaveLife 50
@@ -839,9 +833,9 @@ if {$rwei=="I"} { #Init All default values
     set treasureCollisionDestroy 1
     set treasureCollisionMayKill 0
     set clusters 0
-    set modifiers 1
+    set modifiers 0
     set lasermodifiers 0
-    set allowShipShapes 0
+    set allowShipShapes 1
     set minesRadar 0
     set nukesRadar 1
     set distinguishMissiles 1
@@ -866,6 +860,8 @@ if {$rwei=="I"} { #Init All default values
     set initialEmergencyThrusts 0
     set initialTractorBeams 0
     set initialAutopilots 0
+    set ecmsReprogramMines 1
+    set identifyMines 1
 }
 
 if {$rwei=="R"} { #Read the map file
@@ -918,7 +914,7 @@ if {$rwei=="R"} { #Read the map file
     }
 
     # BOOLEAN VALUES
-    foreach i { robotsLeave shotsGravity noQuit targetKillTeam \
+    foreach i { robotsTalk robotsLeave shotsGravity noQuit targetKillTeam \
         limitedVisibility limitedLives onePlayerOnly \
         rawMode allowPlayerCrashes allowPlayerKilling allowShields \
         playerStartShielded teamPlay race nukes playersRadar \
@@ -929,7 +925,7 @@ if {$rwei=="R"} { #Read the map file
         minesWallBounce    itemsWallBounce  missilesWallBounce \
         sparksWallBounce   debrisWallBounce reportMeta \
         teamAssign         teamImmunity     targetCollision \
-        treasureKillTeam   treasureCollisionDestroy \
+        treasureKillTeam   treasureCollisionDestroy ecmsReprogramMines identifyMines \
         treasureCollisionMayKill clusters modifiers lasermodifiers \
         allowShipShapes minesRadar nukesRadar distinguishMissiles } {
           set CM " [string tolower $i]:"
@@ -959,7 +955,8 @@ if {$rwei=="R"} { #Read the map file
         clusters=allowClusters modifiers=allowModifiers \
         lasermodifiers=allowLaserModifiers \
         allowShipShapes=ShipShapes minesRadar=minesOnRadar \
-        nukesRadar=nukesOnRadar } {
+        nukesRadar=nukesOnRadar \
+        ecmsReprogramMines=emcsReprogramMines } {
           set pos [string first "=" $i]
           set v1 [string range $i 0 [expr $pos-1]]
           set v2 [string range $i [expr $pos+1] end]
@@ -1104,7 +1101,7 @@ if {($rwei=="W")||($rwei=="E")} {
  }
 
     # BOOLEAN VALUES
-    foreach i { robotsLeave shotsGravity noQuit targetKillTeam \
+    foreach i { robotsTalk robotsLeave shotsGravity noQuit targetKillTeam \
         limitedVisibility limitedLives onePlayerOnly \
         rawMode allowPlayerCrashes allowPlayerKilling allowShields \
         playerStartShielded teamPlay race nukes playersRadar \
@@ -1115,7 +1112,7 @@ if {($rwei=="W")||($rwei=="E")} {
         minesWallBounce    itemsWallBounce  missilesWallBounce \
         sparksWallBounce   debrisWallBounce reportMeta \
         teamAssign         teamImmunity     targetCollision \
-        treasureKillTeam   treasureCollisionDestroy \
+        treasureKillTeam   treasureCollisionDestroy ecmsReprogramMines identifyMines \
         treasureCollisionMayKill clusters modifiers lasermodifiers \
         allowShipShapes minesRadar nukesRadar distinguishMissiles } {
           upvar #0 $i j
@@ -1531,7 +1528,7 @@ proc show_copyright {{w .copyright}} {
     wm iconname $w "Copyright"
 
      frame $w.msg
-    label $w.msg.text10 -text "TkXpInterface version 3.0" \
+    label $w.msg.text10 -text "TkXpInterface version 3.1" \
           -font -Adobe-Times-Medium-R-Normal-*-180-*
     label $w.msg.text11 -text "(c) 1994 Yves-Henri BERNE" \
           -font -*-lucida-bold-i-*-*-*-140-*-*-*-*-*-* -padx 100
@@ -1555,7 +1552,7 @@ proc show_copyright {{w .copyright}} {
 }
 
 proc tmkrobot w {
-  global robotsLeave rawMode robotLeaveLife \
+  global robotsTalk robotsLeave rawMode robotLeaveLife \
          robotLeaveScore robotLeaveRatio
     set w $w.brobot
     catch {destroy $w}
@@ -1569,6 +1566,9 @@ proc tmkrobot w {
 
     checkbutton $w.rawMode -text "The robots keep playing" -variable rawMode \
 	    -anchor w -relief flat
+
+    checkbutton $w.robotsTalk -text "Do robots talk" -variable robotsTalk \
+            -anchor w -relief flat
 
     frame $w.robotLeaveLife
     label $w.robotLeaveLife.txt -text "Max life per robot"
@@ -1588,9 +1588,13 @@ proc tmkrobot w {
 		-command "set robotLeaveRatio" -bg Gray -relief flat -length 200 -width 10
     pack $w.robotLeaveRatio.scale $w.robotLeaveRatio.txt -side left -pady 5
 
-    pack $w.robotsLeave $w.rawMode $w.robotLeaveLife \
+    pack $w.robotsLeave $w.rawMode $w.robotsTalk $w.robotLeaveLife \
          $w.robotLeaveScore $w.robotLeaveRatio  \
          -side top -expand no -fill both -padx 10 -pady 5
+
+    $w.robotLeaveLife.scale set $robotLeaveLife
+    $w.robotLeaveScore.scale set $robotLeaveScore
+    $w.robotLeaveRatio.scale set $robotLeaveRatio
 
     button $w.quit -text " OK " -command "destroy $w"
     pack $w.quit  -side top -expand yes -fill both
@@ -1707,7 +1711,10 @@ proc tmkweapon w {
     foreach i { laserIsStunGun=Laser\ is\ a\ stun\ gun \
       clusters=Cluster\ weapons\ allowed \
       modifiers=Weapon\ modifiers\ allowed \
-      lasermodifiers=Lasers\ modified\ to\ be\ a\ different\ weapon } {
+      lasermodifiers=Lasers\ modified\ to\ be\ a\ different\ weapon \
+      ecmsReprogramMines=ECMs\ reprogram\ mines \
+      nukes=Nuclear\ weapons\ allowed \
+      identifyMines=Mine\ owner's\ names\ displayed } {
           set pos [string first "=" $i]
           set v1 [string range $i 0 [expr $pos-1]]
           set v2 [string range $i [expr $pos+1] end]
@@ -1715,9 +1722,6 @@ proc tmkweapon w {
           checkbutton $w.$v1 -text $v2  -variable $v1 -anchor w -relief flat
           pack $w.$v1 -side top -fill both -expand yes -padx 10 -pady 5
      }
-
-    checkbutton $w.nukes -text Nukes -variable nukes -anchor w -relief flat \
-	-command " set nukes "
 
     frame $w.s
     foreach i { nukeMinSmarts=Minimum\ of\ smart\ missiles\ needed\ to\ make\ a\ nuclear\ variant \
@@ -1732,6 +1736,8 @@ proc tmkweapon w {
               -command "set $v1" -bg Gray -relief flat -length 200 -width 10
           pack $w.s.$v1.scale $w.s.$v1.txt -side left -anchor w -pady 5
           pack $w.s.$v1 -side top -anchor w -pady 5
+          upvar #0 $v1 v3
+          $w.s.$v1.scale set $v3
      }
     pack $w.nukes $w.s -side top -fill both -padx 10 -pady 5
     button $w.quit -text " OK " -command "destroy $w"
@@ -1785,7 +1791,10 @@ proc tmkgravity w {
 
     button $w.quit -text " OK " -command "destroy $w"
     pack $w.quit -side top -expand yes -fill both
-    gravity_check $w gravityClockwise
+
+    if $gravityClockwise { gravity_check $w gravityClockwise
+    } elseif $gravityAnticlockwise { gravity_check $w gravityAnticlockwise
+    } else { gravity_check $w gravityLine }
 }
 
 proc tmkplayer w {
@@ -1819,6 +1828,7 @@ proc tmkplayer w {
     pack $w.limitedLives $w.allowPlayerCrashes $w.allowPlayerKilling \
        $w.allowPlayerBounces $w.lives -side top -expand yes -fill both -padx 10 -pady 5
 
+    $w.lives.scale set $lives
     button $w.quit -text " OK " -command "destroy $w"
     pack $w.quit -side top -expand yes -fill both
     lim_lives $w
@@ -1889,6 +1899,8 @@ proc tmkbounce w {
    button $w.quit -text " OK " -command "destroy $w"
    pack $w.quit -side bottom -expand yes -fill both
    edges $w extraBorder
+   edges $w edgeWrap
+   edges $w edgeBounce
 }
 
 proc tmkmisc w {
@@ -1936,13 +1948,16 @@ proc tmkmisc w {
 
     frame $w.shots
     label $w.shots.txt -text "Max player shots" -anchor w
-    scale $w.shots.scale -orient horizontal -from 1 -to 200 \
+    scale $w.shots.scale -orient horizontal -from 1 -to 500 \
         -command "set shots" -bg Gray -relief flat -length 200
     pack $w.shots.scale $w.shots.txt -side left -expand no \
         -anchor w -padx 10
 
     pack $w.shotLife $w.fireRepeat $w.shots \
          -side top -expand yes -fill both -pady 5
+    $w.shots.scale set $shots
+    $w.fireRepeat.scale set $fireRepeat
+    $w.shotLife.scale set $shotLife
 
      button $w.quit -text " OK " -command "destroy $w"
      pack $w.quit $w.allowShipShapes -side bottom -expand yes -fill both

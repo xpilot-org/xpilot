@@ -1,4 +1,4 @@
-/* $Id: object.h,v 3.36 1994/03/30 19:44:52 bert Exp $
+/* $Id: object.h,v 3.37 1994/04/11 21:01:41 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -252,8 +252,6 @@ struct player {
     float	power;			/* Force of thrust */
     float	power_s;		/* Saved power fiks */
     float	turnspeed_s;		/* Saved turnspeed */
-    float	hud_move_fact;		/* scale the hud-movement (speed) */
-    float	ptr_move_fact;		/* scale thes peed pointer length */
     float	turnresistance_s;	/* Saved (see above) */
     float	sensor_range;		/* Range of sensors (radar) */
     int		shots;			/* Number of active shots by player */

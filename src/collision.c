@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 3.86 1994/03/30 19:40:16 bert Exp $
+/* $Id: collision.c,v 3.88 1994/04/10 13:08:17 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -44,7 +44,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.86 1994/03/30 19:40:16 bert Exp $";
+    "@(#)$Id: collision.c,v 3.88 1994/04/10 13:08:17 bert Exp $";
 #endif
 
 #define FLOAT_TO_INT(F)		((F) < 0 ? -(int)(0.5f-(F)) : (int)((F)+0.5f))
@@ -620,7 +620,7 @@ static void PlayerObjectCollision(int ind)
 	    sound_play_sensors(pl->pos.x, pl->pos.y, BACK_SHOT_PICKUP_SOUND);
 	    break;
 	case OBJ_ROCKET_PACK:
-	    pl->missiles += 4;
+	    pl->missiles += MAX_MISSILES_PER_PACK;
 	    sound_play_sensors(pl->pos.x, pl->pos.y, ROCKET_PACK_PICKUP_SOUND);
 	    break;
 	case OBJ_CLOAKING_DEVICE:
@@ -684,32 +684,37 @@ static void PlayerObjectCollision(int ind)
 	    sound_play_sensors(pl->pos.x, pl->pos.y, TANK_PICKUP_SOUND);
 	    break;
 	}
+
 	case OBJ_MINE:
 	    sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_MINE_SOUND);
+	    killer = -1;
 	    if (obj->id == -1 && obj->owner == -1) {
-		killer = -1;
 		sprintf(msg, "%s hit %s.",
 			pl->name,
 			Describe_shot(obj->type, obj->status, obj->mods, 1));
-	    } else if (obj->owner==obj->id) {
+	    }
+	    else if (obj->owner == obj->id) {
+		killer = GetInd[obj->owner];
 		sprintf(msg, "%s hit %s %s by %s.", pl->name,
 			Describe_shot(obj->type, obj->status, obj->mods,1),
 			BIT(obj->status, GRAVITY) ? "thrown " : "dropped ",
-			Players[killer=GetInd[obj->owner]]->name);
-	    } else if (obj->owner==-1) {
+			Players[killer]->name);
+	    }
+	    else if (obj->owner == -1) {
 	        char *reprogrammer_name = "some jerk";
-		if (obj->id!=-1) {
-		    killer=GetInd[obj->id];
+		if (obj->id != -1) {
+		    killer = GetInd[obj->id];
 		    reprogrammer_name = Players[killer]->name;
 		}
 		sprintf(msg, "%s hit %s reprogrammed by %s.",
 			pl->name,
-			Describe_shot(obj->type, obj->status, obj->mods,1),
+			Describe_shot(obj->type, obj->status, obj->mods, 1),
 			reprogrammer_name);
-	    } else {
+	    }
+	    else {
 	        char *reprogrammer_name = "some jerk";
-		if (obj->id!=-1) {
-		    killer=GetInd[obj->id];
+		if (obj->id != -1) {
+		    killer = GetInd[obj->id];
 		    reprogrammer_name = Players[killer]->name;
 		}
 		sprintf(msg, "%s hit %s %s by %s and reprogrammed by %s.",
@@ -719,7 +724,7 @@ static void PlayerObjectCollision(int ind)
 			Players[GetInd[obj->owner]]->name,
 			reprogrammer_name);
 	    }
-	    if (killer!=-1) {
+	    if (killer != -1) {
 	        sc = Rate(Players[killer]->score, pl->score) / 6;
 		SCORE(killer, sc, 
 		      (int) obj->pos.x/BLOCK_SZ,

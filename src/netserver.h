@@ -1,4 +1,4 @@
-/* $Id: netserver.h,v 3.35 1994/03/30 19:44:27 bert Exp $
+/* $Id: netserver.h,v 3.36 1994/04/10 13:15:33 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -138,11 +138,11 @@ static int Send_motd(int ind);
 #endif	/* NETSERVER_C */
 
 void Init_receive(void);
-int Setup_net_server(int maxconn);
+int Setup_net_server(int maxconn, int contact_socket);
 void Destroy_connection(int ind, char *reason, char *file, int line);
 int Setup_connection(char *real, char *nick, char *dpy,
 		     int team, char *addr, char *host, unsigned version);
-int Input(int contact_socket);
+int Input(void);
 int Send_reply(int ind, int replyto, int result);
 int Send_self(int ind,
     int x, int y, int vx, int vy, int dir,

@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.58 1994/03/30 19:42:39 bert Exp $
+/* $Id: netclient.c,v 3.59 1994/04/05 20:28:40 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -394,13 +394,15 @@ int Net_setup(void)
  * is from the right UDP connection, it already has 
  * this info from the ENTER_GAME_pack.
  */
-int Net_verify(char *real, char *nick, char *disp)
+int Net_verify(char *real, char *nick, char *disp, int my_team)
 {
     int		n,
 		type,
 		result,
 		retries;
     time_t	last;
+
+    team = my_team;
 
     for (retries = 0;;) {
 	if (retries == 0

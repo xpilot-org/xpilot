@@ -1,4 +1,4 @@
-/* $Id: paint.h,v 3.35 1994/03/30 19:46:39 bert Exp $
+/* $Id: paint.h,v 3.36 1994/04/12 13:43:17 bjoerns Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -24,7 +24,6 @@
 #ifndef PAINT_H
 #define PAINT_H
 
-#include <X11/Intrinsic.h>
 #include <X11/Xlib.h>
 #include <X11/Xproto.h>
 #include "types.h"

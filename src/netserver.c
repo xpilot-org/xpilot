@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.71 1994/03/30 19:43:33 bert Exp $
+/* $Id: netserver.c,v 3.76 1994/04/11 16:58:40 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -144,7 +144,8 @@
 static connection_t	*Conn = NULL;
 static int		max_connections = 0;
 static setup_t		*Setup = NULL;
-static int		(*playing_receive[256])(int ind),
+static int		contact_socket,
+			(*playing_receive[256])(int ind),
 			(*login_receive[256])(int ind),
 			(*drain_receive[256])(int ind);
 static FILE		*motd_fp;
@@ -398,9 +399,11 @@ void Init_receive(void)
 /*
  * Initialize the connection structures.
  */
-int Setup_net_server(int maxconn)
+int Setup_net_server(int maxconn, int contsock)
 {
     size_t	size;
+
+    contact_socket = contsock;
 
     Init_receive();
 
@@ -410,10 +413,10 @@ int Setup_net_server(int maxconn)
     /*
      * The number of connections is limited by the number of bases
      * and the max number of possible file descriptors to use in
-     * the select(2) call minus those for stdin, stdout, stderr
-     * and the contact socket.
+     * the select(2) call minus those for stdin, stdout, stderr,
+     * the contact socket, and the socket for the resolver library routines.
      */
-    max_connections = MIN(MAX_SELECT_FD - 4, maxconn);
+    max_connections = MIN(MAX_SELECT_FD - 5, maxconn);
     size = max_connections * sizeof(*Conn);
     if ((Conn = (connection_t *) malloc(size)) == NULL) {
 	error("Cannot allocate memory for connections");
@@ -431,7 +434,7 @@ int Setup_net_server(int maxconn)
  * Because there may be many reasons why a connection may
  * need to be destroyed we print the source file and line
  * number in order to be able to analyse any problems easily.
- * Since 3.0.6 the client also gets a short reason why the
+ * Since 3.0.6 the client also receives a short reason why the
  * connection was terminated.
  */
 void Destroy_connection(int ind, char *reason, char *file, int line)
@@ -654,7 +657,8 @@ static int Handle_listening(int ind)
     errno = 0;
     n = DgramReceiveAny(connp->r.sock, connp->r.buf, connp->r.size);
     if (n <= 0) {
-	if (errno == EWOULDBLOCK
+	if (n == 0
+	    || errno == EWOULDBLOCK
 	    || errno == EAGAIN) {
 	    n = 0;
 	}
@@ -1032,7 +1036,7 @@ static int Handle_input(int ind)
     return 1 + login;
 }
 
-int Input(int contact_socket)
+int Input(void)
 {
     int			i,
 			j,
@@ -1042,6 +1046,7 @@ int Input(int contact_socket)
 			max,
 			sock,
 			state,
+			found,
 			fdmask,
     			count,
 			save_mask,
@@ -1058,7 +1063,7 @@ int Input(int contact_socket)
 
     login_in_progress = 0;
 
-    contact_mask = (contact_socket != -1) ? (1 << contact_socket) : 0;
+    contact_mask = (1 << contact_socket);
     max = contact_socket;
     fdmask = contact_mask;
 
@@ -1096,96 +1101,93 @@ int Input(int contact_socket)
 	    max = sock;
 	}
     }
-    if (fdmask != 0) {
 
-	/*
-	 * Clients should limit the number of packets send.
-	 */
-	count = 5;
+    /*
+     * Clients should limit the number of packets sent.
+     */
+    count = 5;
 
-	for (save_mask = fdmask; count-- > 0; fdmask = save_mask) {
-	    tv.tv_sec = 0;
-	    tv.tv_usec = 0;
-	    n = select(max + 1, &fdmask, NULL, NULL, &tv);
-	    if (n <= 0) {
-		if (n == 0) {
-		    /* No input */
-		    break;
-		}
-		if (errno == EBADF) {
-		    /*
-		     * One of the connections was destroyed.
-		     * See if we can recover from this.
-		     * This is a dirty hack, which needs a better fix.
-		     */
-		    int found = 0;
-
-		    for (i = 0; i < num_input; i++) {
-			ind = input_ind[i];
-			connp = &Conn[ind];
-			if (connp->state != CONN_FREE) {
-			    continue;
-			}
-			/*
-			 * Oops indeed.
-			 */
-			CLR_BIT(fdmask, input_fd_bit[i]);
-			for (j = 0; j < num_reliable; j++) {
-			    if (input_reliable[j] != ind) {
-				continue;
-			    }
-			    input_reliable[j--]
-				    = input_reliable[--num_reliable];
-			}
-			input_ind[i--] = input_ind[--num_input];
-		    }
-		    if (found > 0) {
-			continue;
-		    }
-		}
-		if (errno != EINTR) {
-		    error("Select Input");
-		    End_game();
-		}
+    for (save_mask = fdmask; count-- > 0; fdmask = save_mask) {
+	tv.tv_sec = 0;
+	tv.tv_usec = 0;
+	n = select(max + 1, &fdmask, NULL, NULL, &tv);
+	if (n <= 0) {
+	    if (n == 0) {
+		/* No input */
+		break;
+	    }
+	    if (errno == EINTR) {
 		/* Interrupted */
 		continue;
 	    }
-	    if (fdmask & contact_mask) {
-		Contact();
-	    }
+	    /*
+	     * One of the connections was destroyed.
+	     * See if we can recover from this.
+	     * This is a dirty hack, which needs a better fix.
+	     */
+	    found = 0;
 	    for (i = 0; i < num_input; i++) {
-		if (BIT(fdmask, input_fd_bit[i])) {
-		    ind = input_ind[i];
-		    connp = &Conn[ind];
-		    state = connp->state;
-		    if ((r = Handle_input(ind)) == -1) {
-			CLR_BIT(save_mask, input_fd_bit[i]);
-			if (state != CONN_PLAYING) {
-			    login_in_progress--;
-			}
-			if (num_input-- <= 1) {
-			    count = 0;
-			    break;
-			}
-			if (i < num_input) {
-			    input_fd_bit[i] = input_fd_bit[num_input];
-			    input_ind[i] = input_ind[num_input];
-			    i--;
+		ind = input_ind[i];
+		connp = &Conn[ind];
+		if (connp->state == CONN_FREE) {
+		    found++;
+		    /*
+		     * Oops indeed.
+		     */
+		    CLR_BIT(save_mask, input_fd_bit[i]);
+		    for (j = 0; j < num_reliable; j++) {
+			if (input_reliable[j] == ind) {
+			    input_reliable[j--]
+				    = input_reliable[--num_reliable];
 			}
 		    }
-		    else if (r > 0) {
-			if (connp->state == CONN_PLAYING) {
-			    connp->start = loops;
-			}
-			else if (r == 2) {
-			    num_logins++;
-			}
-		    }
-		    if (n-- <= 1) {
-			break;
-		    }
+		    --num_input;
+		    input_ind[i] = input_ind[num_input];
+		    input_fd_bit[i] = input_fd_bit[num_input];
+		    i--;
 		}
 	    }
+	    if (found > 0) {
+		continue;
+	    }
+	    error("Select Input");
+	    End_game();
+	}
+	for (i = 0; i < num_input; i++) {
+	    if (BIT(fdmask, input_fd_bit[i])) {
+		ind = input_ind[i];
+		connp = &Conn[ind];
+		state = connp->state;
+		if ((r = Handle_input(ind)) == -1) {
+		    CLR_BIT(save_mask, input_fd_bit[i]);
+		    if (state != CONN_PLAYING) {
+			login_in_progress--;
+		    }
+		    if (num_input-- <= 1) {
+			count = 0;
+			break;
+		    }
+		    if (i < num_input) {
+			input_fd_bit[i] = input_fd_bit[num_input];
+			input_ind[i] = input_ind[num_input];
+			i--;
+		    }
+		}
+		else if (r > 0) {
+		    if (connp->state == CONN_PLAYING) {
+			connp->start = loops;
+		    }
+		    else if (r == 2) {
+			num_logins++;
+		    }
+		}
+		if (n-- <= 1) {
+		    break;
+		}
+	    }
+	}
+	if (fdmask & contact_mask) {
+	    Contact();
 	}
     }
 
@@ -2067,10 +2069,10 @@ static int Receive_ack(int ind)
     }
     if (connp->state == CONN_READY
 	&& (connp->c.len <= 0
-	|| (connp->c.buf[0] != PKT_REPLY
-	&& connp->c.buf[0] != PKT_PLAY
-	&& connp->c.buf[0] != PKT_SUCCESS
-	&& connp->c.buf[0] != PKT_FAILURE))) {
+	    || (connp->c.buf[0] != PKT_REPLY
+		&& connp->c.buf[0] != PKT_PLAY
+		&& connp->c.buf[0] != PKT_SUCCESS
+		&& connp->c.buf[0] != PKT_FAILURE))) {
 	connp->state = connp->drain_state;
 	connp->start = loops;
 	if (connp->state == CONN_PLAYING) {
@@ -2190,7 +2192,7 @@ static void Handle_talk(int ind, char *str)
 {
     int			i, sent, team, len;
     char		*cp,
-			msg[MSG_LEN];
+			msg[MSG_LEN * 2]; 
 
     if ((cp = strchr (str, ':')) == NULL || cp == str) {
 	sprintf(msg, "%s [%s]", str, Players[ind]->name);
@@ -2203,6 +2205,7 @@ static void Handle_talk(int ind, char *str)
 
     if (strspn(str, "0123456789") == len) {		/* Team message */
 	team = atoi (str);
+	sprintf(msg + strlen(msg), ":[%d]", team);
 	for (sent = i = 0; i < NumPlayers; i++) {
 	    if (Players[i]->team != TEAM_NOT_SET && Players[i]->team == team) {
 		sent++;
@@ -2227,17 +2230,21 @@ static void Handle_talk(int ind, char *str)
 	case -2:
 	    sprintf(msg, "Message not sent, %s matches more than one player!",
 		    str);
+	    Set_player_message(Players[ind], msg);
 	    break;
 	case -1:
 	    sprintf(msg, "Message not sent, %s does not match any player!",
 		    str);
+	    Set_player_message(Players[ind], msg);
 	    break;
 	default:
-	    if (sent != ind)
+	    if (sent != ind) {
+		sprintf(msg + strlen(msg), ":[%s]", Players[sent]->name);
 		Set_player_message(Players[sent], msg);
+		Set_player_message(Players[ind], msg);
+	    }
 	    break;
 	}
-	Set_player_message(Players[ind], msg);
     }
 }
 
@@ -2326,45 +2333,54 @@ static int Receive_modifier_bank(int ind)
     pl = Players[GetInd[connp->id]];
     if (bank >= 0 && bank < NUM_MODBANKS) {
 	CLEAR_MODS(mods);
-
-	for (cp = str; *cp; cp++) {
-	    switch (*cp) {
-	    case 'F': case 'f':
-		if (*(cp+1) == 'N' || *(cp+1) == 'n')
-		    SET_BIT(mods.nuclear, FULLNUCLEAR);
-		break;
-	    case 'N': case 'n':
-		SET_BIT(mods.nuclear, NUCLEAR);
-		break;
-	    case 'C': case 'c':
-		SET_BIT(mods.warhead, CLUSTER);
-		break;
-	    case 'I': case 'i':
-		SET_BIT(mods.warhead, IMPLOSION);
-		break;
-	    case 'V': case 'v':
-		cp++; mods.velocity = str2num (&cp, 0, MODS_VELOCITY_MAX);
-		cp--;
-		break;
-	    case 'X': case 'x':
-		cp++; mods.mini = str2num (&cp, 1, MODS_MINI_MAX+1) - 1;
-		cp--;
-		break;
-	    case 'Z': case 'z':
-		cp++; mods.spread = str2num (&cp, 0, MODS_SPREAD_MAX);
-		cp--;
-		break;
-	    case 'B': case 'b':
-		cp++; mods.power = str2num (&cp, 0, MODS_POWER_MAX);
-		cp--;
-		break;
-	    case 'L': case 'l':
-		cp++;
-		if (*cp == 'S' || *cp == 's')
-		    SET_BIT(mods.laser, STUN);
-		if (*cp == 'B' || *cp == 'b')
-		    SET_BIT(mods.laser, BLIND);
-		break;
+	if (BIT(World.rules->mode, ALLOW_MODIFIERS)) {
+	    for (cp = str; *cp; cp++) {
+		switch (*cp) {
+		case 'F': case 'f':
+		    if (!BIT(World.rules->mode, ALLOW_NUKES))
+			break;
+		    if (*(cp+1) == 'N' || *(cp+1) == 'n')
+			SET_BIT(mods.nuclear, FULLNUCLEAR);
+		    break;
+		case 'N': case 'n':
+		    if (!BIT(World.rules->mode, ALLOW_NUKES))
+			break;
+		    SET_BIT(mods.nuclear, NUCLEAR);
+		    break;
+		case 'C': case 'c':
+		    if (!BIT(World.rules->mode, ALLOW_CLUSTERS))
+			break;
+		    SET_BIT(mods.warhead, CLUSTER);
+		    break;
+		case 'I': case 'i':
+		    SET_BIT(mods.warhead, IMPLOSION);
+		    break;
+		case 'V': case 'v':
+		    cp++; mods.velocity = str2num (&cp, 0, MODS_VELOCITY_MAX);
+		    cp--;
+		    break;
+		case 'X': case 'x':
+		    cp++; mods.mini = str2num (&cp, 1, MODS_MINI_MAX+1) - 1;
+		    cp--;
+		    break;
+		case 'Z': case 'z':
+		    cp++; mods.spread = str2num (&cp, 0, MODS_SPREAD_MAX);
+		    cp--;
+		    break;
+		case 'B': case 'b':
+		    cp++; mods.power = str2num (&cp, 0, MODS_POWER_MAX);
+		    cp--;
+		    break;
+		case 'L': case 'l':
+		    cp++;
+		    if (!BIT(World.rules->mode, ALLOW_LASER_MODIFIERS))
+			break;
+		    if (*cp == 'S' || *cp == 's')
+			SET_BIT(mods.laser, STUN);
+		    if (*cp == 'B' || *cp == 'b')
+			SET_BIT(mods.laser, BLIND);
+		    break;
+		}
 	    }
 	}
 	pl->modbank[bank] = mods;

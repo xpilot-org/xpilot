@@ -1,4 +1,4 @@
-/* $Id: caudio.c,v 3.12 1994/02/07 13:19:17 bjoerns Exp $
+/* $Id: caudio.c,v 3.13 1994/04/04 17:16:16 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -100,7 +100,7 @@ void audioInit(char *display)
 
     fclose(fp);
 
-    audioEnabled = !audioDeviceInit(audioServer ? audioServer : display);
+    audioEnabled = !audioDeviceInit(audioServer[0] ? audioServer : display);
 }
 
 void audioEvents()

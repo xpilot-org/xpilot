@@ -1,4 +1,4 @@
-/* $Id: join.c,v 3.21 1994/02/07 13:19:52 bjoerns Exp $
+/* $Id: join.c,v 3.22 1994/04/05 20:27:11 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -178,7 +178,7 @@ static void sigcatch(int signum)
 }
 
 int Join(char *server_addr, char *server_name, int port, char *real,
-	 char *nick, char *display, unsigned version)
+	 char *nick, int my_team, char *display, unsigned version)
 {
     signal(SIGINT, sigcatch);
     signal(SIGTERM, sigcatch);
@@ -192,7 +192,7 @@ int Join(char *server_addr, char *server_name, int port, char *real,
 	Client_cleanup();
 	return -1;
     }
-    if (Net_verify(real, nick, display) == -1) {
+    if (Net_verify(real, nick, display, my_team) == -1) {
 	Net_cleanup();
 	Client_cleanup();
 	return -1;

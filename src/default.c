@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.65 1994/03/30 16:54:17 bert Exp $
+/* $Id: default.c,v 3.68 1994/04/12 13:43:07 bjoerns Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -24,10 +24,11 @@
 #include "types.h"
 #include <X11/Xos.h>
 #include <X11/keysym.h>
+#include <X11/Xlib.h>
+#include <X11/Xresource.h>
 #ifdef	__apollo
 #    include <X11/ap_keysym.h>
 #endif
-#include <X11/Intrinsic.h>
 #include <sys/types.h>
 #ifdef VMS
 #include "strcasecmp.h"
@@ -57,7 +58,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.65 1994/03/30 16:54:17 bert Exp $";
+    "@(#)$Id: default.c,v 3.68 1994/04/12 13:43:07 bjoerns Exp $";
 #endif
 
 #ifndef MAXPATHLEN
@@ -387,6 +388,8 @@ static XrmOptionDescRec opts[] = {
 	XrmoptionSepArg,			NULL },
     { "-keyRefuel",			".keyRefuel",
 	XrmoptionSepArg,			NULL },
+    { "-keyRepair",			".keyRepair",
+	XrmoptionSepArg,			NULL },
     { "-keyCloak",			".keyCloak",
 	XrmoptionSepArg,			NULL },
     { "-keyEcm",			".keyEcm",
@@ -427,6 +430,8 @@ static XrmOptionDescRec opts[] = {
 	XrmoptionSepArg,			NULL },
     { "-keyToggleCluster",		".keyToggleCluster",
 	XrmoptionSepArg,			NULL },
+    { "-keyToggleImplosion",		".keyToggleImplosion",
+	XrmoptionSepArg,			NULL },
     { "-keyToggleVelocity",		".keyToggleVelocity",
 	XrmoptionSepArg,			NULL },
     { "-keyToggleMini",			".keyToggleMini",
@@ -461,8 +466,6 @@ static XrmOptionDescRec opts[] = {
 	XrmoptionSepArg,			NULL },
     { "-keyToggleMessages",		".keyToggleMessages",
 	XrmoptionSepArg,			NULL },
-    { "-toggleShield",			".toggleShield",
-	XrmoptionSepArg,			NULL }
 };
 
 
@@ -787,6 +790,17 @@ void Parse_options(int *argcp, char **argvp, char *realName,
     }
     if ((dpy = XOpenDisplay(dispName)) == NULL) {
 	error("Can't open display '%s'", dispName);
+	if (strcmp(dispName, "NO_X") == 0) {
+	    /* user does not want X stuff.  experimental.  use at own risk. */
+	    strcpy(nickName, realName);
+	    *my_team = TEAM_NOT_SET;
+	    *port = SERVER_PORT;
+	    *list = false;
+	    *join = false;
+	    *shut_msg = '\0';
+	    *noLocalMotd = true;
+	    return;
+	}
 	exit(1);
     }
     Get_resource(argDB, myName, myClass, "visual", "",

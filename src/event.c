@@ -1,4 +1,4 @@
-/* $Id: event.c,v 3.42 1994/03/30 16:55:10 bert Exp $
+/* $Id: event.c,v 3.43 1994/04/14 08:13:15 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -34,7 +34,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 3.42 1994/03/30 16:55:10 bert Exp $";
+    "@(#)$Id: event.c,v 3.43 1994/04/14 08:13:15 bert Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -147,20 +147,17 @@ void Pause_player(int ind, int onoff)
 	    SET_BIT(pl->status, PAUSE);
 	    pl->mychar = 'P';
 	    updateScores = true;
-	    if (BIT(pl->mode, LIMITED_LIVES)) {
-		pl->prev_life = pl->life = 0;
-	    }
 	}
     } else {
 	if (pl->count <= 0) {
 	    CLR_BIT(pl->status, PAUSE);
 	    updateScores = true;
-	    if (!BIT(pl->status, GAME_OVER)) {
+	    if (!BIT(pl->mode, LIMITED_LIVES)) {
 		pl->mychar = ' ';
 		Go_home(ind);
 		SET_BIT(pl->status, PLAYING);
 	    } else {
-		pl->prev_life = pl->life = 0;
+		pl->life = 0;
 		pl->mychar = 'W';
 		SET_BIT(pl->status, GAME_OVER);
 	    }

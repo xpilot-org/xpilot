@@ -1,5 +1,5 @@
 
-# Makefile for TkXpInterface-3.0
+# Makefile for TkXpInterface-3.1
 
 # Where is wish installed ( Tcl path and filename) ?
 WISH = /usr/local/bin/wish

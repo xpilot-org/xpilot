@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.75 1994/03/30 17:06:47 bert Exp $
+/* $Id: server.c,v 3.80 1994/04/14 11:46:39 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -30,6 +30,7 @@
 #include <unistd.h>
 #endif
 #include <stdlib.h>
+#include <string.h>
 #include <stdio.h>
 #include <signal.h>
 #include <time.h>
@@ -75,7 +76,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.75 1994/03/30 17:06:47 bert Exp $";
+    "@(#)$Id: server.c,v 3.80 1994/04/14 11:46:39 bert Exp $";
 #endif
 
 
@@ -110,6 +111,7 @@ time_t			serverTime = 0;
 extern int		login_in_progress;
 
 void Send_meta_server(void);
+static bool Owner(char *name, char *in_host);
 
 static void catch_alarm(int signum)
 {
@@ -172,7 +174,6 @@ int main(int argc, char *argv[])
      */
     if (reportToMetaServer) {
 	signal(SIGALRM, catch_alarm);
-
 	alarm(5);
 	hinfo = gethostbyname(META_HOST);
 	alarm(0);
@@ -185,13 +186,14 @@ int main(int argc, char *argv[])
 	}
 	meta_address[sizeof meta_address - 1] = '\0';
 
+	signal(SIGALRM, catch_alarm);
 	alarm(5);
 	hinfo = gethostbyname(META_HOST_TWO);
 	alarm(0);
 	signal(SIGALRM, SIG_IGN);
 	if (hinfo == NULL) {
 	    /* This should be changed since we now send to meta host 1.
-	     * But there is no harm that there is sent two packets to the 
+	     * But there is no harm that there are sent two packets to the 
 	     * same meta server. */
 	    strncpy(meta_address_two, META_IP, sizeof meta_address_two);
 	} else {
@@ -239,7 +241,7 @@ int main(int argc, char *argv[])
 
     SetTimeout(0, 0);
 
-    if (Setup_net_server(World.NumBases) == -1) {
+    if (Setup_net_server(World.NumBases, Socket) == -1) {
 	End_game();
     }
 
@@ -346,7 +348,7 @@ void Send_meta_server(void)
     
     strcat(string,"\nadd status ");
     if (strlen(string) + strlen(status) >= sizeof(string)) {
-	/* Prevent string overflow */
+	/* Prevent array overflow */
 	strcpy(&status[sizeof(string) - (strlen(string) + 2)], "\n");
     }
     strcat(string, status);
@@ -420,7 +422,7 @@ void Main_Loop(void)
 	    Loop_delay();
 	}
 
-	if (Input(Socket) > 0) {
+	if (Input() > 0) {
 	    NoPlayersEnteredYet = false;
 	}
     }
@@ -449,7 +451,7 @@ static void Wait_for_new_players(void)
     start_loops = loops;
     while (new_players == false) {
 	if (login_in_progress > 0) {
-	    if (Input(-1) > 0) {
+	    if (Input() > 0) {
 		NoPlayersEnteredYet = false;
 		new_players = true;
 		continue;
@@ -723,7 +725,7 @@ void Contact(void)
 	/*
 	 * Game locked?
 	 */
-	else if (lock && !Owner(real_name)) {
+	else if (lock && !Owner(real_name, in_host)) {
 	    status = E_GAME_LOCKED;
 	}
 
@@ -805,7 +807,7 @@ void Contact(void)
 	 * Someone wants to transmit a message to the server.
 	 */
 
-	if (!Owner(real_name)) {
+	if (!Owner(real_name, in_host)) {
 	    status = E_NOT_OWNER;
 	}
 	else if (Packet_scanf(&ibuf, "%s", str) <= 0) {
@@ -827,7 +829,7 @@ void Contact(void)
 	 * Someone wants to lock the game so that no more players can enter.
 	 */
 
-	if (!Owner(real_name)) {
+	if (!Owner(real_name, in_host)) {
 	    status = E_NOT_OWNER;
 	} else {
 	    lock = lock ? false : true;
@@ -855,7 +857,7 @@ void Contact(void)
 	 * Shutdown the entire server.
 	 */
 
-	if (!Owner(real_name)) {
+	if (!Owner(real_name, in_host)) {
 	    status = E_NOT_OWNER;
 	}
 	else if (Packet_scanf(&ibuf, "%d%s", &delay, str) <= 0) {
@@ -885,7 +887,7 @@ void Contact(void)
 	 */
 	int			found = -1;
 
-	if (!Owner(real_name)) {
+	if (!Owner(real_name, in_host)) {
 	    status = E_NOT_OWNER;
 	}
 	else if (Packet_scanf(&ibuf, "%s", str) <= 0) {
@@ -936,7 +938,7 @@ void Contact(void)
 	char		*opt, *val;
 	int		ival;
 
-	if (!Owner(real_name)) {
+	if (!Owner(real_name, in_host)) {
 	    status = E_NOT_OWNER;
 	}
 	else if (Packet_scanf(&ibuf, "%S", str) <= 0
@@ -1014,7 +1016,7 @@ void Contact(void)
 	 */
 	int	ind;
 
-	if (!Owner(real_name)) {
+	if (!Owner(real_name, in_host)) {
 	    status = E_NOT_OWNER;
 	}
 	else if (Packet_scanf(&ibuf, "%d", &max_robots) <= 0
@@ -1084,14 +1086,14 @@ void Server_info(char *str, unsigned max_size)
 
     sprintf(str,
 	    "SERVER VERSION...: %s\n"
-	    "STARTED BY.......: %s\n"
+	    /* security: "STARTED BY.......: %s\n" */
 	    "STATUS...........: %s\n"
 	    "MAX SPEED........: %d fps\n"
 	    "WORLD (%3dx%3d)..: %s\n"
 	    "      AUTHOR.....: %s\n"
 	    "PLAYERS (%2d/%2d)..:\n",
 	    TITLE,
-	    Server.name,
+	    /* security: Server.name, */
 	    (lock && ShutdownServer == -1) ? "locked" :
 	    (!lock && ShutdownServer != -1) ? "shutting down" :
 	    (lock && ShutdownServer != -1) ? "locked and shutting down" : "ok",
@@ -1173,16 +1175,40 @@ void Server_info(char *str, unsigned max_size)
 /*
  * Returns true if <name> has owner status of this server.
  */
-bool Owner(char *name)
+static bool Owner(char *name, char *in_host)
 {
-    if ((strcmp(name, Server.name) == 0)
-	|| (strcmp(name, "kenrsc") == 0)
-	|| (strcmp(name, "bjoerns") == 0)
-	|| (strcmp(name, "bert") == 0)
-	|| (strcmp(name, "root") == 0))
-	return (true);
-    else
-	return (false);
+    bool		valid = false;
+    char		*local = NULL;
+    char		host[MAX_CHARS];
+
+    strncpy(host, in_host, sizeof host);
+    host[sizeof host - 1] = '\0';
+    if (!strcmp(name, Server.name)) {
+	if (!(local = GetSockAddr(Socket))) {
+	    perror("GetSockAddr(Socket)");
+	    valid = true;
+	}
+	/* require that the owner issue commands from the same host
+	 * he started the server on. */
+	else if (!strcmp(host, local)
+	      || !strcmp(local, "0.0.0.0")	/* fix later */
+	      || !strcmp(host, "127.0.0.1")) {
+	    valid = true;
+	}
+    }
+    /* permit the authors to issue messages and help with problems,
+     * but do require that they do so from their well known locations. */
+    else if (!strcmp(name, "kenrsc") ? !strncmp(host, "129.242.16.", 11)
+	   : !strcmp(name, "bjoerns") ? !strncmp(host, "129.242.16.", 11)
+	   : !strcmp(name, "bert") && !strncmp(host, "145.18.160.", 11)) {
+	valid = true;
+    }
+#ifndef SILENT
+    if (!valid) {
+	printf("Permission denied for %s@%s (%s)\n", name, host, local?local:"");
+    }
+#endif
+    return valid;
 }
 
 

@@ -1,4 +1,4 @@
-/* $Id: const.h,v 3.40 1994/03/31 18:02:48 bert Exp $
+/* $Id: const.h,v 3.42 1994/04/07 16:29:16 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -136,33 +136,6 @@
 #define EXPIRED_MINE_ID		4096   /* assume no player has this id */
 #define MAX_PSEUDO_PLAYERS      16
 
-/* 
- * Score table events - used as index into a score table entry.
- */
-
-#define	ST_CRASH							1
-#define	ST_SHOT_CANNON						2
-#define	ST_SHOT_BY_CANNON					3
-#define	ST_SHOT_ROBOT						4
-#define	ST_SHOT_BY_ROBOT					5
-#define	ST_DESTROYED_TREASURE				6
-#define	ST_DESTROYED_TARGET					7
-#define	ST_SHOT_BY_PLAYER					8
-#define	ST_SHOT_PLAYER_TOT					9
-#define ST_SHOT_PLAYER						10
-#define ST_RUN_OVER_PLAYER					11
-#define ST_RUN_OVER_BY_PLAYER				12
-#define ST_RUN_OVER_ROBOT					13
-#define ST_RUN_OVER_BY_ROBOT				14
-#define ST_KILLED_BY_DELIVERY				15
-#define ST_SUCCESSFUL_MINE					16
-#define ST_HIT_MINE							17
-#define ST_PLAYER_MATRIX_OFFSET				30
-
-#define	ST_DELIM "------------------------------------------------------------"
-
-#define	MAX_SCORE_TABLE				60
-
 #define PLAYER_ITEM_RATE        5
 
 #define MAX_MSGS		8
@@ -287,6 +260,8 @@
 #define HEAT_MID_ERROR          8
 #define HEAT_WIDE_TIMEOUT       (8*FPS)
 #define HEAT_WIDE_ERROR         16
+
+#define MAX_MISSILES_PER_PACK	4
 
 #define CLUSTER_MASS_SHOTS(mass) ((mass) * 0.9 / ShotsMass)
 #define CLUSTER_MASS_DRAIN(mass) (CLUSTER_MASS_SHOTS(mass)*ED_SHOT)

@@ -1,4 +1,4 @@
-/* $Id: xinit.h,v 3.25 1994/03/09 13:00:17 bert Exp $
+/* $Id: xinit.h,v 3.26 1994/04/12 13:43:18 bjoerns Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -24,7 +24,6 @@
 #ifndef	XINIT_H
 #define	XINIT_H
 
-#include <X11/Intrinsic.h>
 #include <X11/Xproto.h>
 #include <X11/Xlib.h>
 #include <X11/Xos.h>

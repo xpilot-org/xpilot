@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.84 1994/03/30 19:45:34 bert Exp $
+/* $Id: paint.c,v 3.87 1994/04/13 18:34:37 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -21,7 +21,6 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-#include <X11/Intrinsic.h>
 #include <X11/Xproto.h>
 #include <X11/Xlib.h>
 #include <X11/Xos.h>
@@ -997,13 +996,9 @@ static void Paint_shots(void)
 				    x - name_width / 2,
 				    y + gameFont->ascent + 4,
 				    name, name_len);
-		      /* Got this from the ship name drawing stuff,
-			 but don't know what its for.  Seems to work
-			 ok without it... */
-		      /* Erase_rectangle(x - name_width / 2 - 1,
-			 y - gameFont->ascent - 15,
-			 name_width + 2,
-			 gameFont->ascent + gameFont->descent); */
+			Erase_rectangle(x - name_width / 2 - 1, y + 4,
+					name_width + 2,
+					gameFont->ascent + gameFont->descent);
 		    }
 		}
 	    }
@@ -1241,7 +1236,7 @@ static void Paint_ships(void)
 			    if (points[j].y < y0) y0 = points[j].y;
 			    else if (points[j].y > y1) y1 = points[j].y;
 			}
-			Erase_rectangle(x0, y0, x1 + 1 - x0, y1 + 1 - y0);
+			Erase_rectangle(x0, y0, x1 + 2 - x0, y1 + 2 - y0);
 		    } else {
 			Erase_points(0, points, cnt);
 		    }
@@ -1544,6 +1539,8 @@ static void Paint_HUD(void)
     static int vertSpacing = -1;
     static char autopilot[] = "Autopilot";
 
+    int modlen = 0;
+
     /* 
      * Show speed pointer
      */
@@ -1741,21 +1738,39 @@ static void Paint_HUD(void)
     }
 
     /* Update the modifiers */
+    modlen = strlen(mods);
     XDrawString(dpy, p_draw, gc,
 		hud_pos_x - HUD_SIZE+HUD_OFFSET-BORDER
-		- XTextWidth(gameFont, mods, strlen(mods)),
+		- XTextWidth(gameFont, mods, modlen),
 		hud_pos_y + HUD_SIZE-HUD_OFFSET+BORDER
 		+ gameFont->ascent,
 		mods, strlen(mods));
 
+    Erase_rectangle(hud_pos_x - HUD_SIZE+HUD_OFFSET-BORDER
+		    - XTextWidth(gameFont, mods, modlen),
+		    hud_pos_y + HUD_SIZE-HUD_OFFSET+BORDER,
+		    XTextWidth(gameFont, mods, modlen) + 2,
+		    gameFont->ascent + gameFont->descent);
+
     if (autopilotLight)
+    {
 	XDrawString(dpy, p_draw, gc,
 		    hud_pos_x - XTextWidth(gameFont, autopilot,
 					   sizeof(autopilot)-1)/2,
 		    hud_pos_y - HUD_SIZE+HUD_OFFSET - BORDER
 		        - gameFont->descent * 2 - gameFont->ascent,
 		    autopilot, sizeof(autopilot)-1);
+	
+	Erase_rectangle(hud_pos_x - XTextWidth(gameFont, autopilot,
+						sizeof(autopilot)-1)/2,
+			hud_pos_y - HUD_SIZE+HUD_OFFSET - BORDER
+			- gameFont->descent * 2 - gameFont->ascent * 2,
+			XTextWidth(gameFont, autopilot,
+				   sizeof(autopilot)-1) + 2,
+			gameFont->ascent + gameFont->descent);
 
+    }
+    
     /* Fuel gauge, must be last */
     if (BIT(instruments, SHOW_FUEL_GAUGE) == 0
 	|| !((fuelCount)

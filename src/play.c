@@ -1,4 +1,4 @@
-/* $Id: play.c,v 3.67 1994/03/30 19:47:15 bert Exp $
+/* $Id: play.c,v 3.69 1994/04/11 21:03:56 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -37,7 +37,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 3.67 1994/03/30 19:47:15 bert Exp $";
+    "@(#)$Id: play.c,v 3.69 1994/04/11 21:03:56 bert Exp $";
 #endif
 
 #define MISSILE_POWER_SPEED_FACT	0.25
@@ -1518,12 +1518,12 @@ void do_transporter(player *pl)
 
 void do_ecm(player *pl)
 {
-    object *shot;
-    object *closest_mine = NULL;
-    float closest_mine_range;
-    int i, j, owner, ind = GetInd[pl->id];
-    float range, perim;
-    player *p;
+    object		*shot;
+    object		*closest_mine = NULL;
+    float		closest_mine_range;
+    int			i, j, owner, ind = GetInd[pl->id];
+    float		range, perim;
+    player		*p;
 
     sound_play_sensors(pl->pos.x, pl->pos.y, ECM_SOUND);
     for (i = 0; i < NumObjs; i++) {
@@ -1536,16 +1536,31 @@ void do_ecm(player *pl)
 	    continue;
 
 	/*
-	 * Objects owned by this player or this players team will not be
-	 * confused, configurable.  Notice that this means that if somebody
-	 * ecm's a missile back to you, you can't ecm it back again.
-	 * However, you can re-reprogram a mine.
+	 * Ignore mines owned by yourself which you are immune to,
+	 * or missiles owned by you which are after somebody else.
+	 *
+	 * Ignore any object not owned by you which are owned by
+	 * team members if team immunity is on.
 	 */
 	if (shot->id != -1) {
 	    owner = GetInd[shot->id];
-	    if (ind == owner || TEAM_IMMUNE(ind, owner))
+	    if (ind == owner) {
+		if (shot->type == OBJ_MINE) {
+		    if (BIT(shot->status, OWNERIMMUNE)) {
+			continue;
+		    }
+		}
+		if (shot->type == OBJ_SMART_SHOT) {
+		    if (shot->info != owner) {
+			continue;
+		    }
+		}
+	    }
+	    else if (TEAM_IMMUNE(ind, owner)) {
 		continue;
+	    }
 	}
+
 
 	switch (shot->type) {
 	case OBJ_SMART_SHOT:
@@ -1641,7 +1656,10 @@ void do_ecm(player *pl)
 	     * 50	2		50		75		15
 	     * 0	0		25		50		5
 	     */
+
+	    /* should this be FPS dependant: damage = 4.0f * FPS * range; ?  no, i think. */
 	    damage = 24.0f * range;
+
 	    if (p->cloaks <= 1) {
 		p->forceVisible += (int)damage;
 	    } else {
@@ -1661,7 +1679,7 @@ void do_ecm(player *pl)
 
 	    /* ECM damages sensitive equipment like lasers */
 	    if (p->lasers > 0) {
-		p->lasers = range * p->lasers / ECM_DISTANCE;
+		p->lasers = range * p->lasers;
 	    }
 
 	    if (p->robot_mode == RM_NOT_ROBOT || p->robot_mode == RM_OBJECT) {
@@ -2158,11 +2176,39 @@ void Tank_handle_detach(player *pl)
     Update_tanks(&(pl->fuel));
     /* Fork the current player */
     dummy               = Players[NumPlayers];
-    *dummy              = *pl;
+    /*
+     * MWAAH: this was ... naieve at least:
+     * *dummy              = *pl;
+     * Player structures contain pointers to dynamic memory...
+     */
+
+    Init_player(NumPlayers, NULL);
+    dummy->prevpos	= pl->prevpos;
+    dummy->pos		= pl->pos;
+    dummy->vel		= pl->vel;
+    dummy->acc		= pl->acc;
+    dummy->dir		= pl->dir;
+    dummy->turnspeed	= pl->turnspeed;
+    dummy->velocity	= pl->velocity;
+    dummy->float_dir	= pl->float_dir;
+    dummy->turnresistance = pl->turnresistance;
+    dummy->turnvel	= pl->turnvel;
+#ifdef TURN_FUEL
+    dummy->oldturnvel	= pl->oldturnvel;
+#endif
+    dummy->turnacc	= pl->turnacc;
+    dummy->power	= pl->power;
+
+    strcpy(dummy->name, pl->name);
     strcat(dummy->name, "'s tank");
+    strcpy(dummy->realname, pl->realname);
+    strcpy(dummy->hostname, pl->hostname);
+    dummy->home_base	= pl->home_base;
+    dummy->team		= pl->team;
+    dummy->pseudo_team	= pl->pseudo_team;
     dummy->robot_mode   = RM_OBJECT;
     dummy->mychar       = 'T';
-    dummy->score	-= 500;		/* It'll hurt to be hit by this */
+    dummy->score	= pl->score - 500; /* It'll hurt to be hit by this */
     updateScores	= true;
     dummy->count	= -1;		/* Don't commit suicide :) */
     dummy->conn		= NOT_CONNECTED;
@@ -2180,7 +2226,7 @@ void Tank_handle_detach(player *pl)
 
     /* Fuel is the one from choosen tank */
     dummy->fuel.sum     =
-    dummy->fuel.tank[0] = dummy->fuel.tank[ct];
+    dummy->fuel.tank[0] = pl->fuel.tank[ct];
     dummy->fuel.max     = TANK_CAP(ct);
     dummy->fuel.current = 0;
     dummy->fuel.num_tanks = 0;
@@ -2211,6 +2257,12 @@ void Tank_handle_detach(player *pl)
     dummy->used = DEF_USED;
     dummy->power *= TANK_THRUST_FACT;
 
+    /* Reset visibility. */
+    dummy->updateVisibility = 1;
+    for (i = 0; i <= NumPlayers; i++) {
+	dummy->visibility[i].lastChange = 0;
+	Players[i]->visibility[NumPlayers].lastChange = 0;
+    }
 
     /* Remember whose tank this is */
     dummy->robot_lock_id = pl->id;

@@ -25,8 +25,24 @@
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 3.27 1994/03/23 08:46:21 bert Exp $
+ * RCS:      $Id: socklib.c,v 3.31 1994/04/14 09:44:19 bert Exp $
  * Log:      $Log: socklib.c,v $
+ * Revision 3.31  1994/04/14  09:44:19  bert
+ * Commented out _res usage for Solaris.
+ *
+ * Revision 3.30  1994/04/13  15:17:52  bert
+ * Changed conditional compilation for SetSocketNonBlocking.
+ *
+ * Revision 3.29  1994/04/11  12:22:26  bert
+ * Added another (the fourth!) way to make a socket non-blocking.
+ *
+ * Revision 3.28  1994/04/10  13:20:38  bert
+ * Extended the way sockets are made non-blocking by trying three different
+ * possibilities depending upon which system include file constants are defined.
+ * Now fcntl(O_NDELAY), fcntl(FNDELAY) and ioctl(FIONBIO) are all tried until
+ * one of them succeeds.
+ * Improved GetLocalHostName for suns.
+ *
  * Revision 3.27  1994/03/23  08:46:21  bert
  * Fixed GetLocalHostName by adding a size parameter.
  *
@@ -470,7 +486,8 @@ static char sourceid[] =
 #include <setjmp.h>
 #include <errno.h>
 #if defined(__sun__)
-#include <fcntl.h>
+#include <arpa/nameser.h>
+#include <resolv.h>
 #endif
 
 #ifdef __cplusplus
@@ -688,6 +705,58 @@ int	fd;
 
     return (ntohs(addr.sin_port));
 } /* GetPortNum */
+
+
+/*
+ *******************************************************************************
+ *
+ *	GetSockAddr()
+ *
+ *******************************************************************************
+ * Description
+ *	Returns the address of a socket.
+ *
+ * Input Parameters
+ *	fd		- The socket descriptor.
+ *
+ * Output Parameters
+ *	None
+ *
+ * Return Value
+ *	The address of the socket as a string.
+ *	Note that this string is contained in a static area
+ *	and must be saved by the caller before the next call
+ *	to a socket function.
+ *
+ * Globals Referenced
+ *	Stacic memory in inet_ntoa() containing the string.
+ *
+ * External Calls
+ *	getsockname
+ *	inet_ntoa
+ *
+ * Called By
+ *	User applications
+ *
+ * Originally coded by Bert Gijsbers
+ */
+char * 
+#ifdef __STDC__
+GetSockAddr(int fd)
+#else
+GetSockAddr(fd)
+int	fd;
+#endif /* __STDC__ */
+{
+    int			len;
+    struct sockaddr_in	addr;
+
+    len = sizeof(struct sockaddr_in);
+    if (getsockname(fd, (struct sockaddr *)&addr, &len) < 0)
+	return (NULL);
+
+    return (inet_ntoa(addr.sin_addr));
+} /* GetSockAddr */
 
 
 /*
@@ -1120,26 +1189,81 @@ int	fd;
 int	flag;
 #endif /* __STDC__ */
 {
-#if (_SEQUENT_) || defined(__svr4__) || defined(SVR4)
-    return (fcntl(fd, F_SETFL, (flag != 0) ? O_NDELAY: 0 ));
-#else
-    int                       i;
+/*
+ * There are some problems on some particular systems (suns) with
+ * getting sockets to be non-blocking.  Just try all possible ways
+ * until one of them succeeds.  Please keep us informed by e-mail
+ * to xpilot@cs.uit.no.
+ */
+
+#ifndef USE_FCNTL_O_NONBLOCK
+# ifndef USE_FCNTL_O_NDELAY
+#  ifndef USE_FCNTL_FNDELAY
+#   ifndef USE_IOCTL_FIONBIO
+
+#    if defined(_SEQUENT_) || defined(__svr4__) || defined(SVR4)
+#     define USE_FCNTL_O_NDELAY
+#    elif defined(__sun__) && defined(FNDELAY)
+#     define USE_FCNTL_FNDELAY
+#    elif defined(FIONBIO)
+#     define USE_IOCTL_FIONBIO
+#    elif defined(FNDELAY)
+#     define USE_FCNTL_FNDELAY
+#    elif defined(O_NONBLOCK)
+#     define USE_FCNTL_O_NONBLOCK
+#    else
+#     define USE_FCNTL_O_NDELAY
+#    endif
+
+#    if 0
+#     if defined(FNDELAY) && defined(F_SETFL)
+#      define USE_FCNTL_FNDELAY
+#     endif
+#     if defined(O_NONBLOCK) && defined(F_SETFL)
+#      define USE_FCNTL_O_NONBLOCK
+#     endif
+#     if defined(FIONBIO)
+#      define USE_IOCTL_FIONBIO
+#     endif
+#     if defined(O_NDELAY) && defined(F_SETFL)
+#      define USE_FCNTL_O_NDELAY
+#     endif
+#    endif
+
+#   endif
+#  endif
+# endif
+#endif
+
+#ifdef USE_FCNTL_FNDELAY
+    if (fcntl(fd, F_SETFL, (flag != 0) ? FNDELAY : 0) != -1)
+	return 0;
+    fprintf(stderr, "fcntl FNDELAY failed in file \"%s\", line %d: %s\n",
+	    __FILE__, __LINE__, strerror(errno));
+#endif
  
-    i = ioctl(fd, FIONBIO, &flag);
-#if defined(__sun__)
-    if (i < 0) {
-	printf("Check out file src/socklib.c at line number %d", __LINE__);
-	/*
-	 * Some Suns have problems getting ioctl(FIONBIO) to work.
-	 * This is almost certain due to not having run fixincludes
-	 * correctly after installing GCC (need root permission for that).
-	 * Using the fcntl(O_NDELAY) above may work.  Please let
-	 * us know at xpilot@cs.uit.no if that works for you or not.
-	 */
-    }
+#ifdef USE_IOCTL_FIONBIO
+    if (ioctl(fd, FIONBIO, &flag) != -1)
+	return 0;
+    fprintf(stderr, "ioctl FIONBIO failed in file \"%s\", line %d: %s\n",
+	    __FILE__, __LINE__, strerror(errno));
 #endif
-    return i;
+ 
+#ifdef USE_FCNTL_O_NONBLOCK
+    if (fcntl(fd, F_SETFL, (flag != 0) ? O_NONBLOCK : 0) != -1)
+	return 0;
+    fprintf(stderr, "fcntl O_NONBLOCK failed in file \"%s\", line %d: %s\n",
+	    __FILE__, __LINE__, strerror(errno));
 #endif
+ 
+#ifdef USE_FCNTL_O_NDELAY
+    if (fcntl(fd, F_SETFL, (flag != 0) ? O_NDELAY : 0) != -1)
+	return 0;
+    fprintf(stderr, "fcntl O_NDELAY failed in file \"%s\", line %d: %s\n",
+	    __FILE__, __LINE__, strerror(errno));
+#endif
+ 
+    return (-1);
 } /* SetSocketNonBlocking */
 
 
@@ -2233,6 +2357,14 @@ void GetLocalHostName(name, size)
 	memcpy((void *)&a, he->h_addr_list[0], 4);
 	if ((he = gethostbyaddr((char *)&a, 4, AF_INET)) == NULL
 	    || strchr(he->h_name, '.') == NULL) {
+#if defined(__sun__) && !defined(__svr4__) && !defined(SVR4)
+	    /* bah.  play it dirty then, sun asks for it. */
+	    if (_res.defdname[0] != '\0') {
+		sprintf(name + strlen(name), "%s%s",
+			(_res.defdname[0] == '.') ? "" : ".",
+			_res.defdname);
+	    }
+#endif
 	    return;
 	}
     }

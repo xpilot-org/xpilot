@@ -1,4 +1,4 @@
-/* $Id: draw.h,v 3.19 1994/03/09 12:22:56 bert Exp $
+/* $Id: draw.h,v 3.20 1994/04/12 13:43:10 bjoerns Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -76,6 +76,8 @@ typedef struct {			/* Defines wire-obj, i.e. ship */
     int		num_points;		/* total points in object */
     int		pt1, pt2;		/* which two points are the back */
 } wireobj;
+
+typedef unsigned long	Pixel;
 
 extern wireobj *Default_ship(void);
 extern void Free_ship_shape(wireobj *w);

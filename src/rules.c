@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 3.26 1994/03/30 17:05:49 bert Exp $
+/* $Id: rules.c,v 3.27 1994/04/11 21:02:29 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -30,7 +30,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: rules.c,v 3.26 1994/03/30 17:05:49 bert Exp $";
+    "@(#)$Id: rules.c,v 3.27 1994/04/11 21:02:29 bert Exp $";
 #endif
 
 
@@ -88,6 +88,7 @@ void Set_initial_resources(void)
 	SET_BIT(DEF_HAVE, OBJ_TRACTOR_BEAM);
     if (initialAutopilots > 0)
 	SET_BIT(DEF_HAVE, OBJ_AUTOPILOT);
+    LIMIT(initialTanks, 0, MAX_TANKS);
 }
 
 void Set_world_rules(void)

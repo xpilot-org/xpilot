@@ -1,5 +1,5 @@
 #
-# Installation procedure for TkXpInterface-3.0.
+# Installation procedure for TkXpInterface-3.1.
 #
 # March 1994
 
@@ -8,7 +8,7 @@
 
        FONT  =  helvR14.bdf
 
-2) Edit the Makefile in the ./TkXpInterface-3.0 directory.
+2) Edit the Makefile in the ./TkXpInterface-3.1 directory.
    Specify where you want everything to go 
 
 3) type :

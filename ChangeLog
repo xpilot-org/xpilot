@@ -3,6 +3,86 @@
 ====                         Xpilot Change Log                             ====
 ===============================================================================
 
+This is a summary of changes of release 3.1.2 compared to release 3.1.1:
+
+Fixed bug for unitialised killer variable in player-hits-mine situations.
+
+Added improved security checks for owner-only commands based
+upon IP address.  Owners of a server now can only issue owner-only
+commands from the same host as the server is running on.  This is
+done, because we got reports from server owners complaining about
+users abusing the current simple scheme.  Homo homini lupus.
+
+The name of the server owner (the person who started the server) is no
+longer listed in status reports to improve security and privacy.
+
+Extended the way sockets are made non-blocking by trying three different
+possibilities depending upon which system include file constants are defined.
+Now fcntl(O_NDELAY), fcntl(FNDELAY) and ioctl(FIONBIO) are all tried until
+one of them succeeds.
+
+Fix for kicking players and broken connections.  This used to terminate
+the server.  Hopefully not anymore.
+
+Everything regarding X windows is now not used if the display is set to NO_X.
+
+Kicking players still terminated the server.  Now a real fix... ;/
+
+Revision of the timer stuff.  Cleaned up sony_news hack and made system
+calls restart on a SIGALRM signal by setting the flags to SA_RESTART.
+
+Fixed a missing installation of the alarm catcher.  This could have caused
+premature termination of the server if it couldn't resolve meta addresses.
+
+Fix for the -playerMinimumStartFuel server option.  Some old leftover code
+prevented this option from working correctly.
+
+There was a BIG bad bug in Tank_handle_detach().  It copied one player
+structure onto another thereby blurring the dynamic memory allocation.
+This is likely the cause of the cloak bugs which have been reported for
+a long time now.
+
+Initial tanks caused players to get too much fuel.
+
+The number of initial tanks is now properly range checked.
+
+Fix for players unpausing in limited lives mode.
+
+===============================================================================
+
+This is a summary of changes of release 3.1.1 compared to release 3.1.0:
+
+Fixed bug for audioServer which tested for address of array instead
+of testing for first byte of array.  Thanks to Shawn L. Baird (Scarrow).
+
+Fixed bugs for ERASE mode for erasing weapon modifiers and mine names.
+Reported by Jay Schmidgall.
+
+Fixed bug for modifier banks which allowed players to use clusters even
+if -allowClusters was False.  Thanks to Russ Glaeser.
+
+Added some missing X resources for keys.  Like keyRepair and keyToggleImplosion.
+Thanks to notification by Eric Matsui.
+
+Fixed bug for ECMs destroying lasers.  They always destroyed everything.
+Reported by Harvey Thompson.
+
+Fixed bug for ECMs affecting mines.  Reported by Harvey Thompson.
+
+Added a 'T' command to the character interface to set (or change) the team.
+This is handy in case a user finds out with the Status command that his
+current team is full (or contains only weak players ;).
+
+Applied patch from Patrick Kenny to make the number of missiles per pack
+a constant instead of an ordinary number.
+
+The directed message feature was extended to print where the message
+was directed to.  Partly based on a patch by Patrick Kenny.
+
+Bugfix patch for TkXpInterface from Yves-Henri BERNE and Ramdane FERHATI.
+
+===============================================================================
+
 This is a summary of changes of release 3.1.0 compared to release 3.0.7:
 
 This release features lots of first class new features by Harvey Thompson

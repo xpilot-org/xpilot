@@ -14,7 +14,15 @@
  *
  * This software is provided "as is" without any express or implied warranty.
  *
- * RCS:      $Header: /home/bert/xpilot/tromsoe/cvsroot/xpilot/src/socklib.h,v 3.9 1994/03/23 08:45:00 bert Exp $
+ * RCS:      $Header: /usr/local/tromsoe/cvsroot/xpilot/src/socklib.h,v 3.10 1994/04/10 13:21:24 bert Exp $
+ * Log:      $Log: socklib.h,v $
+ * Revision 3.10  1994/04/10  13:21:24  bert
+ * Extended the way sockets are made non-blocking by trying three different
+ * possibilities depending upon which system include file constants are defined.
+ * Now fcntl(O_NDELAY), fcntl(FNDELAY) and ioctl(FIONBIO) are all tried until
+ * one of them succeeds.
+ * Improved GetLocalHostName for suns.
+ *
  * Log:      $Log: socklib.h,v $
  * Revision 3.9  1994/03/23  08:45:00  bert
  * Fixed GetLocalHostName by adding a size parameter.
@@ -124,6 +132,7 @@ extern struct sockaddr_in
 extern void	SetTimeout(int, int);
 extern int	CreateServerSocket(int);
 extern int	GetPortNum(int);
+extern char	*GetSockAddr(int);
 extern int	GetPeerName(int, char *, int);
 extern int	CreateClientSocket(char *, int);
 extern int	SocketAccept(int);
@@ -153,6 +162,7 @@ extern void	GetLocalHostName(char *, unsigned);
 extern void	SetTimeout();
 extern int	CreateServerSocket();
 extern int	GetPortNum();
+extern char	*GetSockAddr();
 extern int	GetPeerName();
 extern int	CreateClientSocket();
 extern int	SocketAccept();

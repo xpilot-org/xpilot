@@ -1,4 +1,4 @@
-/* $Id: player.c,v 3.46 1994/03/30 19:48:09 bert Exp $
+/* $Id: player.c,v 3.48 1994/04/11 21:05:45 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -34,7 +34,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: player.c,v 3.46 1994/03/30 19:48:09 bert Exp $";
+    "@(#)$Id: player.c,v 3.48 1994/04/11 21:05:45 bert Exp $";
 #endif
 
 
@@ -190,7 +190,7 @@ void Init_player(int ind, char *shape)
 	pl->fuel.max += TANK_CAP(i);
 	pl->fuel.tank[i] = 0;
 	pl->emptymass += TANK_MASS;
-	Add_fuel(&pl->fuel, TANK_FUEL(pl->fuel.current));
+	/* Add_fuel(&pl->fuel, TANK_FUEL(pl->fuel.current)); */
     }
     pl->fuel.current = 0;
 
@@ -931,10 +931,7 @@ void Kill_player(int ind)
     minfuel		+= (rand() % (1 + minfuel) / 5);
     pl->fuel.sum	= MAX(pl->fuel.sum, minfuel);
     if (pl->fuel.sum > pl->fuel.max) pl->fuel.sum = pl->fuel.max;
-    if (pl->fuel.sum>pl->fuel.max) pl->fuel.sum = pl->fuel.max;
-    pl->fuel.tank[0]    =
-    pl->fuel.sum        = MAX(pl->fuel.sum,
-                              MIN_PLAYER_FUEL+(rand()%(int)MIN_PLAYER_FUEL)/5);
+    pl->fuel.tank[0]    = pl->fuel.sum;
     for (i = 1; i <= initialTanks; i++) {
 	pl->fuel.num_tanks++;
 	SET_BIT(pl->have, OBJ_TANK);
@@ -942,7 +939,7 @@ void Kill_player(int ind)
 	pl->fuel.max += TANK_CAP(i);
 	pl->fuel.tank[i] = 0;
 	pl->emptymass += TANK_MASS;
-	Add_fuel(&pl->fuel, TANK_FUEL(pl->fuel.current));
+	/* Add_fuel(&pl->fuel, TANK_FUEL(pl->fuel.current)); */
     }
     pl->fuel.current    = 0;
 

@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 3.41 1994/03/30 17:08:24 bert Exp $
+/* $Id: xpilot.c,v 3.42 1994/04/05 20:27:38 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -72,7 +72,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 3.41 1994/03/30 17:08:24 bert Exp $";
+    "@(#)$Id: xpilot.c,v 3.42 1994/04/05 20:27:38 bert Exp $";
 #endif
 
 #if defined(LINUX) || defined(VMS)
@@ -319,14 +319,14 @@ static bool Process_commands(sockbuf_t *ibuf)
 	    printf("Enter option: ");
 	    fflush(stdout);
 	    if (!gets(str) || (len = strlen(str)) == 0) {
-		printf("\n");
+		printf("Nothing changed.\n");
 		continue;
 	    }
 	    printf("Enter new value for %s: ", str);
 	    fflush(stdout);
 	    strcat(str, ":"); len++;
 	    if (!gets(&str[len]) || str[len] == '\0') {
-		printf("\n");
+		printf("Nothing changed.\n");
 		continue;
 	    }
 	    Packet_printf(ibuf, "%c%S", OPTION_TUNE_pack, str);
@@ -335,6 +335,25 @@ static bool Process_commands(sockbuf_t *ibuf)
 	case 'V':				/* View options. */
 	    Packet_printf(ibuf, "%c", OPTION_LIST_pack);
 	    break;
+
+	case 'T':				/* Set team. */
+	    printf("Enter team: ");
+	    fflush(stdout);
+	    if (!gets(str) || (len = strlen(str)) == 0) {
+		printf("Nothing changed.\n");
+	    }
+	    else {
+		int newteam;
+		if (sscanf(str, " %d", &newteam) != 1
+		    || newteam < 0 || newteam > 9) {
+		    printf("Invalid team specification: %s.\n", str);
+		}
+		else {
+		    team = newteam;
+		    printf("Team set to %d\n", team);
+		}
+	    }
+	    continue;
 
 	case 'S':				/* Report status. */
 	    Packet_printf(ibuf, "%c", REPORT_STATUS_pack);
@@ -386,6 +405,7 @@ static bool Process_commands(sockbuf_t *ibuf)
 		   "H/?  -   Help - this text.\n"
 		   "N    -   Next server, skip this one.\n"
 		   "S    -   list Status.\n"
+		   "T    -   set Team.\n"
 		   "Q    -   Quit.\n"
 		   "K    -   Kick a player.                (only owner)\n"
 		   "M    -   send a Message.               (only owner)\n"
@@ -754,11 +774,11 @@ int main(int argc, char *argv[])
     Sockbuf_cleanup(&sbuf);
     if (connected) {
 	extern int Join(char *server_addr, char *server_name, int port,
-			char *real, char *nick,
+			char *real, char *nick, int my_team,
 			char *display, unsigned version);
 
 	Join(server_addr, server_name, login_port,
-	     real_name, nick_name,
+	     real_name, nick_name, team,
 	     display, server_version);
     }
 

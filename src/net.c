@@ -1,4 +1,4 @@
-/* $Id: net.c,v 3.20 1994/03/21 09:03:42 bert Exp $
+/* $Id: net.c,v 3.21 1994/04/11 16:57:52 bert Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
  *
@@ -193,14 +193,15 @@ int Sockbuf_flush(sockbuf_t *sbuf)
 	else
 #endif
 	while ((len = send(sbuf->sock, sbuf->buf, sbuf->len, 0)) <= 0) {
-	    if (errno == EINTR) {
-		errno = 0;
-		continue;
-	    }
-	    if (errno == EWOULDBLOCK
+	    if (len == 0
+		|| errno == EWOULDBLOCK
 		|| errno == EAGAIN) {
 		Sockbuf_clear(sbuf);
 		return 0;
+	    }
+	    if (errno == EINTR) {
+		errno = 0;
+		continue;
 	    }
 #if 0
 	    if (errno == ECONNREFUSED) {
@@ -311,6 +312,9 @@ int Sockbuf_read(sockbuf_t *sbuf)
 	else
 #endif
 	while ((len = recv(sbuf->sock, sbuf->buf + sbuf->len, max, 0)) <= 0) {
+	    if (len == 0) {
+		return 0;
+	    }
 	    if (errno == EINTR) {
 		errno = 0;
 		continue;
@@ -344,6 +348,9 @@ int Sockbuf_read(sockbuf_t *sbuf)
     } else {
 	errno = 0;
 	while ((len = read(sbuf->sock, sbuf->buf + sbuf->len, max)) <= 0) {
+	    if (len == 0) {
+		return 0;
+	    }
 	    if (errno == EINTR) {
 		errno = 0;
 		continue;
