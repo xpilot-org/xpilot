@@ -1,4 +1,4 @@
-/* $Id: error.h,v 5.1 2001/05/27 11:55:44 bertg Exp $
+/* $Id: error.h,v 5.2 2001/05/27 17:15:04 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -28,19 +28,22 @@
  *
  * Modified by Bjoern Stabell <bjoern@xpilot.org>.
  * Dick Balaska <dick@xpilot.org> added the memory/leak checking.
+ * Bert Gijsbers <bert@xpilot.org> added warn, fatal, coredump.
  */
 
 #ifndef	ERROR_H
 #define	ERROR_H
 
 #ifndef _WINDOWS
-# if defined(__STDC__) && !defined(__sun__) || defined(__cplusplus)
+# if (defined(__STDC__) && !defined(__sun__) || defined(__cplusplus))
 #  include <stdarg.h>
+    extern void warn(const char *fmt, ...);
     extern void error(const char *fmt, ...);
     extern void fatal(const char *fmt, ...);
     extern void dumpcore(const char *fmt, ...);
 # else
 #  include <varargs.h>
+    extern void warn();
     extern void error();
     extern void fatal();
     extern void dumpcore();
@@ -48,7 +51,10 @@
 #endif
 
 #ifdef _WINDOWS
+    extern void warn();
     extern void error();
+    extern void fatal();
+    extern void dumpcore();
 # ifdef	_DEBUG
 #  define	Trace _Trace
 # else

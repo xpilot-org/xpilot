@@ -1,4 +1,4 @@
-/* $Id: error.c,v 5.4 2001/05/27 11:55:38 bertg Exp $
+/* $Id: error.c,v 5.5 2001/05/27 17:15:04 bertg Exp $
  *
  * Adapted from 'The UNIX Programming Environment' by Kernighan & Pike
  * and an example from the manualpage for vprintf by
@@ -36,12 +36,13 @@
 #undef HAVE_STDARG
 #undef HAVE_VARARG
 #ifndef _WINDOWS
-# if defined(__STDC__) && !defined(__sun__) || defined(__cplusplus)
+# if (defined(__STDC__) && !defined(__sun__) || defined(__cplusplus))
 #  define HAVE_STDARG 1
 # else
 #  define HAVE_VARARG 1
 # endif
 #endif
+
 
 char error_version[] = VERSION;
 
@@ -115,6 +116,27 @@ void error(const char *fmt, ...)
     va_end(ap);
 }
 
+void warn(const char *fmt, ...)
+{
+    int		len;
+    va_list	ap;
+
+    va_start(ap, fmt);
+
+    if (progname[0] != '\0') {
+	fprintf(stderr, "%s: ", progname);
+    }
+
+    vfprintf(stderr, fmt, ap);
+
+    len = strlen(fmt);
+    if (len == 0 || fmt[len - 1] != '\n') {
+	fprintf(stderr, "\n");
+    }
+
+    va_end(ap);
+}
+
 void fatal(const char *fmt, ...)
 {
     va_list	 ap;
@@ -181,6 +203,27 @@ va_dcl
 
     if (e > 0 && e < sys_nerr)
 	fprintf(stderr, " (%s)", sys_errlist[e]);
+
+    fprintf(stderr, "\n");
+
+    va_end(args);
+}
+
+void
+    warn(va_alist)
+va_dcl
+{
+    va_list	 args;
+    char	*fmt;
+
+
+    va_start(args);
+
+    if (progname[0] != '\0')
+	fprintf(stderr, "%s: ", progname);
+
+    fmt = va_arg(args, char *);
+    (void) vfprintf(stderr, fmt, args);
 
     fprintf(stderr, "\n");
 
@@ -262,6 +305,20 @@ static void Win_show_error(char *s)
 
 
 void error(const char *fmt, ...)
+{
+    va_list	ap;
+    char	s[512];
+
+    va_start(ap, fmt);
+
+    vsprintf(s, fmt, ap);
+
+    Win_show_error(s);
+
+    va_end(ap);
+}
+
+void warn(const char *fmt, ...)
 {
     va_list	ap;
     char	s[512];
