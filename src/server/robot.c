@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 5.8 2001/05/17 13:31:08 bertg Exp $
+/* $Id: robot.c,v 5.9 2001/05/19 09:35:36 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1070,7 +1070,7 @@ void Robot_update(void)
 
     if ((NumPlayers - NumPseudoPlayers < maxRobots
 	 || NumRobots < minRobots)
-	&& NumPlayers - NumPseudoPlayers - login_in_progress < World.NumBases
+	&& NumPlayers + login_in_progress - NumPseudoPlayers < World.NumBases
 	&& NumRobots < MAX_ROBOTS
 	&& !(BIT(World.rules->mode, TEAM_PLAY)
 	     && restrictRobots
@@ -1081,14 +1081,18 @@ void Robot_update(void)
 	    Robot_create();
 	    new_robot_delay = 0;
 	}
-    } else if ((NumPlayers - NumPseudoPlayers > World.NumBases
+    } else {
+	new_robot_delay = 0;
+	if ((NumPlayers - NumPseudoPlayers > World.NumBases
 		|| (NumPlayers - NumPseudoPlayers > maxRobots
 		    && NumRobots > minRobots))
 	       && NumRobots > 0) {
-	Robot_delete(-1, false);
+	    Robot_delete(-1, false);
+	}
     }
-    if (NumRobots <= 0)
+    if (NumRobots <= 0) {
 	return;
+    }
 
     for (i = 0; i < NumPlayers; i++) {
 	pl = Players[i];
@@ -1118,8 +1122,9 @@ void Robot_update(void)
 	    continue;
 	}
 
-	if (round_delay > 0)
+	if (round_delay > 0) {
 	    continue;
+	}
 
 	/*
 	 * Let the robot code control this robot.
