@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.20 1993/06/28 20:54:32 bjoerns Exp $
+/* $Id: xinit.c,v 3.21 1993/06/29 00:00:44 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -34,7 +34,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.20 1993/06/28 20:54:32 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.21 1993/06/29 00:00:44 bjoerns Exp $";
 #endif
 
 extern message_t	*Msg[];
@@ -939,17 +939,14 @@ void About(Window w)
 	XMapSubwindows(dpy, about_w);
     } else if (w == about_close_b) {
 	about_page = 0;
-	Expose_button_window(RED, about_b);
 	XUnmapSubwindows(dpy, about_w);
 	XUnmapWindow(dpy, about_w);
     } else if (w == about_next_b) {
-	Expose_button_window(RED, about_next_b);
 	about_page++;
 	if (about_page == NUM_ABOUT_PAGES)
 	    about_page = 0;
 	Expose_about_window();
     } else if (w == about_prev_b) {
-	Expose_button_window(RED, about_prev_b);
 	about_page--;
 	if (about_page == -1)
 	    about_page = NUM_ABOUT_PAGES-1;
@@ -964,7 +961,6 @@ void Help(Window w)
 	XMapWindow(dpy, help_w);
 	XMapSubwindows(dpy, help_w);
     } else if (w == help_close_b) {
-	Expose_button_window(RED, help_b);
 	XUnmapSubwindows(dpy, help_w);
 	XUnmapWindow(dpy, help_w);
     }
