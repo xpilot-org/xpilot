@@ -776,6 +776,30 @@ SOURCE=.\res\xpilot.rc2
 SOURCE=..\..\server\NT\res\xpilots.ico
 # End Source File
 # End Group
+# Begin Group "bindist"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=..\..\common\NT\bindist\makeDistribution
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\NT\bindist\README.txt.msub
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\NT\bindist\READMEbin.txt.msub
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\NT\bindist\ServerMOTD.txt.msub
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\NT\bindist\XPilot.nsi
+# End Source File
+# End Group
 # Begin Source File
 
 SOURCE=..\..\..\.cvsignore
