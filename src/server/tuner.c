@@ -1,4 +1,4 @@
-/* $Id: tuner.c,v 1.8 2001/11/28 22:34:33 kimiko Exp $
+/* $Id: tuner.c,v 1.9 2001/11/29 13:39:53 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -297,9 +297,10 @@ void tuner_racelaps(void)
 
 void tuner_allowalliances(void)
 {
-    if (BIT(World.rules->mode, TEAM_PLAY))
-	allowAlliances = 0;
-    if (!allowAlliances && NumAlliances > 0) {
+    if (BIT(World.rules->mode, TEAM_PLAY)) {
+	CLR_BIT(World.rules->mode, ALLIANCES);
+    }
+    if (!BIT(World.rules->mode, ALLIANCES) && NumAlliances > 0) {
 	int i;
 	for (i = NumAlliances - 1; i >= 0; i--) {
 	    Dissolve_alliance(Alliances[i]->id);

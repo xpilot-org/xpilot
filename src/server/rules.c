@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 5.11 2001/11/28 17:23:50 kimiko Exp $
+/* $Id: rules.c,v 5.12 2001/11/29 13:39:53 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -339,6 +339,7 @@ void Set_world_rules(void)
        | (limitedVisibility ? LIMITED_VISIBILITY : 0)
        | (limitedLives ? LIMITED_LIVES : 0)
        | (teamPlay ? TEAM_PLAY : 0)
+       | (allowAlliances ? ALLIANCES : 0)
        | (timing ? TIMING : 0)
        | (allowNukes ? ALLOW_NUKES : 0)
        | (allowClusters ? ALLOW_CLUSTERS : 0)
@@ -348,14 +349,19 @@ void Set_world_rules(void)
     rules.lives = worldLives;
     World.rules = &rules;
 
-    if (!BIT(World.rules->mode, PLAYER_KILLINGS))
+    if (BIT(World.rules->mode, TEAM_PLAY)) {
+	CLR_BIT(World.rules->mode, ALLIANCES);
+    }
+
+    if (!BIT(World.rules->mode, PLAYER_KILLINGS)) {
 	CLR_BIT(KILLING_SHOTS,
 		OBJ_SHOT|OBJ_CANNON_SHOT|OBJ_SMART_SHOT
 		|OBJ_TORPEDO|OBJ_HEAT_SHOT|OBJ_PULSE);
-    if (!BIT(World.rules->mode, PLAYER_SHIELDING))
+    }
+
+    if (!BIT(World.rules->mode, PLAYER_SHIELDING)) {
 	CLR_BIT(DEF_HAVE, HAS_SHIELD);
-    if (BIT(World.rules->mode, TEAM_PLAY))
-	allowAlliances = 0;
+    }
 
     DEF_USED &= DEF_HAVE;
 }

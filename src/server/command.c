@@ -1,4 +1,4 @@
-/* $Id: command.c,v 5.9 2001/11/29 13:15:10 bertg Exp $
+/* $Id: command.c,v 5.10 2001/11/29 13:39:53 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -442,7 +442,7 @@ static int Cmd_ally(char *arg, player *pl, int oper, char *msg)
     char	*command;
     int		result = CMD_RESULT_SUCCESS;
 
-    if (!allowAlliances) {
+    if (!BIT(World.rules->mode, ALLIANCES)) {
 	strlcpy(msg, "Alliances are not allowed.", sizeof(msg));
 	result = CMD_RESULT_ERROR;
     }
