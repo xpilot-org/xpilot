@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.22 1993/05/21 16:37:33 kenrsc Exp $
+/* $Id: draw.c,v 1.23 1993/05/21 16:43:08 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.22 1993/05/21 16:37:33 kenrsc Exp $";
+    "@(#)$Id: draw.c,v 1.23 1993/05/21 16:43:08 bjoerns Exp $";
 #endif
 
 
@@ -144,7 +144,7 @@ void Draw_objects()
 	}
 #endif
 	
-	if (!Players[i]->damaged) {
+	if (Players[i]->damaged == 0) {
 	    gcv.dash_offset = 0;
 	    Draw_HUD(j, i);
 	    Draw_world(j, i);

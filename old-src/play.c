@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.23 1993/05/10 12:33:54 kenrsc Exp $
+/* $Id: play.c,v 1.24 1993/05/21 16:43:12 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.23 1993/05/10 12:33:54 kenrsc Exp $";
+    "@(#)$Id: play.c,v 1.24 1993/05/21 16:43:12 bjoerns Exp $";
 #endif
 
 
@@ -666,8 +666,8 @@ void Delete_shot(int ind)
 	/* Shots related to a player. */
 
     case OBJ_NUKE:
-	Explode_object(shot->prevpos.x, shot->prevpos.y,0,RES,
-		       (shot->mass/MISSILE_MASS*30*NUKE_EXPLOSION_MULT));
+	Explode_object(shot->prevpos.x, shot->prevpos.y, 0, RES,
+		       shot->mass/MISSILE_MASS*30*NUKE_EXPLOSION_MULT);
 	break;
 
     case OBJ_HEAT_SHOT:
@@ -682,7 +682,7 @@ void Delete_shot(int ind)
 
 	/* Special items. */
     case OBJ_SMART_SHOT_PACK:
-	if(shot->life == 0 && shot->color != WHITE) {
+	if (shot->life == 0 && shot->color != WHITE) {
 	    shot->color = WHITE;
 	    shot->life	= FPS * WARN_TIME;
 	    return;
@@ -1035,8 +1035,8 @@ void Move_ball(int ind)
     			c = k * (1.0 - l0 / l)
 			    - a * ABS(ball->length - l) * (ball->length - l);
 
-    F.x = (pl->pos.x - ball->pos.x) * c;
-    F.y = (pl->pos.y - ball->pos.y) * c;
+    F.x = WRAP_DX(pl->pos.x - ball->pos.x) * c;
+    F.y = WRAP_DY(pl->pos.y - ball->pos.y) * c;
 
     pl->vel.x -= F.x/pl->mass;
     pl->vel.y -= F.y/pl->mass;
@@ -1067,10 +1067,10 @@ void Move_smart_shot(int ind)
         return;
     }
     
-   if (shot->type==OBJ_NUKE) {
-        if (shot->info++<NUKE_SPEED_TIME) {
-            shot->vel.x += NUKE_ACC*tcos(shot->dir);
-            shot->vel.y += NUKE_ACC*tsin(shot->dir);
+   if (shot->type == OBJ_NUKE) {
+        if (shot->info++ < NUKE_SPEED_TIME) {
+            shot->vel.x += NUKE_ACC * tcos(shot->dir);
+            shot->vel.y += NUKE_ACC * tsin(shot->dir);
         }
         return;
     }
