@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.14 2001/05/24 11:28:11 bertg Exp $
+/* $Id: update.c,v 5.15 2001/05/27 16:38:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -442,11 +442,6 @@ void Update_objects(void)
 	}
 
     /*
-     * Asteroids.
-     */
-    Asteroid_update();
-
-    /*
      * Let the fuel stations regenerate some fuel.
      */
     if (NumPlayers > 0) {
@@ -474,7 +469,7 @@ void Update_objects(void)
     /*
      * Update shots.
      */
-    for (i=0; i<NumObjs; i++) {
+    for (i = 0; i < NumObjs; i++) {
 	obj = Obj[i];
 
 	if (BIT(obj->type, OBJ_MINE))
@@ -488,15 +483,23 @@ void Update_objects(void)
 		Move_ball(i);
 	}
 
-	else if (BIT(obj->type, OBJ_WRECKAGE|OBJ_ASTEROID)) {
+	else if (BIT(obj->type, OBJ_WRECKAGE)) {
 	    wireobject *wireobj = WIRE_PTR(obj);
 	    wireobj->rotation =
 		(wireobj->rotation + (int) (wireobj->turnspeed * RES)) % RES;
 	}
 
 	update_object_speed(obj);
-	Move_object(i);
+
+	if (!BIT(obj->type, OBJ_ASTEROID)) {
+	    Move_object(obj);
+	}
     }
+
+    /*
+     * Asteroids.
+     */
+    Asteroid_update();
 
     /*
      * Update ECM blasts

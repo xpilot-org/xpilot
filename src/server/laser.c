@@ -1,4 +1,4 @@
-/* $Id: laser.c,v 5.4 2001/05/24 11:26:27 bertg Exp $
+/* $Id: laser.c,v 5.5 2001/05/27 16:38:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -565,7 +565,7 @@ void Laser_pulse_collision(void)
 	    /* changed from = x - obj->pos.x to make lasers disappear
 	       less frequently when wrapping. There's still a small
 	       chance of it happening though. */
-	    Move_object(objnum);
+	    Move_object(obj);
 	    if (obj->life == 0) {
 		break;
 	    }

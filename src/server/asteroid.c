@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 5.7 2001/05/27 15:55:46 bertg Exp $
+/* $Id: asteroid.c,v 5.8 2001/05/27 16:38:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -284,7 +284,7 @@ static void Make_asteroid(DFLOAT x, DFLOAT y,
  * Tries to place a new asteroid on the map.
  * Calls Make_asteroid() to actually create the new asteroid
  */
-void Place_asteroid(void)
+static void Place_asteroid(void)
 {
     int		place_count;
     int		px = 0, py = 0;
@@ -338,8 +338,23 @@ void Place_asteroid(void)
 }
 
 
+static void Asteroid_move(wireobject *wireobj)
+{
+    Move_object((object *) wireobj);
+}
+
+
+static void Asteroid_rotate(wireobject *wireobj)
+{
+    wireobj->rotation =
+	(wireobj->rotation + (int) (wireobj->turnspeed * RES)) % RES;
+}
+
+
 /*
-** Called once each frame update to generate new asteroids.
+** Called once each frame update to update everything
+** related to asteroids including creation, destruction,
+** rotation and movement.
 */
 void Asteroid_update(void)
 {
@@ -348,41 +363,61 @@ void Asteroid_update(void)
     list_iter_t	iter;
     wireobject	*asteroid;
 
+    list = Asteroid_get_list();
+    if (list) {
+	/* if there are more asteroids than are wanted, mark
+	 * all asteroids to be removed (by Delete_shot()),
+	 * until enough of size 1 have been removed
+	 * (only breaking of size 1 actually lowers the
+	 * total number of asteroids)
+	 * one iteration may not remove enough asteroids
+	 * the rest are left until the next frame then
+	 * */
+	num = World.asteroids.num;
+	if (num > World.asteroids.max) {
+	    for (iter = List_begin(list);
+		 iter != List_end(list);
+		 LI_FORWARD(iter)) {
+		asteroid = (wireobject *) LI_DATA(iter);
+		if (asteroid->life > 0) {
+		    asteroid->life = 0;
+		    if (asteroid->size == 1) {
+			num--;
+		    }
+		}
+		if (num <= World.asteroids.max) {
+		    break;
+		}
+	    }
+	}
+
+	/* rotate asteroids */
+	for (iter = List_begin(list);
+	     iter != List_end(list);
+	     LI_FORWARD(iter)) {
+	    asteroid = (wireobject *) LI_DATA(iter);
+	    if (asteroid->life > 0) {
+		Asteroid_rotate(asteroid);
+	    }
+	}
+
+	/* move asteroids */
+	for (iter = List_begin(list);
+	     iter != List_end(list);
+	     LI_FORWARD(iter)) {
+	    asteroid = (wireobject *) LI_DATA(iter);
+	    if (asteroid->life > 0) {
+		Asteroid_move(asteroid);
+	    }
+	}
+    }
+
     /* place new asteroid if room left */
     if (World.asteroids.chance > 0) {
 	int incr = (1 << (ASTEROID_MAX_SIZE - 1));
 	if (World.asteroids.num + incr < World.asteroids.max) {
 	    if ((rfrac() * World.asteroids.chance) < 1.0f) {
 		Place_asteroid();
-	    }
-	}
-    }
-    /* if there are more asteroids than are wanted, mark
-     * all asteroids to be removed (by Delete_shot()),
-     * until enough of size 1 have been removed
-     * (only breaking of size 1 actually lowers the
-     * total number of asteroids)
-     * one iteration may not remove enough asteroids
-     * the rest are left until the next frame then
-     * */
-    num = World.asteroids.num;
-    if (num > World.asteroids.max) {
-	list = Asteroid_get_list();
-	if (!list) {
-	    return;
-	}
-	for (iter = List_begin(list);
-	     iter != List_end(list);
-	     LI_FORWARD(iter)) {
-	    asteroid = (wireobject *) LI_DATA(iter);
-	    if (asteroid->life > 0) {
-		asteroid->life = 0;
-		if (asteroid->size == 1) {
-		    num--;
-		}
-	    }
-	    if (num <= World.asteroids.max) {
-		break;
 	    }
 	}
     }

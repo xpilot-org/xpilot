@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.11 2001/05/27 15:56:05 bertg Exp $
+/* $Id: walls.c,v 5.12 2001/05/27 16:38:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1889,9 +1889,8 @@ static void Object_crash(move_state_t *ms)
     }
 }
 
-void Move_object(int ind)
+void Move_object(object *obj)
 {
-    object		*obj = Obj[ind];
     int			nothing_done = 0;
     int			dist;
     move_info_t		mi;
