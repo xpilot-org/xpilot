@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.27 2001/06/24 18:59:33 bertg Exp $
+/* $Id: cmdline.c,v 5.28 2001/06/24 20:12:05 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2983,7 +2983,7 @@ static option_desc options[] = {
         "If specified on the command line, on many systems other\n"
 	"users will be able to see the password.  Therefore, using\n"
 	"the password file instead is recommended.",
-	OPT_COMMAND | OPT_PASSWORD
+	OPT_COMMAND | OPT_DEFAULTS | OPT_PASSWORD
     },
     {
 	"clientPortStart",
