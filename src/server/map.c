@@ -1,4 +1,4 @@
-/* $Id: map.c,v 5.8 2001/05/27 09:29:58 bertg Exp $
+/* $Id: map.c,v 5.9 2001/05/27 09:31:14 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -261,7 +261,8 @@ bool Grok_map(void)
     if (mapWidth <= 0 || mapWidth > MAX_MAP_SIZE ||
 	mapHeight <= 0 || mapHeight > MAX_MAP_SIZE) {
 	errno = 0;
-	error("mapWidth or mapHeight exceeds map size limit %d", MAX_MAP_SIZE);
+	error("mapWidth or mapHeight exceeds map size limit [1, %d]",
+		MAX_MAP_SIZE);
 	free(mapData);
 	mapData = NULL;
     } else {
