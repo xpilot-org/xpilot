@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.39 2001/11/28 17:23:49 kimiko Exp $
+/* $Id: cmdline.c,v 5.40 2001/11/28 22:34:33 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1195,7 +1195,7 @@ static option_desc options[] = {
 	"no",
 	&announceAlliances,
 	valBool,
-	tuner_dummy,
+	tuner_announcealliances,
 	"Are changes in alliances made public?\n"
 	"If this option is on, changes in alliances are sent to all players\n"
 	"and all alliances are shown in the score list. Invitations for\n"

@@ -1,4 +1,4 @@
-/* $Id: tuner.c,v 1.7 2001/11/28 17:23:50 kimiko Exp $
+/* $Id: tuner.c,v 1.8 2001/11/28 22:34:33 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -305,4 +305,9 @@ void tuner_allowalliances(void)
 	    Dissolve_alliance(Alliances[i]->id);
 	}
     }
+}
+
+void tuner_announcealliances(void)
+{
+    updateScores = true;
 }
