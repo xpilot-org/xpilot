@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.5 1993/06/16 01:26:41 bjoerns Exp $
+/* $Id: default.c,v 3.6 1993/06/17 15:25:52 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,7 +21,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.5 1993/06/16 01:26:41 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.6 1993/06/17 15:25:52 bjoerns Exp $";
 #endif
 
 /*
@@ -359,7 +359,7 @@ void Get_defaults(client_t *pl)
 
 	    if ((ks = XStringToKeysym(str)) == NoSymbol) {
 		printf("%s is not a valid keysym.\n", str);
-		break;
+		continue;
 	    }
 
 	    for (j = 0; j < MAX_KEY_DEFS; j++)
