@@ -1,4 +1,4 @@
-/* $Id: score.c,v 5.1 2001/05/19 10:11:58 bertg Exp $
+/* $Id: score.c,v 5.2 2001/06/03 17:28:37 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -40,6 +40,9 @@
 #include "proto.h"
 #include "score.h"
 #include "netserver.h"
+
+
+char score_version[] = VERSION;
 
 
 void SCORE(int ind, int points, int x, int y, const char *msg)

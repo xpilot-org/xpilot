@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 5.1 2001/05/28 00:16:42 dik Exp $
+/* $Id: parser.c,v 5.2 2001/06/03 17:28:18 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -21,7 +21,7 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
-/* Options parsing code contributed by Ted Lemon <mellon@ncd.com> */
+/* Original options parsing code contributed by Ted Lemon <mellon@ncd.com> */
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -43,6 +43,9 @@
 #include "portability.h"
 #include "checknames.h"
 #include "commonproto.h"
+
+
+char parser_version[] = VERSION;
 
 
 /*

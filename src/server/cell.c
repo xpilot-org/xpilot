@@ -1,4 +1,4 @@
-/* $Id: cell.c,v 5.0 2001/05/27 20:29:01 dik Exp $
+/* $Id: cell.c,v 5.1 2001/06/03 17:28:04 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -41,6 +41,9 @@
 #include "proto.h"
 #include "error.h"
 #include "object.h"
+
+
+char cell_version[] = VERSION;
 
 
 /* we only search for objects which are at most 28 blocks away. */

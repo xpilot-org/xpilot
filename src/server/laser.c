@@ -1,4 +1,4 @@
-/* $Id: laser.c,v 5.5 2001/05/27 16:38:19 bertg Exp $
+/* $Id: laser.c,v 5.6 2001/06/03 17:28:09 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -47,6 +47,9 @@
 #include "portability.h"
 #include "objpos.h"
 #include "asteroid.h"
+
+
+char laser_version[] = VERSION;
 
 
 /*

@@ -1,4 +1,4 @@
-/* $Id: wildmap.c,v 5.6 2001/06/02 21:03:38 bertg Exp $
+/* $Id: wildmap.c,v 5.7 2001/06/03 17:28:50 bertg Exp $
  *
  * Wildmap, a random map generator for XPilot.  Copyright (C) 1993-2001 by
  *
@@ -1336,9 +1336,14 @@ static int wildmain(int argc, char **argv)
 
 #define SERVER
 #undef NELEM
+#include "version.h"
 #include "const.h"
 #include "object.h"
 #include "proto.h"
+
+
+char wildmap_version[] = VERSION;
+
 
 int Wildmap(
 	int width,

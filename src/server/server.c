@@ -1,4 +1,4 @@
-/* $Id: server.c,v 5.11 2001/06/03 17:21:59 bertg Exp $
+/* $Id: server.c,v 5.12 2001/06/03 17:28:44 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -739,6 +739,7 @@ void Game_Over(void)
  */
 extern char asteroid_version[];
 extern char cannon_version[];
+extern char cell_version[];
 extern char checknames_version[];
 extern char cmdline_version[];
 extern char collision_version[];
@@ -751,6 +752,7 @@ extern char fileparser_version[];
 extern char frame_version[];
 extern char id_version[];
 extern char item_version[];
+extern char laser_version[];
 extern char map_version[];
 extern char math_version[];
 extern char metaserver_version[];
@@ -758,13 +760,16 @@ extern char net_version[];
 extern char netserver_version[];
 extern char objpos_version[];
 extern char option_version[];
+extern char parser_version[];
 extern char play_version[];
 extern char player_version[];
 extern char portability_version[];
 extern char robot_version[];
+extern char robotdef_version[];
 extern char rules_version[];
 extern char saudio_version[];
 extern char sched_version[];
+extern char score_version[];
 extern char server_version[];
 extern char ship_version[];
 extern char shipshape_version[];
@@ -772,6 +777,7 @@ extern char shot_version[];
 extern char socklib_version[];
 extern char update_version[];
 extern char walls_version[];
+extern char wildmap_version[];
 
 static void Check_server_versions(void)
 {
@@ -781,6 +787,7 @@ static void Check_server_versions(void)
     } file_versions[] = {
 	{ "asteroid", asteroid_version },
 	{ "cannon", cannon_version },
+	{ "cell", cell_version },
 	{ "checknames", checknames_version },
 	{ "cmdline", cmdline_version },
 	{ "collision", collision_version },
@@ -793,6 +800,7 @@ static void Check_server_versions(void)
 	{ "frame", frame_version },
 	{ "id", id_version },
 	{ "item", item_version },
+	{ "laser", laser_version },
 	{ "map", map_version },
 	{ "math", math_version },
 	{ "metaserver", metaserver_version },
@@ -800,13 +808,16 @@ static void Check_server_versions(void)
 	{ "netserver", netserver_version },
 	{ "objpos", objpos_version },
 	{ "option", option_version },
+	{ "parser", parser_version },
 	{ "play", play_version },
 	{ "player", player_version },
 	{ "portability", portability_version },
 	{ "robot", robot_version },
+	{ "robotdef", robotdef_version },
 	{ "rules", rules_version },
 	{ "saudio", saudio_version },
 	{ "sched", sched_version },
+	{ "score", score_version },
 	{ "server", server_version },
 	{ "ship", ship_version },
 	{ "shipshape", shipshape_version },
@@ -814,6 +825,7 @@ static void Check_server_versions(void)
 	{ "socklib", socklib_version },
 	{ "update", update_version },
 	{ "walls", walls_version },
+	{ "wildmap", wildmap_version },
     };
     int			i;
     int			oops = 0;
