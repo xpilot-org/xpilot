@@ -5,6 +5,19 @@
 
 This is a summary of changes of release 4.5.0 compared to release 4.4.2.
 
+Guido Koopman submitted a patch which changes the way fuel drain from
+shot hits is calculated:
+    Revived the old idea (originally from Bob Glickstein) to vary fuel
+    drain from shot hits according to their kinetic energy. This was
+    disabled in v4.0.0 because it made cluster debris either too
+    powerful (N) or too weak (V). This patch compensates for that
+    effect by changing the mass of each cluster shot so that its
+    kinetic energy remains the same.
+    Since this is actually more realistic than not varying shot damage,
+    the option that turns this feature off
+    (shotHitFuelDrainUsesKineticEnergy), will be removed in a future
+    version about March 2002.
+
 Jarno van der Kolk submitted a fix for the server under NT:
     When using the "Choose Map"-button in the WinServer the "current path"
     is altered.
@@ -1543,6 +1556,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.41 2001/10/19 17:52:56 bertg Exp $
+==== $Id: ChangeLog,v 5.42 2001/11/12 22:11:13 gkoopman Exp $
 ===============================================================================
 
