@@ -1,4 +1,4 @@
-/* $Id: strdup.c,v 5.1 2001/05/07 15:23:28 bertg Exp $
+/* $Id: strdup.c,v 5.2 2001/05/27 12:25:22 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -36,6 +36,18 @@ char *xp_strdup(const char *old_string)
     new_string = (char *)malloc(string_length + 1);
     if (new_string) {
 	memcpy(new_string, old_string, string_length + 1);
+    }
+
+    return new_string;
+}
+
+char *xp_safe_strdup(const char *old_string)
+{
+    char	*new_string;
+
+    new_string = xp_strdup(old_string);
+    if (new_string == NULL) {
+	fatal("Not enough memory.");
     }
 
     return new_string;

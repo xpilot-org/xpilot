@@ -1,4 +1,4 @@
-/* $Id: commonproto.h,v 5.3 2001/05/07 19:44:11 bertg Exp $
+/* $Id: commonproto.h,v 5.4 2001/05/27 12:25:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -30,15 +30,18 @@
 #include "types.h"
 #endif
 
+/* randommt.c */
 extern void seedMT(unsigned int seed);
 extern unsigned int reloadMT(void);
 extern unsigned int randomMT(void);
 
+/* math.c */
 extern DFLOAT rfrac(void);
-
 extern int mod(int x, int y);
 
+/* strdup.c */
 extern char *xp_strdup(const char *);
+extern char *xp_safe_strdup(const char *old_string);
 
 /* default.c */
 unsigned String_hash(const char *s);
