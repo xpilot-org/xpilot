@@ -115,6 +115,10 @@ the map file or the xpilots defaults file.  They are all expanded.
 This opens up powerful possibilities to predefine groups of settings
 which can be activated on the command line with only limited typing.
 
+Paul Alexander Drees submitted code to detect when shots are near mines.
+A new server option -mineShotDetonateDistance determines if these
+shots will detonate a mine or not.
+
 ===============================================================================
 
 This is a summary of changes of release 4.4.2 compared to release 4.4.1.
@@ -1623,6 +1627,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.49 2001/11/30 12:31:41 bertg Exp $
+==== $Id: ChangeLog,v 5.50 2001/12/10 20:58:31 bertg Exp $
 ===============================================================================
 
