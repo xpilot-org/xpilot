@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.22 1993/08/19 07:35:23 kenrsc Exp $
+/* $Id: server.c,v 3.23 1993/08/20 23:13:30 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -44,7 +44,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.22 1993/08/19 07:35:23 kenrsc Exp $";
+    "@(#)$Id: server.c,v 3.23 1993/08/20 23:13:30 kenrsc Exp $";
 #endif
 
 
@@ -198,7 +198,10 @@ int main(int argc, char *argv[])
 void Send_meta_server(void)
 {
     char 	string[MAX_STR_LEN];
+    char 	status[MAX_STR_LEN];
     int		i;
+
+    Server_info(status, sizeof(status));
 
     sprintf(string,
 	    "add server %s\n"
@@ -228,6 +231,13 @@ void Send_meta_server(void)
 	if (i != NumPlayers-1)
 	    strcat(string,",");
     }
+
+    strcat(string,"\nadd status ");
+    if (strlen(string) + strlen(status) >= sizeof(string)) {
+	/* Prevent string overflow */
+	strcpy(&status[sizeof(string) - (strlen(string) + 2)], "\n");
+    }
+    strcat(string, status);
 
     DgramSend(Socket, META_HOST, META_PORT, string, strlen(string)+1);
 }
