@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.44 2001/11/30 20:57:17 bertg Exp $
+/* $Id: cmdline.c,v 5.45 2001/12/10 19:13:07 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -167,6 +167,7 @@ int		mineLife;		/* lifetime of mines */
 DFLOAT		minMineSpeed;		/* minimum speed of mines */
 int		missileLife;		/* lifetime of missiles */
 int		baseMineRange;		/* Distance from base mines may be used */
+int		mineShotDetonateDistance; /* When does a shot trigger a mine? */
 
 DFLOAT		shotKillScoreMult;
 DFLOAT		torpedoKillScoreMult;
@@ -2019,6 +2020,17 @@ static option_desc options[] = {
 	valInt,
 	tuner_dummy,
 	"Range within which mines/bombs are not allowed.\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"mineShotDetonateDistance",
+	"mineShotDetonateDistance",
+	"0",
+	&mineShotDetonateDistance,
+	valInt,
+	tuner_dummy,
+	"How close must a shot be to detonate a mine?\n"
+	"Set this to 0 to turn it off.",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {

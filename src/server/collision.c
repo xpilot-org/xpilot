@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.49 2001/12/07 12:07:39 bertg Exp $
+/* $Id: collision.c,v 5.50 2001/12/10 19:13:09 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -231,6 +231,7 @@ static void PlayerCollision(void);
 static void PlayerObjectCollision(int ind);
 static void AsteroidCollision(void);
 static void BallCollision(void);
+static void MineCollision(void);
 static void Player_collides_with_ball(int ind, object *obj, int radius);
 static void Player_collides_with_item(int ind, object *obj);
 static void Player_collides_with_mine(int ind, object *obj);
@@ -244,6 +245,7 @@ static void Player_pass_checkpoint(int ind);
 void Check_collision(void)
 {
     BallCollision();
+    MineCollision();
 
     if (round_delay == 0) {
 	PlayerCollision();
@@ -1685,6 +1687,68 @@ static void BallCollision(void)
 		obj->life = 0;
 		break;
 	    }
+	}
+    }
+}
+
+
+/* do mine - object collisions */
+static void MineCollision(void)
+{
+    int		i, j, obj_count;
+    object	**obj_list;
+    object	*obj;
+    mineobject	*mine;
+    int		collide_object_types;
+    
+    if (!mineShotDetonateDistance)
+	return;
+
+    /*
+     * These object types ignored;
+     * some are handled by other code,
+     * some don't interact.
+     */
+    collide_object_types = OBJ_SHOT |
+			   OBJ_TORPEDO |
+			   OBJ_SMART_SHOT |
+			   OBJ_HEAT_SHOT |
+			   OBJ_CANNON_SHOT;
+
+    for (i = 0; i < NumObjs; i++) {
+	mine = MINE_IND(i);
+
+	/* ignore if: */
+	if (mine->type != OBJ_MINE ||	/* not a mine */
+	    mine->life <= 0) {		/* dying mine */
+	    continue;
+	}
+	
+	Cell_get_objects(OBJ_X_IN_BLOCKS(mine), OBJ_Y_IN_BLOCKS(mine),
+			 4, 300,
+			 &obj_list, &obj_count);
+
+	for (j = 0; j < obj_count; j++) {
+	    obj = obj_list[j];
+
+	    if (!BIT(obj->type, collide_object_types))
+		continue;
+
+	    if (obj->life <= 0)
+		continue;
+
+	    if (!in_range_acd(mine->prevpos.x, mine->prevpos.y,
+			      mine->pos.x, mine->pos.y,
+			      obj->prevpos.x, obj->prevpos.y,
+			      obj->pos.x, obj->pos.y,
+			      mineShotDetonateDistance + obj->pl_radius)) {
+		continue;
+	    }
+
+	    /* bang! */
+	    obj->life = 0;
+	    mine->life = 0;
+	    break;
 	}
     }
 }
