@@ -1,4 +1,4 @@
-/* $Id: config.c,v 5.3 2001/05/08 11:35:29 bertg Exp $
+/* $Id: config.c,v 5.4 2001/05/08 20:41:22 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -172,16 +172,16 @@ char *Conf_default_map(void)
 
 char *Conf_servermotdfile(void)
 {
-    static char *conf = NULL;
+    static char conf[] = SERVERMOTDFILE;
+    static char env[] = "XPILOTSERVERMOTD";
+    char *filename;
 
-#define XPILOTSERVERMOTD       "XPILOTSERVERMOTD"
-    if (!conf) {
-       conf = getenv(XPILOTSERVERMOTD) ?
-           getenv(XPILOTSERVERMOTD)
-           : SERVERMOTDFILE;
+    filename = getenv(env);
+    if (filename == NULL) {
+	filename = conf;
     }
 
-    return conf;
+    return filename;
 }
 
 char *Conf_localmotdfile(void)
