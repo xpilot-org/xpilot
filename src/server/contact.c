@@ -1,4 +1,4 @@
-/* $Id: contact.c,v 5.5 2001/05/26 22:29:57 bertg Exp $
+/* $Id: contact.c,v 5.6 2001/06/10 17:36:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -138,7 +138,7 @@ static int Kick_robot_players(int team)
     if (team == TEAM_NOT_SET) {
 	if (BIT(World.rules->mode, TEAM_PLAY) && reserveRobotTeam) {
 	    /* kick robot with lowest score from any team but robotTeam */
-	    int low_score = LONG_MAX;
+	    int low_score = INT_MAX;
 	    int low_i = -1;
 	    int i;
 	    for (i = 0; i < NumPlayers; i++) {
@@ -162,7 +162,7 @@ static int Kick_robot_players(int team)
     } else {
 	if (World.teams[team].NumRobots > 0) {
 	    /* kick robot with lowest score from this team */
-	    int low_score = LONG_MAX;
+	    int low_score = INT_MAX;
 	    int low_i = -1;
 	    int i;
 	    for (i = 0; i < NumPlayers; i++) {

@@ -1,4 +1,4 @@
-/* $Id: guiobjects.c,v 5.10 2001/06/02 21:00:40 bertg Exp $
+/* $Id: guiobjects.c,v 5.11 2001/06/10 17:36:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -193,7 +193,7 @@ void Gui_paint_mine(int x, int y, int teammine, char *name)
 	    { 0, -2 }
 	};
 
-    #ifdef WINDOWSCALING
+#    ifdef WINDOWSCALING
 	if (lastScaleFactor != scaleFactor) {
 	    int			i;
 	    lastScaleFactor = scaleFactor;
@@ -202,12 +202,12 @@ void Gui_paint_mine(int x, int y, int teammine, char *name)
 		mine_points[i].y = WINSCALE(world_mine_points[i].y);
 	    }
 	}
-    #else
+#    else
 	if (!lastScaleFactor) {
 	    lastScaleFactor = 1;
 	    memcpy(mine_points, world_mine_points, sizeof(world_mine_points));
 	}
-    #endif
+#    endif
 
 	x = X(x);
 	y = Y(y);

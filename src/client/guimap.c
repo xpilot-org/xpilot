@@ -1,4 +1,4 @@
-/* $Id: guimap.c,v 5.4 2001/06/02 21:00:35 bertg Exp $
+/* $Id: guimap.c,v 5.5 2001/06/10 17:36:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -971,7 +971,7 @@ void Gui_paint_setup_worm(int x, int y, int wormDrawCount)
 	    { 10, 0, 10 },
 	    { 10, 5, 10 }
 	};
-    #define _O	wormOffset[wormDrawCount]
+#define _O	wormOffset[wormDrawCount]
 
 	SET_FG(colors[RED].pixel);
 	Arc_add(RED, 

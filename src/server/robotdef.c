@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.17 2001/06/03 17:28:31 bertg Exp $
+/* $Id: robotdef.c,v 5.18 2001/06/10 17:36:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1585,8 +1585,8 @@ static bool Ball_handler(int ind)
 		closest_t = -1,
 		closest_nt = -1,
 		dist,
-		closest_t_dist = LONG_MAX,
-		closest_nt_dist = LONG_MAX,
+		closest_t_dist = INT_MAX,
+		closest_nt_dist = INT_MAX,
 		bdir,
 		tdir;
     bool	clear_path = true;
@@ -1620,7 +1620,7 @@ static bool Ball_handler(int ind)
     }
     if (BIT(pl->have, HAS_BALL) || pl->ball) {
 	ballobject *ball = NULL;
-	int dist_np = LONG_MAX;
+	int dist_np = INT_MAX;
 	int xdist, ydist;
 	int dx, dy;
 	if (pl->ball) {
