@@ -13,6 +13,8 @@
 	f			Rightwards cannon
 	c			Downwards cannon
 
+	*			Treasure
+
 	_			Neutral base
 	0..9			Base belonging to team n
 	*			Treasure (belongs to team with closest base)

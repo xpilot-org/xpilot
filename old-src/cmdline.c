@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 1.14 1993/04/18 03:48:29 bjoerns Exp $
+/* $Id: cmdline.c,v 1.15 1993/04/18 14:53:17 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 1.14 1993/04/18 03:48:29 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 1.15 1993/04/18 14:53:17 kenrsc Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -253,7 +253,7 @@ void Parser(int argc, char *argv[])
 	    }
 	    continue;
 	}
-	error("Unkown option \"%s\".\n", argv[i]);
+	error("Unknown option \"%s\".\n", argv[i]);
     }
     
     if (!(fname = getOption("mapData"))) {

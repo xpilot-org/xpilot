@@ -1,4 +1,4 @@
-/* $Id: option.c,v 1.4 1993/04/18 03:48:40 bjoerns Exp $
+/* $Id: option.c,v 1.5 1993/04/18 14:53:19 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -546,3 +546,7 @@ void parseOptions(void)
 	    }
 	}
 }
+
+
+
+

@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 1.13 1993/04/14 16:50:06 bjoerns Exp $
+/* $Id: robot.c,v 1.14 1993/04/18 14:53:20 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -732,6 +732,9 @@ static bool Check_robot_target(int ind,
 
     dx = item_x - pl->pos.x, dx = WRAP_DX(dx);
     dy = item_y - pl->pos.y, dy = WRAP_DY(dy);
+
+    if (dx < 0 || dy < 0) 
+	return false;
 
     item_dist = LENGTH(dy, dx);
 

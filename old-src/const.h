@@ -1,4 +1,4 @@
-/* $Id: const.h,v 1.8 1993/04/14 16:49:55 bjoerns Exp $
+/* $Id: const.h,v 1.9 1993/04/18 14:53:18 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -12,6 +12,7 @@
 #define	LIMITS_H
 
 #include <limits.h>
+#include <math.h>
 
 /*
  * FLT_MAX and RAND_MAX is ANSI C standard, but some systems (BSD) use
@@ -52,7 +53,7 @@
 #define MAX(x, y)		( (x)>(y) ? (x) : (y) )
 #endif
 #define sqr(x)			( (x)*(x) )
-#define LENGTH(x, y)		( sqrt(sqr(x) + sqr(y)) )
+#define LENGTH(x, y)		( sqrt( (double) sqr(x) + sqr(y)) )
 #define LIMIT(val, lo, hi)	( val = val>hi ? hi : (val<lo ? lo : val) )
 
 /*
