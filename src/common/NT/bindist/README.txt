@@ -1,4 +1,4 @@
-This is the README for XPilot.exe and XPilotServer.exe  4.5.0alpha2-NT13.
+This is the README for XPilot.exe and XPilotServer.exe  4.5.0beta-NT13.
 
 Copyright © 1991-2001 by Bjørn Stabell, Ken Ronny Schouten, Bert Gijsbers & Dick Balaska.
 
