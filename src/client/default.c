@@ -1,4 +1,4 @@
-/* $Id: default.c,v 5.4 2001/04/24 20:40:18 bertg Exp $
+/* $Id: default.c,v 5.5 2001/04/25 17:53:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -71,7 +71,7 @@ char default_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 5.4 2001/04/24 20:40:18 bertg Exp $";
+    "@(#)$Id: default.c,v 5.5 2001/04/25 17:53:10 bertg Exp $";
 #endif
 
 #define DISPLAY_ENV	"DISPLAY"
@@ -85,26 +85,24 @@ static char sourceid[] =
 /*
  * Default fonts
  */
-#define GAME_FONT	"-*-times-*-*-*-*-18-*-*-*-*-*-iso8859-1"
-#define MESSAGE_FONT	"-*-times-*-*-*-*-14-*-*-*-*-*-iso8859-1"
-#define SCORE_LIST_FONT	"-*-fixed-bold-*-*-*-15-*-*-*-c-*-iso8859-1"
-#define BUTTON_FONT	"-*-*-bold-o-*-*-14-*-*-*-*-*-iso8859-1"
-#define TEXT_FONT	"-*-*-bold-i-*-*-14-*-*-*-p-*-iso8859-1"
-#define TALK_FONT	"-*-fixed-bold-*-*-*-15-*-*-*-c-*-iso8859-1"
-#define KEY_LIST_FONT	"-*-fixed-medium-r-*-*-10-*-*-*-c-*-iso8859-1"
-
-#ifndef _WINDOWS
+#define GAME_FONT	"-*-times-*-*-*--18-*-*-*-*-*-iso8859-1"
+#define MESSAGE_FONT	"-*-times-*-*-*--14-*-*-*-*-*-iso8859-1"
+#define SCORE_LIST_FONT	"-*-fixed-bold-*-*--15-*-*-*-c-*-iso8859-1"
+#define BUTTON_FONT	"-*-*-bold-o-*--14-*-*-*-*-*-iso8859-1"
+#define TEXT_FONT	"-*-*-bold-i-*--14-*-*-*-p-*-iso8859-1"
+#define TALK_FONT	"-*-fixed-bold-*-*--15-*-*-*-c-*-iso8859-1"
+#define KEY_LIST_FONT	"-*-fixed-medium-r-*--10-*-*-*-c-*-iso8859-1"
 #define MOTD_FONT	"-*-courier-bold-r-*--14-*-*-*-*-*-iso8859-1"
-#else
-#define MOTD_FONT	"-*-courier-bold-r-*-*-14-*-*-*-*-*-iso8859-1"
-#endif
+
 
 char			myName[] = "xpilot";
 char			myClass[] = "XPilot";
 
+
 #ifdef SPARC_CMAP_HACK
 char  frameBuffer[MAX_CHARS]; /* frame buffer */
 #endif
+
 
 
 extern char *talk_fast_msgs[];	/* talk macros */
