@@ -1,5 +1,5 @@
 # XPilot.nsi - the script to NSIS, the NullSoft Install System.
-# $Id: XPilot.nsi,v 5.7 2002/02/15 06:09:43 dik Exp $
+# $Id: XPilot.nsi,v 5.8 2002/06/11 18:01:03 dik Exp $
 #              Copyright 2001 Jarno van der Kolk <jarno@j-a-r-n-o.nl>
 #              Released under GNU General Public License Version 2 
 # The NullSoft Install System can be found here http://www.nullsoft.com/free/nsis/
@@ -52,6 +52,7 @@ File "XPilotServer.exe"
 File "XPwho.exe"
 File "XPreplay.exe"
 File "XPreplay.reg"
+File "msvcr70.dll"
 SetOutPath "$INSTDIR\doc"
 #File "doc\Bugs.txt"
 File "doc\ChangeLog.txt"
@@ -220,6 +221,10 @@ SectionEnd
 
 ; special uninstall section.
 Section "Uninstall"
+MessageBox MB_YESNO|MB_ICONEXCLAMATION "Press 'Yes' to remove XPilot from your system" IDYES removeYes IDNO removeNo
+Goto removeNo
+
+removeYes:
 ; remove registry keys
 DeleteRegKey HKEY_LOCAL_MACHINE "Software\Microsoft\Windows\CurrentVersion\Uninstall\XPilot"
 DeleteRegKey HKEY_LOCAL_MACHINE SOFTWARE\XPilot
@@ -247,6 +252,8 @@ RMDir "$INSTDIR\lib\maps"
 RMDir "$INSTDIR\lib"
 RMDir "$INSTDIR\doc"
 RMDir "$INSTDIR"
+
+removeNo:
 SectionEnd
 
 ; eof
