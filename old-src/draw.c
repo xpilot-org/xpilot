@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.10 1993/03/23 12:17:12 kenrsc Exp $
+/* $Id: draw.c,v 1.11 1993/03/23 16:55:42 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.10 1993/03/23 12:17:12 kenrsc Exp $";
+    "@(#)$Id: draw.c,v 1.11 1993/03/23 16:55:42 bjoerns Exp $";
 #endif
 
 
@@ -1449,7 +1449,7 @@ void Draw_world(int draw, int data)
 				     Y(data, y + 10) - 10,
 				     20, 20, 0, 64*360);
 			    {
-				char *s = "x"; s[0]
+				char s[2]; s[1] = '\0'; s[0]
 				    = '0' + World.treasures[i].team;
 				XDrawString(dr->disp, dr->p_draw, dr->gc,
 					    X(data, x+BLOCK_SZ/2),
@@ -1459,7 +1459,7 @@ void Draw_world(int draw, int data)
 			    if (World.treasures[i].count > 0) {
 				if (World.treasures[i].count <=
 				    World.diagonal * BLOCK_SZ) {
-				    int	radius = World.treasures[i].count+=4;
+				    int	radius = World.treasures[i].count += 4;
 
 				    XDrawArc(dr->disp, dr->p_draw, dr->gc,
 					     X(data, x - radius/2),

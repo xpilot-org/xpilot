@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.8 1993/03/22 21:02:18 kenrsc Exp $
+/* $Id: collision.c,v 1.9 1993/03/23 16:55:40 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.8 1993/03/22 21:02:18 kenrsc Exp $";
+    "@(#)$Id: collision.c,v 1.9 1993/03/23 16:55:40 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	( \
@@ -75,7 +75,7 @@ void Check_collision(void)
 	    }
 	} else {
 	    if (ABS(dx) > ABS(dy)) {
-p		if (dx > 0) {
+		if (dx > 0) {
 		    if (wrapped)
 			start = dx;
 		    else
@@ -130,11 +130,12 @@ p		if (dx > 0) {
 	    || pl->pos.x >= World.x * BLOCK_SZ
 	    || pl->pos.y >= World.y * BLOCK_SZ) {
 	    SET_BIT(pl->status, KILLED);
-	    sprintf(msg, "%s left the known universe.", pl->name);
-	    Set_message(msg);
-	    SCORE(i, -Rate(WALL_RATING, pl->score));
+	    if (pl->robot_mode != RM_OBJECT) {
+		sprintf(msg, "%s left the known universe.", pl->name);
+		Set_message(msg);
+		SCORE(i, -Rate(WALL_RATING, pl->score));
+	    }
 	}
-		
 
 	/* Player - player */
 	if (BIT(World.rules->mode, CRASH_WITH_PLAYER)) {
@@ -160,7 +161,7 @@ p		if (dx > 0) {
 			    SET_BIT(Players[j]->status, KILLED);
 
 			if (BIT(Players[j]->status, KILLED)) {
-p			    /* Left to do: ADD SCORES */
+			    /* Left to do: ADD SCORES */
 			    if (BIT(pl->status, KILLED)) {
 				sprintf(msg, "%s and %s crashed.",
 					pl->name, Players[j]->name);
@@ -537,12 +538,17 @@ p			    /* Left to do: ADD SCORES */
 			    int t;
 
 			    for(t = 0; t < World.NumTreasures; t++) {
-				if ((World.treasures[t].pos.x == x) &&
-				    (World.treasures[t].pos.y == y) &&
-				    (World.treasures[t].have == true))
+				if (World.treasures[t].have == true
+				    && World.treasures[t].pos.x == x
+				    && World.treasures[t].pos.y == y) {
 				    SET_BIT(pl->status, KILLED);
-				if (pl->robot_mode != RM_OBJECT) {
-				    SCORE(i, -Rate(WALL_RATING, pl->score));
+				    if (pl->robot_mode != RM_OBJECT) {
+					sprintf(msg,
+						"%s crashed with a treasure.",
+						pl->name);
+					Set_message(msg);
+					SCORE(i, -Rate(WALL_RATING,pl->score));
+				    }
 				}
 			    }
 			}
@@ -570,7 +576,9 @@ p			    /* Left to do: ADD SCORES */
 					   % BLOCK_SZ)) {
 			    if (!Landing(i, j, 5*RES/8)) {
 				SET_BIT(pl->status, KILLED);
-				SCORE(i, -Rate(WALL_RATING, pl->score));
+				if (pl->robot_mode != RM_OBJECT) {
+				    SCORE(i, -Rate(WALL_RATING, pl->score));
+				}
 			    }
 			}
 			break;
@@ -700,11 +708,12 @@ static void WallCollide(object *obj, int x, int y,
 	    if (obj->type == OBJ_BALL) {
 		int t;
 		for (t = 0; t < World.NumTreasures; t++) {
-		    if ((World.treasures[t].pos.x == x) &&
-			(World.treasures[t].pos.y == y) &&
-			(World.treasures[t].have == true) &&
-			(World.treasures[t].team == 
-			 Players[GetInd[obj->id]]->team)) {
+		    if (World.treasures[t].pos.x == x
+			&& World.treasures[t].pos.y == y
+			&& World.treasures[t].have == true
+			&& (World.treasures[t].team
+			    == Players[GetInd[obj->id]]->team)) {
+
 			World.treasures[t].count = 10;
 			CLR_BIT(Players[GetInd[obj->id]]->have, OBJ_BALL);
 			obj->count = 0;

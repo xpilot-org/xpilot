@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 1.5 1993/03/21 01:42:32 bjoerns Exp $
+/* $Id: robot.c,v 1.6 1993/03/23 16:55:48 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -1072,8 +1072,8 @@ void Update_robots(void)
 		&& ABS(shot->pos.y - pl->pos.y) < shield_range
 		&& shot->id != pl->id
 		&& (shot->type == OBJ_CANNON_SHOT
-		    || shot->id == -1
-		    || Players[GetInd[shot->id]]->score > 50
+		/*  || shot->id == -1
+		    || Players[GetInd[shot->id]]->score > 50	*/
 		    || pl->robot_count % 100
 		    < (Robots[pl->robot_ind].defense + 700) / 8)) {
 		SET_BIT(pl->used, OBJ_SHIELD);

@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.6 1993/03/12 02:06:39 bjoerns Exp $
+/* $Id: server.c,v 1.7 1993/03/23 16:55:50 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -30,7 +30,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.6 1993/03/12 02:06:39 bjoerns Exp $";
+    "@(#)$Id: server.c,v 1.7 1993/03/23 16:55:50 bjoerns Exp $";
 #endif
 
 
@@ -212,7 +212,7 @@ void Main_Loop()
 		switch (event.type) {
 
 		case ClientMessage:
-		    cmev = (XClientMessageEvent *) &event;
+		    cmev = (XClientMessageEvent *)&event;
 		    if (cmev->message_type == ProtocolAtom
 			&& cmev->data.l[0] == KillAtom) {
 

@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 1.1 1993/03/09 14:31:03 kenrsc Exp $
+/* $Id: Imakefile,v 1.2 1993/03/23 16:55:38 bjoerns Exp $
  *
  *      This file is part of the XPilot project, written by
  *
@@ -10,7 +10,7 @@
 
 #
 # Imakefile - XPilot
-# $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/old-src/Imakefile,v 1.1 1993/03/09 14:31:03 kenrsc Exp $
+# $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/old-src/Imakefile,v 1.2 1993/03/23 16:55:38 bjoerns Exp $
 #
 
 
@@ -60,7 +60,7 @@ DEFINES =
  * CDEBUGFLAGS should specify optimalization or debug information (or both).
  */
 #CDEBUGFLAGS = +O3 +OS +ESlit	# HPUX cc optimize flags
-CDEBUGFLAGS = -g		# General debug flag
+CDEBUGFLAGS = -g -z +w1		# General debug flag
 #CDEBUGFLAGS = -O		# gcc optimize flags
 #HPUX: CDEBUGFLAGS = +O3 +OS +ESlit ... LDFLAGS: -Wl,-I first, then -Wl,-P
 

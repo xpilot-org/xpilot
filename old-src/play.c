@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.6 1993/03/21 02:56:46 bjoerns Exp $
+/* $Id: play.c,v 1.7 1993/03/23 16:55:46 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.6 1993/03/21 02:56:46 bjoerns Exp $";
+    "@(#)$Id: play.c,v 1.7 1993/03/23 16:55:46 bjoerns Exp $";
 #endif
 
 
@@ -1189,10 +1189,11 @@ void Tank_handle_detach(player *pl)
     /* Fork the current player */
     dummy                = Players[NumPlayers];
     *dummy               = *pl;
+    strcat(dummy->name, "'s tank");
     dummy->robot_mode    = RM_OBJECT;
     dummy->mychar        = 'T';
     dummy->disp_type     = DT_NONE;
-    
+
     /* Fuel is the one from choosen tank */
     dummy->fuel.sum      =
     dummy->fuel.tank[0]  = dummy->fuel.tank[ct];
