@@ -1,4 +1,4 @@
-/* $Id: global.h,v 1.3 1993/03/09 21:58:35 bjoerns Exp $
+/* $Id: global.h,v 1.4 1993/03/11 23:40:26 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -94,6 +94,7 @@ extern bool		gravityClockwise;
 extern bool		gravityAnticlockwise;
 extern int		MovingItemsRand;
 extern int 		ThrowItemOnKillRand;
+extern bool		updateScores;
 
 #if defined(__sun__)
 #  define srand(s)	srandom(s)

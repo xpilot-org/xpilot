@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.3 1993/03/09 23:28:02 bjoerns Exp $
+/* $Id: draw.c,v 1.4 1993/03/11 23:40:22 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.3 1993/03/09 23:28:02 bjoerns Exp $";
+    "@(#)$Id: draw.c,v 1.4 1993/03/11 23:40:22 bjoerns Exp $";
 #endif
 
 
@@ -677,9 +677,9 @@ void Display_hud(int draw, int data)
 	XDrawString(dr->disp, dr->p_draw, dr->gc,
 		    hud_pos_y-HUD_SIZE-4, vert_pos, str, 3);
     }
-    if (pl->fuel.no_tanks > 0) {
+    if (pl->fuel.num_tanks > 0) {
  	vert_pos += HUD_ITEMS_SPACE;
- 	sprintf(str, "T%02d", pl->fuel.no_tanks);
+ 	sprintf(str, "T%02d", pl->fuel.num_tanks);
  	XDrawString(dr->disp, dr->p_draw, dr->gc,
  		    hud_pos_x-HUD_SIZE-4, vert_pos, str, 3);
     }
@@ -710,7 +710,7 @@ void Display_hud(int draw, int data)
  	XDrawString(dr->disp, dr->p_draw, dr->gc,
 		    hud_pos_x + HUD_SIZE-HUD_OFFSET + 2,
  		    hud_pos_y + HUD_SIZE-HUD_OFFSET/2 + 6, str, 5);
-	if (pl->fuel.no_tanks) {
+	if (pl->fuel.num_tanks) {
 	    if (pl->fuel.current)
 		sprintf(str," M =%4d",
 			pl->fuel.tank[pl->fuel.current]>>FUEL_SCALE_BITS);

@@ -1,4 +1,4 @@
-/* $Id: score.h,v 1.1 1993/03/09 14:31:50 kenrsc Exp $
+/* $Id: score.h,v 1.2 1993/03/11 23:40:36 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -39,8 +39,8 @@
 
 #define SCORE(ind, points) 					\
 {								\
-    Players[ind]->score+=(points); 				\
-    labels=true;						\
+    Players[ind]->score += (points); 				\
+    updateScores = true;					\
 }
 
 #endif

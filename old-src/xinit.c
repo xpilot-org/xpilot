@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 1.2 1993/03/10 02:54:12 bjoerns Exp $
+/* $Id: xinit.c,v 1.3 1993/03/11 23:40:42 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -26,7 +26,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 1.2 1993/03/10 02:54:12 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 1.3 1993/03/11 23:40:42 bjoerns Exp $";
 #endif
 
 /*
@@ -39,7 +39,7 @@ static message_t	*MsgBlock;
 Atom		ProtocolAtom, KillAtom;
 
 #ifndef NO_ROTATING_DASHES
-char dashes[NO_OF_DASHES] = { 8, 4 };
+char dashes[NUM_DASHES] = { 8, 4 };
 #endif
 
 
@@ -328,7 +328,7 @@ u_byte Init_window(int ind)
     pl->gctxt = XCreateGC(pl->disp, pl->info_w, 0, &xgc);
 
     XSetBackground(pl->disp, pl->gc, pl->colors[BLACK].pixel);
-    XSetDashes(pl->disp, pl->gc, 0, dashes, NO_OF_DASHES);
+    XSetDashes(pl->disp, pl->gc, 0, dashes, NUM_DASHES);
     XSetLineAttributes(pl->disp, pl->gc, 0, LineSolid, CapButt, JoinBevel);
     pl->color = WHITE;
 
@@ -699,7 +699,7 @@ void Quit(int ind)
     }
 
     Delete_player(ind);
-    Set_label_strings();
+    updateScores = true;
 }
 
 
@@ -739,7 +739,7 @@ int FatalError(Display *disp)
 
 
 
-void Set_labels(void)
+void Draw_score_table(void)
 {
     int register i, ind;
     player *pl;
@@ -751,13 +751,7 @@ void Set_labels(void)
 	if (pl->disp_type == DT_NONE)
 	    continue;
 
-/*	if (BIT(pl->disp_type, DT_PLANES))
-	    XSetPlaneMask(pl->disp, pl->gc, pl->dbuf_state->drawing_planes);
-*/
 	XClearWindow(pl->disp, pl->players);
-/*	XSetForeground(pl->disp, pl->gcp, pl->colors[BLUE].pixel);
-	XFillRectangle(pl->disp, pl->players, pl->gcp, 0, 0, 256, 490);
-	XSetForeground(pl->disp, pl->gcp, pl->colors[WHITE].pixel);	*/
 	
 	for(i=0; i<NumPlayers; i++)
           if (pl->lblstr[0])

@@ -1,4 +1,4 @@
-/* $Id: syslimit.c,v 1.1 1993/03/09 14:31:54 kenrsc Exp $
+/* $Id: syslimit.c,v 1.2 1993/03/11 23:40:39 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -26,7 +26,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: syslimit.c,v 1.1 1993/03/09 14:31:54 kenrsc Exp $";
+    "@(#)$Id: syslimit.c,v 1.2 1993/03/11 23:40:39 bjoerns Exp $";
 #endif
 
 
@@ -38,7 +38,7 @@ static char sourceid[] =
 bool Is_allowed(char *display)
 {
     FILE	*fp;
-    int		total_no, no_free, in_use;
+    int		total_no, num_free, in_use;
     struct tm	*now;
     time_t	tmp;
 
@@ -78,16 +78,16 @@ bool Is_allowed(char *display)
 
     printf(".\n"); fflush(stdout);
 
-    no_free = total_no - in_use;
+    num_free = total_no - in_use;
 
     printf("%d out of %d machines are free. "
-	   "Current limit is at %d machines.\n", no_free, total_no, FREELIMIT);
+	   "Current limit is at %d machines.\n", num_free, total_no, FREELIMIT);
 
-    if (no_free >= FREELIMIT) {
+    if (num_free >= FREELIMIT) {
 	return (true);
     } else {
 	printf("You will not be allowed to play until %d more users log out.\n",
-	       FREELIMIT-no_free);
+	       FREELIMIT-num_free);
 	return (false);
     }
 }

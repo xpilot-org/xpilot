@@ -1,4 +1,4 @@
-/* $Id: object.h,v 1.2 1993/03/09 21:51:15 bjoerns Exp $
+/* $Id: object.h,v 1.3 1993/03/11 23:40:28 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -145,7 +145,7 @@ typedef struct {
     long	sum;			/* Sum of fuel in all tanks */
     long	max;			/* How much fuel can you take? */
     int		current;		/* Number of currently used tank */
-    int		no_tanks;		/* Number of tanks */
+    int		num_tanks;		/* Number of tanks */
     long	tank[MAX_TANKS];
     long	count;			/* Display fuel for how long? */
     long	l1;			/* Fuel critical level */

@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 1.2 1993/03/09 21:51:18 bjoerns Exp $
+/* $Id: robot.c,v 1.3 1993/03/11 23:40:35 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -81,7 +81,7 @@ static robot_t Robots[] =
 static void Calculate_max_robots(void);
 static void New_robot(void);
 static void Delete_robot(void);
-static bool Check_robot_navigate(int ind, bool * no_evade);
+static bool Check_robot_navigate(int ind, bool * num_evade);
 static bool Check_robot_evade(int ind, int mine_i, int ship_i);
 static bool Check_robot_target(int ind, int item_x, int item_y, int new_mode,
 			       int attack_level);
@@ -200,11 +200,11 @@ static void New_robot(void)
 	   robot->name, NumPlayers, robot->realname, robot->home_base);
 #endif
 
-    Set_label_strings();
+    updateScores = true;
 }
 
 
-static bool Check_robot_navigate(int ind, bool * no_evade)
+static bool Check_robot_navigate(int ind, bool * num_evade)
 {
     int         i, j, k;
     player     *pl;
@@ -370,7 +370,7 @@ static bool Check_robot_navigate(int ind, bool * no_evade)
 	}
     }
 
-    *no_evade = true;
+    *num_evade = true;
 
     if (ABS(pl->vel.x) < 0.5) {
 

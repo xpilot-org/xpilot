@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 1.3 1993/03/10 02:54:10 bjoerns Exp $
+/* $Id: proto.h,v 1.4 1993/03/11 23:40:33 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -34,7 +34,7 @@ extern void Info(int ind, Window w);
 extern void Help(int ind, Window w);
 extern void Quit(int ind);
 extern int FatalError(Display *disp);
-extern void Set_labels(void);
+extern void Draw_score_table(void);
 
 /*
  * Prototypes for collision.c
@@ -118,7 +118,7 @@ extern void Parser(int argc, char *argv[]);
  */
 extern void Thrust(int ind);
 #ifdef TURN_FUEL
-extern void Turn_thrust(int ind,int no_sparks);
+extern void Turn_thrust(int ind,int num_sparks);
 #endif
 extern void Recoil(object *ship, object *shot);
 extern void Delta_mv(object *ship, object *obj);
@@ -150,7 +150,7 @@ extern void Go_home(int ind);
 extern void Init_player(int ind);
 extern void Alloc_players(int number);
 extern void Free_players(void);
-extern void Set_label_strings(void);
+extern void Update_score_table(void);
 /*extern void Reset_all_players(void);*/
 extern void Compute_game_status(void);
 extern void Delete_player(int ind);

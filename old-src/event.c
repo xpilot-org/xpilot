@@ -1,4 +1,4 @@
-/* $Id: event.c,v 1.2 1993/03/09 21:51:10 bjoerns Exp $
+/* $Id: event.c,v 1.3 1993/03/11 23:40:25 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 1.2 1993/03/09 21:51:10 bjoerns Exp $";
+    "@(#)$Id: event.c,v 1.3 1993/03/11 23:40:25 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {double _tmp = _a; _a = _b; _b = _tmp;}
@@ -122,12 +122,12 @@ void Key_event(int ind, XEvent *event)
 
         case KEY_TANK_NEXT:
         case KEY_TANK_PREV:
-            if (pl->fuel.no_tanks) {
+            if (pl->fuel.num_tanks) {
                 pl->fuel.current += (key==KEY_TANK_NEXT) ? 1 : -1;
                 pl->fuel.count = FUEL_NOTIFY;
                 if (pl->fuel.current < 0)
-                    pl->fuel.current = pl->fuel.no_tanks;
-                else if (pl->fuel.current > pl->fuel.no_tanks)
+                    pl->fuel.current = pl->fuel.num_tanks;
+                else if (pl->fuel.current > pl->fuel.num_tanks)
                     pl->fuel.current = 0;
             }
             break;
@@ -382,7 +382,7 @@ void Key_event(int ind, XEvent *event)
 		pl->mychar='C';
 	    }
 	    TOGGLE_BIT(pl->used, OBJ_TRAINER);
-	    Set_label_strings();
+	    updateScores = true;
 	    break;
 
 	case XK_KP_F4:
@@ -400,7 +400,7 @@ void Key_event(int ind, XEvent *event)
 		pl->mychar='T';
 	    }
 	    TOGGLE_BIT(pl->used, OBJ_TRAINER);
-	    Set_label_strings();
+	    updateLables = true;
 	    break;
 
 	case XK_KP_Tab:

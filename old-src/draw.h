@@ -1,4 +1,4 @@
-/* $Id: draw.h,v 1.1 1993/03/09 14:31:20 kenrsc Exp $
+/* $Id: draw.h,v 1.2 1993/03/11 23:40:23 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -34,7 +34,7 @@
 #define CLOAK_FAILURE	    130
 
 #ifndef NO_ROTATING_DASHES
-#define NO_OF_DASHES	    2
+#define NUM_DASHES	    2
 #define DASHES_LENGTH	    12
 extern char dashes[];
 #endif

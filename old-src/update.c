@@ -1,4 +1,4 @@
-/* $Id: update.c,v 1.3 1993/03/10 02:54:11 bjoerns Exp $
+/* $Id: update.c,v 1.4 1993/03/11 23:40:41 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 1.3 1993/03/10 02:54:11 bjoerns Exp $";
+    "@(#)$Id: update.c,v 1.4 1993/03/11 23:40:41 bjoerns Exp $";
 #endif
 
 
@@ -268,7 +268,7 @@ void Update_objects(void)
 		|| (pl->fuel.sum >= pl->fuel.max)) {
 		CLR_BIT(pl->used, OBJ_REFUEL);
 	    } else {
-                int i = pl->fuel.no_tanks;
+                int i = pl->fuel.num_tanks;
                 int ct = pl->fuel.current;
                 
                 do {
@@ -281,7 +281,7 @@ void Update_objects(void)
 		        CLR_BIT(pl->used, OBJ_REFUEL);
                         break;
 		    }
-                    if (pl->fuel.current == pl->fuel.no_tanks)
+                    if (pl->fuel.current == pl->fuel.num_tanks)
                         pl->fuel.current = 0;
                     else
                         pl->fuel.current += 1;
@@ -500,7 +500,7 @@ void Update_objects(void)
                 NumPseudoPlayers--;
                 Explode(i);
                 Delete_player(i);
-                Set_label_strings();
+		updateScores = true;
             }
         }
     }
@@ -516,4 +516,10 @@ void Update_objects(void)
      * Compute general game status, do we have a winner?
      */
     Compute_game_status();
+
+    /*
+     * Now update labels if need be.
+     */
+    if (updateScores)
+	Update_score_table();
 }

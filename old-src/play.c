@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.2 1993/03/10 02:54:08 bjoerns Exp $
+/* $Id: play.c,v 1.3 1993/03/11 23:40:30 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.2 1993/03/10 02:54:08 bjoerns Exp $";
+    "@(#)$Id: play.c,v 1.3 1993/03/11 23:40:30 bjoerns Exp $";
 #endif
 
 
@@ -30,7 +30,7 @@ void Thrust(int ind)
 {
     player *pl = Players[ind];
     object *spark;
-    int dir, no_sparks, the_color, alt_thrust;
+    int dir, num_sparks, the_color, alt_thrust;
     double the_mass;
     const int spread = (RES*0.3);
     const int spreadoffset = (spread/2);
@@ -39,9 +39,9 @@ void Thrust(int ind)
 
     pl = Players[ind];
 
-    no_sparks = (pl->power*0.3) + (rand()%3) + 2;
+    num_sparks = (pl->power*0.3) + (rand()%3) + 2;
     alt_thrust = pl->after_burners
-	? AFTER_BURN_SPARKS(no_sparks-1, pl->after_burners) + 1
+	? AFTER_BURN_SPARKS(num_sparks-1, pl->after_burners) + 1
 	    : -1;
     the_color = RED;
     the_mass = THRUST_MASS;
@@ -49,7 +49,7 @@ void Thrust(int ind)
     x = pl->pos.x + (ships[pl->dir].pts[1].x + ships[pl->dir].pts[2].x) / 2;
     y = pl->pos.y + (ships[pl->dir].pts[1].y + ships[pl->dir].pts[2].y) / 2;
 
-    for (;no_sparks && NumObjs<MAX_TOTAL_SHOTS; NumObjs++) {
+    for (;num_sparks && NumObjs<MAX_TOTAL_SHOTS; NumObjs++) {
 	spark	= Obj[NumObjs];
 	dir	= pl->dir + (RES/2) + (rand()%(1+spread)) - spreadoffset - 1;
 	spark->color	= the_color;
@@ -69,7 +69,7 @@ void Thrust(int ind)
 	spark->mass	= the_mass;
 	spark->type	= OBJ_SPARK;
 	spark->life	= 3 + (rand()%(int)(1+pl->power*0.3));
-        if (--no_sparks==alt_thrust) {
+        if (--num_sparks==alt_thrust) {
             the_color = BLUE;
             the_mass = THRUST_MASS*ALT_SPARK_MASS_FACT;
         }
@@ -77,7 +77,7 @@ void Thrust(int ind)
 }
 
 #ifdef TURN_FUEL
-void Turn_thrust(int ind,int no_sparks)
+void Turn_thrust(int ind,int num_sparks)
 {
     player *pl = Players[ind];
     object *spark;
@@ -91,7 +91,7 @@ void Turn_thrust(int ind,int no_sparks)
     x = pl->pos.x + ships[pl->dir].pts[0].x;
     y = pl->pos.y + ships[pl->dir].pts[0].y;
 
-    for (i=0; i<no_sparks && NumObjs<MAX_TOTAL_SHOTS; i++, NumObjs++) {
+    for (i=0; i<num_sparks && NumObjs<MAX_TOTAL_SHOTS; i++, NumObjs++) {
 	spark = Obj[NumObjs];
 	dir = pl->dir + (RES/4) + (rand()%(1+spread)) - spreadoffset - 1;
 
@@ -493,7 +493,7 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
 	shot->life = pl->shot_life;
 	shot->mass = pl->shot_mass;
 	shot->max_speed = SPEED_LIMIT;
- 	Add_fuel(&(pl->fuel),ED_SHOT);
+ 	Add_fuel(&(pl->fuel), ED_SHOT);
 	shot->vel.x = pl->vel.x + ((tcos(dir) * pl->shot_speed));
 	shot->vel.y = pl->vel.y + ((tsin(dir) * pl->shot_speed));
 	break;
@@ -505,7 +505,7 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
          
 	shot->mass = MISSILE_MASS;
 	shot->life = MISSILE_LIFETIME;
-	Add_fuel(&(pl->fuel),ED_SMART_SHOT);
+	Add_fuel(&(pl->fuel), ED_SMART_SHOT);
 	shot->vel.x = pl->vel.x + (tcos(dir) * pl->shot_speed);
 	shot->vel.y = pl->vel.y + (tsin(dir) * pl->shot_speed);
 	shot->info = 0;
@@ -1073,7 +1073,7 @@ void Move_smart_shot(int ind)
  * Maybe use more than one of tank to store the fuel.
  */
 void Add_fuel(pl_fuel_t *ft, long fuel)
-{   int x,c,t;
+{   int x, c, t;
 
     if (ft->sum + fuel > ft->max)
         fuel = ft->max - ft->sum;
@@ -1090,18 +1090,18 @@ void Add_fuel(pl_fuel_t *ft, long fuel)
  */
 void Update_tanks(pl_fuel_t *ft)
 {   
-    if (ft->no_tanks) {
+    if (ft->num_tanks) {
         int  t, check;
         long low_level;
         long fuel;
         long *f;
 
         /* Set low_level to minimum fuel in each tank */
-        low_level = ft->sum / (ft->no_tanks + 1) - 1;
+        low_level = ft->sum / (ft->num_tanks + 1) - 1;
         if (low_level < 0) low_level = 0;
         if (TANK_REFILL_LIMIT < low_level) low_level = TANK_REFILL_LIMIT;
     
-        t = ft->no_tanks;
+        t = ft->num_tanks;
         check = MAX_TANKS<<2;
         fuel = 0;
         f = ft->tank + t;
@@ -1135,7 +1135,7 @@ void Update_tanks(pl_fuel_t *ft)
                 }
             }
             if (fuel && t==0) {
-               t = ft->no_tanks;
+               t = ft->num_tanks;
                f = ft->tank + t;
             } else {
                 t--;
@@ -1148,7 +1148,7 @@ void Update_tanks(pl_fuel_t *ft)
             ft->sum =
             ft->max = 0;
             t = 0;
-            while (t <= ft->no_tanks) {
+            while (t <= ft->num_tanks) {
                 if (fuel) {
                     if (fuel>TANK_CAP(t)) {
                         ft->tank[t] = TANK_CAP(t);
@@ -1173,17 +1173,17 @@ void Update_tanks(pl_fuel_t *ft)
  * Use current tank as dummy target for heat seeking missles.
  */
 void Tank_handle_detach(player *pl)
-{   player *dummy;
-    int i;
-    int ct;
+{
+    player *dummy;
+    int i, ct;
     
     /* Return, if no more players or no tanks */
-    if (!pl->fuel.no_tanks || NumPseudoPlayers==MAX_PSEUDO_PLAYERS)
+    if (pl->fuel.num_tanks == 0 || NumPseudoPlayers == MAX_PSEUDO_PLAYERS)
 	return;
 
     /* If current tank is main, use another one */
-    if (!(ct=pl->fuel.current))
-	ct = pl->fuel.no_tanks;
+    if ((ct=pl->fuel.current) == 0)
+	ct = pl->fuel.num_tanks;
 
     Update_tanks(&(pl->fuel));
     /* Fork the current player */
@@ -1198,7 +1198,7 @@ void Tank_handle_detach(player *pl)
     dummy->fuel.tank[0]  = dummy->fuel.tank[ct];
     dummy->fuel.max      = TANK_CAP(ct);
     dummy->fuel.current  = 0;
-    dummy->fuel.no_tanks = 0;
+    dummy->fuel.num_tanks = 0;
     
     /* No after burner */
     dummy->after_burners = 0;
@@ -1211,7 +1211,7 @@ void Tank_handle_detach(player *pl)
 
 
     /* Remember whose tank this is */
-    dummy->robot_lock_id = pl -> id;
+    dummy->robot_lock_id = pl->id;
 
     /* Handling the id's and the Tables */
     dummy->id = Id;
@@ -1219,28 +1219,30 @@ void Tank_handle_detach(player *pl)
     NumPlayers++;
     NumPseudoPlayers++;
     Id++;
-    Set_label_strings();
+    updateScores = true;
 
     /* The tank uses shield and thrust */
     SET_BIT(dummy->status, THRUSTING|OBJ_SHIELD);
     
     /* Maybe heat-seekers to retarget? */
     for (i=0; i < NumObjs; i++)
-        if (Obj[i]->type!=OBJ_HEAT_SHOT)
-            continue;
-        else if (Obj[i]->info<0)
-            continue;
-        else if (Players[ GetInd[Obj[i]->info] ]==pl)
-            Obj[i]->info=NumPlayers;
+        if (Obj[i]->type == OBJ_HEAT_SHOT
+	    && Obj[i]->info > 0
+	    && Players[ GetInd[Obj[i]->info] ] == pl)
+            Obj[i]->info = NumPlayers - 1;
     
     /* Remove tank, fuel and mass from myself */
     pl->fuel.sum -= pl->fuel.tank[ct];
     pl->fuel.max -= TANK_CAP(ct);
-    for (i=ct;i<pl->fuel.no_tanks;i++)
+
+    for (i=ct; i < pl->fuel.num_tanks; i++)
         pl->fuel.tank[i] = pl->fuel.tank[i+1];
+
     pl->emptymass -= TANK_MASS;
-    pl->fuel.no_tanks -= 1;
-    if (pl->fuel.current) pl->fuel.current -= 1;
+    pl->fuel.num_tanks--;
+    if (pl->fuel.current)
+	pl->fuel.current--;
+
     pl->fuel.count = FUEL_NOTIFY;
 }
 
@@ -1253,12 +1255,12 @@ void Explode_object(double x, double y,
 		    int real_dir, int spread, int intensity)
 {
     object *debris;
-    int no_debris, speed, dir;
+    int num_debris, speed, dir;
     register int i;
     const int spreadoffset = (spread/2);
 
-    no_debris = (intensity/2) + (rand()%(1+intensity/2));
-    for (i=0; i<no_debris && NumObjs<MAX_TOTAL_SHOTS; i++, NumObjs++) {
+    num_debris = (intensity/2) + (rand()%(1+intensity/2));
+    for (i=0; i<num_debris && NumObjs<MAX_TOTAL_SHOTS; i++, NumObjs++) {
 	debris = Obj[NumObjs];
 	speed = DEBRIS_SPEED(intensity);
 	dir = real_dir + (rand()%(1+spread)) - spreadoffset - 1;
@@ -1285,14 +1287,14 @@ void Explode(int ind)
 {
     player *pl;
     object *debris;
-    int i, dir, no_debris, speed;
+    int i, dir, num_debris, speed;
 
 
     pl = Players[ind];
-    no_debris = 1+(pl->fuel.sum/(8.0*FUEL_SCALE_FACT))
+    num_debris = 1+(pl->fuel.sum/(8.0*FUEL_SCALE_FACT))
                  +(rand()%((int)(1+pl->mass*4.0)));
-    /*  shot_mass = pl->mass / no_debris;	Not used! */
-    for (i=0; i<no_debris && NumObjs<MAX_TOTAL_SHOTS; i++, NumObjs++) {
+    /*  shot_mass = pl->mass / num_debris;	Not used! */
+    for (i=0; i<num_debris && NumObjs<MAX_TOTAL_SHOTS; i++, NumObjs++) {
 	debris = Obj[NumObjs];
 	dir = rand()%RES;
 	speed = PL_DEBRIS_SPEED(pl->mass);

@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.2 1993/03/10 02:54:05 bjoerns Exp $
+/* $Id: collision.c,v 1.3 1993/03/11 23:40:19 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.2 1993/03/10 02:54:05 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 1.3 1993/03/11 23:40:19 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	( \
@@ -51,7 +51,6 @@ void Check_collision(void)
     int		i, j, x, y, killer, range, sc, t;
     player	*pl;
     int		xd, yd;
-    bool	labels = false;
     char	*type;
 
 
@@ -71,7 +70,7 @@ void Check_collision(void)
 	if (dx == 0 && dy == 0) {
 	    if (placed) {
 		if (WallCollide(Obj[i], sx, sy, 0, 0, 0) == true)
-		    labels = true;
+		    updateScores = true;
 	    }
 	} else {
 	    if (ABS(dx) > ABS(dy)) {
@@ -84,7 +83,7 @@ void Check_collision(void)
 		    for (t = start; t <= dx && Obj[i]->life > 0; t++) {
 			if (WallCollide(Obj[i], sx + t, sy + dy * t / dx,
 					t, dx, 1) == true)
-			    labels = true;
+			    updateScores = true;
 		    }
 		} else {
 		    if (wrapped)
@@ -95,7 +94,7 @@ void Check_collision(void)
 		    for (t = start; t >= dx && Obj[i]->life > 0; t--) {
 			if (WallCollide(Obj[i], sx + t, sy + dy * t / dx,
 					t, dx, 1) == true)
-			    labels = true;
+			    updateScores = true;
 		    }
 		}
 	    } else {
@@ -108,7 +107,7 @@ void Check_collision(void)
 		    for (t = start; t <= dy && Obj[i]->life > 0; t++) {
 			if (WallCollide(Obj[i], sx + dx * t / dy, sy + t,
 					t, dy, 0) == true)
-			    labels = true;
+			    updateScores = true;
 		    }
 		} else {
 		    if (wrapped)
@@ -119,7 +118,7 @@ void Check_collision(void)
 		    for (t = start; t >= dy && Obj[i]->life > 0; t--) {
 			if (WallCollide(Obj[i], sx + dx * t / dy, sy + t,
 					t, dy, 0) == true)
-			    labels = true;
+			    updateScores = true;
 		    }
 		}
 	    }
@@ -356,12 +355,12 @@ void Check_collision(void)
 		case OBJ_TANK: {
                     int c = pl->fuel.current;
 
-                    if (pl->fuel.no_tanks < MAX_TANKS) {
+                    if (pl->fuel.num_tanks < MAX_TANKS) {
                         /*
 			 * Set a new, empty tank in the list.
 			 * update max-fuel
 			 */
-                        int no = ++(pl->fuel.no_tanks);
+                        int no = ++(pl->fuel.num_tanks);
 
 		        SET_BIT(pl->have, OBJ_TANK);
                         pl->fuel.current = no;
@@ -641,17 +640,15 @@ void Check_collision(void)
 		    CLR_BIT(pl->status, WARPED);
 		}
 	    
-	    if (BIT(pl->status, KILLED) && pl->score < 0
+	    if (BIT(pl->status, KILLED)
+		&& pl->score < 0
 		&& pl->robot_mode != RM_NOT_ROBOT 
-                && pl->robot_mode != RM_OBJECT ) {
+                && pl->robot_mode != RM_OBJECT) {
 		pl->home_base = -1;
 		Pick_startpos(i);
 	    }
 	}
     }
-
-    if (labels)
-	Set_label_strings();
 }
 
 
@@ -660,7 +657,7 @@ static bool WallCollide(object *obj, int x, int y,
 {
     player *pl;
     int t, killer;
-    bool labels = false;
+
     
     if (x < 0 || x >= World.x || y < 0 || y >= World.y)
 	obj->life = 0;
@@ -886,7 +883,6 @@ static bool WallCollide(object *obj, int x, int y,
 	    }
 	}
     }
-    return labels;
 }
 
 

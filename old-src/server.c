@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.4 1993/03/09 23:28:06 bjoerns Exp $
+/* $Id: server.c,v 1.5 1993/03/11 23:40:38 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -30,7 +30,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.4 1993/03/09 23:28:06 bjoerns Exp $";
+    "@(#)$Id: server.c,v 1.5 1993/03/11 23:40:38 bjoerns Exp $";
 #endif
 
 
@@ -255,7 +255,7 @@ void Main_Loop()
 			break;				/* subarea exposures */
 
 		    if (event.xexpose.window == Players[i]->players)
-			Set_labels();
+			Draw_score_table();
 		    else if (event.xexpose.window == Players[i]->info_w)
 			Expose_info_window(i);
 		    else if (event.xexpose.window == Players[i]->help_w)
@@ -478,7 +478,7 @@ bool Check_new_players(void)
 	    NoPlayersEnteredYet = false;
 	
 	    Set_message(msg);
-	    Set_label_strings();
+	    updateScores = true;
 	    
 	    /* Remebers the maximum number of players */
 	    Server.max_num = MAX(Server.max_num, NumPlayers);

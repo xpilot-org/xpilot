@@ -1,4 +1,4 @@
-/* $Id: map.h,v 1.3 1993/03/10 02:54:07 bjoerns Exp $
+/* $Id: map.h,v 1.4 1993/03/11 23:40:27 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -78,6 +78,7 @@ typedef struct {
 
 typedef struct {
     ipos	pos;
+    int		dir;
     u_short	team;
 } base_t;
 
@@ -97,9 +98,9 @@ typedef struct {
 typedef enum { WORM_NORMAL, WORM_IN, WORM_OUT } wormType;
 
 typedef struct {
-    ipos pos;
-    int lastdest, countdown, lastplayer;
-    wormType type;
+    ipos	pos;
+    int		lastdest, countdown, lastplayer;
+    wormType	type;
 } wormhole_t;
 
 typedef struct {
