@@ -1,4 +1,4 @@
-/* $Id: object.h,v 3.3 1993/06/14 08:40:59 bjoerns Exp $
+/* $Id: object.h,v 3.4 1993/06/18 13:16:11 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -229,7 +229,7 @@ typedef struct {
     int		robot_ind;		/* Index in the robot array */
     int		robot_lock;
     int		robot_lock_id;
-     
+
     struct _visibility {
 	int	canSee;
 	long	lastChange;

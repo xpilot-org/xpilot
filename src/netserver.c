@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.7 1993/06/16 17:30:02 bjoerns Exp $
+/* $Id: netserver.c,v 3.8 1993/06/18 13:16:08 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -592,6 +592,7 @@ int Setup_connection(char *real, char *nick, char *disp, int team, char *host)
     connp->rtt_timeouts = 0;
     connp->acks = 0;
     connp->setup = 0;
+    connp->have_sent_SOF = false;
     strncpy(connp->host, host, sizeof(connp->host) - 1);
     if (connp->w.buf == NULL
 	|| connp->r.buf == NULL
@@ -1464,6 +1465,13 @@ int Send_start_of_frame(int ind)
 {
     connection_t	*connp = &Conn[ind];
 
+    /*
+     * If we have already sent the SOF marker, just ignore.
+     * This means it is OK to invoke Send_start_of_frame several times.
+     */
+    if (connp->have_sent_SOF)
+	return 0;
+
     if (connp->state != CONN_PLAYING) {
 	if (connp->state != CONN_READY) {
 	    errno = 0;
@@ -1490,6 +1498,10 @@ int Send_start_of_frame(int ind)
     sound_play_all(START_SOUND);
 #endif
 
+    /* Remember that we have sent a valid SOF marker */
+    connp->have_sent_SOF = true;
+
+    /* Return ok */
     return 0;
 }
 
@@ -1498,6 +1510,9 @@ int Send_end_of_frame(int ind)
     connection_t	*connp = &Conn[ind];
     int			n;
     extern int		last_packet_of_frame;
+
+    /* Forget the last SOF marker, this frame is over :) */
+    connp->have_sent_SOF = false;
 
     last_packet_of_frame = 1;
     n = Packet_printf(&connp->w, "%c%ld", PKT_END, loops);
