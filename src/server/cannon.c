@@ -1,4 +1,4 @@
-/* $Id: cannon.c,v 5.14 2002/01/27 22:58:55 kimiko Exp $
+/* $Id: cannon.c,v 5.15 2002/01/27 23:26:55 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -269,20 +269,25 @@ static int Cannon_in_danger(int ind)
 static void Cannon_defend(int ind, int defense)
 {
     cannon_t	*c = World.cannon + ind;
+    IFSOUND( int sound = -1; )
 
     switch (defense) {
     case CD_EM_SHIELD:
 	c->emergency_shield_left += 4 * FPS;
 	SET_BIT(c->used, HAS_EMERGENCY_SHIELD);
 	c->item[ITEM_EMERGENCY_SHIELD]--;
+	IFSOUND( sound = EMERGENCY_SHIELD_ON_SOUND; )
 	break;
     case CD_PHASING:
 	c->phasing_left += 4 * FPS;
 	SET_BIT(c->used, HAS_PHASING_DEVICE);
 	c->tractor_count = 0;
 	c->item[ITEM_PHASING]--;
+	IFSOUND( sound = PHASING_ON_SOUND; )
 	break;
     }
+    IFSOUND( if (sound != -1)
+		 sound_play_sensors(c->pix_pos.x, c->pix_pos.y, sound); )
 }
 
 /* selects one of the available weapons. see cannon.h for descriptions. */

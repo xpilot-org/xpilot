@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.21 2002/01/27 22:58:55 kimiko Exp $
+/* $Id: update.c,v 5.22 2002/01/27 23:26:56 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -591,12 +591,18 @@ void Update_objects(void)
 	    }
 	}
 	if (cannon->emergency_shield_left > 0) {
-	    if (--cannon->emergency_shield_left <= 0)
+	    if (--cannon->emergency_shield_left <= 0) {
 		CLR_BIT(cannon->used, HAS_EMERGENCY_SHIELD);
+		sound_play_sensors(cannon->pix_pos.x, cannon->pix_pos.y,
+				   EMERGENCY_SHIELD_OFF_SOUND);
+	    }
 	}
 	if (cannon->phasing_left > 0) {
-	    if (--cannon->phasing_left <= 0)
+	    if (--cannon->phasing_left <= 0) {
 		CLR_BIT(cannon->used, HAS_PHASING_DEVICE);
+	        sound_play_sensors(cannon->pix_pos.x, cannon->pix_pos.y,
+				   PHASING_OFF_SOUND);
+	    }
 	}
     }
 
