@@ -1598,10 +1598,10 @@ for details see the provided LICENSE file.
 .SH FILES
 .PD 0
 .TP 40
-.B /usr/local/games/lib/xpilot/motd
+.B /root/sf/xpilot/lib/motd
 Message of the day.
 .TP
-.B /usr/local/games/lib/xpilot/sounds
+.B /root/sf/xpilot/lib/sounds
 File containing the sound to sound-file mapping.
 .PD
 
