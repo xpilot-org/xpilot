@@ -492,6 +492,7 @@ static void Paint_ships(client_t *pl)
 	     * his/her ship.
 	     */
 	    if (BIT(pl->instruments, SHOW_SHIP_NAME)
+		&& pl->self != NULL
 		&& pl->self->id != ship_ptr[i].id
 		&& (other = Other_by_id(ship_ptr[i].id)) != NULL) {
 		size = strlen(other->name);
@@ -1520,7 +1521,6 @@ int Handle_start(long server_loops)
     num_refuel = 0;
     num_connector = 0;
     num_smart = 0;
-    num_refuel = 0;
     num_shot = 0;
     client.damaged = 0;
     client.destruct = 0;

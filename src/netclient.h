@@ -50,7 +50,7 @@ int Receive_base(void);
 int Receive_reliable(void);
 int Receive_quit(void);
 int Receive_reply(int *replyto, int *result);
-int Send_ack(void);
+int Send_ack(long rel_loops);
 int Send_keyboard(unsigned char *);
 int Send_power(float power);
 int Send_power_s(float power_s);

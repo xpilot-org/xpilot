@@ -519,8 +519,14 @@ int Setup_connection(char *real, char *nick, char *disp, int team, char *host)
     connp->start = loops;
     connp->magic = rand() + my_port + sock + team + loops;
     connp->id = -1;
-    connp->reliable_offset = 0;
     connp->last_key_change = 0;
+    connp->reliable_offset = 0;
+    connp->reliable_unsend = 0;
+    connp->last_send_loops = 0;
+    connp->retransmit_at_loop = 0;
+    connp->rtt_retransmit = DEFAULT_RETRANSMIT;
+    connp->rtt_smoothed = 0;
+    connp->rtt_dev = 0;
     connp->acks = 0;
     connp->setup = 0;
     strncpy(connp->host, host, sizeof(connp->host) - 1);
@@ -641,7 +647,7 @@ static int Handle_accepted(int ind)
 	return len;
     }
     if (connp->r.buf[0] == PKT_VERIFY) {
-	if ((n = Send_reliable(ind)) <= 0) {
+	if ((n = Send_reliable(ind)) == -1) {
 	    error("Can't send verify reply (n=%d,state=%02x)",
 		n, connp->state);
 	    return -1;
@@ -688,31 +694,37 @@ static int Handle_setup(int ind)
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
     }
-    Sockbuf_clear(&connp->r);
-    if (Sockbuf_read(&connp->r) == -1) {
-	error("Read error during setup");
-	Destroy_connection(ind, __FILE__, __LINE__);
-	return -1;
-    }
-    if (connp->r.len > 0) {
-	if (connp->r.buf[0] == PKT_VERIFY) {
-	    len = Send_reliable(ind);
-	    if (len == -1) {
-		errno = 0;
-		error("Can't send verify reply (len=%d,state=%02x)",
-		    len, connp->state);
-	    }
-	    return (len > 0) ? 0 : len;
-	}
-	if (connp->r.buf[0] == PKT_ACK) {
-	    len = Receive_ack(ind);
-	    if (len == -1) {
-		return -1;
-	    }
-	}
-	if (connp->r.buf[0] == PKT_QUIT) {
+    for (;;) {
+	Sockbuf_clear(&connp->r);
+	if (Sockbuf_read(&connp->r) == -1) {
+	    error("Read error during setup");
 	    Destroy_connection(ind, __FILE__, __LINE__);
 	    return -1;
+	}
+	if (connp->r.len <= 0) {
+	    break;
+	}
+	while (connp->r.ptr < connp->r.buf + connp->r.len) {
+	    if (connp->r.ptr[0] == PKT_VERIFY) {
+		len = Send_reliable(ind);
+		if (len == -1) {
+		    errno = 0;
+		    error("Can't send verify reply (len=%d,state=%02x)",
+			len, connp->state);
+		}
+		return (len > 0) ? 0 : len;
+	    }
+	    if (connp->r.ptr[0] == PKT_ACK) {
+		len = Receive_ack(ind);
+		if (len == -1) {
+		    return -1;
+		}
+		Sockbuf_advance(&connp->r, connp->r.ptr - connp->r.buf);
+	    }
+	    if (connp->r.ptr[0] == PKT_QUIT) {
+		Destroy_connection(ind, __FILE__, __LINE__);
+		return -1;
+	    }
 	}
     }
     if (connp->setup < Setup->setup_size) {
@@ -735,7 +747,7 @@ static int Handle_setup(int ind)
 	    connp->start += (len * FPS) / (8 * 512) + 1;
 	}
 	len = Send_reliable(ind);
-	if (len <= 0) {
+	if (len == -1) {
 	    error("Can't send setup (len=%d,state=%02x)",
 		len, connp->state);
 	}
@@ -752,7 +764,7 @@ static int Handle_setup(int ind)
 
     if (connp->c.len != 0) {
 	len = Send_reliable(ind);
-	if (len <= 0) {
+	if (len == -1) {
 	    error("Can't resend setup (len=%d,state=%02x)",
 		len, connp->state);
 	}
@@ -779,6 +791,7 @@ static int Handle_login(int ind)
 	return -1;
     }
     if (Id >= MAX_ID) {
+	errno = 0;
 	error("Id too big (%d)", Id);
 	return -1;
     }
@@ -793,6 +806,7 @@ static int Handle_login(int ind)
 	}
 	if (World.teams[connp->team].NumMembers
 	    >= World.teams[connp->team].NumBases) {
+	    errno = 0;
 	    error("Not enough bases for team %d", connp->team);
 	    return -1;
 	}
@@ -829,12 +843,9 @@ static int Handle_login(int ind)
     connp->state = CONN_PLAYING;
     connp->start = loops;
 
-    Send_reply(ind, PKT_PLAY, PKT_SUCCESS);
-    if ((n = Send_reliable(ind)) <= 0) {
-	if (n <= 0) {
-	    error("Can't send play reply (n=%d,state=%02x)",
-		n, connp->state);
-	}
+    if (Send_reply(ind, PKT_PLAY, PKT_SUCCESS) <= 0
+	|| Send_reliable(ind) == -1) {
+	error("Can't send play reply");
 	return -1;
     }
 
@@ -926,6 +937,7 @@ static int Handle_input(int ind)
 
 int Check_for_connection_bugs(void)
 {
+#if 0
     int			i;
     connection_t	*connp;
     player		*pl;
@@ -993,6 +1005,7 @@ int Check_for_connection_bugs(void)
 	    continue;
 	}
     }
+#endif
     return 0;
 }
 
@@ -1144,7 +1157,7 @@ int Check_new_connections(void)
 	if (connp->state != CONN_FREE
 	    && connp->state != CONN_PLAYING
 	    && (connp->c.len <= 0
-	    || loops - connp->last_send_loops < FPS
+	    || loops - connp->last_send_loops < 2
 	    || Send_reliable(i) != -1)) {
 	    login_in_progress = 1;
 	}
@@ -1211,8 +1224,8 @@ int Send_war(int ind, int robot_id, int killer_id)
 
     if (connp->state != CONN_PLAYING) {
 	errno = 0;
-	error("Connection not ready for war declaration (%d,%d)",
-	    connp->state, connp->id);
+	error("Connection not ready for war declaration (%d,%d,%d)",
+	    ind, connp->state, connp->id);
 	return 0;
     }
     return Packet_printf(&Conn[ind].c, "%c%hd%hd",
@@ -1476,7 +1489,7 @@ int Receive_keyboard(int ind)
 {
     connection_t	*connp = &Conn[ind];
     player		*pl;
-    unsigned char	change;
+    int			change;
 
     if (connp->r.ptr + KEYBOARD_SIZE + 2 - connp->r.buf > connp->r.len) {
 	/*
@@ -1485,14 +1498,29 @@ int Receive_keyboard(int ind)
 	return 0;
     }
     connp->r.ptr++;
-    change = *connp->r.ptr++;
-    if (change > connp->last_key_change
-	|| connp->last_key_change - change > 128) {
+    change = (*connp->r.ptr++ & 0xFF);
+    if (change == connp->last_key_change) {
+	/*
+	 * We already have this key.
+	 * Nothing to do.
+	 */
+    }
+    else if ((change > connp->last_key_change)
+	? (change - connp->last_key_change < 128)
+	: (change + 256 - connp->last_key_change < 128)) {
 	connp->last_key_change = change;
 	pl = Players[GetInd[connp->id]];
 	memcpy(pl->last_keyv, connp->r.ptr, sizeof(pl->last_keyv));
 	pl->key_changed = 1;
 	Handle_keyboard(GetInd[connp->id]);
+    } else {
+	static long keydrop;
+	if (loops - keydrop > 2*FPS) {
+	    keydrop = loops;
+	    errno = 0;
+	    error("Key drop (%d,%d,%d)",
+		ind, change, connp->last_key_change);
+	}
     }
     connp->r.ptr += sizeof(pl->last_keyv);
 
@@ -1557,7 +1585,7 @@ int Receive_play(int ind)
 	    return -1;
 	}
     }
-    if (Send_reliable(ind) <= 0) {
+    if (Send_reliable(ind) == -1) {
 	return -1;
     }
 
@@ -1610,25 +1638,14 @@ int Receive_power(int ind)
 
 int Send_reliable(int ind)
 {
-    /*
-     * Things to do:
-     * Make an estimated roundtrip time with backoff mechanism.
-     * Use the following formula for estimating the rountrip deviation:
-     *		n = 3;
-     *		diff = sample - old_rtt;
-     *		rtt = old_rtt - (diff >> n);
-     *		dev = old_dev + ((|diff| - old_dev) >> n);
-     * See Comer's "Internetworking with TCP/IP" for details.
-     */
     connection_t	*connp = &Conn[ind];
     char		*read_buf;
     int			i,
 			n,
 			len,
-			max_todo,
 			todo,
-			remain;
-    unsigned long	rel_off;
+			max_todo;
+    long		rel_off;
     const int		max_packet_size = 512,
 			min_send_size = 4;
 
@@ -1650,25 +1667,32 @@ int Send_reliable(int ind)
 	    max_todo = max_packet_size - connp->w.len;
 	}
     }
-    connp->last_send_loops = loops;
+    if (connp->retransmit_at_loop > loops) {
+	/*
+	 * It's no time to retransmit yet.
+	 */
+	if (max_todo <= connp->reliable_unsend - connp->reliable_offset
+			+ min_send_size
+	    || connp->w.len == 0
+	    || connp->state != CONN_PLAYING) {
+	    /*
+	     * And we can't send anything new either.
+	     */
+	    return 0;
+	}
+    }
+    else if (connp->retransmit_at_loop != 0) {
+	if (connp->acks > 0) {
+	    connp->acks--;
+	}
+    }
+
     todo = max_todo;
     for (i = 0; i <= connp->acks && todo > 0; i++) {
 	len = (todo > max_packet_size) ? max_packet_size : todo;
-	if (len > max_packet_size - connp->w.len) {
-	    len = max_packet_size - connp->w.len;
-	    if (len < min_send_size) {
-		errno = 0;
-		error("Bad piggyback size (%d)", len);
-		break;
-	    }
-	}
-	remain = (todo - len + max_packet_size - 1) / max_packet_size;
-	if (remain > connp->acks - i) {
-	    remain = connp->acks - i;
-	}
-	if (Packet_printf(&connp->w, "%c%lu%hd%c", PKT_RELIABLE,
-			  rel_off, len, remain) <= 0) {
-	    error("Can't transmit reliable data");
+	if (Packet_printf(&connp->w, "%c%hd%ld%ld", PKT_RELIABLE,
+			  len, rel_off, loops) <= 0) {
+	    error("Can't print reliable data header");
 	    Destroy_connection(ind, __FILE__, __LINE__);
 	    return -1;
 	}
@@ -1680,10 +1704,6 @@ int Send_reliable(int ind)
 	if ((n = Sockbuf_flush(&connp->w)) < len) {
 	    if (n == 0
 		&& errno == EWOULDBLOCK) {
-		/*
-		 * We're retransmitting much too soon.
-		 * Drop this packet.
-		 */
 		connp->acks = 0;
 		break;
 	    } else {
@@ -1692,14 +1712,41 @@ int Send_reliable(int ind)
 		return -1;
 	    }
 	}
+	todo -= len;
 	rel_off += len;
 	read_buf += len;
-	todo -= len;
     }
+
     /*
      * Drop rest of outgoing data packet if something remains at all.
      */
     Sockbuf_clear(&connp->w);
+
+    connp->last_send_loops = loops;
+
+    if (max_todo - todo <= 0) {
+	/*
+	 * We haven't transmitted anything at all.
+	 */
+	return 0;
+    }
+
+    /*
+     * Retransmission timer with exponential backoff.
+     */
+    if (connp->rtt_retransmit > MAX_RETRANSMIT) {
+	connp->rtt_retransmit = MAX_RETRANSMIT;
+    }
+    if (connp->retransmit_at_loop <= loops) {
+	connp->retransmit_at_loop = loops + connp->rtt_retransmit;
+	connp->rtt_retransmit <<= 1;
+    } else {
+	connp->retransmit_at_loop = loops + connp->rtt_retransmit;
+    }
+
+    if (rel_off > connp->reliable_unsend) {
+	connp->reliable_unsend = rel_off;
+    }
 
     return (max_todo - todo);
 }
@@ -1708,11 +1755,15 @@ int Receive_ack(int ind)
 {
     connection_t	*connp = &Conn[ind];
     int			n;
-    unsigned long	rel,
-			diff;
     unsigned char	ch;
+    long		rel,
+			rtt,	/* RoundTrip Time */
+			diff,
+			delta,
+			rel_loops;
 
-    if ((n = Packet_scanf(&connp->r, "%c%lu", &ch, &rel)) <= 0) {
+    if ((n = Packet_scanf(&connp->r, "%c%ld%ld",
+			  &ch, &rel, &rel_loops)) <= 0) {
 	errno = 0;
 	error("Can't read ack packet (%d)", n);
 	Destroy_connection(ind, __FILE__, __LINE__);
@@ -1724,22 +1775,78 @@ int Receive_ack(int ind)
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
     }
-    if (rel <= connp->reliable_offset) {
-	connp->acks = 0;
-	return 1;
+    rtt = loops - rel_loops;
+    if (rtt > 0 && rtt <= MAX_RTT) {
+	/*
+	 * These roundtrip estimation calculations are derived from Comer's
+	 * books "Internetworking with TCP/IP" parts I & II.
+	 */
+	if (connp->rtt_smoothed == 0) {
+	    /*
+	     * Initialise the rtt estimator by this first measurement.
+	     * The estimator is scaled by 3 bits.
+	     */
+	    connp->rtt_smoothed = rtt << 3;
+	}
+	/*
+	 * Scale the estimator back by 3 bits before calculating the error.
+	 */
+	delta = rtt - (connp->rtt_smoothed >> 3);
+	/*
+	 * Add one eigth of the error to the estimator.
+	 */
+	connp->rtt_smoothed += delta;
+	/*
+	 * Now we need the absolute value of the error.
+	 */
+	if (delta < 0) {
+	    delta = -delta;
+	}
+	/*
+	 * The rtt deviation is scaled by 2 bits.
+	 * Now we add one fourth of the difference between the
+	 * error and the previous deviation to the deviation.
+	 */
+	connp->rtt_dev += delta - (connp->rtt_dev >> 2);
+	/*
+	 * The calculation of the retransmission timeout is what this is
+	 * all about.  We take the smoothed rtt plus twice the deviation
+	 * as the next retransmission timeout to use.  Because of the
+	 * scaling used we get the following statement:
+	 */
+	connp->rtt_retransmit = connp->rtt_smoothed >> 3 + connp->rtt_dev >> 1;
+	/*
+	 * Now keep it within reasonable bounds.
+	 */
+	if (connp->rtt_retransmit < MIN_RETRANSMIT) {
+	    connp->rtt_retransmit = MIN_RETRANSMIT;
+	}
     }
     diff = rel - connp->reliable_offset;
     if (diff > connp->c.len) {
 	/* Impossible to ack data that hasn't been send */
 	errno = 0;
-	error("Bad ack (diff=%lu,cru=%lu,c=%lu,len=%d)",
+	error("Bad ack (diff=%ld,cru=%ld,c=%ld,len=%d)",
 	    diff, rel, connp->reliable_offset, connp->c.len);
 	Destroy_connection(ind, __FILE__, __LINE__);
 	return -1;
     }
     Sockbuf_advance(&connp->c, (int) diff);
     connp->reliable_offset += diff;
-    connp->acks = (int) ((diff + 512 - 1) / 512);
+    if ((n = ((diff + 512 - 1) / 512)) > connp->acks) {
+	connp->acks = n;
+    }
+    if (connp->reliable_offset >= connp->reliable_unsend) {
+	/*
+	 * All reliable data has been sent and acked.
+	 */
+	connp->retransmit_at_loop = 0;
+	if (connp->reliable_offset > connp->reliable_unsend) {
+	    errno = 0;
+	    error("off > unsend (%d,%d)",
+		connp->reliable_offset, connp->reliable_unsend);
+	}
+    }
 
     return 1;
 }

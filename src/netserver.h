@@ -38,30 +38,46 @@
 #define CONNECTION_TIMEOUT	(FPS * 40)
 
 /*
+ * Maximum roundtrip time taken as serious for rountrip time calculations.
+ */
+#define MAX_RTT			(2 * FPS)
+
+/*
+ * The retransmission timeout bounds in number of frames.
+ */
+#define MIN_RETRANSMIT		(FPS / 8 + 1)
+#define MAX_RETRANSMIT		(2 * FPS)
+#define DEFAULT_RETRANSMIT	(FPS / 2)
+
+/*
  * All the connection state info.
  * Some of it is hardly ever used, if at all.
  */
 typedef struct {
     int			state;			/* state of connection */
+    unsigned		magic;			/* magic cookie */
     sockbuf_t		r;			/* input buffer */
     sockbuf_t		w;			/* output buffer */
     sockbuf_t		c;			/* reliable data buffer */
-    unsigned		magic;			/* magic cookie */
     long		start;			/* time of last state change */
     long		last_send_loops;	/* last update of reliable */
-    long		last_send_offset;	/* next unsend reliable byte */
-    unsigned long	reliable_offset;	/* amount of data acked */
+    long		reliable_offset;	/* amount of data acked */
+    long		reliable_unsend;	/* next unsend reliable byte */
+    long		retransmit_at_loop;	/* next retransmission time */
+    int			rtt_smoothed;		/* smoothed roundtrip time */
+    int			rtt_dev;		/* roundtrip time deviation */
+    int			rtt_retransmit;		/* retransmission time */
     int			acks;			/* good acknowledgements */
     int			setup;			/* amount of setup done */
     int			my_port;		/* server port for this player */
     int			his_port;		/* client port for this player */
     int			id;			/* index into GetInd[] or -1 */
     int			team;			/* team of player */
+    int			last_key_change;	/* last keyboard change */
     char		*real;			/* real login name of player */
     char		*nick;			/* nickname of player */
     char		*disp;			/* display of player */
     char		host[MAXHOSTNAMELEN];	/* hostname of players host */
-    unsigned char	last_key_change;	/* last keyboard change */
 } connection_t;
 
 #endif	/* NETSERVER_C */

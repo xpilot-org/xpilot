@@ -21,11 +21,14 @@
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 1.2 1993/05/18 16:49:30 kenrsc Exp $
+ * RCS:      $Id: socklib.c,v 1.3 1993/05/20 17:33:53 kenrsc Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 1.2  1993/05/18 16:49:30  kenrsc
- * Log:      Berts few changes !
+ * Log:      Revision 1.3  1993/05/20 17:33:53  kenrsc
+ * Log:      Bert changes from M -> R version !!!!!
  * Log:
+ * Revision 1.2  1993/05/18  16:49:30  kenrsc
+ * Berts few changes !
+ *
  * Revision 1.1  1993/04/22  10:21:32  bjoerns
  * Moved socklib from lib to src.
  *
@@ -1127,6 +1130,7 @@ int	port;
  *
  * External Calls
  *	connect
+ *	gethostbyname
  *
  * Called By
  *	User applications.

@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.3 1993/05/20 14:38:22 kenrsc Exp $Id: server.c,v 1.3 1993/05/20 14:38:22 kenrsc Exp $
+/* $Id: server.c,v 1.4 1993/05/20 17:33:52 kenrsc Exp $Id: server.c,v 1.4 1993/05/20 17:33:52 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -35,7 +35,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.3 1993/05/20 14:38:22 kenrsc Exp $";
+    "@(#)$Id: server.c,v 1.4 1993/05/20 17:33:52 kenrsc Exp $";
 #endif
 
 
@@ -205,10 +205,19 @@ void Main_Loop()
 		    "add version %s\n"
 		    "add map %s\n"
 		    "add port %d\n"
-		    "add status %s",
+		    "add status ",
 		    Server.host, NumPlayers - NumRobots, 
-		    VERSION, World.name, SERVER_PORT, status);
-	    DgramSend(Socket, META_HOST, META_PORT, string, strlen(string));
+		    VERSION, World.name, SERVER_PORT);
+	    if (strlen(string) + strlen(status) >= sizeof(string)) {
+		/* Prevent string overflow */
+		strcpy(&status[sizeof(string) - (strlen(string) + 2)], "\n");
+	    }
+	    strcat(string, status);
+	    /*
+	     * Currently the Meta Server has a status display bug.
+	     * Try if sending the null byte too helps :-)
+	     */
+	    DgramSend(Socket, META_HOST, META_PORT, string, strlen(string)+1);
 	}
 
 	if (NumPlayers == NumRobots
@@ -624,8 +633,9 @@ bool Check_new_players(void)
 */
 void Server_info(char *str)
 {
-    int i;
-    player *pl;
+    int i, j, k;
+    player *pl, **order, *best = NULL;
+    float ratio, best_ratio;
     char name[MAX_CHARS];
     char lblstr[MAX_CHARS];
 
@@ -651,8 +661,30 @@ void Server_info(char *str)
 	       "\nNO:  TM: NAME:             LIFE:   SC:    PLAYER:\n"
 	       "-------------------------------------------------\n");
 	
+    if ((order = (player **) malloc(NumPlayers * sizeof(player *))) == NULL) {
+	error("No memory for order");
+	return;
+    }
     for (i=0; i<NumPlayers; i++) {
 	pl = Players[i];
+	ratio = (float) pl->score / (pl->life + 1);
+	if (best == NULL
+	    || ratio > best_ratio) {
+	    best_ratio = ratio;
+	    best = pl;
+	}
+	for (j = 0; j < i; j++) {
+	    if (order[j]->score < pl->score) {
+		for (k = i; k > j; k--) {
+		    order[k] = order[k - 1];
+		}
+		break;
+	    } 
+	}
+	order[j] = pl;
+    }
+    for (i=0; i<NumPlayers; i++) {
+	pl = order[i];
 	strcpy(name, pl->name);
 	if (pl->robot_mode != RM_NOT_ROBOT
 	    && pl->robot_lock == LOCK_PLAYER) {
@@ -663,18 +695,19 @@ void Server_info(char *str)
 	    }
 	}
 	sprintf(lblstr, "%c%c %-19s%03d%6d",
-		pl->mychar,
+		(pl == best) ? '*' : pl->mychar,
 		(pl->team == TEAM_NOT_SET) ? ' ' : pl->team+'0',
 		name, pl->life, pl->score);
 	sprintf(msg, "%2d... %-36s%s@%s\n",
-		i+1, lblstr, Players[i]->realname,
-		Players[i]->robot_mode == RM_NOT_ROBOT
-		? Players[i]->dispname
+		i+1, lblstr, pl->realname,
+		pl->robot_mode == RM_NOT_ROBOT
+		? pl->dispname
 		: "noplace:0");
 	if (strlen(msg) + strlen(str) >= MAX_STR_LEN)
 	    break;
 	strcat(str, msg);
     }
+    free(order);
 }
 
 /*

@@ -34,17 +34,16 @@ setup_t			*Setup;
 static sockbuf_t	rbuf,
 			cbuf,
 			wbuf;
-static int		ack_pending,
-			ignore_frame,
+static int		ignore_frame,
 			(*receive_tbl[256])(void),
 			(*reliable_tbl[256])(void);
 static unsigned		magic;
 static long		last_loops,
-			last_key_change,
-			last_key_ack,
+			last_keyboard_change,
+			last_keyboard_ack,
 			last_keyboard_update,
-			last_send_anything;
-static unsigned long	reliable_offset;
+			last_send_anything,
+			reliable_offset;
 
 static void Receive_init(void)
 {
@@ -509,7 +508,15 @@ void Net_cleanup(void)
 
 void Net_key_change(void)
 {
-    last_key_change = (last_key_change + 1 & 0xFF);
+    last_keyboard_change = (last_keyboard_change + 1 & 0xFF);
+    if ((last_keyboard_change > last_keyboard_ack)
+	? (last_keyboard_change - last_keyboard_ack >= 128)
+	: (last_keyboard_change + 256 - last_keyboard_ack >= 128)) {
+	errno = 0;
+	error("Server is ignoring keys (%d,%d)",
+	    last_keyboard_change, last_keyboard_ack);
+	last_keyboard_change = ((last_keyboard_ack + 127) & 0xFF);
+    }
     Key_update();
 }
 
@@ -685,7 +692,7 @@ int Net_input(void)
      * or we haven't send anything for a while (keepalive)
      * then we send our current keyboard state.
      */
-    if (last_key_ack != last_key_change
+    if (last_keyboard_ack != last_keyboard_change
 	&& last_keyboard_update < last_loops
 	|| last_loops - last_send_anything > 5 * Setup->frames_per_second) {
 	last_send_anything = last_loops;
@@ -707,10 +714,14 @@ int Receive_start(void)
     }
     if (last_loops < loops) {
 	last_loops = loops;
-	last_key_ack = key_ack;
+	last_keyboard_ack = (key_ack & 0xFF);
 	ignore_frame = 0;
     } else {
-	printf("ignoring frame (%ld,%ld)\n", loops, last_loops);
+	/*
+	 * Packet is duplicate or out of order.
+	 */
+	errno = 0; 
+	error("ignoring frame (%ld,%ld)\n", loops, last_loops);
 	ignore_frame = 1;
 	return 1;
     }
@@ -1225,15 +1236,15 @@ int Receive_magic(void)
     return 1;
 }
 
-int Send_ack(void)
+int Send_ack(long rel_loops)
 {
     int			n;
 
-    if (Packet_printf(&wbuf, "%c%lu", PKT_ACK, reliable_offset) <= 0) {
+    if (Packet_printf(&wbuf, "%c%ld%ld", PKT_ACK,
+		      reliable_offset, rel_loops) <= 0) {
 	error("Can't ack reliable data");
 	return -1;
     }
-    ack_pending = 0;
     return 1;
 }
 
@@ -1241,12 +1252,12 @@ int Receive_reliable(void)
 {
     int			n;
     short		len;
-    unsigned char	ch,
-			remain;
-    unsigned long	rel;
+    unsigned char	ch;
+    long		rel,
+			rel_loops;
 
-    if ((n = Packet_scanf(&rbuf, "%c%lu%hd%c",
-	&ch, &rel, &len, &remain)) == -1) {
+    if ((n = Packet_scanf(&rbuf, "%c%hd%ld%ld",
+			  &ch, &len, &rel, &rel_loops)) == -1) {
 	return -1;
     }
     if (n == 0) {
@@ -1255,8 +1266,8 @@ int Receive_reliable(void)
 	return -1;
     }
     if (reliable_offset >= rel + len) {
-	printf("Reliable my=%d pkt=%d len=%d remain=%d\n",
-	    reliable_offset, rel, len, remain);
+	printf("Reliable my=%ld pkt=%ld len=%d loops=%ld\n",
+	    reliable_offset, rel, len, rel_loops);
     }
     if (len <= 0) {
 	errno = 0;
@@ -1279,12 +1290,8 @@ int Receive_reliable(void)
 	 */
 	rbuf.ptr += len;
 	Sockbuf_advance(&rbuf, rbuf.ptr - rbuf.buf);
-	if (remain == 0) {
-	    if (Send_ack() == -1) {
-		return -1;
-	    }
-	} else {
-	    ack_pending++;
+	if (Send_ack(rel_loops) == -1) {
+	    return -1;
 	}
 	return 1;
     }
@@ -1295,12 +1302,8 @@ int Receive_reliable(void)
 	 */
 	rbuf.ptr += len;
 	Sockbuf_advance(&rbuf, rbuf.ptr - rbuf.buf);
-	if (remain == 0) {
-	    if (Send_ack() == -1) {
-		return -1;
-	    }
-	} else {
-	    ack_pending++;
+	if (Send_ack(rel_loops) == -1) {
+	    return -1;
 	}
 	return 1;
     }
@@ -1322,19 +1325,8 @@ int Receive_reliable(void)
     reliable_offset += len;
     rbuf.ptr += len;
     Sockbuf_advance(&rbuf, rbuf.ptr - rbuf.buf);
-    if (remain == 0) {
-	if (Send_ack() == -1) {
-	    return -1;
-	}
-    } else {
-	/*
-	 * We expect more packets to come,
-	 * so wait with acking until they arrive.
-	 * Perhaps we should ack for this one if it
-	 * wouldn't lead to the server retransmitting data
-	 * that's already on its way to us.
-	 */
-	ack_pending++;
+    if (Send_ack(rel_loops) == -1) {
+	return -1;
     }
     return 1;
 }
@@ -1357,7 +1349,7 @@ int Receive_reply(int *replyto, int *result)
     return 1;
 }
 
-int Send_keyboard(unsigned char *keyboard)
+int Send_keyboard(unsigned char *keyboard_vector)
 {
     if (wbuf.size - wbuf.len < KEYBOARD_SIZE + 2) {
 	errno = 0;
@@ -1365,8 +1357,8 @@ int Send_keyboard(unsigned char *keyboard)
 	return -1;
     }
     wbuf.buf[wbuf.len++] = PKT_KEYBOARD;
-    wbuf.buf[wbuf.len++] = last_key_change;
-    memcpy(&wbuf.buf[wbuf.len], keyboard, KEYBOARD_SIZE);
+    wbuf.buf[wbuf.len++] = (last_keyboard_change & 0xFF);
+    memcpy(&wbuf.buf[wbuf.len], keyboard_vector, KEYBOARD_SIZE);
     wbuf.len += KEYBOARD_SIZE;
     last_keyboard_update = last_loops;
     if (Sockbuf_flush(&wbuf) == -1) {
@@ -1460,4 +1452,5 @@ int Receive_quit(void)
     error("Got quit packet");
     return -1;
 }
+
 
