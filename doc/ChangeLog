@@ -132,7 +132,7 @@ Guido Koopman submitted a really nice patch which implements asteroids:
       asteroidsWallBounce       Do asteroids bounce off walls?  true
       asteroidCollisionMayKill  Are asteroids deadly?           true
       asteroidsOnRadar          Are asteroids visible on radar? false
-      asteroidScoring           Points for shooting asteroids?  false
+      asteroidScoring           Points for shooting asteroids?  true
       asteroidProb              Asteroid create probability     5e-7
       maxAsteroidDensity        Max. [0.0-1.0] asteroid density 0
 
@@ -147,10 +147,6 @@ Guido Koopman submitted a really nice patch which implements asteroids:
     as for cannons.
     Clients with versions less than 4400 are not sent the asteroid objects,
     although they can still see them on the radar if asteroidsOnRadar is on.
-
-Asteroids still need more work.
-    In asteroid packet type and size could both be 4 bits and combined
-    into one byte.
 
 
 
@@ -4306,6 +4302,6 @@ Changes in 3.0.5 compared to 3.0.4:
 * Several other small bug fixes
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.13 2001/05/14 20:28:30 bertg Exp $
+==== $Id: ChangeLog,v 5.14 2001/05/18 13:54:33 bertg Exp $
 ===============================================================================
 
