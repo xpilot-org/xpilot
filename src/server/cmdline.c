@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.31 2001/09/09 17:13:30 bertg Exp $
+/* $Id: cmdline.c,v 5.32 2001/09/10 06:39:51 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -96,6 +96,8 @@ bool		missilesWallBounce;	/* Do missiles bounce off walls? */
 bool		sparksWallBounce;	/* Do sparks bounce off walls? */
 bool		debrisWallBounce;	/* Do sparks bounce off walls? */
 bool		ballsWallBounce;	/* Do balls bounce off walls? */
+bool		ballCollisions;		/* Do balls participate in colls.? */
+bool		ballSparkCollisions;	/* Do sparks push balls around? */
 bool		asteroidsWallBounce;	/* Do asteroids bounce off walls? */
 bool		cloakedExhaust;		/* Generate exhaust when cloaked? */
 bool		cloakedShield;		/* Allowed to use shields when cloaked? */
@@ -816,6 +818,26 @@ static option_desc options[] = {
 	Move_init,
 	"Do balls bounce off walls?\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"ballCollisions",
+	"ballCollisions",
+	"no",
+	&ballCollisions,
+	valBool,
+	tuner_dummy,
+	"Can balls collide with other objects?\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"ballSparkCollisions",
+	"ballSparkCollisions",
+	"yes",
+	&ballSparkCollisions,
+	valBool,
+	tuner_dummy,
+	"Can balls be blown around by exhaust? (Needs ballCollisions too)\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE	
     },
     {
 	"minesWallBounce",
