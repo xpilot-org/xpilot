@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 1.1 2001/05/26 22:30:57 bertg Exp $
+/* $Id: parser.c,v 1.2 2001/05/27 06:31:57 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -36,9 +36,9 @@
 #include "version.h"
 #include "config.h"
 #include "const.h"
-#include "defaults.h"
 #include "global.h"
 #include "proto.h"
+#include "defaults.h"
 #include "error.h"
 #include "portability.h"
 #include "checknames.h"
@@ -408,11 +408,13 @@ int Tune_option(char *name, char *val)
 	(*opt->tuner)();
 	return 1;
     case valString:
-	/* this is dubious and results in unfreed memory: */
 	{
 	    char *s = xp_strdup(val);
 	    if (!s) {
 		return 0;
+	    }
+	    if (opt->variable != NULL) {
+		free(opt->variable);
 	    }
 	    *(char **)opt->variable = s;
 	    (*opt->tuner)();
