@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.22 1993/06/23 16:32:56 bjoerns Exp $
+/* $Id: paint.c,v 3.23 1993/06/23 16:49:54 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -891,7 +891,6 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
     const int	BORDER = 2;
     other_t	*target;
     char	str[50];
-    int		theta;
     static int	warningCount;
 
     /*
@@ -901,7 +900,6 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
 	return;
     }
     FIND_NAME_WIDTH(target);
-    theta = lock_dir;
     XDrawString(dpy, p_draw, gc,
 		hud_pos_x - target->name_width / 2,
 		hud_pos_y - HUD_SIZE+HUD_OFFSET - gameFont->descent - BORDER,
@@ -920,16 +918,16 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
 		&& BIT(Setup->mode, TEAM_PLAY))
 		Arc_add(BLUE,
 			(int)(hud_pos_x + HUD_SIZE * 0.6 * tcos(lock_dir)
-			(int)(hud_pos_x + HUD_SIZE * 0.6 * tcos(theta)
+			      - size * 0.5),
 			(int)(hud_pos_y - HUD_SIZE * 0.6 * tsin(lock_dir)
-			(int)(hud_pos_y - HUD_SIZE * 0.6 * tsin(theta)
+			      - size * 0.5),
 			size, size, 0, 64*360);
 	    else
 		XFillArc(dpy, p_draw, gc,
 			 (int)(hud_pos_x + HUD_SIZE * 0.6 * tcos(lock_dir)
-			 (int)(hud_pos_x + HUD_SIZE * 0.6 * tcos(theta)
+			       - size * 0.5),
 			 (int)(hud_pos_y - HUD_SIZE * 0.6 * tsin(lock_dir)
-			 (int)(hud_pos_y - HUD_SIZE * 0.6 * tsin(theta)
+			       - size * 0.5),
 			 size, size, 0, 64*360);
 	}
     }
