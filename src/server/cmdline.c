@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.14 2001/05/27 06:33:26 bertg Exp $
+/* $Id: cmdline.c,v 5.15 2001/05/27 08:25:45 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1165,7 +1165,7 @@ static option_desc options[] = {
 	&cannonDeadTime,
 	valSec,
 	tuner_dummy,
-	"How long do cannons stay dead?\n",
+	"How many seconds do cannons stay dead?\n",
 	OPT_ORIGIN_ANY | OPT_VIEWABLE
     },
     {
@@ -1256,7 +1256,7 @@ static option_desc options[] = {
 	&targetDeadTime,
 	valSec,
 	tuner_dummy,
-	"How long do targets stay destroyed?\n",
+	"How man seconds do targets stay destroyed?\n",
 	OPT_ORIGIN_ANY | OPT_VIEWABLE
     },
     {
@@ -1789,7 +1789,7 @@ static option_desc options[] = {
 	&mineFuseTime,
 	valSec,
 	tuner_dummy,
-	"Time after which owned mines become deadly, zero means never.\n",
+	"Number of seconds after which owned mines become deadly, zero means never.\n",
 	OPT_ORIGIN_ANY | OPT_VIEWABLE
     },
     {
