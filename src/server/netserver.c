@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.13 2001/05/28 21:34:38 bertg Exp $
+/* $Id: netserver.c,v 5.14 2001/05/28 21:57:42 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1106,7 +1106,7 @@ static int Handle_login(int ind, char *errmsg, int errsize)
 	}
 	if (connp->version < 0x4400 && maxAsteroidDensity > 0) {
 	    sprintf(msg, "Your client cannot see the %d asteroids. [*XPilot*]",
-		    (int)(maxAsteroidDensity * World.x * World.y));
+		    (int)World.asteroids.max);
 	    Set_player_message(pl, msg);
 	}
     }
