@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.1 2001/05/07 16:35:23 bertg Exp $
+/* $Id: shot.c,v 5.2 2001/05/08 09:55:43 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -51,7 +51,7 @@ char shot_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: shot.c,v 5.1 2001/05/07 16:35:23 bertg Exp $";
+    "@(#)$Id: shot.c,v 5.2 2001/05/08 09:55:43 bertg Exp $";
 #endif
 
 #define MISSILE_POWER_SPEED_FACT	0.25
@@ -1548,7 +1548,7 @@ void Move_ball(int ind)
     player		*pl = Players[ GetInd[ball->id] ];
     vector		D;
     DFLOAT		length, force, ratio, accell, cosine, pl_damping, ball_damping;
-    const DFLOAT		/* k = 1500.0, */ b = 2.0;
+    /* const DFLOAT		k = 1500.0, b = 2.0; */
     /* const DFLOAT		max_spring_ratio = 0.30; */
 
     /* compute the normalized vector between the ball and the player */
@@ -1581,7 +1581,7 @@ void Move_ball(int ind)
 
     /* compute damping for ball */
     cosine = (ball->vel.x * -D.x) + (ball->vel.y * -D.y);
-    ball_damping = -b * cosine;
+    ball_damping = -ballConnectorDamping * cosine;
 
     /* compute accelleration for player, assume t = 1 */
     accell = (force + pl_damping + ball_damping) / pl->mass;
