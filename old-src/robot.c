@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 1.10 1993/03/25 00:44:37 bjoerns Exp $
+/* $Id: robot.c,v 1.11 1993/03/28 18:10:57 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -483,7 +483,7 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
     player     *pl;
     object     *shot;
     player     *ship;
-    int         stop_dist;
+    long        stop_dist;
     bool        evade;
     bool        left_ok, right_ok;
     int         safe_width;
@@ -491,11 +491,11 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
     int         delta_dir;
     int         aux_dir;
     int         px[3], py[3];
-    int         dist;
+    long        dist;
     int         locn_block;
     vector     *gravity;
     int         gravity_dir;
-    int         dx, dy;
+    long 	dx, dy;
 
     pl = Players[ind];
     safe_width = 3 * SHIP_SZ / 2;
@@ -698,8 +698,8 @@ static bool Check_robot_target(int ind,
     int         item_dir;
     int         travel_dir;
     int         delta_dir;
-    int         dx, dy;
-    int         dist;
+    long        dx, dy;
+    long        dist;
     int         locn_block;
     bool        clear_path;
     bool        slowing;
@@ -897,7 +897,7 @@ static bool Check_robot_hunt(int ind)
     int travel_dir;
     int delta_dir;
     int adj_dir;
-    int dx, dy;
+    long dx, dy;
     bool toofast, tooslow;
 
     pl = Players[ind];
