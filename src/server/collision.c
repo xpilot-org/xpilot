@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.47 2001/12/05 15:42:10 kimiko Exp $
+/* $Id: collision.c,v 5.48 2001/12/05 20:25:37 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1461,7 +1461,7 @@ static void AsteroidCollision(void)
 		continue;
 	    /* don't collide with phased balls */
 	    if (BIT(obj->type, OBJ_BALL)
-		&& obj->id != -1
+		&& obj->id != NO_ID
 		&& BIT(Players[GetInd[obj->id]]->used, HAS_PHASING_DEVICE))
 		continue;
 
@@ -1659,7 +1659,7 @@ static void BallCollision(void)
 			&& World.treasures[b2->treasure].have) {
 			break;
 		    }
-		    if (b2->id != -1
+		    if (b2->id != NO_ID
 			&& BIT(Players[GetInd[b2->id]]->used, HAS_PHASING_DEVICE)) {
 			break;
 		    }
