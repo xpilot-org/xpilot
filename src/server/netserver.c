@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.4 2001/05/14 13:07:03 bertg Exp $
+/* $Id: netserver.c,v 5.5 2001/05/14 17:38:47 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1146,10 +1146,10 @@ static int Handle_login(int ind)
 
     /* if the next round is delayed, delay it again */
     if (rdelay > 0 || NumPlayers == 1) {
-	rdelay = roundDelay * FPS;
+	rdelay = roundDelaySeconds * FPS;
 	roundtime = -1;
 	sprintf(msg, "Player entered. Delaying %d seconds until next %s.",
-		roundDelay, (BIT(World.rules->mode, TIMING) ?
+		roundDelaySeconds, (BIT(World.rules->mode, TIMING) ?
 			     "race" : "round"));
 	Set_message(msg);
     }

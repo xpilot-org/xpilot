@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.6 2001/05/14 13:07:03 bertg Exp $
+/* $Id: cmdline.c,v 5.7 2001/05/14 17:38:47 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -247,7 +247,7 @@ bool		useWreckage;		/* destroyed ships leave wreckage? */
 int		maxOffensiveItems;	/* how many offensive and defensive */
 int		maxDefensiveItems;	/* items can player carry */
 
-int		roundDelay;		/* delay before start of each round */
+int		roundDelaySeconds;	/* delay before start of each round */
 int		maxRoundTime;		/* max. duration of each round */
 int		roundsToPlay;		/* # of rounds to play. */
 int		roundsPlayed;		/* # of rounds played sofar. */
@@ -2888,7 +2888,7 @@ static optionDesc options[] = {
 	"roundDelay",
 	"roundDelay",
 	"0",
-	&roundDelay,
+	&roundDelaySeconds,
 	valInt,
 	tuner_dummy,
 	"Delay before start of each round, in seconds.\n",
