@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 3.5 1993/08/02 12:41:34 bjoerns Exp $
+/* $Id: proto.h,v 3.6 1993/08/02 12:55:30 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -135,15 +135,6 @@ extern bool Is_allowed(void);
 extern void Update_objects(void);
 
 /*
- * Prototypes for xpilot.c
- */
-extern void initaddr(void);
-extern void printfile(char *name);
-extern bool Get_contact_message(void);
-extern bool Get_reply_message(void);
-extern bool Connect_to_server(void);
-
-/*
  * Prototypes for option.c
  */
 extern void addOption (char *name, char *value, int override, void *def);
@@ -151,10 +142,4 @@ extern char *getOption (char *name);
 extern bool parseDefaultsFile (char *filename);
 extern void parseOptions (void);
 
-/*
- * Prototypes for default.c
- */
-/*void Get_defaults(client_t *pl);
-char Get_keyhelpstring(keys_t key);
-*/
 #endif

@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 3.7 1993/06/28 20:54:11 bjoerns Exp $
+/* $Id: robot.c,v 3.8 1993/08/02 12:55:32 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -155,12 +155,13 @@ static void New_robot(void)
     Init_player(NumPlayers);
     robot = Players[NumPlayers];
 
- new_name:
-    num = rand() % MAX_ROBOTS;
+    do {
+	num = rand() % MAX_ROBOTS;
 
-    for (i = 0; i < NumPlayers; i++)
-	if (num == Players[i]->robot_ind)
-	    goto new_name;
+	for (i = 0; i < NumPlayers; i++)
+	    if (num == Players[i]->robot_ind)
+		break;
+    } while (i < NumPlayers);
 
     rob = &Robots[num];
 
@@ -174,7 +175,6 @@ static void New_robot(void)
     robot->turnresistance_s = 0.12;
     robot->power = MAX_PLAYER_POWER;
     robot->power_s = MAX_PLAYER_POWER;
-    robot->instruments = 0;
     if (BIT(World.rules->mode, TEAM_PLAY))
 	robot->team = 0;		/* Robots are on their own team */
     robot->mychar = 'R';
@@ -205,6 +205,36 @@ static void New_robot(void)
 		robot->name);
 	    Send_base(Players[i]->conn, robot->id, robot->home_base);
 	}
+    }
+
+    {
+	static char *msgs[] = {
+	    /*
+	     * Insert your own witty messages here
+	     * and remove the silly ones.
+	     */
+	    "%s is not so friendly anymore.",
+	    "%s has come to give you a hard time.",
+	    "%s is looking for trouble.",
+	    "%s doesn't know what he's doing.",
+	    "%s is not in for a chat.",
+	    "%s is not amused.",
+	    "%s cannot be bribed.",
+	    "%s is in a bad mood.",
+	    "%s wants his dessert.",
+	    "%s is going to disturb your rest.",
+	    "%s has lost his sense of humour.",
+	    "%s is back."
+	};
+	static int	next_msg = -1;
+	char		msg[MSG_LEN];
+
+	if (next_msg == -1) {
+	    next_msg = rand();
+	}
+	next_msg = (next_msg + 1) % NELEM(msgs);
+	sprintf(msg, msgs[next_msg], robot->name);
+	Set_message(msg);
     }
 
 #ifndef	SILENT
@@ -511,13 +541,23 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
     vector     *gravity;
     int         gravity_dir;
     long 	dx, dy;
+    float	velocity;
 
     pl = Players[ind];
     safe_width = 3 * SHIP_SZ / 2;
+    /* Prevent overflow. */
+    velocity = (pl->velocity <= SPEED_LIMIT) ? pl->velocity : SPEED_LIMIT;
     stop_dist =
-	(RES * pl->velocity) / (MAX_PLAYER_TURNSPEED * pl->turnresistance)
-	+ (pl->velocity * pl->velocity * pl->mass) / (2 * MAX_PLAYER_POWER)
+	(RES * velocity) / (MAX_PLAYER_TURNSPEED * pl->turnresistance)
+	+ (velocity * velocity * pl->mass) / (2 * MAX_PLAYER_POWER)
 	+ safe_width;
+    /*
+     * Limit the look ahead.  For very high speeds the current code
+     * is ineffective and much too inefficient.
+     */
+    if (stop_dist > 6 * BLOCK_SZ) {
+	stop_dist = 6 * BLOCK_SZ;
+    }
     evade = false;
 
     if (pl->velocity <= 0.2)
@@ -995,6 +1035,7 @@ void Update_robots(void)
     int         attack_level;
     int         shoot_time;
     char	msg[MSG_LEN];
+    static int	new_robot_delay;
 
 
     if (NumRobots < WantedNumRobots
@@ -1003,7 +1044,10 @@ void Update_robots(void)
 	&& !(BIT(World.rules->mode, TEAM_PLAY)
 	     && World.teams[0].NumMembers >= World.teams[0].NumBases)) {
 
-	New_robot();
+	if (++new_robot_delay >= RECOVERY_DELAY) {
+	    New_robot();
+	    new_robot_delay = 0;
+	}
     } else if (NumPlayers - NumPseudoPlayers >= World.NumBases
 	       && NumRobots > 0) {
 	Delete_robot();

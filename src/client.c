@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.24 1993/08/02 12:50:47 bjoerns Exp $
+/* $Id: client.c,v 3.25 1993/08/02 12:54:49 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -64,7 +64,7 @@ short	destruct;		/* If self destructing */
 short	shutdown_delay;
 short	shutdown_count;
 
-short	map_point_distance;	/* spacing of navigation points */
+int	map_point_distance;	/* spacing of navigation points */
 long	control_count;		/* Display control for how long? */
 
 long	fuelSum;			/* Sum of fuel in all tanks */
@@ -72,9 +72,9 @@ long	fuelMax;			/* How much fuel can you take? */
 short	fuelCurrent;			/* Number of currently used tank */
 short	numTanks;			/* Number of tanks */
 long	fuelCount;			/* Display fuel for how long? */
-long	fuelLevel1;			/* Fuel critical level */
-long	fuelLevel2;			/* Fuel warning level */
-long	fuelLevel3;			/* Fuel notify level */
+int	fuelLevel1;			/* Fuel critical level */
+int	fuelLevel2;			/* Fuel warning level */
+int	fuelLevel3;			/* Fuel notify level */
 
 float	power;			/* Force of thrust */
 float	power_s;		/* Saved power fiks */
@@ -95,9 +95,10 @@ long	packet_loop;		/* start of measurement */
 char	name[MAX_CHARS];	/* Nick-name of player */
 char	realname[MAX_CHARS];	/* Real name of player */
 char	servername[MAX_CHARS];	/* Name of server connecting to */
+unsigned	version;	/* Version of the server */
 
 #ifdef SOUND
-char 	*sounds;		/* audio mappings */
+char 	sounds[MAX_CHARS];	/* audio mappings */
 int 	maxVolume;		/* maximum volume (in percent) */
 #endif /* SOUND */
 
@@ -626,6 +627,42 @@ int Handle_war(int robot_id, int killer_id)
     robot->war_id = killer_id;
     sprintf(msg, "%s declares war on %s.", robot->name, killer->name);
     Add_message(msg);
+    scoresChanged = 1;
+
+    return 0;
+}
+
+int Handle_seek(int programmer_id, int robot_id, int sought_id)
+{
+    other_t		*programmer,
+			*robot,
+			*sought;
+    char		msg[MSG_LEN];
+
+    if ((programmer = Other_by_id(programmer_id)) == NULL) {
+	errno = 0;
+	error("Can't find seek programmer (%d,%d,%d)",
+	      programmer_id, robot_id, sought_id);
+	return 0;
+    }
+    if ((robot = Other_by_id(robot_id)) == NULL) {
+	errno = 0;
+	error("Can't find seeking robot (%d,%d,%d)",
+	      programmer_id, robot_id, sought_id);
+	return 0;
+    }
+    if ((sought = Other_by_id(sought_id)) == NULL) {
+	errno = 0;
+	error("Can't find sought player (%d,%d,%d)",
+	      programmer_id, robot_id, sought_id);
+	return 0;
+    }
+    robot->war_id = sought_id;
+    sprintf(msg, "%s has programmed %s to seek %s.",
+	    programmer->name, robot->name, sought->name);
+    Add_message(msg);
+    scoresChanged = 1;
+
 
     return 0;
 }
@@ -741,26 +778,10 @@ void Client_score_table(void)
     scoresChanged = 0;
 }
 
-int Client_defaults(char *display, char *real, char *nick, int *t)
+int Client_init(char *server, unsigned server_version)
 {
-    strncpy(realname, real, sizeof(realname) - 1);
-    strncpy(name, nick, sizeof(name) - 1);
-    team = *t;
-    if ((dpy = XOpenDisplay(display)) == NULL) {
-	error("Can't open display %s", display);
-	return -1;
-    }
-    Get_defaults();
-    strcpy(nick, name);
-    *t = team;
-#ifdef SOUND
-    audioInit(display);
-#endif /* SOUND */
-    return 0;
-}
+    version = server_version;
 
-int Client_init(char *server)
-{
     Make_table();
     Make_ships();
 

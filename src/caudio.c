@@ -1,4 +1,4 @@
-/* $Id: caudio.c,v 3.3 1993/06/28 20:53:20 bjoerns Exp $
+/* $Id: caudio.c,v 3.4 1993/08/02 12:54:48 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -101,5 +101,11 @@ int Handle_audio(int type, int volume)
 
     return 0;
 }
+
+#else
+
+#if defined(__osf__) && defined(__alpha)
+static int caudio_c_non_empty_kludge;	/* For DEC Alpha OSF/1 V1.2 */
+#endif
 
 #endif /* SOUND */

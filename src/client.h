@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.19 1993/08/02 12:41:05 bjoerns Exp $
+/* $Id: client.h,v 3.20 1993/08/02 12:54:51 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -122,7 +122,7 @@ extern short	destruct;		/* If self destructing */
 extern short	shutdown_delay;
 extern short	shutdown_count;
 
-extern short	map_point_distance;	/* spacing of navigation points */
+extern int	map_point_distance;	/* spacing of navigation points */
 extern long	control_count;		/* Display control for how long? */
 
 extern long	fuelSum;		/* Sum of fuel in all tanks */
@@ -130,9 +130,9 @@ extern long	fuelMax;		/* How much fuel can you take? */
 extern short	fuelCurrent;		/* Number of currently used tank */
 extern short	numTanks;		/* Number of tanks */
 extern long	fuelCount;		/* Display fuel for how long? */
-extern long	fuelLevel1;		/* Fuel critical level */
-extern long	fuelLevel2;		/* Fuel warning level */
-extern long	fuelLevel3;		/* Fuel notify level */
+extern int	fuelLevel1;		/* Fuel critical level */
+extern int	fuelLevel2;		/* Fuel warning level */
+extern int	fuelLevel3;		/* Fuel notify level */
 
 extern float	power;			/* Force of thrust */
 extern float	power_s;		/* Saved power fiks */
@@ -153,9 +153,10 @@ extern long	packet_loop;		/* start of measurement */
 extern char	name[MAX_CHARS];	/* Nick-name of player */
 extern char	realname[MAX_CHARS];	/* Real name of player */
 extern char	servername[MAX_CHARS];	/* Name of server connecting to */
+extern unsigned	version;		/* Version of the server */
 
 #ifdef SOUND
-extern char 	*sounds;		/* audio mappings */
+extern char 	sounds[MAX_CHARS];	/* audio mappings */
 extern int 	maxVolume;		/* maximum volume (in percent) */
 #endif /* SOUND */
 
@@ -176,8 +177,9 @@ int Handle_player(int id, int team, int mychar, char *player_name);
 int Handle_score(int id, int score, int life);
 int Handle_score_object(int score, int x, int y, char *msg);
 int Handle_war(int robot_id, int killer_id);
+int Handle_seek(int programmer_id, int robot_id, int sought_id);
 void Client_score_table(void);
-int Client_init(char *server);
+int Client_init(char *server, unsigned server_version);
 int Client_setup(void);
 void Client_cleanup(void);
 int Client_start(void);

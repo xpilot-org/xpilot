@@ -1,4 +1,4 @@
-/* $Id: map.h,v 3.4 1993/06/28 20:53:45 bjoerns Exp $
+/* $Id: map.h,v 3.5 1993/08/02 12:55:06 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -110,7 +110,10 @@ typedef struct {
     
 
 typedef struct {
-    int		x, y;		/* Size of world */
+    int		x, y;		/* Size of world in blocks */
+    int		diagonal;	/* Diagonal length in blocks */
+    int		width, height;	/* Size of world in pixels (optimization) */
+    int		hypotenuse;	/* Diagonal length in pixels (optimization) */
     rules_t	*rules;
     char	name[MAX_CHARS];
     char	author[MAX_CHARS];
@@ -121,8 +124,6 @@ typedef struct {
     item_t	items[NUM_ITEMS];
 
     team_t	teams[MAX_TEAMS];
-
-    int		diagonal;
 
     int		NumBases;
     base_t	*base;

@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.32 1993/08/02 12:51:09 bjoerns Exp $
+/* $Id: paint.c,v 3.33 1993/08/02 12:55:23 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -93,6 +93,7 @@ Window	about_close_b;		/* About window's close button */
 Window	about_next_b;		/* About window's next button */
 Window	about_prev_b;		/* About window's previous button */
 Window	help_close_b;		/* Help window's close button */
+Window	talk_w;			/* Talk window */
 XColor	colors[4];		/* Colors */
 Colormap	colormap;	/* Private colormap */
 bool	gotFocus;
@@ -101,7 +102,8 @@ bool	players_exposed;
 
 dbuff_state_t   *dbuf_state;	/* Holds current dbuff state */
 
-keydefs_t keyDefs[MAX_KEY_DEFS];
+int		maxKeyDefs;
+keydefs_t	*keyDefs;
 
 other_t	*self;			/* player info */
 
@@ -1503,6 +1505,26 @@ static void Paint_world(void)
 	    sx = -xb;
 	if (yb < 0)
 	    sy = -yb;
+	if (world.x < 0) {
+	    Segment_add(BLUE,
+			X(0), Y(0),
+			X(0), Y(Setup->y * BLOCK_SZ));
+	}
+	if (world.x + FULL >= Setup->x * BLOCK_SZ) {
+	    Segment_add(BLUE,
+			X(Setup->x * BLOCK_SZ), Y(0),
+			X(Setup->x * BLOCK_SZ), Y(Setup->y * BLOCK_SZ));
+	}
+	if (world.y < 0) {
+	    Segment_add(BLUE,
+			X(0), Y(0),
+			X(Setup->x * BLOCK_SZ), Y(0));
+	}
+	if (world.y + FULL >= Setup->y * BLOCK_SZ) {
+	    Segment_add(BLUE,
+			X(0), Y(Setup->y * BLOCK_SZ),
+			X(Setup->x * BLOCK_SZ), Y(Setup->y * BLOCK_SZ));
+	}
     }
 
     for (rxb = sx; rxb <= WS_PR_SC; rxb++) {
@@ -2121,6 +2143,18 @@ void Paint_frame(void)
 	SET_FG(colors[BLACK].pixel);
 	XFillRectangle(dpy, p_draw, gc, 0, 0, 768, 768);
     }
+
+    if (talk_mapped == true) {
+	static bool toggle;
+	static long last_toggled;
+
+	if (loops > last_toggled + FPS / 2 || loops < last_toggled) {
+	    toggle = (toggle == false) ? true : false;
+	    last_toggled = loops;
+	}
+	Talk_cursor(toggle);
+    }
+
     XFlush(dpy);
 }
 

@@ -1,4 +1,4 @@
-/* $Id: net.c,v 3.7 1993/08/02 12:50:57 bjoerns Exp $
+/* $Id: net.c,v 3.8 1993/08/02 12:55:07 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -102,10 +102,10 @@ int Sockbuf_advance(sockbuf_t *sbuf, int len)
 	sbuf->len = 0;
 	sbuf->ptr = sbuf->buf;
     } else {
-#if !defined(__hpux) && !defined(__apollo) && !defined(SVR4)
-	bcopy(sbuf->buf + len, sbuf->buf, sbuf->len - len);
-#else
+#if defined(__hpux) || defined(__apollo) || defined(SVR4) || defined(_SEQUENT_)
 	memmove(sbuf->buf, sbuf->buf + len, sbuf->len - len);
+#else
+	bcopy(sbuf->buf + len, sbuf->buf, sbuf->len - len);
 #endif
 	sbuf->len -= len;
 	if (sbuf->ptr - sbuf->buf <= len) {
@@ -145,7 +145,7 @@ int Sockbuf_flush(sockbuf_t *sbuf)
 	return 0;
     }
 
-#ifndef SILENT
+#if 0
     /* maintain a few statistics */
     {
 	static int		max = 1024, avg, count;

@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 3.6 1993/08/02 12:50:44 bjoerns Exp $
+/* $Id: Imakefile,v 3.7 1993/08/02 12:54:45 bjoerns Exp $
  *
  *      This file is part of the XPilot project, written by
  *
@@ -51,11 +51,12 @@ DEFS = -DLOCALGURU=\"xpilot@cs.uit.no\" -DLIBDIR=\"/usr/local/games/lib/xpilot/\
 /* CC = gcc			/* SUNs with gcc */
 /* CC = acc -fast		/* SUNs with acc */
 /* CC = cc			/* SGI Indigo (see CCOPTIONS below!) */
-/* CC = cc -std1 non_shared	/* DEC/OSF1 */
+/* CC = cc -std1 -non_shared	/* DEC/OSF1 V1.2 */
 /* CC = c89			/* DEC/ULTRIX 4.2 with c89 compiler kit */
 /* CC = gcc -D__STDC__		/* DEC/ULTRIX with gcc */
 /* CC = gcc			/* 386BSD */
 /* CC = cc			/* AIX */
+/* CC = cc -Xa			/* Sequent's ANSI cc (Dynix/PTX 2 and up) */
 /*
  * People with ULTRIX having problems or solutions should
  * contact David Chatterton at: davidc@bruce.cs.monash.edu.au
@@ -74,6 +75,7 @@ DEFS = -DLOCALGURU=\"xpilot@cs.uit.no\" -DLIBDIR=\"/usr/local/games/lib/xpilot/\
 /* CDEBUGFLAGS = -O2				/* SGI optimize */
 /* CDEBUGFLAGS = -O -Hfsingle -w		/* AIX on a 3090 Mainframe */
 /* CDEBUGFLAGS = -O2 -fstrength-reduce		/* gcc optimize flags */
+/* CDEBUGFLAGS = -Wc,-O3			/* Dynix/PTX 2 flags */
 
 
 /*
@@ -94,10 +96,13 @@ RPLAYAUDIOLIB = -L/usr/local/lib -lrplay
  * SGI users must select their CCOPTIONS here.
  */
 USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
+/* STRDUP_OBJ = usleep.o		/* Uncomment if you lack strdup() */
 /* STRCASECMP_OBJ = strcasecmp.o	/* Uncomment if you lack strcasecmp()*/
 /* CCOPTIONS = -I/usr/local/include	/* You might need this one */
 /* CCOPTIONS = -xansi -prototypes -D__STDC__	/* For SGI (needed!) SGI */
 
+/* EXTRALIB = -ldnet_stub		/* DEC/OSF1 DECnet library required */
+/* EXTRALIB =				/* normal */
 
 
 
@@ -112,7 +117,8 @@ USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
   AUDIOSRC = ncdaudio.c
   AUDIOOBJ = ncdaudio.o
   DEFINES = $(DEFS) -DSOUND
-#elif defined(RPLAY_SOUND)
+#else
+#if defined(RPLAY_SOUND)
   AUDIOINC = $(RPLAYAUDIOINC)
   AUDIOLIB = $(RPLAYAUDIOLIB)
   AUDIOSRC = rplayaudio.c
@@ -124,6 +130,7 @@ USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
   AUDIOSRC =
   AUDIOOBJ =
   DEFINES = $(DEFS)
+#endif
 #endif
 
 LOCAL_INCLUDES = $(AUDIOINC)
@@ -140,7 +147,7 @@ MATHLIB = -lm
 OBJS1 = server.o event.o map.o math.o cmdline.o net.o netserver.o \
         play.o player.o rules.o update.o collision.o error.o frame.o \
         robot.o option.o socklib.o timer.o saudio.o \
-        $(USLEEP_OBJ) $(STRCASECMP_OBJ)
+        $(USLEEP_OBJ) $(STRCASECMP_OBJ) $(STRDUP_OBJ)
 SRCS1 = server.c event.c map.c math.c cmdline.c net.c netserver.c \
         play.c player.c rules.c update.c collision.c error.c frame.c \
         robot.c option.c socklib.c timer.c saudio.c
@@ -161,8 +168,8 @@ SRCS2 = xpilot.c client.c join.c net.c netclient.c paint.c dbuff.c xinit.c \
 #AllTarget(xpilot xpilots)
 PROGRAMS = xpilot xpilots
 
-ComplexProgramTarget_1(xpilots, $(AUDIOLIB), $(MATHLIB))
-ComplexProgramTarget_2(xpilot,  $(AUDIOLIB), $(MATHLIB) $(XLIB))
+ComplexProgramTarget_1(xpilots, $(AUDIOLIB), $(MATHLIB) $(EXTRALIB))
+ComplexProgramTarget_2(xpilot,  $(AUDIOLIB), $(MATHLIB) $(EXTRALIB) $(XLIB))
 
 #
 # Special rules

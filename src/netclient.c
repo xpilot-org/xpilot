@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.23 1993/08/02 12:50:59 bjoerns Exp $
+/* $Id: netclient.c,v 3.24 1993/08/02 12:55:09 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -36,6 +36,10 @@
 #include "draw.h"
 #include "client.h"
 
+
+#define TALK_RETRY	FPS
+
+
 /*
  * Type definitions.
  */
@@ -65,7 +69,11 @@ static long		last_loops,
 			last_keyboard_ack,
 			last_keyboard_update,
 			last_send_anything,
-			reliable_offset;
+			reliable_offset,
+			talk_pending,
+			talk_sequence_num,
+			talk_last_send;
+static char		talk_str[MAX_CHARS];
 
 /*
  * Initialise the function dispatch tables.
@@ -119,10 +127,12 @@ static void Receive_init(void)
     reliable_tbl[PKT_SCORE]	= Receive_score;
     reliable_tbl[PKT_LEAVE]	= Receive_leave;
     reliable_tbl[PKT_WAR]	= Receive_war;
+    reliable_tbl[PKT_SEEK]	= Receive_seek;
     reliable_tbl[PKT_BASE]	= Receive_base;
     reliable_tbl[PKT_QUIT]	= Receive_quit;
     reliable_tbl[PKT_STRING]	= Receive_string;
     reliable_tbl[PKT_SCORE_OBJECT] = Receive_score_object;
+    reliable_tbl[PKT_TALK_ACK]	= Receive_talk_ack;
 }
 
 /*
@@ -508,6 +518,10 @@ int Net_init(char *server, int port)
     /* reliable data byte stream offset */
     reliable_offset = 0;
 
+    /* reset talk status */
+    talk_sequence_num = 0;
+    talk_pending = 0;
+
     return 0;
 }
 
@@ -580,6 +594,7 @@ int Net_flush(void)
 	wbuf.ptr = wbuf.buf;
 	return 0;
     }
+    Send_talk();
     if (Sockbuf_flush(&wbuf) == -1) {
 	return -1;
     }
@@ -1483,6 +1498,22 @@ int Receive_war(void)
     return 1;
 }
 
+int Receive_seek(void)
+{
+    int			n;
+    short		programmer_id, robot_id, sought_id;
+    u_byte		ch;
+
+    if ((n = Packet_scanf(&cbuf, "%c%hd%hd%hd", &ch,
+			  &programmer_id, &robot_id, &sought_id)) <= 0) {
+	return n;
+    }
+    if ((n = Handle_seek(programmer_id, robot_id, sought_id)) == -1) {
+	return -1;
+    }
+    return 1;
+}
+
 int Receive_player(void)
 {
     int			n;
@@ -1756,6 +1787,7 @@ int Send_keyboard(u_byte *keyboard_vector)
     memcpy(&wbuf.buf[wbuf.len], keyboard_vector, KEYBOARD_SIZE);
     wbuf.len += KEYBOARD_SIZE;
     last_keyboard_update = last_loops;
+    Send_talk();
     if (Sockbuf_flush(&wbuf) == -1) {
 	error("Can't send keyboard update");
 	return -1;
@@ -1860,4 +1892,46 @@ int Receive_audio(void)
     }
 #endif /* SOUND */
     return 1;
+}
+
+
+int Receive_talk_ack(void)
+{
+    int			n;
+    unsigned char	pkt;
+    long		talk_ack;
+
+    if ((n = Packet_scanf(&cbuf, "%c%ld", &pkt, &talk_ack)) <= 0) {
+	return n;
+    }
+    if (talk_ack >= talk_pending) {
+	talk_pending = 0;
+    }
+    return 1;
+}
+
+
+int Net_talk(char *str)
+{
+    strncpy(talk_str, str, sizeof talk_str - 1);
+    talk_pending = ++talk_sequence_num;
+    talk_last_send = last_loops - TALK_RETRY;
+    return 0;
+}
+
+
+int Send_talk(void)
+{
+    if (talk_pending == 0) {
+	return 0;
+    }
+    if (last_loops - talk_last_send < TALK_RETRY) {
+	return 0;
+    }
+    if (Packet_printf(&wbuf, "%c%ld%s", PKT_TALK,
+		      talk_pending, talk_str) == -1) {
+	return -1;
+    }
+    talk_last_send = last_loops;
+    return 0;
 }

@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 3.4 1993/06/28 20:54:14 bjoerns Exp $
+/* $Id: rules.c,v 3.5 1993/08/02 12:55:33 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -16,14 +16,14 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: rules.c,v 3.4 1993/06/28 20:54:14 bjoerns Exp $";
+    "@(#)$Id: rules.c,v 3.5 1993/08/02 12:55:33 bjoerns Exp $";
 #endif
 
 
 long	KILLING_SHOTS =
           (OBJ_SHOT|OBJ_CANNON_SHOT|OBJ_SMART_SHOT
 	   |OBJ_TORPEDO|OBJ_HEAT_SHOT|OBJ_NUKE);
-long	DEF_BITS = (ID_MODE|VELOCITY_GAUGE|FUEL_GAUGE|POWER_GAUGE);
+long	DEF_BITS = (VELOCITY_GAUGE|FUEL_GAUGE|POWER_GAUGE);
 long	KILL_BITS = (THRUSTING|PLAYING|KILLED|SELF_DESTRUCT|PAUSE);
 long	DEF_HAVE =
 	(OBJ_SHOT|OBJ_SHIELD|OBJ_COMPASS|OBJ_REFUEL|OBJ_CONNECTOR|OBJ_FIRE);

@@ -1,4 +1,4 @@
-/* $Id: xevent.c,v 3.11 1993/08/02 12:51:22 bjoerns Exp $
+/* $Id: xevent.c,v 3.12 1993/08/02 12:55:43 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -40,7 +40,7 @@ static keys_t Lookup_key(KeySym ks, bool reset)
     if (reset)
 	i = 0;
 
-    while (i < MAX_KEY_DEFS && keyDefs[i].key) {
+    while (i < maxKeyDefs && keyDefs[i].key) {
 	if (keyDefs[i].keysym == ks) {
 	    ret = keyDefs[i].key;
 	    i++;
@@ -68,18 +68,17 @@ void Key_event(XEvent *event)
 {
     KeySym  	ks;
     keys_t	key;
-    bool	first_iteration = True;
+    bool	first_iteration = True, change = false;
 
     ks = XLookupKeysym(&event->xkey, 0);
 
     while ((key = Lookup_key(ks, first_iteration)) != KEY_DUMMY) {
 	first_iteration = False;
 	if (event->type == KeyPress) { /* --- KEYPRESS --- */
-	    BITV_SET(keyv, key);
 	    switch (key) {
 	    case KEY_ID_MODE:
 		TOGGLE_BIT(instruments, SHOW_SHIP_NAME);
-		break;
+		continue;	/* server doesn't need to know */
 
 	    case KEY_REFUEL:
 	    case KEY_TANK_NEXT:
@@ -95,13 +94,22 @@ void Key_event(XEvent *event)
 		control_count = CONTROL_DELAY;
 		break;
 
+	    case KEY_TALK:
+		Talk_map_window((talk_mapped == false) ? true : false);
+		continue;	/* server doesn't need to know */
+
 	    default:
 		break;
 	    }
+	    change = true;
+	    BITV_SET(keyv, key);
 	}
 	else if (event->type == KeyRelease) { /* --- KEYRELEASE --- */
-	    BITV_CLR(keyv, key);
 	    switch (key) {
+	    case KEY_ID_MODE:
+	    case KEY_TALK:
+		continue;	/* server doesn't need to know */
+
 	    case KEY_REFUEL:
 		fuelCount = FUEL_NOTIFY;
 		break;
@@ -109,9 +117,13 @@ void Key_event(XEvent *event)
 	    default:
 		break;
 	    }
+	    change = true;
+	    BITV_CLR(keyv, key);
 	}
     }
-    Net_key_change();
+    if (change == true) {
+	Net_key_change();
+    }
 }
 
 int xevent(int new_input)
@@ -151,7 +163,11 @@ int xevent(int new_input)
 
 	case KeyPress:
 	case KeyRelease:
-	    Key_event(&event);
+	    if (event.xkey.window == talk_w) {
+		Talk_event(&event);
+	    } else {
+		Key_event(&event);
+	    }
 	    break;
 
 	case ButtonPress:
@@ -195,6 +211,8 @@ int xevent(int new_input)
 		radar_exposed = true;
 		Paint_world_radar();
 	    }
+	    else if (event.xexpose.window == talk_w)
+		Talk_event(&event);
 	    else
 		Expose_button_window(RED, event.xexpose.window);
 	    break;

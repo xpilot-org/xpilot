@@ -1,4 +1,4 @@
-/* $Id: keys.h,v 3.4 1993/06/28 20:53:43 bjoerns Exp $
+/* $Id: keys.h,v 3.5 1993/08/02 12:55:03 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -57,6 +57,7 @@ typedef enum {
     KEY_ECM,
     KEY_DROP_BALL,
     KEY_TRANSPORTER,
+    KEY_TALK,
     NUM_KEYS		/* The number of different keys_t */
 } keys_t;
 

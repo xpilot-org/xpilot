@@ -25,11 +25,14 @@
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 3.6 1993/08/02 12:51:18 bjoerns Exp $
+ * RCS:      $Id: socklib.c,v 3.7 1993/08/02 12:55:37 bjoerns Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 3.6  1993/08/02 12:51:18  bjoerns
- * Log:      Patchlevel 2.
+ * Log:      Revision 3.7  1993/08/02 12:55:37  bjoerns
+ * Log:      Patchlevel 3.
  * Log:
+ * Revision 3.6  1993/08/02  12:51:18  bjoerns
+ * Patchlevel 2.
+ *
  * Revision 3.5  1993/08/02  12:41:41  bjoerns
  * Patchlevel 1.
  *
@@ -912,7 +915,11 @@ int	fd;
 int	flag;
 #endif /* __STDC__ */
 {
+#if (_SEQUENT_)
+    return (fcntl(fd, F_SETFL, (flag * O_NDELAY)));
+#else
     return (ioctl(fd, FIONBIO, &flag));
+#endif
 } /* SetSocketNonBlocking */
 
 

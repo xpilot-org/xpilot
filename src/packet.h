@@ -1,4 +1,4 @@
-/* $Id: packet.h,v 3.7 1993/08/02 12:41:27 bjoerns Exp $
+/* $Id: packet.h,v 3.8 1993/08/02 12:55:21 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -44,6 +44,7 @@
 #define PKT_RADAR		22
 #define PKT_TARGET		23
 #define PKT_KEYBOARD		24
+#define PKT_SEEK		25
 #define PKT_NODELAY		26
 #define PKT_SEND_BUFSIZE	27
 #define PKT_PLAYER		28
@@ -69,6 +70,8 @@
 #define PKT_ACK_TARGET		48
 #define	PKT_SCORE_OBJECT	49
 #define PKT_AUDIO		50
+#define PKT_TALK		51
+#define PKT_TALK_ACK		52
 #define PKT_SHOT		60		/* + color number */
 #define PKT_FAILURE		101
 #define PKT_SUCCESS		102

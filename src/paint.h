@@ -1,4 +1,4 @@
-/* $Id: paint.h,v 3.13 1993/08/02 12:51:13 bjoerns Exp $
+/* $Id: paint.h,v 3.14 1993/08/02 12:55:26 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -93,14 +93,16 @@ extern Pixmap	itemBitmaps[];
 extern long	dpl_1[2], dpl_2[2];	/* Used by radar hack */
 extern Window	quit_b, about_b, help_b,
 		about_w, about_close_b, about_next_b, about_prev_b,
-		help_w, help_close_b;
+		help_w, help_close_b, talk_w;
 extern XColor	colors[4];		/* Colors */
 extern Colormap	colormap;		/* Private colormap */
 extern bool	gotFocus;
+extern bool	talk_mapped;
 extern char	color_names[4][MAX_COLOR_LEN];	/* User defined colors */
 extern char	*color_defaults[4];		/* Default colors definitions */
 
-extern keydefs_t	keyDefs[MAX_KEY_DEFS];
+extern int		maxKeyDefs;
+extern keydefs_t	*keyDefs;
 extern other_t*		self;		/* Player info */
 extern dbuff_state_t*	dbuf_state;	/* Holds current dbuff state */
 

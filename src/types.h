@@ -1,4 +1,4 @@
-/* $Id: types.h,v 3.2 1993/06/28 20:54:27 bjoerns Exp $
+/* $Id: types.h,v 3.3 1993/08/02 12:55:39 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -16,6 +16,10 @@
 
 typedef signed char	byte;
 typedef unsigned char	u_byte;
+
+#if (_SEQUENT_)
+typedef unsigned short	u_short;
+#endif
 
 typedef enum {true = 1, false = 0} bool;
 

@@ -1,4 +1,4 @@
-/* $Id: pack.h,v 3.9 1993/08/02 12:51:06 bjoerns Exp $
+/* $Id: pack.h,v 3.10 1993/08/02 12:55:19 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -39,8 +39,31 @@
  * make it possible for 64-bit machines and 32-bit machines
  * to join in the same game.  This was the last hardcoded
  * structure that was shared between client and server.
+ * 3.0.3: implemented a version awareness system, so that
+ * newer clients can join older servers and so that
+ * newer servers can support older clients.
+ * The client maintains a `version' variable indicating
+ * the version of the server it has joined and the server
+ * maintains for each connection a `connection_t->version'
+ * and a `player->version' variable.
  */
-#define	MAGIC		0x3020F4ED
+#define	MAGIC		0x3030F4ED
+
+#define MAGIC2VERSION(M)	(((M) >> 16) & 0xFFFF)
+#define VERSION2MAGIC(V)	((((V) & 0xFFFF) << 16) | (MAGIC & 0xFFFF))
+#define MY_VERSION		MAGIC2VERSION(MAGIC)
+
+/*
+ * Which client versions can join this server.
+ */
+#define MIN_CLIENT_VERSION	0x3020
+#define MAX_CLIENT_VERSION	MY_VERSION
+
+/*
+ * Which server versions can this client join.
+ */
+#define MIN_SERVER_VERSION	0x3020
+#define MAX_SERVER_VERSION	MY_VERSION
 
 #define	MAX_STR_LEN	4096
 #define	MAX_ARG_LEN	256

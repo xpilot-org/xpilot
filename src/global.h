@@ -1,4 +1,4 @@
-/* $Id: global.h,v 3.12 1993/08/02 12:50:52 bjoerns Exp $
+/* $Id: global.h,v 3.13 1993/08/02 12:55:00 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -81,6 +81,7 @@ extern bool		teamPlay;
 extern bool		onePlayerOnly;
 extern bool		timing;
 extern bool		edgeWrap;
+extern bool		edgeBounce;
 extern bool		extraBorder;
 extern ipos		gravityPoint;
 extern float		gravityAngle;

@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.23 1993/08/02 12:51:24 bjoerns Exp $
+/* $Id: xinit.c,v 3.24 1993/08/02 12:55:45 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -16,9 +16,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#ifdef _SONYNEWS_SOURCE
-#    include <ctype.h>
-#endif
+#include <ctype.h>
 #ifndef	__apollo
 #    include <string.h>
 #endif
@@ -34,7 +32,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.23 1993/08/02 12:51:24 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.24 1993/08/02 12:55:45 bjoerns Exp $";
 #endif
 
 extern message_t	*Msg[];
@@ -45,6 +43,7 @@ extern int		RadarHeight;
  */
 int	ButtonHeight;
 Atom	ProtocolAtom, KillAtom;
+bool	talk_mapped;
 
 
 static XFontStruct	*font;
@@ -52,6 +51,15 @@ static message_t	*MsgBlock;
 static char		*keyHelpList = NULL, *keyHelpDesc = NULL;
 static int		buttonColor, windowColor;
 static int		KeyDescOffset;
+static bool		about_created;
+static bool		help_created;
+static bool		talk_created;
+static char		talk_str[MAX_CHARS];
+static struct {
+    bool		visible;
+    short		offset;
+} talk_cursor;
+
 
 /*
  * Item structures
@@ -122,10 +130,19 @@ char dashes[NUM_DASHES] = { 8, 4 };
 /* Information window dimensions */
 #define ABOUT_WINDOW_WIDTH	600
 #define ABOUT_WINDOW_HEIGHT	768
+#define TALK_TEXT_HEIGHT	(textFont->ascent + textFont->descent)
+#define TALK_OUTSIDE_BORDER	2
+#define TALK_INSIDE_BORDER	3
+#define TALK_WINDOW_HEIGHT	(TALK_TEXT_HEIGHT + 2 * TALK_INSIDE_BORDER)
+#define TALK_WINDOW_X		(50 - TALK_OUTSIDE_BORDER)
+#define TALK_WINDOW_Y		(768*3/4 - TALK_WINDOW_HEIGHT/2)
+#define TALK_WINDOW_WIDTH	(768 - 2*(TALK_WINDOW_X + TALK_OUTSIDE_BORDER))
 
+#define CTRL(c)			((c) & 0x1F)
 
 static void createAboutWindow(void);
 static void createHelpWindow(void);
+static void createTalkWindow(void);
 
 
 /*
@@ -231,6 +248,12 @@ int Init_window(void)
 	return -1;
     }
 
+
+    about_created = false;
+    help_created = false;
+    talk_created = false;
+    talk_mapped = false;
+    talk_str[0] = '\0';
 
 
     /*
@@ -380,11 +403,6 @@ int Init_window(void)
 			      0, 0,
 			      colors[windowColor].pixel);
 
-    /* Create information windows */
-    createAboutWindow();
-    createHelpWindow();
-
-
     /*
      * Selecting events the we can handle.
      */
@@ -393,20 +411,10 @@ int Init_window(void)
 		 | FocusChangeMask | StructureNotifyMask);
     XSelectInput(dpy, quit_b,
 		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
-    XSelectInput(dpy, about_close_b,
-		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
-    XSelectInput(dpy, help_close_b,
-		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
-    XSelectInput(dpy, about_next_b,
-		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
-    XSelectInput(dpy, about_prev_b,
-		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
     XSelectInput(dpy, about_b,
 		 ButtonPressMask | ButtonReleaseMask| ExposureMask);
     XSelectInput(dpy, help_b,
 		 ButtonPressMask | ButtonReleaseMask | ExposureMask);
-    XSelectInput(dpy, about_w, ExposureMask);
-    XSelectInput(dpy, help_w, ExposureMask);
     XSelectInput(dpy, radar, ExposureMask);
     XSelectInput(dpy, players, ExposureMask);
     XSelectInput(dpy, draw, 0);
@@ -491,13 +499,13 @@ int Init_window(void)
     /*
      * Maps the windows, makes the visible. Voila!
      */
-    XMapWindow(dpy, top);
     XMapWindow(dpy, draw);
     XMapWindow(dpy, radar);
     XMapWindow(dpy, quit_b);
     XMapWindow(dpy, about_b);
     XMapWindow(dpy, help_b);
     XMapWindow(dpy, players);
+    XMapWindow(dpy, top);
 
 
     XSync(dpy, False);
@@ -763,6 +771,14 @@ static void createAboutWindow(void)
 			      0, 0,
 			      colors[buttonColor].pixel);
 
+    XSelectInput(dpy, about_close_b,
+		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
+    XSelectInput(dpy, about_next_b,
+		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
+    XSelectInput(dpy, about_prev_b,
+		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
+    XSelectInput(dpy, about_w, ExposureMask);
+
     Expose_about_window();
 }
 
@@ -793,7 +809,7 @@ static void createHelpWindow(void)
 	 * Build the key help string, and while we're at it find
 	 * the extent (physical :) of the text.
 	 */
-	for (i = 0; i < MAX_KEY_DEFS && keyDefs[i].key; i++) {
+	for (i = 0; i < maxKeyDefs; i++) {
 	    int len;
 	    char* str;
 
@@ -857,7 +873,7 @@ static void createHelpWindow(void)
      * Enable backing store if possible.
      */
     setAttr.backing_store = Always;
-    XChangeWindowAttributes(dpy, about_w, CWBackingStore, &setAttr);
+    XChangeWindowAttributes(dpy, help_w, CWBackingStore, &setAttr);
 
     /*
      * Create buttons.
@@ -871,6 +887,9 @@ static void createHelpWindow(void)
 			      buttonWindowHeight,
 			      0, 0,
 			      colors[buttonColor].pixel);
+    XSelectInput(dpy, help_close_b,
+		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
+    XSelectInput(dpy, help_w, ExposureMask);
 
     Expose_help_window();
 }
@@ -949,6 +968,10 @@ void Expose_button_window(int color, Window w)
 
 void About(Window w)
 {
+    if (about_created == false) {
+	createAboutWindow();
+	about_created = true;
+    }
     if (w == about_b) {
 	XMapWindow(dpy, about_w);
 	XMapSubwindows(dpy, about_w);
@@ -972,12 +995,173 @@ void About(Window w)
 
 void Help(Window w)
 {
+    if (help_created == false) {
+	createHelpWindow();
+	help_created = true;
+    }
     if (w == help_b) {
 	XMapWindow(dpy, help_w);
 	XMapSubwindows(dpy, help_w);
     } else if (w == help_close_b) {
 	XUnmapSubwindows(dpy, help_w);
 	XUnmapWindow(dpy, help_w);
+    }
+}
+
+
+static void createTalkWindow(void)
+{
+    /*
+     * Create talk window.
+     */
+    talk_w
+	= XCreateSimpleWindow(dpy, draw,
+			      TALK_WINDOW_X, TALK_WINDOW_Y,
+			      TALK_WINDOW_WIDTH, TALK_WINDOW_HEIGHT,
+			      TALK_OUTSIDE_BORDER, colors[WHITE].pixel,
+			      colors[BLACK].pixel);
+
+    XSelectInput(dpy, talk_w, KeyPressMask | KeyReleaseMask | ExposureMask);
+}
+
+
+void Talk_cursor(bool visible)
+{
+    if (talk_mapped == false || visible == talk_cursor.visible) {
+	return;
+    }
+    if (visible == false) {
+	XSetForeground(dpy, textGC, colors[BLACK].pixel);
+	XDrawString(dpy, talk_w, textGC,
+		    talk_cursor.offset + TALK_INSIDE_BORDER,
+		    textFont->ascent + TALK_INSIDE_BORDER,
+		    "_", 1);
+	XSetForeground(dpy, textGC, colors[WHITE].pixel);
+	talk_cursor.visible = false;
+    } else {
+	talk_cursor.offset = XTextWidth(textFont, talk_str, strlen(talk_str));
+	XDrawString(dpy, talk_w, textGC,
+		    talk_cursor.offset + TALK_INSIDE_BORDER,
+		    textFont->ascent + TALK_INSIDE_BORDER,
+		    "_", 1);
+	talk_cursor.visible = true;
+    }
+}
+
+
+void Talk_map_window(bool map)
+{
+    if (map == true) {
+	if (talk_created == false) {
+	    createTalkWindow();
+	    talk_created = true;
+	}
+	XMapWindow(dpy, talk_w);
+	talk_mapped = true;
+    }
+    else if (talk_created == true) {
+	XUnmapWindow(dpy, talk_w);
+	talk_mapped = false;
+    }
+    talk_cursor.visible = false;
+}
+
+
+void Talk_event(XEvent *event)
+{
+    char		ch;
+    bool		cursor_visible = talk_cursor.visible;
+    int			i, count, oldlen, newlen, oldwidth, newwidth;
+    KeySym		keysym;
+    XComposeStatus	compose;
+
+    switch (event->type) {
+
+    case Expose:
+	XClearWindow(dpy, talk_w);
+	XDrawString(dpy, talk_w, textGC,
+		    TALK_INSIDE_BORDER, textFont->ascent + TALK_INSIDE_BORDER,
+		    talk_str, strlen(talk_str));
+	if (cursor_visible == true) {
+	    talk_cursor.visible = false;
+	    Talk_cursor(cursor_visible);
+	}
+	break;
+
+    case KeyRelease:
+	break;
+
+    case KeyPress:
+	count = XLookupString(&event->xkey, &ch, 1, &keysym, &compose);
+	if (count == NoSymbol || ch == '\0') {
+	    /**/
+	}
+	else if (ch == '\r' || ch == '\n') {
+	    if (talk_str[0] != '\0') {
+		if (version < 0x3030) {
+		    Add_message("<<Talking is not supported by this server>>");
+		} else {
+		    Net_talk(talk_str);
+		}
+		talk_str[0] = '\0';
+	    }
+	    Talk_map_window(false);
+	}
+	else if (ch == '\033') {
+	    talk_str[0] = '\0';
+	    Talk_map_window(false);
+	}
+	else if (ch == '\b' || ch == CTRL('W') || ch == CTRL('U')) {
+	    Talk_cursor(false);
+	    oldlen = strlen(talk_str);
+	    newlen = oldlen;
+	    if (ch == CTRL('W')) {
+		for (i = oldlen; i > 0 && talk_str[i - 1] == ' '; i--) {
+		    newlen--;
+		}
+		for (; i > 0 && talk_str[i - 1] != ' '; i--) {
+		    newlen--;
+		}
+	    }
+	    else if (ch == CTRL('U')) {
+		newlen = 0;
+	    }
+	    else if (oldlen > 0) {
+		newlen = oldlen - 1;
+	    }
+	    newwidth = XTextWidth(textFont, talk_str, newlen);
+	    XSetForeground(dpy, textGC, colors[BLACK].pixel);
+	    XDrawString(dpy, talk_w, textGC,
+			newwidth + TALK_INSIDE_BORDER,
+			textFont->ascent + TALK_INSIDE_BORDER,
+			&talk_str[newlen], oldlen - newlen);
+	    XSetForeground(dpy, textGC, colors[WHITE].pixel);
+	    talk_str[newlen] = '\0';
+	    Talk_cursor(cursor_visible);
+	}
+	else if ((ch & 0x7F) != ch || isprint(ch)) {
+	    oldlen = strlen(talk_str);
+	    oldwidth = XTextWidth(textFont, talk_str, oldlen);
+	    if (oldlen >= MAX_CHARS - 2
+		|| oldwidth >= TALK_WINDOW_WIDTH - 2*TALK_INSIDE_BORDER - 5) {
+		XBell(dpy, 100);
+	    }
+	    else {
+		oldwidth = XTextWidth(textFont, talk_str, oldlen);
+		talk_str[oldlen] = ch;
+		talk_str[oldlen + 1] = '\0';
+		Talk_cursor(false);
+		XDrawString(dpy, talk_w, textGC,
+			    oldwidth + TALK_INSIDE_BORDER,
+			    textFont->ascent + TALK_INSIDE_BORDER,
+			    &talk_str[oldlen], 1);
+		Talk_cursor(cursor_visible);
+	    }
+	}
+	break;
+
+    default:
+	break;
     }
 }
 
@@ -1009,6 +1193,7 @@ void Quit(void)
 
 int FatalError(Display *dpy)
 {
+    Net_cleanup();
     /*
      * Quit(&client);
      * It's already a fatal I/O error, nothing to cleanup.

@@ -1,4 +1,4 @@
-/* $Id: object.h,v 3.10 1993/08/02 12:51:04 bjoerns Exp $
+/* $Id: object.h,v 3.11 1993/08/02 12:55:18 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -58,7 +58,6 @@
 #define SELF_DESTRUCT		(1L<<4)
 #define GRAVITY			(1L<<5)
 #define SHOT_GRAVITY		(1L<<6)
-#define ID_MODE			(1L<<8)
 #define LOOSE_MASS		(1L<<9)
 #define PAUSE			(1L<<10)
 #define GAME_OVER		(1L<<11)
@@ -162,7 +161,6 @@ typedef struct {
 #endif
     float	turnacc;		/* Current acceleration of turn */
     long	mode;			/* Player mode, currently */
-    long	instruments;		/* Instruments on screen (bitmask) */
     long	score;			/* Current score of player */
     long	prev_score;		/* Last score that has been updated */
     int		prev_life;		/* Last life that has been updated */
@@ -189,7 +187,7 @@ typedef struct {
     long	shot_time;		/* Time of last shot fired by player */
     int		fs;			/* Connected to fuel station fs */
     int		check;			/* Next check point to pass */
-    int		time;			/* The time aa player has used */
+    int		time;			/* The time a player has used */
     int		round;			/* Number of rounds player have done */
     int		best_lap;		/* Players best lap time */
     int		best_run;		/* Best race time */
@@ -216,7 +214,6 @@ typedef struct {
     char	name[MAX_CHARS];	/* Nick-name of player */
     char	realname[MAX_CHARS];	/* Real name of player */
     char	dispname[MAX_CHARS];	/* Display name of player */
-    int		map_point_distance;	/* spacing of navigation points */
     u_short	team;			/* What team is the player on? */
     u_short	pseudo_team;		/* Which team is used for my tanks */
 					/* (detaching!) */
@@ -250,6 +247,7 @@ typedef struct {
     int	rplay_fd;			/* rplay UDP socket fd */
 
     int conn;				/* connection index, -1 if robot */
+    unsigned version;			/* XPilot version number of client */
 
     BITV_DECL(last_keyv, NUM_KEYS);	/* Keyboard state */
     BITV_DECL(prev_keyv, NUM_KEYS);	/* Keyboard state */

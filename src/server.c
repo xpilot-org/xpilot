@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.17 1993/08/02 12:51:15 bjoerns Exp $
+/* $Id: server.c,v 3.18 1993/08/02 12:55:35 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -15,6 +15,12 @@
 #include <time.h>
 #ifndef __hpux
 #include <sys/time.h>
+#endif
+#ifdef _SEQUENT_
+#include <sys/procstats.h>
+#define gettimeofday(T,X)	get_process_stats(T, PS_SELF, \
+					(struct process_stats *)NULL, \
+					(struct process_stats *)NULL)
 #endif
 #include <pwd.h>
 #include <sys/types.h>
@@ -37,7 +43,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.17 1993/08/02 12:51:15 bjoerns Exp $";
+    "@(#)$Id: server.c,v 3.18 1993/08/02 12:55:35 bjoerns Exp $";
 #endif
 
 
@@ -285,7 +291,11 @@ static void Wait_for_new_players(void)
     time_t		start_time,
 			start_loops,
 			milli_delta;
+#if _SEQUENT_
+    timeval_t		tv;
+#else
     struct timeval	tv;
+#endif
 
     gettimeofday(&tv, NULL);
     start_time = tv.tv_sec;
@@ -354,7 +364,9 @@ bool Check_new_players(void)
 			reply_to;
     static bool		lock = false;
     bool		new_players = false;
-    unsigned		magic;
+    unsigned		magic,
+			version,
+			my_magic;
     unsigned short	port;
     char		real_name[MAX_CHARS],
 			disp_name[MAX_CHARS],
@@ -411,6 +423,7 @@ bool Check_new_players(void)
 #endif
 	return (new_players);
     }
+    version = MAGIC2VERSION(magic);
 
     /*
      * Read core of packet.
@@ -426,18 +439,34 @@ bool Check_new_players(void)
 
     /*
      * Now see if we have the same (or compatible) version.
+     * If the client request was only a contact request (to see
+     * if there is a server running on this host) then we
+     * don't care about version incompatibilities if the version
+     * of the client is higher than ours, so that the client
+     * can decide itself if it wants to adjust to our version.
      */
-    if (magic != MAGIC) {
+    if (version < MIN_CLIENT_VERSION
+	|| (version > MAX_CLIENT_VERSION
+	    && reply_to != CONTACT_pack)) {
 #ifndef	SILENT
 	errno = 0;
 	error("Incompatible version with %s@%s (%04x,%04x)",
-	    real_name, in_host, (MAGIC >> 16), (magic >> 16));
+	    real_name, in_host, MY_VERSION, version);
 #endif
 	Sockbuf_clear(&ibuf);
 	Packet_printf(&ibuf, "%lu%c%c", MAGIC, reply_to, E_VERSION);
 	DgramSend(Socket, in_host, port, ibuf.buf, ibuf.len);
 
 	return (new_players);
+    }
+    if (version == 0x3020) {
+	/*
+	 * Support some older clients, which don't know
+	 * that they can join the current version.
+	 */
+	my_magic = VERSION2MAGIC(0x3020);
+    } else {
+	my_magic = MAGIC;
     }
 
     status = SUCCESS;
@@ -463,7 +492,7 @@ bool Check_new_players(void)
 	disp_name[MAX_DISP_LEN - 1] = '\0';
 
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c", MAGIC, reply_to);
+	Packet_printf(&ibuf, "%lu%c", my_magic, reply_to);
 
 	/*
 	 * Bad input parameters?
@@ -520,7 +549,7 @@ bool Check_new_players(void)
 	 */
 	if (status == SUCCESS
 	    && (login_port = Setup_connection(real_name, nick_name, disp_name,
-					      team, in_host)) == -1) {
+					      team, in_host, version)) == -1) {
 	    status = E_SOCKET;
 	}
 
@@ -546,7 +575,7 @@ bool Check_new_players(void)
 	       real_name, in_host);
 #endif
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c%c", MAGIC, reply_to, SUCCESS);
+	Packet_printf(&ibuf, "%lu%c%c", my_magic, reply_to, SUCCESS);
 	Server_info(ibuf.buf + ibuf.len, ibuf.size - ibuf.len);
 	ibuf.buf[ibuf.size - 1] = '\0';
 	ibuf.len += strlen(ibuf.buf + ibuf.len) + 1;
@@ -572,7 +601,7 @@ bool Check_new_players(void)
 	    Set_message(msg);
 	}
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c%c", MAGIC, reply_to, status);
+	Packet_printf(&ibuf, "%lu%c%c", my_magic, reply_to, status);
     }
 	break;
 
@@ -588,7 +617,7 @@ bool Check_new_players(void)
 	    lock = !lock;
 	}
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c%c", MAGIC, reply_to, status);
+	Packet_printf(&ibuf, "%lu%c%c", my_magic, reply_to, status);
     }
 	break;
 
@@ -600,7 +629,7 @@ bool Check_new_players(void)
 
 	D(printf("Got CONTACT from %s.\n", in_host));
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c%c", MAGIC, reply_to, status);
+	Packet_printf(&ibuf, "%lu%c%c", my_magic, reply_to, status);
     }
 	break;
 
@@ -629,7 +658,7 @@ bool Check_new_players(void)
 	}
 
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c%c", MAGIC, reply_to, status);
+	Packet_printf(&ibuf, "%lu%c%c", my_magic, reply_to, status);
     }
 	break;
 
@@ -674,7 +703,7 @@ bool Check_new_players(void)
 	}
 
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c%c", MAGIC, reply_to, status);
+	Packet_printf(&ibuf, "%lu%c%c", my_magic, reply_to, status);
     }
 	break;
 
@@ -688,7 +717,7 @@ bool Check_new_players(void)
 	    reply_to, real_name, in_host);
 
 	Sockbuf_clear(&ibuf);
-	Packet_printf(&ibuf, "%lu%c%c", MAGIC, reply_to, E_VERSION);
+	Packet_printf(&ibuf, "%lu%c%c", my_magic, reply_to, E_VERSION);
     }
 
     if (DgramSend(Socket, in_host, port, ibuf.buf, ibuf.len) == -1) {

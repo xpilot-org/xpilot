@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.21 1993/08/02 12:51:01 bjoerns Exp $
+/* $Id: netserver.c,v 3.22 1993/08/02 12:55:14 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -119,14 +119,6 @@ static int		(*playing_receive[256])(int ind),
 			(*drain_receive[256])(int ind);
 int			compress_maps = 1;
 int			login_in_progress;
-
-#ifdef AIX
-char *strdup(char *s)
-{
-    char *p = malloc(strlen(s) + 1);
-    return p ? strcpy(p, s) : p;
-}
-#endif
 
 
 /*
@@ -424,6 +416,7 @@ void Init_receive(void)
     playing_receive[PKT_ACK_CANNON]		= Receive_ack_cannon;
     playing_receive[PKT_ACK_FUEL]		= Receive_ack_fuel;
     playing_receive[PKT_ACK_TARGET]		= Receive_ack_target;
+    playing_receive[PKT_TALK]			= Receive_talk;
 }
 
 /*
@@ -510,34 +503,14 @@ void Destroy_connection(int ind, char *file, int line)
 }
 
 /*
- * Generate a random port.  It's questionable if this has
- * to be done this way.  Why can't we use the kernel
- * port allocation mechanism?
- */
-static int Make_port(void)
-{
-    int			n = 0,
-			port;
-
-    while ((port = rand() & 0xFFFF) <= IPPORT_USERRESERVED) {
-	if (++n > 30000) {
-	    errno = 0;
-	    error("Can't make port");
-	    return -1;
-	}
-    }
-
-    return port;
-}
-
-/*
  * A client has requested a playing connection with this server.
  * See if we have room for one more player and if his name isn't
  * already in use by some other player.  Because the confirmation
  * may get lost we are willing to send it another time if the
  * client connection is still in the CONN_LISTENING state.
  */
-int Setup_connection(char *real, char *nick, char *dpy, int team, char *host)
+int Setup_connection(char *real, char *nick, char *dpy,
+		     int team, char *host, unsigned version)
 {
     int			i,
 			free_conn_index = max_connections,
@@ -558,7 +531,8 @@ int Setup_connection(char *real, char *nick, char *dpy, int team, char *host)
 	    if (connp->state == CONN_LISTENING
 		&& team == connp->team
 		&& strcmp(real, connp->real) == 0
-		&& strcmp(dpy, connp->dpy) == 0) {
+		&& strcmp(dpy, connp->dpy) == 0
+		&& version == connp->version) {
 		/*
 		 * May happen for multi-homed hosts
 		 * and if previous packet got lost.
@@ -582,64 +556,34 @@ int Setup_connection(char *real, char *nick, char *dpy, int team, char *host)
     }
     connp = &Conn[free_conn_index];
 
-    for (retries = 0;;) {
-	if (++retries > 30000) {
-	    errno = 0;
-	    error("Can't find unused datagram port");
-	    return -1;
-	}
-	if ((my_port = Make_port()) == -1) {
-	    return -1;
-	}
-	for (i = 0; i < max_connections; i++) {
-	    if (Conn[i].state == CONN_FREE) {
-		continue;
-	    }
-	    if (Conn[i].my_port == my_port) {
-		break;
-	    }
-	}
-	if (i < max_connections) {
-	    continue;
-	}
-	if ((sock = CreateDgramSocket(my_port)) == -1) {
-	    if (sl_errno != SL_EBIND) {
-		error("Can't create datagram socket (%d)", sl_errno);
-		return -1;
-	    }
-	    if (errno != EADDRINUSE) {
-		error("Can't bind datagram socket");
-		return -1;
-	    }
-	    continue;
-	}
-	if (SetSocketNonBlocking(sock, 1) == -1) {
-	    error("Can't make socket non-blocking");
-	    close(sock);
-	    return -1;
-	}
-	if (sock >= MAX_SELECT_FD) {
-	    /* Not handled with our current oldfashioned use of select(2).
-	     * Tell the client that we're old and lazy. */
-	    errno = 0;
-	    error("Socket filedescriptor too big");
-	    close(sock);
-	    return -1;
-	}
-#if SERVER_SEND_SIZE > 8 * 1024 || defined(AIX)
-	if (SetSocketSendBufferSize(sock, SERVER_SEND_SIZE + 16) == -1) {
-	    error("Can't set send buffer size to %d", SERVER_SEND_SIZE + 16);
-	}
-#endif
-#if SERVER_RECV_SIZE > 8 * 1024 || defined(AIX)
-	if (SetSocketReceiveBufferSize(sock, SERVER_RECV_SIZE + 16) == -1) {
-	    error("Can't set receive buffer size to %d", SERVER_RECV_SIZE + 16);
-	}
-#endif
-	break;
+    if ((sock = CreateDgramSocket(0)) == -1) {
+	error("Can't create datagram socket (%d)", sl_errno);
+	return -1;
     }
-
-    connp->my_port = my_port;
+    if (sock >= MAX_SELECT_FD) {
+	/* Not handled with our current oldfashioned use of select(2).
+	 * Tell the client that we're old and lazy. */
+	errno = 0;
+	error("Socket filedescriptor too big");
+	close(sock);
+	return -1;
+    }
+    if ((my_port = GetPortNum(sock)) == 0) {
+	error("Can't get port from socket");
+	close(sock);
+	return -1;
+    }
+    if (SetSocketNonBlocking(sock, 1) == -1) {
+	error("Can't make socket non-blocking");
+	close(sock);
+	return -1;
+    }
+    if (SetSocketSendBufferSize(sock, SERVER_SEND_SIZE + 16) == -1) {
+	error("Can't set send buffer size to %d", SERVER_SEND_SIZE + 16);
+    }
+    if (SetSocketReceiveBufferSize(sock, SERVER_RECV_SIZE + 16) == -1) {
+	error("Can't set receive buffer size to %d", SERVER_RECV_SIZE + 16);
+    }
 
     Sockbuf_init(&connp->w, sock, SERVER_SEND_SIZE,
 		 SOCKBUF_WRITE | SOCKBUF_DGRAM);
@@ -650,10 +594,12 @@ int Setup_connection(char *real, char *nick, char *dpy, int team, char *host)
     Sockbuf_init(&connp->c, -1, MAX_SOCKBUF_SIZE,
 		 SOCKBUF_WRITE | SOCKBUF_READ | SOCKBUF_LOCK);
 
+    connp->my_port = my_port;
     connp->real = strdup(real);
     connp->nick = strdup(nick);
     connp->dpy = strdup(dpy);
     connp->team = team;
+    connp->version = version;
     connp->state = CONN_LISTENING;
     connp->start = loops;
     connp->magic = rand() + my_port + sock + team + loops;
@@ -903,6 +849,8 @@ static int Handle_login(int ind)
     if (connp->team != TEAM_NOT_SET) {
 	pl->team = connp->team;
     }
+    pl->version = connp->version;
+
     Pick_startpos(NumPlayers);
     Go_home(NumPlayers);
     if (pl->team != TEAM_NOT_SET) {
@@ -1449,6 +1397,24 @@ int Send_war(int ind, int robot_id, int killer_id)
     }
     return Packet_printf(&connp->c, "%c%hd%hd",
 	PKT_WAR, robot_id, killer_id);
+}
+
+/*
+ * Somebody is programming a robot to seek some player.
+ */
+int Send_seek(int ind, int programmer_id, int robot_id, int sought_id)
+{
+    connection_t	*connp = &Conn[ind];
+
+    if (connp->state != CONN_PLAYING
+	&& connp->state != CONN_READY) {
+	errno = 0;
+	error("Connection not ready for seek declaration (%d,%d,%d)",
+	    ind, connp->state, connp->id);
+	return 0;
+    }
+    return Packet_printf(&connp->c, "%c%hd%hd%hd", PKT_SEEK,
+			 programmer_id, robot_id, sought_id);
 }
 
 /*
@@ -2245,6 +2211,35 @@ static int Receive_ack_target(int ind)
     }
     if (loops_ack >= World.targets[num].last_change) {
 	SET_BIT(World.targets[num].conn_mask, 1 << ind);
+    }
+    return 1;
+}
+
+static int Receive_talk(int ind)
+{
+    connection_t	*connp = &Conn[ind];
+    unsigned char	ch;
+    int			n;
+    long		seq;
+    char		str[MAX_CHARS],
+			msg[MSG_LEN];
+
+    if ((n = Packet_scanf(&connp->r, "%c%ld%s", &ch, &seq, str)) <= 0) {
+	if (n == -1) {
+	    Destroy_connection(ind, __FILE__, __LINE__);
+	}
+	return n;
+    }
+    if (seq > connp->talk_sequence_num) {
+	if ((n = Packet_printf(&connp->c, "%c%ld", PKT_TALK_ACK, seq)) <= 0) {
+	    if (n == -1) {
+		Destroy_connection(ind, __FILE__, __LINE__);
+	    }
+	    return n;
+	}
+	connp->talk_sequence_num = seq;
+	sprintf(msg, " <<%s talks>> %s", connp->nick, str);
+	Set_message(msg);
     }
     return 1;
 }

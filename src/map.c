@@ -1,4 +1,4 @@
-/* $Id: map.c,v 3.8 1993/08/02 12:50:55 bjoerns Exp $
+/* $Id: map.c,v 3.9 1993/08/02 12:55:04 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,7 +23,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 3.8 1993/08/02 12:50:55 bjoerns Exp $";
+    "@(#)$Id: map.c,v 3.9 1993/08/02 12:55:04 bjoerns Exp $";
 #endif
 
 
@@ -102,6 +102,10 @@ void Init_map(void)
 {
     World.x		= 256;
     World.y		= 256;
+    World.diagonal	= (int) LENGTH(World.x, World.y);
+    World.width		= World.x * BLOCK_SZ;
+    World.height	= World.y * BLOCK_SZ;
+    World.hypotenuse	= (int) LENGTH(World.width, World.height);
     World.NumFuels	= 0;
     World.NumBases	= 0;
     World.NumGravs	= 0;
@@ -208,6 +212,10 @@ void Grok_map(void)
 	World.x += 2;
 	World.y += 2;
     }
+    World.diagonal = (int) LENGTH(World.x, World.y);
+    World.width = World.x * BLOCK_SZ;
+    World.height = World.y * BLOCK_SZ;
+    World.hypotenuse = (int) LENGTH(World.width, World.height);
     strncpy(World.name, mapName, sizeof(World.name) - 1);
     World.name[sizeof(World.name) - 1] = '\0';
     strncpy(World.author, mapAuthor, sizeof(World.author) - 1);
@@ -654,10 +662,6 @@ void Grok_map(void)
 	}	
     }
 
-    /* Calculating the world's diagonal length */
-
-    World.diagonal = sqrt(World.x*World.x + World.y*World.y);
-
     Optimize_map();
 
     if (WantedNumRobots == -1) {
@@ -874,21 +878,58 @@ float Wrap_length(float dx, float dy)
 
 void Compute_gravity(void)
 {
-    int xi, yi, g, gx, gy;
+    int xi, yi, g, gx, gy, dx, dy;
     int first_xi, last_xi, first_yi, last_yi, mod_xi, mod_yi, wrap;
-    float theta, dist2, dx, dy;
+    float dist2, xforce, yforce;
+    double theta, clock;
 
-
-    for (xi=0; xi<World.x; xi++) {
-        vector *line = World.gravity[xi];
-
-	for (yi=0; yi<World.y; yi++) {
-	    line[yi].y = Gravity;
-	    line[yi].x = 0.0;
-	}
-    }
 
     wrap = (BIT(World.rules->mode, WRAP_PLAY) != 0);
+
+    if (gravityPointSource == false) {
+	theta = (gravityAngle * PI) / 180.0;
+	xforce = sin(theta) * Gravity;
+	yforce = cos(theta) * Gravity;
+	for (xi=0; xi<World.x; xi++) {
+	    vector *line = World.gravity[xi];
+
+	    for (yi=0; yi<World.y; yi++) {
+		line[yi].y = xforce;
+		line[yi].x = yforce;
+	    }
+	}
+    } else {
+	if (gravityClockwise) {
+	    clock = -PI / 2;
+	}
+	else if (gravityAnticlockwise) {
+	    clock = PI / 2;
+	}
+	else {
+	    clock = 0.0;
+	}
+	for (xi=0; xi<World.x; xi++) {
+	    vector *line = World.gravity[xi];
+
+	    for (yi=0; yi<World.y; yi++) {
+		dx = (xi - gravityPoint.x) * BLOCK_SZ;
+		dy = (yi - gravityPoint.x) * BLOCK_SZ;
+		dx = WRAP_DX(dx);
+		dy = WRAP_DX(dy);
+
+		if (dx == 0 && dy == 0) {
+		    line[yi].y = 0.0;
+		    line[yi].x = 0.0;
+		    continue;
+		}
+
+		theta = atan2((double)dy, (double)dx) + clock;
+
+		line[yi].x = cos(theta) * Gravity;
+		line[yi].y = sin(theta) * Gravity;
+	    }
+	}
+    }
 
     for (g=0; g<World.NumGravs; g++) {
 	gx = World.grav[g].pos.x;
@@ -924,16 +965,10 @@ void Compute_gravity(void)
 		dx = gx - xi;
 		dy = gy - yi;
 
-		if ((dy == 0) && (dx == 0))	/* In a grav? */
+		if (dy == 0 && dx == 0)		/* In a grav? */
 		    continue;
 
-		if (dx != 0.0) {
-		    theta = atan2(dy, dx);
-		} else
-		    if (dy > 0)
-			theta = PI/2.0;
-		    else
-			theta = 3.0 * PI/2.0;
+		theta = atan2((double)dy, (double)dx);
 
 		if (World.block[gx][gy] == CWISE_GRAV
 		    || World.block[gx][gy] == ACWISE_GRAV)

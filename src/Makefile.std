@@ -1,9 +1,9 @@
-# $Id: Makefile.std,v 3.5 1993/08/02 12:50:46 bjoerns Exp $
+# $Id: Makefile.std,v 3.6 1993/08/02 12:54:47 bjoerns Exp $
 #
 # Set the version number here so that we can we use it when installing
 # the binaries in the destination directory.
 #
-VERSION=3.0b.8
+VERSION=3.0.3
 
 # Change these for your site
 INSTALLDIR=/usr/local/games
@@ -103,6 +103,17 @@ SONYNEWS_MLIB = -lm
 SONYNEWS_XLIB = -lX11
 
 #
+# Flags for DEC Ultrix 4.2
+#
+ULTRIX_CC = gcc
+ULTRIX_CFLAGS = $(DEFS) $(INCS) -I/usr/include/mit
+ULTRIX_OPT = -O
+ULTRIX_DEBUG = -g
+ULTRIX_MLIB = -lm
+ULTRIX_XLIB = -lX11-mit
+
+
+#
 # DEFS should be used for program specific defines.
 # Currently supported flags are:
 #
@@ -155,12 +166,18 @@ USLEEP_OBJ = usleep.o
 # STRCASECMP_OBJ = strcasecmp.o */
 
 #
+# Uncomment this line if your system doesn't have strdup().
+# Ultrix and AIX need it.
+#
+#STRDUP_OBJ = strdup.o
+
+#
 # Server program, xpilots...
 #
 OBJS1 = server.o event.o map.o math.o cmdline.o net.o netserver.o \
         play.o player.o rules.o update.o collision.o error.o frame.o \
         robot.o option.o socklib.o timer.o saudio.o \
-        $(USLEEP_OBJ) $(STRCASECMP_OBJ)
+        $(USLEEP_OBJ) $(STRCASECMP_OBJ) $(STRDUP_OBJ)
 SRCS1 = server.c event.c map.c math.c cmdline.c net.c netserver.c \
         play.c player.c rules.c update.c collision.c error.c frame.c \
         robot.c option.c socklib.c timer.c saudio.c
@@ -217,6 +234,12 @@ sonynews:
 sonynews-debug:
 	@make targets "CC=$(SONYNEWS_CC)" "CFLAGS=$(SONYNEWS_CFLAGS) $(SONYNEWS_DEBUG)" "MLIB=$(SONYNEWS_MLIB)" "XLIB=$(SONYNEWS_XLIB)"
 
+ultrix:
+	@make targets "CC=$(ULTRIX_CC)" "CFLAGS=$(ULTRIX_CFLAGS) $(ULTRIX_OPT)" "MLIB=$(U
+
+ultrix-debug:
+	@make targets "CC=$(ULTRIX_CC)" "CFLAGS=$(ULTRIX_CFLAGS) $(ULTRIX_DEBUG)" "MLIB=$
+
 
 targets: xpilot xpilots
 
@@ -263,6 +286,11 @@ install-sonynews: sonynews
 	cp xpilot $(INSTALLDIR)/xpilot-$(VERSION).sonynews
 	cp xpilots $(INSTALLDIR)/xpilots-$(VERSION).sonynews
 
+install-ultrix: ultrix
+	cp xpilot $(INSTALLDIR)/xpilot-$(VERSION).ultrix
+	cp xpilots $(INSTALLDIR)/xpilots-$(VERSION).ultrix
+
+
 install-apollo-debug: apollo-debug install-apollo
 
 install-hppa-debug: hppa-debug install-hppa
@@ -270,6 +298,8 @@ install-hppa-debug: hppa-debug install-hppa
 install-sun-debug: sun-debug install-sun
 
 install-sonynews-debug: sonynews-debug install-sonynews
+
+install-ultrix-debug: ultrix-debug install-ultrix
 
 backup-apollo:
 	rm -f ../ap/*.o ../ap/xpilot ../ap/xpilots

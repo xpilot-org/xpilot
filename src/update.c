@@ -1,4 +1,4 @@
-/* $Id: update.c,v 3.11 1993/06/30 15:43:11 bjoerns Exp $
+/* $Id: update.c,v 3.12 1993/08/02 12:55:40 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,7 +20,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 3.11 1993/06/30 15:43:11 bjoerns Exp $";
+    "@(#)$Id: update.c,v 3.12 1993/08/02 12:55:40 bjoerns Exp $";
 #endif
 
 
@@ -49,12 +49,82 @@ static char sourceid[] =
 	    (obj).pos.y += (obj).vel.y += (obj).acc.y;			\
 	}								\
 	if (!BIT(World.rules->mode, WRAP_PLAY)) {			\
-	    if ((obj).pos.x < 0) (obj).pos.x = 0;	    		\
-	    if ((obj).pos.x >= World.x * BLOCK_SZ)			\
-	        (obj).pos.x = World.x * BLOCK_SZ - 1;	    		\
-	    if ((obj).pos.y < 0) (obj).pos.y = 0;	    		\
-	    if ((obj).pos.y >= World.y * BLOCK_SZ)			\
-	      (obj).pos.y = World.y * BLOCK_SZ - 1;		 	\
+	    if ((obj).pos.x < 0) {					\
+		if (edgeBounce) {					\
+		    (obj).pos.x = -(obj).pos.x;				\
+		    if ((obj).vel.x < 0) {				\
+			(obj).vel.x = -(obj).vel.x;			\
+			if ((obj).type != OBJ_PLAYER) {			\
+			    (obj).dir = MOD2(RES / 2 - (obj).dir, RES);	\
+			}						\
+		    }							\
+		} else {						\
+		    (obj).pos.x = 0;					\
+		    if ((obj).vel.x < 0) {				\
+			(obj).vel.x = 0;				\
+			if ((obj).type != OBJ_PLAYER) {			\
+			    (obj).dir = ((obj).vel.y<0)?(3*RES/4):RES/4;\
+			}						\
+		    }							\
+		}							\
+	    }								\
+	    if ((obj).pos.x >= World.x * BLOCK_SZ) {			\
+		if (edgeBounce) {					\
+		    (obj).pos.x = 2 * World.x * BLOCK_SZ - (obj).pos.x; \
+		    if ((obj).vel.x > 0) {				\
+			(obj).vel.x = -(obj).vel.x;			\
+			if ((obj).type != OBJ_PLAYER) {			\
+			    (obj).dir = MOD2(RES / 2 - (obj).dir, RES);	\
+			}						\
+		    }							\
+		} else {						\
+		    (obj).pos.x = World.x * BLOCK_SZ - 1;    		\
+		    if ((obj).vel.x > 0) {				\
+			(obj).vel.x = 0;				\
+			if ((obj).type != OBJ_PLAYER) {			\
+			    (obj).dir = ((obj).vel.y<0)?(3*RES/4):RES/4;\
+			}						\
+		    }							\
+		}							\
+	    }								\
+	    if ((obj).pos.y < 0) {					\
+		if (edgeBounce) {					\
+		    (obj).pos.y = -(obj).pos.y;				\
+		    if ((obj).vel.y < 0) {				\
+			(obj).vel.y = -(obj).vel.y;			\
+			if ((obj).type != OBJ_PLAYER) {			\
+			    (obj).dir = MOD2(RES - (obj).dir, RES);	\
+			}						\
+		    }							\
+		} else {						\
+		    (obj).pos.y = 0;					\
+		    if ((obj).vel.y < 0) {				\
+			(obj).vel.y = 0;				\
+			if ((obj).type != OBJ_PLAYER) {			\
+			    (obj).dir = ((obj).vel.x<0)?(RES/2):0;	\
+			}						\
+		    }							\
+		}							\
+	    }								\
+	    if ((obj).pos.y >= World.y * BLOCK_SZ) {			\
+		if (edgeBounce) {					\
+		    (obj).pos.y = 2 * World.y * BLOCK_SZ - (obj).pos.y;	\
+		    if ((obj).vel.y > 0) {				\
+			(obj).vel.y = -(obj).vel.y;			\
+			if ((obj).type != OBJ_PLAYER) {			\
+			    (obj).dir = MOD2(RES - (obj).dir, RES);	\
+			}						\
+		    }							\
+		} else {						\
+		    (obj).pos.y = World.y * BLOCK_SZ - 1;		\
+		    if ((obj).vel.y > 0) {				\
+			(obj).vel.y = 0;				\
+			if ((obj).type != OBJ_PLAYER) {			\
+			    (obj).dir = ((obj).vel.x<0)?(RES/2):0;	\
+			}						\
+		    }							\
+		}							\
+	    }								\
 	} else {							\
 	    if ((obj).pos.x < 0) {					\
 		(obj).pos.x += World.x * BLOCK_SZ;	    		\
@@ -73,9 +143,9 @@ static char sourceid[] =
 		(obj).wrapped |= 2;					\
 	    }								\
 	}								\
-	/*  speed_limit(obj); */					\
-	(obj).velocity = LENGTH((obj).vel.x, (obj).vel.y);		\
     }									\
+    /*  speed_limit(obj); */						\
+    (obj).velocity = LENGTH((obj).vel.x, (obj).vel.y);			\
 }
 
 

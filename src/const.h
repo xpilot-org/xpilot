@@ -1,4 +1,4 @@
-/* $Id: const.h,v 3.9 1993/08/02 12:41:09 bjoerns Exp $
+/* $Id: const.h,v 3.10 1993/08/02 12:54:56 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -117,8 +117,6 @@
 
 #define FONT_LEN		256
 
-#define	MAX_KEY_DEFS		100
-
 #define MAX_STATUS_CHARS	200
 
 #define MIN_PAUSE		800
@@ -161,7 +159,7 @@
 #define AFTER_BURN_POWER(p,n)   \
  ((p)*(1.0+(n)*((ALT_SPARK_MASS_FACT-1.0)/(MAX_AFTERBURNER+1.0))))
 #define AFTER_BURN_FUEL(f,n)    \
- (((f)*((1<<LG2_MAX_AFTERBURNER)+(n)*(ALT_FUEL_FACT-1)))>>LG2_MAX_AFTERBURNER)
+ (((f)*((MAX_AFTERBURNER+1)+(n)*(ALT_FUEL_FACT-1)))/(MAX_AFTERBURNER+1.0))
 
 #ifdef	TURN_THRUST
 #  define TURN_FUEL(acc)          (0.005*FUEL_SCALE_FACT*ABS(acc))
@@ -235,7 +233,7 @@
 
 #define DEBRIS_MASS             4.5
 #define DEBRIS_SPEED(intensity) ((rand()%(1+(intensity>>2)))|20)
-#define DEBRIS_LIFE(intensity)  ((rand()%(1+intensity>1))|8)
+#define DEBRIS_LIFE(intensity)  ((rand()%(1+intensity>>1))|8)
 #define DEBRIS_TYPES		(NUM_COLORS * 3 * 3)
 
 #define PL_DEBRIS_MASS          3.5
@@ -259,5 +257,10 @@
 #  define srand(s)	srandom(s)
 #  define rand()	random()
 #endif /* __sun__ */
+
+#if defined(ultrix) || defined(AIX)
+/* STDRUP_OBJ should be uncomented in Makefile also */
+extern char* strdup(const char*);
+#endif
 
 #endif

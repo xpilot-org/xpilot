@@ -1,4 +1,4 @@
-/* $Id: netclient.h,v 3.8 1993/06/28 20:53:53 bjoerns Exp $
+/* $Id: netclient.h,v 3.9 1993/08/02 12:55:12 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -51,6 +51,7 @@ int Receive_radar(void);
 int Receive_damaged(void);
 int Receive_leave(void);
 int Receive_war(void);
+int Receive_seek(void);
 int Receive_player(void);
 int Receive_score(void);
 int Receive_score_object(void);
@@ -71,5 +72,8 @@ int Send_turnspeed_s(float turnspeed_s);
 int Send_turnresistance(float turnresistance);
 int Send_turnresistance_s(float turnresistance_s);
 int Receive_audio(void);
+int Receive_talk_ack(void);
+int Send_talk(void);
+int Net_talk(char *str);
 
 #endif

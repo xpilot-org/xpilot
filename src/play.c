@@ -1,4 +1,4 @@
-/* $Id: play.c,v 3.10 1993/06/30 15:43:08 bjoerns Exp $
+/* $Id: play.c,v 3.11 1993/08/02 12:55:28 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,7 +21,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 3.10 1993/06/30 15:43:08 bjoerns Exp $";
+    "@(#)$Id: play.c,v 3.11 1993/08/02 12:55:28 bjoerns Exp $";
 #endif
 
 
@@ -136,10 +136,6 @@ void Delta_mv(object *ship, object *obj)
     float	dm;
 
 
-    dvx = ABS(obj->vel.x - ship->vel.x);
-    dvy = ABS(obj->vel.y - ship->vel.y);
-/*    dvx = obj->vel.x - ship->vel.x;
-    dvy = obj->vel.y - ship->vel.y;*/
     ship_theta = findDir(ship->vel.x, ship->vel.y);
     obj_theta = findDir(obj->vel.x, obj->vel.y);
     if (obj_theta == 0 && obj->vel.x == 0.0) {
@@ -153,6 +149,13 @@ void Delta_mv(object *ship, object *obj)
     }
 
     dm = obj->mass/ship->mass;
+    dvx = ABS(obj->vel.x - ship->vel.x);
+    dvy = ABS(obj->vel.y - ship->vel.y);
+    if (LENGTH(dvx, dvy) > SPEED_LIMIT) {
+	int theta = findDir(dvx, dvy);
+	dvx = tcos(theta) * SPEED_LIMIT;
+	dvy = tsin(theta) * SPEED_LIMIT;
+    }
     ship->vel.x += tcos(obj_theta) * dvx * dm;
     ship->vel.y += tsin(obj_theta) * dvy * dm;
 
@@ -603,6 +606,10 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
 		    return;
 		sound_play_sensors(pl->pos.x, pl->pos.y, FIRE_SMART_SHOT_SOUND);
 		lock = pl->lock.pl_id;
+		if (lock == pl->id) {
+		    errno = 0;
+		    error("%s fires smart at himself", pl->name);
+		}
 	    }
 	    shot->mass = MISSILE_MASS;
 	    shot->life = MISSILE_LIFETIME;
@@ -993,7 +1000,7 @@ void do_transporter(player *pl)
 void do_ecm(player *pl)
 {
     object *shot;
-    int i;
+    int i, j;
     player *p;
 
     sound_play_sensors(pl->pos.x, pl->pos.y, ECM_SOUND);
@@ -1019,7 +1026,7 @@ void do_ecm(player *pl)
     for (i = 0; i < NumPlayers; i++) {
 	p = Players[i];
 
-	if (p != pl && BIT(p->status, PLAYING) &&
+	if (p != pl && BIT(p->status, PLAYING|GAME_OVER) == PLAYING &&
 	    Wrap_length(pl->pos.x - p->pos.x,
 			pl->pos.y - p->pos.y) <= ECM_DISTANCE) {
 
@@ -1034,15 +1041,32 @@ void do_ecm(player *pl)
 			|| !BIT(World.rules->mode, LIMITED_VISIBILITY))
 		    && pl->visibility[GetInd[pl->lock.pl_id]].canSee
 		    && pl->lock.pl_id != p->id) {
+		    /*
+		     * This is, except for the message, the same
+		     * as a robot war declaration, but not currently
+		     * treated as such.  The clients should be
+		     * informed about the changed robot war situation.
+		     */
 
 		    static char msg[MSG_LEN];
 
 		    sprintf(msg, "%s has programmed %s to seek %s.",
 			    pl->name, p->name,
 			    Players[GetInd[pl->lock.pl_id]]->name);
-		    Set_message(msg);
 		    p->robot_lock_id = pl->lock.pl_id;
 		    p->robot_lock = LOCK_PLAYER;
+		    for (j = 0; j < NumPlayers; j++) {
+			if (Players[j]->conn != NOT_CONNECTED) {
+			    if (Players[j]->version < 0x3030) {
+				Send_message(Players[j]->conn, msg);
+				Send_war(Players[j]->conn, p->id,
+					 p->robot_lock_id);
+			    } else {
+				Send_seek(Players[j]->conn, pl->id,
+					  p->id, p->robot_lock_id);
+			    }
+			}
+		    }
 		}
 	}
     }
@@ -1082,6 +1106,7 @@ void Move_smart_shot(int ind)
     float acc;
     float x_dif = 0.0;
     float y_dif = 0.0;
+    float shot_speed;
 
 
     if (shot->type == OBJ_TORPEDO) {
@@ -1195,8 +1220,9 @@ void Move_smart_shot(int ind)
     /*
      * Use a little look ahead to fly more exact
      */
+    shot_speed = (shot->velocity) ? shot->velocity : 1;
     min = Wrap_length(pl->pos.x - shot->pos.x, pl->pos.y - shot->pos.y)
-	/ LENGTH(shot->vel.x,shot->vel.y);
+	/ shot_speed;
     x_dif += pl->vel.x * min;
     y_dif += pl->vel.y * min;
 
@@ -1215,12 +1241,12 @@ void Move_smart_shot(int ind)
 #define BLOCK_PARTS 2
 	vx = shot->vel.x;
 	vy = shot->vel.y;
-	x = LENGTH(vx, vy) / (BLOCK_SZ*BLOCK_PARTS);
+	x = shot_speed / (BLOCK_SZ*BLOCK_PARTS);
 	vx /= x; vy /= x;
 	x = shot->pos.x; y = shot->pos.y;
 	foundw = 0;
 
-	for (i = SMART_SHOT_LOOK_AH; i > 0; i--) {
+	for (i = SMART_SHOT_LOOK_AH; i > 0 && foundw == 0; i--) {
 	    xi = (x += vx) / BLOCK_SZ;
 	    yi = (y += vy) / BLOCK_SZ;
 	    if (BIT(World.rules->mode, WRAP_PLAY)) {
@@ -1248,10 +1274,8 @@ void Move_smart_shot(int ind)
 			shot->velocity -= acc * (SMART_SHOT_DECFACT+1);
 		}
 		foundw = 1;
-		goto found_wall;
 	    }
 	}
-    found_wall:
 
 	i = ((int)(shot->dir * 8 / RES)&7) + 8;
 	xi = shot->pos.x / BLOCK_SZ;
@@ -1563,7 +1587,10 @@ void Explode_object(float x, float y,
 	debris->dir = dir;
 	debris->mass = DEBRIS_MASS;
 	debris->type = OBJ_CANNON_DEBRIS;
-	debris->life = 8 + ((rand() % (1+intensity/4)) * 2);
+	debris->life = DEBRIS_LIFE(intensity);
+	if (debris->life > World.hypotenuse / speed) {
+	    debris->life = World.hypotenuse / speed;
+	}
     }
 }
 

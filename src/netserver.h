@@ -1,4 +1,4 @@
-/* $Id: netserver.h,v 3.10 1993/06/28 20:53:56 bjoerns Exp $
+/* $Id: netserver.h,v 3.11 1993/08/02 12:55:17 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -76,6 +76,8 @@ typedef struct {
     int			id;			/* index into GetInd[] or -1 */
     int			team;			/* team of player */
     int			last_key_change;	/* last keyboard change */
+    unsigned		version;		/* XPilot version of client */
+    long		talk_sequence_num;	/* talk acknowledgement */
     char		*real;			/* real login name of player */
     char		*nick;			/* nickname of player */
     char		*dpy;			/* display of player */
@@ -102,13 +104,15 @@ static int Receive_ack_fuel(int ind);
 static int Receive_ack_target(int ind);
 static int Receive_discard(int ind);
 static int Receive_undefined(int ind);
+static int Receive_talk(int ind);
 
 #endif	/* NETSERVER_C */
 
 void Init_receive(void);
 int Setup_net_server(int maxconn);
 void Destroy_connection(int ind, char *file, int line);
-int Setup_connection(char *real, char *nick, char *dpy, int team, char *host);
+int Setup_connection(char *real, char *nick, char *dpy,
+		     int team, char *host, unsigned version);
 int Check_client_input(void);
 int Check_new_connections(void);
 int Send_reply(int ind, int replyto, int result);
@@ -122,6 +126,7 @@ int Send_self(int ind,
     int fuel_sum, int fuel_max);
 int Send_leave(int ind, int id);
 int Send_war(int ind, int robot_id, int killer_id);
+int Send_seek(int ind, int programmer_id, int robot_id, int sought_id);
 int Send_player(int ind, int id, int team, int mychar, char *name);
 int Send_score(int ind, int id, int score, int life);
 int Send_score_object(int ind, int score, int x, int y, char *string);

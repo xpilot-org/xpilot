@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 3.17 1993/08/02 12:50:49 bjoerns Exp $
+/* $Id: collision.c,v 3.18 1993/08/02 12:54:54 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.17 1993/08/02 12:50:49 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 3.18 1993/08/02 12:54:54 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)			\
@@ -737,6 +737,11 @@ static void PlayerObjectCollision(int i, int max_objs)
 		type = "torpedo";
 	    	sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_EAT_TORPEDO_SHOT_SOUND);
             case OBJ_NUKE:
+		if (!type)
+		    {
+			type = "nuke";
+	    		sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_EAT_HEAT_SHOT_SOUND);
+		    }
 	    case OBJ_HEAT_SHOT:
 		if (!type)
 		    {
@@ -772,18 +777,39 @@ static void PlayerObjectCollision(int i, int max_objs)
 		break;
 	    }
 	} else {
+	    type = NULL;
 	    switch (obj->type) {
 	    case OBJ_TORPEDO:
-		Add_fuel(&(pl->fuel),ED_SMART_SHOT_HIT);
-		if (rand()&3)
-		    break;
+		if (type == NULL) {
+		    type = "a torpedo from ";
+		}
             case OBJ_NUKE:
-		Add_fuel(&(pl->fuel),ED_SMART_SHOT_HIT);
-		if (rand()&3)
-		    break;
+		if (type == NULL) {
+		    type = "a nuke from ";
+		    if (rand()&3) {
+			if (obj->id == -1)
+			    sprintf(msg, "%s ate a %s.", pl->name, type);
+			else
+			    sprintf(msg, "%s ate a %s from %s.", pl->name,
+				    type, Players[ GetInd[obj->id] ]->name);
+			Add_fuel(&(pl->fuel), ED_SMART_SHOT_HIT);
+			pl->forceVisible += 2;
+			Set_message(msg);
+			break;
+		    }
+		}
 	    case OBJ_SHOT:
+		if (type == NULL) {
+		    type = "";
+		}
 	    case OBJ_SMART_SHOT:
+		if (type == NULL) {
+		    type = "a smart shot from ";
+		}
 	    case OBJ_HEAT_SHOT:
+		if (type == NULL) {
+		    type = "a heat shot from ";
+		}
 		SET_BIT(pl->status, KILLED);
 		if (obj->id == -1) {
 		    sprintf(msg, "%s was shot down from behind.", pl->name);
@@ -792,7 +818,7 @@ static void PlayerObjectCollision(int i, int max_objs)
 			  (int) pl->pos.y/BLOCK_SZ, "N/A");
 		    killer = i;
 		} else {
-		    sprintf(msg, "%s was shot down by %s.", pl->name,
+		    sprintf(msg, "%s was shot down by %s%s.", pl->name, type,
 			    Players[killer=GetInd[obj->id]]->name);
 		    if (killer == i) {
 			sound_play_sensors(pl->pos.x, pl->pos.y,
@@ -1319,7 +1345,12 @@ static bool Landing(int ind, int point, int blockdir)
  
     pl->vel.x *= 0.90;
     pl->vel.y *= 0.90;
-    pl->dir = pl->float_dir -= ((pl->dir - landdir)*0.2);
+    pl->float_dir -= ((pl->dir - landdir)*0.2);
+    if (pl->float_dir < 0)
+	pl->float_dir += RES;
+    if (pl->float_dir >= RES)
+	pl->float_dir -= RES;
+    pl->dir = pl->float_dir;
 
     return true;
 }

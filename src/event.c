@@ -1,4 +1,4 @@
-/* $Id: event.c,v 3.10 1993/06/28 20:53:36 bjoerns Exp $
+/* $Id: event.c,v 3.11 1993/08/02 12:54:59 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 3.10 1993/06/28 20:53:36 bjoerns Exp $";
+    "@(#)$Id: event.c,v 3.11 1993/08/02 12:54:59 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -82,6 +82,7 @@ int Handle_keyboard(int ind)
 	    case KEY_PAUSE:
 	    case KEY_LOCK_NEXT:
 	    case KEY_LOCK_PREV:
+	    case KEY_LOCK_CLOSE:
 	    case KEY_ID_MODE:
 	    case KEY_TOGGLE_VELOCITY:
 	    case KEY_TOGGLE_COMPASS:
@@ -295,10 +296,6 @@ int Handle_keyboard(int ind)
 		TOGGLE_BIT(pl->status, SELF_DESTRUCT);
 		if (BIT(pl->status, SELF_DESTRUCT))
 		    pl->count = 150;
-		break;
-
-	    case KEY_ID_MODE:
-		TOGGLE_BIT(pl->status, ID_MODE);
 		break;
 
 	    case KEY_PAUSE:

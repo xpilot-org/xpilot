@@ -1,4 +1,4 @@
-/* $Id: join.c,v 3.9 1993/08/02 12:50:54 bjoerns Exp $
+/* $Id: join.c,v 3.10 1993/08/02 12:55:02 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -70,8 +70,14 @@ void Input_loop(void)
     for (tfds = rfds; ; rfds = tfds) {
 	if (scoresChanged != 0 && ++scoresChanged > SCORE_UPDATE_DELAY
 	    || result > 1) {
-	    tv.tv_sec = 0;
-	    tv.tv_usec = 0;
+	    if (scoresChanged > 2 * SCORE_UPDATE_DELAY) {
+		Client_score_table();
+		tv.tv_sec = 10;
+		tv.tv_usec = 0;
+	    } else {
+		tv.tv_sec = 0;
+		tv.tv_usec = 0;
+	    }
 	} else {
 	    tv.tv_sec = 10;
 	    tv.tv_usec = 0;
@@ -152,14 +158,15 @@ static void sigcatch(int signum)
     exit(1);
 }
 
-int Join(char *server, int port, char *real, char *nick, char *display)
+int Join(char *server, int port, char *real, char *nick, char *display,
+	 unsigned version)
 {
     signal(SIGINT, sigcatch);
     signal(SIGTERM, sigcatch);
     signal(SIGHUP, SIG_IGN);
     signal(SIGPIPE, SIG_IGN);
 
-    if (Client_init(server) == -1) {
+    if (Client_init(server, version) == -1) {
 	return -1;
     }
     if (Net_init(server, port) == -1) {
