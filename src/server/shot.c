@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.13 2001/05/17 16:32:29 bertg Exp $
+/* $Id: shot.c,v 5.14 2001/05/17 17:01:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1051,7 +1051,7 @@ void Fire_general_shot(int ind, unsigned short team, bool cannon, DFLOAT x, DFLO
 	     * FIX: torpedoes should have the same speed
 	     *      regardless of minification.
 	     */
-	    shot->spread_left = MINI_TORPEDO_SPREAD_TIME;
+	    TORP_PTR(shot)->spread_left = MINI_TORPEDO_SPREAD_TIME;
 	    shot->acc.x = -mv.x / MINI_TORPEDO_SPREAD_TIME;
 	    shot->acc.y = -mv.y / MINI_TORPEDO_SPREAD_TIME;
 	    ldir = dir;
@@ -1646,18 +1646,19 @@ void Move_smart_shot(int ind)
     DFLOAT		shot_speed;
 
     if (shot->type == OBJ_TORPEDO) {
-	if (BIT(shot->mods.nuclear, NUCLEAR)) {
-	    acc = (shot->info++ < NUKE_SPEED_TIME) ? NUKE_ACC : 0.0;
+	torpobject *torp = TORP_PTR(shot);
+	if (BIT(torp->mods.nuclear, NUCLEAR)) {
+	    acc = (torp->info++ < NUKE_SPEED_TIME) ? NUKE_ACC : 0.0;
 	} else {
-	    acc = (shot->info++ < TORPEDO_SPEED_TIME) ? TORPEDO_ACC : 0.0;
+	    acc = (torp->info++ < TORPEDO_SPEED_TIME) ? TORPEDO_ACC : 0.0;
 	}
-	acc *= (1 + (shot->mods.power * MISSILE_POWER_SPEED_FACT));
-	if (shot->spread_left-- <= 0) {
-	    shot->acc.x = 0;
-	    shot->acc.y = 0;
+	acc *= (1 + (torp->mods.power * MISSILE_POWER_SPEED_FACT));
+	if (torp->spread_left-- <= 0) {
+	    torp->acc.x = 0;
+	    torp->acc.y = 0;
 	}
-	shot->vel.x += acc * tcos(shot->dir);
-	shot->vel.y += acc * tsin(shot->dir);
+	torp->vel.x += acc * tcos(torp->dir);
+	torp->vel.y += acc * tsin(torp->dir);
 	return;
     }
 
@@ -1920,19 +1921,19 @@ void Move_smart_shot(int ind)
 
 void Move_mine(int ind)
 {
-    object	*shot = Obj[ind];
+    mineobject	*mine = MINE_IND(ind);
 
-    if (BIT(shot->status, CONFUSED) && --shot->count <= 0)
-	CLR_BIT(shot->status, CONFUSED);
+    if (BIT(mine->status, CONFUSED) && --mine->count <= 0)
+	CLR_BIT(mine->status, CONFUSED);
 
-    if (BIT(shot->status, OWNERIMMUNE) && shot->info) {
-	if (--shot->info <= 0)
-	    CLR_BIT(shot->status, OWNERIMMUNE);
+    if (BIT(mine->status, OWNERIMMUNE) && mine->info) {
+	if (--mine->info <= 0)
+	    CLR_BIT(mine->status, OWNERIMMUNE);
     }
 
-    if (shot->mods.mini && shot->spread_left-- <= 0) {
-	shot->acc.x = 0;
-	shot->acc.y = 0;
+    if (mine->mods.mini && mine->spread_left-- <= 0) {
+	mine->acc.x = 0;
+	mine->acc.y = 0;
     }
 }
 

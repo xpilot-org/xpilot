@@ -1,4 +1,4 @@
-/* $Id: ship.c,v 5.7 2001/05/17 14:29:11 bertg Exp $
+/* $Id: ship.c,v 5.8 2001/05/17 17:01:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -633,7 +633,6 @@ void Make_wreckage(
 	radius = wreckage->size * 16 / 256;
 	if ( radius < 8 ) radius = 8;
 
-	wreckage->spread_left = 0;
 	wreckage->pl_range = radius;
 	wreckage->pl_radius = radius;
 	wreckage->status = status;

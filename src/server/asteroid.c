@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 1.9 2001/05/17 14:29:11 bertg Exp $
+/* $Id: asteroid.c,v 1.10 2001/05/17 17:01:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -270,7 +270,6 @@ static void Make_asteroid(DFLOAT x, DFLOAT y,
     asteroid->rotation = (int)(rfrac() * RES);
     asteroid->size = size;
     asteroid->info = randomMT();
-    asteroid->spread_left = 0;
     radius = 0.7 * SHIP_SZ * size;
     asteroid->pl_range = radius;
     asteroid->pl_radius = radius;

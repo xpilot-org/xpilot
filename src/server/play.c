@@ -1,4 +1,4 @@
-/* $Id: play.c,v 5.2 2001/05/17 16:12:34 bertg Exp $
+/* $Id: play.c,v 5.3 2001/05/17 17:01:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -230,7 +230,6 @@ void Make_debris(
 	}
 	debris->life = life;
 	debris->fuselife = life;
-	debris->spread_left = 0;
 	debris->pl_range = radius;
 	debris->pl_radius = radius;
 	debris->status = status;

@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.11 2001/05/17 16:32:29 bertg Exp $
+/* $Id: object.h,v 5.12 2001/05/17 17:01:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -193,7 +193,6 @@ struct _objposition {
 #define OBJECT_EXTEND	\
     object		*cell_list;	/* cell lookup list */		\
     long		fuselife;	/* fuse duration ticks */	\
-    int			spread_left;	/* how much spread time left */	\
     int			pl_range;	/* distance for collision */	\
     int			pl_radius;	/* distance for hit */		\
 /* up to here all object types are the same. */
@@ -228,8 +227,9 @@ struct _mineobject {
 
     OBJECT_EXTEND
 
-    int 		owner;		/* Who's object is this ? */	\
+    int 		owner;		/* Who's object is this ? */
     DFLOAT		ecm_range;	/* Range from last ecm center */
+    int			spread_left;	/* how much spread time left */
 
 #ifdef __cplusplus
 			_mineobject() {}
@@ -290,6 +290,29 @@ struct _smartobject {
 
 
 /*
+ * Torpedo is a generic missile with extras
+ */
+typedef struct _torpobject torpobject;
+struct _torpobject {
+
+    OBJECT_BASE
+
+    OBJECT_EXTEND
+
+    MISSILE_EXTEND
+
+    int			spread_left;	/* how much spread time left */
+
+#ifdef __cplusplus
+			_torpobject() {}
+#endif
+
+#define TORP_IND(ind)	((torpobject *)Obj[(ind)])
+#define TORP_PTR(ptr)	((torpobject *)(ptr))
+};
+
+
+/*
  * The ball object.
  */
 typedef struct _ballobject ballobject;
@@ -344,7 +367,9 @@ union _anyobject {
     object		obj;
     ballobject		ball;
     mineobject		mine;
+    missileobject	missile;
     smartobject		smart;
+    torpobject		torp;
     wireobject		wireobj;
 };
 
