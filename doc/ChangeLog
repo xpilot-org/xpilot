@@ -33,6 +33,8 @@ Kristian Söderblom contributed several important bugfixes.
 Ben Armstrong submitted a patch which fixes a problem with a client passing
 the wrong version to a server when multiple servers are displayed.
 
+Cliff Johnson found and fixed a problem with the talk window and certain fonts.
+
 ===============================================================================
 
 This is a summary of changes of release 4.5.4 compared to release 4.5.3.
@@ -1822,6 +1824,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.88 2004/02/11 18:58:49 dik Exp $
+==== $Id: ChangeLog,v 5.89 2004/04/21 06:34:09 dik Exp $
 ===============================================================================
 
