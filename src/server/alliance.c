@@ -1,4 +1,4 @@
-/* $Id: alliance.c,v 1.9 2001/11/30 20:57:17 bertg Exp $
+/* $Id: alliance.c,v 1.10 2001/11/30 21:27:21 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -504,8 +504,9 @@ void Alliance_player_list(int ind)
 	    if (Players[i]->alliance == pl->alliance) {
 		if (IS_HUMAN_IND(i)) {
 		    if (strlen(msg) > 80) {
+			strlcat(msg, ">", sizeof(msg));
 			Set_player_message(pl, msg);
-			strlcpy(msg, "  ", sizeof(msg));
+			strlcpy(msg, " <            ", sizeof(msg));
 		    }
 		    strlcat(msg, Players[i]->name, sizeof(msg));
 		    strlcat(msg, ", ", sizeof(msg));
@@ -516,8 +517,9 @@ void Alliance_player_list(int ind)
 	    if (Players[i]->alliance == pl->alliance) {
 		if (IS_ROBOT_IND(i)) {
 		    if (strlen(msg) > 80) {
+			strlcat(msg, ">", sizeof(msg));
 			Set_player_message(pl, msg);
-			strlcpy(msg, "  ", sizeof(msg));
+			strlcpy(msg, " <            ", sizeof(msg));
 		    }
 		    strlcat(msg, Players[i]->name, sizeof(msg));
 		    strlcat(msg, ", ", sizeof(msg));
