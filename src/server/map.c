@@ -1,4 +1,4 @@
-/* $Id: map.c,v 5.11 2001/06/05 16:57:11 bertg Exp $
+/* $Id: map.c,v 5.12 2001/07/08 09:59:39 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -886,7 +886,7 @@ bool Grok_map(void)
 		}
 		World.targets[i].team = team;
 	    }
-	    if (teamCannons) {
+		if(teamCannons) {
 		for (i = 0; i < World.NumCannons; i++) {
 		    team = Find_closest_team(World.cannon[i].blk_pos.x,
 					     World.cannon[i].blk_pos.y);
@@ -895,8 +895,7 @@ bool Grok_map(void)
 		    }
 		    World.cannon[i].team = team;
 		}
-	    }
-	    if (teamFuel) {
+		}
 		for (i = 0; i < World.NumFuels; i++) {
 		    team = Find_closest_team(World.fuel[i].blk_pos.x,
 					     World.fuel[i].blk_pos.y);
@@ -905,7 +904,6 @@ bool Grok_map(void)
 		    }
 		    World.fuel[i].team = team;
 		}
-	    }
 	}
     }
 
@@ -1354,3 +1352,33 @@ void remove_temp_wormhole(int ind)
 					    * sizeof(wormhole_t));
 }
 
+
+
+
+/* tuner_teamcannons should really go in tuner.c, but I
+   couldn't get Find_closest_team to work there. */
+
+void tuner_teamcannons(void)
+{
+	int i;
+	int team;
+
+	if(teamCannons)
+	{
+		for (i=0;i<World.NumCannons;i++)
+		{
+			team = Find_closest_team(World.cannon[i].blk_pos.x,
+				World.cannon[i].blk_pos.y);
+			if (team == TEAM_NOT_SET)
+			{
+				error("Couldn't find a matching team for the target.");
+			}
+			World.cannon[i].team = team;
+		}
+	}
+	else
+	{
+		for (i=0;i<World.NumCannons;i++)
+			World.cannon[i].team = TEAM_NOT_SET;
+	}
+}

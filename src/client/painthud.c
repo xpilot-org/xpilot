@@ -1,4 +1,4 @@
-/* $Id: painthud.c,v 5.4 2001/05/19 16:47:50 bertg Exp $
+/* $Id: painthud.c,v 5.5 2001/07/08 09:59:39 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -602,7 +602,7 @@ void Paint_HUD(void)
 	}
     }
 
-    if (time_left >= 0) {
+    if (time_left > 0) {
 	sprintf(str, "%3d:%02d", (int)(time_left / 60), (int)(time_left % 60));
 	size = XTextWidth(gameFont, str, strlen(str));
 	rd.drawString(dpy, p_draw, gc,
