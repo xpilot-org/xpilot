@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.20 2001/11/29 14:48:12 bertg Exp $
+/* $Id: item.c,v 5.21 2001/11/29 19:14:04 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1128,6 +1128,9 @@ void Fire_general_ecm(int ind, unsigned short team, DFLOAT x, DFLOAT y)
 	 * team members.  Its too nasty otherwise.
 	 */
 	if (BIT(World.rules->mode, TEAM_PLAY) && p->team == team)
+	    continue;
+
+	if (ALLIANCE(ind, i))
 	    continue;
 
 	if (BIT(p->used, HAS_PHASING_DEVICE))

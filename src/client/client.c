@@ -1,4 +1,4 @@
-/* $Id: client.c,v 5.9 2001/11/29 16:00:10 bertg Exp $
+/* $Id: client.c,v 5.10 2001/11/29 19:14:03 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1353,10 +1353,14 @@ void Client_score_table(void)
 		/*FALLTHROUGH*/
 	    default:
 		team[other->team].playing++;
-		/*team[other->team].score += other->score;*/
+		if (version < 0x4500) {
+		    team[other->team].score += other->score;
+		}
 		break;
 	    }
-	    team[other->team].score = teamscores[other->team];
+	    if (version >= 0x4500) {
+		team[other->team].score = teamscores[other->team];
+	    }
 	}
     }
     Paint_score_start();
