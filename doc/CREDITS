@@ -19,9 +19,6 @@ Release 4.4 credits:
 
 Release 4.3 credits:
 
-	Claus Leth Gregersen		Several patches, graphics look.
-	Marcus Sundberg			Radar color fix + localnet fix.
-	Jarrod Miller			Fix base orientation, update mapeditor.
 	Peder Herborg			Fixes for sliding radar under Windows.
 	Ben Jackson			Several fixes + ping button.
 	Jarno van der Kolk		Windows sliding radar performance fix.
@@ -37,6 +34,9 @@ Release 4.2 credits:
 	Teemu Elias Hirsimäki		xp-replay fix.
 	Guido Koopman			Armor item.
 	Sven Mascheck			Talk cut and paste.
+	Claus Leth Gregersen		Several patches, graphics look.
+	Marcus Sundberg			Radar color fix + localnet fix.
+	Jarrod Miller			Fix base orientation, update mapeditor.
 
 Release 4.1 credits:
 
