@@ -1,4 +1,4 @@
-$Id: BUGS,v 1.1 1993/02/27 14:47:22 bjoerns Exp $
+$Id: BUGS,v 1.2 1993/03/04 19:13:18 bjoerns Exp $
 
 KNOWN BUGS
 ==========
@@ -8,6 +8,12 @@ KNOWN BUGS
 - Doesn't always manage to contact server (could be I'm pouring too many
   packets into the buffers at once).
 - Sometimes you're able to lock on yourself.
+- Ball isn't removed when you're killed.
+- Ball should be afflicted by collisions.
+- When you're hit from a no-player smart shot, it says 'Playername was
+  hit by Playername'.
+- Cloning bug, if you die after hitting 'r' the clone doesn't die but
+  becomes a robot.
 
 From: mjb@cs.unr.edu (Mike Brown)
 Message-Id: <9209222129.AA04453@dws001.cs.unr.edu>
