@@ -25,15 +25,18 @@
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 3.9 1993/08/07 02:23:45 kenrsc Exp $
+ * RCS:      $Id: socklib.c,v 3.10 1993/08/15 00:33:34 kenrsc Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 3.9  1993/08/07 02:23:45  kenrsc
- * Log:      Made the extra fields reported to the meta server.
- * Log:      Made the readable address available to the meta server and the server.
- * Log:      Made the server report to the meta server when player numbers changes.
- * Log:      Changed the field called dispname to hostname since it is not a dispname
- * Log:      but a host name :)
+ * Log:      Revision 3.10  1993/08/15 00:33:34  kenrsc
+ * Log:      Changed back soem of the code for the meta server. Fixed a small bug.
  * Log:
+ * Revision 3.9  1993/08/07  02:23:45  kenrsc
+ * Made the extra fields reported to the meta server.
+ * Made the readable address available to the meta server and the server.
+ * Made the server report to the meta server when player numbers changes.
+ * Changed the field called dispname to hostname since it is not a dispname
+ * but a host name :)
+ *
  * Revision 3.8  1993/08/06  21:21:00  bjoerns
  * 1) Some tweaks to the new client option code like a -xrm option.
  * 2) Correction for maximum string size Get_resource.
@@ -1766,16 +1769,7 @@ DgramLastaddr(void)
 DgramLastaddr()
 #endif /* __STDC__ */
 {
-    struct hostent 	*host;
-
-    host = gethostbyaddr((char *) &sl_dgram_lastaddr.sin_addr,
-				 sizeof(struct in_addr),
-				 sl_dgram_lastaddr.sin_family);
-    if (host == NULL) {
-	return (inet_ntoa(sl_dgram_lastaddr.sin_addr));
-    } else
-	return host->h_name;
-
+    return (inet_ntoa(sl_dgram_lastaddr.sin_addr));
 } /* DgramLastaddr */
 
 

@@ -1,4 +1,4 @@
-/* $Id: player.c,v 3.10 1993/06/30 15:43:10 bjoerns Exp $
+/* $Id: player.c,v 3.11 1993/08/15 00:33:33 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: player.c,v 3.10 1993/06/30 15:43:10 bjoerns Exp $";
+    "@(#)$Id: player.c,v 3.11 1993/08/15 00:33:33 kenrsc Exp $";
 #endif
 
 
@@ -416,7 +416,7 @@ void Compute_game_status(void)
 	    Set_message(msg);
 	    /* Start up all player's again */
 	    Reset_all_players();    
-	} else if (num_players == 0) {
+	} else if (num_players == 0 && NumPlayers > 1) {
 	    sprintf(msg, "We have a draw !");
 	    Set_message(msg);
 	    /* Start up all player's again */

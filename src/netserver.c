@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.23 1993/08/07 02:23:41 kenrsc Exp $
+/* $Id: netserver.c,v 3.24 1993/08/15 00:33:31 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -500,6 +500,9 @@ void Destroy_connection(int ind, char *file, int line)
     ch = PKT_QUIT;
     write(sock, &ch, 1);
     close(sock);
+
+    /* Tell the meta server */
+    Send_meta_server();
 }
 
 /*
@@ -1791,9 +1794,6 @@ static int Receive_quit(int ind)
     error("Got quit packet from %s=%s@%s|%s",
 	connp->nick, connp->real, connp->host, connp->dpy);
     Destroy_connection(ind, __FILE__, __LINE__);
-
-    /* Tell the meta server */
-    Send_meta_server();
 
     return -1;
 }
