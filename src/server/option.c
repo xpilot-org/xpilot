@@ -1,4 +1,4 @@
-/* $Id: option.c,v 5.2 2001/05/26 15:22:27 bertg Exp $
+/* $Id: option.c,v 5.3 2001/05/26 16:06:52 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -52,13 +52,12 @@
 #include "types.h"
 #include "commonproto.h"
 
+
 char option_version[] = VERSION;
 
-#ifndef PATH_MAX
-#define PATH_MAX	1023
-#endif
 
 #define	NHASH	317
+
 
 static valPair    *hashArray[NHASH];
 
@@ -69,7 +68,7 @@ static valPair    *hashArray[NHASH];
 static unsigned int hash(const char *name)
 {
     unsigned int	hashVal = 0;
-    unsigned char	*string = (unsigned char *)name;
+    const unsigned char	*string = (const unsigned char *)name;
     int			i;
 
     for (i = 0; string[i] != '\0'; i++) {
@@ -93,7 +92,7 @@ static valPair *newOption(const char *name, const char *value)
     valPair    *tmp = (valPair *)malloc(sizeof(valPair));
 
     if (!tmp)
-	return (valPair *) 0;
+	return (valPair *) NULL;
 
     tmp->name = xp_strdup(name);
     tmp->value = xp_strdup(value);
@@ -117,15 +116,15 @@ static valPair *newOption(const char *name, const char *value)
  * Scan through the hash table of option name-value pairs looking for an option
  * with the specified name; if found, and if override is true, change to the
  * new value; if found and override is not true, do nothing. If not found, add
- * to the hash table regardless of override.   Either way, if def is nonzero,
+ * to the hash table regardless of override.   Either way, if desc is nonzero,
  * it is attached to the name-value pair - this will only happen once anyway.
  */
-void addOption(const char *name, const char *value, int override, void *def)
+void addOption(const char *name, const char *value, int override, void *desc)
 {
     valPair    *vp;
     int         ix = hash(name);
 
-    for (vp = hashArray[ix]; vp; vp = vp->next)
+    for (vp = hashArray[ix]; vp; vp = vp->next) {
 	if (!strcasecmp(name, vp->name)) {
 	    if (override && value) {
 		char       *s = xp_strdup(value);
@@ -135,11 +134,12 @@ void addOption(const char *name, const char *value, int override, void *def)
 		free(vp->value);
 		vp->value = s;
 	    }
-	    if (def) {
-		vp->desc = def;
+	    if (desc) {
+		vp->desc = desc;
 	    }
 	    return;
 	}
+    }
 
     if (!value) {
 	return;
@@ -148,7 +148,7 @@ void addOption(const char *name, const char *value, int override, void *def)
     vp = newOption(name, value);
     if (!vp)
 	return;
-    vp->desc = def;
+    vp->desc = desc;
     vp->next = hashArray[ix];
     hashArray[ix] = vp;
 }
@@ -167,7 +167,7 @@ char *getOption(const char *name)
 	if (!strcasecmp(name, vp->name))
 	    return vp->value;
 
-    return (char *)0;
+    return (char *)NULL;
 }
 
 
@@ -259,19 +259,23 @@ static char *getMultilineValue(char **map_ptr, char *delimiter)
 
 
 /*
- * Parse a standard line from a defaults file, in the form Name: value Name
- * must start at the beginning of the line with an alphabetic character.
+ * Parse a standard line from a defaults file, in the form Name: value.
+ * Name must start at the beginning of the line with an alphabetic character.
  * Whitespace within name is ignored. Value may contain any character other
  * than # or newline, but leading and trailing whitespace are discarded.
- * Characters after a # are ignored - this can be used for comments. If value
- * begins with \override:, the override flag is set when addOption is called,
- * so that this value will override an existing value.   The \override:
- * sequence is not retained in the stored value. If value starts with
- * \multiline:, then the rest of the line is used as a delimiter, and
- * subsequent lines are read and saved as the value until the delimiter is
- * encountered.   No interpretation is done on the text in the multiline
- * sequence, so # does not serve as a comment character there, and newlines and
- * whitespace are not discarded.
+ *
+ * Characters after a # are ignored - this can be used for comments.
+ *
+ * If value begins with \override:, the override flag is set when addOption
+ * is called, so that this value will override an existing value.
+ * The \override: sequence is not retained in the stored value.
+ *
+ * If value starts with \multiline:, then the rest of the line is used
+ * as a delimiter, and subsequent lines are read and saved as the value
+ * until the delimiter is encountered.   No interpretation is done on
+ * the text in the multiline sequence, so # does not serve as a comment
+ * character there, and newlines and whitespace are not discarded.
+ *
  */
 #define EXPAND					\
     if (i == slen) {				\
@@ -389,7 +393,8 @@ static void parseLine(char **map_ptr)
 	/* name becomes value */
 	free(name);
 	name = (char *)malloc(p - value + 1);
-	strcpy(name, value);	/* TODO fix this overflow bug. */
+	memcpy(name, value, p - value);
+	name[p - value] = '\0';
 
 	/* Move value to \multiline */
 	while (*p && isspace(*p)) {
