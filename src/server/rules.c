@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 5.3 2001/05/14 13:07:03 bertg Exp $
+/* $Id: rules.c,v 5.4 2001/05/16 16:57:52 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -174,6 +174,7 @@ void Tune_asteroid_prob(void)
     } else {
 	World.asteroids.max = 0;
     }
+    /* superfluous asteroids are handled by Asteroid_update() */
 }
 
 /*
@@ -345,8 +346,10 @@ void Set_world_rules(void)
 	CLR_BIT(DEF_HAVE, OBJ_SHIELD);
 
     DEF_USED &= DEF_HAVE;
+}
 
+void Set_world_asteroids(void)
+{
     World.asteroids.num = 0;
     Tune_asteroid_prob();
 }
-

@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 1.7 2001/05/15 09:00:18 bertg Exp $
+/* $Id: asteroid.c,v 1.8 2001/05/16 16:57:52 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -352,6 +352,12 @@ void Place_asteroid(void)
 */
 void Asteroid_update(void)
 {
+    int		num;
+    list_t	list;
+    list_iter_t	iter;
+    object	*asteroid;
+
+    /* place new asteroid if room left */
     if (World.asteroids.chance > 0) {
 	int incr = (1 << (ASTEROID_MAX_SIZE - 1));
 	if (World.asteroids.num + incr < World.asteroids.max) {
@@ -360,6 +366,34 @@ void Asteroid_update(void)
 	    }
 	}
     }
+    /* if there are more asteroids than are wanted, mark
+     * all asteroids to be removed (by Delete_shot()),
+     * until enough of size 1 have been removed
+     * (only breaking of size 1 actually lowers the
+     * total number of asteroids)
+     * one iteration may not remove enough asteroids
+     * the rest are left until the next frame then
+     * */
+    num = World.asteroids.num;
+    if (num > World.asteroids.max) {
+	list = Asteroid_get_list();
+	if (!list) {
+	    return;
+	}
+	for (iter = List_begin(list);
+	     iter != List_end(list);
+	     LI_FORWARD(iter)) {
+	    asteroid = LI_DATA(iter);
+	    if (asteroid->life > 0) {
+		asteroid->life = 0;
+		if (asteroid->size == 1) {
+		    num--;
+		}
+	    }
+	    if (num <= World.asteroids.max) {
+		break;
+	    }
+	}
+    }
 }
-
 

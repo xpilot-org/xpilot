@@ -1,4 +1,4 @@
-/* $Id: map.c,v 5.4 2001/05/08 11:35:29 bertg Exp $
+/* $Id: map.c,v 5.5 2001/05/16 16:57:52 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -274,6 +274,7 @@ int Grok_map(void)
 
     Set_world_rules();
     Set_world_items();
+    Set_world_asteroids();
 
     if (BIT(World.rules->mode, TEAM_PLAY|TIMING) == (TEAM_PLAY|TIMING)) {
 	error("Cannot teamplay while in race mode -- ignoring teamplay");

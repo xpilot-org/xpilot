@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.9 2001/05/15 14:19:31 bertg Exp $
+/* $Id: proto.h,v 5.10 2001/05/16 16:57:52 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -260,6 +260,7 @@ void Tune_item_packs(void);
 void Set_initial_resources(void);
 void Set_world_items(void);
 void Set_world_rules(void);
+void Set_world_asteroids(void);
 void Set_misc_item_limits(void);
 void Tune_asteroid_prob(void);
 
