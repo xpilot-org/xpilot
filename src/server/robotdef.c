@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.14 2001/05/24 11:27:37 bertg Exp $
+/* $Id: robotdef.c,v 5.15 2001/05/25 12:28:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -87,6 +87,7 @@
 /*
  * Prototypes for methods of the default robot type.
  */
+static void Robot_default_round_tick(void);
 static void Robot_default_create(int ind, char *str);
 static void Robot_default_go_home(int ind);
 static void Robot_default_play(int ind);
@@ -96,8 +97,20 @@ static void Robot_default_message(int ind, const char *str);
 static void Robot_default_destroy(int ind);
        int Robot_default_setup(robot_type_t *type_ptr);
 
+
+/*
+ * Local static variables
+ */
+static DFLOAT	Visibility_distance;
+static DFLOAT	Max_enemy_distance;
+
+
+/*
+ * The robot type structure for the default robot.
+ */
 static robot_type_t robot_default_type = {
     "default",
+    Robot_default_round_tick,
     Robot_default_create,
     Robot_default_go_home,
     Robot_default_play,
@@ -106,6 +119,7 @@ static robot_type_t robot_default_type = {
     Robot_default_message,
     Robot_default_destroy
 };
+
 
 /*
  * The only thing we export from this file.
@@ -241,7 +255,7 @@ static int Robot_default_war_on_player(int ind)
     if (BIT(my_data->robot_lock, LOCK_PLAYER)) {
 	return my_data->robot_lock_id;
     } else {
-	return -1;
+	return NO_ID;
     }
 }
 
@@ -1309,7 +1323,7 @@ static bool Check_robot_target(int ind,
 	    my_data->last_fired_missile=my_data->robot_count;
 	}
 	else if ((my_data->robot_count % 2) == 0
-		   && item_dist < VISIBILITY_DISTANCE
+		   && item_dist < Visibility_distance
 		   /*&& BIT(my_data->robot_lock, LOCK_PLAYER)*/){
 	    if ((int)(rfrac() * 64) < pl->item[ITEM_MISSILE] ) {
 		Choose_weapon_modifier(pl, OBJ_SMART_SHOT);
@@ -1340,7 +1354,7 @@ static bool Check_robot_target(int ind,
     }
     if (new_mode == RM_CANNON_KILL && !slowing) {
 	if ((my_data->robot_count % 2) == 0
-	    && item_dist < VISIBILITY_DISTANCE
+	    && item_dist < Visibility_distance
 	    && clear_path) {
 	    Choose_weapon_modifier(pl, OBJ_SHOT);
 	    Fire_normal_shots(ind);
@@ -1420,9 +1434,9 @@ static bool Check_robot_hunt(int ind)
 
 static bool Detect(int ind, int j)
 {
-    player *pl = Players[ind],
-	   *ship = Players[j];
-    int dx, dy;
+    player	*pl = Players[ind],
+		*ship = Players[j];
+    int		dx, dy;
 
     if (BIT(ship->used, HAS_PHASING_DEVICE))
 	return false;		/* can't do anything with phased ships */
@@ -1435,7 +1449,7 @@ static bool Detect(int ind, int j)
 
     dx = ship->pos.x - pl->pos.x, dx = WRAP_DX(dx);
     dy = ship->pos.y - pl->pos.y, dy = WRAP_DY(dy);
-    if (sqr(dx) + sqr(dy) > sqr(VISIBILITY_DISTANCE))
+    if (sqr(dx) + sqr(dy) > sqr(Visibility_distance))
 	return false;		/* can't detect ships beyond visual range */
 
     if (BIT(ship->status, THRUSTING) && cloakedExhaust)
@@ -1724,11 +1738,11 @@ static int Robot_default_play_check_map(int ind)
     fuel_checked = false;
 
     cannon_i = -1;
-    cannon_dist = VISIBILITY_DISTANCE;
+    cannon_dist = Visibility_distance;
     fuel_i = -1;
-    fuel_dist = VISIBILITY_DISTANCE;
+    fuel_dist = Visibility_distance;
     target_i = -1;
-    target_dist = VISIBILITY_DISTANCE;
+    target_dist = Visibility_distance;
 
     for (j = 0; j < World.NumCannons; j++) {
 
@@ -1887,7 +1901,7 @@ static void Robot_default_play_check_objects(int ind,
     }
 
     Cell_get_objects(OBJ_X_IN_BLOCKS(pl), OBJ_Y_IN_BLOCKS(pl),
-		     (int)(VISIBILITY_DISTANCE / BLOCK_SZ), max_objs,
+		     (int)(Visibility_distance / BLOCK_SZ), max_objs,
 		     &obj_list, &obj_count);
 
     for (j = 0; j < obj_count; j++) {
@@ -2128,7 +2142,7 @@ static void Robot_default_play(int ind)
     int				item_i, mine_i;
     int				j, ship_i, item_imp,
 				enemy_i;
-    long			dx, dy, x, y;
+    int				dx, dy, x, y;
     bool			harvest_checked;
     bool			evade_checked;
     bool			navigate_checked;
@@ -2152,7 +2166,7 @@ static void Robot_default_play(int ind)
     mine_i = -1;
     mine_dist = SHIP_SZ + 200;
     item_i = -1;
-    item_dist = (int) VISIBILITY_DISTANCE;
+    item_dist = (int) Visibility_distance;
     item_imp = ROBOT_IGNORE_ITEM;
 
     if (BIT(pl->have, HAS_CLOAKING_DEVICE) && pl->fuel.sum > pl->fuel.l2)
@@ -2264,67 +2278,89 @@ static void Robot_default_play(int ind)
     ship_i = -1;
     ship_dist = SHIP_SZ * 6;
     enemy_i = -1;
-    if (pl->fuel.sum > pl->fuel.l3)
+    if (pl->fuel.sum > pl->fuel.l3) {
 	enemy_dist = (BIT(World.rules->mode, LIMITED_VISIBILITY) ?
 		      MAX(pl->fuel.sum * ENERGY_RANGE_FACTOR,
-			  VISIBILITY_DISTANCE)
-		      : ((DFLOAT)World.hypotenuse));
-    else
-	enemy_dist = VISIBILITY_DISTANCE;
+			  Visibility_distance)
+		      : Max_enemy_distance);
+    }
+    else {
+	enemy_dist = Visibility_distance;
+    }
 
     if (BIT(pl->used, HAS_SHIELD))
 	ship_dist = 0;
 
-    for (j = 0; j < NumPlayers; j++) {
+    if (BIT(my_data->robot_lock, LOCK_PLAYER)) {
+	j = GetInd[my_data->robot_lock_id];
 	ship = Players[j];
-	if (j == ind
-	    || BIT(ship->status, PLAYING|GAME_OVER|PAUSE) != PLAYING
-	    || TEAM_IMMUNE(ind, j))
-	    continue;
 
-	if (!Detect(ind, j))
-	    continue;
+	if (BIT(Players[GetInd[my_data->robot_lock_id]]->status,
+		PLAYING|GAME_OVER|PAUSE) == PLAYING) {
 
-	if (BIT(my_data->robot_lock, LOCK_PLAYER)
-	    && my_data->robot_lock_id == ship->id) {
-	    my_data->lock_last_seen = my_data->robot_count;
-	    my_data->lock_last_pos.x = ship->pos.x;
-	    my_data->lock_last_pos.y = ship->pos.y;
-	}
+	    if (Detect(ind, j)) {
 
-	dx = ship->pos.x - pl->pos.x, dx = WRAP_DX(dx);
-	dy = ship->pos.y - pl->pos.y, dy = WRAP_DY(dy);
-	distance = LENGTH(dx, dy);
+		if (BIT(my_data->robot_lock, LOCK_PLAYER)
+		    && my_data->robot_lock_id == ship->id) {
+		    my_data->lock_last_seen = my_data->robot_count;
+		    my_data->lock_last_pos.x = ship->pos.x;
+		    my_data->lock_last_pos.y = ship->pos.y;
+		}
 
-	if (distance < ship_dist) {
-	    ship_i = j;
-	    ship_dist = distance;
-	}
+		dx = ship->pos.x - pl->pos.x, dx = WRAP_DX(dx);
+		dy = ship->pos.y - pl->pos.y, dy = WRAP_DY(dy);
+		distance = LENGTH(dx, dy);
 
-	if (BIT(my_data->robot_lock, LOCK_PLAYER)
-	    && BIT(Players[GetInd[my_data->robot_lock_id]]->status,
-		   PLAYING|PAUSE|GAME_OVER) == PLAYING) {
-	    /* ignore all players unless target */
-	    if (my_data->robot_lock_id == ship->id
-		&& distance < enemy_dist) {
+		if (distance < ship_dist) {
+		    ship_i = GetInd[my_data->robot_lock_id];
+		    ship_dist = distance;
+		}
 
-		enemy_i = j;
-		enemy_dist = distance;
-	    }
-	} else {
-	    if ((my_data->robot_count % 3) == 0
-		&& ((my_data->robot_count % 100) < my_data->attack)
-		&& distance < enemy_dist) {
-		enemy_i    = j;
-		enemy_dist = distance;
+		if (distance < enemy_dist) {
+		    enemy_i = j;
+		    enemy_dist = distance;
+		}
 	    }
 	}
     }
 
-    if (ship_dist <= 3*SHIP_SZ && BIT(pl->have, HAS_SHIELD)) {
+    if (ship_i == -1 || enemy_i == -1) {
+
+	for (j = 0; j < NumPlayers; j++) {
+	    ship = Players[j];
+	    if (j == ind
+		|| BIT(ship->status, PLAYING|GAME_OVER|PAUSE) != PLAYING
+		|| TEAM_IMMUNE(ind, j))
+		continue;
+
+	    if (!Detect(ind, j))
+		continue;
+
+	    dx = ship->pos.x - pl->pos.x, dx = WRAP_DX(dx);
+	    dy = ship->pos.y - pl->pos.y, dy = WRAP_DY(dy);
+	    distance = LENGTH(dx, dy);
+
+	    if (distance < ship_dist) {
+		ship_i = j;
+		ship_dist = distance;
+	    }
+
+	    if (!BIT(my_data->robot_lock, LOCK_PLAYER)) {
+		if ((my_data->robot_count % 3) == 0
+		    && ((my_data->robot_count % 100) < my_data->attack)
+		    && distance < enemy_dist) {
+		    enemy_i    = j;
+		    enemy_dist = distance;
+		}
+	    }
+	}
+    }
+
+    if (ship_dist < 3*SHIP_SZ && BIT(pl->have, HAS_SHIELD)) {
 	SET_BIT(pl->used, HAS_SHIELD);
-	if (!cloakedShield)
+	if (!cloakedShield) {
 	   CLR_BIT(pl->used, HAS_CLOAKING_DEVICE);
+	}
     }
 
     if (ship_dist <= 10*BLOCK_SZ && pl->fuel.sum <= pl->fuel.l3
@@ -2337,11 +2373,11 @@ static void Robot_default_play(int ind)
 	}
     }
 
-    if (BIT(my_data->robot_lock, LOCK_PLAYER)
-	&& ship_i != -1
-	&& my_data->robot_lock_id == Players[ship_i]->id
-	&& Detect(ind, ship_i))
+    if (ship_i != -1
+	&& BIT(my_data->robot_lock, LOCK_PLAYER)
+	&& my_data->robot_lock_id == Players[ship_i]->id) {
 	ship_i = -1; /* don't avoid target */
+    }
 
     if (enemy_i >= 0) {
 	ship = Players[enemy_i];
@@ -2552,5 +2588,29 @@ static void Robot_default_play(int ind)
 	SET_BIT(pl->status, THRUSTING);
     else if (speed > my_data->robot_normal_speed)
 	CLR_BIT(pl->status, THRUSTING);
+}
+
+
+/*
+ * This is called each round.
+ * It allows us to adjust our file local parameters.
+ */
+static void Robot_default_round_tick(void)
+{
+    DFLOAT		min_visibility = 256.0;
+    DFLOAT		min_enemy_distance = 512.0;
+
+    /* reduce visibility when there are a lot of robots. */
+    Visibility_distance = min_visibility
+	+ (((VISIBILITY_DISTANCE - min_visibility)
+	    * (NUM_IDS - NumRobots)) / NUM_IDS);
+
+    /* limit distance to allowable enemies. */
+    Max_enemy_distance = World.hypotenuse;
+    if (World.hypotenuse > Visibility_distance) {
+	Max_enemy_distance = min_enemy_distance
+	    + (((World.hypotenuse - min_enemy_distance)
+		* (NUM_IDS - NumRobots)) / NUM_IDS);
+    }
 }
 

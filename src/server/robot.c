@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 5.11 2001/05/24 22:38:24 bertg Exp $
+/* $Id: robot.c,v 5.12 2001/05/25 12:27:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1046,6 +1046,22 @@ static int Robot_check_leave(int ind)
     return FALSE;
 }
 
+
+/*
+ * On each round we call the robot type round ticker.
+ */
+static void Robot_round_tick(void)
+{
+    int			i;
+
+    if (NumRobots > 0) {
+	for (i = 0; i < num_robot_types; i++) {
+	    (*robot_types[i].round_tick)();
+	}
+    }
+}
+
+
 /*
  * Update tanks here.
  */
@@ -1096,9 +1112,12 @@ void Robot_update(void)
 	    }
 	}
     }
+
     if (NumRobots <= 0 && NumPseudoPlayers <= 0) {
 	return;
     }
+
+    Robot_round_tick();
 
     for (i = 0; i < NumPlayers; i++) {
 	pl = Players[i];
