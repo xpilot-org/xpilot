@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.16 2001/06/04 19:38:20 gkoopman Exp $
+/* $Id: netserver.c,v 5.17 2001/06/08 19:40:50 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -143,6 +143,7 @@
 #include "checknames.h"
 #include "server.h"
 #include "commonproto.h"
+#include "asteroid.h"
 
 char netserver_version[] = VERSION;
 
@@ -1097,16 +1098,20 @@ static int Handle_login(int ind, char *errmsg, int errsize)
     Set_message(msg);
 
     if (connp->version < MY_VERSION) {
-	sprintf(msg, "Server runs version %s. [*XPilot*]", VERSION);
+	const char sender[] = "[*Server notice*]";
+	sprintf(msg, "Server runs version %s. %s", VERSION, sender);
 	Set_player_message(pl, msg);
 	if (connp->version < 0x4401) {
-	    strlcpy(msg, "Server supports the fast radar packet. [*XPilot*]",
-		   sizeof(msg));
+	    sprintf(msg,
+		    "Your client does not support the fast radar packet. %s",
+		   sender);
 	    Set_player_message(pl, msg);
 	}
 	if (connp->version < 0x4400 && maxAsteroidDensity > 0) {
-	    sprintf(msg, "Your client cannot see the %d asteroids. [*XPilot*]",
-		    (int)World.asteroids.max);
+	    sprintf(msg,
+		    "Your client will see the %d asteroids as balls. %s",
+		    (int)World.asteroids.max,
+		    sender);
 	    Set_player_message(pl, msg);
 	}
     }
@@ -1793,7 +1798,7 @@ int Send_asteroid(int ind, int x, int y, u_byte type, u_byte size, u_byte rot)
     u_byte	type_size;
 
     if (Conn[ind].version < 0x4400) {
-	return 1;
+	return Send_ecm(ind, x, y, 2 * (int) ASTEROID_RADIUS(size));
     }
 
     type_size = ((type & 0x0F) << 4) | (size & 0x0F);
