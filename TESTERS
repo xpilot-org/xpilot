@@ -1,6 +1,8 @@
-$Id: TESTERS,v 1.1 1993/02/27 14:47:22 bjoerns Exp $
+$Id: TESTERS,v 1.2 1993/03/03 20:11:45 bjoerns Exp $
 
 			  TESTERS for XPilot v2.0
+
+M = Don't have access to the Internet, mail a copy
 
 
 Alpha testers:
@@ -15,3 +17,6 @@ Beta testers:
 	Paul Gardner		pgar@excalib.com		// random maps,
 								// optimizer
 	Randall			ge!severy%severy@uunet.UU.NET
+	Evan Miller		emiller@swatc1.convex.com	// Convex port
+	Eric Flink		flink@hpfcdn.fc.hp.com		// Ignition++
+M	Maurice Abraham		maurice@hpopd.pwd.hp.com	// Robots etc.
