@@ -1,4 +1,4 @@
-/* $Id: asteroid.h,v 1.4 2001/05/14 19:51:29 bertg Exp $
+/* $Id: asteroid.h,v 5.1 2001/05/19 10:11:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *

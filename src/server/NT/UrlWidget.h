@@ -1,4 +1,4 @@
-/* $Id: UrlWidget.h,v 1.1 2001/05/07 13:07:40 dik Exp $
+/* $Id: UrlWidget.h,v 5.1 2001/05/19 10:11:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *

@@ -1,4 +1,4 @@
-/* $Id: winConfig.h,v 1.2 2001/05/04 08:41:07 dik Exp $
+/* $Id: winConfig.h,v 5.1 2001/05/19 10:11:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -25,7 +25,7 @@
 /***************************************************************************\
 *  winConfig.h - Resources, defaults and stored configuration.
 * 
-*  $Id: winConfig.h,v 1.2 2001/05/04 08:41:07 dik Exp $	
+*  $Id: winConfig.h,v 5.1 2001/05/19 10:11:58 bertg Exp $	
 \***************************************************************************/
 
 #ifndef WIN_CONFIG_H

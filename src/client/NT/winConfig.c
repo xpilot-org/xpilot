@@ -1,4 +1,4 @@
-/* $Id: winConfig.c,v 1.2 2001/05/04 08:41:07 dik Exp $
+/* $Id: winConfig.c,v 5.1 2001/05/19 10:11:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -41,7 +41,7 @@
 #include "winXXPilot.h"
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: winConfig.c,v 1.2 2001/05/04 08:41:07 dik Exp $";
+    "@(#)$Id: winConfig.c,v 5.1 2001/05/19 10:11:58 bertg Exp $";
 #endif
 
 
