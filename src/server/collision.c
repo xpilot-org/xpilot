@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.31 2001/05/29 12:25:59 bertg Exp $
+/* $Id: collision.c,v 5.32 2001/05/29 12:43:39 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1515,31 +1515,36 @@ static void AsteroidCollision(void)
 		break;
 	    }
 
-	    if (ast->life <= ast->fuselife) {
-		ast->life += ASTEROID_FUEL_HIT(damage, WIRE_PTR(ast)->size);
-	    }
-	    if (sound)
-		sound_play_sensors(ast->pos.x, ast->pos.y, ASTEROID_HIT_SOUND);    
-
-	    if (ast->life < 0)
-		ast->life = 0;
-	    if (ast->life == 0) {
-		if (asteroidScoring
-		    && (obj->id != NO_ID
-			|| (obj->type == OBJ_BALL
-			    && BALL_PTR(obj)->owner != NO_ID))) {
-		    int owner_id = ((obj->type == OBJ_BALL)
-				    ? BALL_PTR(obj)->owner
-				    : obj->id);
-		    int ind = GetInd[owner_id];
-		    int sc = (int)Rate(Players[ind]->score, ASTEROID_SCORE);
-		    SCORE(ind, sc,
-			  OBJ_X_IN_BLOCKS(ast),
-			  OBJ_Y_IN_BLOCKS(ast),
-			  "");
+	    if (ast->life > 0) {
+		if (ast->life <= ast->fuselife) {
+		    ast->life += ASTEROID_FUEL_HIT(damage, WIRE_PTR(ast)->size);
 		}
+		if (sound) {
+		    sound_play_sensors(ast->pos.x, ast->pos.y,
+				       ASTEROID_HIT_SOUND);    
+		}
+		if (ast->life < 0) {
+		    ast->life = 0;
+		}
+		if (ast->life == 0) {
+		    if (asteroidScoring
+			&& (obj->id != NO_ID
+			    || (obj->type == OBJ_BALL
+				&& BALL_PTR(obj)->owner != NO_ID))) {
+			int owner_id = ((obj->type == OBJ_BALL)
+					? BALL_PTR(obj)->owner
+					: obj->id);
+			int ind = GetInd[owner_id];
+			int sc = (int)Rate(Players[ind]->score,
+					   ASTEROID_SCORE);
+			SCORE(ind, sc,
+			      OBJ_X_IN_BLOCKS(ast),
+			      OBJ_Y_IN_BLOCKS(ast),
+			      "");
+		    }
 
-		break;
+		    /* break; */
+		}
 	    }
 	}
     }
