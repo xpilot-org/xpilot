@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 5.10 2001/05/24 11:27:22 bertg Exp $
+/* $Id: robot.c,v 5.11 2001/05/24 22:38:24 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1066,11 +1066,15 @@ void Robot_update(void)
     player		*pl;
     int			i;
     static int		new_robot_delay;
+    int			num_playing_ships;
+    int			num_any_ships;
 
-
-    if ((NumPlayers - NumPseudoPlayers < maxRobots
+    num_any_ships = NumPlayers + login_in_progress;
+    num_playing_ships = num_any_ships - NumPseudoPlayers;
+    if ((num_playing_ships < maxRobots
 	 || NumRobots < minRobots)
-	&& NumPlayers + login_in_progress - NumPseudoPlayers < World.NumBases
+	&& num_playing_ships < World.NumBases
+	&& num_any_ships < NUM_IDS
 	&& NumRobots < MAX_ROBOTS
 	&& !(BIT(World.rules->mode, TEAM_PLAY)
 	     && restrictRobots
@@ -1081,16 +1085,18 @@ void Robot_update(void)
 	    Robot_create();
 	    new_robot_delay = 0;
 	}
-    } else {
+    }
+    else {
 	new_robot_delay = 0;
-	if ((NumPlayers - NumPseudoPlayers > World.NumBases
-		|| (NumPlayers - NumPseudoPlayers > maxRobots
-		    && NumRobots > minRobots))
-	       && NumRobots > 0) {
-	    Robot_delete(-1, false);
+	if (NumRobots > 0) {
+	    if ((num_playing_ships >= World.NumBases)
+		|| (num_any_ships >= NUM_IDS)
+		|| (num_playing_ships > maxRobots && NumRobots > minRobots)) {
+		Robot_delete(-1, false);
+	    }
 	}
     }
-    if (NumRobots <= 0) {
+    if (NumRobots <= 0 && NumPseudoPlayers <= 0) {
 	return;
     }
 
