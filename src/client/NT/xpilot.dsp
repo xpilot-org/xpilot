@@ -268,6 +268,10 @@ SOURCE=..\painthud.c
 # End Source File
 # Begin Source File
 
+SOURCE=..\paintmacros.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\paintmap.c
 # End Source File
 # Begin Source File
@@ -293,6 +297,10 @@ SOURCE=..\record.c
 # Begin Source File
 
 SOURCE=..\record.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\recordfmt.h
 # End Source File
 # Begin Source File
 
@@ -345,6 +353,10 @@ SOURCE=..\xevent.c
 # End Source File
 # Begin Source File
 
+SOURCE=..\xevent.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\xeventhandlers.c
 # End Source File
 # Begin Source File
@@ -382,6 +394,10 @@ SOURCE=.\BSString.cpp
 # Begin Source File
 
 SOURCE=.\BSString.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\credits.inc.h
 # End Source File
 # Begin Source File
 
@@ -506,6 +522,10 @@ SOURCE=..\..\common\.cvsignore
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\common\astershape.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\common\audio.h
 # End Source File
 # Begin Source File
@@ -611,6 +631,10 @@ SOURCE=..\..\common\strdup.c
 # Begin Source File
 
 SOURCE=..\..\common\strlcpy.c
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\common\wreckshape.h
 # End Source File
 # Begin Source File
 
