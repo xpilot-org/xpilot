@@ -1,4 +1,4 @@
-/* $Id: configure.c,v 5.8 2001/11/29 16:00:10 bertg Exp $
+/* $Id: configure.c,v 5.9 2001/12/28 13:26:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -389,7 +389,8 @@ static void Create_config(void)
 		Widget_create_activate(config_widget_desc[num],
 				       offset, height,
 				       width, config_button_height,
-				       0, "PREV", Config_prev, (void *)num);
+				       0, "PREV", Config_prev,
+				       (void *)(long)num);
 	    if (widget_desc == 0) {
 		break;
 	    }
@@ -400,7 +401,8 @@ static void Create_config(void)
 		Widget_create_activate(config_widget_desc[num],
 				       offset, height,
 				       width, config_button_height,
-				       0, "NEXT", Config_next, (void *)num);
+				       0, "NEXT", Config_next,
+				       (void *)(long)num);
 	    if (widget_desc == 0) {
 		break;
 	    }
@@ -411,7 +413,8 @@ static void Create_config(void)
 		Widget_create_activate(config_widget_desc[num],
 				       offset, height,
 				       width, config_button_height,
-				       0, "CLOSE", Config_close, (void *)num);
+				       0, "CLOSE", Config_close,
+				       (void *)(long)num);
 	    if (widget_desc == 0) {
 		break;
 	    }
@@ -1662,7 +1665,7 @@ static int Config_save(int widget_desc, void *button_str, const char **strptr)
 static int Config_save_confirm_callback(int widget_desc, void *popup_desc, const char **strptr)
 {
     if (config_save_confirm_desc != NO_WIDGET) {
-	Widget_destroy((int)popup_desc);
+	Widget_destroy((int)(long int)popup_desc);
 	config_save_confirm_desc = NO_WIDGET;
     }
     return 0;
