@@ -1,4 +1,4 @@
-/* $Id: cannon.c,v 5.6 2001/05/27 15:55:54 bertg Exp $
+/* $Id: cannon.c,v 5.7 2001/05/28 15:54:49 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -106,7 +106,7 @@ void Cannon_throw_items(int ind)
 					    - World.items[i].min_per_pack));
 	    LIMIT(amount, 0, c->item[i]);
 	    if (rfrac() < (dropItemOnKillProb * CANNON_DROP_ITEM_PROB)
-		&& NumObjs <= MAX_TOTAL_SHOTS) {
+		&& NumObjs < MAX_TOTAL_SHOTS) {
 		int velocity = (int)(rfrac() * 6);
 		object *obj;
 
