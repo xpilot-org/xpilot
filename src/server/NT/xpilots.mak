@@ -63,6 +63,8 @@ CLEAN :
 	-@erase "$(INTDIR)\event.sbr"
 	-@erase "$(INTDIR)\ExitXpilots.obj"
 	-@erase "$(INTDIR)\ExitXpilots.sbr"
+	-@erase "$(INTDIR)\fileparser.obj"
+	-@erase "$(INTDIR)\fileparser.sbr"
 	-@erase "$(INTDIR)\frame.obj"
 	-@erase "$(INTDIR)\frame.sbr"
 	-@erase "$(INTDIR)\id.obj"
@@ -87,6 +89,8 @@ CLEAN :
 	-@erase "$(INTDIR)\objpos.sbr"
 	-@erase "$(INTDIR)\option.obj"
 	-@erase "$(INTDIR)\option.sbr"
+	-@erase "$(INTDIR)\parser.obj"
+	-@erase "$(INTDIR)\parser.sbr"
 	-@erase "$(INTDIR)\play.obj"
 	-@erase "$(INTDIR)\play.sbr"
 	-@erase "$(INTDIR)\player.obj"
@@ -197,6 +201,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\command.sbr" \
 	"$(INTDIR)\contact.sbr" \
 	"$(INTDIR)\event.sbr" \
+	"$(INTDIR)\fileparser.sbr" \
 	"$(INTDIR)\frame.sbr" \
 	"$(INTDIR)\id.sbr" \
 	"$(INTDIR)\item.sbr" \
@@ -206,6 +211,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\netserver.sbr" \
 	"$(INTDIR)\objpos.sbr" \
 	"$(INTDIR)\option.sbr" \
+	"$(INTDIR)\parser.sbr" \
 	"$(INTDIR)\play.sbr" \
 	"$(INTDIR)\player.sbr" \
 	"$(INTDIR)\robot.sbr" \
@@ -258,6 +264,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\command.obj" \
 	"$(INTDIR)\contact.obj" \
 	"$(INTDIR)\event.obj" \
+	"$(INTDIR)\fileparser.obj" \
 	"$(INTDIR)\frame.obj" \
 	"$(INTDIR)\id.obj" \
 	"$(INTDIR)\item.obj" \
@@ -267,6 +274,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\netserver.obj" \
 	"$(INTDIR)\objpos.obj" \
 	"$(INTDIR)\option.obj" \
+	"$(INTDIR)\parser.obj" \
 	"$(INTDIR)\play.obj" \
 	"$(INTDIR)\player.obj" \
 	"$(INTDIR)\robot.obj" \
@@ -347,6 +355,8 @@ CLEAN :
 	-@erase "$(INTDIR)\event.sbr"
 	-@erase "$(INTDIR)\ExitXpilots.obj"
 	-@erase "$(INTDIR)\ExitXpilots.sbr"
+	-@erase "$(INTDIR)\fileparser.obj"
+	-@erase "$(INTDIR)\fileparser.sbr"
 	-@erase "$(INTDIR)\frame.obj"
 	-@erase "$(INTDIR)\frame.sbr"
 	-@erase "$(INTDIR)\id.obj"
@@ -371,6 +381,8 @@ CLEAN :
 	-@erase "$(INTDIR)\objpos.sbr"
 	-@erase "$(INTDIR)\option.obj"
 	-@erase "$(INTDIR)\option.sbr"
+	-@erase "$(INTDIR)\parser.obj"
+	-@erase "$(INTDIR)\parser.sbr"
 	-@erase "$(INTDIR)\play.obj"
 	-@erase "$(INTDIR)\play.sbr"
 	-@erase "$(INTDIR)\player.obj"
@@ -484,6 +496,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\command.sbr" \
 	"$(INTDIR)\contact.sbr" \
 	"$(INTDIR)\event.sbr" \
+	"$(INTDIR)\fileparser.sbr" \
 	"$(INTDIR)\frame.sbr" \
 	"$(INTDIR)\id.sbr" \
 	"$(INTDIR)\item.sbr" \
@@ -493,6 +506,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\netserver.sbr" \
 	"$(INTDIR)\objpos.sbr" \
 	"$(INTDIR)\option.sbr" \
+	"$(INTDIR)\parser.sbr" \
 	"$(INTDIR)\play.sbr" \
 	"$(INTDIR)\player.sbr" \
 	"$(INTDIR)\robot.sbr" \
@@ -545,6 +559,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\command.obj" \
 	"$(INTDIR)\contact.obj" \
 	"$(INTDIR)\event.obj" \
+	"$(INTDIR)\fileparser.obj" \
 	"$(INTDIR)\frame.obj" \
 	"$(INTDIR)\id.obj" \
 	"$(INTDIR)\item.obj" \
@@ -554,6 +569,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\netserver.obj" \
 	"$(INTDIR)\objpos.obj" \
 	"$(INTDIR)\option.obj" \
+	"$(INTDIR)\parser.obj" \
 	"$(INTDIR)\play.obj" \
 	"$(INTDIR)\player.obj" \
 	"$(INTDIR)\robot.obj" \
@@ -657,6 +673,12 @@ SOURCE=..\event.c
 	$(CPP) $(CPP_PROJ) $(SOURCE)
 
 
+SOURCE=..\fileparser.c
+
+"$(INTDIR)\fileparser.obj"	"$(INTDIR)\fileparser.sbr" : $(SOURCE) "$(INTDIR)"
+	$(CPP) $(CPP_PROJ) $(SOURCE)
+
+
 SOURCE=..\frame.c
 
 "$(INTDIR)\frame.obj"	"$(INTDIR)\frame.sbr" : $(SOURCE) "$(INTDIR)"
@@ -708,6 +730,12 @@ SOURCE=..\objpos.c
 SOURCE=..\option.c
 
 "$(INTDIR)\option.obj"	"$(INTDIR)\option.sbr" : $(SOURCE) "$(INTDIR)"
+	$(CPP) $(CPP_PROJ) $(SOURCE)
+
+
+SOURCE=..\parser.c
+
+"$(INTDIR)\parser.obj"	"$(INTDIR)\parser.sbr" : $(SOURCE) "$(INTDIR)"
 	$(CPP) $(CPP_PROJ) $(SOURCE)
 
 
