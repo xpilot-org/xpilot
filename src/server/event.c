@@ -1,4 +1,4 @@
-/* $Id: event.c,v 5.8 2001/11/29 14:48:12 bertg Exp $
+/* $Id: event.c,v 5.9 2001/11/29 21:43:46 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -204,7 +204,8 @@ int Player_lock_closest(int ind, int next)
 	if (i == lock
 	    || (BIT(Players[i]->status, PLAYING|PAUSE|GAME_OVER) != PLAYING)
 	    || !Player_lock_allowed(ind, i)
-	    || TEAM(ind,i)) {
+	    || TEAM(ind,i)
+	    || ALLIANCE(ind, i)) {
 	    continue;
 	}
 	l = Wrap_length(Players[i]->pos.x - pl->pos.x,

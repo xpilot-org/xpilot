@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.35 2001/11/29 14:48:12 bertg Exp $
+/* $Id: frame.c,v 5.36 2001/11/29 21:43:46 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -409,7 +409,7 @@ static int Frame_status(int conn, int ind)
 	if ((!BIT(World.rules->mode, LIMITED_VISIBILITY)
 	     || pl->lock.distance <= pl->sensor_range)
 #ifndef SHOW_CLOAKERS_RANGE
-	    && (pl->visibility[lock_ind].canSee || TEAM(ind, lock_ind))
+	    && (pl->visibility[lock_ind].canSee || TEAM(ind, lock_ind) || ALLIANCE(ind, lock_ind))
 #endif
 	    && BIT(Players[lock_ind]->status, PLAYING|GAME_OVER) == PLAYING
 	    && (playersOnRadar
@@ -948,7 +948,8 @@ static void Frame_ships(int conn, int ind)
 	/* Don't transmit information if fighter is invisible */
 	if (pl->visibility[i].canSee
 	    || i == ind
-	    || TEAM(i, ind)) {
+	    || TEAM(i, ind)
+	    || ALLIANCE(i, ind)) {
 	    /*
 	     * Transmit ship information
 	     */
@@ -1077,7 +1078,7 @@ static void Frame_radar(int conn, int ind)
 	     * Don't show on the radar:
 	     *		Ourselves (not necessarily same as who we watch).
 	     *		People who are not playing.
-	     *		People in other teams if;
+	     *		People in other teams or alliances if;
 	     *			no playersOnRadar or if not visible
 	     */
 	    if (Players[i]->conn == conn

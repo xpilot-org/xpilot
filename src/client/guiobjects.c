@@ -1,4 +1,4 @@
-/* $Id: guiobjects.c,v 5.11 2001/06/10 17:36:58 bertg Exp $
+/* $Id: guiobjects.c,v 5.12 2001/11/29 21:43:45 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -647,6 +647,14 @@ static int Gui_calculate_ship_color(int id, other_t *other)
 	&& self->id != id
 	&& other != NULL
 	&& self->team == other->team) {
+	    ship_color = BLUE;
+    }
+
+    if (self != NULL
+	&& self->id != id
+	&& other != NULL
+	&& self->alliance != ' '
+	&& self->alliance == other->alliance) {
 	    ship_color = BLUE;
     }
 #endif

@@ -1,4 +1,4 @@
-/* $Id: painthud.c,v 5.8 2001/09/19 14:12:15 gkoopman Exp $
+/* $Id: painthud.c,v 5.9 2001/11/29 21:43:45 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -348,8 +348,8 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
 		size = 1;
 	    }
 	    if (self != NULL
-		&& self->team == target->team
-		&& BIT(Setup->mode, TEAM_PLAY)) {
+		&& ((self->team == target->team && BIT(Setup->mode, TEAM_PLAY))
+		|| (self->alliance != ' ' && self->alliance == target->alliance))) {
 		Arc_add(hudColor,
 			(int)(hud_pos_x + HUD_SIZE * 0.6 * tcos(lock_dir)
 			      - size * 0.5),
