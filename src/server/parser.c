@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 5.5 2001/06/09 18:10:37 bertg Exp $
+/* $Id: parser.c,v 5.6 2001/06/09 18:56:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -67,7 +67,7 @@ static void Parse_help(char *progname)
 	   progname);
     printf("Option flags specify where an option can be used and whether it\n"
 	   "is visible or not.  Default flags are \"any\" if not otherwise\n"
-	   "specified by one of these keywords:\n"
+	   "specified by one or more of these keywords:\n"
 	   "\n");
     printf("command     May be specified on the command-line.\n"
 	   "defaults    May be specified in the defaults file.\n"
@@ -101,7 +101,8 @@ static void Parse_help(char *progname)
 	if (str > options[j].helpLine && str[-1] != '\n') {
 	    putchar('\n');
 	}
-	if ((options[j].flags & OPT_ORIGIN_ANY) != 0) {
+	if ((options[j].flags & OPT_ORIGIN_ANY) != 0 &&
+	    (options[j].flags & (OPT_ORIGIN_ANY | OPT_VISIBLE)) != (OPT_ORIGIN_ANY | OPT_VISIBLE)) {
 	    int flags = options[j].flags;
 	    int comma = 0;
 	    strlcpy(msg, "[ Flags: ", sizeof(msg));
@@ -125,12 +126,12 @@ static void Parse_help(char *progname)
 		strlcat(msg, "any", sizeof(msg));
 		comma = 1;
 	    }
-	    if ((flags & OPT_VISIBLE) != 0) {
+	    if ((flags & OPT_VISIBLE) == 0) {
 		if (comma) {
 		    strlcat(msg, ", ", sizeof(msg));
 		    comma = 0;
 		}
-		strlcat(msg, "visible", sizeof(msg));
+		strlcat(msg, "invisible", sizeof(msg));
 		comma = 1;
 	    }
 	    strlcat(msg, " ]", sizeof(msg));
