@@ -1,4 +1,4 @@
-/* $Id: default.c,v 5.14 2001/09/18 18:19:20 bertg Exp $
+/* $Id: default.c,v 5.15 2001/09/19 09:32:47 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -363,7 +363,7 @@ option options[] = {
     {
 	"showHUDRadar",
 	NULL,
-	"Yes",
+	"No",
 	KEY_DUMMY,
 	"Should the HUD radar be displayed or not.\n"
     },
