@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.20 1993/06/28 20:53:51 bjoerns Exp $
+/* $Id: netclient.c,v 3.21 1993/06/29 20:57:14 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -1873,13 +1873,13 @@ int Receive_quit(void)
 
 int Receive_audio(void)
 {
-#ifdef SOUND
     int			n;
     unsigned char	pkt, type, vol;
 
     if ((n = Packet_scanf(&rbuf, "%c%c%c", &pkt, &type, &vol)) <= 0) {
 	return n;
     }
+#ifdef SOUND
     if ((n = Handle_audio(type, vol)) == -1) {
 	return -1;
     }
