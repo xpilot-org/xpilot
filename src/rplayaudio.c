@@ -1,5 +1,18 @@
+/* $Id: rplayaudio.c,v 3.2 1993/06/28 16:24:54 bjoerns Exp $
+ *
+ *	This file is part of the XPilot project, written by
+ *
+ *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
+ *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *
+ *	Copylefts are explained in the LICENSE file.
+ *
+ *	This piece of code was provided by Greg Renda (greg@ncd.com), but
+ *	rplay support was originally done by Mark Boyns (boyns@sdsu.edu).
+ */
 /*
- * rplay audio driver
+ * RPlay audio driver.
  */
 
 #include <string.h>
@@ -7,13 +20,12 @@
 #include "rplay.h"
 #include "audio.h"
 
-static int      fd;
+static int fd;
 
-int
-audioDeviceInit(char *display)
+
+int audioDeviceInit(char *display)
 {
-    char            host[MAXHOSTNAMELEN],
-                   *p;
+    char host[MAXHOSTNAMELEN], *p;
 
     strcpy(host, display);
 
@@ -25,8 +37,7 @@ audioDeviceInit(char *display)
 
     printf("Directing sound to: %s\n", host);
 
-    if ((fd = rplay_open(host)) < 0)
-    {
+    if ((fd = rplay_open(host)) < 0) {
 	rplay_perror(host);
 	return -1;
     }
@@ -34,13 +45,11 @@ audioDeviceInit(char *display)
     return 0;
 }
 
-void
-audioDevicePlay(char *filename, int type, int volume, void **private)
+void audioDevicePlay(char *filename, int type, int volume, void **private)
 {
-    RPLAY         **p = (RPLAY **) private;
+    RPLAY **p = (RPLAY **)private;
 
-    if (!*p)
-    {
+    if (!*p) {
 	*p = rplay_create(RPLAY_PLAY);
 	rplay_set(*p, RPLAY_INSERT, 0, RPLAY_SOUND, strdup(filename), NULL);
     }
@@ -49,7 +58,6 @@ audioDevicePlay(char *filename, int type, int volume, void **private)
     rplay(fd, *p);
 }
 
-void
-audioDeviceEvents()
+void audioDeviceEvents()
 {
 }

@@ -1,3 +1,15 @@
+/* $Id: caudio.c,v 3.2 1993/06/28 16:24:52 bjoerns Exp $
+ *
+ *	This file is part of the XPilot project, written by
+ *
+ *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
+ *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *
+ *	Copylefts are explained in the LICENSE file.
+ *
+ *	This piece of code was provided by Greg Renda (greg@ncd.com).
+ */
 /*
  * client audio
  */
@@ -17,8 +29,7 @@
 
 static int	audioEnabled;
 
-static struct
-{
+static struct {
     char	*filename;
     void	*private;
 } table[MAX_SOUNDS];
@@ -79,7 +90,7 @@ int Handle_audio(int type, int volume)
 	/* eliminate duplicate sounds */
 	for (i = 0; i < MAX_SOUNDS; i++)
 	    if (i != type && table[i].filename && table[i].private
-		&& !strcmp(table[type].filename, table[i].filename)) {
+		&& strcmp(table[type].filename, table[i].filename) == 0) {
 		table[type].private = table[i].private;
 		break;
 	    }

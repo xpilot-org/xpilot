@@ -1,3 +1,15 @@
+/* $Id: ncdaudio.c,v 3.2 1993/06/28 16:24:53 bjoerns Exp $
+ *
+ *	This file is part of the XPilot project, written by
+ *
+ *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
+ *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *
+ *	Copylefts are explained in the LICENSE file.
+ *
+ *	This piece of code was provided by Greg Renda (greg@ncd.com).
+ */
 /*
  * NCDaudio driver
  */
@@ -10,8 +22,7 @@
 AuServer       *aud;
 AuDeviceID      device;
 
-int
-audioDeviceInit(char *display)
+int audioDeviceInit(char *display)
 {
     int             i;
 
@@ -19,16 +30,15 @@ audioDeviceInit(char *display)
 	return -1;
 
     for (i = 0; i < AuServerNumDevices(aud); i++)
-	if ((AuDeviceKind(AuServerDevice(aud, i)) ==
-	     AuComponentKindPhysicalOutput) &&
-	    AuDeviceNumTracks(AuServerDevice(aud, i)) == 1)
-	{
+	if ((AuDeviceKind(AuServerDevice(aud, i))
+	     == AuComponentKindPhysicalOutput)
+	    && AuDeviceNumTracks(AuServerDevice(aud, i)) == 1) {
+
 	    device = AuDeviceIdentifier(AuServerDevice(aud, i));
 	    break;
 	}
 
-    if (!device)
-    {
+    if (!device) {
 	AuCloseServer(aud);
 	return -1;
     }
@@ -41,36 +51,36 @@ audioDeviceInit(char *display)
     return 0;
 }
 
+
 typedef struct
 {
     int             playing;
     AuBucketID      bucket;
-}               audioRec, *audioPtr;
+} audioRec, *audioPtr;
 
-static void
-doneCB(AuServer * aud, AuEventHandlerRec * handler, AuEvent * event, audioPtr info)
+static void doneCB(AuServer * aud,
+		   AuEventHandlerRec * handler,
+		   AuEvent * event,
+		   audioPtr info)
 {
     info->playing = 0;
 }
 
-void
-audioDevicePlay(char *filename, int type, int volume, void **private)
+void audioDevicePlay(char *filename, int type, int volume, void **private)
 {
     audioPtr       *info = (audioPtr *) private;
 
-    if (!*info)
-    {
+    if (!*info) {
 	if (!(*info = (audioPtr) malloc(sizeof(audioRec))))
 	    return;
 
 	(*info)->playing = 0;
-	(*info)->bucket =
-	    AuSoundCreateBucketFromFile(aud, filename, AuAccessAllMasks,
-					NULL, NULL);
+	(*info)->bucket
+	    = AuSoundCreateBucketFromFile(aud, filename, AuAccessAllMasks,
+					  NULL, NULL);
     }
 
-    if ((*info)->bucket && (!(*info)->playing || type != FIRE_SHOT_SOUND))
-    {
+    if ((*info)->bucket && (!(*info)->playing || type != FIRE_SHOT_SOUND)) {
 	(*info)->playing = 1;
 	AuSoundPlayFromBucket(aud, (*info)->bucket, device,
 			      AuFixedPointFromFraction(volume, 100),
@@ -80,8 +90,7 @@ audioDevicePlay(char *filename, int type, int volume, void **private)
     }
 }
 
-void
-audioDeviceEvents()
+void audioDeviceEvents()
 {
     if (aud)
 	AuHandleEvents(aud);

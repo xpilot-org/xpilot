@@ -1,4 +1,15 @@
-/* $Id: saudio.h,v 3.1 1993/06/28 16:09:35 bjoerns Exp $ */
+/* $Id: saudio.h,v 3.2 1993/06/28 16:24:56 bjoerns Exp $
+ *
+ *	This file is part of the XPilot project, written by
+ *
+ *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
+ *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *
+ *	Copylefts are explained in the LICENSE file.
+ *
+ *	This piece of code was provided by Greg Renda (greg@ncd.com).
+ */
 
 #ifndef _saudio_h
 #define _saudio_h

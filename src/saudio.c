@@ -1,5 +1,14 @@
-/*
- * server audio
+/* $Id: saudio.c,v 3.2 1993/06/28 16:24:55 bjoerns Exp $
+ *
+ *	This file is part of the XPilot project, written by
+ *
+ *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
+ *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *
+ *	Copylefts are explained in the LICENSE file.
+ *
+ *	This piece of code was provided by Greg Renda (greg@ncd.com).
  */
 
 #include "global.h"
@@ -19,14 +28,12 @@ typedef struct _AudioQRec
     int             index,
                     volume;
     struct _AudioQRec *next;
-}               AudioQRec, *AudioQPtr;
+} AudioQRec, *AudioQPtr;
 
-static void
-queue_audio(player * pl, int index, int volume)
+
+static void queue_audio(player * pl, int index, int volume)
 {
-    AudioQPtr       a,
-                    p,
-                    prev;
+    AudioQPtr       a, p, prev;
 
     if (!(a = (AudioQPtr) malloc(sizeof(AudioQRec))))
 	return;
@@ -35,10 +42,9 @@ queue_audio(player * pl, int index, int volume)
     a->volume = volume;
     a->next = NULL;
 
-    p = prev = (AudioQPtr) pl->audio;
+    p = prev = (AudioQPtr)pl->audio;
 
-    while (p)
-    {
+    while (p) {
 	prev = p;
 	p = p->next;
     }
@@ -49,8 +55,7 @@ queue_audio(player * pl, int index, int volume)
 	pl->audio = (void *) a;
 }
 
-int
-sound_player_init(player * pl)
+int sound_player_init(player * pl)
 {
     return 0;
 }
@@ -58,8 +63,7 @@ sound_player_init(player * pl)
 /*
  * Play a sound for a player.
  */
-void
-sound_play_player(player * pl, int index)
+void sound_play_player(player * pl, int index)
 {
     if (pl->conn != NOT_CONNECTED)
 	queue_audio(pl, index, 100);
@@ -68,10 +72,9 @@ sound_play_player(player * pl, int index)
 /*
  * Play a sound for all players.
  */
-void
-sound_play_all(int index)
+void sound_play_all(int index)
 {
-    int             i;
+    int i;
 
     for (i = 0; i < NumPlayers; i++)
 	sound_play_player(Players[i], index);
@@ -83,8 +86,7 @@ sound_play_all(int index)
  * is what the player can see on the screen. A volume is assigned to the
  * sound depending on the location within the sound range.
  */
-void
-sound_play_sensors(float x, float y, int index)
+void sound_play_sensors(float x, float y, int index)
 {
     int             i,
                     volume;
@@ -94,8 +96,7 @@ sound_play_sensors(float x, float y, int index)
                     factor;
     player         *pl;
 
-    for (i = 0; i < NumPlayers; i++)
-    {
+    for (i = 0; i < NumPlayers; i++) {
 	pl = Players[i];
 
 	if (pl->conn == NOT_CONNECTED)
@@ -105,8 +106,7 @@ sound_play_sensors(float x, float y, int index)
 	dy = ABS(pl->pos.y - y);
 	range = sound_range(pl);
 
-	if (dx >= 0 && dx <= range && dy >= 0 && dy <= range)
-	{
+	if (dx >= 0 && dx <= range && dy >= 0 && dy <= range) {
 	    /*
 	     * scale the volume
 	     */
@@ -118,16 +118,14 @@ sound_play_sensors(float x, float y, int index)
     }
 }
 
-void
-sound_play_queued(player * pl)
+void sound_play_queued(player * pl)
 {
     AudioQPtr       p,
                     n;
 
-    p = (AudioQPtr) pl->audio;
+    p = (AudioQPtr)pl->audio;
 
-    while (p)
-    {
+    while (p) {
 	n = p->next;
 	Send_audio(pl->conn, p->index, p->volume);
 	free(p);
@@ -137,16 +135,14 @@ sound_play_queued(player * pl)
     pl->audio = NULL;
 }
 
-void
-sound_close(player * pl)
+void sound_close(player * pl)
 {
     AudioQPtr       p,
                     n;
 
-    p = (AudioQPtr) pl->audio;
+    p = (AudioQPtr)pl->audio;
 
-    while (p)
-    {
+    while (p) {
 	n = p->next;
 	free(p);
 	p = n;

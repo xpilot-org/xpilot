@@ -1,8 +1,20 @@
+/* $Id: audio.h,v 3.2 1993/06/28 16:24:51 bjoerns Exp $
+ *
+ *	This file is part of the XPilot project, written by
+ *
+ *	    Bjørn Stabell (bjoerns@staff.cs.uit.no)
+ *	    Ken Ronny Schouten (kenrsc@stud.cs.uit.no)
+ *	    Bert Gijsbers (bert@mc.bio.uva.nl)
+ *
+ *	Copylefts are explained in the LICENSE file.
+ *
+ *	This piece of code was provided by Greg Renda (greg@ncd.com).
+ */
+
 #ifndef _audio_h
 #define _audio_h
 
-enum
-{
+enum {
     START_SOUND,
     FIRE_SHOT_SOUND,
     FIRE_TORPEDO_SOUND,
