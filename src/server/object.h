@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.7 2001/05/17 14:29:11 bertg Exp $
+/* $Id: object.h,v 5.8 2001/05/17 14:42:21 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -242,6 +242,16 @@ struct _wireobject {
 
 #define WIRE_IND(ind)	((wireobject *)Obj[(ind)])
 #define WIRE_PTR(obj)	((wireobject *)(obj))
+};
+
+
+/*
+ * Any object type should be part of this union.
+ */
+typedef union _anyobject anyobject;
+union _anyobject {
+    object		obj;
+    wireobject		wireobj;
 };
 
 

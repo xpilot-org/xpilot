@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.10 2001/05/17 12:33:56 bertg Exp $
+/* $Id: shot.c,v 5.11 2001/05/17 14:42:21 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -73,14 +73,14 @@ extern int Rate(int winner, int loser);
  * Functions for shots.
  */
 
-static object *objArray;
+static anyobject *objArray;
 
 void Alloc_shots(int number)
 {
-    object		*x;
+    anyobject		*x;
     int			i;
 
-    x = (object *) calloc(number, sizeof(object));
+    x = (anyobject *) calloc(number, sizeof(anyobject));
     if (!x) {
 	error("Not enough memory for shots.");
 	exit(1);
@@ -88,8 +88,9 @@ void Alloc_shots(int number)
 
     objArray = x;
     for (i = 0; i < number; i++) {
-	x->owner = -1;
-	Obj[i] = x++;
+	Obj[i] = &(x->obj);
+	Obj[i]->owner = -1;
+	x++;
     }
 }
 
