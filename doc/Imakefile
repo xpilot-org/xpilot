@@ -1,0 +1,12 @@
+/* $Id: Imakefile,v 1.1 2001/04/02 16:27:30 bertg Exp $ */
+
+#include "Local.config"
+
+#define PassCDebugFlags 'CDEBUGFLAGS=$(CDEBUGFLAGS)'
+
+SUBDIRS = man/
+
+MakeSubdirs($(SUBDIRS))
+CleanSubdirs($(SUBDIRS))
+MakefileSubdirs($(SUBDIRS))
+InstallManSubdirs($(SUBDIRS))

@@ -1,0 +1,11 @@
+/* $Id: Imakefile,v 1.1 2001/04/02 16:27:47 bertg Exp $ */
+
+#include "Local.config"
+
+MsubTarget(xpilot.man,xpilot.man.msub)
+MsubTarget(xpilots.man,xpilots.man.msub)
+MsubTarget(xp-replay.man,xp-replay.man.msub)
+
+InstallManPage(xpilot,$(INSTMANDIR))
+InstallManPage(xpilots,$(INSTMANDIR))
+InstallManPage(xp-replay,$(INSTMANDIR))
