@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.25 1993/06/23 19:06:55 bjoerns Exp $
+/* $Id: paint.c,v 3.26 1993/06/24 20:36:48 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -1727,17 +1727,11 @@ static void Paint_world()
 			b1 = x + (BLOCK_SZ - size);
 			b2 = y + (BLOCK_SZ - size);
 
-			if (team == type - SETUP_TARGET) {
-			    color = RED;
-			} else {
-			    color = BLUE;
-			}
-
-			Segment_add(color,
+			Segment_add(RED,
 				    X(a1), Y(a2),
 				    X(b1), Y(b2));
 
-			Segment_add(color,
+			Segment_add(RED,
 				    X(a1), Y(b2),
 				    X(b1), Y(a2));
 		    }
