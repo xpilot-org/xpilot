@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.17 2001/09/24 10:27:56 bertg Exp $
+/* $Id: item.c,v 5.18 2001/10/28 14:30:58 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -321,6 +321,11 @@ void Place_item(int item, int ind)
 		    vx -= dvx * (vx / vl);
 		    vy -= dvy * (vy / vl);
 		}
+	    } else {
+		DFLOAT vel = rfrac() * 6;
+		int dir = (int)(rfrac() * RES);
+		vx += tcos(dir) * vel;
+		vy += tsin(dir) * vel;
 	    }
 	} else {
 	    vx -= Gravity * World.gravity[bx][by].x;
