@@ -1,4 +1,4 @@
-/* $Id: client.h,v 5.7 2001/11/29 16:00:10 bertg Exp $
+/* $Id: client.h,v 5.8 2002/01/17 19:51:16 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -72,6 +72,7 @@
 #define SHOW_TEXTURED_BALLS	(1L << 25)
 #define SHOW_REVERSE_SCROLL	(1L << 26)
 #define SHOW_HUD_RADAR          (1L << 27)
+#define SHOW_PACKET_LAG_METER	(1L << 28)
 
 #define PACKET_LOSS		0
 #define PACKET_DROP		1
@@ -276,6 +277,7 @@ extern long	instruments;		/* Instruments on screen (bitmask) */
 extern int	packet_size;		/* Current frame update packet size */
 extern int	packet_loss;		/* lost packets per second */
 extern int	packet_drop;		/* dropped packets per second */
+extern int	packet_lag;		/* approximate lag in frames */
 extern char	*packet_measure;	/* packet measurement in a second */
 extern long	packet_loop;		/* start of measurement */
 

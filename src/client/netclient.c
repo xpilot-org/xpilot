@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 5.12 2002/01/17 18:15:41 bertg Exp $
+/* $Id: netclient.c,v 5.13 2002/01/17 19:51:16 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -84,6 +84,7 @@ char netclient_version[] = VERSION;
 
 #define TALK_RETRY	2
 #define MAX_MAP_ACK_LEN	500
+#define KEYBOARD_STORE	20
 
 /*
  * Type definitions.
@@ -111,6 +112,7 @@ static sockbuf_t	rbuf,
 static frame_buf_t	*Frames;
 static int		(*receive_tbl[256])(void),
 			(*reliable_tbl[256])(void);
+static int		keyboard_delta;
 static unsigned		magic;
 static long		last_keyboard_change,
 			last_keyboard_ack,
@@ -120,6 +122,9 @@ static long		last_keyboard_change,
 			talk_pending,
 			talk_sequence_num,
 			talk_last_send;
+static long		keyboard_change[KEYBOARD_STORE],
+			keyboard_update[KEYBOARD_STORE],
+			keyboard_acktime[KEYBOARD_STORE];
 static char		talk_str[MAX_CHARS];
 
 
@@ -845,6 +850,7 @@ int Net_start(void)
     }
     packet_measure = NULL;
     Net_init_measurement();
+    Net_init_lag_measurement();
     errno = 0;
     return 0;
 }
@@ -868,6 +874,19 @@ void Net_init_measurement(void)
     else if (packet_measure != NULL) {
 	free(packet_measure);
 	packet_measure = NULL;
+    }
+}
+
+void Net_init_lag_measurement(void)
+{
+    int i;
+
+    packet_lag = 0;
+    keyboard_delta = 0;
+    for (i = 0; i < KEYBOARD_STORE; i++) {
+	keyboard_change[i] = -1;
+	keyboard_update[i] = -1;
+	keyboard_acktime[i] = -1;
     }
 }
 
@@ -948,6 +967,51 @@ static int Net_packet(void)
     return 0;
 }
 
+static void Net_keyboard_track() {
+    int i, ind = -1;
+    long maxtime = 0;
+
+    /* look for a match for the keyboard change */
+    for (i = 0; i < KEYBOARD_STORE; i++) {
+	if (keyboard_change[i] == last_keyboard_change) {
+	    return;
+	}
+    }
+
+    /* look for a keyboard_change of -1 or an acknowledged change */
+    if (ind == -1) {
+	for (i = 0; i < KEYBOARD_STORE; i++) {
+	    if (keyboard_change[i] == -1
+		|| keyboard_acktime[i] != -1) {
+		ind = i;
+		break;
+	    }
+	}
+    }
+
+    /* next, look for the oldest update */
+    if (ind == -1) {
+	for (i = 0; i < KEYBOARD_STORE; i++) {
+	    if (keyboard_update[i] > maxtime) {
+		ind = i;
+		maxtime = keyboard_update[i];
+	    }
+	}
+    }
+
+    if (ind == -1) {
+	return;
+    }
+
+    keyboard_change[ind] = last_keyboard_change;
+    keyboard_update[ind] = last_keyboard_update;
+    keyboard_acktime[ind] = -1;
+
+#if 0
+    printf("T;%d;%ld;%ld ", ind, last_keyboard_change, last_keyboard_update);
+#endif
+}
+
 /*
  * Do some (simple) packet loss/drop measurement
  * the results of which can be drawn on the display.
@@ -987,10 +1051,52 @@ static void Net_measurement(long loop, int status)
 	    packet_measure[i] = PACKET_LOSS;
 	}
 	delta = loop - packet_loop;
-    }
+   }
    if (packet_measure[(int)delta] != PACKET_DRAW) {
        packet_measure[(int)delta] = status;
    }
+}
+
+/* Do some lag measurement the results of which can
+ * be drawn on the display.  This is mainly for
+ * debugging and analysis.
+ */
+static void Net_lag_measurement(long key_ack)
+{
+    int		i, num;
+    long	sum;
+
+    for (i = 0; i < KEYBOARD_STORE; i++) {
+	if (keyboard_change[i] == key_ack
+	    && keyboard_acktime[i] == -1) {
+	    keyboard_acktime[i] = loops;
+#if 0
+	    printf("A;%d;%ld;%ld ", i, keyboard_change[i], keyboard_acktime[i]);
+#endif
+	    break;
+	}
+    }
+
+#if 0
+    if (i == KEYBOARD_STORE) {
+	printf("N ");
+    }
+#endif
+    
+    num = 0;
+    sum = 0;
+    for (i = 0; i < KEYBOARD_STORE; i++) {
+	if (keyboard_acktime[i] != -1L) {
+	    num++;
+	    sum += keyboard_acktime[i] - keyboard_update[i];
+	}
+    }
+
+    if (num == 0) {
+	packet_lag = 0;
+    } else {
+	packet_lag = (int) (sum / num);
+    }
 }
 
 /*
@@ -1291,6 +1397,7 @@ int Receive_start(void)
 	    last_keyboard_ack = key_ack;
 	}
     }
+    Net_lag_measurement(key_ack);
     if ((n = Handle_start(loops)) == -1) {
 	return -1;
     }
@@ -2488,6 +2595,7 @@ int Send_keyboard(u_byte *keyboard_vector)
     memcpy(&wbuf.buf[wbuf.len], keyboard_vector, size);
     wbuf.len += size;
     last_keyboard_update = last_loops;
+    Net_keyboard_track();
     Send_talk();
     if (Sockbuf_flush(&wbuf) == -1) {
 	error("Can't send keyboard update");

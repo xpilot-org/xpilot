@@ -1,4 +1,4 @@
-/* $Id: painthud.c,v 5.9 2001/11/29 21:43:45 kimiko Exp $
+/* $Id: painthud.c,v 5.10 2002/01/17 19:51:16 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -220,6 +220,8 @@ void Paint_meters(void)
 	Paint_meter(-10, 100, "Loss", packet_loss, FPS);
     if (BIT(instruments, SHOW_PACKET_DROP_METER))
 	Paint_meter(-10, 120, "Drop", packet_drop, FPS);
+    if (BIT(instruments, SHOW_PACKET_LAG_METER))
+	Paint_meter(-10, 140, "Lag", MIN(packet_lag, 1 * FPS), 1 * FPS);
 
     if (thrusttime >= 0 && thrusttimemax > 0)
 	Paint_meter((ext_view_width-300)/2 -32, 2*ext_view_height/3,

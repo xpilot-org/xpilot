@@ -1,4 +1,4 @@
-/* $Id: configure.c,v 5.9 2001/12/28 13:26:10 bertg Exp $
+/* $Id: configure.c,v 5.10 2002/01/17 19:51:16 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -160,6 +160,7 @@ static int Config_create_turnSpeedMeter(int widget_desc, int *height);
 static int Config_create_packetSizeMeter(int widget_desc, int *height);
 static int Config_create_packetLossMeter(int widget_desc, int *height);
 static int Config_create_packetDropMeter(int widget_desc, int *height);
+static int Config_create_packetLagMeter(int widget_desc, int *height);
 static int Config_create_clock(int widget_desc, int *height);
 static int Config_create_clockAMPM(int widget_desc, int *height);
 static int Config_create_markingLights(int widget_desc, int *height);
@@ -292,6 +293,7 @@ static int		(*config_creator[])(int widget_desc, int *height) = {
     Config_create_packetSizeMeter,
     Config_create_packetLossMeter,
     Config_create_packetDropMeter,
+    Config_create_packetLagMeter,
     Config_create_clock,
     Config_create_clockAMPM,
 #ifdef _WINDOWS
@@ -1098,6 +1100,15 @@ static int Config_create_packetDropMeter(int widget_desc, int *height)
 			      (void *) SHOW_PACKET_DROP_METER);
 }
 
+static int Config_create_packetLagMeter(int widget_desc, int *height)
+{
+    return Config_create_bool(widget_desc, height, "packetLagMeter",
+			      BIT(instruments, SHOW_PACKET_LAG_METER)
+				  ? true : false,
+			      Config_update_instruments,
+			      (void *) SHOW_PACKET_LAG_METER);
+}
+
 static int Config_create_clock(int widget_desc, int *height)
 {
     return Config_create_bool(widget_desc, height, "clock",
@@ -1221,6 +1232,9 @@ static int Config_update_instruments(int widget_desc, void *data, bool *val)
     }
     if (BIT(bit, SHOW_PACKET_DROP_METER | SHOW_PACKET_LOSS_METER)) {
 	Net_init_measurement();
+    }
+    if (BIT(bit, SHOW_PACKET_LAG_METER)) {
+	Net_init_lag_measurement();
     }
     if (BIT(bit, SHOW_REVERSE_SCROLL)) {
 	/* a callback for `reverseScroll' in the config menu */
@@ -1589,6 +1603,7 @@ static int Config_save(int widget_desc, void *button_str, const char **strptr)
     Config_save_bool(fp, "packetSizeMeter", BIT(instruments, SHOW_PACKET_SIZE_METER));
     Config_save_bool(fp, "packetLossMeter", BIT(instruments, SHOW_PACKET_LOSS_METER));
     Config_save_bool(fp, "packetDropMeter", BIT(instruments, SHOW_PACKET_DROP_METER));
+    Config_save_bool(fp, "packetLagMeter", BIT(instruments, SHOW_PACKET_LAG_METER));
     Config_save_bool(fp, "slidingRadar", BIT(instruments, SHOW_SLIDING_RADAR));
     Config_save_bool(fp, "showItems", BIT(instruments, SHOW_ITEMS));
     Config_save_float(fp, "showItemsTime", showItemsTime);

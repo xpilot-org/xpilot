@@ -1,4 +1,4 @@
-/* $Id: netclient.h,v 5.3 2001/11/28 17:23:49 kimiko Exp $
+/* $Id: netclient.h,v 5.4 2002/01/17 19:51:16 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -46,6 +46,7 @@ int Net_flush(void);
 int Net_fd(void);
 int Net_start(void);
 void Net_init_measurement(void);
+void Net_init_lag_measurement(void);
 int Net_input(void);
 /* void Net_measurement(long loop, int status);*/
 int Receive_start(void);

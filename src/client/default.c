@@ -1,4 +1,4 @@
-/* $Id: default.c,v 5.16 2001/11/29 16:00:10 bertg Exp $
+/* $Id: default.c,v 5.17 2002/01/17 19:51:16 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -467,6 +467,14 @@ option options[] = {
 	KEY_DUMMY,
 	"Should the packet drop meter be visible.\n"
 	"This gives the percentage of dropped frames due to display slowness.\n"
+    },
+    {
+	"packetLagMeter",
+	NULL,
+	"No",
+	KEY_DUMMY,
+	"Should the packet lag meter be visible.\n"
+	"This gives the amount of lag in frames over the past one second.\n"
     },
     {
 	"slidingRadar",
@@ -2766,6 +2774,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     Get_bit_resource(rDB, "packetSizeMeter", &instruments, SHOW_PACKET_SIZE_METER);
     Get_bit_resource(rDB, "packetLossMeter", &instruments, SHOW_PACKET_LOSS_METER);
     Get_bit_resource(rDB, "packetDropMeter", &instruments, SHOW_PACKET_DROP_METER);
+    Get_bit_resource(rDB, "packetLagMeter", &instruments, SHOW_PACKET_LAG_METER);
     Get_bit_resource(rDB, "slidingRadar", &instruments, SHOW_SLIDING_RADAR);
     Get_bit_resource(rDB, "showItems", &instruments, SHOW_ITEMS);
     Get_bit_resource(rDB, "clock", &instruments, SHOW_CLOCK);
