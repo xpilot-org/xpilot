@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 1.2 2001/05/14 15:24:50 bertg Exp $
+/* $Id: asteroid.c,v 1.3 2001/05/14 19:30:52 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -49,17 +49,64 @@
 #include "asteroid.h"
 #include "netserver.h"
 #include "commonproto.h"
+#include "list.h"
+
 
 char asteroid_version[] = VERSION;
 
+
 extern unsigned SPACE_BLOCKS;
 
-/* breaks up an asteroid:
- * asteroids of size > 1 break up into two asteroids of size n - 1
- * and some wreckage and debris
- * asteroids of size 1 break up into wreckage and debris only
- * in both cases the sum of the masses of the smaller asteroids, the wreckage
- * and the debris should be about equal to the mass of the original asteroid
+
+/* list containing pointers to all asteroids */
+list_t		Asteroid_list = NULL;
+
+
+static bool Asteroid_add_to_list(object *ast)
+{
+    list_iter_t		list_pos;
+    bool		result = false;
+
+    if (Asteroid_list == NULL) {
+	Asteroid_list = List_new();
+    }
+
+    if (Asteroid_list != NULL) {
+	list_pos = List_push_back(Asteroid_list, ast);
+	if (list_pos != NULL) {
+	    result = true;
+	}
+    }
+
+    return result;
+}
+
+
+static bool Asteroid_remove_from_list(object *ast)
+{
+    list_iter_t		list_pos;
+    bool		result = false;
+
+    if (Asteroid_list != NULL) {
+	list_pos = List_find(Asteroid_list, ast);
+	if (list_pos != NULL && list_pos != List_end(Asteroid_list)) {
+	    List_erase(Asteroid_list, list_pos);
+	    result = true;
+	}
+    }
+
+    return result;
+}
+
+
+/*
+ * Breaks up an asteroid:
+ * Asteroids of size > 1 break up into two asteroids of size n - 1
+ * and some wreckage and debris.
+ * Asteroids of size 1 break up into wreckage and debris only.
+ * In both cases the sum of the masses of the smaller asteroids,
+ * the wreckage and the debris should be about equal to the mass
+ * of the original asteroid.
  */
 void Break_asteroid(int ind)
 {
@@ -151,11 +198,18 @@ void Break_asteroid(int ind)
     sound_play_sensors(asteroid->pos.x, asteroid->pos.y, ASTEROID_BREAK_SOUND);
 }
 
-/* creates an asteroid with the given characteristics */
+
+/*
+ * Creates an asteroid with the given characteristics.
+ */
 void Make_asteroid(DFLOAT x, DFLOAT y, int size, int dir, DFLOAT speed)
 {
     object	*asteroid;
     DFLOAT	radius;
+
+    if (NumObjs >= MAX_TOTAL_SHOTS) {
+	return;
+    }
 
     if (size < 1 || size > ASTEROID_MAX_SIZE) {
 	return;
@@ -168,10 +222,6 @@ void Make_asteroid(DFLOAT x, DFLOAT y, int size, int dir, DFLOAT speed)
 	else if (y >= World.height) y -= World.height;
     }
     if (x < 0 || x >= World.width || y < 0 || y >= World.height) {
-	return;
-    }
-
-    if (NumObjs >= MAX_TOTAL_SHOTS) {
 	return;
     }
 
