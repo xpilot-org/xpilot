@@ -23,6 +23,14 @@ Paul Alexander Drees submitted a patch which adds asteroid concentrators:
     filled in by someone, it should appear as three rotating
     squares.
 
+Guido Koopman submitted a patch which allows use of balls in race mode:
+    Added two options: ballrace and ballraceConnected. With ballrace on,
+    balls are timed instead of players. With ballraceConnected also on,
+    a player has to be connected to a ball to pass a checkpoint. With
+    ballrace on, but ballraceConnected off, any ball owned by a player
+    can pass a checkpoint for that player. When a player finishes the
+    race, the balls owned by that player are disowned, but not destroyed.
+    That way, other players can still use those balls in the race.
 
 ===============================================================================
 
@@ -1532,6 +1540,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.39 2001/10/11 20:27:34 bertg Exp $
+==== $Id: ChangeLog,v 5.40 2001/10/14 08:27:32 gkoopman Exp $
 ===============================================================================
 
