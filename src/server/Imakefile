@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 5.2 2001/05/15 19:01:46 bertg Exp $ */
+/* $Id: Imakefile,v 5.3 2001/05/18 13:53:06 bertg Exp $ */
 
 TOP=../..
 COMMON = ../common/
@@ -39,17 +39,19 @@ INCLUDES = $(AUDIOINC) -I$(COMMON) -I../lib/
 # keep this variable consistent with its counterpart in ../Makefile.std
 SRCS = \
 	asteroid.c cannon.c cmdline.c collision.c command.c contact.c \
-	event.c frame.c id.c item.c \
+	event.c frame.c id.c item.c laser.c \
 	map.c metaserver.c netserver.c objpos.c option.c play.c player.c \
-	robot.c robotdef.c rules.c saudio.c sched.c server.c ship.c shot.c \
+	robot.c robotdef.c rules.c \
+	saudio.c sched.c score.c server.c ship.c shot.c \
 	update.c walls.c wildmap.c
 
 # keep this variable consistent with its counterpart in ../Makefile.std
 OBJS = \
 	asteroid.o cannon.o cmdline.o collision.o command.o contact.o \
-	event.o frame.o id.o item.o \
+	event.o frame.o id.o item.o laser.o \
 	map.o metaserver.o netserver.o objpos.o option.o play.o player.o \
-	robot.o robotdef.o rules.o saudio.o sched.o server.o ship.o shot.o \
+	robot.o robotdef.o rules.o \
+	saudio.o sched.o score.o server.o ship.o shot.o \
 	update.o walls.o wildmap.o
 
 DEPLIBS = $(COMMON)libxpcommon.a 
