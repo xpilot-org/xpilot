@@ -1,4 +1,4 @@
-/* $Id: event.c,v 5.5 2001/07/08 09:59:39 bertg Exp $
+/* $Id: event.c,v 5.6 2001/07/08 10:22:20 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -206,7 +206,7 @@ int Player_lock_closest(int ind, int next)
 	if (i == lock
 	    || (BIT(Players[i]->status, PLAYING|PAUSE|GAME_OVER) != PLAYING)
 	    || !Player_lock_allowed(ind, i)
-	    /*|| TEAM(ind,i)*/) {
+	    || TEAM(ind,i)) {
 	    continue;
 	}
 	l = Wrap_length(Players[i]->pos.x - pl->pos.x,
@@ -712,12 +712,12 @@ int Handle_keyboard(int ind)
 	    case KEY_LOAD_MODIFIERS_4: {
 		modifiers *m = &(pl->modbank[key - KEY_LOAD_MODIFIERS_1]);
 
-		if (BIT(pl->status, REPROGRAM))
+		if (BIT(pl->status, REPROGRAM)) {
 		    *m = pl->mods;
-		else
-		{
-			pl->mods = *m;
-			filter_mods(&pl->mods);
+		}
+		else {
+		    pl->mods = *m;
+		    filter_mods(&pl->mods);
 		}
 		break;
 	    }
@@ -1094,23 +1094,26 @@ int Handle_keyboard(int ind)
     return 1;
 }
 
-void filter_mods(modifiers *mods)
+void filter_mods(modifiers * mods)
 {
-	if(!BIT(World.rules->mode, ALLOW_NUKES))
-		mods->nuclear = 0;
+#if jarno_thinks_this_is_needed_but_bert_doesnt_think_so_yet
 
-	if(!BIT(World.rules->mode, ALLOW_CLUSTERS))
-		CLR_BIT(mods->warhead, CLUSTER);
+    if (!BIT(World.rules->mode, ALLOW_NUKES))
+	mods->nuclear = 0;
 
-	if(!BIT(World.rules->mode, ALLOW_MODIFIERS))
-	{
-		CLR_BIT(mods->warhead, IMPLOSION);
-		mods->velocity = 0;
-		mods->mini = 0;
-		mods->spread = 0;
-		mods->power = 0;
-	}
+    if (!BIT(World.rules->mode, ALLOW_CLUSTERS))
+	CLR_BIT(mods->warhead, CLUSTER);
 
-	if(!BIT(World.rules->mode, ALLOW_LASER_MODIFIERS))
-		mods->laser = 0;
+    if (!BIT(World.rules->mode, ALLOW_MODIFIERS)) {
+	CLR_BIT(mods->warhead, IMPLOSION);
+	mods->velocity = 0;
+	mods->mini = 0;
+	mods->spread = 0;
+	mods->power = 0;
+    }
+
+    if (!BIT(World.rules->mode, ALLOW_LASER_MODIFIERS))
+	mods->laser = 0;
+
+#endif
 }
