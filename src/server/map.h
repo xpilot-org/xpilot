@@ -1,4 +1,4 @@
-/* $Id: map.h,v 5.5 2001/11/28 17:23:49 kimiko Exp $
+/* $Id: map.h,v 5.6 2002/01/18 22:34:26 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -166,12 +166,13 @@ typedef struct {
 typedef enum { WORM_NORMAL, WORM_IN, WORM_OUT } wormType;
 
 typedef struct {
-    ipos	pos;
-    int		lastdest,	/* last destination wormhole */
-		countdown,	/* if >0 warp to lastdest else random */
-		lastplayer;	/* last player to pass through */
-    bool	temporary;	/* wormhole was left by hyperjump */
-    wormType	type;
+    ipos		pos;
+    int			lastdest,	/* last destination wormhole */
+			countdown;	/* if >0 warp to lastdest else random */
+    bool		temporary;	/* wormhole was left by hyperjump */
+    wormType		type;
+    u_byte		lastblock;	/* block it occluded */
+    unsigned short	lastID;
 } wormhole_t;
 
 typedef struct {

@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.41 2001/12/11 12:45:13 bertg Exp $
+/* $Id: proto.h,v 5.42 2002/01/18 22:34:26 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -212,7 +212,7 @@ void Explode(int ind);
 void Explode_fighter(int ind);
 void Throw_items(int ind);
 void Detonate_items(int ind);
-void add_temp_wormholes(int xin, int yin, int xout, int yout, int ind);
+void add_temp_wormholes(int xin, int yin, int xout, int yout);
 void remove_temp_wormhole(int ind);
 
 

@@ -1,4 +1,4 @@
-/* $Id: netserver.h,v 5.8 2001/11/28 17:23:49 kimiko Exp $
+/* $Id: netserver.h,v 5.9 2002/01/18 22:34:26 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -101,6 +101,7 @@ int Send_missile(int ind, int x, int y, int len, int dir);
 int Send_ball(int ind, int x, int y, int id);
 int Send_mine(int ind, int x, int y, int teammine, int id);
 int Send_target(int ind, int num, int dead_time, int damage);
+int Send_wormhole(int ind, int x, int y);
 int Send_audio(int ind, int type, int vol);
 int Send_item(int ind, int x, int y, int type);
 int Send_paused(int ind, int x, int y, int count);

@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.28 2001/12/16 19:35:21 bertg Exp $
+/* $Id: netserver.c,v 5.29 2002/01/18 22:34:26 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1919,6 +1919,28 @@ int Send_target(int ind, int num, int dead_time, int damage)
 {
     return Packet_printf(&Conn[ind].w, "%c%hu%hu%hu", PKT_TARGET,
 			 num, dead_time, damage);
+}
+
+int Send_wormhole(int ind, int x, int y)
+{
+    if (Conn[ind].version < 0x4501) {
+	const int wormStep = 5;
+	int wormAngle = (frame_loops & 7) * (RES / 8);
+
+	return Send_ecm(ind,
+			x,
+			y,
+			BLOCK_SZ - 2) +
+	       Send_ecm(ind,
+			(int) (x + wormStep * tcos(wormAngle)),
+			(int) (y + wormStep * tsin(wormAngle)),
+			BLOCK_SZ - 2 - 2 * wormStep) +
+	       Send_ecm(ind,
+			(int) (x + 2 * wormStep * tcos(wormAngle)),
+			(int) (y + 2 * wormStep * tsin(wormAngle)),
+			BLOCK_SZ - 2 - 4 * wormStep);
+    }
+    return Packet_printf(&Conn[ind].w, "%c%hd%hd", PKT_WORMHOLE, x, y);
 }
 
 int Send_item(int ind, int x, int y, int type)

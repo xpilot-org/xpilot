@@ -1,4 +1,4 @@
-/* $Id: map.c,v 5.18 2001/11/29 14:48:12 bertg Exp $
+/* $Id: map.c,v 5.19 2002/01/18 22:34:26 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -788,8 +788,9 @@ bool Grok_map(void)
 		    World.wormHoles[World.NumWormholes].pos.y = y;
 		    World.wormHoles[World.NumWormholes].countdown = 0;
 		    World.wormHoles[World.NumWormholes].lastdest = -1;
-		    World.wormHoles[World.NumWormholes].lastplayer = -1;
 		    World.wormHoles[World.NumWormholes].temporary = 0;
+		    World.wormHoles[World.NumWormholes].lastblock = SPACE;
+		    World.wormHoles[World.NumWormholes].lastID = -1;
 		    if (c == '@') {
 			World.wormHoles[World.NumWormholes].type = WORM_NORMAL;
 			worm_norm++;
@@ -1330,7 +1331,7 @@ void Compute_gravity(void)
 }
 
 
-void add_temp_wormholes(int xin, int yin, int xout, int yout, int ind)
+void add_temp_wormholes(int xin, int yin, int xout, int yout)
 {
     wormhole_t inhole, outhole, *wwhtemp;
 
@@ -1347,12 +1348,15 @@ void add_temp_wormholes(int xin, int yin, int xout, int yout, int ind)
     inhole.pos.y = yin;
     outhole.pos.x = xout;
     outhole.pos.y = yout;
-    inhole.countdown = outhole.countdown = wormTime * FPS;
+    inhole.countdown = outhole.countdown = wormTime;
     inhole.lastdest = World.NumWormholes + 1;
-    inhole.lastplayer = outhole.lastplayer = ind;
     inhole.temporary = outhole.temporary = 1;
     inhole.type = WORM_IN;
     outhole.type = WORM_OUT;
+    inhole.lastblock = World.block[xin][yin];
+    outhole.lastblock = World.block[xout][yout];
+    inhole.lastID = World.itemID[xin][yin];
+    outhole.lastID = World.itemID[xout][yout];
     World.wormHoles[World.NumWormholes] = inhole;
     World.wormHoles[World.NumWormholes + 1] = outhole;
     World.block[xin][yin] = World.block[xout][yout] = WORMHOLE;
@@ -1366,8 +1370,8 @@ void remove_temp_wormhole(int ind)
     wormhole_t hole;
 
     hole = World.wormHoles[ind];
-    World.block[hole.pos.x][hole.pos.y] = SPACE;
-    World.itemID[hole.pos.x][hole.pos.y] = (unsigned short) -1;
+    World.block[hole.pos.x][hole.pos.y] = hole.lastblock;
+    World.itemID[hole.pos.x][hole.pos.y] = hole.lastID;
     World.NumWormholes--;
     if (ind != World.NumWormholes) {
 	World.wormHoles[ind] = World.wormHoles[World.NumWormholes];

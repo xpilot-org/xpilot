@@ -1,4 +1,4 @@
-/* $Id: packet.h,v 5.3 2001/11/28 17:23:49 kimiko Exp $
+/* $Id: packet.h,v 5.4 2002/01/18 22:34:26 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -130,7 +130,7 @@
 
 /* packet types: 80 - 89 */
 #define PKT_ASTEROID		80
-#define PKT_NOT_USED_81		81
+#define PKT_WORMHOLE		81
 #define PKT_NOT_USED_82		82
 #define PKT_NOT_USED_83		83
 #define PKT_NOT_USED_84		84

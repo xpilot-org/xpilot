@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.19 2001/12/16 19:35:21 bertg Exp $
+/* $Id: update.c,v 5.20 2002/01/18 22:34:26 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1019,8 +1019,8 @@ void Update_objects(void)
 	    w.y = (World.wormHoles[j].pos.y + 0.5) * BLOCK_SZ;
 
 	    } else { /* wormHoleHit == -1 */
-		int i;
-		for (i = 20; i > 0; i--) {
+		int counter;
+		for (counter = 20; counter > 0; counter--) {
 		    w.x = (int)(rfrac() * World.width);
 		    w.y = (int)(rfrac() * World.height);
 		    if (BIT(1U << World.block[(int)(w.x/BLOCK_SZ)]
@@ -1029,11 +1029,11 @@ void Update_objects(void)
 			break;
 		    }
 		}
-		if (!i) {
+		if (!counter) {
 		    w.x = OBJ_X_IN_BLOCKS(pl);
 		    w.y = OBJ_Y_IN_BLOCKS(pl);
 		}
-		if (i
+		if (counter
 		    && wormTime
 		    && BIT(1U << World.block[OBJ_X_IN_BLOCKS(pl)]
 					    [OBJ_Y_IN_BLOCKS(pl)],
@@ -1044,9 +1044,9 @@ void Update_objects(void)
 		    add_temp_wormholes(OBJ_X_IN_BLOCKS(pl),
 				       OBJ_Y_IN_BLOCKS(pl),
 				       (int)(w.x/BLOCK_SZ),
-				       (int)(w.y/BLOCK_SZ),
-				       i);
+				       (int)(w.y/BLOCK_SZ));
 		}
+		j = -2;
 		sound_play_sensors(pl->pos.x, pl->pos.y, HYPERJUMP_SOUND);
 	    }
 
@@ -1092,11 +1092,10 @@ void Update_objects(void)
 	    pl->forceVisible += 15;
 
 	    if ((j != pl->wormHoleHit) && (pl->wormHoleHit != -1)) {
-		World.wormHoles[pl->wormHoleHit].lastplayer = i;
 		World.wormHoles[pl->wormHoleHit].lastdest = j;
 		if (!World.wormHoles[j].temporary) {
 		    World.wormHoles[pl->wormHoleHit].countdown = (wormTime ?
-			wormTime * FPS : WORMCOUNT);
+			wormTime : WORMCOUNT);
 		}
 	    }
 

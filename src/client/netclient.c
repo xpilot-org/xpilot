@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 5.14 2002/01/17 23:43:28 bertg Exp $
+/* $Id: netclient.c,v 5.15 2002/01/18 22:34:25 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -181,6 +181,7 @@ static void Receive_init(void)
     receive_tbl[PKT_LOSEITEM]	= Receive_loseitem;
     receive_tbl[PKT_WRECKAGE]	= Receive_wreckage;
     receive_tbl[PKT_ASTEROID]	= Receive_asteroid;
+    receive_tbl[PKT_WORMHOLE]	= Receive_wormhole;
     for (i = 0; i < DEBRIS_TYPES; i++) {
 	receive_tbl[PKT_DEBRIS + i] = Receive_debris;
     }
@@ -2048,6 +2049,22 @@ int Receive_asteroid(void)	/* since 4.4.0 */
     size = (type_size & 0x0F);
 
     if ((n = Handle_asteroid(x, y, type, size, rot)) == -1) {
+	return -1;
+    }
+    return 1;
+}
+
+int Receive_wormhole(void)	/* since 4.5.0 */
+{
+    int			n;
+    short		x, y;
+    u_byte		ch;
+
+    if ((n = Packet_scanf(&rbuf, "%c%hd%hd", &ch, &x, &y)) <= 0) {
+	return n;
+    }
+
+    if ((n = Handle_wormhole(x, y)) == -1) {
 	return -1;
     }
     return 1;

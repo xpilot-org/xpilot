@@ -1,4 +1,4 @@
-/* $Id: paintdata.c,v 5.5 2001/10/18 10:59:03 bertg Exp $
+/* $Id: paintdata.c,v 5.6 2002/01/18 22:34:25 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -97,6 +97,8 @@ wreckage_t	*wreckage_ptr;
 int		 num_wreckage, max_wreckage;
 asteroid_t	*asteroid_ptr;
 int		 num_asteroids, max_asteroids;
+wormhole_t	*wormhole_ptr;
+int		 num_wormholes, max_wormholes;
 
 long		time_left = -1;
 long		start_loops, end_loops;
@@ -768,6 +770,16 @@ int Handle_asteroid(int x, int y, int type, int size, int rotation)
     return 0;
 }
 
+int Handle_wormhole(int x, int y)
+{
+    wormhole_t	t;
+
+    t.x = x;
+    t.y = y;
+    STORE(wormhole_t, wormhole_ptr, num_wormholes, max_wormholes, t);
+    return 0;
+}
+
 int Handle_ecm(int x, int y, int size)
 {
     ecm_t	t;
@@ -984,6 +996,11 @@ void paintdataCleanup(void)
 	max_asteroids = 0;
 	free(asteroid_ptr);
 	asteroid_ptr = 0;
+    }
+    if (max_wormholes > 0 && wormhole_ptr) {
+	max_wormholes = 0;
+	free(wormhole_ptr);
+	wormhole_ptr = 0;
     }
 }
 

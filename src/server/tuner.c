@@ -1,4 +1,4 @@
-/* $Id: tuner.c,v 1.11 2001/11/30 17:56:07 bertg Exp $
+/* $Id: tuner.c,v 1.12 2002/01/18 22:34:26 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -201,7 +201,7 @@ void tuner_wormtime(void)
 
     if (wormTime) {
 	for (i = 0; i < World.NumWormholes; i++) {
-	    World.wormHoles[i].countdown = wormTime * FPS;
+	    World.wormHoles[i].countdown = wormTime;
 	}
     }
     else {
