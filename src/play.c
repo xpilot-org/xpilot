@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.3 1993/05/20 14:38:16 kenrsc Exp $
+/* $Id: play.c,v 1.4 1993/05/21 14:28:47 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,7 +20,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.3 1993/05/20 14:38:16 kenrsc Exp $";
+    "@(#)$Id: play.c,v 1.4 1993/05/21 14:28:47 kenrsc Exp $";
 #endif
 
 
@@ -630,12 +630,6 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
     Recoil((object *)pl, shot);
 
     NumObjs++; pl->shots++;
-
-    if (shot->type == OBJ_NUKE) {
-	char msg[MSG_LEN];
-	sprintf(msg, "%s has launched a nuke!", pl->name);
-	Set_message(msg);
-    }
 }
 
 
@@ -811,9 +805,7 @@ void Delete_shot(int ind)
 }
 
 
-void 
-do_transporter(pl)
-player         *pl;
+void do_transporter(player *pl)
 {
     int             i;
     float          l,
@@ -828,10 +820,11 @@ player         *pl;
     {
 	p = Players[i];
 
-	if (p != pl && BIT(p->status, PLAYING) &&
-	    p->robot_mode != RM_OBJECT &&
-	    (l = LENGTH((pl->pos.x - p->pos.x), (pl->pos.y - p->pos.y)) <=
-	     TRANSPORTER_DISTANCE) && l < closestLength)
+	if (p != pl
+	    && BIT(p->status, PLAYING|PAUSE) == PLAYING
+	    && p->robot_mode != RM_OBJECT
+	    && (l = Wrap_length((pl->pos.x - p->pos.x), (pl->pos.y - p->pos.y)))
+		< closestLength)
 	{
 	    closestLength = l;
 	    closestPlayer = p;
@@ -864,7 +857,7 @@ player         *pl;
 	    case OBJ_AFTER_BURNER:
 		STEAL(after_burners, "an afterburner");
 		SET_BIT(pl->have, OBJ_AFTER_BURNER);
-		if ((pl->after_burners += 1) > MAX_AFTER_BURNER)
+		if (pl->after_burners > MAX_AFTER_BURNER)
 		    pl->after_burners = MAX_AFTER_BURNER;
 		break;
 	    case OBJ_SMART_SHOT_PACK:

@@ -732,16 +732,16 @@ static int Handle_setup(int ind)
 		}
 		return (len > 0) ? 0 : len;
 	    }
+	    if (connp->r.ptr[0] == PKT_QUIT) {
+		Destroy_connection(ind, __FILE__, __LINE__);
+		return -1;
+	    }
 	    if (connp->r.ptr[0] == PKT_ACK) {
 		len = Receive_ack(ind);
 		if (len == -1) {
 		    return -1;
 		}
 		Sockbuf_advance(&connp->r, connp->r.ptr - connp->r.buf);
-	    }
-	    if (connp->r.ptr[0] == PKT_QUIT) {
-		Destroy_connection(ind, __FILE__, __LINE__);
-		return -1;
 	    }
 	}
     }
