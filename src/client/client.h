@@ -1,4 +1,4 @@
-/* $Id: client.h,v 5.6 2001/11/28 17:23:49 kimiko Exp $
+/* $Id: client.h,v 5.7 2001/11/29 16:00:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -212,6 +212,7 @@ extern u_byte	lastNumItems[NUM_ITEMS];
 extern int	numItemsTime[NUM_ITEMS];
 extern DFLOAT	showItemsTime;
 extern short	autopilotLight;
+extern int	showScoreDecimals;
 
 
 extern short	lock_id;		/* Id of player locked onto */

@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 5.4 2001/11/28 17:23:49 kimiko Exp $
+/* $Id: paint.c,v 5.5 2001/11/29 16:00:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -485,6 +485,7 @@ void Paint_score_entry(int entry_num,
     static char		raceStr[8], teamStr[4], lifeStr[8], label[MSG_LEN];
     static int		lineSpacing = -1, firstLine;
     int			thisLine;
+    char		scoreStr[16];
 
     /*
      * First time we're here, set up miscellaneous strings for
@@ -537,14 +538,22 @@ void Paint_score_entry(int entry_num,
 	if (BIT(Setup->mode, LIMITED_LIVES))
 	    sprintf(lifeStr, " %3d", other->life);
 
+	if (showScoreDecimals > 0) {
+	    sprintf(scoreStr, "%*.*f",
+		    8 - showScoreDecimals, showScoreDecimals,
+		    other->score);
+	}
+	else {
+	    sprintf(scoreStr, "%5d", (int) rint(other->score));
+	}
+	sprintf(label, "%c %s%s%s%s  %s",
+		other->mychar, raceStr, teamStr,
+		scoreStr, lifeStr,
+		other->name);
 	if (war) {
-	    sprintf(label, "%c %s%s%8.2f%s  %s (%s)",
-		    other->mychar, raceStr, teamStr, other->score, lifeStr,
-		    other->name, war->name);
-	} else {
-	    sprintf(label, "%c %s%s%8.2f%s  %s",
-		    other->mychar, raceStr, teamStr, other->score, lifeStr,
-		    other->name);
+	    if (strlen(label) + strlen(war->name) + 5 < sizeof(label)) {
+		sprintf(label + strlen(label), " (%s)", war->name);
+	    }
 	}
     }
 

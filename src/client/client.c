@@ -1,4 +1,4 @@
-/* $Id: client.c,v 5.8 2001/11/28 17:23:49 kimiko Exp $
+/* $Id: client.c,v 5.9 2001/11/29 16:00:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -81,6 +81,8 @@ int	numItemsTime[NUM_ITEMS];/* Number of frames to show this item count */
 DFLOAT	showItemsTime;		/* How long to show changed item count for */
 
 short	autopilotLight;
+
+int	showScoreDecimals;
 
 short	lock_id;		/* Id of player locked onto */
 short	lock_dir;		/* Direction of lock */
@@ -1224,7 +1226,12 @@ int Handle_score_object(DFLOAT score, int x, int y, char *msg)
 
     /* Initialize sobj->hud_msg (is shown on the HUD) */
     if (msg[0] != '\0') {
-	sprintf(sobj->hud_msg, "%s %.2f", msg, score);
+	if (showScoreDecimals > 0) {
+	    sprintf(sobj->hud_msg, "%s %.*f", msg, showScoreDecimals, score);
+	}
+	else {
+	    sprintf(sobj->hud_msg, "%s %d", msg, (int) rint(score));
+	}
 	sobj->hud_msg_len = strlen(sobj->hud_msg);
 	sobj->hud_msg_width = XTextWidth(gameFont,
 					 sobj->hud_msg, sobj->hud_msg_len);
@@ -1232,7 +1239,12 @@ int Handle_score_object(DFLOAT score, int x, int y, char *msg)
 	sobj->hud_msg_len = 0;
 
     /* Initialize sobj->msg data (is shown on game area) */
-    sprintf(sobj->msg, "%.2f", score);
+    if (showScoreDecimals > 0) {
+	sprintf(sobj->msg, "%.*f", showScoreDecimals, score);
+    }
+    else {
+	sprintf(sobj->msg, "%d", (int) rint(score));
+    }
     sobj->msg_len = strlen(sobj->msg);
     sobj->msg_width = XTextWidth(gameFont, sobj->msg, sobj->msg_len);
 

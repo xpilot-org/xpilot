@@ -1,4 +1,4 @@
-/* $Id: default.c,v 5.15 2001/09/19 09:32:47 bertg Exp $
+/* $Id: default.c,v 5.16 2001/11/29 16:00:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -769,6 +769,13 @@ option options[] = {
 	KEY_DUMMY,
 	"The time in seconds to display item information when\n"
 	"it has changed and the showItems option is turned on.\n"
+    },
+    {
+	"showScoreDecimals",
+	NULL,
+	"1",
+	KEY_DUMMY,
+	"The number of decimals to use when displaying scores.\n"
     },
     {
 	"receiveWindowSize",
@@ -2778,6 +2785,9 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     Get_bool_resource(rDB, "erase", &useErase);
     Get_float_resource(rDB, "showItemsTime", &showItemsTime);
     LIMIT(showItemsTime, MIN_SHOW_ITEMS_TIME, MAX_SHOW_ITEMS_TIME);
+
+    Get_int_resource(rDB, "showScoreDecimals", &showScoreDecimals);
+    LIMIT(showScoreDecimals, 0, 2);
 
     Get_float_resource(rDB, "speedFactHUD", &hud_move_fact);
     Get_float_resource(rDB, "speedFactPTR", &ptr_move_fact);
