@@ -2,9 +2,15 @@
 # Set the version number here so that we can we use it when installing
 # the binaries in the destination directory.
 #
-VERSION=3.0b.0
+VERSION=3.0b.6
 
-INSTALLDIR=//home/bianco/xpilot/xpilot-3.0b/bin
+# Change these for your site
+INSTALLDIR=/usr/local/games
+# Last slash important on LIBDIR !!
+LIBDIR=/usr/local/games/lib/xpilot/
+SOUNDSDIR=/usr/local/lib/sounds
+LOCALGURU=xpilot@cs.uit.no
+MANDIR=/usr/local/man/man6
 
 #
 # Generic flags.  Probably won't work.  Use one of the specifics below.
@@ -29,15 +35,15 @@ APOLLO_XLIB =
 
 #
 # Flags for the HP Precision Architecture using the native HP compiler.
-# We don't use +w1 as the XPilot source contains too much to complain about.
+# We don't use +w1 as the source contains too much to complain about. :-/
 #
 HPPA_CC = cc
-HPPA_CFLAGS = $(DEFS) -Aa -D_HPUX_SOURCE +ESlit +w2 -z
+HPPA_CFLAGS = $(DEFS) -Aa -D_HPUX_SOURCE +ESlit +w2 -z -I/usr/include/X11R5
 HPPA_OPT = +O3 +OS
 #HPPA_OPT =
 HPPA_DEBUG = -g
 HPPA_PROF = -G
-HPPA_XLIB = -lX11
+HPPA_XLIB = -L/usr/lib/X11R5 -lX11
 HPPA_MLIB = -lm
 
 #
@@ -105,13 +111,14 @@ LINUX_XLIB = -lX11
 #                        the server couldn't open your display. (see config.h)
 #  UPDATES_PR_FRAME=1  - number of 'ticks' per drawing (1 is default).
 #
-DEFS =
+DEFS = -DLOCALGURU=\\\"$(LOCALGURU)\\\" -DLIBDIR=\\\"$(LIBDIR)\\\"
+# add these for sound -DSOUND -I/usr/local/include
 
 #
 # For sound support (requires rplay 3.0), you must uncomment the
 # following line.
 #
-# RPLAYLIB = -L/usr/local/lib -lrplay
+RPLAYLIB = -L/usr/local/lib/rplay -lrplay
 
 #
 # Uncomment this line if your system doesn't have usleep().
@@ -181,7 +188,7 @@ targets: xpilot xpilots
 
 xpilots: $(OBJS1)
 	rm -f xpilots
-	$(CC) $(CFLAGS) -o $@ $(OBJS1) $(MLIB)
+	$(CC) $(CFLAGS) -o $@ $(OBJS1) $(RPLAYLIB) $(MLIB)
 
 xpilot: $(OBJS2)
 	rm -f xpilot
@@ -199,8 +206,16 @@ install-apollo-backup:
 	cp ../ap/xpilots $(INSTALLDIR)/xpilots-$(VERSION).apollo
 
 install-hppa: hppa
-	cp xpilot $(INSTALLDIR)/xpilot-$(VERSION).hppa
-	cp xpilots $(INSTALLDIR)/xpilots-$(VERSION).hppa
+	cp xpilot xpilots $(INSTALLDIR)
+	strip $(INSTALLDIR)/xpilot*
+	if [ ! -d $(LIBDIR) ]; then mkdir $(LIBDIR); fi
+	/bin/rm -f $(LIBDIR)/maps
+	cp -r ../lib/defaults ../lib/sounds ../lib/maps $(LIBDIR)
+	if [ ! -d $(SOUNDSDIR) ]; then mkdir $(SOUNDSDIR); fi
+	cp ../sounds/*.au $(SOUNDSDIR)
+	chmod -R a+r $(LIBDIR) $(SOUNDSDIR)
+	cp ../man6/*.6 $(MANDIR)
+	chmod a+r $(MANDIR)/xpilot*.6
 
 install-hppa-backup:
 	cp ../hp/xpilot $(INSTALLDIR)/xpilot-$(VERSION).hppa
