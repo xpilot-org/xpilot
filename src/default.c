@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.21 1993/08/03 21:09:14 bjoerns Exp $
+/* $Id: default.c,v 3.22 1993/08/06 21:20:53 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -36,7 +36,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.21 1993/08/03 21:09:14 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.22 1993/08/06 21:20:53 bjoerns Exp $";
 #endif
 
 /*
@@ -138,15 +138,15 @@ static struct _keyResources
 
 static XrmOptionDescRec opts[] = {
     { "-help",				".help",
-    	XrmoptionIsArg,				NULL },
+    	XrmoptionNoArg,				"True" },
     { "-version",			".version",
-    	XrmoptionIsArg,				NULL },
+    	XrmoptionNoArg,				"True" },
     { "-name",				".name",
     	XrmoptionSepArg,			NULL },
     { "-join",				".join",
-	XrmoptionIsArg,				NULL },
+	XrmoptionNoArg,				"True" },
     { "-list",				".list",
-	XrmoptionIsArg,				NULL },
+	XrmoptionNoArg,				"True" },
     { "-team",				".team",
 	XrmoptionSepArg,			NULL },
     { "-display",			".display",
@@ -227,6 +227,8 @@ static XrmOptionDescRec opts[] = {
     	XrmoptionSepArg,			NULL },
     { "-red",				".red",
     	XrmoptionSepArg,			NULL },
+    { "-xrm",				NULL,
+    	XrmoptionResArg,			NULL },
     { "-keyTurnLeft",			".keyTurnLeft",
 	XrmoptionSepArg,			NULL },
     { "-keyTurnRight",			".keyTurnRight",
@@ -310,7 +312,7 @@ static int ON(char *optval)
 
 char* Get_keyhelpstring(keys_t key)
 {
-    int i=0;
+    int i;
     char* str = "Oops";
 
     for (i = 0; i < NELEM(keyResources); i++)
@@ -360,7 +362,7 @@ static int Get_resource(XrmDatabase db, char *myName, char *myClass,
 	if (rmValue.addr == NULL) {
 	    len = 0;
 	} else {
-	    len = MIN(rmValue.size, size);
+	    len = MIN(rmValue.size, size - 1);
 	    strncpy(result, rmValue.addr, len);
 	}
 	result[len] = '\0';
@@ -441,7 +443,7 @@ static void Get_file_defaults(XrmDatabase *rDBptr,
 	    sprintf(path, "/usr/lib/X11/app-defaults/%s", myClass);
 	}
     } else {
-	sprintf(path, "/usr/lib/X11/%s", myClass);
+	sprintf(path, "/usr/lib/X11/app-defaults/%s", myClass);
     }
     tmpDB = XrmGetFileDatabase(path);
     XrmMergeDatabases(tmpDB, rDBptr);
@@ -465,12 +467,12 @@ static void Get_file_defaults(XrmDatabase *rDBptr,
     }
     else if (home != NULL) {
 	if (lang != NULL) {
-	    sprintf(path, "%s/%s/%s", ptr, lang, myClass);
+	    sprintf(path, "%s/%s/%s", home, lang, myClass);
 	    if (access(path, 0) == -1) {
-		sprintf(path, "%s/%s", ptr, myClass);
+		sprintf(path, "%s/%s", home, myClass);
 	    }
 	} else {
-	    sprintf(path, "%s/%s", ptr, myClass);
+	    sprintf(path, "%s/%s", home, myClass);
 	}
 	tmpDB = XrmGetFileDatabase(path);
 	XrmMergeDatabases(tmpDB, rDBptr);
@@ -704,6 +706,8 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 
     Get_int_resource(rDB, myName, myClass, "receiveWindowSize",
 		     DEF_RECEIVE_WINDOW_SIZE, &receive_window_size);
+    LIMIT(receive_window_size, MIN_RECEIVE_WINDOW_SIZE,
+	  MAX_RECEIVE_WINDOW_SIZE);
 
 #ifdef SOUND
     Get_resource(rDB, myName, myClass, "sounds", SOUNDFILE, sounds,
@@ -770,6 +774,8 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 	    exit(1);
 	}
     }
+
+    XrmDestroyDatabase(rDB);
 
 #ifdef SOUND
     audioInit(dispName);

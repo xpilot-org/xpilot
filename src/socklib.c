@@ -25,11 +25,23 @@
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 3.7 1993/08/02 12:55:37 bjoerns Exp $
+ * RCS:      $Id: socklib.c,v 3.8 1993/08/06 21:21:00 bjoerns Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 3.7  1993/08/02 12:55:37  bjoerns
- * Log:      Patchlevel 3.
+ * Log:      Revision 3.8  1993/08/06 21:21:00  bjoerns
+ * Log:      1) Some tweaks to the new client option code like a -xrm option.
+ * Log:      2) Correction for maximum string size Get_resource.
+ * Log:      3) Fix for the /usr/X11/lib/app-defaults resource path.
+ * Log:      4) Fix for NULL pointer dereference if neither XUSERFILESEARCHPATH
+ * Log:      or XAPPLRESDIR were defined in the environment.
+ * Log:      Thanks to welch@xcf.Berkeley.EDU (Sean N. Welch).
+ * Log:      5) Limit the receiveWindowSize.
+ * Log:      6) Destroying the resource database after use (memory reuse).
+ * Log:      7) Fix for definition of the BLUE_... bits in paint.c.
+ * Log:      8) Fix for the first empty score entry in paint.c.
  * Log:
+ * Revision 3.7  1993/08/02  12:55:37  bjoerns
+ * Patchlevel 3.
+ *
  * Revision 3.6  1993/08/02  12:51:18  bjoerns
  * Patchlevel 2.
  *
@@ -288,6 +300,9 @@ static char sourceid[] =
 #include <signal.h>
 #include <setjmp.h>
 #include <errno.h>
+#if defined(__sun__)
+#include <fcntl.h>
+#endif
 
 /* Socklib Includes And Definitions */
 #include "socklib.h"
@@ -915,7 +930,7 @@ int	fd;
 int	flag;
 #endif /* __STDC__ */
 {
-#if (_SEQUENT_)
+#if (_SEQUENT_) || defined(__sun__)
     return (fcntl(fd, F_SETFL, (flag * O_NDELAY)));
 #else
     return (ioctl(fd, FIONBIO, &flag));

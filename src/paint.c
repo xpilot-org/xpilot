@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.34 1993/08/03 21:09:18 bjoerns Exp $
+/* $Id: paint.c,v 3.35 1993/08/06 21:20:56 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -36,8 +36,8 @@
 
 #define BLUE_LEFT	1
 #define BLUE_UP		2
-#define BLUE_RIGHT	3
-#define BLUE_DOWN	4
+#define BLUE_RIGHT	4
+#define BLUE_DOWN	8
 
 #define X(co)  ((int) ((co) - world.x))
 #define Y(co)  ((int) (FULL - (co) + world.y))
@@ -2692,7 +2692,7 @@ void Paint_score_entry(int entry_num,
 {
     static char	teamStr[3], lifeStr[6], label[MSG_LEN];
     static int lineSpacing = -1, firstLine;
-    int thisLine = firstLine + lineSpacing * entry_num;
+    int thisLine;
 
     /*
      * First time we're here, set up miscellaneous strings for
@@ -2708,6 +2708,7 @@ void Paint_score_entry(int entry_num,
 	firstLine
 	    = 2*BORDER + scoreListFont->ascent + lineSpacing;
     }
+    thisLine = firstLine + lineSpacing * entry_num;
 
     /*
      * Setup the status line
