@@ -1,4 +1,4 @@
-/* $Id: const.h,v 5.2 2001/05/15 19:01:46 bertg Exp $
+/* $Id: const.h,v 5.3 2001/05/24 11:23:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -209,6 +209,7 @@ extern DFLOAT		tbl_cos[];
 
 #define	RECOVERY_DELAY		(FPS*3)
 
+#define NO_ID			(-1)
 #define NUM_IDS			256
 #define EXPIRED_MINE_ID		4096   /* assume no player has this id */
 #define MAX_PSEUDO_PLAYERS      16
