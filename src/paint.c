@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.33 1993/08/02 12:55:23 bjoerns Exp $
+/* $Id: paint.c,v 3.34 1993/08/03 21:09:18 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -33,6 +33,11 @@
 #include "paint.h"
 #include "net.h"
 #include "netclient.h"
+
+#define BLUE_LEFT	1
+#define BLUE_UP		2
+#define BLUE_RIGHT	3
+#define BLUE_DOWN	4
 
 #define X(co)  ((int) ((co) - world.x))
 #define Y(co)  ((int) (FULL - (co) + world.y))
@@ -1495,6 +1500,21 @@ static void Paint_world(void)
     int type;
     int sx = 0, sy = 0;
     char s[2];
+    static bool blue_init = false;
+    static unsigned char blue[256];
+
+
+    if (blue_init == false) {
+	memset(blue, 0, sizeof blue);
+	blue[SETUP_FILLED] = BLUE_LEFT | BLUE_UP | BLUE_RIGHT | BLUE_DOWN;
+	blue[SETUP_FILLED_NO_DRAW] = blue[SETUP_FILLED];
+	blue[SETUP_FUEL] = blue[SETUP_FILLED];
+	blue[SETUP_REC_RU] = BLUE_RIGHT | BLUE_UP;
+	blue[SETUP_REC_RD] = BLUE_RIGHT | BLUE_DOWN;
+	blue[SETUP_REC_LU] = BLUE_LEFT | BLUE_UP;
+	blue[SETUP_REC_LD] = BLUE_LEFT | BLUE_DOWN;
+	blue_init = true;
+    }
     
     wormDrawCount = (wormDrawCount + 1) & 7;
 
@@ -1563,9 +1583,177 @@ static void Paint_world(void)
 		/*FALLTHROUGH*/
 
 	    case SETUP_FILLED:
-		Rectangle_add(BLUE,
-			      X(x), Y(y+BLOCK_SZ),
-			      BLOCK_SZ, BLOCK_SZ);
+	    case SETUP_FILLED_NO_DRAW:
+		if ((xi == 0)
+		    ? (!BIT(Setup->mode, WRAP_PLAY) ||
+			!(blue[Setup->map_data[(Setup->x - 1) * Setup->y + yi]]
+			    & BLUE_RIGHT))
+		    : !(blue[Setup->map_data[(xi - 1) * Setup->y + yi]]
+			& BLUE_RIGHT))
+		    Segment_add(BLUE,
+				X(x),
+				Y(y),
+				X(x),
+				Y(y+BLOCK_SZ));
+		if ((yi == 0)
+		    ? (!BIT(Setup->mode, WRAP_PLAY) ||
+			!(blue[Setup->map_data[xi * Setup->y + Setup->y - 1]]
+			    & BLUE_UP))
+		    : !(blue[Setup->map_data[xi * Setup->y + (yi - 1)]]
+			& BLUE_UP))
+		    Segment_add(BLUE,
+				X(x),
+				Y(y),
+				X(x+BLOCK_SZ),
+				Y(y));
+		if (!BIT(instruments, SHOW_OUTLINE_WORLD)
+		    || ((xi == Setup->x - 1)
+			? (!BIT(Setup->mode, WRAP_PLAY)
+			   || !(blue[Setup->map_data[yi]]
+				& BLUE_LEFT))
+			: !(blue[Setup->map_data[(xi + 1) * Setup->y + yi]]
+			    & BLUE_LEFT)))
+		    Segment_add(BLUE,
+				X(x+BLOCK_SZ),
+				Y(y),
+				X(x+BLOCK_SZ),
+				Y(y+BLOCK_SZ));
+		if (!BIT(instruments, SHOW_OUTLINE_WORLD)
+		    || ((yi == Setup->y - 1)
+			? (!BIT(Setup->mode, WRAP_PLAY)
+			   || !(blue[Setup->map_data[xi * Setup->y]]
+				& BLUE_DOWN))
+			: !(blue[Setup->map_data[xi * Setup->y + (yi + 1)]]
+			    & BLUE_DOWN)))
+		    Segment_add(BLUE,
+				X(x),
+				Y(y+BLOCK_SZ),
+				X(x+BLOCK_SZ),
+				Y(y+BLOCK_SZ));
+		break;
+		
+	    case SETUP_REC_LU:
+		if (xi == 0
+		    ? (!BIT(Setup->mode, WRAP_PLAY) ||
+			!(blue[Setup->map_data[(Setup->x - 1) * Setup->y + yi]]
+			    & BLUE_RIGHT))
+		    : !(blue[Setup->map_data[(xi - 1) * Setup->y + yi]]
+			& BLUE_RIGHT))
+		    Segment_add(BLUE,
+				X(x),
+				Y(y),
+				X(x),
+				Y(y+BLOCK_SZ));
+		if (!BIT(instruments, SHOW_OUTLINE_WORLD)
+		    || ((yi == Setup->y - 1)
+			? (!BIT(Setup->mode, WRAP_PLAY)
+			   || !(blue[Setup->map_data[xi * Setup->y]]
+				& BLUE_DOWN))
+			: !(blue[Setup->map_data[xi * Setup->y + (yi + 1)]]
+			    & BLUE_DOWN)))
+		    Segment_add(BLUE,
+				X(x),
+				Y(y+BLOCK_SZ),
+				X(x+BLOCK_SZ),
+				Y(y+BLOCK_SZ));
+		Segment_add(BLUE,
+			    X(x),
+			    Y(y),
+			    X(x+BLOCK_SZ),
+			    Y(y+BLOCK_SZ));
+		break;
+		
+	    case SETUP_REC_RU:
+		if (!BIT(instruments, SHOW_OUTLINE_WORLD)
+		    || ((xi == Setup->x - 1)
+			? (!BIT(Setup->mode, WRAP_PLAY)
+			   || !(blue[Setup->map_data[yi]]
+				& BLUE_LEFT))
+			: !(blue[Setup->map_data[(xi + 1) * Setup->y + yi]]
+			    & BLUE_LEFT)))
+		    Segment_add(BLUE,
+				X(x+BLOCK_SZ),
+				Y(y),
+				X(x+BLOCK_SZ),
+				Y(y+BLOCK_SZ));
+		if (!BIT(instruments, SHOW_OUTLINE_WORLD)
+		    || ((yi == Setup->y - 1)
+			? (!BIT(Setup->mode, WRAP_PLAY)
+			   || !(blue[Setup->map_data[xi * Setup->y]]
+				& BLUE_DOWN))
+			: !(blue[Setup->map_data[xi * Setup->y + (yi + 1)]]
+			    & BLUE_DOWN)))
+		    Segment_add(BLUE,
+				X(x),
+				Y(y+BLOCK_SZ),
+				X(x+BLOCK_SZ),
+				Y(y+BLOCK_SZ));
+		Segment_add(BLUE,
+			    X(x),
+			    Y(y+BLOCK_SZ),
+			    X(x+BLOCK_SZ),
+			    Y(y));
+		break;
+		
+	    case SETUP_REC_LD:
+		if ((xi == 0)
+		    ? (!BIT(Setup->mode, WRAP_PLAY) ||
+			!(blue[Setup->map_data[(Setup->x - 1) * Setup->y + yi]]
+			    & BLUE_RIGHT))
+		    : !(blue[Setup->map_data[(xi - 1) * Setup->y + yi]]
+			& BLUE_RIGHT))
+		    Segment_add(BLUE,
+				X(x),
+				Y(y),
+				X(x),
+				Y(y+BLOCK_SZ));
+		if ((yi == 0)
+		    ? (!BIT(Setup->mode, WRAP_PLAY) ||
+			!(blue[Setup->map_data[xi * Setup->y + Setup->y - 1]]
+			    & BLUE_UP))
+		    : !(blue[Setup->map_data[xi * Setup->y + (yi - 1)]]
+			& BLUE_UP))
+		    Segment_add(BLUE,
+				X(x),
+				Y(y),
+				X(x+BLOCK_SZ),
+				Y(y));
+		Segment_add(BLUE,
+			    X(x),
+			    Y(y+BLOCK_SZ),
+			    X(x+BLOCK_SZ),
+			    Y(y));
+		break;
+		
+	    case SETUP_REC_RD:
+		if (!BIT(instruments, SHOW_OUTLINE_WORLD)
+		    || ((xi == Setup->x - 1)
+			? (!BIT(Setup->mode, WRAP_PLAY)
+			   || !(blue[Setup->map_data[yi]]
+				& BLUE_LEFT))
+			: !(blue[Setup->map_data[(xi + 1) * Setup->y + yi]]
+			    & BLUE_LEFT)))
+		    Segment_add(BLUE,
+				X(x+BLOCK_SZ),
+				Y(y),
+				X(x+BLOCK_SZ),
+				Y(y+BLOCK_SZ));
+		if ((yi == 0)
+		    ? (!BIT(Setup->mode, WRAP_PLAY) ||
+			!(blue[Setup->map_data[xi * Setup->y + Setup->y - 1]]
+			    & BLUE_UP))
+		    : !(blue[Setup->map_data[xi * Setup->y + (yi - 1)]]
+			& BLUE_UP))
+		    Segment_add(BLUE,
+				X(x),
+				Y(y),
+				X(x+BLOCK_SZ),
+				Y(y));
+		Segment_add(BLUE,
+			    X(x),
+			    Y(y),
+			    X(x+BLOCK_SZ),
+			    Y(y+BLOCK_SZ));
 		break;
 		
 	    case SETUP_CHECK:
@@ -1587,54 +1775,6 @@ static void Paint_world(void)
 		    XDrawLines(dpy, p_draw, gc,
 			       points, 5, 0); 
 		}
-		break;
-		
-	    case SETUP_REC_LU:
-		SET_FG(colors[BLUE].pixel);
-		points[0].x = X(x);
-		points[0].y = Y(y);
-		points[1].x = X(x);
-		points[1].y = Y(y+BLOCK_SZ);
-		points[2].x = X(x+BLOCK_SZ);
-		points[2].y = Y(y+BLOCK_SZ);
-		points[3] = points[0];
-		XDrawLines(dpy, p_draw, gc, points, 4, 0); 
-		break;
-		
-	    case SETUP_REC_RU:
-		SET_FG(colors[BLUE].pixel);
-		points[0].x = X(x);
-		points[0].y = Y(y+BLOCK_SZ);
-		points[1].x = X(x+BLOCK_SZ);
-		points[1].y = Y(y+BLOCK_SZ);
-		points[2].x = X(x+BLOCK_SZ);
-		points[2].y = Y(y);
-		points[3] = points[0];
-		XDrawLines(dpy, p_draw, gc, points, 4, 0); 
-		break;
-		
-	    case SETUP_REC_LD:
-		SET_FG(colors[BLUE].pixel);
-		points[0].x = X(x);
-		points[0].y = Y(y);
-		points[1].x = X(x);
-		points[1].y = Y(y+BLOCK_SZ);
-		points[2].x = X(x+BLOCK_SZ);
-		points[2].y = Y(y);
-		points[3] = points[0];
-		XDrawLines(dpy, p_draw, gc, points, 4, 0); 
-		break;
-		
-	    case SETUP_REC_RD:
-		SET_FG(colors[BLUE].pixel);
-		points[0].x = X(x);
-		points[0].y = Y(y);
-		points[1].x = X(x+BLOCK_SZ);
-		points[1].y = Y(y+BLOCK_SZ);
-		points[2].x = X(x+BLOCK_SZ);
-		points[2].y = Y(y);
-		points[3] = points[0];
-		XDrawLines(dpy, p_draw, gc, points, 4, 0); 
 		break;
 		
 	    case SETUP_ACWISE_GRAV:

@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.20 1993/08/03 11:53:35 bjoerns Exp $
+/* $Id: default.c,v 3.21 1993/08/03 21:09:14 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -36,7 +36,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.20 1993/08/03 11:53:35 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.21 1993/08/03 21:09:14 bjoerns Exp $";
 #endif
 
 /*
@@ -204,6 +204,8 @@ static XrmOptionDescRec opts[] = {
     { "-packetDropMeter",		".packetDropMeter",
     	XrmoptionSepArg,			NULL },
     { "-slidingRadar",			".slidingRadar",
+    	XrmoptionSepArg,			NULL },
+    { "-outlineWorld",			".outlineWorld",
     	XrmoptionSepArg,			NULL },
     { "-gameFont",			".gameFont",
     	XrmoptionSepArg,			NULL },
@@ -676,6 +678,10 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
     if (i) {
 	SET_BIT(instruments, SHOW_SLIDING_RADAR);
     }
+    Get_bool_resource(rDB, myName, myClass, "outlineWorld", "False", &i);
+    if (i) {
+	SET_BIT(instruments, SHOW_OUTLINE_WORLD);
+    }
 
     Get_float_resource(rDB, myName, myClass, "speedFactHUD", 0.0,
 		       &hud_move_fact);
@@ -769,4 +775,3 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
     audioInit(dispName);
 #endif /* SOUND */
 }
-
