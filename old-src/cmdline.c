@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 1.5 1993/03/21 02:56:37 bjoerns Exp $
+/* $Id: cmdline.c,v 1.6 1993/03/23 20:20:58 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 1.5 1993/03/21 02:56:37 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 1.6 1993/03/23 20:20:58 kenrsc Exp $";
 #endif
 
 double		Gravity;		/* Power of gravity */
@@ -67,6 +67,17 @@ char		*defaultsFileName;	/* Name of defaults file... */
 int 		MovingItemsRand;	/* probability for moving items */
 int		ThrowItemOnKillRand;	/* probability for players items to */
 					/* drop upon beeing killed */
+double 		itemFuel;
+double 		itemTank;
+double		itemEcm;
+double		itemMine;
+double 		itemSmartmissile;
+double		itemCloaking;
+double		itemSensor;
+double		itemWideangle;
+double		itemRearshot;
+double		itemAfterburner;
+
 static optionDesc options [] = {
   { "help", "help", "Print out this message", "0", NULL, valInt },
   { "gravity", "gravity", "Gravity strength", "-0.14", &Gravity, valReal },
@@ -140,6 +151,36 @@ static optionDesc options [] = {
   { "framesPerSecond", "FPS", 
 	"Number of frames per second the server should strive for",
 	"18", &framesPerSecond, valInt },
+  { "itemFuel", "itemFuel",
+	"Probability for fuel triangle to appear [0.0 - 1.0]",
+	"0", &itemFuel, valReal },
+  { "itemTank", "itemTank",
+	"probability for tank triangle to appear [0.0 - 1.0]",
+	"0", &itemTank, valReal },
+  { "itemEcm", "itemEcm",
+	"probability for ecm triangle to appear [0.0 - 1.0]",
+	"0", &itemEcm, valReal },
+  { "itemMine", "itemMine",
+	"probability for mine triangle to appear [0.0 - 1.0]",
+	"0", &itemMine, valReal },
+  { "itemSmartmissile", "itemSmartmissile",
+	"probability for smartmissile triangle to appear [0.0 - 1.0]",
+	"0", &itemSmartmissile, valReal },
+  { "itemCloaking", "itemCloaking",
+	"probability for cloaking triangle to appear [0.0 - 1.0]",
+	"0", &itemCloaking, valReal },
+  { "itemSensor", "itemSensor",
+	"probability for sensor triangle to appear [0.0 - 1.0]",
+	"0", &itemSensor, valReal },
+  { "itemWideangle", "itemWideangle",
+	"probability for wideangle triangle to appear [0.0 - 1.0]",
+	"0", &itemWideangle, valReal },
+  { "itemRearshot", "itemRearshot",
+	"probability for rearshot triangle to appear [0.0 - 1.0]",
+	"0", &itemRearshot, valReal },
+  { "itemAfterburner", "itemAfterburner",
+	"probability for afterburner triangle to appear [0.0 - 1.0]",
+	"0", &itemAfterburner, valReal },
 };
   
 #define NUM_OPTIONS (sizeof options / sizeof(optionDesc))

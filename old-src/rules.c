@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 1.3 1993/03/23 17:54:11 bjoerns Exp $
+/* $Id: rules.c,v 1.4 1993/03/23 20:21:01 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,15 +14,15 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: rules.c,v 1.3 1993/03/23 17:54:11 bjoerns Exp $";
+    "@(#)$Id: rules.c,v 1.4 1993/03/23 20:21:01 kenrsc Exp $";
 #endif
 
 
-#define INIT_ITEM(item, m, c)		\
-{					\
-    World.items[item].max = m;		\
-    World.items[item].chance = c;	\
-    World.items[item].num = 0;		\
+#define INIT_ITEM(item, p)			\
+{						\
+    World.items[item].max = p*10;		\
+    World.items[item].chance = 1100 - p*1000;	\
+    World.items[item].num = 0;			\
 }
 
 
@@ -60,17 +60,16 @@ void Set_world_rules(void)
      * Initializes special items.  First parameter is type, second is
      * maximum number in the world at any time, third is frequency.
      */
-    
-    INIT_ITEM(ITEM_ENERGY_PACK, 9, 479);
-    INIT_ITEM(ITEM_TANK, 8, 800);
-    INIT_ITEM(ITEM_ECM, 5, 999);
-    INIT_ITEM(ITEM_MINE_PACK, 12, 300);
-    INIT_ITEM(ITEM_SMART_SHOT_PACK, 6, 975);
-    INIT_ITEM(ITEM_CLOAKING_DEVICE, 5, 1197);
-    INIT_ITEM(ITEM_SENSOR_PACK, 5, 1197);
-    INIT_ITEM(ITEM_WIDEANGLE_SHOT, 6, 711);
-    INIT_ITEM(ITEM_REAR_SHOT, 6, 653);
-    INIT_ITEM(ITEM_AFTER_BURNER, 6, 700);
-    INIT_ITEM(ITEM_BALL, 0, 70);
+
+    INIT_ITEM(ITEM_ENERGY_PACK, itemFuel);
+    INIT_ITEM(ITEM_TANK, itemTank);
+    INIT_ITEM(ITEM_ECM, itemEcm);
+    INIT_ITEM(ITEM_MINE_PACK, itemMine);
+    INIT_ITEM(ITEM_SMART_SHOT_PACK, itemSmartmissile);
+    INIT_ITEM(ITEM_CLOAKING_DEVICE, itemCloaking);
+    INIT_ITEM(ITEM_SENSOR_PACK, itemSensor);
+    INIT_ITEM(ITEM_WIDEANGLE_SHOT, itemWideangle);
+    INIT_ITEM(ITEM_REAR_SHOT, itemRearshot);
+    INIT_ITEM(ITEM_AFTER_BURNER, itemAfterburner);
     DEF_USED &= DEF_HAVE;
 }
