@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.16 2001/05/21 10:54:29 bertg Exp $
+/* $Id: object.h,v 5.17 2001/05/24 11:26:50 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -122,7 +122,7 @@ typedef struct {
     unsigned int	spread	:2;	/* Z# modifier */
     unsigned int	power	:2;	/* B# modifier */
     unsigned int	laser	:2;	/* LS LB modifier */
-    unsigned int	spare	:2;	/* spare */
+    unsigned int	spare	:2;	/* padding for alignment */
 } modifiers;
 
 #define CLEAR_MODS(mods)	memset(&(mods), 0, sizeof(modifiers))
@@ -183,9 +183,7 @@ struct _cell_node {
 
 
 #define OBJECT_BASE	\
-    int			id;		/* For shots => id of player */	\
-    u_byte		color;		/* Color of object */		\
-    u_byte		dir;		/* Direction of acceleration */	\
+    short		id;		/* For shots => id of player */	\
     unsigned short	team;		/* Team of player or cannon */	\
     objposition		pos;		/* World coordinates */		\
     ipos		prevpos;	/* previous position */		\
@@ -197,6 +195,8 @@ struct _cell_node {
     int			type;		/* one bit of OBJ_XXX */	\
     int			count;		/* Misc timings */		\
     modifiers		mods;		/* Modifiers to this object */	\
+    u_byte		color;		/* Color of object */		\
+    u_byte		missile_dir;	/* missile direction */	\
 /* up to here all object types are the same as all player types. */
 
 #define OBJECT_EXTEND	\
@@ -539,13 +539,14 @@ struct player {
     } lock;
     int		lockbank[LOCKBANK_MAX]; /* Saved player locks */
 
+    u_byte	dir;			/* Direction of acceleration */
+    u_byte	unused1;		/* padding for alignment */
     char	mychar;			/* Special char for player */
     char	prev_mychar;		/* Special char for player */
     char	name[MAX_CHARS];	/* Nick-name of player */
     char	realname[MAX_CHARS];	/* Real name of player */
     char	hostname[MAX_CHARS];	/* Hostname of client player uses */
-    unsigned short	pseudo_team;	/* Which team is used for my tanks */
-					/* (detaching!) */
+    unsigned short	pseudo_team;	/* Which team for detaching tanks */
     ballobject	*ball;
 
     /*

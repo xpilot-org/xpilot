@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.20 2001/05/22 20:29:32 bertg Exp $
+/* $Id: frame.c,v 5.21 2001/05/24 11:26:13 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -354,7 +354,7 @@ static int Frame_status(int conn, int ind)
     player		*pl = Players[ind];
     int			n,
 			lock_ind,
-			lock_id = -1,
+			lock_id = NO_ID,
 			lock_dist = 0,
 			lock_dir = 0,
 			i,
@@ -738,15 +738,15 @@ static void Frame_shots(int conn, int ind)
 
 	case OBJ_TORPEDO:
 	    len =(distinguishMissiles ? TORPEDO_LEN : MISSILE_LEN);
-	    Send_missile(conn, x, y, len, shot->dir);
+	    Send_missile(conn, x, y, len, shot->missile_dir);
 	    break;
 	case OBJ_SMART_SHOT:
 	    len =(distinguishMissiles ? SMART_SHOT_LEN : MISSILE_LEN);
-	    Send_missile(conn, x, y, len, shot->dir);
+	    Send_missile(conn, x, y, len, shot->missile_dir);
 	    break;
 	case OBJ_HEAT_SHOT:
 	    len =(distinguishMissiles ? HEAT_SHOT_LEN : MISSILE_LEN);
-	    Send_missile(conn, x, y, len, shot->dir);
+	    Send_missile(conn, x, y, len, shot->missile_dir);
 	    break;
 	case OBJ_BALL:
 	    Send_ball(conn, x, y, shot->id);
@@ -765,7 +765,7 @@ static void Frame_shots(int conn, int ind)
 			< (SHIP_SZ + MINE_SENSE_BASE_RANGE
 			   + pl->item[ITEM_SENSOR] * MINE_SENSE_RANGE_FACTOR))) {
 		    id = mine->id;
-		    if (id == -1)
+		    if (id == NO_ID)
 			id = EXPIRED_MINE_ID;
 		    if (BIT(mine->status, CONFUSED))
 			confused = 1;
@@ -896,7 +896,7 @@ static void Frame_ships(int conn, int ind)
     for (i = 0; i < NumTransporters; i++) {
 	trans_t *trans = Transporters[i];
 	player 	*victim = Players[GetInd[trans->target]],
-		*pl = (trans->id == -1 ? NULL : Players[GetInd[trans->id]]);
+		*pl = (trans->id == NO_ID ? NULL : Players[GetInd[trans->id]]);
 	DFLOAT 	x = (pl ? pl->pos.x : trans->pos.x),
 		y = (pl ? pl->pos.y : trans->pos.y);
 	Send_trans(conn, victim->pos.x, victim->pos.y, (int)x, (int)y);

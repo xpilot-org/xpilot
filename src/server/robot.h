@@ -1,4 +1,4 @@
-/* $Id: robot.h,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: robot.h,v 5.1 2001/05/24 11:27:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -77,12 +77,12 @@
  *    5) The war function which is called when the robot declares war.
  *       This function takes an extra killer argument, which is
  *       the player id of the player the robot has declared war against.
- *       If this id equals -1 then the routine should reset the war state.
+ *       If this id equals NO_ID then the routine should reset the war state.
  *
  *    6) The war_on_player function returns the id of the player
  *       who the robot is in a state of war with.
  *       If the robot is not in war with another player
- *       then this function should return -1.
+ *       then this function should return NO_ID.
  *
  *    7) The message function can accept any possible commands to the robot.
  *       The suggestion here is that if you plan to let the robot type

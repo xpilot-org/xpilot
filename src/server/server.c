@@ -1,4 +1,4 @@
-/* $Id: server.c,v 5.6 2001/05/17 14:29:11 bertg Exp $
+/* $Id: server.c,v 5.7 2001/05/24 11:27:45 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -550,7 +550,7 @@ void Server_info(char *str, unsigned max_size)
 	pl = order[i];
 	strlcpy(name, pl->name, MAX_CHARS);
 	if (IS_ROBOT_PTR(pl)) {
-	    if ((k = Robot_war_on_player(GetInd[pl->id])) != -1) {
+	    if ((k = Robot_war_on_player(GetInd[pl->id])) != NO_ID) {
 		sprintf(name + strlen(name), " (%s)", Players[GetInd[k]]->name);
 		if (strlen(name) >= 19) {
 		    strcpy(&name[17], ")");
@@ -559,7 +559,7 @@ void Server_info(char *str, unsigned max_size)
 	}
 	sprintf(lblstr, "%c%c %-19s%03d%6d",
 		(pl == best) ? '*' : pl->mychar,
-		(pl->team == TEAM_NOT_SET) ? ' ' : pl->team+'0',
+		(pl->team == TEAM_NOT_SET) ? ' ' : (pl->team + '0'),
 		name, (int)pl->life, (int)pl->score);
 	sprintf(msg, "%2d... %-36s%s@%s\n",
 		i+1, lblstr, pl->realname,

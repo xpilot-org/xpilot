@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.8 2001/05/17 12:33:56 bertg Exp $
+/* $Id: netserver.c,v 5.9 2001/05/24 11:26:37 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -580,9 +580,9 @@ void Destroy_connection(int ind, const char *reason)
 
     Conn_set_state(connp, CONN_FREE, CONN_FREE);
 
-    if (connp->id != -1) {
+    if (connp->id != NO_ID) {
 	id = connp->id;
-	connp->id = -1;
+	connp->id = NO_ID;
 	Players[GetInd[id]]->conn = NOT_CONNECTED;
 	Delete_player(GetInd[id]);
     }
@@ -745,7 +745,7 @@ int Setup_connection(char *real, char *nick, char *dpy, int team,
     connp->version = version;
     connp->start = main_loops;
     connp->magic = randomMT() + my_port + sock.fd + team + main_loops;
-    connp->id = -1;
+    connp->id = NO_ID;
     connp->timeout = LISTEN_TIMEOUT;
     connp->last_key_change = 0;
     connp->reliable_offset = 0;
@@ -1073,7 +1073,7 @@ static int Handle_login(int ind)
 	 * And tell him about the relationships others have with eachother.
 	 */
 	else if (IS_ROBOT_IND(i)) {
-	    if ((war_on_id = Robot_war_on_player(i)) != -1) {
+	    if ((war_on_id = Robot_war_on_player(i)) != NO_ID) {
 		Send_war(pl->conn, Players[i]->id, war_on_id);
 	    }
 	}
@@ -3063,7 +3063,7 @@ static int Receive_fps_request(int ind)
 	}
 	return n;
     }
-    if (connp->id != -1) {
+    if (connp->id != NO_ID) {
 	pl = Players[GetInd[connp->id]];
 	pl->player_fps = fps;
 	if (fps > FPS) pl->player_fps = FPS;
@@ -3095,7 +3095,7 @@ static int Receive_audio_request(int ind)
 	}
 	return n;
     }
-    if (connp->id != -1) {
+    if (connp->id != NO_ID) {
 	pl = Players[GetInd[connp->id]];
 	sound_player_onoff(pl, onoff);
     }

@@ -1,4 +1,4 @@
-/* $Id: ship.c,v 5.11 2001/05/21 07:58:24 bertg Exp $
+/* $Id: ship.c,v 5.12 2001/05/24 11:27:54 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -181,7 +181,7 @@ void Delta_mv(object *ship, object *obj)
     vx = (ship->vel.x * ship->mass + obj->vel.x * obj->mass) / m;
     vy = (ship->vel.y * ship->mass + obj->vel.y * obj->mass) / m;
     if (ship->type == OBJ_PLAYER
-	&& obj->id != -1
+	&& obj->id != NO_ID
 	&& BIT(obj->status, COLLISIONSHOVE)) {
 	player *pl = (player *)ship;
 	player *pusher = Players[GetInd[obj->id]];
@@ -218,7 +218,7 @@ void Delta_mv_elastic(object *obj1, object *obj2)
     obj2->vel.y = 2 * m1 / ms * v1y
 		  + (m2 - m1) / ms * v2y;
     if (obj1->type == OBJ_PLAYER
-	&& obj2->id != -1
+	&& obj2->id != NO_ID
 	&& BIT(obj2->status, COLLISIONSHOVE)) {
 	player *pl = (player *)obj1;
 	player *pusher = Players[GetInd[obj2->id]];
@@ -255,7 +255,7 @@ void Obj_repel(object *obj1, object *obj2, int repel_dist)
     dvx1 = -(tcos(obj_theta) * force / dm);
     dvy1 = -(tsin(obj_theta) * force / dm);
 
-    if (obj1->type == OBJ_PLAYER && obj2->id != -1) {
+    if (obj1->type == OBJ_PLAYER && obj2->id != NO_ID) {
 	player *pl = (player *)obj1;
 	player *pusher = Players[GetInd[obj2->id]];
 	if (pusher != pl) {
@@ -263,7 +263,7 @@ void Obj_repel(object *obj1, object *obj2, int repel_dist)
 	}
     }
 
-    if (obj2->type == OBJ_PLAYER && obj1->id != -1) {
+    if (obj2->type == OBJ_PLAYER && obj1->id != NO_ID) {
 	player *pl = (player *)obj2;
 	player *pusher = Players[GetInd[obj1->id]];
 	if (pusher != pl) {
@@ -596,7 +596,6 @@ void Make_wreckage(
 
 	/* Direction */
 	dir = MOD2(min_dir + (int)(rfrac() * MOD2(max_dir - min_dir, RES)), RES);
-	wreckage->dir = dir;
 
 	/* Velocity and acceleration */
 	speed = min_speed + rfrac() * (max_speed - min_speed);

@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.12 2001/05/18 21:42:41 bertg Exp $
+/* $Id: player.c,v 5.13 2001/05/24 11:27:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -496,7 +496,7 @@ int Init_player(int ind, shipobj *ship)
 
     pl->shove_next = 0;
     for (i = 0; i < MAX_RECORDED_SHOVES; i++) {
-	pl->shove_record[i].pusher_id = -1;
+	pl->shove_record[i].pusher_id = NO_ID;
     }
 
     pl->frame_last_busy	= frame_loops;
@@ -656,7 +656,7 @@ void Reset_all_players(void)
 	for (j = NumObjs - 1; j >= 0 ; j--) {
 	    if (BIT(Obj[j]->type, OBJ_BALL)) {
 		ballobject *ball = BALL_IND(j);
-		ball->id = -1;
+		ball->id = NO_ID;
 		ball->life = 0;
 		ball->owner = 0;	/* why not -1 ??? */
 		CLR_BIT(ball->status, RECREATE);
@@ -784,8 +784,8 @@ void Check_team_treasures(int team)
 	    if (ball->treasure != i)
 		continue;
 
-	    ownerind = (ball->owner == -1 ? -1 : GetInd[ball->owner]);
-	    idind = (ball->id == -1 ? -1 : GetInd[ball->id]);
+	    ownerind = (ball->owner == NO_ID ? NO_ID : GetInd[ball->owner]);
+	    idind = (ball->id == NO_ID ? NO_ID : GetInd[ball->id]);
 	}
     }
 }
@@ -1648,12 +1648,12 @@ void Delete_player(int ind)
 	if (obj->id == id) {
 	    if (obj->type == OBJ_BALL) {
 		Delete_shot(i);
-		BALL_PTR(obj)->owner = -1;
+		BALL_PTR(obj)->owner = NO_ID;
 	    }
 	    else if (BIT(obj->type, OBJ_DEBRIS | OBJ_SPARK)) {
 		/* Okay, so you want robot explosions to exist,
 		 * even if the robot left the game. */
-		obj->id = -1;
+		obj->id = NO_ID;
 	    }
 	    else {
 		if (!keepShots) {
@@ -1663,9 +1663,9 @@ void Delete_player(int ind)
 			obj->mass = 0;
 		    }
 		}
-	        obj->id = -1;
+	        obj->id = NO_ID;
 		if (BIT(obj->type, OBJ_MINE)) {
-		    MINE_PTR(obj)->owner = -1;
+		    MINE_PTR(obj)->owner = NO_ID;
 		}
 	    }
 	}
@@ -1673,7 +1673,7 @@ void Delete_player(int ind)
 	    if (BIT(obj->type, OBJ_MINE)) {
 		mineobject *mine = MINE_PTR(obj);
 		if (mine->owner == id) {
-		    mine->owner = -1;
+		    mine->owner = NO_ID;
 		    if (!keepShots) {
 			obj->life = 0;
 			obj->mass = 0;
@@ -1681,7 +1681,7 @@ void Delete_player(int ind)
 		}
 	    }
 	    else if (BIT(obj->type, OBJ_BALL)) {
-		BALL_PTR(obj)->owner = -1;
+		BALL_PTR(obj)->owner = NO_ID;
 	    }
 	}
     }
@@ -1738,7 +1738,7 @@ void Delete_player(int ind)
 	    && Players[i]->lock.pl_id == id) {
 	    /* remove tanks which were released by this player. */
 	    if (keepShots) {
-		Players[i]->lock.pl_id = -1;
+		Players[i]->lock.pl_id = NO_ID;
 	    } else {
 		Delete_player(i);
 	    }
@@ -1759,7 +1759,7 @@ void Delete_player(int ind)
 	}
 	for (j = 0; j < MAX_RECORDED_SHOVES; j++) {
 	    if (Players[i]->shove_record[j].pusher_id == id) {
-		Players[i]->shove_record[j].pusher_id = -1;
+		Players[i]->shove_record[j].pusher_id = NO_ID;
 	    }
 	}
     }
@@ -1791,7 +1791,7 @@ void Detach_ball(int ind, int obj)
 	for (cnt = i = 0; i < NumObjs; i++) {
 	    if (Obj[i]->type == OBJ_BALL && Obj[i]->id == Players[ind]->id) {
 		if (obj == -1 || obj == i) {
-		    Obj[i]->id = -1;
+		    Obj[i]->id = NO_ID;
 		    /* Don't reset owner so you can throw balls */
 		} else {
 		    cnt++;

@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 5.9 2001/05/19 09:35:36 bertg Exp $
+/* $Id: robot.c,v 5.10 2001/05/24 11:27:22 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -950,7 +950,7 @@ void Robot_war(int ind, int killer)
 	if (Robot_war_on_player(killer) == pl->id)
 	    for (i = 0; i < NumPlayers; i++) {
 		if (Players[i]->conn != NOT_CONNECTED) {
-		    Send_war(Players[i]->conn, kp->id, -1);
+		    Send_war(Players[i]->conn, kp->id, NO_ID);
 		}
 	    }
 	Robot_set_war(killer, -1);

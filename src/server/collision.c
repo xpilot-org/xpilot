@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.27 2001/05/23 16:57:21 bertg Exp $
+/* $Id: collision.c,v 5.28 2001/05/24 11:25:59 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -477,7 +477,7 @@ static void PlayerCollision(void)
 	}
 	else if (pl->ball != NULL) {
 	    ballobject *ball = pl->ball;
-	    if (ball->life <= 0 || ball->id != -1)
+	    if (ball->life <= 0 || ball->id != NO_ID)
 		pl->ball = NULL;
 	    else {
 		DFLOAT distance = Wrap_length(pl->pos.x - ball->pos.x,
@@ -488,7 +488,7 @@ static void PlayerCollision(void)
 		       not the team the ball belongs to. the latter is
 		       found through the ball's treasure */
 		    ball->team = pl->team;
-		    if (ball->owner == -1)
+		    if (ball->owner == NO_ID)
 			ball->life = LONG_MAX;  /* for frame counter */
 		    ball->owner = pl->id;
 		    ball->length = distance;
@@ -508,7 +508,7 @@ static void PlayerCollision(void)
 	     */
 	    int dist, mindist = ballConnectorLength;
 	    for (j = 0; j < NumObjs; j++) {
-		if (BIT(Obj[j]->type, OBJ_BALL) && Obj[j]->id == -1) {
+		if (BIT(Obj[j]->type, OBJ_BALL) && Obj[j]->id == NO_ID) {
 		    dist = Wrap_length(pl->pos.x - Obj[j]->pos.x,
 				       pl->pos.y - Obj[j]->pos.y);
 		    if (dist < mindist) {
@@ -526,7 +526,7 @@ static void PlayerCollision(void)
 			 * considered bad gamesmanship.
 			 */
 			if (!BIT(World.rules->mode, TEAM_PLAY)
-			    || ball->owner != -1
+			    || ball->owner != NO_ID
 			    || pl->team != bteam) {
 			    pl->ball = BALL_PTR(Obj[j]);
 			    mindist = dist;
@@ -691,7 +691,7 @@ static void PlayerObjectCollision(int ind)
 	    }
 	}
 
-	if (obj->id != -1) {
+	if (obj->id != NO_ID) {
 	    if (obj->id == pl->id) {
 		if (BIT(obj->type, OBJ_SPARK|OBJ_MINE)
 		    && BIT(obj->status, OWNERIMMUNE)) {
@@ -839,7 +839,7 @@ static void Player_collides_with_ball(int ind, object *obj, int radius)
 	    return;
 	}
     }
-    if (ball->owner == -1) {
+    if (ball->owner == NO_ID) {
 	sprintf(msg, "%s was killed by a ball.", pl->name);
 	SCORE(ind, PTS_PR_PL_SHOT,
 	      OBJ_X_IN_BLOCKS(pl),
@@ -1070,7 +1070,7 @@ static void Player_collides_with_mine(int ind, object *obj)
 
     sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_MINE_SOUND);
     killer = -1;
-    if (mine->id == -1 && mine->owner == -1) {
+    if (mine->id == NO_ID && mine->owner == NO_ID) {
 	sprintf(msg, "%s hit %s.",
 		pl->name,
 		Describe_shot(mine->type, mine->status, mine->mods, 1));
@@ -1082,9 +1082,9 @@ static void Player_collides_with_mine(int ind, object *obj)
 		BIT(mine->status, GRAVITY) ? "thrown " : "dropped ",
 		Players[killer]->name);
     }
-    else if (mine->owner == -1) {
+    else if (mine->owner == NO_ID) {
 	const char *reprogrammer_name = "some jerk";
-	if (mine->id != -1) {
+	if (mine->id != NO_ID) {
 	    killer = GetInd[mine->id];
 	    reprogrammer_name = Players[killer]->name;
 	}
@@ -1095,7 +1095,7 @@ static void Player_collides_with_mine(int ind, object *obj)
     }
     else {
 	const char *reprogrammer_name = "some jerk";
-	if (mine->id != -1) {
+	if (mine->id != NO_ID) {
 	    killer = GetInd[mine->id];
 	    reprogrammer_name = Players[killer]->name;
 	}
@@ -1142,7 +1142,7 @@ static void Player_collides_with_debris(int ind, object *obj)
 	SET_BIT(pl->status, KILLED);
 	sprintf(msg, "%s succumbed to an explosion.", pl->name);
 	killer = -1;
-	if (obj->id != -1) {
+	if (obj->id != NO_ID) {
 	    killer = GetInd[obj->id];
 	    sprintf(msg + strlen(msg) - 1, " from %s.",
 		    Players[killer]->name);
@@ -1271,7 +1271,7 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
 	case OBJ_TORPEDO:
 	case OBJ_HEAT_SHOT:
 	case OBJ_SMART_SHOT:
-	    if (obj->id == -1)
+	    if (obj->id == NO_ID)
 		sprintf(msg, "%s ate %s.", pl->name,
 			Describe_shot(obj->type, obj->status,
 				      obj->mods, 1));
@@ -1339,7 +1339,7 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
 		return;
 	    }
 
-	    if (obj->id == -1) {
+	    if (obj->id == NO_ID) {
 		sprintf(msg, "%s was killed by %s.", pl->name,
 			Describe_shot(obj->type, obj->status,
 				      obj->mods, 1));
@@ -1436,7 +1436,7 @@ static void AsteroidCollision(void)
 
 	    /* asteroids don't hit these objects */
 	    if (BIT(obj->type, OBJ_ITEM|OBJ_DEBRIS|OBJ_SPARK|OBJ_WRECKAGE)
-		&& obj->id == -1
+		&& obj->id == NO_ID
 		&& !BIT(obj->status, FROMCANNON))
 		continue;
 	    /* don't collide while still overlapping  after breaking */
@@ -1523,8 +1523,9 @@ static void AsteroidCollision(void)
 		ast->life = 0;
 	    if (ast->life == 0
 		&& asteroidScoring
-		&& (obj->id != -1
-		    || (obj->type == OBJ_BALL && BALL_PTR(obj)->owner != -1))) {
+		&& (obj->id != NO_ID
+		    || (obj->type == OBJ_BALL
+			&& BALL_PTR(obj)->owner != NO_ID))) {
 		int owner_id = ((obj->type == OBJ_BALL)
 				? BALL_PTR(obj)->owner
 				: obj->id);

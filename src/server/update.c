@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.13 2001/05/21 07:58:24 bertg Exp $
+/* $Id: update.c,v 5.14 2001/05/24 11:28:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -484,7 +484,7 @@ void Update_objects(void)
 	    Move_smart_shot(i);
 
 	else if (BIT(obj->type, OBJ_BALL)) {
-	    if (obj->id != -1)
+	    if (obj->id != NO_ID)
 		Move_ball(i);
 	}
 
@@ -503,7 +503,7 @@ void Update_objects(void)
      */
     for (i = 0; i < NumEcms; i++) {
 	if ((Ecms[i]->size >>= 1) == 0) {
-	    if (Ecms[i]->id != -1)
+	    if (Ecms[i]->id != NO_ID)
 		Players[GetInd[Ecms[i]->id]]->ecmcount--;
 	    free(Ecms[i]);
 	    --NumEcms;

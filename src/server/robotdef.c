@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.13 2001/05/23 16:57:21 bertg Exp $
+/* $Id: robotdef.c,v 5.14 2001/05/24 11:27:37 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -222,7 +222,7 @@ static void Robot_default_set_war(int ind, int victim_id)
     player			*pl = Players[ind];
     robot_default_data_t	*my_data = Robot_default_get_data(pl);
 
-    if (victim_id == -1) {
+    if (victim_id == NO_ID) {
 	CLR_BIT(my_data->robot_lock, LOCK_PLAYER);
     } else {
 	my_data->robot_lock_id = victim_id;
@@ -231,7 +231,7 @@ static void Robot_default_set_war(int ind, int victim_id)
 }
 
 /*
- * Return the id of the player a default robot has war against (or -1).
+ * Return the id of the player a default robot has war against (or NO_ID).
  */
 static int Robot_default_war_on_player(int ind)
 {
@@ -1681,8 +1681,8 @@ static bool Ball_handler(int ind)
 	for (i = 0; i < NumObjs; i++) {
 	    if (Obj[i]->type == OBJ_BALL) {
 		ballobject *ball = BALL_IND(i);
-		if ((ball->id == -1)
-		    ? (ball->owner != -1)
+		if ((ball->id == NO_ID)
+		    ? (ball->owner != NO_ID)
 		    : (Players[GetInd[ball->id]]->team != pl->team)) {
 		    ball_dist = (int)LENGTH(pl->pos.x - ball->pos.x,
 					    pl->pos.y - ball->pos.y);
@@ -1987,10 +1987,10 @@ static void Robot_default_play_check_objects(int ind,
 			    |OBJ_HEAT_SHOT|OBJ_BALL)
 	    || (BIT(shot->type, OBJ_SHOT)
 		&& !BIT(World.rules->mode, TIMING)
-		&& shot->id!=pl->id
-		&& shot->id!=-1)
+		&& shot->id != pl->id
+		&& shot->id != NO_ID)
 	    || (BIT(shot->type, OBJ_MINE)
-		&& shot->id!=pl->id)
+		&& shot->id != pl->id)
 	    || (BIT(shot->type, OBJ_WRECKAGE)
 		&& !BIT(World.rules->mode, TIMING))) {
 	    if (ABS(dx) < *mine_dist

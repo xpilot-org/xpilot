@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.11 2001/05/24 09:22:29 bertg Exp $
+/* $Id: item.c,v 5.12 2001/05/24 11:26:21 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -311,8 +311,7 @@ void Place_item(int item, int ind)
     obj->info = item;
     obj->color = RED;
     obj->status = grav | rand;
-    obj->dir = (u_byte)findDir(vx, vy);
-    obj->id = -1;
+    obj->id = NO_ID;
     obj->team = TEAM_NOT_SET;
     Object_position_init_pixels(obj, px, py);
     obj->vel.x = vx;
@@ -652,7 +651,7 @@ void Do_general_transporter(int ind, DFLOAT x, DFLOAT y, int target,
 		Transporters[NumTransporters]->pos.x = x;
 		Transporters[NumTransporters]->pos.y = y;
 		Transporters[NumTransporters]->target = victim->id;
-		Transporters[NumTransporters]->id = (pl ? pl->id : -1);
+		Transporters[NumTransporters]->id = (pl ? pl->id : NO_ID);
 		Transporters[NumTransporters]->count = 5;
 		NumTransporters++;
 	    }
@@ -930,7 +929,7 @@ void Fire_general_ecm(int ind, unsigned short team, DFLOAT x, DFLOAT y)
     ecm = Ecms[NumEcms];
     ecm->pos.x = x;
     ecm->pos.y = y;
-    ecm->id = (pl ? pl->id : -1);
+    ecm->id = (pl ? pl->id : NO_ID);
     ecm->size = (int)ECM_DISTANCE;
     NumEcms++;
     if (pl) {
@@ -956,7 +955,7 @@ void Fire_general_ecm(int ind, unsigned short team, DFLOAT x, DFLOAT y)
 	 * Ignore any object not owned by you which are owned by
 	 * team members if team immunity is on.
 	 */
-	if (shot->id != -1) {
+	if (shot->id != NO_ID) {
 	    owner = GetInd[shot->id];
 	    if (ind == owner) {
 		if (shot->type == OBJ_MINE) {
@@ -1052,7 +1051,7 @@ void Fire_general_ecm(int ind, unsigned short team, DFLOAT x, DFLOAT y)
     if (ecmsReprogramMines && closest_mine != NULL) {
 	range = closest_mine_range;
 	if (range <= 0 || (int)(rfrac() * 100.0f) < (100 - (int)(50*range)))
-	    closest_mine->id = (pl ? pl->id : -1);
+	    closest_mine->id = (pl ? pl->id : NO_ID);
 	    closest_mine->team = team;
     }
 

@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.19 2001/05/21 07:58:24 bertg Exp $
+/* $Id: shot.c,v 5.20 2001/05/24 11:28:02 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -83,7 +83,7 @@ void Alloc_shots(int number)
     objArray = x;
     for (i = 0; i < number; i++) {
 	Obj[i] = &(x->obj);
-	MINE_PTR(Obj[i])->owner = -1;
+	MINE_PTR(Obj[i])->owner = NO_ID;
 	Cell_init_object(Obj[i]);
 	x++;
     }
@@ -260,8 +260,7 @@ void Place_general_mine(int ind, unsigned short team, long status,
 	mine->color = BLUE;
 	mine->info = mineFuseTime;
 	mine->status = status;
-	mine->dir = 0;
-	mine->id = (pl ? pl->id : -1);
+	mine->id = (pl ? pl->id : NO_ID);
 	mine->team = team;
 	mine->owner = mine->id;
 	Object_position_init_pixels(OBJ_PTR(mine), x, y);
@@ -376,10 +375,9 @@ void Make_treasure_ball(int treasure)
     ball->vel.y = 0;		/* longer to the ground */
     ball->acc.x = 0;
     ball->acc.y = 0;
-    ball->dir = 0;
     Object_position_init_pixels(OBJ_PTR(ball), x, y);
-    ball->id = -1;
-    ball->owner = -1;
+    ball->id = NO_ID;
+    ball->owner = NO_ID;
     ball->team = t->team;
     ball->type = OBJ_BALL;
     ball->color = WHITE;
@@ -978,7 +976,7 @@ void Fire_general_shot(int ind, unsigned short team, bool cannon, DFLOAT x, DFLO
 	shot->count 	= 0;
 	shot->info 	= lock;
 	shot->type	= type;
-	shot->id	= (pl ? pl->id : -1);
+	shot->id	= (pl ? pl->id : NO_ID);
 	shot->team	= team;
 	shot->color	= (pl ? pl->color : WHITE);
 
@@ -1066,7 +1064,7 @@ void Fire_general_shot(int ind, unsigned short team, bool cannon, DFLOAT x, DFLO
 	shot->vel.x 	= mv.x + (pl ? pl->vel.x : 0.0) + tcos(ldir) * speed;
 	shot->vel.y 	= mv.y + (pl ? pl->vel.y : 0.0) + tsin(ldir) * speed;
 	shot->status	= status;
-	shot->dir	= ldir;
+	shot->missile_dir	= ldir;
 	shot->mods  	= mods;
 	shot->pl_range  = pl_range;
 	shot->pl_radius = pl_radius;
@@ -1180,7 +1178,7 @@ void Delete_shot(int ind)
 
     case OBJ_BALL:
 	ball = BALL_PTR(shot);
-	if (ball->id != -1)
+	if (ball->id != NO_ID)
 	    Detach_ball(GetInd[ball->id], ind);
 	else {
 	    /*
@@ -1192,7 +1190,7 @@ void Delete_shot(int ind)
 		}
 	    }
 	}
-	if (ball->owner == -1) {
+	if (ball->owner == NO_ID) {
 	    /*
 	     * If the ball has never been owned, the only way it could
 	     * have been destroyed is by being knocked out of the goal.
@@ -1260,7 +1258,7 @@ void Delete_shot(int ind)
 
 	if (BIT(shot->mods.warhead, CLUSTER)) {
 	    type = OBJ_SHOT;
-	    if (shot->id != -1) {
+	    if (shot->id != NO_ID) {
 		player *pl = Players[GetInd[shot->id]];
 		color = pl->color;
 		mass = pl->shot_mass;
@@ -1346,7 +1344,7 @@ void Delete_shot(int ind)
 	break;
 
     case OBJ_SHOT:
-	if (shot->id == -1
+	if (shot->id == NO_ID
 	    || BIT(shot->status, FROMCANNON)
 	    || BIT(shot->mods.warhead, CLUSTER)) {
 	    break;
@@ -1484,7 +1482,7 @@ void Fire_general_laser(int ind, unsigned short team, DFLOAT x, DFLOAT y,
     }
 
     pulse = Pulses[NumPulses];
-    pulse->id = (pl ? pl->id : -1);
+    pulse->id = (pl ? pl->id : NO_ID);
     pulse->team = team;
     pulse->dir = dir;
     pulse->len = PULSE_LENGTH;
@@ -1664,8 +1662,8 @@ void Move_smart_shot(int ind)
 	    torp->acc.x = 0;
 	    torp->acc.y = 0;
 	}
-	torp->vel.x += acc * tcos(torp->dir);
-	torp->vel.y += acc * tsin(torp->dir);
+	torp->vel.x += acc * tcos(torp->missile_dir);
+	torp->vel.y += acc * tsin(torp->missile_dir);
 	return;
     }
 
@@ -1842,7 +1840,7 @@ void Move_smart_shot(int ind)
 	    }
 	}
 
-	i = ((int)(shot->dir * 8 / RES)&7) + 8;
+	i = ((int)(shot->missile_dir * 8 / RES)&7) + 8;
 	xi = OBJ_X_IN_BLOCKS(shot);
 	yi = OBJ_Y_IN_BLOCKS(shot);
 
@@ -1906,24 +1904,30 @@ void Move_smart_shot(int ind)
 	angle += RES;
     angle %= RES;
 
-    if (angle < shot->dir)
+    if (angle < shot->missile_dir)
 	angle += RES;
-    angle = angle - shot->dir - RES/2;
+    angle = angle - shot->missile_dir - RES/2;
 
-    if (angle < 0)
-	shot->dir += (u_byte)(((-angle < shot->turnspeed) ? -angle : shot->turnspeed));
-    else
-	shot->dir -= (u_byte)(((angle < shot->turnspeed) ? angle : shot->turnspeed));
+    if (angle < 0) {
+	shot->missile_dir += (u_byte)(((-angle < shot->turnspeed)
+					? -angle
+					: shot->turnspeed));
+    }
+    else {
+	shot->missile_dir -= (u_byte)(((angle < shot->turnspeed)
+					? angle
+					: shot->turnspeed));
+    }
 
-    shot->dir = MOD2(shot->dir, RES); /* NOTE!!!! */
+    shot->missile_dir = MOD2(shot->missile_dir, RES); /* NOTE!!!! */
 
     if (shot_speed < shot->max_speed)
 	shot_speed += acc;
 
     /*  shot->velocity = MIN(shot->velocity, shot->max_speed);  */
 
-    shot->vel.x = tcos(shot->dir) * shot_speed;
-    shot->vel.y = tsin(shot->dir) * shot_speed;
+    shot->vel.x = tcos(shot->missile_dir) * shot_speed;
+    shot->vel.y = tsin(shot->missile_dir) * shot_speed;
 }
 
 void Move_mine(int ind)

@@ -1,4 +1,4 @@
-/* $Id: cannon.c,v 5.4 2001/05/21 07:58:24 bertg Exp $
+/* $Id: cannon.c,v 5.5 2001/05/24 11:25:49 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -100,7 +100,7 @@ void Cannon_add_item(int ind, int item, int amount)
 void Cannon_throw_items(int ind)
 {
     cannon_t	*c = World.cannon + ind;
-    int		i;
+    int		i, dir;
 
     for (i = 0; i < NUM_ITEMS; i++) {
 	if (i == ITEM_FUEL)
@@ -121,15 +121,15 @@ void Cannon_throw_items(int ind)
 		obj->info = i;
 		obj->color = RED;
 		obj->status = GRAVITY;
-		obj->dir = (int)(c->dir
+		dir = (int)(c->dir
 			   - (CANNON_SPREAD * 0.5)
 			   + (rfrac() * CANNON_SPREAD));
-		obj->dir = MOD2(obj->dir, RES);
-		obj->id = -1;
+		dir = MOD2(dir, RES);
+		obj->id = NO_ID;
 		obj->team = TEAM_NOT_SET;
 		Object_position_init_pixels(obj, c->pix_pos.x, c->pix_pos.y);
-		obj->vel.x = tcos(obj->dir) * velocity;
-		obj->vel.y = tsin(obj->dir) * velocity;
+		obj->vel.x = tcos(dir) * velocity;
+		obj->vel.y = tsin(dir) * velocity;
 		obj->acc.x = 0;
 		obj->acc.y = 0;
 		obj->mass = 10;
@@ -497,7 +497,7 @@ void Cannon_fire(int ind, int weapon, int target, int dir)
 	    Make_debris(
 		/* pos */	cpx, cpy,
 		/* vel */	0, 0,
-		/* id */	-1,
+		/* id */	NO_ID,
 		/* team */	c->team,
 		/* type */	OBJ_SPARK,
 		/* mass */	THRUST_MASS,
@@ -514,7 +514,7 @@ void Cannon_fire(int ind, int weapon, int target, int dir)
 	    Make_debris(
 		/* pos */	cpx, cpy,
 		/* vel */	0, 0,
-		/* id */	-1,
+		/* id */	NO_ID,
 		/* team */	c->team,
 		/* type */	OBJ_SPARK,
 		/* mass */	THRUST_MASS,

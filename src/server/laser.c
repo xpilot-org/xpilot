@@ -1,4 +1,4 @@
-/* $Id: laser.c,v 5.3 2001/05/21 07:58:24 bertg Exp $
+/* $Id: laser.c,v 5.4 2001/05/24 11:26:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -81,7 +81,7 @@ static void Laser_pulse_destroy_one(int pulse_index)
     pulse_t		*pulse_ptr;
 
     pulse_ptr = Pulses[pulse_index];
-    if (pulse_ptr->id != -1) {
+    if (pulse_ptr->id != NO_ID) {
 	ind = GetInd[pulse_ptr->id];
 	pl = Players[ind];
 	pl->num_pulses--;
@@ -192,7 +192,7 @@ static void Laser_pulse_hits_player(
     int			sc;
     char		msg[MSG_LEN];
 
-    if (pulse->id != -1) {
+    if (pulse->id != NO_ID) {
 	ind = GetInd[pulse->id];
 	pl = Players[ind];
     } else {
@@ -323,7 +323,7 @@ static int Laser_pulse_check_player_hits(
     player		*pl;
     victim_t		*victim;
 
-    if (pulse->id != -1) {
+    if (pulse->id != NO_ID) {
 	ind = GetInd[pulse->id];
 	pl = Players[ind];
     } else {
@@ -454,7 +454,7 @@ void Laser_pulse_collision(void)
 	    continue;
 	}
 
-	if (pulse->id != -1) {
+	if (pulse->id != NO_ID) {
 	    ind = GetInd[pulse->id];
 	    pl = Players[ind];
 	} else {
@@ -550,7 +550,7 @@ void Laser_pulse_collision(void)
 	obj->id = pulse->id;
 	obj->team = pulse->team;
 	obj->count = 0;
-	if (pulse->id == -1) {
+	if (pulse->id == NO_ID) {
 	    obj->status = FROMCANNON;
 	}
 	Object_position_init_pixels(obj, x1, y1);

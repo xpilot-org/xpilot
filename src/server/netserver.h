@@ -1,4 +1,4 @@
-/* $Id: netserver.h,v 5.3 2001/05/17 13:31:08 bertg Exp $
+/* $Id: netserver.h,v 5.4 2001/05/24 11:26:44 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -91,7 +91,7 @@ typedef struct {
     int			setup;			/* amount of setup done */
     int			my_port;		/* server port for this player */
     int			his_port;		/* client port for this player */
-    int			id;			/* index into GetInd[] or -1 */
+    int			id;			/* index into GetInd[] or NO_ID */
     int			team;			/* team of player */
     unsigned		version;		/* XPilot version of client */
     long		last_key_change;	/* last keyboard change */

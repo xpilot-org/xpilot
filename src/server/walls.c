@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.9 2001/05/21 07:58:24 bertg Exp $
+/* $Id: walls.c,v 5.10 2001/05/24 11:28:29 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -988,7 +988,7 @@ static void Move_segment(move_state_t *ms)
 		    player	*pl = NULL;
 		    treasure_t	*tt = &World.treasures[ms->treasure];
 
-		    if (ball->owner != -1)
+		    if (ball->owner != NO_ID)
 			pl = Players[GetInd[ball->owner]];
 
 		    if (!BIT(World.rules->mode, TEAM_PLAY)
@@ -1010,7 +1010,7 @@ static void Move_segment(move_state_t *ms)
 		    Set_message(msg);
 		    break;
 		}
-		if (ball->owner == -1) {
+		if (ball->owner == NO_ID) {
 		    ball->life = 0;
 		    return;
 		}
@@ -1063,7 +1063,7 @@ static void Move_segment(move_state_t *ms)
 		    }
 		    else if (BIT(mi->obj->type, OBJ_BALL)) {
 			ballobject *ball = BALL_PTR(mi->obj);
-			if (ball->owner != -1) {
+			if (ball->owner != NO_ID) {
 			    team = Players[GetInd[ball->owner]]->team;
 			} else {
 			    team = TEAM_NOT_SET;
@@ -1568,7 +1568,7 @@ static void Cannon_dies(move_state_t *ms)
     Make_debris(
 	/* pos.x, pos.y   */ x, y,
 	/* vel.x, vel.y   */ 0.0, 0.0,
-	/* owner id       */ -1,
+	/* owner id       */ NO_ID,
 	/* owner team	  */ cannon->team,
 	/* kind           */ OBJ_DEBRIS,
 	/* mass           */ 4.5,
@@ -1583,7 +1583,7 @@ static void Cannon_dies(move_state_t *ms)
     Make_wreckage(
 	/* pos.x, pos.y   */ x, y,
 	/* vel.x, vel.y   */ 0.0, 0.0,
-	/* owner id       */ -1,
+	/* owner id       */ NO_ID,
 	/* owner team	  */ cannon->team,
 	/* min,max mass   */ 3.5, 23,
 	/* total mass     */ 28,
@@ -1596,7 +1596,7 @@ static void Cannon_dies(move_state_t *ms)
 	);
 
     if (!ms->mip->pl) {
-	if (ms->mip->obj->id != -1) {
+	if (ms->mip->obj->id != NO_ID) {
 	    killer = GetInd[ms->mip->obj->id];
 	    pl = Players[killer];
 	}
@@ -1711,7 +1711,7 @@ static void Object_hits_target(move_state_t *ms, long player_cost)
     Make_debris(
 	/* pos.x, pos.y   */ (x+0.5f) * BLOCK_SZ, (y+0.5f) * BLOCK_SZ,
 	/* vel.x, vel.y   */ 0.0, 0.0,
-	/* owner id       */ -1,
+	/* owner id       */ NO_ID,
 	/* owner team	  */ targ->team,
 	/* kind           */ OBJ_DEBRIS,
 	/* mass           */ 4.5,
@@ -1927,7 +1927,7 @@ void Move_object(int ind)
     mi.target_crashes = BIT(mp.obj_target_mask, obj->type);
     mi.treasure_crashes = BIT(mp.obj_treasure_mask, obj->type);
     mi.wormhole_warps = true;
-    if (BIT(obj->type, OBJ_BALL) && obj->id != -1) {
+    if (BIT(obj->type, OBJ_BALL) && obj->id != NO_ID) {
 	mi.phased = BIT(Players[GetInd[obj->id]]->used, HAS_PHASING_DEVICE);
     } else {
 	mi.phased = 0;
@@ -1938,7 +1938,7 @@ void Move_object(int ind)
     ms.vel = obj->vel;
     ms.todo.x = FLOAT_TO_CLICK(ms.vel.x);
     ms.todo.y = FLOAT_TO_CLICK(ms.vel.y);
-    ms.dir = obj->dir;
+    ms.dir = obj->missile_dir;
     ms.mip = &mi;
 
     for (;;) {
@@ -2004,7 +2004,7 @@ void Move_object(int ind)
     }
     Object_position_set_clicks(obj, ms.pos.x, ms.pos.y);
     obj->vel = ms.vel;
-    obj->dir = ms.dir;
+    obj->missile_dir = ms.dir;
     if (ms.crash) {
 	Object_crash(&ms);
     }
@@ -2110,7 +2110,7 @@ static void Player_crash(move_state_t *ms, int pt, bool turning)
 	/* get a list of who pushed me */
 	for (i = 0; i < MAX_RECORDED_SHOVES; i++) {
 	    shove_t *shove = &pl->shove_record[i];
-	    if (shove->pusher_id == -1) {
+	    if (shove->pusher_id == NO_ID) {
 		continue;
 	    }
 	    if (shove->time < frame_loops - 20) {

@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 5.5 2001/05/24 09:22:29 bertg Exp $
+/* $Id: asteroid.c,v 5.6 2001/05/24 11:25:42 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -251,14 +251,13 @@ static void Make_asteroid(DFLOAT x, DFLOAT y,
 
     asteroid = WIRE_IND(NumObjs);
     asteroid->color = WHITE;
-    asteroid->id = -1;
+    asteroid->id = NO_ID;
     asteroid->team = TEAM_NOT_SET;
     asteroid->type = OBJ_ASTEROID;
 
     /* Position */
     Object_position_init_pixels(OBJ_PTR(asteroid), x, y);
 
-    asteroid->dir = dir;
     asteroid->vel.x = tcos(dir) * speed;
     asteroid->vel.y = tsin(dir) * speed;
     asteroid->acc.x = asteroid->acc.y = 0;
