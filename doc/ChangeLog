@@ -21,6 +21,15 @@ Bob Glickstein submitted "flak hack."  It changes the shots fired by cannons
 to be AAA ("anti-aircraft artillery") rounds.  These work like normal shots 
 but explode into small flak bursts after a short while.
 
+Austin Donnelly submitted a patch:
+    Also discussed on rec.games.computer.xpilot was an proposal to make the
+    ball connector non-rigid.  This patch adds a new option
+    "connectorIsString", (default no) which when set allows the connector
+    to go "slack", so you can't push against the ball.
+    This makes certain ballruns harder, and others easier.  It does take a
+    little getting used to.  I've got a server up if people want to play
+    test this themselves: snapper.cl.cam.ac.uk
+
 ===============================================================================
 
 This is a summary of changes of release 4.4.1 compared to release 4.4.0.
@@ -1437,6 +1446,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.32 2001/07/14 12:51:48 bertg Exp $
+==== $Id: ChangeLog,v 5.33 2001/09/09 17:14:51 bertg Exp $
 ===============================================================================
 
