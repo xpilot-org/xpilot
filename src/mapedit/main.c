@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: main.c,v 5.2 2001/05/31 00:55:30 millerjl Exp $
+ * $Id: main.c,v 5.3 2001/06/01 21:45:28 millerjl Exp $
  */
 
 #include                 "main.h"
@@ -52,8 +52,8 @@ int                      prefssheet;
 map_data_t               clipdata;
 xpmap_t                    map;
 
-int                      num_default_settings=241;
-charlie                  default_settings[241] = {
+int                      num_default_settings=239;
+charlie                  default_settings[239] = {
 	{ "gravity","-0.14" },
 	{ "shipmass","20.0" },
 	{ "ballmass", "50.0" },
@@ -143,7 +143,6 @@ charlie                  default_settings[241] = {
 	{ "treasurecollisionmaykill","no" },
 	{ "wreckagecollisionmaykill","no" },
 	{ "asteroidcollisionmaykill","yes" },
-	{ "oneplayeronly","no" },
 	{ "timing","no" },
 	{ "edgewrap","no" },
 	{ "edgebounce","yes" },
@@ -293,18 +292,16 @@ charlie                  default_settings[241] = {
 	{ "maxdefensiveitems","100" },
 	{ "rounddelay","0" },
 	{ "maxroundtime","0" },
-	{ "roundstoplay","0" },
-	{ "analyticalcollisiondetection", "yes" }
+	{ "roundstoplay","0" }
 };
 
 /* JLM Reorganized for new options */
-int                      numprefs = 242;
-prefs_t                  prefs[242] = {
+int                      numprefs = 240;
+prefs_t                  prefs[240] = {
 { "mapwidth"     ,"", "Width:"     ,3,MAPWIDTH, map.width_str,0,0,0,0,0 },
 { "mapheight"    ,"", "Height:"    ,3,MAPHEIGHT,map.height_str,0,1,0,0,0 },
 { "mapname"      ,"", "Name:"          ,255,STRING,map.mapName,0,2,0,0,0 },
 { "mapauthor"    ,"", "Author:"        ,255,STRING,map.mapAuthor,0,3,0,0,0 },
-{ "oneplayeronly","", "One Player?"    ,0,YESNO   ,0,&map.onePlayerOnly,7,0,0,0},
 { "limitedlives","","Limited Lives?",0,YESNO,0,&map.limitedLives,8,0,0,0},
 { "worldlives"   ,"lives", "Lives:"    ,3,POSINT  ,map.worldLives,0,9,0,0,0},
 { "selfimmunity","","Self Immunity?",0,YESNO,0,&map.selfImmunity,10,0,0,0},
@@ -450,7 +447,6 @@ prefs_t                  prefs[242] = {
 { "checkpointradius","","Checkpoint Rad:",19,POSFLOAT,map.checkpointRadius,0,1,1,4,0},
 { "racelaps","","Race Laps:",6,POSINT,map.raceLaps,0,2,1,4,0},
 { "itemconcentratorradius","itemconcentratorrange","Item Con Radius:",19,POSFLOAT,map.itemConcentratorRadius,0,4,1,4,0},
-{ "analyticalcollisiondetection","acd","Analic.Col.Det",0,YESNO,0,&map.analyticalCollisionDetection,0,2,4,0},
 { "usewreckage","","Use Wreckage?",6,YESNO,0,&map.useWreckage,2,2,4,0},
 { "lockotherteam","","Lock Other Team?",0,YESNO,0,&map.lockOtherTeam,3,2,4,0},
 { "allowviewing","","Allow Viewing?",0,YESNO,0,&map.allowViewing,4,2,4,0},

@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: main.h,v 5.2 2001/05/31 00:55:30 millerjl Exp $
+ * $Id: main.h,v 5.3 2001/06/01 21:45:28 millerjl Exp $
  */
 
 #include                 <X11/Xlib.h>
@@ -158,7 +158,6 @@ typedef struct {
    char         ballConnectorLength[20];
    int          wreckageCollisionMayKill;
    int          asteroidCollisionMayKill;
-   int          onePlayerOnly;
    int          timing;
    int          edgeWrap;
    int          edgeBounce;
@@ -309,7 +308,6 @@ typedef struct {
    char         roundDelay[20];
    char         maxRoundTime[20];
    char         roundsToPlay[20];
-   int          analyticalCollisionDetection;
 } xpmap_t;
 
 /* RTT */
@@ -348,7 +346,7 @@ typedef struct {
 } prefs_t;
 
 extern int               numprefs;
-extern prefs_t           prefs[242];
+extern prefs_t           prefs[240];
 
 
 

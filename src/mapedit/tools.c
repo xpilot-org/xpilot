@@ -23,7 +23,7 @@
  * 1997:
  *      William Docter          <wad2@lehigh.edu>
  *
- * $Id: tools.c,v 5.1 2001/05/19 23:08:37 millerjl Exp $
+ * $Id: tools.c,v 5.2 2001/06/01 21:45:28 millerjl Exp $
  */
 
 #include                 "main.h"
@@ -609,7 +609,7 @@ int NewMap(HandlerInfo info)
    map.data[i][j] = ' ';
    map.view_zoom = DEFAULT_MAP_ZOOM;
    map.changed = map.edgeWrap = map.edgeBounce = map.teamPlay = 0;
-   map.onePlayerOnly = map.timing = map.allowPlayerCrashes = map.allowPlayerKilling = 0;
+   map.timing = map.allowPlayerCrashes = map.allowPlayerKilling = 0;
    map.limitedVisibility = map.allowShields = 0;
    ResetMap();
    ClearUndo();
