@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.6 1993/06/14 08:40:55 bjoerns Exp $
+/* $Id: netserver.c,v 3.7 1993/06/16 17:30:02 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -59,6 +59,7 @@ char *strdup(char *s)
     return p ? strcpy(p, s) : p;
 }
 #endif
+
 
 static int Compress_map(unsigned char *map, int size)
 {

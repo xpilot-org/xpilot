@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.10 1993/06/16 01:26:44 bjoerns Exp $
+/* $Id: paint.c,v 3.11 1993/06/16 17:30:06 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -389,7 +389,8 @@ static int wrap(client_t *pl, int *x, int *y)
     }
 #if 0
     errno = 0;
-    error("Object (%d,%d) not in view (%d,%d)", *x, *y, pl->pos.x, pl->pos.y);
+    error("Object (%d, %d) not in view (%d, %d)",
+	  *x, *y, pl->pos.x, pl->pos.y);
 #endif
     return 0;
 }
@@ -1502,12 +1503,13 @@ static void Paint_world()
                 int bg_point_dist = pl->map_point_distance;
 	    case SETUP_CANNON_RIGHT:
 	    case SETUP_CANNON_LEFT:
-		    || ((bg_point_dist != 0) && ((xi%bg_point_dist)==0)
-			&& ((yi%bg_point_dist)==0))) {
+		if (Cannon_dead_time_by_pos(xi, yi) <= 0) {
+		    Handle_vcannon(x, y, type);
+		    break;
 		}
 		/*FALLTHROUGH*/
 
-				  2, 2);
+	    case SETUP_SPACE: {
                 int bg_point_dist = map_point_distance;
                 
 		if (xdot || ydot
