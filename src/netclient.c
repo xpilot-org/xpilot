@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.29 1993/08/29 20:20:51 bjoerns Exp $
+/* $Id: netclient.c,v 3.30 1993/08/31 12:37:01 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -600,7 +600,6 @@ int Net_flush(void)
 	return 0;
     }
     Send_talk();
-    Send_display();
     if (Sockbuf_flush(&wbuf) == -1) {
 	return -1;
     }
@@ -1224,9 +1223,16 @@ int Receive_self(void)
     }
     if (version >= 0x3041) {
 	n = Packet_scanf(&rbuf, "%c%hd%hd%c", &numLasers,
-			 &view_width, &view_height, &debris_colors);
+			 &view_width, &view_height,
+			 &debris_colors, &spark_rand);
 	if (n <= 0) {
 	    return n;
+	}
+	if (debris_colors > 8) {
+	    debris_colors = 8;
+	}
+	if (view_width != draw_width || view_height != draw_height) {
+	    Send_display();
 	}
     } else {
 	numLasers = 0;
@@ -1853,7 +1859,6 @@ int Send_keyboard(u_byte *keyboard_vector)
     wbuf.len += KEYBOARD_SIZE;
     last_keyboard_update = last_loops;
     Send_talk();
-    Send_display();
     if (Sockbuf_flush(&wbuf) == -1) {
 	error("Can't send keyboard update");
 	return -1;
@@ -2005,25 +2010,16 @@ int Send_talk(void)
 
 int Send_display(void)
 {
-    int			debris_colors_wanted;
+    int			num_col;
 
     if (version < 0x3041) {
 	return 0;
     }
-    if (maxColors == 8) {
-	debris_colors_wanted = 4;
-    }
-    else if (maxColors == 16) {
-	debris_colors_wanted = 8;
-    } else {
-	debris_colors_wanted = 0;
-    }
-    if (draw_width == view_width && draw_height == view_height
-	&& debris_colors_wanted == debris_colors) {
-	return 0;
-    }
-    if (Packet_printf(&wbuf, "%c%hd%hd%c", PKT_DISPLAY,
-		      draw_width, draw_height, debris_colors_wanted) == -1) {
+    num_col = (maxColors == 8) ? 4
+	: (maxColors == 16) ? 8
+	: 0;
+    if (Packet_printf(&wbuf, "%c%hd%hd%c%c", PKT_DISPLAY,
+		      draw_width, draw_height, num_col, spark_rand) == -1) {
 	return -1;
     }
     return 0;

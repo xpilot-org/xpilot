@@ -1,4 +1,4 @@
-/* $Id: draw.h,v 3.8 1993/08/29 20:20:47 bjoerns Exp $
+/* $Id: draw.h,v 3.9 1993/08/31 12:36:57 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -31,6 +31,13 @@
 #define MIN_VIEW_SIZE	    768
 #define MAX_VIEW_SIZE	    1024
 #define DEF_VIEW_SIZE	    768
+
+/*
+ * Spark rand limits.
+ */
+#define MIN_SPARK_RAND	    0		/* Not display spark */
+#define MAX_SPARK_RAND	    0x80	/* Always display spark */
+#define DEF_SPARK_RAND	    0x55	/* 66% */
 
 #define FULL		    768
 #define CENTER		    (FULL/2)

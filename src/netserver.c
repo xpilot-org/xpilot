@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.29 1993/08/29 20:20:55 bjoerns Exp $
+/* $Id: netserver.c,v 3.30 1993/08/31 12:37:05 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -625,6 +625,7 @@ int Setup_connection(char *real, char *nick, char *dpy,
     connp->view_width = DEF_VIEW_SIZE;
     connp->view_height = DEF_VIEW_SIZE;
     connp->debris_colors = 0;
+    connp->spark_rand = DEF_SPARK_RAND;
     strncpy(connp->host, host, sizeof(connp->host) - 1);
     if (connp->w.buf == NULL
 	|| connp->r.buf == NULL
@@ -1384,7 +1385,7 @@ int Send_self(int ind,
     if (connp->version >= 0x3041) {
 	n = Packet_printf(&connp->w, "%c%hd%hd%c", lasers,
 			  connp->view_width, connp->view_height,
-			  connp->debris_colors);
+			  connp->debris_colors, connp->spark_rand);
     }
     return n;
 }
@@ -2309,12 +2310,12 @@ static int Receive_talk(int ind)
 static int Receive_display(int ind)
 {
     connection_t	*connp = &Conn[ind];
-    unsigned char	ch, colors;
+    unsigned char	ch, debris_colors, spark_rand;
     short		width, height;
     int			n;
 
-    if ((n = Packet_scanf(&connp->r, "%c%hd%hd%c", &ch,
-	&width, &height, &colors)) <= 0) {
+    if ((n = Packet_scanf(&connp->r, "%c%hd%hd%c%c", &ch, &width, &height,
+			  &debris_colors, &spark_rand)) <= 0) {
 	if (n == -1) {
 	    Destroy_connection(ind, __FILE__, __LINE__);
 	}
@@ -2324,15 +2325,18 @@ static int Receive_display(int ind)
     LIMIT(height, MIN_VIEW_SIZE, MAX_VIEW_SIZE);
     connp->view_width = width;
     connp->view_height = height;
-    connp->debris_colors = colors;
+    connp->debris_colors = debris_colors;
+    connp->spark_rand = spark_rand;
     return 1;
 }
 
-void Get_display_parameters(int ind, int *width, int *height, int *colors)
+void Get_display_parameters(int ind, int *width, int *height,
+			    int *debris_colors, int *spark_rand)
 {
     connection_t	*connp = &Conn[ind];
 
     *width = connp->view_width;
     *height = connp->view_height;
-    *colors = connp->debris_colors;
+    *debris_colors = connp->debris_colors;
+    *spark_rand = connp->spark_rand;
 }

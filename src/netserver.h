@@ -1,4 +1,4 @@
-/* $Id: netserver.h,v 3.14 1993/08/29 20:20:58 bjoerns Exp $
+/* $Id: netserver.h,v 3.15 1993/08/31 12:37:09 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -80,6 +80,7 @@ typedef struct {
     long		talk_sequence_num;	/* talk acknowledgement */
     int			view_width, view_height;/* Viewable area dimensions */
     int			debris_colors;		/* Max. debris intensities */
+    int			spark_rand;		/* Sparkling effect */
     char		*real;			/* real login name of player */
     char		*nick;			/* nickname of player */
     char		*dpy;			/* display of player */
@@ -160,7 +161,8 @@ int Send_start_of_frame(int ind);
 int Send_end_of_frame(int ind);
 int Send_reliable(int ind);
 int Send_time_left(int ind, long sec);
-void Get_display_parameters(int ind, int *width, int *height, int *colors);
+void Get_display_parameters(int ind, int *width, int *height,
+			    int *debris_colors, int *spark_rand);
 
 #endif
 

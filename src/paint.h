@@ -1,4 +1,4 @@
-/* $Id: paint.h,v 3.18 1993/08/29 20:21:08 bjoerns Exp $
+/* $Id: paint.h,v 3.19 1993/08/31 12:37:16 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -98,6 +98,7 @@ extern bool	gotFocus;
 extern bool	talk_mapped;
 extern short	view_width, view_height;	/* Visible area from server */
 extern u_byte	debris_colors;		/* Number of debris intensities */
+extern u_byte	spark_rand;		/* Sparkling effect */
 
 extern int		maxKeyDefs;
 extern keydefs_t	*keyDefs;

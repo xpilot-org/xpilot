@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.31 1993/08/29 20:20:36 bjoerns Exp $
+/* $Id: client.c,v 3.32 1993/08/31 12:36:48 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -85,6 +85,7 @@ float	turnspeed;		/* How fast player acc-turns */
 float	turnspeed_s;		/* Saved turnspeed */
 float	turnresistance;		/* How much is lost in % */
 float	turnresistance_s;	/* Saved (see above) */
+float	spark_prob;		/* Sparkling effect user configurable */
 
 float	hud_move_fact;		/* scale the hud-movement (speed) */
 float	ptr_move_fact;		/* scale the speed pointer length */

@@ -57,6 +57,7 @@ static int Config_create_slidingRadar(int widget_desc, int *height);
 static int Config_create_backgroundPointDist(int widget_desc, int *height);
 static int Config_create_backgroundPointSize(int widget_desc, int *height);
 static int Config_create_sparkSize(int widget_desc, int *height);
+static int Config_create_sparkProb(int widget_desc, int *height);
 #ifdef SOUND
 static int Config_create_maxVolume(int widget_desc, int *height);
 #endif
@@ -78,6 +79,7 @@ static int Config_update_power(int widget_desc, void *data, float *val);
 static int Config_update_turnResistance(int widget_desc, void *data,
 					float *val);
 static int Config_update_turnSpeed(int widget_desc, void *data, float *val);
+static int Config_update_sparkProb(int widget_desc, void *data, float *val);
 
 static int Config_close(int widget_desc, void *data, char **strptr);
 static int Config_next(int widget_desc, void *data, char **strptr);
@@ -137,6 +139,7 @@ static int		(*config_creator[])(int widget_desc, int *height) = {
     Config_create_backgroundPointDist,
     Config_create_backgroundPointSize,
     Config_create_sparkSize,
+    Config_create_sparkProb,
 #ifdef SOUND
     Config_create_maxVolume,
 #endif
@@ -557,6 +560,14 @@ static int Config_create_sparkSize(int widget_desc, int *height)
 			     NULL, NULL);
 }
 
+static int Config_create_sparkProb(int widget_desc, int *height)
+{
+    return Config_create_float(widget_desc, height,
+			       "sparkProb", &spark_prob,
+			       0.0, 1.0,
+			       Config_update_sparkProb, NULL);
+}
+
 #ifdef SOUND
 static int Config_create_maxVolume(int widget_desc, int *height)
 {
@@ -705,6 +716,13 @@ static int Config_update_altTurnSpeed(int widget_desc, void *data, float *val)
 static int Config_update_altTurnResistance(int widget_desc, void *data, float *val)
 {
     Send_turnresistance_s(*val);
+    return 0;
+}
+
+static int Config_update_sparkProb(int widget_desc, void *data, float *val)
+{
+    spark_rand = (int)(spark_prob * MAX_SPARK_RAND + 0.5f);
+    Send_display();
     return 0;
 }
 
@@ -894,6 +912,7 @@ static int Config_save(int widget_desc, void *button_str, char **strptr)
     Config_save_int(fp, "backgroundPointDist", map_point_distance);
     Config_save_int(fp, "backgroundPointSize", map_point_size);
     Config_save_int(fp, "sparkSize", spark_size);
+    Config_save_float(fp, "sparkProb", spark_prob);
     Config_save_int(fp, "receiveWindowSize", receive_window_size);
 #if SOUND
     Config_save_int(fp, "maxVolume", maxVolume);

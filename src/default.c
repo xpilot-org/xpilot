@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.29 1993/08/29 20:20:45 bjoerns Exp $
+/* $Id: default.c,v 3.30 1993/08/31 12:36:54 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,7 +37,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.29 1993/08/29 20:20:45 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.30 1993/08/31 12:36:54 bjoerns Exp $";
 #endif
 
 #ifndef PATH_MAX
@@ -696,6 +696,9 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 		       &turnspeed_s);
     Get_float_resource(rDB, myName, myClass, "altTurnResistance", 0.12,
 		       &turnresistance_s);
+    Get_float_resource(rDB, myName, myClass, "sparkProb", 0.50,
+		       &spark_prob);
+    spark_rand = (int)(spark_prob * MAX_SPARK_RAND + 0.5f);
 
     Get_int_resource(rDB, myName, myClass, "backgroundPointDist", 8,
 		     &map_point_distance);

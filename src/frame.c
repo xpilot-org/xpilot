@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 3.15 1993/08/29 20:20:48 bjoerns Exp $
+/* $Id: frame.c,v 3.16 1993/08/31 12:36:58 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -24,7 +24,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 3.15 1993/08/29 20:20:48 bjoerns Exp $";
+    "@(#)$Id: frame.c,v 3.16 1993/08/31 12:36:58 bjoerns Exp $";
 #endif
 
 
@@ -67,7 +67,8 @@ static int		view_width,
 			debris_x_areas,
 			debris_y_areas,
 			debris_areas,
-			debris_colors;
+			debris_colors,
+			spark_rand;
 static debris_t		*debris_ptr[DEBRIS_TYPES];
 static int		debris_num[DEBRIS_TYPES],
 			debris_max[DEBRIS_TYPES];
@@ -333,7 +334,7 @@ static void Frame_map(int conn, int ind)
 static void Frame_shots(int conn, int ind)
 {
     player		*pl = Players[ind];
-    int			i, color, x, y;
+    int			i, color, x, y, fuzz = 0;
     object		*shot;
 
     for (i = 0; i < NumObjs; i++) {
@@ -351,30 +352,36 @@ static void Frame_shots(int conn, int ind)
 	case OBJ_SPARK:
 	case OBJ_DEBRIS:
 	case OBJ_CANNON_DEBRIS:
-	    if (debris_colors >= 4) {
-		if (debris_colors >= 8) {
+	    if ((fuzz >>= 7) < 0x40) {
+		fuzz = rand();
+	    }
+	    if ((fuzz & 0x7F) >= spark_rand) {
+		/*
+		 * produce a sparkling effect by not displaying
+		 * particles every frame.
+		 */
+		break;
+	    }
+	    if (debris_colors >= 3) {
+		if (debris_colors > 4) {
 		    if (color == BLUE) {
-			if ((color = (shot->life >> 1)) >= 8) {
-			    color = 7;
-			}
+			color = (shot->life >> 1);
 		    } else {
-			if ((color = (shot->life >> 2)) >= 7) {
-			    color = 7;
-			}
+			color = (shot->life >> 2);
 		    }
 		} else {
 		    if (color == BLUE) {
-			if ((color = (shot->life >> 2)) >= 4) {
-			    color = 3;
-			}
+			color = (shot->life >> 2);
 		    } else {
-			if ((color = (shot->life >> 3)) >= 3) {
-			    color = 2;
-			}
+			color = (shot->life >> 3);
 		    }
 
 		}
+		if (color >= debris_colors) {
+		    color = debris_colors - 1;
+		}
 	    }
+
 	    debris_store(shot->pos.x - pv.world.x,
 			 shot->pos.y - pv.world.y,
                          color);
@@ -594,7 +601,8 @@ static void Frame_parameters(int conn, int ind)
 {
     player		*pl = Players[ind];
 
-    Get_display_parameters(conn, &view_width, &view_height, &debris_colors);
+    Get_display_parameters(conn, &view_width, &view_height,
+			   &debris_colors, &spark_rand);
     debris_x_areas = (view_width + 255) >> 8;
     debris_y_areas = (view_height + 255) >> 8;
     debris_areas = debris_x_areas * debris_y_areas;

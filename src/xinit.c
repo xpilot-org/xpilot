@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.33 1993/08/30 23:29:31 bjoerns Exp $
+/* $Id: xinit.c,v 3.34 1993/08/31 12:37:19 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,7 +37,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.33 1993/08/30 23:29:31 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.34 1993/08/31 12:37:19 bjoerns Exp $";
 #endif
 
 #define MAX_VISUAL_CLASS	6
@@ -1577,6 +1577,8 @@ void Resize(Window w, int width, int height)
     top_height = height;
     draw_width = top_width - 258;
     draw_height = top_height;
+    Send_display();
+    Net_flush();
     XResizeWindow(dpy, draw, draw_width, draw_height);
     if (p_draw != draw) {
 	XFreePixmap(dpy, p_draw);

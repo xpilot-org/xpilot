@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.44 1993/08/30 23:29:28 bjoerns Exp $
+/* $Id: paint.c,v 3.45 1993/08/31 12:37:13 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -100,6 +100,7 @@ bool	radar_exposed;
 bool	players_exposed;
 short	view_width, view_height;	/* Visible area according to server */
 u_byte	debris_colors;		/* Number of debris intensities from server */
+u_byte	spark_rand;		/* Sparkling effect */
 
 dbuff_state_t   *dbuf_state;	/* Holds current dbuff state */
 
@@ -517,8 +518,8 @@ void Paint_item(u_byte type, Drawable d, GC gc, int x, int y)
 
 static void Paint_shots(void)
 {
-    int		color, i, j, id, x, y, xs, ys, size, x1, x2, y1, y2;
-    int		x_offset, y_offset, x_areas, y_areas, areas, max;
+    int		color, i, j, id, x, y, xs, ys, size, x1, x2, y1, y2, tx, ty;
+    int		x_offset, y_offset, x_areas, y_areas, areas, max, fuzz = 0;
     char	*p, str[2];
 
     if (num_itemtype > 0) {
@@ -628,17 +629,17 @@ static void Paint_shots(void)
 	    x = ((i % x_areas) << 8);
 	    y = (((i / x_areas) % y_areas) << 8);
 	    color = i / areas;
-	    if (debris_colors >= 8) {
+	    if (debris_colors > 4) {
 		color = 4 + (((color & 1) << 2) | (color >> 1));
 	    }
-	    else if (debris_colors >= 4) {
+	    else if (debris_colors >= 3) {
 		color += 4;
 	    }
 	    y = view_height - 1 - y;
 	    for (j = 0; j < num_debris[i]; j++) {
 		Rectangle_add(color,
-			      x + debris_ptr[i][j].x,
-			      y - debris_ptr[i][j].y,
+			      x + debris_ptr[i][j].x - spark_size/2,
+			      y - debris_ptr[i][j].y - spark_size/2,
 			      spark_size, spark_size);
 	    }
 	    RELEASE(debris_ptr[i], num_debris[i], max_debris[i]);
