@@ -104,6 +104,9 @@ applied to phased ships.
 Paul Alexander Drees submitted code to always announce when a server option
 is changed during play.
 
+A new client option -showScoreDecimals, with useful range [0,2].
+This gives the number of decimals to use when displaying scores.
+
 ===============================================================================
 
 This is a summary of changes of release 4.4.2 compared to release 4.4.1.
@@ -1612,6 +1615,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.45 2001/11/28 17:43:27 kimiko Exp $
+==== $Id: ChangeLog,v 5.46 2001/11/29 16:00:47 bertg Exp $
 ===============================================================================
 
