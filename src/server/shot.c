@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.16 2001/05/18 19:46:04 bertg Exp $
+/* $Id: shot.c,v 5.17 2001/05/18 21:42:41 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -972,7 +972,6 @@ void Fire_general_shot(int ind, unsigned short team, bool cannon, DFLOAT x, DFLO
 	shot->life 	= life / minis;
 	shot->fuselife	= shot->life - fuse;
 	shot->mass	= mass / minis;
-	shot->max_speed = max_speed;
 	shot->count 	= 0;
 	shot->info 	= lock;
 	shot->type	= type;
@@ -982,6 +981,7 @@ void Fire_general_shot(int ind, unsigned short team, bool cannon, DFLOAT x, DFLO
 
 	if (BIT(shot->type, OBJ_TORPEDO | OBJ_HEAT_SHOT | OBJ_SMART_SHOT)) {
 	    MISSILE_PTR(shot)->turnspeed = turnspeed;
+	    MISSILE_PTR(shot)->max_speed = max_speed;
 	}
 
 	shotpos.x	= x;

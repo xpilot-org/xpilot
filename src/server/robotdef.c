@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.8 2001/05/17 16:12:34 bertg Exp $
+/* $Id: robotdef.c,v 5.9 2001/05/18 21:42:41 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -780,7 +780,7 @@ static bool Check_robot_evade(int ind, int mine_i, int ship_i)
 	    evade = true;
 	}
     }
-    if (pl->velocity > pl->max_speed)
+    if (pl->velocity > my_data->robot_max_speed)
 	evade = true;
 
     if (!evade)

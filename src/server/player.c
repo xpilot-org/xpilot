@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.11 2001/05/18 19:51:30 bertg Exp $
+/* $Id: player.c,v 5.12 2001/05/18 21:42:41 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -403,7 +403,6 @@ int Init_player(int ind, shipobj *ship)
     pl->forceVisible	= 0;
     pl->shot_speed	= ShotsSpeed;
     Compute_sensor_range(pl);
-    pl->max_speed	= SPEED_LIMIT - pl->shot_speed;
     pl->shot_max	= ShotsMax;
     pl->shot_life	= ShotsLife;
     pl->shot_mass	= ShotsMass;
