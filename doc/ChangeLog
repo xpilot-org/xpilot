@@ -3,6 +3,17 @@
 ====                         XPilot Change Log                             ====
 ===============================================================================
 
+This is a summary of changes of release 4.4.0 compared to release 4.3.2.
+
+Removed support for CMW and VMS as these have been broke for a long
+time and are not expected to be updated anymore.
+
+Removed support for antique 0.x versions of Linux which did not have
+support for sending broadcasts to the network and had small socket
+buffer limitations.
+
+===============================================================================
+
 This is a summary of changes of release 4.3.2 compared to release 4.3.1.
 
 There is now a Visual C++ XPilot.dsp in the project root directory to
@@ -4153,6 +4164,6 @@ Changes in 3.0.5 compared to 3.0.4:
 * Several other small bug fixes
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.3 2001/04/22 12:16:23 bertg Exp $
+==== $Id: ChangeLog,v 5.4 2001/05/05 08:51:12 bertg Exp $
 ===============================================================================
 
