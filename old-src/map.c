@@ -1,4 +1,4 @@
-/* $Id: map.c,v 1.16 1993/05/10 12:33:49 kenrsc Exp $
+/* $Id: map.c,v 1.17 1993/05/21 16:37:36 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.16 1993/05/10 12:33:49 kenrsc Exp $";
+    "@(#)$Id: map.c,v 1.17 1993/05/21 16:37:36 kenrsc Exp $";
 #endif
 
 
@@ -29,7 +29,7 @@ static char sourceid[] =
 World_map World;
 
 
-u_short Find_closest_team(int indx);
+u_short Find_closest_team(int posx, int posy);
 
 
 /*
@@ -104,6 +104,8 @@ void Init_map(void)
     World.NumCannons	= 0;
     World.NumBases	= 0;
     World.NumWormholes	= 0;
+    World.NumTreasures	= 0;
+    World.NumTargets	= 0;
 }
 
 
@@ -281,6 +283,12 @@ void Grok_map()
 	    case '#': 
 		World.NumFuels++;
 		break;
+	    case '!':
+		if (BIT(World.rules->mode, TEAM_PLAY))
+		    World.NumTargets++;
+		else	
+		    World.block[x][y] = ' ';
+		break;
 	    case '_':
 	    case '0':
 	    case '1':
@@ -355,6 +363,12 @@ void Grok_map()
 	error("Out of memory - treasures");
 	exit(-1);
     }
+    if (World.NumTargets > 0
+	&& (World.targets = (target_t *)
+	    malloc(World.NumTargets * sizeof(target_t))) == NULL) {
+	error("Out of memory - targets");
+	exit(-1);
+    }	
     if (World.NumBases > 0) {
 	if ((World.base = (base_t *)
 	    malloc(World.NumBases * sizeof(base_t))) == NULL) {
@@ -369,6 +383,7 @@ void Grok_map()
     World.NumGravs = 0;			/* (and reuse these counters) */
     World.NumWormholes = 0;		/* while inserting the objects */
     World.NumTreasures = 0;		/* into structures. */
+    World.NumTargets = 0;
     World.NumBases = 0;
     for (i=0; i<MAX_TEAMS; i++)
 	World.teams[i].NumMembers = World.teams[i].NumBases = 0;
@@ -462,7 +477,19 @@ void Grok_map()
 		     */
 		    World.NumTreasures++;
 		    break;
-		    
+		case '!':
+		    line[y] = TARGET;
+		    World.targets[World.NumTargets].pos.x = x;
+		    World.targets[World.NumTargets].pos.y = y;
+		    World.targets[World.NumTargets].pos.y = y;
+		    /*
+		     * Determining which team it belongs to is done later,
+		     * in Find_closest_team().
+		     */
+		    World.targets[World.NumTargets].dead_time = 0;
+		    World.targets[World.NumTargets].damage = TARGET_DAMAGE;
+		    World.NumTargets++;
+		    break;
 		case '_':
 		case '0':
 		case '1':
@@ -587,13 +614,22 @@ void Grok_map()
 	 * treasure.
 	 */
 	for (i=0; i<World.NumTreasures; i++) {
-	    u_short team = Find_closest_team(i);
+	    u_short team = Find_closest_team(World.treasures[i].pos.x,
+					     World.treasures[i].pos.y);
 	    if (team == TEAM_NOT_SET) {
 		error("Couldn't find a matching team for the treasure.");
 		World.treasures[i].have = false;
 	    }
 	    World.treasures[i].team = team;
 	}
+    }
+    for (i=0; i<World.NumTargets; i++) {
+	u_short team = Find_closest_team(World.targets[i].pos.x,
+					 World.targets[i].pos.y);
+	if (team == TEAM_NOT_SET) {
+	    error("Couldn't find a matching team for the target.");
+	}	
+	World.targets[i].team = team;
     }
 
     /* Calculating the world's diagonal length */
@@ -770,30 +806,28 @@ void Find_base_direction(void)
     }
 }
 
-
 /*
- * Find the team that is closest to this treasure and assign the treasure
- * to this team.
+ * Return the team that is closest to this position.
  */
-u_short Find_closest_team(int indx)
+u_short Find_closest_team(int posx, int posy)
 {
+    u_short team = TEAM_NOT_SET;
     int i;
     float closest = FLT_MAX, l;
-    treasure_t	*t = &World.treasures[indx];
-
-    t->team = TEAM_NOT_SET;
+    
     for (i=0; i<World.NumBases; i++) {
-	if (World.base[i].team == TEAM_NOT_SET)
-	    continue;
+        if (World.base[i].team == TEAM_NOT_SET)
+            continue;
+        
+        l = LENGTH(posx - World.base[i].pos.x,
+                   posy - World.base[i].pos.y);
 	
-	l = LENGTH(t->pos.x - World.base[i].pos.x,
-		   t->pos.y - World.base[i].pos.y);
-
-	if (l < closest) {
-	    t->team = World.base[i].team;
-	    closest = l;
-	}
+        if (l < closest) {
+            team = World.base[i].team;
+            closest = l;
+        }
     }
 
-    return t->team;
+    return team;
 }
+

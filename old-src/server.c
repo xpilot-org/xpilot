@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.16 1993/05/14 17:16:50 kenrsc Exp $
+/* $Id: server.c,v 1.17 1993/05/21 16:37:38 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -31,7 +31,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.16 1993/05/14 17:16:50 kenrsc Exp $";
+    "@(#)$Id: server.c,v 1.17 1993/05/21 16:37:38 kenrsc Exp $";
 #endif
 
 
@@ -62,7 +62,7 @@ static bool	Log = true;
 static bool	NoPlayersEnteredYet = true;
 static bool	lock = false;
 
-
+void Send_meta_server();
 
 int main(int argc, char *argv[])
 {
@@ -133,6 +133,8 @@ int main(int argc, char *argv[])
 
     SetTimeout(0, 0);
 
+    Send_meta_server();
+
     /*
      * If the server is not in raw mode it should run only if
      * there are players logged in.
@@ -153,6 +155,33 @@ int main(int argc, char *argv[])
     return (-1);
 }
 
+void Send_meta_server()
+{
+    char string[MAX_STR_LEN];
+    char status[MAX_STR_LEN];
+
+    Server_info(status);
+
+    sprintf(string,
+            "add server %s\n"
+            "add users %d\n"
+            "add version %s\n"
+            "add map %s\n"
+            "add port %d\n"
+            "add status ",
+            Server.host, NumPlayers - NumRobots, 
+            VERSION, World.name, SERVER_PORT);
+    if (strlen(string) + strlen(status) >= sizeof(string)) {
+        /* Prevent string overflow */
+        strcpy(&status[sizeof(string) - (strlen(string) + 2)], "\n");
+    }
+    strcat(string, status);
+    /*
+     * Currently the Meta Server has a status display bug.
+     * Try if sending the null byte too helps :-)
+     */
+    DgramSend(Socket, META_HOST, META_PORT, string, strlen(string)+1);
+}
 
 /*
  * Main loop.
@@ -185,23 +214,8 @@ void Main_Loop()
 #define GIVE_META_SERVER_A_HINT 180
 
 	if (currentTime - lastMetaCheckTime >= GIVE_META_SERVER_A_HINT) {
-	    char string[MAX_STR_LEN];
-	    char status[MAX_STR_LEN];
-
 	    lastMetaCheckTime = currentTime;
-
-	    Server_info(status);	
-
-	    sprintf(string,
-		    "add server %s\n"
-		    "add users %d\n"
-		    "add version %s\n"
-		    "add map %s\n"
-		    "add port %d\n"
-		    "add status %s",
-		    Server.host, NumPlayers - NumRobots, 
-		    VERSION, World.name, SERVER_PORT, status);
-	    DgramSend(Socket, META_HOST, META_PORT, string, strlen(string));
+	    Send_meta_server();
 	}
 
 	if (NumPlayers == NumRobots
@@ -563,38 +577,7 @@ bool Check_new_players(void)
 #ifndef	SILENT
 	printf("%s asked for info about current game.\n", r->realname);
 #endif
-	sprintf(s->str,
-		"SERVER VERSION...: %s\n"
-		"STARTED BY.......: %s\n"
-		"STATUS...........: %s\n"
-		"MAX SPEED........: %d fps\n"
-		"WORLD (%3dx%3d)..: %s\n"
-		"      AUTHOR.....: %s\n"
-		"PLAYERS (%2d/%2d)..:\n",
-		TITLE,
-		Server.name,
-		lock && Shutdown == -1 ? "locked" :
-		!lock && Shutdown != -1 ? "shutting down" :
-		lock && Shutdown != -1 ? "locked and shutting down" : "ok",
-		FPS,
-		World.x, World.y, World.name, World.author,
-		NumPlayers, World.NumBases);
-
-	if (i > 0)
-	    strcat(s->str,
-		   "\nNO:  TM: NAME:             LIFE:   SC:    PLAYER:\n"
-		   "-------------------------------------------------\n");
-	
-	for (i=0; i<NumPlayers; i++) {
-	    sprintf(msg, "%2d... %-36s%s@%s\n",
-		    i+1, Players[i]->lblstr, Players[i]->realname,
-		    Players[i]->robot_mode == RM_NOT_ROBOT
-		    ? DisplayString(Players[i]->disp)
-		    : "noplace:0");
-	    if (strlen(msg) + strlen(s->str) >= MAX_STR_LEN)
-		break;
-	    strcat(s->str, msg);
-	}
+	Server_info(s->str);
 	out_size += strlen(s->str);
     }
 	break;

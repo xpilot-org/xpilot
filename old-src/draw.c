@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.21 1993/05/10 12:33:45 kenrsc Exp $
+/* $Id: draw.c,v 1.22 1993/05/21 16:37:33 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.21 1993/05/10 12:33:45 kenrsc Exp $";
+    "@(#)$Id: draw.c,v 1.22 1993/05/21 16:37:33 kenrsc Exp $";
 #endif
 
 
@@ -1328,6 +1328,62 @@ void Draw_world(int draw, int data)
 			       BLOCK_SZ, BLOCK_SZ);
 		break;
 		
+	    case TARGET:
+		{
+		    double f;
+		    int a1, a2, b1, b2;
+		    target_t *t = World.targets;
+		    i = World.NumTargets;
+		    while (i--)
+			{
+			    if (xi == t->pos.x && yi == t->pos.y)
+				break;
+			    t++;
+			}
+
+		    if (t->dead_time > 0) break;
+		    f = (double) t->damage/TARGET_DAMAGE;
+		    a1 = x + f*BLOCK_SZ/2;
+		    a2 = y + f*BLOCK_SZ/2;
+		    b1 = x + (2.0-f)*BLOCK_SZ/2;
+		    b2 = y + (2.0-f)*BLOCK_SZ/2;
+
+		    if (pl->team == t->team)
+			XSetForeground(dr->disp, dr->gc, 
+				       dr->colors[BLUE].pixel);
+		    else
+			XSetForeground(dr->disp, dr->gc, 
+				       dr->colors[RED].pixel);
+
+		    XDrawRectangle(dr->disp, dr->p_draw, dr->gc,
+				   X(data, x), Y(data, y+BLOCK_SZ),
+				   BLOCK_SZ, BLOCK_SZ);
+
+		    XDrawRectangle(dr->disp, dr->p_draw, dr->gc,
+				   X(data, x+BLOCK_SZ/4),
+				   Y(data, y+3*BLOCK_SZ/4),
+				   BLOCK_SZ/2, BLOCK_SZ/2);
+
+		    XDrawLine(dr->disp, dr->p_draw, dr->gc,
+			      X(data, a1), Y(data, a2),
+			      X(data, b1), Y(data, b2));
+
+		    XDrawLine(dr->disp, dr->p_draw, dr->gc,
+			      X(data, a1), Y(data, b2),
+			      X(data, b1), Y(data, a2));
+
+		    {
+			char s[2]; s[0] 
+			    = '0' + World.targets[i].team; s[1] = '\0';
+			XDrawString(dr->disp, dr->p_draw, dr->gc,
+				    X(data, x+3*BLOCK_SZ/4),
+				    Y(data, y+BLOCK_SZ/2), s, 1);
+		    }
+            
+		    XSetForeground(dr->disp, dr->gc,
+				   dr->colors[BLUE].pixel);
+		    break;
+		}
 	    case CHECK:
 		points[0].x = X(data, x+(BLOCK_SZ/2));
 		points[0].y = Y(data, y);
