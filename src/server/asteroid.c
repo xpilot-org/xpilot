@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 5.16 2001/12/11 12:45:12 bertg Exp $
+/* $Id: asteroid.c,v 5.17 2002/01/25 21:21:36 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -6,7 +6,7 @@
  *      Ken Ronny Schouten   <ken@xpilot.org>
  *      Bert Gijsbers        <bert@xpilot.org>
  *      Dick Balaska         <dick@xpilot.org>
- *  	Guido Koopman        <guido@xpilot.org>
+ *  	Kimiko Koopman        <kimiko@xpilot.org>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -211,7 +211,7 @@ void Break_asteroid(int ind)
     }
 
     if ((asteroidMaxItems > 0) && (rfrac() < asteroidItemProb)) {
-	int	nitems = (int)(rfrac() * (asteroidMaxItems + 1));
+	int	nitems = (int)(rfrac() * asteroidMaxItems) + 1;
 	int	i;
 	int	vx, vy;
 	int	item, item_dir, num_per_pack;

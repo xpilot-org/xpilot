@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.52 2002/01/21 22:04:03 kimiko Exp $
+/* $Id: collision.c,v 5.53 2002/01/25 21:21:36 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -644,6 +644,8 @@ static void PlayerObjectCollision(int ind)
 	    } else if (Team_immune(obj->id, pl->id)) {
 		continue;
 	    }
+	} else if (teamImmunity && obj->team == pl->team) {
+	    continue;
 	}
 
 	if (obj->type == OBJ_ITEM) {
