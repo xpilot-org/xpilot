@@ -1,4 +1,4 @@
-/* $Id: guiobjects.c,v 5.1 2001/04/10 20:49:46 dik Exp $
+/* $Id: guiobjects.c,v 5.2 2001/04/10 23:50:12 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -297,7 +297,6 @@ void Gui_paint_wreck(int x, int y, bool deadly, int wtype, int rot, int size)
 
 static void Gui_paint_nastyshot(int color, int x, int y, int size)
 {
-    //int z = teamshot_size/2;
 	int z = size;
 
     if (rfrac() < 0.5f) {
