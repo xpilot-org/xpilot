@@ -1,4 +1,4 @@
-/* $Id: ConfigDlg.h,v 5.1 2001/05/04 17:57:19 dik Exp $
+/* $Id: ConfigDlg.h,v 5.2 2001/05/07 13:09:41 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -32,6 +32,8 @@
 #ifndef	_CONFIGDLG_H_
 #define	_CONFIGDLG_H_
 
+#include "UrlWidget.h"
+
 class CConfigDlg : public CDialog
 {
 // Construction
@@ -41,7 +43,8 @@ public:
 // Dialog Data
 	//{{AFX_DATA(CConfigDlg)
 	enum { IDD = IDD_CONFIG_DLG };
-	CStatic	m_staticUrl;
+	UrlWidget	m_staticUrl2;
+	UrlWidget	m_staticUrl;
 	CString	m_commandline;
 	//}}AFX_DATA
 
@@ -61,6 +64,7 @@ protected:
 	afx_msg void OnLoadMap();
 	afx_msg void OnSetoptions();
 	afx_msg void OnStaticUrl();
+	afx_msg void OnStaticUrl2();
 	virtual BOOL OnInitDialog();
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
 	afx_msg void OnChoosemap();

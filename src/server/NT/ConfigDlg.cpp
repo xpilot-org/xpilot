@@ -1,4 +1,4 @@
-/* $Id: ConfigDlg.cpp,v 5.1 2001/05/04 17:57:19 dik Exp $
+/* $Id: ConfigDlg.cpp,v 5.2 2001/05/07 13:09:41 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -58,6 +58,7 @@ void CConfigDlg::DoDataExchange(CDataExchange* pDX)
 {
 	CDialog::DoDataExchange(pDX);
 	//{{AFX_DATA_MAP(CConfigDlg)
+	DDX_Control(pDX, IDC_STATIC_URL2, m_staticUrl2);
 	DDX_Control(pDX, IDC_STATIC_URL, m_staticUrl);
 	DDX_Text(pDX, IDC_COMMANDLINE, m_commandline);
 	//}}AFX_DATA_MAP
@@ -68,6 +69,7 @@ BEGIN_MESSAGE_MAP(CConfigDlg, CDialog)
 	ON_BN_CLICKED(IDC_LOAD_MAP, OnLoadMap)
 	ON_BN_CLICKED(IDC_SETOPTIONS, OnSetoptions)
 	ON_BN_CLICKED(IDC_STATIC_URL, OnStaticUrl)
+	ON_BN_CLICKED(IDC_STATIC_URL2, OnStaticUrl2)
 	ON_WM_CTLCOLOR()
 	ON_BN_CLICKED(IDC_CHOOSEMAP, OnChoosemap)
 	ON_WM_DESTROY()
@@ -86,6 +88,7 @@ BOOL CConfigDlg::OnInitDialog()
 		OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, FF_SWISS, 
 		NULL);
 	m_staticUrl.SetFont(&urlFont);
+	m_staticUrl2.SetFont(&urlFont);
 	return TRUE;  // return TRUE unless you set the focus to a control
 	              // EXCEPTION: OCX Property Pages should return FALSE
 }
@@ -118,6 +121,12 @@ void CConfigDlg::OnSetoptions()
 
 void CConfigDlg::OnStaticUrl() 
 {
+	CString	cs = "doc/ServerOpts.txt";
+	ShellExecute(NULL, "open", cs, NULL, NULL, SW_SHOWDEFAULT);	
+}
+
+void CConfigDlg::OnStaticUrl2() 
+{
 	CString	cs = "http://www.j-a-r-n-o.nl/xpilotserver.html";
 	ShellExecute(NULL, "open", cs, NULL, NULL, SW_SHOWDEFAULT);	
 }
@@ -129,6 +138,8 @@ HBRUSH CConfigDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 	
 	// TODO: Change any attributes of the DC here
 	if (nCtlColor == CTLCOLOR_STATIC && pWnd->GetDlgCtrlID() == IDC_STATIC_URL)
+		pDC->SetTextColor(RGB(0,0,255));
+	if (nCtlColor == CTLCOLOR_STATIC && pWnd->GetDlgCtrlID() == IDC_STATIC_URL2)
 		pDC->SetTextColor(RGB(0,0,255));
 	return hbr;
 }
