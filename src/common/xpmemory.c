@@ -1,4 +1,4 @@
-/* $Id: xpmemory.c,v 1.1 2001/05/27 12:43:07 bertg Exp $
+/* $Id: xpmemory.c,v 5.0 2001/05/27 20:29:02 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *

@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 1.7 2001/05/27 14:25:22 bertg Exp $
+/* $Id: parser.c,v 5.0 2001/05/27 20:29:01 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *

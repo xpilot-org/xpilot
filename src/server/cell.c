@@ -1,4 +1,4 @@
-/* $Id: cell.c,v 1.9 2001/05/24 18:53:23 bertg Exp $
+/* $Id: cell.c,v 5.0 2001/05/27 20:29:01 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
