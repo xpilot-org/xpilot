@@ -1,4 +1,4 @@
-/* $Id: map.h,v 1.8 1993/03/23 16:55:44 bjoerns Exp $
+/* $Id: map.h,v 1.9 1993/03/24 03:24:04 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,8 +23,6 @@
 #ifndef	DEFAULT_MAP
 #  define DEFAULT_MAP		"newcontinent.map"
 #endif
-
-#define MAX_CHECKS		26
 
 #define SPACE			0
 #define BASE			1
@@ -67,6 +65,10 @@
 #define ITEM_BALL		10
 #define ITEM_TREASURE		11
 #define NUM_ITEMS		12
+
+/* Do NOT change these! */
+#define MAX_CHECKS		26
+#define MAX_TEAMS		10
 
 typedef struct {
     position	pos;
@@ -114,6 +116,12 @@ typedef struct {
 } treasure_t;
 
 typedef struct {
+    int		NumMembers;
+    int		NumBases;
+} team_t;
+    
+
+typedef struct {
     int		x, y;		/* Size of world */
     rules_t	*rules;
     char	name[MAX_CHARS];
@@ -123,6 +131,8 @@ typedef struct {
     vector	**gravity;
 
     item_t	items[NUM_ITEMS];
+
+    team_t	teams[MAX_TEAMS];
 
     int		diagonal;
 

@@ -1,4 +1,4 @@
-/* $Id: map.c,v 1.8 1993/03/21 01:42:25 bjoerns Exp $
+/* $Id: map.c,v 1.9 1993/03/24 03:24:02 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.8 1993/03/21 01:42:25 bjoerns Exp $";
+    "@(#)$Id: map.c,v 1.9 1993/03/24 03:24:02 bjoerns Exp $";
 #endif
 
 
@@ -193,7 +193,7 @@ void Grok_map()
 	Generate_random_map();
     } else {
 	s = mapData;
-	while ((c = *mapData++) && (y >= 0)) {
+	while ((c = *s++) && (y >= 0)) {
 		
 	    x++;
 	    done_line = false;
@@ -203,7 +203,7 @@ void Grok_map()
 		done_line = true;
 		if (c != '\n')				/* Get rest of line */
 		    while (c != '\n' && c != EOF)	/* from file. */
-			putchar(c = *mapData++);
+			putchar(c = *s++);
 	    }
 	    if (done_line)
 		continue;
@@ -258,8 +258,8 @@ void Grok_map()
 	    }
 	}
 
-	/* free (mapData); */
-	mapData = (char *)0;
+	free (mapData);
+	mapData = NULL;
     }
 
     /*
@@ -310,6 +310,8 @@ void Grok_map()
     World.NumWormholes = 0;		/* while inserting the objects */
     World.NumTreasures = 0;		/* into structures. */
     World.NumBases = 0;
+    for (i=0; i<MAX_TEAMS; i++)
+	World.teams[i].NumMembers = World.teams[i].NumBases = 0;
 
     /*
      * Change read tags to internal data, create objects
@@ -423,8 +425,13 @@ void Grok_map()
 		     * been computed.
 		     */
 		    World.base[World.NumBases].dir = DIR_UP;
-		    if (c != '_') {
-			World.base[World.NumBases].team = c - '0';
+		    if (BIT(World.rules->mode, TEAM_PLAY)) {
+			if (c >= '0' && c <= '9') {
+			    World.base[World.NumBases].team = c - '0';
+			    World.teams[c - '0'].NumBases++;
+			} else {
+			    World.base[World.NumBases].team = TEAM_NOT_SET;
+			}
 		    } else {
 			World.base[World.NumBases].team = TEAM_NOT_SET;
 		    }
@@ -536,8 +543,13 @@ void Grok_map()
 
     Optimize_map();
 
-    if (WantedNumRobots == -1)
-	WantedNumRobots = (World.NumBases / 2);
+    if (WantedNumRobots == -1) {
+	if (BIT(World.rules->mode, TEAM_PLAY)) {
+	    WantedNumRobots = World.teams[0].NumBases;
+	} else {
+	    WantedNumRobots = World.NumBases;
+	}
+    }
     if (BIT(World.rules->mode, TIMING))
 	WantedNumRobots = 0;
 

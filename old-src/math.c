@@ -1,4 +1,4 @@
-/* $Id: math.c,v 1.3 1993/03/21 01:42:27 bjoerns Exp $
+/* $Id: math.c,v 1.4 1993/03/24 03:24:05 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -16,11 +16,23 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: math.c,v 1.3 1993/03/21 01:42:27 bjoerns Exp $";
+    "@(#)$Id: math.c,v 1.4 1993/03/24 03:24:05 bjoerns Exp $";
 #endif
 
 double  	tbl_sin[TABLE_SIZE];
 wireobj		ships[RES];
+
+
+int mod(int x, int y)
+{
+    if (x >= y || x < 0)
+	x = x - y*(x/y);
+
+    if (x < 0)
+	x += y;
+
+    return x;
+}
 
 
 double findDir(double x, double y)

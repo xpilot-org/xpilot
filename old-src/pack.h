@@ -1,4 +1,4 @@
-/* $Id: pack.h,v 1.1 1993/03/09 14:31:36 kenrsc Exp $
+/* $Id: pack.h,v 1.2 1993/03/24 03:24:06 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 #define CAP_LETTER(c)	(c = (c>='a' && c<='z') ? c-'a'+'A' : c)
 
 #define SERVER_PORT	15345		/* Port which server listens to. */
-#define	MAGIC		0xABCDEF1UL	/* - Unique magic number - */
+#define	MAGIC		0xACBDEF1UL	/* - Unique magic number - */
 
 #define	MAX_STR_LEN	4096
 #define	MAX_ARG_LEN	256
@@ -150,10 +150,11 @@ typedef union {
 #define	SUCCESS		0x00		/* Operation successful */
 #define	E_NOT_OWNER	0x01		/* Permission denied, not owner */
 #define	E_GAME_FULL	0x02		/* Game is full, entry denied */
-#define	E_GAME_LOCKED	0x03		/* Game is locked, entry denied */
-#define	E_DISPLAY	0x04		/* Couldn't open display */
-#define	E_DBUFF		0x05		/* Couldn't init. double buffering */
-#define	E_NOT_FOUND	0x06		/* Player was not found */
-#define	E_IN_USE	0x07		/* Name is already in use */
+#define	E_TEAM_FULL	0x03		/* Team is full, entry denied */
+#define	E_GAME_LOCKED	0x04		/* Game is locked, entry denied */
+#define	E_DISPLAY	0x05		/* Couldn't open display */
+#define	E_DBUFF		0x06		/* Couldn't init. double buffering */
+#define	E_NOT_FOUND	0x07		/* Player was not found */
+#define	E_IN_USE	0x08		/* Name is already in use */
 
 #endif

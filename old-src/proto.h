@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 1.5 1993/03/12 02:06:38 bjoerns Exp $
+/* $Id: proto.h,v 1.6 1993/03/24 03:24:12 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -104,6 +104,7 @@ extern void Find_base_direction(void);
 /*
  * Prototypes for math.c
  */
+extern int mod(int, int);
 extern void Make_table(void);
 extern void Make_ships(void);
 extern void Free_ships(void);

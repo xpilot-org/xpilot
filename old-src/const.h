@@ -1,4 +1,4 @@
-/* $Id: const.h,v 1.3 1993/03/23 17:54:05 bjoerns Exp $
+/* $Id: const.h,v 1.4 1993/03/24 03:23:55 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -40,10 +40,9 @@
 
 #define BLOCK_SZ		35
 
-#define MOD(x, y)	(((x)>=(y) || (x)<0) ? ((x)>=(y)?(x)-(y):(x)+(y)) :(x))
 #define TABLE_SIZE	RES
-#define tsin(x)		(tbl_sin[MOD(x, TABLE_SIZE)])
-#define tcos(x)		(tbl_sin[MOD((x)+TABLE_SIZE/4, TABLE_SIZE)])
+#define tsin(x)		(tbl_sin[mod(x, TABLE_SIZE)])
+#define tcos(x)		(tbl_sin[mod((x)+TABLE_SIZE/4, TABLE_SIZE)])
 
 #define ABS(x)			( (x)<0 ? -(x) : (x) )
 #ifndef MAX

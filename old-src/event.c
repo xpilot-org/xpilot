@@ -1,4 +1,4 @@
-/* $Id: event.c,v 1.4 1993/03/21 01:42:24 bjoerns Exp $
+/* $Id: event.c,v 1.5 1993/03/24 03:23:59 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 1.4 1993/03/21 01:42:24 bjoerns Exp $";
+    "@(#)$Id: event.c,v 1.5 1993/03/24 03:23:59 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {double _tmp = _a; _a = _b; _b = _tmp;}
@@ -145,7 +145,7 @@ void Key_event(int ind, XEvent *event)
 			i--;
 		    else
 			i++;
-		    i = MOD(i, NumPlayers);
+		    i = mod(i, NumPlayers);
 		    pl->lock.pl_id = Players[i]->id;
 		    pl->lock.tagged = LOCK_PLAYER;
 		} while (i == ind);
@@ -178,8 +178,12 @@ void Key_event(int ind, XEvent *event)
 		for (i=0; i<World.NumBases; i++) {
 		    if ((World.base[i].pos.x == xi) &&
 			(World.base[i].pos.y == yi) && (i != pl->home_base)) {
+			if (World.base[i].team != TEAM_NOT_SET
+			    && World.base[i].team != pl->team)
+			    break;
 			pl->home_base = i;
 			sprintf(msg, "%s has changed home base.", pl->name);
+			break;
 		    }
 		}
 		for (i=0; i<NumPlayers; i++)
@@ -202,14 +206,14 @@ void Key_event(int ind, XEvent *event)
 	    Fire_shot(ind, OBJ_SHOT, pl->dir);
 	    for (i=0; i<pl->extra_shots; i++) {
 		Fire_shot(ind, OBJ_SHOT,
-			  MOD(pl->dir + (1+i)*SHOTS_ANGLE, RES));
+			  mod(pl->dir + (1+i)*SHOTS_ANGLE, RES));
 		Fire_shot(ind, OBJ_SHOT,
-			  MOD(pl->dir - (1+i)*SHOTS_ANGLE, RES));
+			  mod(pl->dir - (1+i)*SHOTS_ANGLE, RES));
 	    }
 	    for (i=0; i<pl->rear_shots; i++) {
 		Fire_shot(ind, OBJ_SHOT,
-		      MOD(pl->dir + RES/2 +
-				(pl->rear_shots-1 - 2*i)*SHOTS_ANGLE/2, RES));
+		      mod(pl->dir + RES/2
+			  + (pl->rear_shots-1 - 2*i)*SHOTS_ANGLE/2, RES));
 	    }
 	    break;
 

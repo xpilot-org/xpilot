@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 1.6 1993/03/23 17:54:19 bjoerns Exp $
+/* $Id: xpilot.c,v 1.7 1993/03/24 03:24:19 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -32,7 +32,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 1.6 1993/03/23 17:54:19 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 1.7 1993/03/24 03:24:19 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -404,6 +404,9 @@ bool Connect_to_server(void)
 	case E_GAME_FULL:
 	    error("Sorry, game full");
 	    break;
+	case E_TEAM_FULL:
+	    error("Sorry, team full");
+	    break;
 	case E_GAME_LOCKED:
 	    error("Sorry, game locked");
 	    break;
@@ -543,11 +546,12 @@ int main(int argc, char *argv[])
 	}
 	if (strcmp(argv[i], "-team") == 0) {
 	    team = atoi(argv[++i]);
-	    if (team != TEAM_NOT_SET) {
-		if (team > 9)
-		    team = 9;
-		else if (team < 0)
-		    team = 0;
+	    if (team > 9) {
+		error("Invalid team number %d", team);
+		team = TEAM_NOT_SET;
+	    } else if (team < 0) {
+		error("Invalid team number %d", team);
+		team = TEAM_NOT_SET;
 	    }
 	    continue;
 	}

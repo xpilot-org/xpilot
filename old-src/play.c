@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.9 1993/03/23 18:51:07 bjoerns Exp $
+/* $Id: play.c,v 1.10 1993/03/24 03:24:08 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.9 1993/03/23 18:51:07 bjoerns Exp $";
+    "@(#)$Id: play.c,v 1.10 1993/03/24 03:24:08 bjoerns Exp $";
 #endif
 
 
@@ -64,8 +64,8 @@ void Thrust(int ind)
 					(1+rand()%(int)(1+pl->power*0.2));
 	spark->status	= GRAVITY;
 	spark->acc.x	= spark->acc.y = 0.0;
-	/* spark->dir	= MOD(spark->dir, RES); */
-	spark->dir	= MOD(dir, RES);
+	/* spark->dir	= mod(spark->dir, RES); */
+	spark->dir	= mod(dir, RES);
 	spark->mass	= the_mass;
 	spark->type	= OBJ_SPARK;
 	spark->life	= 3 + (rand()%(int)(1+pl->power*0.3));
@@ -108,7 +108,7 @@ void Turn_thrust(int ind,int num_sparks)
 	spark->vel.y	= pl->vel.y + (tsin(dir) * (rand()&3));
 	spark->status	= GRAVITY;
 	spark->acc.x	= spark->acc.y = 0;
-	spark->dir	= MOD(spark->dir, RES);
+	spark->dir	= mod(spark->dir, RES);
 	spark->mass	= THRUST_MASS;
 	spark->type	= OBJ_SPARK;
 	spark->life	= 1 + (rand()%(2*FPS));
@@ -199,19 +199,22 @@ void Item_damage(int ind)
  * Functions for shots.
  */
 
+static object *objArray;
+
 void Alloc_shots(int number)
 {
-    object *x= (object *) malloc(number*sizeof(object));
+    object *x = (object *)malloc(number*sizeof(object));
     int i;
 
+    objArray = x;
     for (i=0; i<number; i++)
-	Obj[i]=x++;
+	Obj[i] = x++;
 }
 
 
 void Free_shots(void)
 {
-    free(Obj[0]);
+    free(objArray);
 }
 
 
@@ -237,7 +240,7 @@ void Place_item(int type, player *pl)
             y = rand()%World.y;
         }
     } else {
-        if ((rand()&127)<MovingItemsRand)
+        if ((rand()&127) < MovingItemsRand)
             grav = GRAVITY;
         else {
             grav = 0;
@@ -443,7 +446,7 @@ void Cannon_fire(int ind)
 	break;
     }
 
-    shot->dir	= MOD(shot->dir, RES);
+    shot->dir	= mod(shot->dir, RES);
     shot->vel.x	= speed*tcos(dir);
     shot->vel.y	= speed*tsin(dir);
 }
@@ -480,7 +483,8 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
 
 
     pl = Players[ind];
-    if ((pl->shots >= pl->shot_max) || (NumObjs >= MAX_TOTAL_SHOTS)
+    if (pl->shots >= pl->shot_max
+	|| NumObjs >= MAX_TOTAL_SHOTS
 	|| BIT(pl->used, OBJ_SHIELD))
 	return;
 
@@ -1056,7 +1060,7 @@ void Move_smart_shot(int ind)
     else
 	shot->dir -= angle < shot->turnspeed ? angle : shot->turnspeed;
 
-    shot->dir = MOD(shot->dir, RES); /* NOTE!!!! */
+    shot->dir = mod(shot->dir, RES); /* NOTE!!!! */
 
     if (shot->velocity < shot->max_speed)
 	shot->velocity += acc;

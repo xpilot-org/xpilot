@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 1.6 1993/03/23 20:20:58 kenrsc Exp $
+/* $Id: cmdline.c,v 1.7 1993/03/24 03:23:53 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 1.6 1993/03/23 20:20:58 kenrsc Exp $";
+    "@(#)$Id: cmdline.c,v 1.7 1993/03/24 03:23:53 bjoerns Exp $";
 #endif
 
 double		Gravity;		/* Power of gravity */
@@ -64,21 +64,26 @@ bool		gravityClockwise;	/* If so, is it clockwise? */
 bool		gravityAnticlockwise;	/* If not clockwise, anticlockwise? */
 char		*defaultsFileName;	/* Name of defaults file... */
 
-int 		MovingItemsRand;	/* probability for moving items */
-int		ThrowItemOnKillRand;	/* probability for players items to */
+int 		MovingItemsRand;	/* Probability for moving items */
+int		ThrowItemOnKillRand;	/* Probability for players items to */
 					/* drop upon beeing killed */
-double 		itemFuel;
-double 		itemTank;
-double		itemEcm;
-double		itemMine;
-double 		itemSmartmissile;
-double		itemCloaking;
-double		itemSensor;
-double		itemWideangle;
-double		itemRearshot;
-double		itemAfterburner;
 
-static optionDesc options [] = {
+double 		movingItemProb;		/* Probability for moving items */
+double		dropItemOnKillProb;	/* Probability for players items to */
+					/* drop when player is killed */
+double 		itemEnergyPackProb;
+double 		itemTankProb;
+double		itemECMProb;
+double		itemMineProb;
+double 		itemMissileProb;
+double		itemCloakProb;
+double		itemSensorProb;
+double		itemWideangleProb;
+double		itemRearshotProb;
+double		itemAfterburnerProb;
+double		maxItemDensity;
+
+static optionDesc options[] = {
   { "help", "help", "Print out this message", "0", NULL, valInt },
   { "gravity", "gravity", "Gravity strength", "-0.14", &Gravity, valReal },
   { "shipMass", "shipmass", "Mass of fighters", "20.0", &ShipMass, valReal },
@@ -142,48 +147,52 @@ static optionDesc options [] = {
   { "defaultsFileName", "defaults",
 	"Filename of defaults file to read on startup",
 	"", &defaultsFileName, valString },
-  { "movingItemsRand", "MovingItemsRand",
-	"<1..128> Probability for moving items to appear", "0",
-	&MovingItemsRand, valInt },
-  { "throwItemOnKillRand", "ThrowItemOnKillRand",
-	"<1..128> Probability for loosing items when you are killed",
-	"128", &ThrowItemOnKillRand, valInt },
   { "framesPerSecond", "FPS", 
 	"Number of frames per second the server should strive for",
 	"18", &framesPerSecond, valInt },
-  { "itemFuel", "itemFuel",
-	"Probability for fuel triangle to appear [0.0 - 1.0]",
-	"0", &itemFuel, valReal },
-  { "itemTank", "itemTank",
-	"probability for tank triangle to appear [0.0 - 1.0]",
-	"0", &itemTank, valReal },
-  { "itemEcm", "itemEcm",
-	"probability for ecm triangle to appear [0.0 - 1.0]",
-	"0", &itemEcm, valReal },
-  { "itemMine", "itemMine",
-	"probability for mine triangle to appear [0.0 - 1.0]",
-	"0", &itemMine, valReal },
-  { "itemSmartmissile", "itemSmartmissile",
-	"probability for smartmissile triangle to appear [0.0 - 1.0]",
-	"0", &itemSmartmissile, valReal },
-  { "itemCloaking", "itemCloaking",
-	"probability for cloaking triangle to appear [0.0 - 1.0]",
-	"0", &itemCloaking, valReal },
-  { "itemSensor", "itemSensor",
-	"probability for sensor triangle to appear [0.0 - 1.0]",
-	"0", &itemSensor, valReal },
-  { "itemWideangle", "itemWideangle",
-	"probability for wideangle triangle to appear [0.0 - 1.0]",
-	"0", &itemWideangle, valReal },
-  { "itemRearshot", "itemRearshot",
-	"probability for rearshot triangle to appear [0.0 - 1.0]",
-	"0", &itemRearshot, valReal },
-  { "itemAfterburner", "itemAfterburner",
-	"probability for afterburner triangle to appear [0.0 - 1.0]",
-	"0", &itemAfterburner, valReal },
+  { "movingItemProb", "movingItemProb",
+	"Probability for an item to appear as moving",
+	"0.2", &movingItemProb, valReal },
+  { "dropItemOnKillProb", "dropItemOnKillProb",
+	"Probability for dropping an item (each item) when you are killed",
+	"0.5", &dropItemOnKillProb, valReal },
+  { "itemEnergyPackProb", "itemEnergyPackProb",
+	"Probability for an energy pack to appear",
+	"0", &itemEnergyPackProb, valReal },
+  { "itemTankProb", "itemTankProb",
+	"Probability for an extra tank to appear",
+	"0", &itemTankProb, valReal },
+  { "itemECMProb", "itemECMProb",
+	"Probability for an ECM item to appear",
+	"0", &itemECMProb, valReal },
+  { "itemMineProb", "itemMineProb",
+	"Probability for a mine item to appear",
+	"0", &itemMineProb, valReal },
+  { "itemMissileProb", "itemMissileProb",
+	"Probability for a missile item to appear",
+	"0", &itemMissileProb, valReal },
+  { "itemCloakProb", "itemCloakProb",
+	"Probability for a cloak item to appear",
+	"0", &itemCloakProb, valReal },
+  { "itemSensorProb", "itemSensorProb",
+	"Probability for a sensor item to appear",
+	"0", &itemSensorProb, valReal },
+  { "itemWideangleProb", "itemWideangleProb",
+	"Probability for a wideangle item to appear",
+	"0", &itemWideangleProb, valReal },
+  { "itemRearshotProb", "itemRearshotProb",
+	"Probability for a rearshot item to appear",
+	"0", &itemRearshotProb, valReal },
+  { "itemAfterburnerProb", "itemAfterburnerProb",
+	"Probability for an afterburner item to appear",
+	"0", &itemAfterburnerProb, valReal },
+  { "maxItemDensity", "maxItemDensity",
+	"Maximum density [0.0-1.0] for items (max items per block)",
+	"0.001", &maxItemDensity, valReal },
 };
   
-#define NUM_OPTIONS (sizeof options / sizeof(optionDesc))
+#define NUM_OPTIONS	(sizeof(options) / sizeof(options[0]))
+
 
 
 void Parser(int argc, char *argv[])
@@ -208,6 +217,9 @@ void Parser(int argc, char *argv[])
 		       /* options[j].type == valBool ? "<yes/no>" : */
 		       "", options[j].helpLine);
 	    }
+	    printf("\n    The probabilities are in the range [0.0-1.0] "
+		   "and they refer to the\n    probability that an event "
+		   "will occur in a block in second.\n");
 	    printf("\n    Please refer to the manual pages, xpilots(6) "
 		   "and xpilot(6),\n    for more specific help.\n");
 	    exit(0);

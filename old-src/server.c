@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.7 1993/03/23 16:55:50 bjoerns Exp $
+/* $Id: server.c,v 1.8 1993/03/24 03:24:16 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -30,7 +30,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.7 1993/03/23 16:55:50 bjoerns Exp $";
+    "@(#)$Id: server.c,v 1.8 1993/03/24 03:24:16 bjoerns Exp $";
 #endif
 
 
@@ -194,8 +194,8 @@ void Main_Loop()
 		End_game();	/* is in progress. */
 	
 	if ((loops % UPDATES_PR_FRAME) == 0) {
-	    Loop_delay();
 	    Draw_objects();
+	    Loop_delay();
 	}
 	
  	for (i=0, playerQuit = FALSE;
@@ -442,8 +442,23 @@ bool Check_new_players(void)
 	    pl->team = htons(r->team);
 
 	/*
-	 * All names must be unique (so we don't kick the wrong one for
-	 * instance).
+	 * Maybe don't have enough room for player on that team?
+	 */
+	if (pl->team != TEAM_NOT_SET) {
+	    if (pl->team >= MAX_TEAMS || pl->team < 0) {
+		pl->team = TEAM_NOT_SET;
+	    } else if (World.teams[pl->team].NumMembers
+		       >= World.teams[pl->team].NumBases) {
+		s->status = E_TEAM_FULL;
+		XCloseDisplay(pl->disp);
+		goto switch_end;
+	    }
+	}
+	Pick_startpos(NumPlayers);
+	Go_home(NumPlayers);
+
+	/*
+	 * All names must be unique (so we know who we're talking about).
 	 */
 	for (i=0; i<NumPlayers; i++) {
 	    if (strcasecmp(Players[i]->name, pl->name) == 0) {
@@ -473,6 +488,8 @@ bool Check_new_players(void)
 			Players[NumPlayers]->realname,
 			World.name, World.author);
 
+	    if (pl->team != TEAM_NOT_SET)
+		World.teams[pl->team].NumMembers++;
 	    NumPlayers++;
 	    Id++;
 	    new_player = true;
@@ -485,7 +502,6 @@ bool Check_new_players(void)
 	    Server.max_num = MAX(Server.max_num, NumPlayers);
 	    
 	} else {		/* Couldn't initialize X, explain to user. */
-
 	    new_player = false;
 	}
     }

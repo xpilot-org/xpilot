@@ -1,4 +1,4 @@
-/* $Id: update.c,v 1.8 1993/03/23 17:54:15 bjoerns Exp $
+/* $Id: update.c,v 1.9 1993/03/24 03:24:18 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 1.8 1993/03/23 17:54:15 bjoerns Exp $";
+    "@(#)$Id: update.c,v 1.9 1993/03/24 03:24:18 bjoerns Exp $";
 #endif
 
 
@@ -96,19 +96,20 @@ void Update_objects(void)
      * Special items.
      */
     for (i=0; i<NUM_ITEMS; i++)
-	if (World.items[i].num < World.items[i].max &&
-	    !(rand() % World.items[i].chance))
-	{
+	if (World.items[i].num < World.items[i].max
+	    && World.items[i].chance > 0
+	    && rand()%World.items[i].chance == 0) {
+
 	    World.items[i].num++;
-	    Place_item(i,0);
+	    Place_item(i, 0);
 	}
 
     /*
      * Let the fuel stations regenerate some fuel.
      */
     for(i=0; i<World.NumFuels; i++) {
-	if ((World.fuel[i].fuel += STATION_REGENERATION * NumPlayers) >
-	    MAX_STATION_FUEL)
+	if ((World.fuel[i].fuel += STATION_REGENERATION * NumPlayers)
+	    > MAX_STATION_FUEL)
 	    World.fuel[i].fuel = MAX_STATION_FUEL;
     }
 
@@ -121,7 +122,7 @@ void Update_objects(void)
 	if (BIT(Obj[i]->type, OBJ_BALL) && Obj[i]->id != -1)
 	    Move_ball(i);
 
-        if (BIT(Obj[i]->type, (OBJ_SMART_SHOT|OBJ_HEAT_SHOT|OBJ_TORPEDO)))
+        if (BIT(Obj[i]->type, OBJ_SMART_SHOT|OBJ_HEAT_SHOT|OBJ_TORPEDO))
 	    Move_smart_shot(i);
     }
 
@@ -136,7 +137,7 @@ void Update_objects(void)
 	    continue;
 	}
 	if (World.cannon[i].active) {
-	    if ((rand()%20)==0)
+	    if (rand()%20 == 0)
 		Cannon_fire(i);
 	}
 	World.cannon[i].active = false;

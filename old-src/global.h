@@ -1,4 +1,4 @@
-/* $Id: global.h,v 1.6 1993/03/23 20:21:00 kenrsc Exp $
+/* $Id: global.h,v 1.7 1993/03/24 03:24:01 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -95,16 +95,19 @@ extern bool		gravityAnticlockwise;
 extern int		MovingItemsRand;
 extern int 		ThrowItemOnKillRand;
 extern bool		updateScores;
-extern double 		itemFuel;
-extern double 		itemTank;
-extern double		itemEcm;
-extern double		itemMine;
-extern double 		itemSmartmissile;
-extern double		itemCloaking;
-extern double		itemSensor;
-extern double		itemWideangle;
-extern double		itemRearshot;
-extern double		itemAfterburner;
+extern double 		dropItemOnKillProb;
+extern double 		movingItemProb;
+extern double 		itemEnergyPackProb;
+extern double 		itemTankProb;
+extern double		itemECMProb;
+extern double		itemMineProb;
+extern double 		itemMissileProb;
+extern double		itemCloakProb;
+extern double		itemSensorProb;
+extern double		itemWideangleProb;
+extern double		itemRearshotProb;
+extern double		itemAfterburnerProb;
+extern double		maxItemDensity;
 
 #if defined(__sun__)
 #  define srand(s)	srandom(s)

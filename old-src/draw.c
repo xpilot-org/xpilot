@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.11 1993/03/23 16:55:42 bjoerns Exp $
+/* $Id: draw.c,v 1.12 1993/03/24 03:23:56 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.11 1993/03/23 16:55:42 bjoerns Exp $";
+    "@(#)$Id: draw.c,v 1.12 1993/03/24 03:23:56 bjoerns Exp $";
 #endif
 
 
@@ -843,6 +843,13 @@ void Draw_bases(int draw, int data)
 	y = World.base[i].pos.y * BLOCK_SZ;
 	if (!inview(dr, x, y))
 	    continue;
+
+	if (World.base[i].team != TEAM_NOT_SET) {
+	    char s[2];
+	    s[1] = '\0'; s[0] = '0' + World.base[i].team;
+	    XDrawString(dr->disp, dr->p_draw, dr->gc,
+			X(data, x), Y(data, y), s, 1);
+	}
 
 	switch (World.base[i].dir) {
 	case DIR_UP:
