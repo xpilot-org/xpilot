@@ -1,4 +1,4 @@
-/* $Id: option.c,v 5.7 2001/05/27 06:32:32 bertg Exp $
+/* $Id: option.c,v 5.8 2001/05/27 07:03:26 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -213,6 +213,9 @@ static hash_node *Option_allocate_node(const char *name, hash_value *value)
 }
 
 
+/*
+ * Add a hash node to the hash table.
+ */
 static void Option_add_node(hash_node *node)
 {
     hash_node	*np;
@@ -231,6 +234,9 @@ static void Option_add_node(hash_node *node)
 }
 
 
+/*
+ * Add an option description to the hash table.
+ */
 bool Option_add_desc(option_desc *desc)
 {
     hash_value	*val = Option_allocate_value(NULL, desc, OPT_INIT);
@@ -265,6 +271,9 @@ bool Option_add_desc(option_desc *desc)
 }
 
 
+/*
+ * Modify the value for a hash node.
+ */
 static void Option_change_node(
 	hash_node	*node,
 	const char	*name,
@@ -278,6 +287,22 @@ static void Option_change_node(
 	set_ok = TRUE;
     }
     else {
+	if (node->value->desc != NULL) {
+	    option_desc	*desc = node->value->desc;
+	    if ((desc->flags & opt_origin) == 0) {
+		const char *source = NULL;
+		switch (opt_origin) {
+		    case OPT_COMMAND: source = "command line"; break;
+		    case OPT_DEFAULTS: source = "defaults file"; break;
+		    case OPT_MAP: source = "map file"; break;
+		    default: source = "unknow origin"; break;
+		}
+		errno = 0;
+		error("Not allowed to change option '%s' from %s.",
+		      node->name, source);
+		return;
+	    }
+	}
 	switch (opt_origin) {
 	    case OPT_COMMAND:
 		/* command line always overrides */
@@ -421,8 +446,8 @@ void Option_set_value(
 
 
 /*
- * Return the value of the specified option, or (char *)0 if there is no value
- * for that option.
+ * Return the value of the specified option,
+ * or (char *)0 if there is no value for that option.
  */
 char *getOption(const char *name)
 {
@@ -440,7 +465,7 @@ char *getOption(const char *name)
 
 
 /*
- * Free all option related dynamically allocated memory.
+ * Free all hashed options related dynamically allocated memory.
  */
 void Options_hash_free(void)
 {
@@ -476,10 +501,11 @@ void Options_hash_free(void)
 void Options_hash_performance(void)
 {
 #ifdef DEVELOPMENT
-    unsigned char	histo[HASH_SIZE];
     int			bucket_use_count;
     int			i;
     hash_node		*np;
+    unsigned char	histo[HASH_SIZE];
+    char		msg[MSG_LEN];
 
     if (getenv("XPILOTSHASHPERF") == NULL) {
 	return;
@@ -494,17 +520,20 @@ void Options_hash_performance(void)
 	histo[bucket_use_count]++;
     }
 
-    printf("hash perf histo:");
-    for (i = 0; i < 20; i++) {
-	printf(" %2d", histo[i]);
+    sprintf(msg, "hash perf histo:");
+    for (i = 0; i < NELEM(histo); i++) {
+	sprintf(msg + strlen(msg), " %d", histo[i]);
+	if (strlen(msg) > 75) {
+	    break;
+	}
     }
-    printf("\n");
+    printf("%s\n", msg);
 #endif
 }
 
 
 /*
- * Set the hash node associated variable.
+ * Set the option description variable.
  */
 static void Option_parse_node(hash_node *np)
 {
