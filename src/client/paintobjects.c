@@ -1,4 +1,4 @@
-/* $Id: paintobjects.c,v 5.3 2001/05/14 13:59:17 bertg Exp $
+/* $Id: paintobjects.c,v 5.4 2001/06/03 13:33:33 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -64,6 +64,7 @@
 #include "blockbitmaps.h" /* can go away if Paint_item_symbol is moved to gui_objects.c */
 #include "wreckshape.h"
 #include "astershape.h"
+#include "gfx3d.h"
 
 char paintobjects_version[] = VERSION;
 
@@ -321,7 +322,7 @@ static void Paint_debris(int x_areas, int y_areas, int areas, int max_)
 }
 
 
-static void Paint_wreckages()
+static void Paint_wreckages(void)
 {
     int		i, x, y;
     int		wtype, size, rot;
@@ -348,7 +349,7 @@ static void Paint_wreckages()
 }
 
 
-static void Paint_asteroids()
+static void Paint_asteroids(void)
 {
     int		i, x, y;
     int		type, size, rot;
@@ -371,7 +372,7 @@ static void Paint_asteroids()
 }
 		    
 
-static void Paint_missiles()
+static void Paint_missiles(void)
 {
     int		i, x, y;
     int		len, dir;
@@ -658,7 +659,7 @@ void Paint_ships(void)
 }
  
 
-int Init_wreckage()
+int Init_wreckage(void)
 {
     int		shp, i;
     size_t	point_size;
@@ -680,8 +681,6 @@ int Init_wreckage()
      */
     for ( shp = 0; shp < NUM_WRECKAGE_SHAPES; shp++ ) {
 	for ( i = 0; i < NUM_WRECKAGE_POINTS; i++ ) {
-	    extern void Rotate_point(position pt[RES]);
-
 	    wreckageShapes[shp][i] = (position *) dynmem;
 	    dynmem += point_size;
 	    wreckageShapes[shp][i][0].x = wreckageRawShapes[shp][i][0];
@@ -694,7 +693,7 @@ int Init_wreckage()
 }
 
 
-int Init_asteroids()
+int Init_asteroids(void)
 {
     int		shp, i;
     size_t	point_size;
@@ -716,8 +715,6 @@ int Init_asteroids()
      */
     for ( shp = 0; shp < NUM_ASTEROID_SHAPES; shp++ ) {
 	for ( i = 0; i < NUM_ASTEROID_POINTS; i++ ) {
-	    extern void Rotate_point(position pt[RES]);
-
 	    asteroidShapes[shp][i] = (position *) dynmem;
 	    dynmem += point_size;
 	    asteroidShapes[shp][i][0].x = asteroidRawShapes[shp][i][0];
