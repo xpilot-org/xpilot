@@ -1,4 +1,4 @@
-/* $Id: error.h,v 5.2 2001/05/27 17:15:04 bertg Exp $
+/* $Id: error.h,v 5.3 2001/05/30 18:34:15 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -34,8 +34,7 @@
 #ifndef	ERROR_H
 #define	ERROR_H
 
-#ifndef _WINDOWS
-# if (defined(__STDC__) && !defined(__sun__) || defined(__cplusplus))
+# if (defined(__STDC__) && !defined(__sun__) || defined(__cplusplus) || defined(_WINDOWS))
 #  include <stdarg.h>
     extern void warn(const char *fmt, ...);
     extern void error(const char *fmt, ...);
@@ -48,13 +47,8 @@
     extern void fatal();
     extern void dumpcore();
 # endif
-#endif
 
 #ifdef _WINDOWS
-    extern void warn();
-    extern void error();
-    extern void fatal();
-    extern void dumpcore();
 # ifdef	_DEBUG
 #  define	Trace _Trace
 # else
