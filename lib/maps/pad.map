@@ -1,11 +1,19 @@
-# Map converted by mapmapper
-# @(#)$Id: pad.map,v 3.0 1993/05/21 18:32:12 bjoerns Exp $ Version 1.0
+# Map converted by mapmapper @(#)Version 1.0
+
 mapWidth:            100
 mapHeight:           100
 mapName:             Padded Room
 mapAuthor:           Dave Lemke
+crashWithPayer:      yes
+playerKillings:      yes
+playerShielding:     yes
+limitedVisibility:   yes
 teamPlay:            no
 timing:              no
+onePlayerOnly:       no
+limitedLives:        no
+worldLives:          0
+gravity:	     0
 mapData: \multiline: EndOfMapdata
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 x++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++x
