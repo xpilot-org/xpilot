@@ -1,4 +1,4 @@
-/* $Id: socklib.c,v 2.0 2001/04/04 18:51:24 bertg Exp $
+/* $Id: socklib.c,v 2.1 2001/04/05 17:11:16 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -99,7 +99,7 @@
 
 #ifndef lint
 static char sourceid[] =
-    "@(#)$Id: socklib.c,v 2.0 2001/04/04 18:51:24 bertg Exp $";
+    "@(#)$Id: socklib.c,v 2.1 2001/04/05 17:11:16 dik Exp $";
 #endif
 
 
@@ -116,27 +116,27 @@ static struct hostent *sock_get_host_by_name(const char *name);
 static struct hostent *sock_get_host_by_addr(const char *addr, int len, int type);
 
 
-static void sock_flags_add(sock_t *sock, int bits)
+static void sock_flags_add(sock_t *sock, unsigned bits)
 {
     sock->flags |= bits;
 }
 
-static void sock_flags_set(sock_t *sock, int bits)
+static void sock_flags_set(sock_t *sock, unsigned bits)
 {
     sock->flags = bits;
 }
 
-static void sock_flags_remove(sock_t *sock, int bits)
+static void sock_flags_remove(sock_t *sock, unsigned bits)
 {
     sock->flags &= ~bits;
 }
 
-static int sock_flags_test_all(sock_t *sock, int bits)
+static int sock_flags_test_all(sock_t *sock, unsigned bits)
 {
     return (sock->flags & bits) == bits;
 }
 
-static int sock_flags_test_any(sock_t *sock, int bits)
+static int sock_flags_test_any(sock_t *sock, unsigned bits)
 {
     return (sock->flags & bits) != 0;
 }
