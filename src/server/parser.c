@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 5.3 2001/06/04 10:43:11 bertg Exp $
+/* $Id: parser.c,v 5.4 2001/06/05 08:30:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -413,7 +413,7 @@ int Tune_option(char *name, char *val)
 
     switch (opt->type) {
     case valInt:
-	if (sscanf(val, "%d", &ival) != 1) {
+	if (Convert_string_to_int(val, &ival) != TRUE) {
 	    return 0;
 	}
 	*(int *)opt->variable = ival;
@@ -432,21 +432,21 @@ int Tune_option(char *name, char *val)
 	(*opt->tuner)();
 	return 1;
     case valReal:
-	if (sscanf(val, "%f", &fval) != 1) {
+	if (Convert_string_to_float(val, &fval) != TRUE) {
 	    return 0;
 	}
 	*(DFLOAT *)opt->variable = fval;
 	(*opt->tuner)();
 	return 1;
     case valSec:
-	if (sscanf(val, "%d", &ival) != 1) {
+	if (Convert_string_to_int(val, &ival) != TRUE) {
 	    return 0;
 	}
 	*(int *)opt->variable = ival * FPS;
 	(*opt->tuner)();
 	return 1;
     case valPerSec:
-	if (sscanf(val, "%f", &fval) != 1) {
+	if (Convert_string_to_float(val, &fval) != TRUE) {
 	    return 0;
 	}
 	*(DFLOAT *)opt->variable = fval / FPS;

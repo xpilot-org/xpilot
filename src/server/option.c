@@ -1,4 +1,4 @@
-/* $Id: option.c,v 5.14 2001/06/04 10:43:11 bertg Exp $
+/* $Id: option.c,v 5.15 2001/06/05 08:30:10 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -596,7 +596,7 @@ static void Options_hash_performance(void)
 }
 
 
-static bool Convert_value_to_int(const char *value_str, int *int_ptr)
+bool Convert_string_to_int(const char *value_str, int *int_ptr)
 {
     char	*end_ptr = NULL;
     long	value;
@@ -619,7 +619,7 @@ static bool Convert_value_to_int(const char *value_str, int *int_ptr)
 }
 
 
-static bool Convert_value_to_float(const char *value_str, DFLOAT *float_ptr)
+bool Convert_string_to_float(const char *value_str, DFLOAT *float_ptr)
 {
     char	*end_ptr = NULL;
     double	value;
@@ -641,7 +641,7 @@ static bool Convert_value_to_float(const char *value_str, DFLOAT *float_ptr)
 }
 
 
-static bool Convert_value_to_bool(const char *value_str, bool *bool_ptr)
+bool Convert_string_to_bool(const char *value_str, bool *bool_ptr)
 {
     bool	result;
 
@@ -707,10 +707,10 @@ static void Option_parse_node(hash_node *np)
 	{
 	    int		*ptr = (int *)desc->variable;
 
-	    if (Convert_value_to_int(value, ptr) != TRUE) {
+	    if (Convert_string_to_int(value, ptr) != TRUE) {
 		warn("%s value '%s' not an integral number.",
 			np->name, value);
-		Convert_value_to_int(desc->defaultValue, ptr);
+		Convert_string_to_int(desc->defaultValue, ptr);
 	    }
 	    break;
 	}
@@ -719,10 +719,10 @@ static void Option_parse_node(hash_node *np)
 	{
 	    DFLOAT	*ptr = (DFLOAT *)desc->variable;
 
-	    if (Convert_value_to_float(value, ptr) != TRUE) {
+	    if (Convert_string_to_float(value, ptr) != TRUE) {
 		warn("%s value '%s' not a number.",
 			np->name, value);
-		Convert_value_to_float(desc->defaultValue, ptr);
+		Convert_string_to_float(desc->defaultValue, ptr);
 	    }
 	    break;
 	}
@@ -731,10 +731,10 @@ static void Option_parse_node(hash_node *np)
 	{
 	    bool	*ptr = (bool *)desc->variable;
 
-	    if (Convert_value_to_bool(value, ptr) != TRUE) {
+	    if (Convert_string_to_bool(value, ptr) != TRUE) {
 		warn("%s value '%s' not a boolean.",
 			np->name, value);
-		Convert_value_to_bool(desc->defaultValue, ptr);
+		Convert_string_to_bool(desc->defaultValue, ptr);
 	    }
 	    break;
 	}
@@ -750,14 +750,14 @@ static void Option_parse_node(hash_node *np)
 		      desc->name, value);
 		break;
 	    }
-	    if (Convert_value_to_int(value, &(ptr->x)) != TRUE ||
-		Convert_value_to_int(s + 1, &(ptr->y)) != TRUE) {
+	    if (Convert_string_to_int(value, &(ptr->x)) != TRUE ||
+		Convert_string_to_int(s + 1, &(ptr->y)) != TRUE) {
 		warn("%s value '%s' not a valid position.",
 			np->name, value);
 		value = desc->defaultValue;
 		s = strchr(value, ',');
-		Convert_value_to_int(value, &(ptr->x));
-		Convert_value_to_int(s + 1, &(ptr->y));
+		Convert_string_to_int(value, &(ptr->x));
+		Convert_string_to_int(s + 1, &(ptr->y));
 	    }
 	    break;
 	}
@@ -775,10 +775,10 @@ static void Option_parse_node(hash_node *np)
 	    int		*ptr = (int *)desc->variable;
 	    DFLOAT	seconds;
 
-	    if (Convert_value_to_float(value, &seconds) != TRUE) {
+	    if (Convert_string_to_float(value, &seconds) != TRUE) {
 		warn("%s value '%s' not a number.",
 			np->name, value);
-		Convert_value_to_float(desc->defaultValue, &seconds);
+		Convert_string_to_float(desc->defaultValue, &seconds);
 	    }
 	    *ptr = (int)(seconds * FPS);
 	    break;
@@ -789,10 +789,10 @@ static void Option_parse_node(hash_node *np)
 	    DFLOAT	*ptr = (DFLOAT *)desc->variable;
 	    DFLOAT	seconds;
 
-	    if (Convert_value_to_float(value, &seconds) != TRUE) {
+	    if (Convert_string_to_float(value, &seconds) != TRUE) {
 		warn("%s value '%s' not a number.",
 			np->name, value);
-		Convert_value_to_float(desc->defaultValue, &seconds);
+		Convert_string_to_float(desc->defaultValue, &seconds);
 	    }
 
 	    *ptr = (DFLOAT)(seconds / FPS);
@@ -826,7 +826,7 @@ void Options_parse(void)
     if (fpsstr != NULL) {
 	int		frames;
 
-	if (Convert_value_to_int(fpsstr, &frames) != TRUE) {
+	if (Convert_string_to_int(fpsstr, &frames) != TRUE) {
 	    warn("Invalid framesPerSecond specification '%s' in %s.",
 		fpsstr, Origin_name(value_origin));
 	}
