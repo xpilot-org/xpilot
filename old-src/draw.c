@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.16 1993/04/01 18:17:29 bjoerns Exp $
+/* $Id: draw.c,v 1.17 1993/04/14 16:49:56 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,12 +22,14 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.16 1993/04/01 18:17:29 bjoerns Exp $";
+    "@(#)$Id: draw.c,v 1.17 1993/04/14 16:49:56 bjoerns Exp $";
 #endif
 
 
 #define X(i, co)  ((int) (((co) - xadj) - Players[i]->world.x))
 #define Y(i, co)  ((int) (FULL-(((co) - yadj) - Players[i]->world.y)))
+#define X2(i, co) ((int) (((co) - xadj2) - Players[i]->world.x))
+#define Y2(i, co) ((int) (FULL-(((co) - yadj2) - Players[i]->world.y)))
 
 #define Draw_meter(_p, x, y, title, val, max)				\
 {									\
@@ -236,7 +238,7 @@ void Draw_ships(int draw, int data)
     player *pl_i;
     unsigned long mask = 0;
     int flag;
-    float xadj, yadj;
+    float xadj, yadj, xadj2, yadj2;
     
     for(i=0; i<NumPlayers; i++) {
 	pl_i = Players[i];
@@ -323,10 +325,21 @@ void Draw_ships(int draw, int data)
 		if (BIT(pl_i->used, OBJ_CLOAKING_DEVICE))
 		    XDrawLines(dr->disp, dr->p_draw, dr->gc, points, 4, 0);
 		
-		if (BIT(pl_i->used, OBJ_REFUEL)) {
+		if (BIT(pl_i->used, OBJ_REFUEL)
+		    && (flag = inview(pl, World.fuel[pl_i->fs].pos.x,
+			World.fuel[pl_i->fs].pos.y))) {
+
+		    if (flag & 2)
+			xadj2 = -World.x * BLOCK_SZ;
+		    else
+			xadj2 = 0;
+		    if (flag & 4)
+			yadj2 = -World.y * BLOCK_SZ;
+		    else
+			yadj2 = 0;
 		    XDrawLine(dr->disp, dr->p_draw, dr->gc,
-			      X(data, World.fuel[pl_i->fs].pos.x),
-			      Y(data, World.fuel[pl_i->fs].pos.y),
+			      X2(data, World.fuel[pl_i->fs].pos.x),
+			      Y2(data, World.fuel[pl_i->fs].pos.y),
 			      X(data, pl_i->pos.x),
 			      Y(data, pl_i->pos.y));
 		}
@@ -338,10 +351,21 @@ void Draw_ships(int draw, int data)
 			     34, 34, 0, 64 * 360);
 	     
 		/* Draw dotted line while picking up ball */
-		if (pl_i->ball != NULL) {
+		if (pl_i->ball != NULL
+		    && (flag = inview(pl, pl_i->ball->pos.x,
+			pl_i->ball->pos.y))) {
+
+		    if (flag & 2)
+			xadj2 = -World.x * BLOCK_SZ;
+		    else
+			xadj2 = 0;
+		    if (flag & 4)
+			yadj2 = -World.y * BLOCK_SZ;
+		    else
+			yadj2 = 0;
 		    XDrawLine(dr->disp, dr->p_draw, dr->gc,
-			      X(data, pl_i->ball->pos.x), 
-			      Y(data, pl_i->ball->pos.y), 
+			      X2(data, pl_i->ball->pos.x), 
+			      Y2(data, pl_i->ball->pos.y), 
 			      X(data, pl_i->pos.x),
 			      Y(data, pl_i->pos.y));  
 		}
@@ -368,7 +392,7 @@ void Draw_shots(int draw, int data)
 {
 #define xadj 0
 #define yadj 0
-    int i, x, y;
+    int i, x, y, x2, y2;
     char str[2];
     player *pl = Players[data];
     player *dr = Players[draw];
@@ -479,15 +503,22 @@ void Draw_shots(int draw, int data)
 
 	    case OBJ_BALL:
 		XDrawArc(dr->disp, dr->p_draw, dr->gc,
-			 X(data,shot->pos.x) - 10,
-			 Y(data,shot->pos.y) - 10,
-			 20, 20, 0, 64*360);
-		if (shot->id != -1)
-		    XDrawLine(dr->disp, dr->p_draw, dr->gc,
-			      X(data, shot->pos.x),
-			      Y(data, shot->pos.y),
-			      X(data, Players[ GetInd[shot->id] ]->pos.x),
-			      Y(data, Players[ GetInd[shot->id] ]->pos.y));
+			 x - 10, y - 10, 20, 20, 0, 64*360);
+		if (shot->id != -1) {
+		    const float px = Players[ GetInd[shot->id] ]->pos.x;
+		    const float py = Players[ GetInd[shot->id] ]->pos.y;
+		    if ((flag = inview(pl, px, py)) != 0) {
+			if (flag & 2)
+			    x2 = X(data, px + World.x * BLOCK_SZ);
+			else
+			    x2 = X(data, px);
+			if (flag & 4)
+			    y2 = Y(data, py + World.y * BLOCK_SZ);
+			else
+			    y2 = Y(data, py);
+			XDrawLine(dr->disp, dr->p_draw, dr->gc, x, y, x2, y2);
+		    }
+		}
 		break;
 
 	    case OBJ_MINE:
@@ -745,8 +776,8 @@ void Display_hud(int draw, int data)
      */
     switch (pl->lock.tagged) {
     case LOCK_PLAYER:
-	dx = target->pos.x - pl->pos.x;
-	dy = target->pos.y - pl->pos.y;
+	dx = WRAP_DX(target->pos.x - pl->pos.x);
+	dy = WRAP_DY(target->pos.y - pl->pos.y);
 	size = strlen(target->name);
 	XDrawString(dr->disp, dr->p_draw, dr->gc,
 		    hud_pos_x-target->name_length/2,
@@ -1036,10 +1067,8 @@ void Draw_radar(int draw, int data)
 
 	for (i = 0; i < NumObjs; i++) {
 	    shot = Obj[i];
-	    if ((shot->type == OBJ_SMART_SHOT
-		 || shot->type == OBJ_TORPEDO
-		 || shot->type == OBJ_HEAT_SHOT) 
-		&& LENGTH(pl->pos.x - shot->pos.x,
+	    if (BIT(shot->type, (OBJ_SMART_SHOT|OBJ_TORPEDO|OBJ_HEAT_SHOT))
+		&& Wrap_length(pl->pos.x - shot->pos.x,
 			  pl->pos.y - shot->pos.y) <= pl->sensor_range) {
 
 		p->x = 256 * (shot->pos.x / (World.x * BLOCK_SZ));
@@ -1061,7 +1090,7 @@ void Draw_radar(int draw, int data)
 	    !BIT(Players[i]->status, GAME_OVER)) {
 	    
 	    if ((BIT(World.rules->mode, LIMITED_VISIBILITY)
-		 && (LENGTH(pl->pos.x-Players[i]->pos.x,
+		 && (Wrap_length(pl->pos.x - Players[i]->pos.x,
 			    pl->pos.y-Players[i]->pos.y) > pl->sensor_range))
 		|| (!pl->visibility[i].canSee && i!=data))
 		continue;

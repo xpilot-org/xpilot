@@ -1,4 +1,4 @@
-/* $Id: const.h,v 1.7 1993/04/01 18:17:26 bjoerns Exp $
+/* $Id: const.h,v 1.8 1993/04/14 16:49:55 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -54,6 +54,29 @@
 #define sqr(x)			( (x)*(x) )
 #define LENGTH(x, y)		( sqrt(sqr(x) + sqr(y)) )
 #define LIMIT(val, lo, hi)	( val = val>hi ? hi : (val<lo ? lo : val) )
+
+/*
+ * Two macros for edge wrap of differences in position.
+ * If the absolute value of a difference is bigger than
+ * half the map size then it is wrapped.
+ */
+#define WRAP_DX(dx)	\
+	(BIT(World.rules->mode, WRAP_PLAY) \
+	    ? ((dx) < - (World.x * BLOCK_SZ >> 1) \
+		? (dx) + World.x * BLOCK_SZ \
+		: ((dx) > (World.x * BLOCK_SZ >> 1) \
+		    ? (dx) - World.x * BLOCK_SZ \
+		    : (dx))) \
+	    : (dx))
+
+#define WRAP_DY(dy)	\
+	(BIT(World.rules->mode, WRAP_PLAY) \
+	    ? ((dy) < - (World.y * BLOCK_SZ >> 1) \
+		? (dy) + World.y * BLOCK_SZ \
+		: ((dy) > (World.y * BLOCK_SZ >> 1) \
+		    ? (dy) - World.y * BLOCK_SZ \
+		    : (dy))) \
+	    : (dy))
 
 #ifndef MOD2
 #  define MOD2(x, m)		( (x) & ((m) - 1) )

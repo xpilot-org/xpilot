@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 1.12 1993/04/01 18:17:22 bjoerns Exp $
+/* $Id: cmdline.c,v 1.13 1993/04/14 16:49:51 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 1.12 1993/04/01 18:17:22 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 1.13 1993/04/14 16:49:51 bjoerns Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -98,7 +98,7 @@ static optionDesc options[] = {
 	"256", &ShotsMax, valInt },
   { "shotsGravity", "shotsGravity", "Are bullets afflicted by gravity",
 	"true", &ShotsGravity, valBool },
-  { "idleRun", "rawmode",
+  { "idleRun", "rawMode",
 	"The robots keep playing even if all human players quit",
 	"false", &RawMode, valBool },
   { "noQuit", "noquit", 
@@ -129,7 +129,7 @@ static optionDesc options[] = {
   { "worldLives", "lives",
 	"Number of lives each player has (no sense without limitedLives)",
 	"0", &worldLives, valInt },
-  { "teamPlay", "teamPlay", "Should we allow team play?",
+  { "teamPlay", "teamMode", "Should we allow team play?",
 	"no", &teamPlay, valBool },
   { "onePlayerOnly", "onePlayerOnly", "One player modus",
 	"no", &onePlayerOnly, valBool },
@@ -190,7 +190,6 @@ static optionDesc options[] = {
 	"0.001", &maxItemDensity, valReal },
 };
   
-#define NUM_OPTIONS	(sizeof(options) / sizeof(options[0]))
 
 void Parser(int argc, char *argv[])
 {
@@ -202,8 +201,10 @@ void Parser(int argc, char *argv[])
 	if (strncmp("-help", argv[i], 2) == 0) {
 	    printf("Usage:\t%s [ options ]\n\nWhere options include:\n",
 		   argv[0]);
-	    for(j=0; j<NUM_OPTIONS; j++) {
-		printf("    -%s", options[j].commandLineOption);
+	    for(j=0; j<NELEM(options); j++) {
+		printf("    %s%s",
+		       options[j].type == valBool ? "-/+" : "-",
+		       options[j].commandLineOption);
 		if (strcmp(options[j].commandLineOption, options[j].name))
 		    printf(" or %s", options[j].name);
 		printf(" %s\n\t%s\n",
@@ -211,12 +212,12 @@ void Parser(int argc, char *argv[])
 		       options[j].type == valReal ? "<real>" :
 		       options[j].type == valString ? "<string>" :
 		       options[j].type == valIPos ? "<position>" :
-	/*	       options[j].type == valBool ? "<true/false>" :	*/
 		       "", options[j].helpLine);
 	    }
 	    printf("\n    The probabilities are in the range [0.0-1.0] "
 		   "and they refer to the\n    probability that an event "
-		   "will occur in a block in second.\n");
+		   "will occur in a block in second.\n"
+		   "    Boolean options are turned off by using +<option>.\n");
 	    printf("\n    Please refer to the manual pages, xpilots(6) "
 		   "and xpilot(6),\n    for more specific help.\n");
 	    exit(0);
@@ -228,7 +229,7 @@ void Parser(int argc, char *argv[])
 	}
 
 	if (argv[i][0] == '-' || argv[i][0] == '+') {
-	    for (j = 0; j < NUM_OPTIONS; j++) {
+	    for (j = 0; j < NELEM(options); j++) {
 		if (!strcasecmp(options[j].commandLineOption, argv[i] + 1)
 		    || !strcasecmp(options[j].name, argv[i] + 1)) {
 		    if (options[j].type == valBool) {
@@ -275,7 +276,7 @@ void Parser(int argc, char *argv[])
     else
 	parseDefaultsFile(DEFAULTS_FILE_NAME);
     
-    for (j = 0; j < NUM_OPTIONS; j++)
+    for (j = 0; j < NELEM(options); j++)
 	addOption(options[j].name, options[j].defaultValue, 0, &options[j]);
     parseOptions();
     Grok_map();

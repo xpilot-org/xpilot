@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.19 1993/04/02 20:34:52 kenrsc Exp $
+/* $Id: collision.c,v 1.20 1993/04/14 16:49:53 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.19 1993/04/02 20:34:52 kenrsc Exp $";
+    "@(#)$Id: collision.c,v 1.20 1993/04/14 16:49:53 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	\
@@ -1035,7 +1035,7 @@ static bool Landing(int ind, int point, int blockdir)
  
     pl->vel.x *= 0.90;
     pl->vel.y *= 0.90;
-    pl->dir -= ((pl->dir - landdir)*0.2);
+    pl->dir = pl->float_dir -= ((pl->dir - landdir)*0.2);
 
     return True;
 }

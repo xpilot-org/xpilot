@@ -1,4 +1,4 @@
-/* $Id: event.c,v 1.11 1993/04/01 18:17:32 bjoerns Exp $
+/* $Id: event.c,v 1.12 1993/04/14 16:49:58 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 1.11 1993/04/01 18:17:32 bjoerns Exp $";
+    "@(#)$Id: event.c,v 1.12 1993/04/14 16:49:58 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -48,8 +48,8 @@ void Refuel(int ind)
 	return;
 
     for (i=0; i<World.NumFuels; i++) {
-	l=LENGTH(pl->pos.x-World.fuel[i].pos.x, 
-		 pl->pos.y-World.fuel[i].pos.y);
+	l = Wrap_length(pl->pos.x - World.fuel[i].pos.x, 
+			pl->pos.y - World.fuel[i].pos.y);
 	if (min_dist > l) {
 	    min_dist = l;
 	    min = i;
@@ -163,9 +163,9 @@ void Key_event(int ind, XEvent *event)
 		for (i=0; i<NumPlayers; i++) {
 		    if (TEAM(ind, i) || !BIT(Players[i]->status, PLAYING))
 			continue;
-		    l=LENGTH(Players[i]->pos.x - pl->pos.x,
-			     Players[i]->pos.y - pl->pos.y);
-		    if (BIT(Players[i]->status, PLAYING) && l<min && i!=ind) {
+		    l = Wrap_length(Players[i]->pos.x - pl->pos.x,
+				    Players[i]->pos.y - pl->pos.y);
+		    if (l<min && i!=ind) {
 			min=l;
 			min_ind=i;
 		    }

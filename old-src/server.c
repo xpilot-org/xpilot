@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.12 1993/04/02 20:34:55 kenrsc Exp $
+/* $Id: server.c,v 1.13 1993/04/14 16:50:08 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -30,7 +30,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.12 1993/04/02 20:34:55 kenrsc Exp $";
+    "@(#)$Id: server.c,v 1.13 1993/04/14 16:50:08 bjoerns Exp $";
 #endif
 
 
@@ -135,7 +135,7 @@ int main(int argc, char *argv[])
      * If the server is not in raw mode it should run only if
      * there are players logged in.
      */
-    if (RawMode) {
+    if (!RawMode) {
 	signal(SIGALRM, Handle_signal);	/* Get first client, then proceed. */
 	alarm(5*60);			/* Signal me in 5 minutes. */
 	while (Check_new_players() == false)
@@ -300,7 +300,6 @@ void Main_Loop()
 
     End_game();
 }
-
 
 
 /*
@@ -536,7 +535,7 @@ bool Check_new_players(void)
 		"SERVER VERSION...: %s\n"
 		"STARTED BY.......: %s\n"
 		"STATUS...........: %s\n"
-		"MAX SPEED........: %d frames per second\n"
+		"MAX SPEED........: %d fps\n"
 		"WORLD (%3dx%3d)..: %s\n"
 		"      AUTHOR.....: %s\n"
 		"PLAYERS (%2d/%2d)..:\n",
@@ -725,10 +724,16 @@ void Handle_signal(int sig_no)
 	SocketClose(Socket);
 	break;
 
-    case SIGHUP:
-    case SIGINT:
     case SIGTERM:
-	error("Caught signal %d, terminating.", sig_no);
+	error("Caught SIGTERM, terminating.");
+	End_game();
+	break;
+    case SIGHUP:
+	error("Caught SIGHUP, terminating.");
+	End_game();
+	break;
+    case SIGINT:
+	error("Caught SIGINT, terminating.");
 	End_game();
 	break;
 

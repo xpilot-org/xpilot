@@ -14,11 +14,16 @@
  *
  * This software is provided "as is" without any express or implied warranty.
  *
- * RCS:      $Id: socklib.c,v 1.2 1993/03/24 03:24:56 bjoerns Exp $
+ * RCS:      $Id: socklib.c,v 1.3 1993/04/14 16:50:41 bjoerns Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 1.2  1993/03/24 03:24:56  bjoerns
- * Log:      Patch by Bert, mainly casting to right type.
+ * Log:      Revision 1.3  1993/04/14 16:50:41  bjoerns
+ * Log:      Applied two patches from Bert, one was really big and fixed all known
+ * Log:      wrap-around problems, and added some timing and robot optimisations.
+ * Log:      Also fixed other small bugs.
  * Log:
+ * Revision 1.2  1993/03/24  03:24:56  bjoerns
+ * Patch by Bert, mainly casting to right type.
+ *
  * Revision 1.1  1993/03/09  14:33:25  kenrsc
  * Hopefully we won't have a corrupted CVS directory anymore.
  *
@@ -470,8 +475,7 @@ int	fd;
     timeout.tv_usec = sl_timeout_us;
     readfds = (1 << fd);
 
-    (void) select(fd + 1, (fd_set *)&readfds, (fd_set *)&writefds,
-	(fd_set *)&exceptfds, &timeout);
+    (void) select(fd + 1, &readfds, &writefds, &exceptfds, &timeout);
     
     if (readfds & (1 << fd))
 	return (1);
@@ -1164,3 +1168,28 @@ DgramLastport()
 {
     return (ntohs((int)sl_dgram_lastaddr.sin_port));
 } /* Dgram_Lastaddr */
+
+
+#if defined(__sun__)
+/*
+ * There seems to be a strange bug in inet_ntoa() on
+ * some Suns running a particular version of SunOS causing a
+ * segmentation violation.  This version of inet_ntoa() seems
+ * to be a workaround for it.
+ * Eventually we need to come up with something better.
+ */
+char *inet_ntoa (struct in_addr in)
+{
+	unsigned long addr = ntohl (in.s_addr);
+	static char ascii[16];
+
+	sprintf (ascii, "%d.%d.%d.%d",
+		addr >> 24 & 0xFF,
+		addr >> 16 & 0xFF,
+		addr >> 8 & 0xFF,
+		addr & 0xFF);
+
+	return ascii;
+}
+#endif
+

@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.19 1993/04/01 18:17:46 bjoerns Exp $
+/* $Id: play.c,v 1.20 1993/04/14 16:50:02 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.19 1993/04/01 18:17:46 bjoerns Exp $";
+    "@(#)$Id: play.c,v 1.20 1993/04/14 16:50:02 bjoerns Exp $";
 #endif
 
 
@@ -156,8 +156,8 @@ void Obj_repel(object *obj1, object *obj2, int repel_dist)
     float xd, yd, force, dm;
     int obj_theta;
  
-    xd = obj2->pos.x - obj1->pos.x;
-    yd = obj2->pos.y - obj1->pos.y;
+    xd = WRAP_DX(obj2->pos.x - obj1->pos.x);
+    yd = WRAP_DY(obj2->pos.y - obj1->pos.y);
     force = (repel_dist - LENGTH(xd, yd));
  
     if (force <= 0)
@@ -785,7 +785,7 @@ void do_ecm(player *pl)
 	shot = Obj[i];
 
 	if (shot->type == OBJ_SMART_SHOT &&
-	    LENGTH(pl->pos.x - shot->pos.x,
+	    Wrap_length(pl->pos.x - shot->pos.x,
 		   pl->pos.y - shot->pos.y) <= ECM_DISTANCE * ECM_MIS_FACT) {
 
 	    SET_BIT(shot->status, CONFUSED);
@@ -804,7 +804,8 @@ void do_ecm(player *pl)
 	p = Players[i];
 
 	if (p != pl && BIT(p->status, PLAYING) &&
-	    LENGTH(pl->pos.x-p->pos.x, pl->pos.y-p->pos.y) <= ECM_DISTANCE) {
+	    Wrap_length(pl->pos.x - p->pos.x,
+			pl->pos.y - p->pos.y) <= ECM_DISTANCE) {
 
 	    int c = rand() % ECM_DAMAGE_COUNT;
 	    p->forceVisible += c;
@@ -838,8 +839,8 @@ void Move_ball(int ind)
     player		*pl = Players[ GetInd[ball->id] ];
     vector		F;
     const float	k = 10.0, l0 = BALL_STRING_LENGTH, a = 0.01,
-    			l = LENGTH(pl->pos.x - ball->pos.x, 
-				   pl->pos.y - ball->pos.y),
+    			l = Wrap_length(pl->pos.x - ball->pos.x, 
+				        pl->pos.y - ball->pos.y),
     			c = k * (1.0 - l0 / l)
 			    - a * ABS(ball->length - l) * (ball->length - l);
 
@@ -882,7 +883,7 @@ void Move_smart_shot(int ind)
         if (shot->info >= 0) {
             /* Get player and set min to distance */
             pl = Players[ GetInd[shot->info] ];
-            min = LENGTH(pl->pos.x - shot->pos.x,pl->pos.y - shot->pos.y);
+            min = Wrap_length(pl->pos.x-shot->pos.x, pl->pos.y-shot->pos.y);
         } else {
 	    /* No player. Number of moves so that new target is searched */
             pl = 0;
@@ -918,7 +919,8 @@ void Move_smart_shot(int ind)
                     if (!BIT(p->status, THRUSTING))
                         continue;
 
-                    l = LENGTH(p->pos.x - shot->pos.x, p->pos.y - shot->pos.y);
+                    l = Wrap_length(p->pos.x - shot->pos.x,
+				    p->pos.y - shot->pos.y);
                     /*
 		     * After burners can be detected easier;
 		     * so scale the length:
@@ -969,13 +971,13 @@ void Move_smart_shot(int ind)
     /*
      * Use a little look ahead to fly more exact
      */
-    min = LENGTH(pl->pos.x - shot->pos.x, pl->pos.y - shot->pos.y)
+    min = Wrap_length(pl->pos.x - shot->pos.x, pl->pos.y - shot->pos.y)
 	/ LENGTH(shot->vel.x,shot->vel.y);
     x_dif += pl->vel.x * min;
     y_dif += pl->vel.y * min;
 
-    theta = findDir(pl->pos.x + x_dif - (shot->pos.x),
-		    pl->pos.y + y_dif - (shot->pos.y));
+    theta = Wrap_findDir(pl->pos.x + x_dif - shot->pos.x,
+		         pl->pos.y + y_dif - shot->pos.y);
 
     {
 	float x, y, vx, vy;
@@ -992,9 +994,17 @@ void Move_smart_shot(int ind)
 	x = shot->pos.x; y = shot->pos.y;
 	foundw = 0;
 
-	for(i=SMART_SHOT_LOOK_AH;
-	    xi = (x+=vx)/BLOCK_SZ, yi = (y+=vy)/BLOCK_SZ,
-	    xi>=0 && xi<World.x && yi>=0 && yi<World.y && i--;)
+	for (i = SMART_SHOT_LOOK_AH; i > 0; i--) {
+	    xi = (x += vx) / BLOCK_SZ;
+	    yi = (y += vy) / BLOCK_SZ;
+	    if (BIT(World.rules->mode, WRAP_PLAY)) {
+		if (xi < 0) xi += World.x;
+		else if (xi >= World.x) xi -= World.x;
+		if (yi < 0) yi += World.y;
+		else if (yi >= World.y) yi -= World.y;
+	    }
+	    if (xi < 0 || xi >= World.x || yi < 0 || yi >= World.y)
+		break;
 
 	    switch(World.block[xi][yi]) {
 	    case FUEL:
@@ -1005,7 +1015,7 @@ void Move_smart_shot(int ind)
 	    case REC_LD:
 	    case REC_RD:
 	    case CANNON:
-		if(LENGTH(pl->pos.x - shot->pos.x, pl->pos.y - shot->pos.y)
+		if(Wrap_length(pl->pos.x-shot->pos.x, pl->pos.y-shot->pos.y)
 		   > (SMART_SHOT_LOOK_AH-i) * (BLOCK_SZ/BLOCK_PARTS)) {
 
 		    if(shot->velocity>SMART_SHOT_MIN_SPEED)
@@ -1014,6 +1024,7 @@ void Move_smart_shot(int ind)
 		foundw = 1;
 		goto found_wall;
 	    }
+	}
     found_wall:
 
 	i = ((int)(shot->dir * 8 / RES)&7) + 8;
@@ -1059,13 +1070,13 @@ void Move_smart_shot(int ind)
 
 	if (angle >= 0) {
 	    i = angle&7;
-	    theta = findDir((yi + sur[i].dy) * BLOCK_SZ
+	    theta = Wrap_findDir((yi + sur[i].dy) * BLOCK_SZ
 			    - (shot->pos.y + 2 * shot->vel.y),
 			    (xi + sur[i].dx) * BLOCK_SZ
 			    - (shot->pos.x - 2 * shot->vel.x));
 #ifdef SHOT_EXTRA_SLOWDOWN
-	    if (!foundw && LENGTH(pl->pos.x-shot->pos.x, pl->pos.y-shot->pos.y)
-		> (SHOT_LOOK_AH-i) * BLOCK_SZ) {
+	    if (!foundw && Wrap_length(pl->pos.x-shot->pos.x,
+		    pl->pos.y-shot->pos.y) > (SHOT_LOOK_AH-i) * BLOCK_SZ) {
 		if (shot->velocity
 		    > (SMART_SHOT_MIN_SPEED + SMART_SHOT_MAX_SPEED)/2)
 		    shot->velocity -= SMART_SHOT_DECC+SMART_SHOT_ACC;
