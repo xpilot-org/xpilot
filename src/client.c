@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.15 1993/06/23 19:06:49 bjoerns Exp $
+/* $Id: client.c,v 3.16 1993/06/24 08:23:46 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -416,7 +416,7 @@ static int Map_init(void)
 	case 1:
 	    fuels[num_fuels].x = i / Setup->y;
 	    fuels[num_fuels].y = i % Setup->y;
-	    fuels[num_fuels].fuel = 0;
+	    fuels[num_fuels].fuel = MAX_STATION_FUEL;
 	    num_fuels++;
 	    break;
 	case 2:
