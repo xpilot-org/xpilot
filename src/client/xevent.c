@@ -1,4 +1,4 @@
-/* $Id: xevent.c,v 5.0 2001/04/07 20:00:58 dik Exp $
+/* $Id: xevent.c,v 5.1 2001/04/24 20:40:18 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -842,9 +842,9 @@ void xevent_pointer()
 }
 
 #ifndef _WINDOWS
-int xevent(int new_input)
+int x_event(int new_input)
 #else
-int xevent(XEvent event)
+int win_xevent(XEvent event)
 #endif
 {
     int			queued = 0;

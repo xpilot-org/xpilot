@@ -1,4 +1,4 @@
-/* $Id: default.c,v 5.3 2001/04/24 13:51:06 bertg Exp $
+/* $Id: default.c,v 5.4 2001/04/24 20:40:18 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -45,6 +45,7 @@
 #ifdef _WINDOWS
 # include "NT/winX.h"
 # include "NT/winXXPilot.h"
+# include "NT/winConfig.h"
 #endif
 
 #include "version.h"
@@ -64,20 +65,13 @@
 #include "portability.h"
 #include "talk.h"
 
-#ifdef _WINDOWS
-extern	char	**Argv;
-extern	int	Argc;
-#endif
 
 char default_version[] = VERSION;
 
-extern char *talk_fast_msgs[];	/* talk macros */
-char talk_fast_temp_buf[7];		/* can handle up to 999 fast msgs */
-char *talk_fast_temp_buf_big;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 5.3 2001/04/24 13:51:06 bertg Exp $";
+    "@(#)$Id: default.c,v 5.4 2001/04/24 20:40:18 bertg Exp $";
 #endif
 
 #define DISPLAY_ENV	"DISPLAY"
@@ -112,27 +106,14 @@ char			myClass[] = "XPilot";
 char  frameBuffer[MAX_CHARS]; /* frame buffer */
 #endif
 
-#ifdef _WINDOWS
-	const char*	winHelpFile;
-	#ifdef	_DEBUG
-	#define	WINDOWSDEBUGPATH(__x)						\
-		{												\
-			char* p = texturePath;						\
-			texturePath = malloc(strlen(p) + 13);		\
-			strcpy(texturePath, "..\\..\\..\\..\\");	\
-			strcat(texturePath, p);						\
-			free(p);									\
-		}
-	#else
-	#define	WINDOWSDEBUGPATH(__x)
-	#endif
-#else
-#define	WINDOWSDEBUGPATH(__x)
-#endif
 
-#if DEVELOPMENT
-static void Start_testing(char *testBuffer);
-#endif
+extern char *talk_fast_msgs[];	/* talk macros */
+char talk_fast_temp_buf[7];		/* can handle up to 999 fast msgs */
+char *talk_fast_temp_buf_big;
+
+
+static void Get_test_resources(XrmDatabase rDB);
+
 
 keys_t buttonDefs[MAX_POINTER_BUTTONS];
 
@@ -2161,28 +2142,12 @@ static void Usage(void)
     exit(1);
 }
 
-#ifdef _WINDOWS
-void	GetWindowsProfileString(const char* section, const char* key,
-								const char* def, char* result, int size)
-{
-	int		i;
-
-	for (i=0; i<3; i++)
-	{
-		GetPrivateProfileString("Settings", key, "", result, size, 
-			Get_xpilotini_file(i));
-		if (result[0] != '\0')
-			return;
-	}
-	strncpy(result, def, size);
-}
-#endif
 
 static int Find_resource(XrmDatabase db, const char *resource,
 			 char *result, unsigned size, int *index)
 {
-    int			i;
 #ifndef _WINDOWS
+    int			i;
     int			len;
     char		str_name[80],
 			str_class[80],
@@ -2221,33 +2186,7 @@ static int Find_resource(XrmDatabase db, const char *resource,
     return 0;
 
 #else	/* _WINDOWS */
-
-    unsigned		hash = String_hash(resource);
-
-    for (i = 0;;) {
-	if (!strcmp(resource, options[i].name)) {
-	    *index = i;
-	    break;
-	}
-	if (++i >= NELEM(options)) {
-	    errno = 0;
-	    error("BUG: Can't find option \"%s\"", resource);
-	    exit(1);
-	}
-    }
-    GetWindowsProfileString("Settings", resource, options[*index].fallback, result, size);
-
-#if 0
-    GetPrivateProfileString("Settings", resource, "", result, size, 
-			    Get_xpilotini_file(1));
-    if (result[0] == '\0') {
-	GetPrivateProfileString("Settings", resource, "", result, size, 
-				Get_xpilotini_file(2));
-	if (result[0] == '\0') {
-	    strncpy(result, options[*index].fallback, size);
-	}
-    }
-#endif
+    Config_get_resource(resource, result, options[*index].fallback, size);
 
     return 1;
 #endif
@@ -2303,23 +2242,18 @@ static void Get_float_resource(XrmDatabase db,
 			       const char *resource, DFLOAT *result)
 {
     int			index;
+    double		temp_result;
     char		resValue[MAX_CHARS];
 
+    temp_result = 0.0;
     Find_resource(db, resource, resValue, sizeof resValue, &index);
-#ifndef _WINDOWS
-    if (sscanf(resValue, "%f", result) <= 0) {
-#else
-    if (sscanf(resValue, "%lf", result) <= 0) {
-#endif
+    if (sscanf(resValue, "%lf", &temp_result) <= 0) {
 	errno = 0;
 	error("Bad value \"%s\" for option \"%s\", using default...",
 	      resValue, resource);
-#ifndef _WINDOWS
-	sscanf(options[index].fallback, "%f", result);
-#else
-	sscanf(options[index].fallback, "%lf", result);
-#endif
+	sscanf(options[index].fallback, "%lf", &temp_result);
     }
+    *result = (DFLOAT) temp_result;
 }
 
 
@@ -2345,6 +2279,49 @@ static void Get_bit_resource(XrmDatabase db, const char *resource,
     }
 }
 
+static void Get_shipshape_resource(XrmDatabase db, char **ship_shape)
+{
+    char		resValue[MAX(2*MSG_LEN, PATH_MAX + 1)];
+
+    Get_resource(db, "shipShape", resValue, sizeof resValue);
+    *ship_shape = xp_strdup(resValue);
+    if (*ship_shape && **ship_shape && !strchr(*ship_shape, '(' )) {
+	/* so it must be the name of shipshape defined in the shipshapefile. */
+	Get_resource(db, "shipShapeFile", resValue, sizeof resValue);
+	if (resValue[0] != '\0') {
+	    FILE *fp = fopen(resValue, "r");
+	    if (!fp) {
+		perror(resValue);
+	    } else {
+		char *ptr;
+		char *str;
+		char line[1024];
+		while (fgets(line, sizeof line, fp)) {
+		    if ((str = strstr(line, "(name:" )) != NULL
+			|| (str = strstr(line, "(NM:" )) != NULL) {
+			str = strchr(str, ':');
+			while (*++str == ' ');
+			if ((ptr = strchr(str, ')' )) != NULL) {
+			    *ptr = '\0';
+			}
+			if (!strcmp(str, *ship_shape)) {
+			    /* Gotcha */
+			    free(*ship_shape);
+			    if (ptr != NULL) {
+				*ptr = ')';
+			    }
+			    *ship_shape = xp_strdup(line);
+			    break;
+			}
+		    }
+		}
+		fclose(fp);
+	    }
+	}
+    }
+}
+
+
 #ifndef _WINDOWS
 void Get_xpilotrc_file(char *path, unsigned size)
 {
@@ -2367,75 +2344,10 @@ void Get_xpilotrc_file(char *path, unsigned size)
 	path[size - 1] = '\0';
     }
 }
-#else
-/* Get the name for XPilot.ini .  Hopefully, this will be the fully qualified
-path to where XPilot.exe started from.  Right now, we guess that is the location
-of the default help file.
-the parameter level is used to determine which ini file to use.  This allows us
-to cascade through a series of default ini files.
-level = -1 = free private memory.
-level =  0 = current directory, XPilot.host.ini  (currently returns defini)
-level =  1 = current directory, XPilot.ini
-level =  2 = Windows directory, XPilot.ini
-*/
-char* Get_xpilotini_file(int level)
-{
-	static	char*	xpini = NULL;
-	static	char*	winxpini = NULL;
-	static	char*	defini = "XPilot.ini";
-
-	char*	end;
-	int		size;
-
-	switch(level)
-	{
-	case 0:
-	case 1:
-		if (xpini)
-			return(xpini);
-		if (!winHelpFile)			/* do we have the help default to build from? */
-			return(defini);			/* no, return generic name (wherever that is) */
-
-		end = strrchr(winHelpFile, '\\');
-		if (!end)
-			return(defini);			/* no backslash? bail out */
-		size = (end-winHelpFile) + 13;
-		xpini = malloc(size+1);
-		memset(xpini, 0, size);
-		strncpy(xpini, winHelpFile, end-winHelpFile);
-		strcat(xpini, "\\");
-		strcat(xpini, defini);
-		return(xpini);
-	case 2:
-		if (winxpini)
-			return(winxpini);
-		size = GetWindowsDirectory(winxpini, 0);	/* returns size needed */
-		winxpini = malloc(size+15);
-		GetWindowsDirectory(winxpini, size+13);
-		if (winxpini[strlen(winxpini)] != '\\')
-			strcat(winxpini, "\\");
-		strcat(winxpini, defini);
-		return(winxpini);
-	case -1:
-		if (xpini)
-		{
-			free(xpini);
-			xpini = NULL;
-		}
-		if (winxpini)
-		{
-			free(winxpini);
-			winxpini = NULL;
-		}
-		return(NULL);
-	}
-	error("BUG: bad level in Get_xpilotini_file");
-	return(defini);
-}
 #endif
 
-#ifndef _WINDOWS
 
+#ifndef _WINDOWS
 static void Get_file_defaults(XrmDatabase *rDBptr)
 {
     int			len;
@@ -2659,9 +2571,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
 
     Get_string_resource(rDB, "geometry", resValue, sizeof resValue);
     geometry = xp_strdup(resValue);
-#else	/* _WINDOWS */
-    /* Windows needs to know about -serverIni first */
-#endif	/* _WINDOWS */
+#endif
 
     if ((talk_fast_temp_buf_big = (char *)malloc(TALK_FAST_MSG_SIZE)) != NULL) {
         for (i = 0; i < TALK_FAST_NR_OF_MSGS; ++i) {
@@ -2701,24 +2611,11 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     strncpy(realname, realName, sizeof(realname) - 1);
     strncpy(name, nickName, sizeof(name) - 1);
 
-#ifdef _WINDOWS
-    if (*name == '\0') {
-	/* Windows can have no default name */
-	strcpy(name, "NoName");
-    }
-    if (Argc > 2) {
-	/* oh, it's those fixed pos variables again! */
-	if (Argv[2] && !strncmp(Argv[2], "-team", 5)) {
-	    /* i've really got to fix that... */
-	    *my_team = Argv[2][6] & 0x0f;
-	}
-	else {
-	    Get_int_resource(rDB, "team", my_team);
-	}
-    }
-#else
     Get_int_resource(rDB, "team", my_team);
-#endif
+
+    IFWINDOWS( Config_get_name(name); )
+    IFWINDOWS( Config_get_team(my_team); )
+
     if (*my_team < 0 || *my_team > 9) {
 	*my_team = TEAM_NOT_SET;
     }
@@ -2734,42 +2631,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     Get_bool_resource(rDB, "refreshMotd", &i);
     refreshMotd = (i != 0) ? true : false;
 
-    Get_resource(rDB, "shipShape", resValue, sizeof resValue);
-    shipShape = xp_strdup(resValue);
-    if (shipShape && *shipShape && !strchr(shipShape, '(' )) {
-	/* so it must be the name of shipshape defined in the shipshapefile. */
-	Get_resource(rDB, "shipShapeFile", resValue, sizeof resValue);
-	if (resValue[0] != '\0') {
-	    FILE *fp = fopen(resValue, "r");
-	    if (!fp) {
-		perror(resValue);
-	    } else {
-		char line[1024];
-		while (fgets(line, sizeof line, fp)) {
-		    if ((str = strstr(line, "(name:" )) != NULL
-			|| (str = strstr(line, "(NM:" )) != NULL) {
-			str = strchr(str, ':');
-			while (*++str == ' ');
-			if ((ptr = strchr(str, ')' )) != NULL) {
-			    *ptr = '\0';
-			}
-			if (!strcmp(str, shipShape)) {
-			    /* Gotcha */
-			    free(shipShape);
-			    if (ptr != NULL) {
-				*ptr = ')';
-			    }
-			    shipShape = xp_strdup(line);
-			    break;
-			}
-		    }
-		}
-#ifndef _WINDOWS
-		fclose(fp);
-#endif
-	    }
-	}
-    }
+    Get_shipshape_resource(rDB, &shipShape);
     Validate_shape_str(shipShape);
 
     Get_float_resource(rDB, "power", &power);
@@ -2820,10 +2682,10 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     colorSwitch = (i != 0) ? true : false;
     Get_bool_resource(rDB, "multibuffer", &i);
     multibuffer = (i != 0) ? true : false;
-#ifndef _WINDOWS
-	/* Windows already derived maxColors in InitWinX */
-    Get_int_resource(rDB, "maxColors", &maxColors);
-#endif
+
+    /* Windows already derived maxColors in InitWinX */
+    IFNWINDOWS( Get_int_resource(rDB, "maxColors", &maxColors); )
+
     Get_string_resource(rDB, "black", color_names[0], sizeof(color_names[0]));
     Get_string_resource(rDB, "white", color_names[1], sizeof(color_names[1]));
     Get_string_resource(rDB, "blue", color_names[2], sizeof(color_names[2]));
@@ -2910,7 +2772,6 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     Record_init(resValue);
     Get_resource(rDB, "texturePath", resValue, sizeof resValue);
     texturePath = xp_strdup(resValue);
-	WINDOWSDEBUGPATH(texturePath);
     Get_resource(rDB, "wallTextureFile", resValue, sizeof resValue);
     wallTextureFile = xp_strdup(resValue);
     Get_resource(rDB, "decorTextureFile", resValue, sizeof resValue);
@@ -2921,15 +2782,9 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     Get_int_resource(rDB, "maxFPS", &maxFPS);
     oldMaxFPS = maxFPS;
 
-#ifdef _WINDOWS
-    /*
-     * Windows specific things
-     */
-    {
-	Get_int_resource(rDB, "radarDivisor", &RadarDivisor);
-	Get_bool_resource(rDB, "threadedDraw", &ThreadedDraw);
-    }
-#endif	
+    IFWINDOWS( Get_int_resource(rDB, "radarDivisor", &RadarDivisor); )
+    IFWINDOWS( Get_bool_resource(rDB, "threadedDraw", &ThreadedDraw); )
+
 #ifdef	WINDOWSCALING
     Get_float_resource(rDB, "scaleFactor", &scaleFactor);
     if (scaleFactor == 0.0) {
@@ -2942,6 +2797,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     }
     LIMIT(scaleFactor_s, MIN_SCALEFACTOR, MAX_SCALEFACTOR);
 #endif
+
 #ifdef SOUND
     Get_string_resource(rDB, "sounds", sounds, sizeof sounds);
     Get_int_resource(rDB, "maxVolume", &maxVolume);
@@ -2952,14 +2808,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     Get_string_resource(rDB, "frameBuffer", frameBuffer, sizeof frameBuffer);
 #endif
 
-#ifdef DEVELOPMENT
-    {
-	char testBuffer[256];
-	Get_string_resource(rDB, "test", testBuffer, sizeof testBuffer);
-	Start_testing(testBuffer);
-    }
-#endif
-
+    Get_test_resources(rDB);
 
     /*
      * Key bindings
@@ -3067,9 +2916,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
 
 void	defaultCleanup(void)
 {
-#ifdef _WINDOWS
-    Get_xpilotini_file(-1);
-#endif
+    IFWINDOWS( Get_xpilotini_file(-1); )
 
     if (keyDefs) {
 	free(keyDefs);
@@ -3127,9 +2974,12 @@ static void X_after(Display *display)
     }
 }
 
-static void Start_testing(char *testBuffer)
+static void Get_test_resources(XrmDatabase rDB)
 {
     char	*s;
+    char testBuffer[256];
+
+    Get_string_resource(rDB, "test", testBuffer, sizeof testBuffer);
 
     for (s = strtok(testBuffer, ":"); s != NULL; s = strtok(NULL, ":")) {
 	if (!strncasecmp(s, "xsync", 3)) {
@@ -3151,6 +3001,10 @@ static void Start_testing(char *testBuffer)
 	    exit(1);
 	}
     }
+}
+#else
+static void Get_test_resources(XrmDatabase rDB)
+{
 }
 #endif
 

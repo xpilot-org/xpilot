@@ -1,4 +1,4 @@
-/* $Id: client.h,v 5.0 2001/04/07 20:00:58 dik Exp $
+/* $Id: client.h,v 5.1 2001/04/24 20:40:18 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -347,9 +347,9 @@ void Set_auto_shield(int onoff);
 void Key_event(XEvent *event);
 #endif
 #ifndef _WINDOWS
-int xevent(int);
+int x_event(int);
 #else
-int xevent(XEvent event);
+int win_xevent(XEvent event);
 void MarkPlayersForRedraw(void);
 #endif
 

@@ -1,4 +1,4 @@
-/* $Id: client.c,v 5.0 2001/04/07 20:00:58 dik Exp $
+/* $Id: client.c,v 5.1 2001/04/24 20:40:18 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1158,9 +1158,10 @@ int Handle_score(int id, int score, int life, int mychar)
     other_t		*other;
 
     if ((other = Other_by_id(id)) == NULL) {
-	errno = 0;
 #ifndef _WINDOWS
-	error("Can't update score for non-existing player %d,%d,%d", id, score, life);
+	errno = 0;
+	error("Can't update score for non-existing player %d,%d,%d",
+	      id, score, life);
 #endif
 	return 0;
     }
@@ -1382,9 +1383,9 @@ void Client_score_table(void)
     }
 
     free(order);
-#ifdef _WINDOWS
-	MarkPlayersForRedraw();
-#endif
+
+    IFWINDOWS( MarkPlayersForRedraw(); )
+
     scoresChanged = 0;
 }
 
@@ -1531,33 +1532,25 @@ void Client_cleanup(void)
 
 int Client_fd(void)
 {
-#ifndef _WINDOWS
     return ConnectionNumber(dpy);
-#else
-    return 0;
-#endif
 }
 
 int Client_input(int new_input)
 {
 #ifndef _WINDOWS
-    return xevent(new_input);
+    return x_event(new_input);
 #else
     return 0;
 #endif
 }
 void Client_flush(void)
 {
-#ifndef _WINDOWS
     XFlush(dpy);
-#endif
 }
 
 void Client_sync(void)
 {
-#ifndef _WINDOWS
     XSync(dpy, False);
-#endif
 }
 
 int Client_wrap_mode(void)
