@@ -160,6 +160,15 @@ Guido submitted a new patch to let asteroids collide with many objects:
     do different amounts of damage to asteroid. Players and
     asteroids bounce elastically.
 
+New algorithms have been implemented in the XPilot server which speed up
+the handling of objects.  This will especially be noticable on servers
+with more players, or servers with lots of robots and objects.  These
+servers will see reduced CPU usage, which benefits network I/O processing.
+A client visible feature related to these improvements is that packets
+received will hardly ever be larger than one kilobyte.  What happens
+when a player is near a very large number of objects is that at most
+the 500 objects closest to the player are transmitted over the network.
+
 ===============================================================================
 
 This is a summary of changes of release 4.3.2 compared to release 4.3.1.
@@ -1323,6 +1332,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.17 2001/05/20 15:24:08 bertg Exp $
+==== $Id: ChangeLog,v 5.18 2001/05/22 20:19:51 bertg Exp $
 ===============================================================================
 
