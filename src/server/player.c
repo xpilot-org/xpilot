@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.10 2001/05/18 13:50:42 bertg Exp $
+/* $Id: player.c,v 5.11 2001/05/18 19:51:30 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -669,9 +669,7 @@ void Reset_all_players(void)
 	for (i = 0; i < World.NumTreasures; i++) {
 	    World.treasures[i].destroyed = 0;
 	    World.treasures[i].have = false;
-	    if (!World.treasures[i].empty) {
-		Make_treasure_ball(i);
-	    }
+	    Make_treasure_ball(i);
 	}
 
 	/* Reset the teams */
