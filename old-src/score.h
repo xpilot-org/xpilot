@@ -1,4 +1,4 @@
-/* $Id: score.h,v 1.2 1993/03/11 23:40:36 bjoerns Exp $
+/* $Id: score.h,v 1.3 1993/03/23 17:54:12 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -32,7 +32,6 @@
 
 #define CANNON_RATING	    	-500
 #define WALL_RATING	    	2000
-#define DUST_RATING             1000
 
 #define RATE_SIZE	    	20
 #define RATE_RANGE	    	1024

@@ -1,4 +1,4 @@
-/* $Id: draw.h,v 1.2 1993/03/11 23:40:23 bjoerns Exp $
+/* $Id: draw.h,v 1.3 1993/03/23 17:54:06 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -30,6 +30,7 @@
 #define SCROLL_LEN	    100
 
 #define TITLE_DELAY	    500
+#define	UPDATE_SCORE_DELAY  (FPS)
 
 #define CLOAK_FAILURE	    130
 

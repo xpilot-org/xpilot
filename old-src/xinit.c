@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 1.3 1993/03/11 23:40:42 bjoerns Exp $
+/* $Id: xinit.c,v 1.4 1993/03/23 17:54:18 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -26,7 +26,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 1.3 1993/03/11 23:40:42 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 1.4 1993/03/23 17:54:18 bjoerns Exp $";
 #endif
 
 /*
@@ -732,7 +732,7 @@ int FatalError(Display *disp)
 	longjmp(SavedEnv, 1);
 
     } else {
-	error("Fatal I/O error, but couldn't determine which player caused it");
+	error("Fatal I/O error. Couldn't determine which player caused it");
     }
     return (0);
 }
@@ -754,11 +754,11 @@ void Draw_score_table(void)
 	XClearWindow(pl->disp, pl->players);
 	
 	for(i=0; i<NumPlayers; i++)
-          if (pl->lblstr[0])
-              ShadowDrawString(ind, pl->disp, pl->players, pl->gcp,
+	    ShadowDrawString(ind, pl->disp, pl->players, pl->gcp,
                              1, 20+(20*i),
 			     Players[i]->lblstr,
                              pl->colors[WHITE].pixel,
 			     pl->colors[BLACK].pixel);
     }
 }
+

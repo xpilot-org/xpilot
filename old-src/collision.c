@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.9 1993/03/23 16:55:40 bjoerns Exp $
+/* $Id: collision.c,v 1.10 1993/03/23 17:54:03 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.9 1993/03/23 16:55:40 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 1.10 1993/03/23 17:54:03 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	( \
@@ -130,11 +130,9 @@ void Check_collision(void)
 	    || pl->pos.x >= World.x * BLOCK_SZ
 	    || pl->pos.y >= World.y * BLOCK_SZ) {
 	    SET_BIT(pl->status, KILLED);
-	    if (pl->robot_mode != RM_OBJECT) {
-		sprintf(msg, "%s left the known universe.", pl->name);
-		Set_message(msg);
-		SCORE(i, -Rate(WALL_RATING, pl->score));
-	    }
+	    sprintf(msg, "%s left the known universe.", pl->name);
+	    Set_message(msg);
+	    SCORE(i, -Rate(WALL_RATING, pl->score));
 	}
 
 	/* Player - player */
@@ -178,18 +176,15 @@ void Check_collision(void)
 			    }
 			}
 
-			if (pl->robot_mode == RM_OBJECT) {
-			    sc = Rate(Players[j]->score,
-				      Players[pl->robot_lock_id]->score);
-			    SCORE(pl->robot_lock_id, sc);
-			    SCORE(j, -sc);
-			}
-			if (Players[j]->robot_mode == RM_OBJECT) {
-			    sc = Rate(Players[Players[j]->robot_lock_id]->
-				      score, Players[j]->score);
-			    SCORE(Players[j]->robot_lock_id, sc);
-			    SCORE(pl->id, -sc);
-			}
+			sc = Rate(Players[j]->score,
+				  Players[pl->robot_lock_id]->score);
+			SCORE(pl->robot_lock_id, sc);
+			SCORE(j, -sc);
+
+			sc = Rate(Players[Players[j]->robot_lock_id]->score,
+				  Players[j]->score);
+			SCORE(Players[j]->robot_lock_id, sc);
+			SCORE(pl->id, -sc);
 
 			if (Players[j]->robot_mode != RM_NOT_ROBOT
 			    && BIT(Players[j]->status, KILLED)
@@ -247,7 +242,7 @@ void Check_collision(void)
 		    World.treasures[pl->treasure].id = -1;
 		    World.block
 			[World.treasures[pl->treasure].pos.x]
-			[World.treasures[pl->treasure].pos.y] = SPACE;
+			    [World.treasures[pl->treasure].pos.y] = SPACE;
 		    SET_BIT(pl->have, OBJ_BALL);
 		    Make_ball(i, 
 			      (World.treasures[pl->treasure].pos.x
@@ -322,86 +317,85 @@ void Check_collision(void)
 	    /*
 	     * Object collision.
 	     */
-            if (pl->robot_mode != RM_OBJECT)
-		switch (Obj[j]->type) {
-		case OBJ_WIDEANGLE_SHOT:
-		    pl->extra_shots++;
-		    break;
-		case OBJ_BALL_PACK:
-		    if (!BIT(pl->have, OBJ_BALL)) {
-			SET_BIT(pl->have, OBJ_BALL);
-			Make_ball(i, pl->pos.x, pl->pos.y-BALL_STRING_LENGTH);
-		    }
-		    break;
-		case OBJ_ECM:
-		    pl->ecms++;
-		    break;
-		case OBJ_SENSOR_PACK:
-		    pl->sensors++;
-		    pl->updateVisibility = 1;
-		    break;
-		case OBJ_AFTER_BURNER:
-		    SET_BIT(pl->have, OBJ_AFTER_BURNER);
-		    if (++pl->after_burners > MAX_AFTER_BURNER)
-			pl->after_burners = MAX_AFTER_BURNER;
-		    break;
-		case OBJ_REAR_SHOT:
-		    SET_BIT(pl->have, OBJ_REAR_SHOT);
-		    pl->rear_shots++;
-		    break;
-		case OBJ_SMART_SHOT_PACK:
-		    pl->missiles += 4;
-		    break;
-		case OBJ_CLOAKING_DEVICE:
-		    SET_BIT(pl->have, OBJ_CLOAKING_DEVICE);
-		    pl->cloaks++;
-		    pl->updateVisibility = 1;
-		    break;
-		case OBJ_ENERGY_PACK:
-		    Add_fuel(&(pl->fuel), ENERGY_PACK_FUEL);
-		    pl->fuel.count = FUEL_NOTIFY;
-		    break;
-		case OBJ_MINE_PACK:
-		    pl->mines += 1 + (rand()&1);
-		    break;
-		case OBJ_TANK: {
-                    int c = pl->fuel.current;
-
-                    if (pl->fuel.num_tanks < MAX_TANKS) {
-                        /*
-			 * Set a new, empty tank in the list.
-			 * update max-fuel
-			 */
-                        int no = ++(pl->fuel.num_tanks);
-
-		        SET_BIT(pl->have, OBJ_TANK);
-                        pl->fuel.current = no;
-                        pl->fuel.max += TANK_CAP(no);
-                        pl->fuel.tank[no] = 0;
-		        pl->emptymass += TANK_MASS;
-                    }
-                    Add_fuel(&(pl->fuel), TANK_FUEL(pl->fuel.current));
-	            pl->fuel.count = FUEL_NOTIFY;
-                    pl->fuel.current = c;
-		    break;
-                }
-		case OBJ_MINE:
-		    if (Obj[j]->id == -1)
-			sprintf(msg, "%s hit a %smine.",
-				pl->name, Obj[j]->status ? "moving " : "");
-		    else {
-			sprintf(msg, "%s hit mine %s by %s.", pl->name,
-				Obj[j]->status ? "thrown" : "dropped",
-				Players[killer=GetInd[Obj[j]->id]]->name);
-			sc = Rate(Players[killer]->score, pl->score) / 6;
-			SCORE(killer, sc);
-			SCORE(i, -sc);
-		    }
-		    Set_message(msg);
-		    break;
-		default:
-		    break;
+	    switch (Obj[j]->type) {
+	    case OBJ_WIDEANGLE_SHOT:
+		pl->extra_shots++;
+		break;
+	    case OBJ_BALL_PACK:
+		if (!BIT(pl->have, OBJ_BALL)) {
+		    SET_BIT(pl->have, OBJ_BALL);
+		    Make_ball(i, pl->pos.x, pl->pos.y-BALL_STRING_LENGTH);
 		}
+		break;
+	    case OBJ_ECM:
+		pl->ecms++;
+		break;
+	    case OBJ_SENSOR_PACK:
+		pl->sensors++;
+		pl->updateVisibility = 1;
+		break;
+	    case OBJ_AFTER_BURNER:
+		SET_BIT(pl->have, OBJ_AFTER_BURNER);
+		if (++pl->after_burners > MAX_AFTER_BURNER)
+		    pl->after_burners = MAX_AFTER_BURNER;
+		break;
+	    case OBJ_REAR_SHOT:
+		SET_BIT(pl->have, OBJ_REAR_SHOT);
+		pl->rear_shots++;
+		break;
+	    case OBJ_SMART_SHOT_PACK:
+		pl->missiles += 4;
+		break;
+	    case OBJ_CLOAKING_DEVICE:
+		SET_BIT(pl->have, OBJ_CLOAKING_DEVICE);
+		pl->cloaks++;
+		pl->updateVisibility = 1;
+		break;
+	    case OBJ_ENERGY_PACK:
+		Add_fuel(&(pl->fuel), ENERGY_PACK_FUEL);
+		pl->fuel.count = FUEL_NOTIFY;
+		break;
+	    case OBJ_MINE_PACK:
+		pl->mines += 1 + (rand()&1);
+		break;
+	    case OBJ_TANK: {
+		int c = pl->fuel.current;
+
+		if (pl->fuel.num_tanks < MAX_TANKS) {
+		    /*
+		     * Set a new, empty tank in the list.
+		     * update max-fuel
+		     */
+		    int no = ++(pl->fuel.num_tanks);
+
+		    SET_BIT(pl->have, OBJ_TANK);
+		    pl->fuel.current = no;
+		    pl->fuel.max += TANK_CAP(no);
+		    pl->fuel.tank[no] = 0;
+		    pl->emptymass += TANK_MASS;
+		}
+		Add_fuel(&(pl->fuel), TANK_FUEL(pl->fuel.current));
+		pl->fuel.count = FUEL_NOTIFY;
+		pl->fuel.current = c;
+		break;
+	    }
+	    case OBJ_MINE:
+		if (Obj[j]->id == -1)
+		    sprintf(msg, "%s hit a %smine.",
+			    pl->name, Obj[j]->status ? "moving " : "");
+		else {
+		    sprintf(msg, "%s hit mine %s by %s.", pl->name,
+			    Obj[j]->status ? "thrown" : "dropped",
+			    Players[killer=GetInd[Obj[j]->id]]->name);
+		    sc = Rate(Players[killer]->score, pl->score) / 6;
+		    SCORE(killer, sc);
+		    SCORE(i, -sc);
+		}
+		Set_message(msg);
+		break;
+	    default:
+		break;
+	    }
 
 	    if (!BIT(Obj[j]->type, KILLING_SHOTS))
 		continue;
@@ -419,13 +413,9 @@ void Check_collision(void)
 		    if (!type) type = "smart shot";
 
 		    if (Obj[j]->id == -1)
-			sprintf(msg, "%s%s ate a %s.", pl->name,
-				pl->robot_mode == RM_OBJECT ? "'s tank" : "",
-				type);
+			sprintf(msg, "%s ate a %s.", pl->name, type);
 		    else
-			sprintf(msg, "%s%s ate a %s from %s.", pl->name,
-				pl->robot_mode == RM_OBJECT ? "'s tank" : "",
-				type,
+			sprintf(msg, "%s ate a %s from %s.", pl->name, type,
 				Players[ killer=GetInd[Obj[j]->id] ]->name);
 
 		    Add_fuel(&(pl->fuel), ED_SMART_SHOT_HIT);
@@ -456,41 +446,39 @@ void Check_collision(void)
 			    Players[killer=Obj[j]->id == -1
 				    ? i :GetInd[Obj[j]->id]]->name);
 		    SET_BIT(pl->status, KILLED);
-		    if (pl->robot_mode != RM_OBJECT) {
-			if (killer == i) {
-			    strcat(msg, " How strange!");
-			    SCORE(i, PTS_PR_PL_SHOT);
-			} else {
-			    sc = Rate(Players[killer]->score, pl->score);
-			    SCORE(killer, sc);
-			    SCORE(i, -sc);
-			}
-			Set_message(msg);
+
+		    if (killer == i) {
+			strcat(msg, " How strange!");
+			SCORE(i, PTS_PR_PL_SHOT);
+		    } else {
+			sc = Rate(Players[killer]->score, pl->score);
+			SCORE(killer, sc);
+			SCORE(i, -sc);
+		    }
+		    Set_message(msg);
  
-			if (pl->robot_mode != RM_NOT_ROBOT
-			    && killer != i
-			    && rand()%100 < Players[killer]->score-pl->score) {
+		    if (pl->robot_mode != RM_NOT_ROBOT
+			&& killer != i
+			&& rand()%100 < Players[killer]->score-pl->score) {
 			    /* Give fuel for offensive */
-			    pl->fuel.sum = MAX_PLAYER_FUEL;
+			pl->fuel.sum = MAX_PLAYER_FUEL;
  
-			    if (pl->robot_lock != LOCK_PLAYER
-				|| pl->robot_lock_id != Players[killer]->id) {
-				sprintf(msg, "%s declares war on %s.",
-					pl->name, Players[killer]->name);
-				pl->robot_lock_id = Players[killer]->id;
-				pl->robot_lock = LOCK_PLAYER;
-				Set_message(msg);
-			    }
+			if (pl->robot_lock != LOCK_PLAYER
+			    || pl->robot_lock_id != Players[killer]->id) {
+			    sprintf(msg, "%s declares war on %s.",
+				    pl->name, Players[killer]->name);
+			    pl->robot_lock_id = Players[killer]->id;
+			    pl->robot_lock = LOCK_PLAYER;
+			    Set_message(msg);
 			}
 		    }
 		    break;
 		case OBJ_CANNON_SHOT:
 		    SET_BIT(pl->status, KILLED);
-		    if (pl->robot_mode != RM_OBJECT) {
-			sprintf(msg, "%s was hit by cannonfire.", pl->name);
-			Set_message(msg);
-			SCORE(i, -Rate(CANNON_RATING, pl->score)/4);
-		    }
+
+		    sprintf(msg, "%s was hit by cannonfire.", pl->name);
+		    Set_message(msg);
+		    SCORE(i, -Rate(CANNON_RATING, pl->score)/4);
 		    break;
 		default:
 		    break;
@@ -507,10 +495,8 @@ void Check_collision(void)
 		y = (int)((pl->pos.y + ships[pl->dir].pts[j].y) / BLOCK_SZ);
 		if (x < 0 || x >= World.x || y < 0 || y >= World.y) {
 #ifdef FOO
-		    if (pl->robot_mode != RM_OBJECT) {
-			sprintf(msg, "%s left the known universe.", pl->name);
-			Set_message(msg);
-		    }
+		    sprintf(msg, "%s left the known universe.", pl->name);
+		    Set_message(msg);
 		    SET_BIT(pl->status, KILLED);
 		    SCORE(i, -Rate (WALL_RATING, pl->score));
 #endif
@@ -528,9 +514,7 @@ void Check_collision(void)
 		    case FILLED_NO_DRAW:
 			if (!Landing(i, j, 0)) {
 			    SET_BIT(pl->status, KILLED);
-			    if (pl->robot_mode != RM_OBJECT) {
-				SCORE(i, -Rate(WALL_RATING, pl->score));
-			    }
+			    SCORE(i, -Rate(WALL_RATING, pl->score));
 			}
 			break;
 		    case TREASURE:
@@ -542,13 +526,11 @@ void Check_collision(void)
 				    && World.treasures[t].pos.x == x
 				    && World.treasures[t].pos.y == y) {
 				    SET_BIT(pl->status, KILLED);
-				    if (pl->robot_mode != RM_OBJECT) {
-					sprintf(msg,
-						"%s crashed with a treasure.",
-						pl->name);
-					Set_message(msg);
-					SCORE(i, -Rate(WALL_RATING,pl->score));
-				    }
+				    sprintf(msg,
+					    "%s crashed with a treasure.",
+					    pl->name);
+				    Set_message(msg);
+				    SCORE(i, -Rate(WALL_RATING,pl->score));
 				}
 			    }
 			}
@@ -562,9 +544,7 @@ void Check_collision(void)
 				% BLOCK_SZ)) {
 			    if (!Landing(i, j, 7*RES/8)) {
 				SET_BIT(pl->status, KILLED);
-				if (pl->robot_mode != RM_OBJECT) {
-				    SCORE(i, -Rate(WALL_RATING, pl->score));
-				}
+				SCORE(i, -Rate(WALL_RATING, pl->score));
 			    }
 			}
 			break;
@@ -576,9 +556,7 @@ void Check_collision(void)
 					   % BLOCK_SZ)) {
 			    if (!Landing(i, j, 5*RES/8)) {
 				SET_BIT(pl->status, KILLED);
-				if (pl->robot_mode != RM_OBJECT) {
-				    SCORE(i, -Rate(WALL_RATING, pl->score));
-				}
+				SCORE(i, -Rate(WALL_RATING, pl->score));
 			    }
 			}
 			break;
@@ -590,9 +568,7 @@ void Check_collision(void)
 					   % BLOCK_SZ)) {
 			    if (!Landing(i, j, RES/8)) {
 				SET_BIT(pl->status, KILLED);
-				if (pl->robot_mode != RM_OBJECT) {
-				    SCORE(i, -Rate(WALL_RATING, pl->score));
-				}
+				SCORE(i, -Rate(WALL_RATING, pl->score));
 			    }
 			}
 			break;
@@ -604,9 +580,7 @@ void Check_collision(void)
 				% BLOCK_SZ)) {
 			    if (!Landing(i, j, 3*RES/8)) {
 				SET_BIT(pl->status, KILLED);
-				if (pl->robot_mode != RM_OBJECT) {
-				    SCORE(i, -Rate(WALL_RATING, pl->score));
-				}
+				SCORE(i, -Rate(WALL_RATING, pl->score));
 			    }
 			}
 			break;
@@ -632,12 +606,11 @@ void Check_collision(void)
 				&& xd%BLOCK_SZ > 2*BLOCK_SZ/3)) {
 
 			    SET_BIT(pl->status, KILLED);
-			    if (pl->robot_mode != RM_OBJECT) {
-				sprintf(msg, "%s crashed with a cannon.",
-					pl->name);
-				SCORE(i, -Rate(WALL_RATING, pl->score));
-				Set_message(msg);
-			    }
+			    sprintf(msg, "%s crashed with a cannon.",
+				    pl->name);
+			    SCORE(i, -Rate(WALL_RATING, pl->score));
+			    Set_message(msg);
+
 			    World.cannon[t].dead_time = CANNON_DEAD_TIME;
 			    World.block
 				[World.cannon[t].pos.x]
@@ -950,20 +923,15 @@ static bool Landing(int ind, int point, int blockdir)
 
     /* Head first? */
     if (point == 0) {
-	if (pl->robot_mode != RM_OBJECT) {
-	    sprintf(msg, "%s smashed head first into a wall.",
-		    Players[ind]->name);
-	    Set_message(msg);
-	}
+	sprintf(msg, "%s smashed head first into a wall.", Players[ind]->name);
+	Set_message(msg);
 	return False;
     }
     
     /* Way too fast? */
     if (LENGTH(pl->vel.y, pl->vel.x) > 12.0) {
-	if (pl->robot_mode != RM_OBJECT) {
-	    sprintf(msg, "%s smashed into a wall.", Players[ind]->name);
-	    Set_message(msg);
-	}
+	sprintf(msg, "%s smashed into a wall.", Players[ind]->name);
+	Set_message(msg);
 	return False;
     }
     
@@ -974,20 +942,17 @@ static bool Landing(int ind, int point, int blockdir)
     diagonal = (landdir % (RES/4) != 0);
  
     if (diagonal && blockdir != landdir) { /* Wrong angle? */
-	if (pl->robot_mode != RM_OBJECT) {
-	    sprintf(msg, "%s crashed into a wall.", Players[ind]->name);
-            Set_message(msg);
-        }
+	sprintf(msg, "%s crashed into a wall.", Players[ind]->name);
+	Set_message(msg);
         return False;
     }
 
     /* Wrong angle? */
     if (!diagonal && blockdir != 0
 	&& (landdir+(RES-blockdir)+RES/4) % RES <= RES/2) {
-	if (pl->robot_mode != RM_OBJECT) {
-	    sprintf(msg, "%s crashed into a wall.", Players[ind]->name);
-            Set_message(msg);
-        }
+
+	sprintf(msg, "%s crashed into a wall.", Players[ind]->name);
+	Set_message(msg);
         return False;
     }
 
@@ -1004,10 +969,8 @@ static bool Landing(int ind, int point, int blockdir)
 	depth = (depth+1)/2;
 
     if (depth > 20) {
-	if (pl->robot_mode != RM_OBJECT) {
-	    sprintf(msg, "%s crashed into a wall.", Players[ind]->name);
-	    Set_message(msg);
-	}
+	sprintf(msg, "%s crashed into a wall.", Players[ind]->name);
+	Set_message(msg);
 	return False;
     }
 

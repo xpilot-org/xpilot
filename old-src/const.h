@@ -1,4 +1,4 @@
-/* $Id: const.h,v 1.2 1993/03/09 21:51:07 bjoerns Exp $
+/* $Id: const.h,v 1.3 1993/03/23 17:54:05 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -66,7 +66,7 @@
 
 #define CANNON_DEAD_TIME	900
 
-#define	RECOVERY_DELAY		64
+#define	RECOVERY_DELAY		(FPS*3)
 
 #define MAX_ID			4096		    /* Should suffice :) */
 #define MAX_PSEUDO_PLAYERS      16
@@ -171,24 +171,8 @@
 #define HEAT_WIDE_TIMEOUT       (8*FPS)
 #define HEAT_WIDE_ERROR         16
 
-#define LG2_DUST_CHANCE         6
-#define DUST_CHANCE             ((1<<(LG2_DUST_CHANCE))-1)
-#define DUST_BASE               3
-#define DUST_ADD                4
-#define DUST_SPEED_FACT         1
-#define DUST_LIFE_FACT          (FPS*32)
-#define DUST_EXPLODE_LIMIT      5
-#define DUST_MASS_FACT          0.3
-#define DUST_SPEED		(SPEED_LIMIT/(3*FPS))
-#define DUST_GRAV_FACT		(-12)
-
 #define WALL_RETURN_TIME        32
 #define WARN_TIME               2
-#define W_DUST_CHANCE           1         /* (2^n-1) */
-#define W_DUST_ADD              2
-#define W_DUST_BASE             2
-#define W_DUST_SPEED_FACT       4
-#define W_DUST_LIFE_FACT        (FPS)
 
 #define BALL_STRING_LENGTH	120
 

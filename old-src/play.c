@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.7 1993/03/23 16:55:46 bjoerns Exp $
+/* $Id: play.c,v 1.8 1993/03/23 17:54:08 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.7 1993/03/23 16:55:46 bjoerns Exp $";
+    "@(#)$Id: play.c,v 1.8 1993/03/23 17:54:08 bjoerns Exp $";
 #endif
 
 
@@ -249,9 +249,9 @@ void Place_item(int type, player *pl)
         } while (World.block[x][y] != SPACE);
     }
     if (grav) {
-        vx = (DUST_SPEED * ((rand()&7)-3))/4;
-        vy = (DUST_SPEED * ((rand()&7)-3))/4;
-	vy += Gravity * DUST_GRAV_FACT;
+        vx = ((rand()&7)-3)/4;
+        vy = ((rand()&7)-3)/4;
+	vy -= Gravity * 12;
         if (pl) {
             vx += pl->vel.x;
             vy += pl->vel.y;
@@ -262,8 +262,8 @@ void Place_item(int type, player *pl)
     item->info = type;
     item->status = grav;
     item->id = -1;
-    item->pos.x = x*BLOCK_SZ+BLOCK_SZ/2;
-    item->pos.y = y*BLOCK_SZ+BLOCK_SZ/2;
+    item->pos.x = x * BLOCK_SZ + BLOCK_SZ/2;
+    item->pos.y = y * BLOCK_SZ + BLOCK_SZ/2;
     item->prevpos = item->pos;
     item->placed = 1;
     item->vel.x = vx;
@@ -271,7 +271,7 @@ void Place_item(int type, player *pl)
     item->acc.x =
     item->acc.y = 0.0;
     item->mass = 10.0;
-    item->life = 1500+(rand()&511);
+    item->life = 1500 + (rand()&511);
 
     switch (type) {
     case ITEM_SMART_SHOT_PACK:
@@ -319,30 +319,30 @@ void Throw_items(player *pl)
     int i;
 
     if (!ThrowItemOnKillRand) return;
-    for (i=pl->extra_shots;i;i--)
+    for (i=pl->extra_shots; i; i--)
         if ((rand()&127) < ThrowItemOnKillRand)
-            Place_item(ITEM_WIDEANGLE_SHOT,pl);
-    for (i=pl->ecms;i;i--)
+            Place_item(ITEM_WIDEANGLE_SHOT, pl);
+    for (i=pl->ecms; i; i--)
         if ((rand()&127) < ThrowItemOnKillRand)
-            Place_item(ITEM_ECM,pl);
-    for (i=pl->sensors;i;i--)
+            Place_item(ITEM_ECM, pl);
+    for (i=pl->sensors; i; i--)
         if ((rand()&127) < ThrowItemOnKillRand)
-            Place_item(ITEM_SENSOR_PACK,pl);
-    for (i=pl->after_burners;i;i--)
+            Place_item(ITEM_SENSOR_PACK, pl);
+    for (i=pl->after_burners; i; i--)
         if ((rand()&127) < ThrowItemOnKillRand)
-            Place_item(ITEM_AFTER_BURNER,pl);
-    for (i=pl->rear_shots;i;i--)
+            Place_item(ITEM_AFTER_BURNER, pl);
+    for (i=pl->rear_shots; i; i--)
         if ((rand()&127) < ThrowItemOnKillRand)
-            Place_item(ITEM_REAR_SHOT,pl);
-    for (i=pl->missiles;i>0;i-=4)
+            Place_item(ITEM_REAR_SHOT, pl);
+    for (i=pl->missiles; i>0; i-=4)
         if ((rand()&127) < ThrowItemOnKillRand)
-            Place_item(ITEM_SMART_SHOT_PACK,pl);
-    for (i=pl->cloaks;i;i--)
+            Place_item(ITEM_SMART_SHOT_PACK, pl);
+    for (i=pl->cloaks; i; i--)
         if ((rand()&127) < ThrowItemOnKillRand)
-            Place_item(ITEM_CLOAKING_DEVICE,pl);
-    for (i=pl->mines;i>0;i-=2)
+            Place_item(ITEM_CLOAKING_DEVICE, pl);
+    for (i=pl->mines; i>0; i-=2)
         if ((rand()&127) < ThrowItemOnKillRand)
-            Place_item(ITEM_MINE_PACK,pl);
+            Place_item(ITEM_MINE_PACK, pl);
 }
 
 
@@ -391,8 +391,8 @@ void Place_moving_mine(int ind, double vx, double vy)
     mine->prevpos = mine->pos;
     mine->placed = 1;
     mine->acc.x = mine->acc.y = 0.0;
-    mine->vel.x = vx*MINE_SPEED_FACT;
-    mine->vel.y = vy*MINE_SPEED_FACT;
+    mine->vel.x = vx * MINE_SPEED_FACT;
+    mine->vel.y = vy * MINE_SPEED_FACT;
     mine->mass = MINE_MASS;
     mine->life = MINE_LIFETIME;
 }
@@ -1187,18 +1187,20 @@ void Tank_handle_detach(player *pl)
 
     Update_tanks(&(pl->fuel));
     /* Fork the current player */
-    dummy                = Players[NumPlayers];
-    *dummy               = *pl;
+    dummy               = Players[NumPlayers];
+    *dummy              = *pl;
     strcat(dummy->name, "'s tank");
-    dummy->robot_mode    = RM_OBJECT;
-    dummy->mychar        = 'T';
-    dummy->disp_type     = DT_NONE;
+    dummy->robot_mode   = RM_OBJECT;
+    dummy->mychar       = 'T';
+    dummy->disp_type    = DT_NONE;
+    dummy->score	-= 500;		/* It'll hurt to be hit by this */
+    updateScores	= True;
 
     /* Fuel is the one from choosen tank */
-    dummy->fuel.sum      =
-    dummy->fuel.tank[0]  = dummy->fuel.tank[ct];
-    dummy->fuel.max      = TANK_CAP(ct);
-    dummy->fuel.current  = 0;
+    dummy->fuel.sum     =
+    dummy->fuel.tank[0] = dummy->fuel.tank[ct];
+    dummy->fuel.max     = TANK_CAP(ct);
+    dummy->fuel.current = 0;
     dummy->fuel.num_tanks = 0;
     
     /* No after burner */

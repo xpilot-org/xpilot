@@ -1,9 +1,17 @@
+/* $Id: timer.c,v 1.3 1993/03/23 17:54:14 bjoerns Exp $
+ *
+ *	This file is part of the XPilot project.
+ *	Copylefts are explained in the LICENSE file.
+ *
+ *	Thanks to Bert Gijsbers for this piece of code.
+ */
+
 #include <sys/time.h>
 #include <signal.h>
-#include <setjmp.h>
 
 extern int  framesPerSecond;
 int         error(const char *, ...);
+
 
 #undef BUSYLOOP
 #ifdef BUSYLOOP
@@ -36,54 +44,79 @@ void Loop_delay(void)
 }
 #else
 
-
-static sigjmp_buf	timer_sigjmp_buf;
-static volatile int	timer_wanted;
-
+static volatile long   timer_count,	/* SIGALRMs that have occurred */
+                       timers_used;	/* SIGALRMs that have been used */
 
 /*
- * Block or unblock a signal.
+ * Catch the SIGALRM signal.
+ * If any system calls other than pause(2) would get interrupted because
+ * of the SIGALRM signal occuring, than that would be an undesirable
+ * side effect or bug.  Be aware of the possibility.
+ * E.g., select(2) will be interrupted (X event polling uses select(2)).
+ * If this happens to be a problem, two functions are provided to
+ * temporarily block and unblock the timer interrupt.
+ * Note that this is still experimental.  It is unclear to me if setitimer(2)
+ * is accurate enough.  If not than this whole idea may be thrown away or
+ * we have to come up with something better.  How about using gettimeofday(2)
+ * to measure if any timer-interrupts are missed and adjusting `timer_count'
+ * accordingly?  If the SIGALRM handler should return very fast
+ * in order to reduce the chance of missing signals.
  */
-static void sig_ok(int signo, int ok)
+static void catch_timer(int signum)
+{
+    timer_count++;
+}
+
+/*
+ * Block or unblock a single signal.
+ */
+static void sig_ok(int signum, int flag)
 {
     sigset_t    sigset;
 
     sigemptyset(&sigset);
-    sigaddset(&sigset, signo);
-    if (sigprocmask((ok) ? SIG_UNBLOCK : SIG_BLOCK, &sigset, NULL) == -1) {
-	error("sigprocmask(%d,%d)", signo, ok);
+    sigaddset(&sigset, signum);
+    if (sigprocmask((flag) ? SIG_UNBLOCK : SIG_BLOCK, &sigset, NULL) == -1) {
+	error("sigprocmask(%d,%d)", signum, flag);
 	exit(1);
     }
 }
 
 /*
- * Catch the SIGALRM signal.
+ * Prevent the real-time timer from interrupting system calls.
+ * Globally accessible.
  */
-static void catch_timer(int signo)
+void block_timer()
 {
-    if (timer_wanted) {
-	timer_wanted = 0;
-	siglongjmp(timer_sigjmp_buf, 1);
-    }
+    sig_ok(SIGALRM, 0);
 }
 
-static void setup_delay_timer(void)
+/*
+ * Unblock the real-time timer.
+ * Globally accessible.
+ */
+void allow_timer()
 {
-    long        delay_sec,
-                delay_usec;
+    sig_ok(SIGALRM, 1);
+}
+
+/*
+ * Setup the handling of the SIGALRM signal
+ * and setup the real-time interval timer.
+ */
+static void setup_timer(void)
+{
     struct itimerval itv;
     struct sigaction act;
 
-    if (framesPerSecond <= 0) {
-	error("illegal framesPerSecond value %d", framesPerSecond);
-	exit(1);
-    }
-    delay_sec = 0;
-    delay_usec = 1000000 / framesPerSecond;
-    itv.it_interval.tv_sec = delay_sec;
-    itv.it_interval.tv_usec = delay_usec;
-    itv.it_value = itv.it_interval;
-    sig_ok(SIGALRM, 0);
+    /*
+     * Prevent SIGALRMs from disturbing the initialisation.
+     */
+    block_timer();
+
+    /*
+     * Install a signal handler for the alarm signal.
+     */
     act.sa_handler = catch_timer;
     act.sa_flags = 0;
     sigemptyset(&act.sa_mask);
@@ -92,28 +125,61 @@ static void setup_delay_timer(void)
 	error("sigaction SIGALRM");
 	exit(1);
     }
+
+    /*
+     * Install a real-time timer with a frequency of `framesPerSecond'.
+     */
+    if (framesPerSecond <= 0) {
+	error("illegal framesPerSecond value %d", framesPerSecond);
+	exit(1);
+    }
+    itv.it_interval.tv_sec = 0;
+    itv.it_interval.tv_usec = 1000000 / framesPerSecond;
+    itv.it_value = itv.it_interval;
     if (setitimer(ITIMER_REAL, &itv, NULL) == -1) {
 	error("setitimer");
 	exit(1);
     }
+
+    /*
+     * Prevent possible underflow later on.
+     */
+    timer_count = timers_used = framesPerSecond;
+
+    /*
+     * Allow the real-time timer to generate SIGALRM signals.
+     */
+    allow_timer();
 }
 
-
+/*
+ * Let the caller be run in a frequency of `framesPerSecond'.
+ */
 void Loop_delay(void)
 {
-    static int  delay_initialised = 0;
+    static int  prevFramesPerSecond = -2;
 
-    if (delay_initialised == 0) {
-	timer_wanted = 0;
-	setup_delay_timer();
-	delay_initialised = 1;
+    if (prevFramesPerSecond != framesPerSecond) {
+	setup_timer();
+	prevFramesPerSecond = framesPerSecond;
     }
-    if (sigsetjmp(timer_sigjmp_buf, 1) == 0) {
-	timer_wanted = 1;
-	sig_ok(SIGALRM, 1);
-	for (;;) {
-	    pause();
-	}
+    while (timers_used == timer_count) {
+	/*
+	 * Wait for a SIGALRM to occur.
+	 */
+	pause();
+    }
+    if (timers_used >= timer_count) {
+	error("bug SIGALRM %ld >= %ld\n", timers_used, timer_count);
+	timers_used = timer_count = framesPerSecond;
+    }
+    else if (++timers_used + framesPerSecond <= timer_count) {
+	/*
+	 * The host, network or X servers can't keep up with our rate.
+	 * This also happens if a new player is logging in.
+	 * Adjust, but allow an overload if it is of short duration.
+	 */
+	timers_used = timer_count - (framesPerSecond + 1) / 2;
     }
 }
 #endif

@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 1.2 1993/03/21 02:56:47 bjoerns Exp $
+/* $Id: rules.c,v 1.3 1993/03/23 17:54:11 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,7 +14,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: rules.c,v 1.2 1993/03/21 02:56:47 bjoerns Exp $";
+    "@(#)$Id: rules.c,v 1.3 1993/03/23 17:54:11 bjoerns Exp $";
 #endif
 
 
@@ -62,7 +62,7 @@ void Set_world_rules(void)
      */
     
     INIT_ITEM(ITEM_ENERGY_PACK, 9, 479);
-    INIT_ITEM(ITEM_TANK, 6, 800);
+    INIT_ITEM(ITEM_TANK, 8, 800);
     INIT_ITEM(ITEM_ECM, 5, 999);
     INIT_ITEM(ITEM_MINE_PACK, 12, 300);
     INIT_ITEM(ITEM_SMART_SHOT_PACK, 6, 975);
@@ -74,8 +74,3 @@ void Set_world_rules(void)
     INIT_ITEM(ITEM_BALL, 0, 70);
     DEF_USED &= DEF_HAVE;
 }
-
-
-
-
-

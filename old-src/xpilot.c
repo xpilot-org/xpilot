@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 1.5 1993/03/09 23:28:08 bjoerns Exp $
+/* $Id: xpilot.c,v 1.6 1993/03/23 17:54:19 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -32,7 +32,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 1.5 1993/03/09 23:28:08 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 1.6 1993/03/23 17:54:19 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -345,7 +345,7 @@ bool Connect_to_server(void)
 	 */
 	if (len > sizeof(core_pack_t) && (!auto_connect || list_servers)) {
 	    if (list_servers)
-		printf("SERVER HOST.......: %s", server_host);
+		printf("SERVER HOST......: %s\n", server_host);
 	    printf("%s", reply.str);
 	}
 
@@ -642,9 +642,6 @@ int main(int argc, char *argv[])
  * Bert Gijsbers.  Thanks alot!
  */
 
-#ifndef INADDR_NONE
-#define INADDR_NONE    0xffffffff
-#endif
 #ifndef MAX_INTERFACE
 #define MAX_INTERFACE    16	/* Max. number of network interfaces. */
 #endif
@@ -689,7 +686,7 @@ int Query_subnet(int sockfd,
     hostmask = 0;
 
     /*
-     * It is assumed that an unsigned long has 32 or more (64) bits.
+     * Only the lower 32 bits of an unsigned long are used.
      */
     for (bit = 1; (bit & 0xffffffff) != 0; bit <<= 1) {
 	if ((mask & bit) != 0) {
@@ -739,14 +736,15 @@ int Query_subnet(int sockfd,
 
 /*
  * Send a datagram on all network interfaces of the local host.  Return the
- * number of packets succesfully transmitted.  Note: broadcasting does not
- * automatically reach the localhost too.  But the loopback interface will
- * (of course).
+ * number of packets succesfully transmitted.
+ * We only use the loopback interface if we didn't do a broadcast
+ * on one of the other interfaces in order to reduce the chance that
+ * we get multiple responses from the same server.
  */
 int Query_all(int sockfd, int port, char *msg, int msglen)
 {
-    int         	fd, len, ifflags, count = 0;
-    struct sockaddr_in	addr, mask;
+    int         	fd, len, ifflags, count = 0, broadcasts = 0, haslb = 0;
+    struct sockaddr_in	addr, mask, loopback;
     struct ifconf	ifconf;
     struct ifreq	*ifreqp, ifreq, ifbuf[MAX_INTERFACE];
 
@@ -768,7 +766,7 @@ int Query_all(int sockfd, int port, char *msg, int msglen)
     }
 
     /*
-     * Get names and address of all local network interfaces.
+     * Get names and addresses of all local network interfaces.
      */
     ifconf.ifc_len = sizeof(ifbuf);
     ifconf.ifc_buf = (caddr_t)ifbuf;
@@ -805,10 +803,6 @@ int Query_all(int sockfd, int port, char *msg, int msglen)
 	    continue;
 	}
 
-	/*
-	 * Get local address for this interface. It is used as the destination
-	 * address of the loopback interface.
-	 */
 	addr = *(struct sockaddr_in *)&ifreqp->ifr_addr;
 	D( printf("\taddress %s\n", inet_ntoa(addr.sin_addr)); );
 
@@ -832,8 +826,11 @@ int Query_all(int sockfd, int port, char *msg, int msglen)
 	if ((ifflags & IFF_LOOPBACK) != 0) {
 	    D( printf("\tloopback interface\n"); );
 	    /*
-	     * Nothing to do.
-	     */ 
+	     * Only send on the loopback if we don't broadcast.
+	     */
+	    loopback = *(struct sockaddr_in *)&ifreq.ifr_addr;
+	    haslb = 1;
+	    continue;
 	} else if ((ifflags & IFF_POINTOPOINT) != 0) {
 	    D( printf("\tpoint-to-point interface\n"); );
 	    ifreq = *ifreqp;
@@ -872,6 +869,10 @@ int Query_all(int sockfd, int port, char *msg, int msglen)
 		 * Success!
 		 */
 		count++;
+		if ((ifflags & (IFF_LOOPBACK|IFF_POINTOPOINT|IFF_BROADCAST))
+		    == IFF_BROADCAST) {
+		    broadcasts++;
+		}
 		continue;
 	    }
 
@@ -908,6 +909,22 @@ int Query_all(int sockfd, int port, char *msg, int msglen)
 	addr.sin_port = htons(port);
 	if (Query_subnet(sockfd, &addr, &mask, msg, msglen) != -1) {
 	    count++;
+	    broadcasts++;
+	}
+    }
+
+    if (broadcasts == 0 && haslb) {
+	/*
+	 * We didn't reach the localhost yet.
+	 */
+	addr = loopback;
+	addr.sin_port = htons(port);
+	if (sendto(sockfd, msg, msglen, 0,
+		   (struct sockaddr *)&addr, sizeof addr) == msglen) {
+	    D(printf("\tsendto %s/%d\n", inet_ntoa(addr.sin_addr), port););
+	    count++;
+	} else {
+	    error("sendto %s/%d failed", inet_ntoa(addr.sin_addr), port);
 	}
     }
 
