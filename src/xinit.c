@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.6 1993/06/14 08:41:17 bjoerns Exp $
+/* $Id: xinit.c,v 3.7 1993/06/14 08:54:48 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -28,7 +28,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.6 1993/06/14 08:41:17 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.7 1993/06/14 08:54:48 bjoerns Exp $";
 #endif
 
 /*
@@ -607,7 +607,6 @@ static void createHelpWindow(client_t *pl)
     }
 
     windowHeight += buttonWindowHeight + 4 + 3*BORDER;
-    error("Window = %dx%d\n", windowWidth, windowHeight);
 
     /*
      * Create main window.
