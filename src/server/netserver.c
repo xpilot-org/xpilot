@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.22 2001/11/27 20:18:34 bertg Exp $
+/* $Id: netserver.c,v 5.23 2001/11/28 14:21:20 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -138,6 +138,7 @@
 #include "netserver.h"
 #include "packet.h"
 #include "setup.h"
+#include "connection.h"
 #undef NETSERVER_C
 #include "saudio.h"
 #include "checknames.h"
