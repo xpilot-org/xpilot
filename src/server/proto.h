@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.21 2001/06/02 21:03:11 bertg Exp $
+/* $Id: proto.h,v 5.22 2001/06/04 10:42:04 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -332,8 +332,6 @@ void Phasing(int ind, int on);
 /*
  * Prototypes for option.c
  */
-char *getOption(const char *name);
-void Options_free(void);
 void Options_parse(void);
 
 /*

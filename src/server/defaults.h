@@ -1,4 +1,4 @@
-/* $Id: defaults.h,v 5.6 2001/05/27 10:08:50 bertg Exp $
+/* $Id: defaults.h,v 5.7 2001/06/04 10:42:04 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -73,5 +73,6 @@ void		Option_set_value(
 			const char	*value,
 			int		override,
 			optOrigin	opt_origin);
+char*		Option_get_value(const char *name, optOrigin *origin_ptr);
 
 #endif
