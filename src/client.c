@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.14 1993/06/23 18:40:31 kenrsc Exp $
+/* $Id: client.c,v 3.15 1993/06/23 19:06:49 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -254,7 +254,6 @@ int Base_id_by_pos(int x, int y)
 int Handle_base(int id, int ind)
 {
     int		i;
-    char	msg[MSG_LEN];
 
     if (ind < 0 || ind >= num_bases) {
 	errno = 0;
@@ -307,7 +306,7 @@ int Check_index_by_pos(int x, int y)
  */
 static void Map_optimize(void)
 {
-    int			x, y, type;
+    int		x, y;
     byte	*line, *n_line, *p_line;
     byte	down[256], up[256], left[256], right[256];
 

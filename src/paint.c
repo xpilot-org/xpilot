@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.24 1993/06/23 18:40:34 kenrsc Exp $
+/* $Id: paint.c,v 3.25 1993/06/23 19:06:55 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -829,7 +829,6 @@ static void Paint_ships()
 static void Paint_score_objects()
 {
     int		i;
-    char 	string[MAX_CHARS+10];
 
     for (i=0; i < MAX_SCORE_OBJECTS; i++) {
 	score_object_t*	sobj = &score_objects[i];
@@ -950,7 +949,7 @@ static void Paint_HUD()
 {
     const int BORDER = 3;
     int vert_pos, horiz_pos, size;
-    char str[50], *p;
+    char str[50];
     int hud_pos_x;
     int hud_pos_y;
     int	i, j, maxWidth = -1;
@@ -1399,7 +1398,7 @@ static void Paint_vbase()
 
 static void Paint_world()
 {
-    int xi, yi, xb, yb, i, size, fuel, color;
+    int xi, yi, xb, yb, size, fuel, color;
     int rxb, ryb;
     int xdot;
     int ydot;
@@ -2011,7 +2010,7 @@ void Paint_frame()
 	    XCopyArea(dpy, p_radar, radar, gc,
 		      0, 0, 256, RadarHeight, 0, 0);
 	} else {
-	    int i, x, y, w, h;
+	    int x, y, w, h;
 	    float xp, yp, xo, yo;
 
 	    xp = (float) (pos.x * 256) / (Setup->x * BLOCK_SZ);

@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.12 1993/06/23 16:32:53 bjoerns Exp $
+/* $Id: netclient.c,v 3.13 1993/06/23 19:06:52 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -354,7 +354,6 @@ int Net_setup(void)
 int Net_verify(char *real, char *nick, char *dpy)
 {
     int		n,
-		i,
 		rfds,
 		type,
 		result,
@@ -631,10 +630,8 @@ int Net_start(void)
 {
     int			retries,
 			type,
-			n,
 			result;
     long		last;
-    struct timeval	tv;
 
     for (retries = 0;;) {
 	if (retries == 0
@@ -1182,7 +1179,7 @@ int Receive_message(void)
 int Receive_self(void)
 {
     int		n;
-    short	x, y, vx, vy, lock_id, lock_dir, lock_dist,
+    short	x, y, vx, vy, lockId, lockDir, lockDist,
     		fuelSum, fuelMax;
     u_byte	ch, heading, power, turnspeed, turnresistance,
 		nextCheckPoint,
@@ -1195,7 +1192,7 @@ int Receive_self(void)
 		     &ch,
 		     &x, &y, &vx, &vy, &heading,
 		     &power, &turnspeed, &turnresistance,
-		     &lock_id, &lock_dist, &lock_dir,
+		     &lockId, &lockDist, &lockDir,
 		     &nextCheckPoint, &numCloaks, &numSensors, &numMines,
 		     &numRockets, &numEcms, &numTransporters,
 		     &numFrontShots, &numBackShots,
@@ -1208,7 +1205,7 @@ int Receive_self(void)
 		    (float) power,
 		    (float) turnspeed,
 		    (float) turnresistance / 255.0F,
-		    lock_id, lock_dist, lock_dir,
+		    lockId, lockDist, lockDir,
 		    nextCheckPoint, numCloaks, numSensors, numMines,
 		    numRockets, numEcms, numTransporters,
 		    numFrontShots, numBackShots,
@@ -1655,8 +1652,6 @@ int Receive_string(void)
 
 int Send_ack(long rel_loops)
 {
-    int			n;
-
     if (Packet_printf(&wbuf, "%c%ld%ld", PKT_ACK,
 		      reliable_offset, rel_loops) <= 0) {
 	error("Can't ack reliable data");
@@ -1842,9 +1837,6 @@ int Send_turnresistance_s(float turnresistance_s)
 
 int Receive_quit(void)
 {
-    u_byte	ch;
-    int		n;
-
     if (rbuf.ptr < rbuf.buf + rbuf.len) {
 	if (*rbuf.ptr != PKT_QUIT) {
 	    errno = 0;
