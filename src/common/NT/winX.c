@@ -1,4 +1,4 @@
-/* $Id: winX.c,v 5.1 2001/05/01 10:03:15 bertg Exp $
+/* $Id: winX.c,v 5.2 2001/05/27 20:37:11 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -28,7 +28,7 @@
 *  This file is mostly Win32 translations of the X calls that xpilot uses.	*
 *  Anything starting with WinX is a special wedge function that i needed	*
 *																			*
-*  $Id: winX.c,v 5.1 2001/05/01 10:03:15 bertg Exp $						*
+*  $Id: winX.c,v 5.2 2001/05/27 20:37:11 dik Exp $						*
 \***************************************************************************/
 #include "winX.h"
 #include "windows.h"
@@ -449,8 +449,8 @@ LRESULT	CALLBACK	WinXwindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 		XID		i;
 		XAnyEvent*	enter = (XAnyEvent*)&event;
 
-		Trace("MouseMove in %d %d/%d %s:%d\n", xidno, 
-			LOWORD(lParam), HIWORD(lParam), xid[xidno].any.file, xid[xidno].any.line);
+		/* Trace("MouseMove in %d %d/%d %s:%d\n", xidno, 
+			LOWORD(lParam), HIWORD(lParam), xid[xidno].any.file, xid[xidno].any.line); */
 
 		enter->type			= LeaveNotify;
 		for (i=0; i<MAX_XIDS; i++)

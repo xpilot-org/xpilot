@@ -1,4 +1,4 @@
-/* $Id: sched.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: sched.c,v 5.2 2001/05/27 20:36:33 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -517,9 +517,7 @@ void install_input(void (*func)(int, void *), int fd, void *arg)
 	    input_handlers[i].arg = 0;
 	}
     }
-#ifdef _WINDOWS
-	xpprintf("install_input: fd %d min_fd=%d\n", fd, min_fd);
-#endif
+	/* IFWINDOWS(xpprintf("install_input: fd %d min_fd=%d\n", fd, min_fd);) */
     if (fd < min_fd || fd >= min_fd + NUM_SELECT_FD) {
 	error("install illegal input handler fd %d (%d)", fd, min_fd);
 	ServerExit();
