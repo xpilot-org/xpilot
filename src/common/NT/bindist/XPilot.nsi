@@ -1,5 +1,5 @@
 # XPilot.nsi - the script to NSIS, the NullSoft Install System.
-# $Id: XPilot.nsi,v 5.8 2002/06/11 18:01:03 dik Exp $
+# $Id: XPilot.nsi,v 5.9 2002/06/14 02:12:44 dik Exp $
 #              Copyright 2001 Jarno van der Kolk <jarno@j-a-r-n-o.nl>
 #              Released under GNU General Public License Version 2 
 # The NullSoft Install System can be found here http://www.nullsoft.com/free/nsis/
@@ -255,5 +255,20 @@ RMDir "$INSTDIR"
 
 removeNo:
 SectionEnd
+
+
+Function .onInstSuccess	
+MessageBox MB_YESNO|MB_ICONINFORMATION "XPilot installed successfully.  \
+  Would you like to connect to the Internet to join a game?  \
+  You can do this later by running XPWho." IDNO NoXPwho
+Exec $INSTDIR\XPWho.exe
+NoXPwho:
+
+MessageBox MB_YESNO "You can also start your own server and then connect to that.  \
+  Would you like to start a server on this machine?  \
+  You can do this later by running XPilotServer." IDNO NoServer
+Exec $INSTDIR\XPilotServer.exe
+NoServer:
+FunctionEnd
 
 ; eof
