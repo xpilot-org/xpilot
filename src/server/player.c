@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.26 2002/03/26 17:09:13 bertg Exp $
+/* $Id: player.c,v 5.27 2002/03/26 21:17:53 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1532,7 +1532,7 @@ void Compute_game_status(void)
 	    if (winners == 1) {
 		sprintf(msg,
 			" by destroying %d treasures"
-			"and successfully defending %d",
+			" and successfully defending %d",
 			max_destroyed, max_left);
 		Team_game_over(winning_team, msg);
 		return;
