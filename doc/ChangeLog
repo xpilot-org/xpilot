@@ -12,6 +12,11 @@ until a new set of scores came in.
 Joe Groff submitted a patch to allow more keys to be bound to one
 mouse button.
 
+Jarno van der Kolk submitted a patch:
+    Almost all of the serveroptions can now be "changed at runtime".
+    Only file-options, like scorefiletable, defautsfile, etc. still can't be
+    changed at runtime.  And the options, timing and teamplay.
+
 Bob Glickstein submitted "flak hack."  It changes the shots fired by cannons 
 to be AAA ("anti-aircraft artillery") rounds.  These work like normal shots 
 but explode into small flak bursts after a short while.
@@ -1432,6 +1437,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.31 2001/07/13 19:19:32 dik Exp $
+==== $Id: ChangeLog,v 5.32 2001/07/14 12:51:48 bertg Exp $
 ===============================================================================
 
