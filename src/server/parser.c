@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 5.4 2001/06/05 08:30:10 bertg Exp $
+/* $Id: parser.c,v 5.5 2001/06/09 18:10:37 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -58,13 +58,26 @@ static void Parse_help(char *progname)
     const char		*str;
     option_desc		*options;
     int			option_count;
+    char		msg[MSG_LEN];
 
     options = Get_option_descs(&option_count);
 
     printf("Usage: %s [ options ]\n"
-	   "Where options include:\n"
 	   "\n",
 	   progname);
+    printf("Option flags specify where an option can be used and whether it\n"
+	   "is visible or not.  Default flags are \"any\" if not otherwise\n"
+	   "specified by one of these keywords:\n"
+	   "\n");
+    printf("command     May be specified on the command-line.\n"
+	   "defaults    May be specified in the defaults file.\n"
+	   "any         May be specified in the map file, defaults file,\n"
+	   "            or on the command line.\n"
+	   "invisible   Is not displayed when a list of options is requested\n"
+	   "            from the server by an operator.\n"
+	   "\n");
+    printf("The possible options include:\n"
+	   "\n");
     for (j = 0; j < option_count; j++) {
 	printf("    %s%s",
 	       options[j].type == valBool ? "-/+" : "-",
@@ -87,6 +100,41 @@ static void Parse_help(char *progname)
 	}
 	if (str > options[j].helpLine && str[-1] != '\n') {
 	    putchar('\n');
+	}
+	if ((options[j].flags & OPT_ORIGIN_ANY) != 0) {
+	    int flags = options[j].flags;
+	    int comma = 0;
+	    strlcpy(msg, "[ Flags: ", sizeof(msg));
+	    if ((flags & (OPT_COMMAND | OPT_MAP)) == OPT_COMMAND) {
+		strlcat(msg, "command", sizeof(msg));
+		comma = 1;
+	    }
+	    if ((flags & (OPT_DEFAULTS | OPT_MAP)) == OPT_DEFAULTS) {
+		if (comma) {
+		    strlcat(msg, ", ", sizeof(msg));
+		    comma = 0;
+		}
+		strlcat(msg, "defaults", sizeof(msg));
+		comma = 1;
+	    }
+	    if ((flags & OPT_MAP) != 0) {
+		if (comma) {
+		    strlcat(msg, ", ", sizeof(msg));
+		    comma = 0;
+		}
+		strlcat(msg, "any", sizeof(msg));
+		comma = 1;
+	    }
+	    if ((flags & OPT_VISIBLE) != 0) {
+		if (comma) {
+		    strlcat(msg, ", ", sizeof(msg));
+		    comma = 0;
+		}
+		strlcat(msg, "visible", sizeof(msg));
+		comma = 1;
+	    }
+	    strlcat(msg, " ]", sizeof(msg));
+	    printf("\t%s\n", msg);
 	}
 	putchar('\n');
     }
@@ -267,28 +315,34 @@ int Parser_list_option(int *index, char *buf)
  */
 static bool Parse_check_info_request(char **argv, int i)
 {
-    if (strcmp("-help", argv[i]) == 0
-	|| strcmp("-h", argv[i]) == 0) {
+    char		*arg = argv[i];
+
+    if (arg[0] == '-' && arg[1] == '-') {
+	/* when arg starts with two dashes skip first one */
+	arg++;
+    }
+    if (strcmp(arg, "-help") == 0
+	|| strcmp(arg, "-h") == 0) {
 	Parse_help(*argv);
 	return TRUE;
     }
-    if (strcmp("-dump", argv[i]) == 0) {
+    if (strcmp(arg, "-dump") == 0) {
 	Parser_dump_all(*argv);
 	return TRUE;
     }
-    if (strcmp("-dumpMan", argv[i]) == 0) {
+    if (strcmp(arg, "-dumpMan") == 0) {
 	Parser_dump_options(*argv);
 	return TRUE;
     }
-    if (strcmp("-dumpWindows", argv[i]) == 0) {
+    if (strcmp(arg, "-dumpWindows") == 0) {
 	Parser_dump_options(*argv);
 	return TRUE;
     }
-    if (strcmp("-dumpFlags", argv[i]) == 0) {
+    if (strcmp(arg, "-dumpFlags") == 0) {
 	Parser_dump_flags(*argv);
 	return TRUE;
     }
-    if (strcmp("-version", argv[i]) == 0 || strcmp("-v", argv[i]) == 0) {
+    if (strcmp(arg, "-version") == 0 || strcmp(arg, "-v") == 0) {
 	puts(TITLE);
 	return TRUE;
     }
