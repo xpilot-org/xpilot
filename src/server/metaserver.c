@@ -1,4 +1,4 @@
-/* $Id: metaserver.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: metaserver.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -56,9 +56,7 @@
 #include "error.h"
 #include "netserver.h"
 
-#ifdef VMS
-#define META_VERSION	VERSION "-VMS"
-#elif defined(_WINDOWS)
+#if defined(_WINDOWS)
 #define	META_VERSION	TITLE
 #else
 #define META_VERSION	VERSION
@@ -68,7 +66,7 @@ char metaserver_version[] = VERSION;
 
 #ifndef	lint
 char sourceid[] =
-    "@(#)$Id: metaserver.c,v 5.0 2001/04/07 20:01:00 dik Exp $";
+    "@(#)$Id: metaserver.c,v 5.1 2001/04/24 13:51:06 bertg Exp $";
 #endif
 
 struct MetaServer {

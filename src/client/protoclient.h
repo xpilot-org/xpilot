@@ -1,4 +1,4 @@
-/* $Id: protoclient.h,v 5.0 2001/04/07 20:00:58 dik Exp $
+/* $Id: protoclient.h,v 5.1 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -24,10 +24,6 @@
 
 #ifndef	PROTOCLIENT_H
 #define	PROTOCLIENT_H
-
-#ifdef VMS
-#include "strcasecmp.h"
-#endif
 
 /*
  * about.c

@@ -1,4 +1,4 @@
-/* $Id: version.h,v 5.1 2001/04/22 12:17:24 bertg Exp $
+/* $Id: version.h,v 5.2 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *

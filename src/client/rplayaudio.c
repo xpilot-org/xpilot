@@ -1,4 +1,4 @@
-/* $Id: rplayaudio.c,v 5.0 2001/04/07 20:00:58 dik Exp $
+/* $Id: rplayaudio.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -32,7 +32,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#if !defined(_WINDOWS) && !defined(VMS)
+#if !defined(_WINDOWS)
 # include <netdb.h>
 # include <sys/param.h>
 #endif

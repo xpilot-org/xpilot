@@ -1,4 +1,4 @@
-/* $Id: netserver.h,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: netserver.h,v 5.1 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -64,10 +64,6 @@
 #define MIN_RETRANSMIT		(FPS / 8 + 1)
 #define MAX_RETRANSMIT		(FPS + 1)
 #define DEFAULT_RETRANSMIT	(FPS / 2)
-
-#if defined(VMS) && !defined(MAXHOSTNAMELEN)
-#define MAXHOSTNAMELEN 64
-#endif
 
 
 /*

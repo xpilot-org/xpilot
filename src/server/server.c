@@ -1,4 +1,4 @@
-/* $Id: server.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: server.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -76,7 +76,7 @@ char server_version[] = VERSION;
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 5.0 2001/04/07 20:01:00 dik Exp $";
+    "@(#)$Id: server.c,v 5.1 2001/04/24 13:51:06 bertg Exp $";
 #endif
 
 /*
@@ -139,19 +139,15 @@ int main(int argc, char **argv)
 	      "for details see the\n"
 	   "  provided LICENSE file.\n\n");
 
-#ifdef SUNCMW
-    cmw_priv_init();
-#endif /* SUNCMW */
     init_error(argv[0]);
     srand(time((time_t *)0) * Get_process_id());
     seedMT(time((time_t *)0) * Get_process_id());
     Check_server_versions();
-    if (!Parser(argc, argv))
-#ifndef _WINDOWS
-		exit(0);
-#else
-		return(0);
-#endif
+
+    if (Parser(argc, argv) == FALSE) {
+	exit(1);
+    }
+
     plock_server(pLockServer);           /* Lock the server into memory */
     Make_table();			/* Make trigonometric tables */
     Compute_gravity();
@@ -169,9 +165,11 @@ int main(int argc, char **argv)
 
     if (BIT(World.rules->mode, TEAM_PLAY)) {
 	int i;
-	for (i=0; i < World.NumTreasures; i++)
-	    if (World.treasures[i].team != TEAM_NOT_SET)
+	for (i = 0; i < World.NumTreasures; i++) {
+	    if (World.treasures[i].team != TEAM_NOT_SET) {
 		Make_treasure_ball(i);
+	    }
+	}
     }
 
     /*

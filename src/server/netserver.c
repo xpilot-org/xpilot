@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: netserver.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -101,9 +101,7 @@
 
 #ifndef _WINDOWS
 # include <unistd.h>
-# ifndef VMS
-#  include <sys/param.h>
-# endif
+# include <sys/param.h>
 # ifdef _AIX
 #  ifndef _BSD_INCLUDES
 #   define _BSD_INCLUDES

@@ -1,4 +1,4 @@
-/* $Id: portability.c,v 5.0 2001/04/07 20:00:59 dik Exp $
+/* $Id: portability.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -30,13 +30,9 @@
 #include <string.h>
 #include <stdio.h>
 
-#if !defined(_WINDOWS) && !defined(VMS)
+#if !defined(_WINDOWS)
 # include <unistd.h>
 # include <pwd.h>
-#endif
-
-#ifdef VMS
-# include "username.h"
 #endif
 
 #ifdef PLOCKSERVER
@@ -56,8 +52,8 @@
 #include "config.h"
 #include "portability.h"
 
-
 char portability_version[] = VERSION;
+
 
 int Get_process_id(void)
 {
@@ -73,9 +69,6 @@ void Get_login_name(char *buf, int size)
 #if defined(_WINDOWS)
     long nsize = size;
     GetUserName(buf, &nsize);
-    buf[size - 1] = '\0';
-#elif defined(VMS)
-    getusername(buf);
     buf[size - 1] = '\0';
 #else
     /* Unix */
@@ -113,7 +106,7 @@ int sigprocmask(int how, const sigset_t *set, sigset_t *oset)
 
 void move_memory(void *dst, void *src, size_t len)
 {
-#if defined(__hpux) || defined(VMS) || defined(__apollo) || defined(SVR4) || defined(_SEQUENT_) || defined(SYSV) || defined(_WINDOWS)
+#if defined(__hpux) || defined(__apollo) || defined(SVR4) || defined(_SEQUENT_) || defined(SYSV) || defined(_WINDOWS)
         memmove(dst, src, len);
 #else
         bcopy(src, dst, len);

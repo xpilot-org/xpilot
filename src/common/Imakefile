@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 5.0 2001/04/07 20:00:59 dik Exp $ */
+/* $Id: Imakefile,v 5.1 2001/04/24 13:51:06 bertg Exp $ */
 
 TOP=../..
 
@@ -28,12 +28,12 @@ includes:: version.h
 depend:: includes
 
 # keep this variable consistent with its counterpart in ../Makefile.std
-SRCS = checknames.c config.c cmw.c error.c list.c math.c net.c \
+SRCS = checknames.c config.c error.c list.c math.c net.c \
 	portability.c randommt.c \
 	shipshape.c socklib.c strcasecmp.c strdup.c
 
 # keep this variable consistent with its counterpart in ../Makefile.std
-OBJS = checknames.o config.o cmw.o error.o list.o math.o net.o \
+OBJS = checknames.o config.o error.o list.o math.o net.o \
 	portability.o randommt.o \
 	shipshape.o socklib.o strcasecmp.o strdup.o
 

@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: cmdline.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -47,7 +47,7 @@ char cmdline_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 5.0 2001/04/07 20:01:00 dik Exp $";
+    "@(#)$Id: cmdline.c,v 5.1 2001/04/24 13:51:06 bertg Exp $";
 #endif
 
 DFLOAT		Gravity;		/* Power of gravity */
@@ -2819,31 +2819,31 @@ int Parser(int argc, char **argv)
     char		*fname;
 
 
-    for (i=1; i<argc; i++) {
+    for (i = 1; i < argc; i++) {
 	if (strcmp("-help", argv[i]) == 0
 	    || strcmp("-h", argv[i]) == 0) {
 	    Parse_help(*argv);
-		return(FALSE);
+	    return FALSE;
 	}
 	if (strcmp("-dump", argv[i]) == 0) {
 	    Parse_dump(*argv);
-		return(FALSE);
+	    return FALSE;
 	}
 	if (strcmp("-dumpMapedit", argv[i]) == 0) {
 	    Parse_dump_mapedit(*argv);
-		return(FALSE);
+	    return FALSE;
 	}
 	if (strcmp("-dumpMan", argv[i]) == 0) {
 	    Parse_dump_man(*argv);
-		return(FALSE);
+	    return FALSE;
 	}
 	if (strcmp("-dumpWindows", argv[i]) == 0) {
 	    Parse_dump_windows(*argv);
-		return(FALSE);
+	    return FALSE;
 	}
 	if (strcmp("-version", argv[i]) == 0 || strcmp("-v", argv[i]) == 0) {
 	    puts(TITLE);
-		return(FALSE);
+	    return FALSE;
 	}
 
 	if (argv[i][0] == '-' || argv[i][0] == '+') {
@@ -2978,17 +2978,17 @@ int Tune_option(char *opt, char *val)
     return -2;	/* Can't find variable */
 }
 
-optionDesc*	findOption(const char* name)
+optionDesc* findOption(const char* name)
 {
-	int	j;
-    for (j = 0; j < NELEM(options); j++) 
+    int		j;
+
+    for (j = 0; j < NELEM(options); j++) {
+	if (!strcasecmp(options[j].commandLineOption, name)
+	    || !strcasecmp(options[j].name, name))
 	{
-		if (!strcasecmp(options[j].commandLineOption, name)
-			|| !strcasecmp(options[j].name, name))
-		{
-			return(&options[j]);
-		}
+	    return(&options[j]);
 	}
-	return(NULL);
+    }
+    return NULL;
 }
 

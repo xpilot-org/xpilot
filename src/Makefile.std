@@ -1,4 +1,4 @@
-# $Id: Makefile.std,v 5.1 2001/04/22 12:24:21 bertg Exp $
+# $Id: Makefile.std,v 5.2 2001/04/24 13:51:05 bertg Exp $
 #
 # XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
 #
@@ -83,16 +83,6 @@ SUN_OPT = -O
 SUN_DEBUG = -g
 SUN_MLIB = -lm
 SUN_XLIB = -lX11
-
-#
-# Flags for Sun CMW with GCC.
-#
-SUNCMW_CC = gcc
-SUNCMW_CFLAGS = $(DEFS) -DSUNCMW $(INCS) -I/usr/openwin/include -I/apps/include
-SUNCMW_OPT = -O2
-SUNCMW_DEBUG = -g
-SUNCMW_MLIB = -lm -lcmw
-SUNCMW_XLIB = -L/usr/openwin/lib -lX11
 
 SOLARIS_CC = gcc
 #SOLARIS_CFLAGS = $(DEFS) $(INCS)
@@ -252,10 +242,10 @@ INCS = $(AUDIOINC) -I../common -I../client -I../../lib
 #
 # Common library libxpcommon.a
 #
-OBJS0 = checknames.o config.o cmw.o error.o list.o math.o net.o \
+OBJS0 = checknames.o config.o error.o list.o math.o net.o \
 	portability.o randommt.o shipshape.o socklib.o strcasecmp.o strdup.o
 
-SRCS0 = checknames.c config.c cmw.c error.c list.c math.c net.c \
+SRCS0 = checknames.c config.c error.c list.c math.c net.c \
 	portability.c randommt.c shipshape.c socklib.c strcasecmp.c strdup.c
 
 #
@@ -326,7 +316,7 @@ TARGETS=make-common make-client make-server make-replay
 
 all:
 	@echo "Please specify your system.  Choose one of:"
-	@echo "    apollo/hppa/solaris/sun/suncmw/aix/linux/sonynews/sgi/ultrix/os2"
+	@echo "    apollo/hppa/solaris/sun/aix/linux/sonynews/sgi/ultrix/os2"
 
 targets: $(TARGETS)
 
@@ -410,14 +400,6 @@ solaris-debug:
 	@$(MAKE) -f Makefile.std $(TARGETS) \
 		"CC=$(SOLARIS_CC)" "CFLAGS=$(SOLARIS_CFLAGS) $(SOLARIS_DEBUG)" "MLIB=$(SOLARIS_MLIB)" "XLIB=$(SOLARIS_XLIB)"
 
-suncmw:
-	@$(MAKE) -f Makefile.std $(TARGETS) \
-		"CC=$(SUNCMW_CC)" "CFLAGS=$(SUNCMW_CFLAGS) $(SUNCMW_OPT)" "MLIB=$(SUNCMW_MLIB)" "XLIB=$(SUNCMW_XLIB)"
-
-suncmw-debug:
-	@$(MAKE) -f Makefile.std $(TARGETS) \
-		"CC=$(SUNCMW_CC)" "CFLAGS=$(SUNCMW_CFLAGS) $(SUNCMW_DEBUG)" "MLIB=$(SUNCMW_MLIB)" "XLIB=$(SUNCMW_XLIB)"
-
 aix:
 	@$(MAKE) -f Makefile.std $(TARGETS) \
 		"CC=$(AIX_CC)" "CFLAGS=$(AIX_CFLAGS) $(AIX_OPT)" "MLIB=$(AIX_MLIB)" "XLIB=$(AIX_XLIB)"
@@ -485,7 +467,7 @@ $(MSUB): $(MSUB).c
 	$(CC) $(CFLAGS) $(MSUB).c -o $(MSUB)
 
 install:
-	@echo "Specify either install-apollo, install-hppa or install-sun or install-sonynews or install-suncmw"
+	@echo "Specify either install-apollo, install-hppa or install-sun or install-sonynews"
 
 install-binaries:
 	if [ ! -d $(INSTALLDIR)/. ]; then mkdir -p $(INSTALLDIR); fi
@@ -515,33 +497,6 @@ install-hppa: hppa install-binaries install-libdir
 install-sun: sun install-binaries install-libdir
 
 install-solaris: solaris install-binaries install-libdir
-
-install-suncmw: sun
-	cp client/xpilot $(INSTALLDIR)/xpilot-$(VERSION).suncmw
-	cp xpilots $(INSTALLDIR)/xpilots-$(VERSION).suncmw
-	chpriv a=all $(INSTALLDIR)/xpilot-$(VERSION).suncmw
-	chpriv f=file_dac_read      $(INSTALLDIR)/xpilot-$(VERSION).suncmw
-	chpriv f+file_dac_write     $(INSTALLDIR)/xpilot-$(VERSION).suncmw
-	chpriv f+file_downgrade_il  $(INSTALLDIR)/xpilot-$(VERSION).suncmw
-	chpriv f+file_mac_read      $(INSTALLDIR)/xpilot-$(VERSION).suncmw
-	chpriv f+file_mac_write     $(INSTALLDIR)/xpilot-$(VERSION).suncmw
-	chpriv f+file_upgrade_il    $(INSTALLDIR)/xpilot-$(VERSION).suncmw
-	chpriv f+net_allowaccess    $(INSTALLDIR)/xpilot-$(VERSION).suncmw
-	chpriv f+net_boot           $(INSTALLDIR)/xpilot-$(VERSION).suncmw
-	chpriv f+net_broadcast      $(INSTALLDIR)/xpilot-$(VERSION).suncmw
-	chpriv f+net_mac_override   $(INSTALLDIR)/xpilot-$(VERSION).suncmw
-	chpriv f+win_admin          $(INSTALLDIR)/xpilot-$(VERSION).suncmw
-	chpriv a=all $(INSTALLDIR)/xpilots-$(VERSION).suncmw
-	chpriv f=file_dac_read      $(INSTALLDIR)/xpilots-$(VERSION).suncmw
-	chpriv f+file_dac_write     $(INSTALLDIR)/xpilots-$(VERSION).suncmw
-	chpriv f+file_downgrade_il  $(INSTALLDIR)/xpilots-$(VERSION).suncmw
-	chpriv f+file_mac_read      $(INSTALLDIR)/xpilots-$(VERSION).suncmw
-	chpriv f+file_mac_write     $(INSTALLDIR)/xpilots-$(VERSION).suncmw
-	chpriv f+file_upgrade_il    $(INSTALLDIR)/xpilots-$(VERSION).suncmw
-	chpriv f+net_allowaccess    $(INSTALLDIR)/xpilots-$(VERSION).suncmw
-	chpriv f+net_boot           $(INSTALLDIR)/xpilots-$(VERSION).suncmw
-	chpriv f+net_broadcast      $(INSTALLDIR)/xpilots-$(VERSION).suncmw
-	chpriv f+net_mac_override   $(INSTALLDIR)/xpilots-$(VERSION).suncmw
 
 install-sonynews: sonynews install-binaries install-libdir
 
@@ -588,7 +543,6 @@ depend-replay:
 checknames.o: checknames.c version.h config.h const.h types.h error.h \
  pack.h checknames.h
 config.o: config.c version.h config.h
-cmw.o: cmw.c
 error.o: error.c version.h config.h const.h types.h error.h \
  portability.h
 list.o: list.c list.h

@@ -1,4 +1,4 @@
-/* $Id: configure.c,v 5.1 2001/04/22 10:19:51 bertg Exp $
+/* $Id: configure.c,v 5.2 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -67,10 +67,6 @@
 # include <X11/Xlib.h>
 # include <X11/Xos.h>
 # include <X11/Xutil.h>
-#endif
-
-#ifdef VMS
-# include "strcasecmp.h"
 #endif
 
 #ifdef _WINDOWS
@@ -1510,9 +1506,7 @@ static int Config_save(int widget_desc, void *button_str, const char **strptr)
 {
     int			i;
     FILE		*fp = NULL;
-#ifdef VMS
-    static char	base[] = "DECW$USER_DEFAULTS:xpilot.dat";
-#elif defined(_WINDOWS)
+#if defined(_WINDOWS)
     static char	base[] = "XPilot.ini";
 #endif
     char		buf[512],
@@ -1524,16 +1518,11 @@ static int Config_save(int widget_desc, void *button_str, const char **strptr)
     Client_flush();
 
 #ifndef _WINDOWS	/* Windows does no file handling on its own.  fp=undefined */
-#ifndef VMS
     Get_xpilotrc_file(oldfile, sizeof(oldfile));
     if (oldfile[0] == '\0') {
 	Config_save_failed("Can't find .xpilotrc file", strptr);
 	return 1;
     }
-#else
-    sprintf(oldfile, "%s", base);
-    sprintf(newfile, "%s", base);
-#endif
     if ((fp = fopen(oldfile, "r")) != NULL) {
 	while (fgets(buf, sizeof buf, fp)) {
 	    buf[sizeof buf - 1] = '\0';
@@ -1541,10 +1530,8 @@ static int Config_save(int widget_desc, void *button_str, const char **strptr)
 	}
 	fclose(fp);
     }
-#ifndef VMS
     sprintf(newfile, "%s.new", oldfile);
     unlink(newfile);
-#endif
     if ((fp = fopen(newfile, "w")) == NULL) {
 	Config_save_failed("Can't open file to save to.", strptr);
 	return 1;
@@ -1628,13 +1615,11 @@ static int Config_save(int widget_desc, void *button_str, const char **strptr)
     Xpilotrc_end(fp);
     fclose(fp);
 #endif
-#ifndef VMS
     sprintf(newfile, "%s.bak", oldfile);
     rename(oldfile, newfile);
     unlink(oldfile);
     sprintf(newfile, "%s.new", oldfile);
     rename(newfile, oldfile);
-#endif
 
 #ifdef _WINDOWS
     /* save our window's position */

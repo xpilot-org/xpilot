@@ -1,4 +1,4 @@
-/* $Id: default.c,v 5.2 2001/04/22 12:17:24 bertg Exp $
+/* $Id: default.c,v 5.3 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -39,9 +39,7 @@
 # ifdef	__apollo
 #  include <X11/ap_keysym.h>
 # endif
-# ifndef VMS
-#  include <sys/param.h>
-# endif
+# include <sys/param.h>
 #endif
 
 #ifdef _WINDOWS
@@ -66,10 +64,6 @@
 #include "portability.h"
 #include "talk.h"
 
-#ifdef VMS
-# include "strcasecmp.h"
-#endif
-
 #ifdef _WINDOWS
 extern	char	**Argv;
 extern	int	Argc;
@@ -83,18 +77,12 @@ char *talk_fast_temp_buf_big;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 5.2 2001/04/22 12:17:24 bertg Exp $";
+    "@(#)$Id: default.c,v 5.3 2001/04/24 13:51:06 bertg Exp $";
 #endif
 
-#ifdef VMS
-#define DISPLAY_ENV	"DECW$DISPLAY"
-#define DISPLAY_DEF	"::0.0"
-#define KEYBOARD_ENV	"DECW$KEYBOARD"
-#else
 #define DISPLAY_ENV	"DISPLAY"
 #define DISPLAY_DEF	":0.0"
 #define KEYBOARD_ENV	"KEYBOARD"
-#endif
 
 #ifndef PATH_MAX
 #define PATH_MAX	1023
@@ -2460,15 +2448,6 @@ static void Get_file_defaults(XrmDatabase *rDBptr)
     sprintf(path, "%s%s", Conf_libdir(), myClass);
     *rDBptr = XrmGetFileDatabase(path);
 
-#ifdef VMS
-    /*
-     * None of the paths generated will be valid VMS file names.
-     */
-    tmpDB = XrmGetFileDatabase("SYS$LOGIN:decw$xdefaults.dat");
-    XrmMergeDatabases(tmpDB, rDBptr);
-    tmpDB = XrmGetFileDatabase("DECW$USER_DEFAULTS:xpilot.dat");
-    XrmMergeDatabases(tmpDB, rDBptr);
-#else
     if (lang != NULL) {
 	sprintf(path, "/usr/lib/X11/%s/app-defaults/%s", lang, myClass);
 	if (access(path, 0) == -1) {
@@ -2538,7 +2517,6 @@ static void Get_file_defaults(XrmDatabase *rDBptr)
 	tmpDB = XrmGetFileDatabase(path);
 	XrmMergeDatabases(tmpDB, rDBptr);
     }
-#endif
 }
 #endif	/* _WINDOWS*/
 
@@ -2557,11 +2535,7 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     keys_t		key;
     KeySym		ks;
 
-#ifdef VMS
-    char		resValue[PATH_MAX + 1];
-#else
     char		resValue[MAX(2*MSG_LEN, PATH_MAX + 1)];
-#endif
     XrmDatabase		argDB = 0, rDB = 0;
 
     extern void		Record_init(char *filename);

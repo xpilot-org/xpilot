@@ -1,4 +1,4 @@
-/* $Id: draw.h,v 5.0 2001/04/07 20:00:59 dik Exp $
+/* $Id: draw.h,v 5.1 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -33,8 +33,7 @@
 /*
  * Abstract (non-display system specific) drawing definitions.
  *
- * This file should not contain any X window stuff as VMS
- * does not accept this in the server.  Rightly so. :-)
+ * This file should not contain any X window stuff.
  */
 
 /*

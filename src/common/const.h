@@ -1,4 +1,4 @@
-/* $Id: const.h,v 5.0 2001/04/07 20:00:59 dik Exp $
+/* $Id: const.h,v 5.1 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -45,9 +45,6 @@
 #	if defined(__sun__)
 #           include <values.h>	/* MAXFLOAT for suns */
 #	endif
-#	ifdef VMS
-#	    include <float.h>
-#	endif
 #   endif
 #   if !defined(FLT_MAX)
 #	if defined(MAXFLOAT)
@@ -66,9 +63,6 @@
 #endif
 
 /* Not everyone has LINE_MAX either, *sigh* */
-#ifdef VMS
-#   undef LINE_MAX
-#endif
 #ifndef LINE_MAX
 #   define LINE_MAX 2048
 #endif

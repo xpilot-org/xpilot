@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 5.0 2001/04/07 20:00:58 dik Exp $
+/* $Id: netclient.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -31,7 +31,7 @@
 #include <time.h>
 #include <sys/types.h>
 
-#if !defined(_WINDOWS) && !defined(VMS)
+#if !defined(_WINDOWS)
 # include <unistd.h>
 # include <sys/socket.h>
 # include <netinet/in.h>

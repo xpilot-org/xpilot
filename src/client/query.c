@@ -1,4 +1,4 @@
-/* $Id: query.c,v 5.0 2001/04/07 20:00:58 dik Exp $
+/* $Id: query.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -29,7 +29,7 @@
 #include <time.h>
 #include <sys/types.h>
 
-#if !defined(_WINDOWS) && !defined(VMS)
+#if !defined(_WINDOWS)
 # include <unistd.h>
 # include <sys/param.h>
 # include <sys/socket.h>
@@ -53,12 +53,6 @@
 # include "NT/winNet.h"
 #endif
 
-#ifdef VMS
-# include <socket.h>
-# include <in.h>
-# include <inet.h>
-#endif
-
 #include "version.h"
 #include "config.h"
 #include "error.h"
@@ -69,10 +63,10 @@ char query_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: query.c,v 5.0 2001/04/07 20:00:58 dik Exp $";
+    "@(#)$Id: query.c,v 5.1 2001/04/24 13:51:06 bertg Exp $";
 #endif
 
-#if defined(LINUX0) || defined(VMS) || defined(_WINDOWS)
+#if defined(LINUX0) || defined(_WINDOWS)
 # ifndef QUERY_FUDGED
 #  define QUERY_FUDGED
 # endif
@@ -222,12 +216,6 @@ static int Query_fudged(sock_t *sock, int port, char *msg, int msglen)
  * on one of the other interfaces in order to reduce the chance that
  * we get multiple responses from the same server.
  */
-
-/* KOERBER */
-#ifdef VMS
-#include "pack.h"
-static int		contact_port = SERVER_PORT;
-#endif
 
 int Query_all(sock_t *sock, int port, char *msg, int msglen)
 {

@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: frame.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -32,10 +32,8 @@
 #include <sys/types.h>
 
 #ifndef _WINDOWS
-# ifndef VMS
-#  include <unistd.h>
-#  include <sys/param.h>
-# endif
+# include <unistd.h>
+# include <sys/param.h>
 #endif
 
 #ifdef _WINDOWS
@@ -58,7 +56,7 @@ char frame_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 5.0 2001/04/07 20:01:00 dik Exp $";
+    "@(#)$Id: frame.c,v 5.1 2001/04/24 13:51:06 bertg Exp $";
 #endif
 
 

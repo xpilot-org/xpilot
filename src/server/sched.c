@@ -1,4 +1,4 @@
-/* $Id: sched.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: sched.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -561,11 +561,6 @@ void remove_input(int fd)
     }
 }
 
-#ifdef VMS
-extern int NumPlayers, NumRobots, NumPseudoPlayers, NumQueuedPlayers;
-extern int login_in_progress;
-#endif
-
 void stop_sched(void)
 {
     sched_running = 0;
@@ -590,7 +585,7 @@ void sched(void)
 
     while (sched_running) {
 #endif
-#if defined(VMS) || defined(_WINDOWS)
+#if defined(_WINDOWS)
 	if (NumPlayers > NumRobots + NumPseudoPlayers
 	    || login_in_progress != 0
 	    || NumQueuedPlayers > 0) {
@@ -660,11 +655,9 @@ void sched(void)
 		    io_todo--;
 		}
 	    }
-#ifndef VMS
 	    if (io_todo == 0) {
 		tvp = NULL;
 	    }
-#endif
 	}
 #ifndef _WINDOWS
     }

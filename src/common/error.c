@@ -1,4 +1,4 @@
-/* $Id: error.c,v 5.0 2001/04/07 20:00:59 dik Exp $
+/* $Id: error.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
  *
  * Adapted from 'The UNIX Programming Environment' by Kernighan & Pike
  * and an example from the manualpage for vprintf by
@@ -10,7 +10,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: error.c,v 5.0 2001/04/07 20:00:59 dik Exp $";
+    "@(#)$Id: error.c,v 5.1 2001/04/24 13:51:06 bertg Exp $";
 #endif
 
 #include <stdlib.h>
@@ -62,11 +62,7 @@ static char		progname[MAX_PROG_LENGTH];
 void init_error(const char *prog)
 {
 #ifndef _WINDOWS
-#ifdef VMS
-    char *p = strrchr(prog, ']');
-#else
     char *p = strrchr(prog, '/');
-#endif
 
     strncpy(progname, p ? p+1 : prog, MAX_PROG_LENGTH);   /* Beautify arv[0] */
 #else
@@ -86,10 +82,6 @@ void error(const char *fmt, ...)
     int		 e = errno;		/* Store errno */
 #ifdef _WINDOWS
 	char	s[512];
-#endif
-#ifdef VMS
-    if (e == EVMSERR)
-	e = 0/*__gnu_vaxc_errno__*/;
 #endif
 
     va_start(ap, fmt);
