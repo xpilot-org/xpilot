@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 5.5 2001/05/15 12:00:03 bertg Exp $
+/* $Id: netclient.c,v 5.6 2001/05/17 13:31:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2398,7 +2398,7 @@ int Send_keyboard(u_byte *keyboard_vector)
 
 int Send_shape(char *str)
 {
-    wireobj		*w;
+    shipobj		*w;
     char		buf[MSG_LEN], ext[MSG_LEN];
 
     w = Convert_shape_str(str);

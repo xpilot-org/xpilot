@@ -1,4 +1,4 @@
-/* $Id: shipshape.c,v 5.2 2001/05/08 11:35:29 bertg Exp $
+/* $Id: shipshape.c,v 5.3 2001/05/17 13:31:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -66,7 +66,7 @@ void Rotate_point(position pt[RES])
     }
 }
 
-static void Rotate_ship(wireobj *w)
+static void Rotate_ship(shipobj *w)
 {
     int			i;
 
@@ -103,9 +103,9 @@ static void Rotate_ship(wireobj *w)
  * This function should always succeed,
  * therefore no malloc()ed memory is used.
  */
-wireobj *Default_ship(void)
+shipobj *Default_ship(void)
 {
-    static wireobj	sh;
+    static shipobj	sh;
     static position	pts[6][RES];
 
     if (!sh.num_points) {
@@ -151,7 +151,7 @@ wireobj *Default_ship(void)
     return &sh;
 }
 
-static int shape2wire(char *ship_shape_str, wireobj *w)
+static int shape2wire(char *ship_shape_str, shipobj *w)
 {
 /*
  * Macros to simplify limit-checking for ship points.
@@ -1085,9 +1085,9 @@ static int shape2wire(char *ship_shape_str, wireobj *w)
     return 0;
 }
 
-static wireobj *do_parse_shape(char *str)
+static shipobj *do_parse_shape(char *str)
 {
-    wireobj		*w;
+    shipobj		*w;
 
     if (!str || !*str) {
 	if (debugShapeParsing) {
@@ -1095,7 +1095,7 @@ static wireobj *do_parse_shape(char *str)
 	}
 	return Default_ship();
     }
-    if (!(w = (wireobj *)malloc(sizeof(*w)))) {
+    if (!(w = (shipobj *)malloc(sizeof(*w)))) {
 	error("No mem for ship shape");
 	return Default_ship();
     }
@@ -1113,7 +1113,7 @@ static wireobj *do_parse_shape(char *str)
     return(w);
 }
 
-void Free_ship_shape(wireobj *w)
+void Free_ship_shape(shipobj *w)
 {
     if (w != NULL && w != Default_ship()) {
 	if (w->num_points > 0 && w->pts[0]) free(w->pts[0]);
@@ -1132,14 +1132,14 @@ void Free_ship_shape(wireobj *w)
     }
 }
 
-wireobj *Parse_shape_str(char *str)
+shipobj *Parse_shape_str(char *str)
 {
     verboseShapeParsing = debugShapeParsing;
     shapeLimits = 1;
     return do_parse_shape(str);
 }
 
-wireobj *Convert_shape_str(char *str)
+shipobj *Convert_shape_str(char *str)
 {
     verboseShapeParsing = debugShapeParsing;
     shapeLimits = debugShapeParsing;
@@ -1148,7 +1148,7 @@ wireobj *Convert_shape_str(char *str)
 
 int Validate_shape_str(char *str)
 {
-    wireobj		*w;
+    shipobj		*w;
 
     verboseShapeParsing = 1;
     shapeLimits = 1;
@@ -1157,7 +1157,7 @@ int Validate_shape_str(char *str)
     return (w && w != Default_ship());
 }
 
-void Convert_ship_2_string(wireobj *w, char *buf, char *ext,
+void Convert_ship_2_string(shipobj *w, char *buf, char *ext,
 			   unsigned shape_version)
 {
     char		tmp[MSG_LEN];
@@ -1427,7 +1427,7 @@ static int Get_shape_keyword(char *keyw)
     return(i);
 }
 
-void Calculate_shield_radius(wireobj *w)
+void Calculate_shield_radius(shipobj *w)
 {
     int			i;
     int			radius2, max_radius = 0;

@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 5.7 2001/05/14 17:46:03 bertg Exp $
+/* $Id: robot.c,v 5.8 2001/05/17 13:31:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -763,7 +763,7 @@ static void Robot_create(void)
 
     Init_player(NumPlayers, (allowShipShapes)
 			    ? Parse_shape_str(rob->shape)
-			    : (wireobj *)NULL);
+			    : (shipobj *)NULL);
     robot = Players[NumPlayers];
     SET_BIT(robot->type_ext, OBJ_EXT_ROBOT);
     robot->robot_data_ptr = new_data;

@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.3 2001/05/17 12:33:56 bertg Exp $
+/* $Id: object.h,v 5.4 2001/05/17 13:31:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -34,7 +34,7 @@
 #include "bit.h"
 #endif
 #ifndef DRAW_H
-/* need wireobj */
+/* need shipobj */
 #include "draw.h"
 #endif
 #ifndef ITEM_H
@@ -331,7 +331,7 @@ struct player {
     long	score;			/* Current score of player */
     long	prev_score;		/* Last score that has been updated */
     int		prev_life;		/* Last life that has been updated */
-    wireobj	*ship;			/* wire model of ship shape */
+    shipobj	*ship;			/* wire model of ship shape */
     DFLOAT	power;			/* Force of thrust */
     DFLOAT	power_s;		/* Saved power fiks */
     DFLOAT	turnspeed_s;		/* Saved turnspeed */

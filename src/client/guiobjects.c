@@ -1,4 +1,4 @@
-/* $Id: guiobjects.c,v 5.6 2001/05/14 13:59:17 bertg Exp $
+/* $Id: guiobjects.c,v 5.7 2001/05/17 13:31:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -663,7 +663,7 @@ int Gui_calculate_ship_color(int id, other_t *other)
 }
 
 
-void Gui_paint_marking_lights(int id, int x, int y, wireobj *ship, int dir)
+void Gui_paint_marking_lights(int id, int x, int y, shipobj *ship, int dir)
 {
     int lcnt;
 
@@ -822,7 +822,7 @@ void Set_drawstyle_dashed(int ship_color, int cloak)
 
 
 int set_shipshape(int world_x, int world_y,
-		  int dir, wireobj *ship, XPoint *points)
+		  int dir, shipobj *ship, XPoint *points)
 {
     int			cnt;
     register position	*ship_point_pos;
@@ -849,7 +849,7 @@ void Gui_paint_ship(int x, int y, int dir, int id, int cloak, int phased,
 {
     int			cnt, ship_color;
     other_t		*other;
-    wireobj		*ship;
+    shipobj		*ship;
     XPoint		points[64];
     int			ship_shape;
 

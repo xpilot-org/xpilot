@@ -1,4 +1,4 @@
-/* $Id: client.c,v 5.3 2001/05/14 13:07:03 bertg Exp $
+/* $Id: client.c,v 5.4 2001/05/17 13:31:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -985,7 +985,7 @@ other_t *Other_by_id(int id)
     return NULL;
 }
 
-wireobj *Ship_by_id(int id)
+shipobj *Ship_by_id(int id)
 {
     other_t		*other;
 

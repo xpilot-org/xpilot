@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.7 2001/05/17 12:33:56 bertg Exp $
+/* $Id: player.c,v 5.8 2001/05/17 13:31:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -341,7 +341,7 @@ static void Player_init_fuel(int ind, long total_fuel)
     }
 }
 
-int Init_player(int ind, wireobj *ship)
+int Init_player(int ind, shipobj *ship)
 {
     player		*pl = Players[ind];
     bool		too_late = false;
@@ -373,7 +373,7 @@ int Init_player(int ind, wireobj *ship)
 /*
 	pl->ship = Default_ship();
 */
-	wireobj *tryship = Parse_shape_str(defaultShipShape);
+	shipobj *tryship = Parse_shape_str(defaultShipShape);
 
 	if (tryship)
 	    pl->ship = tryship;

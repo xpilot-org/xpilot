@@ -1,4 +1,4 @@
-/* $Id: draw.h,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: draw.h,v 5.2 2001/05/17 13:31:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -112,19 +112,20 @@ typedef struct {			/* Defines wire-obj, i.e. ship */
     int		num_m_rack;		/* Number of missile racks */
     position	*m_rack[MAX_RACK_PTS];
     int		shield_radius;		/* Radius of shield used by client. */
-#ifdef	_NAMEDSHIPS
-	char*	name;
-	char*	author;
-#endif
-} wireobj;
 
-extern wireobj *Default_ship(void);
-extern void Free_ship_shape(wireobj *w);
-extern wireobj *Parse_shape_str(char *str);
-extern wireobj *Convert_shape_str(char *str);
-extern void Calculate_shield_radius(wireobj *w);
+#ifdef	_NAMEDSHIPS
+    char*	name;
+    char*	author;
+#endif
+} shipobj;
+
+extern shipobj *Default_ship(void);
+extern void Free_ship_shape(shipobj *w);
+extern shipobj *Parse_shape_str(char *str);
+extern shipobj *Convert_shape_str(char *str);
+extern void Calculate_shield_radius(shipobj *w);
 extern int Validate_shape_str(char *str);
-extern void Convert_ship_2_string(wireobj *w, char *buf, char *ext,
+extern void Convert_ship_2_string(shipobj *w, char *buf, char *ext,
 				  unsigned shape_version);
 
 extern DFLOAT rfrac(void);

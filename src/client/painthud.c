@@ -1,4 +1,4 @@
-/* $Id: painthud.c,v 5.2 2001/05/13 12:14:48 bertg Exp $
+/* $Id: painthud.c,v 5.3 2001/05/17 13:31:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -256,7 +256,7 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
     int		i, dir = 96;
     int		hudShipColor = hudColor;
     other_t	*target;
-    wireobj	*ship;
+    shipobj	*ship;
     char	str[50];
     static int	warningCount;
     static int	mapdiag = 0;
