@@ -30,6 +30,8 @@ not be turned on while being cloaked.  Fixed.  Thanks go to Paul Forman.
 
 Kristian Söderblom contributed several important bugfixes.
 
+Ben Armstrong submitted a patch which fixes a problem with a client passing
+the wrong version to a server when multiple servers are displayed.
 
 ===============================================================================
 
@@ -1820,6 +1822,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.87 2003/09/16 21:44:48 bertg Exp $
+==== $Id: ChangeLog,v 5.88 2004/02/11 18:58:49 dik Exp $
 ===============================================================================
 
