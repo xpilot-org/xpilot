@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 3.11 1993/06/25 00:16:15 bjoerns Exp $
+/* $Id: cmdline.c,v 3.12 1993/06/25 00:22:56 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 3.11 1993/06/25 00:16:15 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 3.12 1993/06/25 00:22:56 bjoerns Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -115,9 +115,11 @@ static optionDesc options[] = {
 	"true", &robotsLeave, valBool },
   { "robotLeaveLife", "robotleavelife", "Max life per robot (0=off)", 
 	"50", &robotLeaveLife, valInt },
-  { "robotLeaveScore", "robotleavescore", "Min score for robot to play (0=off)", 
+  { "robotLeaveScore", "robotleavescore",
+	"Min score for robot to play (0=off)", 
 	"-90", &robotLeaveScore, valInt },
-  { "robotLeaveRatio", "robotleaveratio", "Min ratio for robot to play (0=off)", 
+  { "robotLeaveRatio", "robotleaveratio",
+	"Min ratio for robot to play (0=off)", 
 	"-5", &robotLeaveRatio, valInt },
   { "maxPlayerShots", "shots", "Maximum bullets present at one time",
 	"256", &ShotsMax, valInt },
@@ -141,39 +143,42 @@ static optionDesc options[] = {
 	"15345", &contactPort, valInt },
   { "mapData", "mapData", "The map's topology",
 	"", &mapData, valString },
-  { "crashWithPlayer", "crashWithPlayer", 
+  { "allowPlayerCrashes", "crash", 
 	"Should crashes between players be allowed?",
 	"yes", &crashWithPlayer, valBool },
-  { "playerKillings", "playerKillings",
-	"????????", "yes", &playerKillings, valBool },
-  { "playerShielding", "playerShielding", "Should we allow shields",
+  { "allowPlayerKilling", "killings",
+	"Should players be allowed to kill one other",
+	"yes", &playerKillings, valBool },
+  { "allowShields", "shields", "Should we allow shields",
 	"yes", &playerShielding, valBool },
-  { "playerStartsShielded", "playerStartShielded", "Players start with shields up",
+  { "playerStartsShielded", "playerStartShielded",
+	"Players start with shields up",
 	"yes", &playerStartsShielded, valBool },
   { "limitedVisibility", "limitedVisibility",
 	"Should the players have a limited visibility?",
-      "no", &limitedVisibility, valBool },
-  { "limitedLives", "limitedLives", "Limited lives",
-      "no", &limitedLives, valBool },
+	"no", &limitedVisibility, valBool },
+  { "limitedLives", "limitedLives",
+	"Should players have limited lives?",
+	"no", &limitedLives, valBool },
   { "worldLives", "lives",
 	"Number of lives each player has (no sense without limitedLives)",
 	"0", &worldLives, valInt },
-  { "teamPlay", "teamMode", "Should we allow team play?",
+  { "teamPlay", "teams", "Should we allow team play?",
 	"no", &teamPlay, valBool },
   { "onePlayerOnly", "onePlayerOnly", "One player modus",
 	"no", &onePlayerOnly, valBool },
-  { "timing", "timing", "Race mode", "no", &timing, valBool },
+  { "timing", "race", "Race mode", "no", &timing, valBool },
   { "edgeWrap", "edgeWrap", "Wrap around edges", "no", &edgeWrap, valBool },
   { "extraBorder", "extraBorder", "Give map an extra border of solid rock",
-	  "no", &extraBorder, valBool },
+	"no", &extraBorder, valBool },
   { "gravityPoint", "gravityPoint", "?????", "0,0", &gravityPoint, valIPos },
   { "gravityAngle", "gravityAngle", "?????", "0", &gravityAngle, valReal },
   { "gravityPointSource", "gravityPointSource", "?????",
-      "false", &gravityPointSource, valBool },
+	"false", &gravityPointSource, valBool },
   { "gravityClockwise", "gravityClockwise", "??????",
-      "false", &gravityClockwise, valBool },
+	"false", &gravityClockwise, valBool },
   { "gravityAnticlockwise", "gravityAnticlockwise", "??????",
-      "false", &gravityAnticlockwise, valBool },
+	"false", &gravityAnticlockwise, valBool },
   { "defaultsFileName", "defaults",
 	"Filename of defaults file to read on startup",
 	"", &defaultsFileName, valString },
