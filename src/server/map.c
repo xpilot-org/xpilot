@@ -1,4 +1,4 @@
-/* $Id: map.c,v 5.2 2001/05/07 16:35:23 bertg Exp $
+/* $Id: map.c,v 5.3 2001/05/07 17:04:18 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -55,7 +55,7 @@ char map_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 5.2 2001/05/07 16:35:23 bertg Exp $";
+    "@(#)$Id: map.c,v 5.3 2001/05/07 17:04:18 bertg Exp $";
 #endif
 
 
@@ -339,10 +339,7 @@ int Grok_map(void)
 	    break;
 	case '*':
 	case '^':
-	    if (BIT(World.rules->mode, TEAM_PLAY))
-		World.NumTreasures++;
-	    else
-		World.block[x][y] = ' ';
+	    World.NumTreasures++;
 	    break;
 	case '#':
 	    World.NumFuels++;
@@ -835,8 +832,6 @@ int Grok_map(void)
 
 	/*
 	 * Determine which team a treasure belongs to.
-	 * NOTE: Should check so that all teams have one, and only one,
-	 * treasure.
 	 */
 	if (BIT(World.rules->mode, TEAM_PLAY)) {
 	    unsigned short team = TEAM_NOT_SET;

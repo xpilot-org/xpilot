@@ -78,6 +78,13 @@ number of small new features:
     declare war on people who shoved them, and robots can undeclare war
     on people they shove.
 
+Guido Koopman submitted a patch:
+    - treasures are allowed in non-team mode.
+      balls can not be saved because they don't belong to a team.
+      number of frames loose is not reported when a ball is destroyed.
+    - robots can declare war when killed by a ball.
+    - small changes in the client to paint treasures without team correctly.
+
 ===============================================================================
 
 This is a summary of changes of release 4.3.2 compared to release 4.3.1.
@@ -4230,6 +4237,6 @@ Changes in 3.0.5 compared to 3.0.4:
 * Several other small bug fixes
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.5 2001/05/07 16:40:19 bertg Exp $
+==== $Id: ChangeLog,v 5.6 2001/05/07 17:04:18 bertg Exp $
 ===============================================================================
 

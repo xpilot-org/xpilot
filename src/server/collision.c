@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.1 2001/05/07 16:35:23 bertg Exp $
+/* $Id: collision.c,v 5.2 2001/05/07 17:04:18 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -54,7 +54,7 @@ char collision_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 5.1 2001/05/07 16:35:23 bertg Exp $";
+    "@(#)$Id: collision.c,v 5.2 2001/05/07 17:04:18 bertg Exp $";
 #endif
 
 #if 0
@@ -726,9 +726,9 @@ static void PlayerCollision(void)
 			 * taking and hiding with the ball... this was
 			 * considered bad gamesmanship.
 			 */
-			if (ball->owner != -1
-			    || (   pl->team != TEAM_NOT_SET
-				&& pl->team != bteam)) {
+			if (!BIT(World.rules->mode, TEAM_PLAY)
+			    || ball->owner != -1
+			    || pl->team != bteam) {
 			    pl->ball = Obj[j];
 			    mindist = dist;
 			}
@@ -999,6 +999,7 @@ static void PlayerObjectCollision(int ind)
 			       * ballKillScoreMult);
 		    Score_players(killer, sc, pl->name,
 				  ind, -sc, Players[killer]->name);
+		    Robot_war(ind, killer);
 		}
 	    }
 	    Set_message(msg);

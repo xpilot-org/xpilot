@@ -1,4 +1,4 @@
-/* $Id: server.c,v 5.3 2001/05/07 15:23:28 bertg Exp $
+/* $Id: server.c,v 5.4 2001/05/07 17:04:18 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -76,7 +76,7 @@ char server_version[] = VERSION;
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 5.3 2001/05/07 15:23:28 bertg Exp $";
+    "@(#)$Id: server.c,v 5.4 2001/05/07 17:04:18 bertg Exp $";
 #endif
 
 /*
@@ -163,14 +163,7 @@ int main(int argc, char **argv)
 
     Robot_init();
 
-    if (BIT(World.rules->mode, TEAM_PLAY)) {
-	int i;
-	for (i = 0; i < World.NumTreasures; i++) {
-	    if (World.treasures[i].team != TEAM_NOT_SET) {
-		Make_treasure_ball(i);
-	    }
-	}
-    }
+    Treasure_init();
 
     /*
      * Get server's official name.

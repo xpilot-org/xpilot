@@ -1,4 +1,4 @@
-$Id: README.txt,v 5.3 2001/05/05 08:51:12 bertg Exp $
+$Id: README.txt,v 5.4 2001/05/07 17:04:18 bertg Exp $
 
 This is the README for XPilot.exe and XPilots.exe  4.4.0alpha-NT13.
 

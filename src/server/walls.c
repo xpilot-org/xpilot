@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.1 2001/05/07 16:35:23 bertg Exp $
+/* $Id: walls.c,v 5.2 2001/05/07 17:04:18 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -281,6 +281,14 @@ void Walls_init(void)
 {
     Walldist_alloc();
     Walldist_init();
+}
+
+void Treasure_init(void)
+{
+    int i;
+    for (i = 0; i < World.NumTreasures; i++) {
+	Make_treasure_ball(i);
+    }
 }
 
 void Move_init(void)
@@ -983,8 +991,10 @@ static void Move_segment(move_state_t *ms)
 		    if (mi->obj->owner != -1)
 			pl = Players[GetInd[mi->obj->owner]];
 
-		    if (!pl || (pl->team !=
-				World.treasures[mi->obj->treasure].team)) {
+		    if (!BIT(World.rules->mode, TEAM_PLAY)
+			|| !pl
+			|| (pl->team !=
+			    World.treasures[mi->obj->treasure].team)) {
 			mi->obj->life = LONG_MAX;
 			ms->crash = NotACrash;
 			break;
@@ -1004,8 +1014,9 @@ static void Move_segment(move_state_t *ms)
 		    mi->obj->life = 0;
 		    return;
 		}
-		if (World.treasures[ms->treasure].team ==
-			Players[GetInd[mi->obj->owner]]->team) {
+		if (BIT(World.rules->mode, TEAM_PLAY)
+		    && World.treasures[ms->treasure].team ==
+		       Players[GetInd[mi->obj->owner]]->team) {
 		    /*
 		     * Ball has been brought back to home treasure.
 		     * The team should be punished.
