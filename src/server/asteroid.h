@@ -1,4 +1,4 @@
-/* $Id: asteroid.h,v 5.1 2001/05/19 10:11:58 bertg Exp $
+/* $Id: asteroid.h,v 5.2 2001/05/20 15:24:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -43,8 +43,9 @@
 #define ASTEROID_LIFE		1000
 /* number of hits asteroid can take before breaking */
 #define ASTEROID_HITS(size)	(1 << ((size) - 1))
-/* lifetime reduction for one hit */
-#define ASTEROID_HIT(size)	(ASTEROID_LIFE / ASTEROID_HITS(size))
+/* fuel cost to lifetime reduction conversion */
+#define ASTEROID_FUEL_HIT(fuel, size)	(((fuel) * ASTEROID_LIFE) / \
+				(FUEL_SCALE_FACT * 25 * ASTEROID_HITS(size)))
 /* initial speed of asteroid */
 #define ASTEROID_START_SPEED	(3 + rfrac() * 15)
 /* minimum distance asteroids start away from any player */

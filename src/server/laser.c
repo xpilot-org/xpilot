@@ -1,4 +1,4 @@
-/* $Id: laser.c,v 5.1 2001/05/19 10:11:58 bertg Exp $
+/* $Id: laser.c,v 5.2 2001/05/20 15:24:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -602,7 +602,8 @@ void Laser_pulse_collision(void)
 		    ady = WRAP_DX(ady);
 		    if (sqr(adx) + sqr(ady) <= sqr(ast->pl_radius)) {
 			obj->life = 0;
-			ast->life -= ASTEROID_HIT(WIRE_PTR(ast)->size);
+			ast->life += ASTEROID_FUEL_HIT(ED_LASER_HIT,
+						       WIRE_PTR(ast)->size);
 			if (ast->life < 0)
 			    ast->life = 0;
 			if (ast->life == 0

@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.22 2001/05/19 21:31:25 bertg Exp $
+/* $Id: collision.c,v 5.23 2001/05/20 15:24:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -254,7 +254,7 @@ static void Player_collides_with_ball(int ind, object *obj, int radius);
 static void Player_collides_with_item(int ind, object *obj);
 static void Player_collides_with_mine(int ind, object *obj);
 static void Player_collides_with_debris(int ind, object *obj);
-static void Player_collides_with_asteroid(int ind, object *obj);
+static void Player_collides_with_asteroid(int ind, wireobject *obj);
 static void Player_collides_with_killing_shot(int ind, object *obj);
 
 
@@ -932,13 +932,14 @@ static void PlayerObjectCollision(int ind)
 	    break;
 
 	case OBJ_ASTEROID:
-	    if (!hit) {
-		continue;
+	    if (hit) {
+		Player_collides_with_asteroid(ind, WIRE_PTR(obj));
+		Delta_mv_elastic((object *)pl, (object *)obj);
 	    }
-	    Player_collides_with_asteroid(ind, obj);
 	    if (BIT(pl->status, KILLED)) {
 		return;
 	    }
+	    continue;
 	    break;
 
 	default:
@@ -1324,18 +1325,21 @@ static void Player_collides_with_debris(int ind, object *obj)
 }
 
 
-static void Player_collides_with_asteroid(int ind, object *obj)
+static void Player_collides_with_asteroid(int ind, wireobject *ast)
 {
     player	*pl = Players[ind];
-    DFLOAT	v = VECTOR_LENGTH(obj->vel);
-    long	tmp = (long) (2 * obj->mass * v);
+    DFLOAT	v = VECTOR_LENGTH(ast->vel);
+    long	tmp = (long) (2 * ast->mass * v);
     long	cost = ABS(tmp);
     int	sc;
 
-    if (asteroidScoring) {
+    ast->life += ASTEROID_FUEL_HIT(ED_PL_CRASH, ast->size);
+    if (ast->life < 0)
+	ast->life = 0;
+    if (ast->life == 0 && asteroidScoring) {
 	sc = (int)Rate(pl->score, ASTEROID_SCORE);
-	SCORE(ind, sc, OBJ_X_IN_BLOCKS(obj),
-	      OBJ_Y_IN_BLOCKS(obj), "");
+	SCORE(ind, sc, OBJ_X_IN_BLOCKS(ast),
+	      OBJ_Y_IN_BLOCKS(ast), "");
     }
     if (BIT(pl->used, (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
 	!= (HAS_SHIELD|HAS_EMERGENCY_SHIELD)) {
@@ -1361,10 +1365,9 @@ static void Player_collides_with_asteroid(int ind, object *obj)
 	    int owner = GetInd[pl->lock.pl_id];
 	    sc = (int)Rate(Players[owner]->score, ASTEROID_SCORE);
 	    SCORE(owner, sc,
-		  OBJ_X_IN_BLOCKS(obj), OBJ_Y_IN_BLOCKS(obj),
+		  OBJ_X_IN_BLOCKS(ast), OBJ_Y_IN_BLOCKS(ast),
 		  "");
 	}
-	obj->life = 0;
 	return;
     }
     if (asteroidCollisionMayKill
@@ -1557,6 +1560,8 @@ static void AsteroidCollision(void)
     object	*obj = NULL, **obj_list;
     list_t	list;
     list_iter_t	iter;
+    DFLOAT	damage = 0;
+    bool	sound = false;
 
     list = Asteroid_get_list();
     if (!list) {
@@ -1580,16 +1585,18 @@ static void AsteroidCollision(void)
 		continue;
 
 	    /* asteroids don't hit these objects */
-	    if (BIT(obj->type, OBJ_ITEM|OBJ_DEBRIS|OBJ_SPARK|OBJ_WRECKAGE))
+	    if (BIT(obj->type, OBJ_ITEM|OBJ_DEBRIS|OBJ_SPARK|OBJ_WRECKAGE)
+		&& obj->id == -1
+		&& !BIT(obj->status, FROMCANNON))
 		continue;
 	    /* don't collide while still overlapping  after breaking */
-	    if (BIT(obj->type, OBJ_ASTEROID) && ast->life > ast->fuselife)
+	    if (obj->type == OBJ_ASTEROID && ast->life > ast->fuselife)
 		continue;
 	    /* don't collide with self */
 	    if (obj == ast)
 		continue;
 
-	    radius = ast->pl_radius + obj->pl_radius;
+	    radius = ast->pl_radius + obj->pl_range;
 	    if (!anaColDet) {
 		if (!in_range_old(ast, obj, radius)) {
 		    continue;
@@ -1604,22 +1611,64 @@ static void AsteroidCollision(void)
 		}
 	    }
 
-	    sound_play_sensors(ast->pos.x, ast->pos.y, ASTEROID_HIT_SOUND);
-	    if (obj->type == OBJ_BALL) {
+	    switch (obj->type) {
+	    case OBJ_BALL:
 		Obj_repel(ast, obj, radius);
-		if (treasureCollisionDestroys) {
+		if (treasureCollisionDestroys)
 		    obj->life = 0;
-		}
-	    } else {
-		if (BIT(obj->type, OBJ_ASTEROID)) {
-		    obj->life -= ASTEROID_HIT(WIRE_PTR(obj)->size);
-		    Delta_mv_elastic(ast, obj);
-		} else {
+		damage = ED_BALL_HIT;
+		sound = true;
+		break;
+	    case OBJ_ASTEROID:
+		obj->life -= ASTEROID_FUEL_HIT(ABS(2 * ast->mass
+					           * VECTOR_LENGTH(ast->vel)),
+				               WIRE_PTR(obj)->size);
+		damage = -ABS(2 * obj->mass * VECTOR_LENGTH(obj->vel));
+		Delta_mv_elastic(ast, obj);
+		/* avoid doing collision twice */
+		obj->fuselife = obj->life - 1;
+		sound = true;
+		break;
+	    case OBJ_SPARK:
+		obj->life = 0;
+		Delta_mv(ast, obj);
+		damage = 0;
+		break;
+	    case OBJ_DEBRIS:
+	    case OBJ_WRECKAGE:
+		obj->life = 0;
+		damage = -ABS(2 * obj->mass * VECTOR_LENGTH(obj->vel));
+		Delta_mv(ast, obj);
+		break;
+	    case OBJ_MINE:
+		if (!BIT(obj->status, CONFUSED))
 		    obj->life = 0;
-		    Delta_mv(ast, obj);
-		}
+		break;
+	    case OBJ_SHOT:
+		obj->life = 0;
+		Delta_mv(ast, obj);
+		damage = ED_SHOT_HIT;
+		sound = true;
+		break;
+	    case OBJ_SMART_SHOT:
+	    case OBJ_TORPEDO:
+	    case OBJ_HEAT_SHOT:
+		obj->life = 0;
+		Delta_mv(ast, obj);
+		damage = ED_SMART_SHOT_HIT
+			 / ((obj->mods.mini + 1) * (obj->mods.power + 1));
+		sound = true;
+		break;
+	    default:
+		Delta_mv(ast, obj);
+		damage = 0;
+		break;
 	    }
-	    ast->life -= ASTEROID_HIT(WIRE_PTR(ast)->size);
+
+	    ast->life += ASTEROID_FUEL_HIT(damage, WIRE_PTR(ast)->size);
+	    if (sound)
+		sound_play_sensors(ast->pos.x, ast->pos.y, ASTEROID_HIT_SOUND);    
+
 	    if (ast->life < 0)
 		ast->life = 0;
 	    if (ast->life == 0

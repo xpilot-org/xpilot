@@ -152,6 +152,14 @@ Sometimes when a client was slow to join in an almost full game a robot
 could be started which would cause the client login process to fail.
 This has now been fixed.
 
+Guido submitted a new patch to let asteroids collide with many objects:
+    Improved asteroid - object collisions. Asteroids now collide  
+    with wreckage, debris and sparks from players or cannons; no
+    longer collide twice with other asteroids; trigger mines and
+    torpedoes instead of hitting them. Also, different objects
+    do different amounts of damage to asteroid. Players and
+    asteroids bounce elastically.
+
 ===============================================================================
 
 This is a summary of changes of release 4.3.2 compared to release 4.3.1.
@@ -1315,6 +1323,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.16 2001/05/19 10:05:40 bertg Exp $
+==== $Id: ChangeLog,v 5.17 2001/05/20 15:24:08 bertg Exp $
 ===============================================================================
 
