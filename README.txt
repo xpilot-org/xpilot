@@ -1,4 +1,4 @@
-This is the README file for XPilot 4.5.3alpha.
+This is the README file for XPilot 4.5.3.
 
 Copyright © 1991-2001 by Bjørn Stabell, Ken Ronny Schouten, Bert Gijsbers & Dick Balaska.
 
@@ -66,4 +66,4 @@ discuss your potential contributions to the source code, please see the
 URL http://nslug.ns.ca/mailman/listinfo/xpilot-hacks for further
 information.
 
-$Id: README.txt,v 5.30 2002/04/20 12:36:10 bertg Exp $
+$Id: README.txt,v 5.31 2002/04/21 20:42:12 bertg Exp $
