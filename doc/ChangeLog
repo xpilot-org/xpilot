@@ -27,8 +27,10 @@ Austin Donnelly submitted a patch:
     "connectorIsString", (default no) which when set allows the connector
     to go "slack", so you can't push against the ball.
     This makes certain ballruns harder, and others easier.  It does take a
-    little getting used to.  I've got a server up if people want to play
-    test this themselves: snapper.cl.cam.ac.uk
+    little getting used to.
+
+Guido Koopman reworked Bob's flak patch a little. Flak explosions are smaller
+and flak can be turned off with an option cannonFlak.
 
 ===============================================================================
 
@@ -1446,6 +1448,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.33 2001/09/09 17:14:51 bertg Exp $
+==== $Id: ChangeLog,v 5.34 2001/09/09 17:55:54 gkoopman Exp $
 ===============================================================================
 
