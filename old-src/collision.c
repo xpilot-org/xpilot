@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.18 1993/04/01 18:37:37 kenrsc Exp $
+/* $Id: collision.c,v 1.19 1993/04/02 20:34:52 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.18 1993/04/01 18:37:37 kenrsc Exp $";
+    "@(#)$Id: collision.c,v 1.19 1993/04/02 20:34:52 kenrsc Exp $";
 #endif
 
 #define in_range(o1, o2, r)	\
@@ -251,7 +251,7 @@ static void PlayerCollision(void)
 	if (!BIT(pl->used, OBJ_CONNECTOR)) {
 	    pl->ball = NULL;
 	} else {
-	    if (pl->ball != NULL && pl->ball->id == -1) {
+	    if (pl->ball != NULL) {
 		if ((LENGTH(pl->pos.x - pl->ball->pos.x,
 			    pl->pos.y - pl->ball->pos.y) 
 		     > BALL_STRING_LENGTH)) {
@@ -265,7 +265,7 @@ static void PlayerCollision(void)
 		}
 	    } else if (!BIT(pl->have, OBJ_BALL)) {
 		for (j=0 ; j < NumObjs; j++) {
-		    if (BIT(Obj[j]->type, OBJ_BALL)) {
+		    if (BIT(Obj[j]->type, OBJ_BALL) && Obj[j]->id == -1) {
 			if (((LENGTH(pl->pos.x - Obj[j]->pos.x, 
 				     pl->pos.y - Obj[j]->pos.y) 
 			      < BALL_STRING_LENGTH))) {

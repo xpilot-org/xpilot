@@ -1,4 +1,4 @@
-/* $Id: server.c,v 1.11 1993/04/01 15:44:51 kenrsc Exp $
+/* $Id: server.c,v 1.12 1993/04/02 20:34:55 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -30,7 +30,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 1.11 1993/04/01 15:44:51 kenrsc Exp $";
+    "@(#)$Id: server.c,v 1.12 1993/04/02 20:34:55 kenrsc Exp $";
 #endif
 
 
@@ -135,7 +135,7 @@ int main(int argc, char *argv[])
      * If the server is not in raw mode it should run only if
      * there are players logged in.
      */
-    if (!RawMode) {
+    if (RawMode) {
 	signal(SIGALRM, Handle_signal);	/* Get first client, then proceed. */
 	alarm(5*60);			/* Signal me in 5 minutes. */
 	while (Check_new_players() == false)
@@ -182,7 +182,6 @@ void Main_Loop()
 
 	if (NumPlayers == NumRobots
 	    || currentTime - lastPlayerCheckTime >= CHECK_FOR_NEW_PLAYERS) {
-
 	    lastPlayerCheckTime = currentTime;
 
 	    if (NumPlayers == NumRobots && !RawMode) {
