@@ -1,4 +1,4 @@
-/* $Id: paint.h,v 3.4 1993/06/20 00:24:45 bjoerns Exp $
+/* $Id: paint.h,v 3.5 1993/06/20 00:44:39 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -91,7 +91,6 @@ extern bool	gotFocus;
 
 extern keydefs_t	keyDefs[MAX_KEY_DEFS];
 
-extern int	rplay_fd;		/* rplay UDP socket fd */
 extern other_t	*self;			/* player info */
 
 extern char	*mine_draw;		/* formula how to draw mines */

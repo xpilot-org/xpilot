@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.15 1993/06/20 00:24:42 bjoerns Exp $
+/* $Id: paint.c,v 3.16 1993/06/20 00:44:37 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -174,12 +174,12 @@ u_short	team;			/* What team is the player on? */
 
 u_byte	disp_type;		/* Display type */
 
-GC		gc;		/* GC for the game area */
-GC		gcm;		/* GC for messages in the game area */
-GC		gcr;		/* GC for the radar */
-GC		gcb;		/* GC for the buttons */
-GC		gcp;		/* GC for the player list */
-GC		gctxt;		/* GC for the info/help text */
+GC gc;				/* GC for the game area */
+GC gcm;				/* GC for messages in the game area */
+GC gcr;				/* GC for the radar */
+GC gcb;				/* GC for the buttons */
+GC gcp;				/* GC for the player list */
+GC gctxt;			/* GC for the info/help text */
 
 Window	top;			/* Top-level window (topshell) */
 Window	draw;			/* Main play window */
@@ -207,8 +207,6 @@ bool	gotFocus;
 dbuff_state_t   *dbuf_state;	/* Holds current dbuff state */
 
 keydefs_t keyDefs[MAX_KEY_DEFS];
-
-int	rplay_fd;		/* rplay UDP socket fd */
 
 other_t	*self;			/* player info */
 
@@ -430,9 +428,7 @@ static int wrap(int *x, int *y)
 	&& *y <= world.y + FULL) {
 	return 1;
     }
-    if (BIT(Setup->mode, WRAP_PLAY)
-	&& wrappedWorld) {
-
+    if (BIT(Setup->mode, WRAP_PLAY) && wrappedWorld) {
 	if ((wrappedWorld & 1) && *x > FULL) {
 	    x1 = *x - Setup->x * BLOCK_SZ;
 	} else {
@@ -818,7 +814,7 @@ static void Paint_score_objects()
     char 	string[MAX_CHARS+10];
 
     for (i=0; i < MAX_SCORE_OBJECTS; i++) {
-    for(i=0; i < MAX_SCORE_OBJECTS; i++) {
+	score_object_t*	sobj = &score_objects[i];
 	if (sobj->count > 0) {
 	    if (sobj->count%2) {
 		SET_FG(colors[RED].pixel);
@@ -829,7 +825,7 @@ static void Paint_score_objects()
 			      - gameFont->ascent/2),
 			    sobj->msg, 
 			    sobj->msg_len);
-			    strlen(sobj->msg));
+	    }
 	    sobj->count++;
 	    if (sobj->count > SCORE_OBJECT_COUNT) {
 		sobj->count = 0;

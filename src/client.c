@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.9 1993/06/20 00:24:32 bjoerns Exp $
+/* $Id: client.c,v 3.10 1993/06/20 00:44:34 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -117,6 +117,7 @@ static checkpoint_t	checks[MAX_CHECKPOINT];
 
 score_object_t		score_objects[MAX_SCORE_OBJECTS];
 int			score_object = 0;
+
 
 static fuelstation_t *Fuelstation_by_pos(int x, int y)
 {
