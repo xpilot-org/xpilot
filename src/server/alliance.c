@@ -1,4 +1,4 @@
-/* $Id: alliance.c,v 1.11 2001/11/30 21:30:46 kimiko Exp $
+/* $Id: alliance.c,v 1.12 2001/12/05 16:11:23 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -502,7 +502,7 @@ void Alliance_player_list(int ind)
 	if (announceAlliances) {
 	    sprintf(msg, " < Alliance %d:", pl->alliance);
 	} else {
-	    sprintf(msg, " < Your alliance:");
+	    sprintf(msg, " < Your alliance: ");
 	}
 	for (i = 0; i < NumPlayers; i++) {
 	    if (Players[i]->alliance == pl->alliance) {
