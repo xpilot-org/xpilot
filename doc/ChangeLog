@@ -25,6 +25,10 @@ Now there is a pause tax of 0.01 point per frame.  This is
 to discourage the long pausing of players who have accumulated
 a high score.
 
+When the server option cloakedShield was on then deflectors could
+not be turned on while being cloaked.  Fixed.  Thanks go to Paul Forman.
+
+
 ===============================================================================
 
 This is a summary of changes of release 4.5.4 compared to release 4.5.3.
@@ -1814,6 +1818,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.85 2002/08/21 14:42:29 bertg Exp $
+==== $Id: ChangeLog,v 5.86 2002/08/24 15:29:11 bertg Exp $
 ===============================================================================
 

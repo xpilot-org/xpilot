@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.32 2002/08/21 14:42:45 bertg Exp $
+/* $Id: update.c,v 5.33 2002/08/24 15:29:12 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -200,7 +200,8 @@ void Deflector(int ind, int on)
 
     if (on) {
 	if (!BIT(pl->used, HAS_DEFLECTOR) && pl->item[ITEM_DEFLECTOR] > 0) {
-	    if (!cloakedShield || !BIT(pl->used, HAS_CLOAKING_DEVICE)) {
+	    /* only allow deflector when cloaked shielding or not cloaked */
+	    if (cloakedShield || !BIT(pl->used, HAS_CLOAKING_DEVICE)) {
 		SET_BIT(pl->used, HAS_DEFLECTOR);
 		sound_play_player(pl, DEFLECTOR_SOUND);
 	    }
