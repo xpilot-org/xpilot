@@ -8,6 +8,10 @@ This is a summary of changes of release 4.5.3 compared to release 4.5.2.
 Fixed a bug which caused paused players to become unpaused at end
 of round reset.
 
+Fixed two bugs that caused team scores to remain the same when a (or all)
+player(s) left. Scores of leaving players are now subtracted from the
+team score and the team score is reset when a team's first player enters.
+
 ===============================================================================
 
 This is a summary of changes of release 4.5.2 compared to release 4.5.1.
@@ -1748,6 +1752,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.73 2002/04/20 12:36:10 bertg Exp $
+==== $Id: ChangeLog,v 5.74 2002/04/21 19:15:34 kimiko Exp $
 ===============================================================================
 
