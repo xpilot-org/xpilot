@@ -25,10 +25,6 @@ NULL=
 NULL=nul
 !ENDIF 
 
-CPP=cl.exe
-MTL=midl.exe
-RSC=rc.exe
-
 !IF  "$(CFG)" == "XPilotServer - Win32 Release"
 
 OUTDIR=.\Release
@@ -45,10 +41,10 @@ CLEAN :
 	-@erase "$(INTDIR)\asteroid.sbr"
 	-@erase "$(INTDIR)\cannon.obj"
 	-@erase "$(INTDIR)\cannon.sbr"
-	-@erase "$(INTDIR)\checknames.obj"
-	-@erase "$(INTDIR)\checknames.sbr"
 	-@erase "$(INTDIR)\cell.obj"
 	-@erase "$(INTDIR)\cell.sbr"
+	-@erase "$(INTDIR)\checknames.obj"
+	-@erase "$(INTDIR)\checknames.sbr"
 	-@erase "$(INTDIR)\cmdline.obj"
 	-@erase "$(INTDIR)\cmdline.sbr"
 	-@erase "$(INTDIR)\collision.obj"
@@ -153,8 +149,42 @@ CLEAN :
 "$(OUTDIR)" :
     if not exist "$(OUTDIR)/$(NULL)" mkdir "$(OUTDIR)"
 
+CPP=cl.exe
 CPP_PROJ=/nologo /MD /W3 /GX /I "..\..\common" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_XPILOTNTSERVER_" /D "_AFXDLL" /D "_MBCS" /Fr"$(INTDIR)\\" /Fo"$(INTDIR)\\" /Fd"$(INTDIR)\\" /FD /c 
+
+.c{$(INTDIR)}.obj::
+   $(CPP) @<<
+   $(CPP_PROJ) $< 
+<<
+
+.cpp{$(INTDIR)}.obj::
+   $(CPP) @<<
+   $(CPP_PROJ) $< 
+<<
+
+.cxx{$(INTDIR)}.obj::
+   $(CPP) @<<
+   $(CPP_PROJ) $< 
+<<
+
+.c{$(INTDIR)}.sbr::
+   $(CPP) @<<
+   $(CPP_PROJ) $< 
+<<
+
+.cpp{$(INTDIR)}.sbr::
+   $(CPP) @<<
+   $(CPP_PROJ) $< 
+<<
+
+.cxx{$(INTDIR)}.sbr::
+   $(CPP) @<<
+   $(CPP_PROJ) $< 
+<<
+
+MTL=midl.exe
 MTL_PROJ=/nologo /D "NDEBUG" /mktyplib203 /win32 
+RSC=rc.exe
 RSC_PROJ=/l 0x409 /fo"$(INTDIR)\xpilots.res" /d "NDEBUG" /d "_AFXDLL" 
 BSC32=bscmake.exe
 BSC32_FLAGS=/nologo /o"$(OUTDIR)\xpilots.bsc" 
@@ -170,6 +200,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\frame.sbr" \
 	"$(INTDIR)\id.sbr" \
 	"$(INTDIR)\item.sbr" \
+	"$(INTDIR)\laser.sbr" \
 	"$(INTDIR)\map.sbr" \
 	"$(INTDIR)\metaserver.sbr" \
 	"$(INTDIR)\netserver.sbr" \
@@ -182,6 +213,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\rules.sbr" \
 	"$(INTDIR)\saudio.sbr" \
 	"$(INTDIR)\sched.sbr" \
+	"$(INTDIR)\score.sbr" \
 	"$(INTDIR)\server.sbr" \
 	"$(INTDIR)\ship.sbr" \
 	"$(INTDIR)\shot.sbr" \
@@ -208,9 +240,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\strdup.sbr" \
 	"$(INTDIR)\strlcpy.sbr" \
 	"$(INTDIR)\winNet.sbr" \
-	"$(INTDIR)\wsockerrs.sbr" \
-	"$(INTDIR)\score.sbr" \
-	"$(INTDIR)\laser.sbr"
+	"$(INTDIR)\wsockerrs.sbr"
 
 "$(OUTDIR)\xpilots.bsc" : "$(OUTDIR)" $(BSC32_SBRS)
     $(BSC32) @<<
@@ -231,6 +261,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\frame.obj" \
 	"$(INTDIR)\id.obj" \
 	"$(INTDIR)\item.obj" \
+	"$(INTDIR)\laser.obj" \
 	"$(INTDIR)\map.obj" \
 	"$(INTDIR)\metaserver.obj" \
 	"$(INTDIR)\netserver.obj" \
@@ -243,6 +274,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\rules.obj" \
 	"$(INTDIR)\saudio.obj" \
 	"$(INTDIR)\sched.obj" \
+	"$(INTDIR)\score.obj" \
 	"$(INTDIR)\server.obj" \
 	"$(INTDIR)\ship.obj" \
 	"$(INTDIR)\shot.obj" \
@@ -270,9 +302,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\strlcpy.obj" \
 	"$(INTDIR)\winNet.obj" \
 	"$(INTDIR)\wsockerrs.obj" \
-	"$(INTDIR)\xpilots.res" \
-	"$(INTDIR)\score.obj" \
-	"$(INTDIR)\laser.obj"
+	"$(INTDIR)\xpilots.res"
 
 "$(OUTDIR)\XPilotServer.exe" : "$(OUTDIR)" $(DEF_FILE) $(LINK32_OBJS)
     $(LINK32) @<<
@@ -295,6 +325,8 @@ CLEAN :
 	-@erase "$(INTDIR)\asteroid.sbr"
 	-@erase "$(INTDIR)\cannon.obj"
 	-@erase "$(INTDIR)\cannon.sbr"
+	-@erase "$(INTDIR)\cell.obj"
+	-@erase "$(INTDIR)\cell.sbr"
 	-@erase "$(INTDIR)\checknames.obj"
 	-@erase "$(INTDIR)\checknames.sbr"
 	-@erase "$(INTDIR)\cmdline.obj"
@@ -404,131 +436,8 @@ CLEAN :
 "$(OUTDIR)" :
     if not exist "$(OUTDIR)/$(NULL)" mkdir "$(OUTDIR)"
 
+CPP=cl.exe
 CPP_PROJ=/nologo /MDd /W3 /Gm /GX /ZI /Od /I "..\..\common" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_XPILOTNTSERVER_" /D "_AFXDLL" /D "_MBCS" /FR"$(INTDIR)\\" /Fo"$(INTDIR)\\" /Fd"$(INTDIR)\\" /FD /c 
-MTL_PROJ=/nologo /D "_DEBUG" /mktyplib203 /win32 
-RSC_PROJ=/l 0x409 /fo"$(INTDIR)\xpilots.res" /d "_DEBUG" /d "_AFXDLL" 
-BSC32=bscmake.exe
-BSC32_FLAGS=/nologo /o"$(OUTDIR)\xpilots.bsc" 
-BSC32_SBRS= \
-	"$(INTDIR)\asteroid.sbr" \
-	"$(INTDIR)\cannon.sbr" \
-	"$(INTDIR)\cmdline.sbr" \
-	"$(INTDIR)\collision.sbr" \
-	"$(INTDIR)\command.sbr" \
-	"$(INTDIR)\contact.sbr" \
-	"$(INTDIR)\event.sbr" \
-	"$(INTDIR)\frame.sbr" \
-	"$(INTDIR)\id.sbr" \
-	"$(INTDIR)\item.sbr" \
-	"$(INTDIR)\map.sbr" \
-	"$(INTDIR)\metaserver.sbr" \
-	"$(INTDIR)\netserver.sbr" \
-	"$(INTDIR)\objpos.sbr" \
-	"$(INTDIR)\option.sbr" \
-	"$(INTDIR)\play.sbr" \
-	"$(INTDIR)\player.sbr" \
-	"$(INTDIR)\robot.sbr" \
-	"$(INTDIR)\robotdef.sbr" \
-	"$(INTDIR)\rules.sbr" \
-	"$(INTDIR)\saudio.sbr" \
-	"$(INTDIR)\sched.sbr" \
-	"$(INTDIR)\server.sbr" \
-	"$(INTDIR)\ship.sbr" \
-	"$(INTDIR)\shot.sbr" \
-	"$(INTDIR)\update.sbr" \
-	"$(INTDIR)\walls.sbr" \
-	"$(INTDIR)\wildmap.sbr" \
-	"$(INTDIR)\ConfigDlg.sbr" \
-	"$(INTDIR)\ExitXpilots.sbr" \
-	"$(INTDIR)\ReallyShutdown.sbr" \
-	"$(INTDIR)\UrlWidget.sbr" \
-	"$(INTDIR)\winSvrThread.sbr" \
-	"$(INTDIR)\xpilots.sbr" \
-	"$(INTDIR)\xpilotsDlg.sbr" \
-	"$(INTDIR)\checknames.sbr" \
-	"$(INTDIR)\config.sbr" \
-	"$(INTDIR)\error.sbr" \
-	"$(INTDIR)\list.sbr" \
-	"$(INTDIR)\math.sbr" \
-	"$(INTDIR)\net.sbr" \
-	"$(INTDIR)\portability.sbr" \
-	"$(INTDIR)\randommt.sbr" \
-	"$(INTDIR)\shipshape.sbr" \
-	"$(INTDIR)\socklib.sbr" \
-	"$(INTDIR)\strdup.sbr" \
-	"$(INTDIR)\strlcpy.sbr" \
-	"$(INTDIR)\winNet.sbr" \
-	"$(INTDIR)\wsockerrs.sbr" \
-	"$(INTDIR)\score.sbr" \
-	"$(INTDIR)\laser.sbr"
-
-"$(OUTDIR)\xpilots.bsc" : "$(OUTDIR)" $(BSC32_SBRS)
-    $(BSC32) @<<
-  $(BSC32_FLAGS) $(BSC32_SBRS)
-<<
-
-LINK32=link.exe
-LINK32_FLAGS=/nologo /subsystem:windows /incremental:yes /pdb:"$(OUTDIR)\XPilotServer.pdb" /debug /machine:I386 /out:"$(OUTDIR)\XPilotServer.exe" 
-LINK32_OBJS= \
-	"$(INTDIR)\asteroid.obj" \
-	"$(INTDIR)\cannon.obj" \
-	"$(INTDIR)\cmdline.obj" \
-	"$(INTDIR)\collision.obj" \
-	"$(INTDIR)\command.obj" \
-	"$(INTDIR)\contact.obj" \
-	"$(INTDIR)\event.obj" \
-	"$(INTDIR)\frame.obj" \
-	"$(INTDIR)\id.obj" \
-	"$(INTDIR)\item.obj" \
-	"$(INTDIR)\map.obj" \
-	"$(INTDIR)\metaserver.obj" \
-	"$(INTDIR)\netserver.obj" \
-	"$(INTDIR)\objpos.obj" \
-	"$(INTDIR)\option.obj" \
-	"$(INTDIR)\play.obj" \
-	"$(INTDIR)\player.obj" \
-	"$(INTDIR)\robot.obj" \
-	"$(INTDIR)\robotdef.obj" \
-	"$(INTDIR)\rules.obj" \
-	"$(INTDIR)\saudio.obj" \
-	"$(INTDIR)\sched.obj" \
-	"$(INTDIR)\server.obj" \
-	"$(INTDIR)\ship.obj" \
-	"$(INTDIR)\shot.obj" \
-	"$(INTDIR)\update.obj" \
-	"$(INTDIR)\walls.obj" \
-	"$(INTDIR)\wildmap.obj" \
-	"$(INTDIR)\ConfigDlg.obj" \
-	"$(INTDIR)\ExitXpilots.obj" \
-	"$(INTDIR)\ReallyShutdown.obj" \
-	"$(INTDIR)\UrlWidget.obj" \
-	"$(INTDIR)\winSvrThread.obj" \
-	"$(INTDIR)\xpilots.obj" \
-	"$(INTDIR)\xpilotsDlg.obj" \
-	"$(INTDIR)\checknames.obj" \
-	"$(INTDIR)\config.obj" \
-	"$(INTDIR)\error.obj" \
-	"$(INTDIR)\list.obj" \
-	"$(INTDIR)\math.obj" \
-	"$(INTDIR)\net.obj" \
-	"$(INTDIR)\portability.obj" \
-	"$(INTDIR)\randommt.obj" \
-	"$(INTDIR)\shipshape.obj" \
-	"$(INTDIR)\socklib.obj" \
-	"$(INTDIR)\strdup.obj" \
-	"$(INTDIR)\strlcpy.obj" \
-	"$(INTDIR)\winNet.obj" \
-	"$(INTDIR)\wsockerrs.obj" \
-	"$(INTDIR)\xpilots.res" \
-	"$(INTDIR)\score.obj" \
-	"$(INTDIR)\laser.obj"
-
-"$(OUTDIR)\XPilotServer.exe" : "$(OUTDIR)" $(DEF_FILE) $(LINK32_OBJS)
-    $(LINK32) @<<
-  $(LINK32_FLAGS) $(LINK32_OBJS)
-<<
-
-!ENDIF 
 
 .c{$(INTDIR)}.obj::
    $(CPP) @<<
@@ -560,6 +469,135 @@ LINK32_OBJS= \
    $(CPP_PROJ) $< 
 <<
 
+MTL=midl.exe
+MTL_PROJ=/nologo /D "_DEBUG" /mktyplib203 /win32 
+RSC=rc.exe
+RSC_PROJ=/l 0x409 /fo"$(INTDIR)\xpilots.res" /d "_DEBUG" /d "_AFXDLL" 
+BSC32=bscmake.exe
+BSC32_FLAGS=/nologo /o"$(OUTDIR)\xpilots.bsc" 
+BSC32_SBRS= \
+	"$(INTDIR)\asteroid.sbr" \
+	"$(INTDIR)\cannon.sbr" \
+	"$(INTDIR)\cell.sbr" \
+	"$(INTDIR)\cmdline.sbr" \
+	"$(INTDIR)\collision.sbr" \
+	"$(INTDIR)\command.sbr" \
+	"$(INTDIR)\contact.sbr" \
+	"$(INTDIR)\event.sbr" \
+	"$(INTDIR)\frame.sbr" \
+	"$(INTDIR)\id.sbr" \
+	"$(INTDIR)\item.sbr" \
+	"$(INTDIR)\laser.sbr" \
+	"$(INTDIR)\map.sbr" \
+	"$(INTDIR)\metaserver.sbr" \
+	"$(INTDIR)\netserver.sbr" \
+	"$(INTDIR)\objpos.sbr" \
+	"$(INTDIR)\option.sbr" \
+	"$(INTDIR)\play.sbr" \
+	"$(INTDIR)\player.sbr" \
+	"$(INTDIR)\robot.sbr" \
+	"$(INTDIR)\robotdef.sbr" \
+	"$(INTDIR)\rules.sbr" \
+	"$(INTDIR)\saudio.sbr" \
+	"$(INTDIR)\sched.sbr" \
+	"$(INTDIR)\score.sbr" \
+	"$(INTDIR)\server.sbr" \
+	"$(INTDIR)\ship.sbr" \
+	"$(INTDIR)\shot.sbr" \
+	"$(INTDIR)\update.sbr" \
+	"$(INTDIR)\walls.sbr" \
+	"$(INTDIR)\wildmap.sbr" \
+	"$(INTDIR)\ConfigDlg.sbr" \
+	"$(INTDIR)\ExitXpilots.sbr" \
+	"$(INTDIR)\ReallyShutdown.sbr" \
+	"$(INTDIR)\UrlWidget.sbr" \
+	"$(INTDIR)\winSvrThread.sbr" \
+	"$(INTDIR)\xpilots.sbr" \
+	"$(INTDIR)\xpilotsDlg.sbr" \
+	"$(INTDIR)\checknames.sbr" \
+	"$(INTDIR)\config.sbr" \
+	"$(INTDIR)\error.sbr" \
+	"$(INTDIR)\list.sbr" \
+	"$(INTDIR)\math.sbr" \
+	"$(INTDIR)\net.sbr" \
+	"$(INTDIR)\portability.sbr" \
+	"$(INTDIR)\randommt.sbr" \
+	"$(INTDIR)\shipshape.sbr" \
+	"$(INTDIR)\socklib.sbr" \
+	"$(INTDIR)\strdup.sbr" \
+	"$(INTDIR)\strlcpy.sbr" \
+	"$(INTDIR)\winNet.sbr" \
+	"$(INTDIR)\wsockerrs.sbr"
+
+"$(OUTDIR)\xpilots.bsc" : "$(OUTDIR)" $(BSC32_SBRS)
+    $(BSC32) @<<
+  $(BSC32_FLAGS) $(BSC32_SBRS)
+<<
+
+LINK32=link.exe
+LINK32_FLAGS=/nologo /subsystem:windows /incremental:yes /pdb:"$(OUTDIR)\XPilotServer.pdb" /debug /machine:I386 /out:"$(OUTDIR)\XPilotServer.exe" 
+LINK32_OBJS= \
+	"$(INTDIR)\asteroid.obj" \
+	"$(INTDIR)\cannon.obj" \
+	"$(INTDIR)\cell.obj" \
+	"$(INTDIR)\cmdline.obj" \
+	"$(INTDIR)\collision.obj" \
+	"$(INTDIR)\command.obj" \
+	"$(INTDIR)\contact.obj" \
+	"$(INTDIR)\event.obj" \
+	"$(INTDIR)\frame.obj" \
+	"$(INTDIR)\id.obj" \
+	"$(INTDIR)\item.obj" \
+	"$(INTDIR)\laser.obj" \
+	"$(INTDIR)\map.obj" \
+	"$(INTDIR)\metaserver.obj" \
+	"$(INTDIR)\netserver.obj" \
+	"$(INTDIR)\objpos.obj" \
+	"$(INTDIR)\option.obj" \
+	"$(INTDIR)\play.obj" \
+	"$(INTDIR)\player.obj" \
+	"$(INTDIR)\robot.obj" \
+	"$(INTDIR)\robotdef.obj" \
+	"$(INTDIR)\rules.obj" \
+	"$(INTDIR)\saudio.obj" \
+	"$(INTDIR)\sched.obj" \
+	"$(INTDIR)\score.obj" \
+	"$(INTDIR)\server.obj" \
+	"$(INTDIR)\ship.obj" \
+	"$(INTDIR)\shot.obj" \
+	"$(INTDIR)\update.obj" \
+	"$(INTDIR)\walls.obj" \
+	"$(INTDIR)\wildmap.obj" \
+	"$(INTDIR)\ConfigDlg.obj" \
+	"$(INTDIR)\ExitXpilots.obj" \
+	"$(INTDIR)\ReallyShutdown.obj" \
+	"$(INTDIR)\UrlWidget.obj" \
+	"$(INTDIR)\winSvrThread.obj" \
+	"$(INTDIR)\xpilots.obj" \
+	"$(INTDIR)\xpilotsDlg.obj" \
+	"$(INTDIR)\checknames.obj" \
+	"$(INTDIR)\config.obj" \
+	"$(INTDIR)\error.obj" \
+	"$(INTDIR)\list.obj" \
+	"$(INTDIR)\math.obj" \
+	"$(INTDIR)\net.obj" \
+	"$(INTDIR)\portability.obj" \
+	"$(INTDIR)\randommt.obj" \
+	"$(INTDIR)\shipshape.obj" \
+	"$(INTDIR)\socklib.obj" \
+	"$(INTDIR)\strdup.obj" \
+	"$(INTDIR)\strlcpy.obj" \
+	"$(INTDIR)\winNet.obj" \
+	"$(INTDIR)\wsockerrs.obj" \
+	"$(INTDIR)\xpilots.res"
+
+"$(OUTDIR)\XPilotServer.exe" : "$(OUTDIR)" $(DEF_FILE) $(LINK32_OBJS)
+    $(LINK32) @<<
+  $(LINK32_FLAGS) $(LINK32_OBJS)
+<<
+
+!ENDIF 
+
 
 !IF "$(NO_EXTERNAL_DEPS)" != "1"
 !IF EXISTS("xpilots.dep")
@@ -580,6 +618,12 @@ SOURCE=..\asteroid.c
 SOURCE=..\cannon.c
 
 "$(INTDIR)\cannon.obj"	"$(INTDIR)\cannon.sbr" : $(SOURCE) "$(INTDIR)"
+	$(CPP) $(CPP_PROJ) $(SOURCE)
+
+
+SOURCE=..\cell.c
+
+"$(INTDIR)\cell.obj"	"$(INTDIR)\cell.sbr" : $(SOURCE) "$(INTDIR)"
 	$(CPP) $(CPP_PROJ) $(SOURCE)
 
 
