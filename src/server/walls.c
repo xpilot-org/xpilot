@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.6 2001/05/20 10:59:18 bertg Exp $
+/* $Id: walls.c,v 5.7 2001/05/20 11:00:00 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -339,8 +339,6 @@ void Move_init(void)
 	mp.obj_cannon_mask |= OBJ_ITEM;
     mp.obj_target_mask = mp.obj_cannon_mask | OBJ_BALL | OBJ_SPARK;
     mp.obj_treasure_mask = mp.obj_bounce_mask | OBJ_BALL | OBJ_PULSE;
-
-    Tune_coriolis();
 }
 
 static void Bounce_edge(move_state_t *ms, move_bounce_t bounce)
