@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 1.15 1993/04/18 15:13:58 bjoerns Exp $
+/* $Id: robot.c,v 1.16 1993/04/18 16:46:23 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -859,7 +859,9 @@ static bool Check_robot_target(int ind,
 	if (pl->ecms > 0 && item_dist < ECM_DISTANCE / 2) {
 	    USE_ECM(pl);
 	} else if ((pl->robot_count % 10) == 0 && pl->missiles > 0) {
-
+	  if((pl->missiles > NUKE_MIN_SMART/2) && (rand() & 1))
+	    Fire_shot(ind, OBJ_NUKE, pl->dir);
+	  else
 	    Fire_shot(ind,
 		      rand() & 1 ? OBJ_SMART_SHOT : OBJ_HEAT_SHOT,
 		      pl->dir);
@@ -872,7 +874,10 @@ static bool Check_robot_target(int ind,
 		       < 15+attack_level)) {
 
 	    if (pl->missiles > 0 && rand() & 63 == 0)
-		Fire_shot(ind, OBJ_HEAT_SHOT, pl->dir);
+	      if((pl->missiles > NUKE_MIN_SMART/2) && (rand() & 1))
+		Fire_shot(ind, OBJ_NUKE, pl->dir);
+	      else
+	      Fire_shot(ind, OBJ_HEAT_SHOT, pl->dir);
 	    Fire_shot(ind, OBJ_SHOT, pl->dir);
 	    for (i = 0; i < pl->extra_shots; i++) {
 		Fire_shot(ind, OBJ_SHOT,
@@ -1092,6 +1097,9 @@ void Update_robots(void)
 		    mine_i = j;
 		    mine_dist = distance;
 		}
+		break;
+            case OBJ_NUKE:
+		shield_range += NUKE_RANGE;
 		break;
 	    case OBJ_TORPEDO:
 		shield_range += TORPEDO_RANGE;

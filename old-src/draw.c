@@ -1,4 +1,4 @@
-/* $Id: draw.c,v 1.19 1993/04/18 04:04:14 bjoerns Exp $
+/* $Id: draw.c,v 1.20 1993/04/18 16:46:17 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: draw.c,v 1.19 1993/04/18 04:04:14 bjoerns Exp $";
+    "@(#)$Id: draw.c,v 1.20 1993/04/18 16:46:17 kenrsc Exp $";
 #endif
 
 
@@ -492,6 +492,7 @@ void Draw_shots(int draw, int data)
 		break;
 
 	    case OBJ_TORPEDO:
+            case OBJ_NUKE:
 	    case OBJ_SMART_SHOT:
 	    case OBJ_HEAT_SHOT:
 		XSetLineAttributes(dr->disp, dr->gc, 4,
@@ -1140,7 +1141,8 @@ void Draw_radar(int draw, int data)
 
 	for (i = 0; i < NumObjs; i++) {
 	    shot = Obj[i];
-	    if (BIT(shot->type, (OBJ_SMART_SHOT|OBJ_TORPEDO|OBJ_HEAT_SHOT))
+	    if (BIT(shot->type, (OBJ_SMART_SHOT|OBJ_TORPEDO|OBJ_NUKE
+				 |OBJ_HEAT_SHOT))
 		&& Wrap_length(pl->pos.x - shot->pos.x,
 			  pl->pos.y - shot->pos.y) <= pl->sensor_range) {
 

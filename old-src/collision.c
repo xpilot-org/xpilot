@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.21 1993/04/16 12:22:40 bjoerns Exp $
+/* $Id: collision.c,v 1.22 1993/04/18 16:46:14 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.21 1993/04/16 12:22:40 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 1.22 1993/04/18 16:46:14 kenrsc Exp $";
 #endif
 
 #define in_range(o1, o2, r)	\
@@ -476,13 +476,20 @@ static void PlayerObjectCollision(int i)
 	if (obj->life <= 0)
 	    continue;
 
-	if (BIT(obj->type, OBJ_TORPEDO|OBJ_SMART_SHOT|OBJ_HEAT_SHOT|OBJ_MINE))
+	if (BIT(obj->type, OBJ_TORPEDO|OBJ_SMART_SHOT
+		|OBJ_HEAT_SHOT|OBJ_MINE|OBJ_NUKE))
 	    switch (obj->type) {
 	    case OBJ_TORPEDO:
 		if (pl->id == obj->id && obj->info < 8)
 		    continue;
 		else
 		    range = SHIP_SZ + TORPEDO_RANGE;
+		break;
+            case OBJ_NUKE:
+		if (pl->id==Obj[j]->id && Obj[j]->info<8)
+		  continue;
+		else 
+		  range=SHIP_SZ+NUKE_RANGE;
 		break;
 	    case OBJ_SMART_SHOT:
 	    case OBJ_HEAT_SHOT:
@@ -604,6 +611,12 @@ static void PlayerObjectCollision(int i)
 	    }
 	    Set_message(msg);
 	    break;
+        case OBJ_NUKE:
+          sprintf(msg, "%s had a full on nuclear wind in the face courtesy %s",
+		    pl->name,
+		    Players[killer=GetInd[Obj[j]->id]]->name);
+	    Set_message(msg);
+	    break;
 	default:
 	    break;
 	}
@@ -619,6 +632,7 @@ static void PlayerObjectCollision(int i)
 	    case OBJ_TORPEDO:
 		type = "torpedo";
 	    	sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_EAT_TORPEDO_SHOT_SOUND);
+            case OBJ_NUKE:
 	    case OBJ_HEAT_SHOT:
 		if (!type)
 		{
@@ -659,6 +673,10 @@ static void PlayerObjectCollision(int i)
 		Add_fuel(&(pl->fuel),ED_SMART_SHOT_HIT);
 		if (rand()&3)
 		    break;
+            case OBJ_NUKE:
+		Add_fuel(&(pl->fuel),ED_SMART_SHOT_HIT);
+		if (rand()&3)
+		  break;
 	    case OBJ_SHOT:
 	    case OBJ_SMART_SHOT:
 	    case OBJ_HEAT_SHOT:

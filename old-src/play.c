@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.21 1993/04/16 12:22:51 bjoerns Exp $
+/* $Id: play.c,v 1.22 1993/04/18 16:46:22 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.21 1993/04/16 12:22:51 bjoerns Exp $";
+    "@(#)$Id: play.c,v 1.22 1993/04/18 16:46:22 kenrsc Exp $";
 #endif
 
 
@@ -527,6 +527,20 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
 	shot->vel.y = pl->vel.y + ((tsin(dir) * pl->shot_speed));
 	break;
 
+    case OBJ_NUKE:
+	if(pl->fuel.sum < -ED_SMART_SHOT || (pl->missiles <= NUKE_MIN_SMART))
+	  return;
+
+	shot->mass = MISSILE_MASS*pl->missiles*NUKE_MASS_MULT;
+	shot->life = MISSILE_LIFETIME;
+	Add_fuel(&(pl->fuel),ED_SMART_SHOT);
+	shot->vel.x = pl->vel.x + (tcos(dir) * pl->shot_speed);
+	shot->vel.y = pl->vel.y + (tsin(dir) * pl->shot_speed);
+	shot->info = 0;
+	shot->color = RED;
+	pl->missiles = 0;
+	break;
+
     case OBJ_TORPEDO:
          
 	if (pl->fuel.sum < -ED_SMART_SHOT || (pl->missiles <= 0))
@@ -641,6 +655,12 @@ void Delete_shot(int ind)
 	}
 	break;
 	/* Shots related to a player. */
+
+    case OBJ_NUKE:
+	Explode_object(shot->prevpos.x, shot->prevpos.y,0,RES,
+		       (shot->mass/MISSILE_MASS*30*NUKE_EXPLOSION_MULT));
+	break;
+
     case OBJ_HEAT_SHOT:
     case OBJ_TORPEDO:
     case OBJ_SMART_SHOT:
@@ -879,6 +899,14 @@ void Move_smart_shot(int ind)
         return;
     }
     
+   if (shot->type==OBJ_NUKE) {
+        if (shot->info++<NUKE_SPEED_TIME) {
+            shot->vel.x += NUKE_ACC*tcos(shot->dir);
+            shot->vel.y += NUKE_ACC*tsin(shot->dir);
+        }
+        return;
+    }
+
     acc = SMART_SHOT_ACC;
 
     if (shot->type == OBJ_HEAT_SHOT) {

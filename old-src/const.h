@@ -1,4 +1,4 @@
-/* $Id: const.h,v 1.10 1993/04/18 15:13:54 bjoerns Exp $
+/* $Id: const.h,v 1.11 1993/04/18 16:46:15 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -187,6 +187,14 @@
 #define TORPEDO_SPEED_TIME      (2*FPS)
 #define TORPEDO_ACC             (SMART_SHOT_MAX_SPEED/TORPEDO_SPEED_TIME)
 #define TORPEDO_RANGE           (MINE_RANGE*0.45)
+
+#define NUKE_SPEED_TIME		(2*FPS)
+#define NUKE_ACC		(5*SMART_SHOT_MAX_SPEED/TORPEDO_SPEED_TIME)
+#define NUKE_RANGE		(MINE_RANGE*1.5)
+#define NUKE_MIN_SMART		7
+#define NUKE_MASS_MULT		1
+#define NUKE_EXPLOSION_MULT	20
+
 #define HEAT_RANGE              (VISIBILITY_DISTANCE/2)
 #define HEAT_SPEED_FACT         1.7
 #define HEAT_CLOSE_TIMEOUT      (2*FPS)

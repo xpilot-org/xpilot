@@ -1,4 +1,4 @@
-/* $Id: object.h,v 1.10 1993/04/16 12:22:49 bjoerns Exp $
+/* $Id: object.h,v 1.11 1993/04/18 16:46:20 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,6 +19,7 @@
 #define OBJ_PLAYER		(1UL<<0)		/* Types of objects */
 #define OBJ_DEBRIS		(1UL<<1)
 #define OBJ_SPARK		(1UL<<2)
+#define OBJ_NUKE                (1L<<3)
 #define OBJ_BALL_PACK		(1UL<<6)
 #define OBJ_BALL		(1UL<<7)
 #define OBJ_SHOT		(1UL<<8)		/* Misc. objects */
@@ -43,7 +44,6 @@
 #define OBJ_CONNECTOR		(1UL<<26)
 #define OBJ_CANNON_DEBRIS	(1UL<<30)	/* Cannon objects */
 #define OBJ_CANNON_SHOT		(1UL<<31)
-
 
 /*
  * Possible player status bits
@@ -118,6 +118,7 @@ typedef enum {
     KEY_FIRE_SHOT,
     KEY_FIRE_MISSILE,
     KEY_FIRE_TORPEDO,
+    KEY_FIRE_NUKE,
     KEY_FIRE_HEAT,
     KEY_DROP_MINE,
     KEY_DETACH_MINE,

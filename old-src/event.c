@@ -1,4 +1,4 @@
-/* $Id: event.c,v 1.13 1993/04/16 12:22:43 bjoerns Exp $
+/* $Id: event.c,v 1.14 1993/04/18 16:46:19 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,7 +23,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 1.13 1993/04/16 12:22:43 bjoerns Exp $";
+    "@(#)$Id: event.c,v 1.14 1993/04/18 16:46:19 kenrsc Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -257,6 +257,14 @@ void Key_event(int ind, XEvent *event)
 		if (pl->missiles > 0)
 		    Fire_shot(ind, OBJ_TORPEDO, pl->dir);
 
+		break;
+
+            case KEY_FIRE_NUKE:
+		if (pl->missiles > NUKE_MIN_SMART){
+		  Fire_shot(ind, OBJ_NUKE, pl->dir);
+		  sprintf(msg, "%s has launched a nuke!", pl->name);
+		  Set_message(msg);
+		}
 		break;
 
 	    case KEY_DROP_MINE:

@@ -1,4 +1,4 @@
-/* $Id: update.c,v 1.12 1993/04/14 16:50:10 bjoerns Exp $
+/* $Id: update.c,v 1.13 1993/04/18 16:46:26 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 1.12 1993/04/14 16:50:10 bjoerns Exp $";
+    "@(#)$Id: update.c,v 1.13 1993/04/18 16:46:26 kenrsc Exp $";
 #endif
 
 
@@ -122,7 +122,8 @@ void Update_objects(void)
 	if (BIT(Obj[i]->type, OBJ_BALL) && Obj[i]->id != -1)
 	    Move_ball(i);
 
-        if (BIT(Obj[i]->type, OBJ_SMART_SHOT|OBJ_HEAT_SHOT|OBJ_TORPEDO))
+        if (BIT(Obj[i]->type, OBJ_SMART_SHOT|OBJ_HEAT_SHOT
+		|OBJ_TORPEDO|OBJ_NUKE))
 	    Move_smart_shot(i);
     }
 
