@@ -1,4 +1,4 @@
-/* $Id: command.c,v 5.5 2001/05/26 22:29:57 bertg Exp $
+/* $Id: command.c,v 5.6 2001/11/10 17:40:42 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -300,7 +300,7 @@ void Handle_player_command(player *pl, char *cmd)
     }
 
     if (msg[0]) {
-	sprintf(msg + strlen(msg), " [*Server reply*]");
+	strlcat(msg, " [*Server reply*]", sizeof(msg));
 	Set_player_message(pl, msg);
     }
 }
