@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.13 2001/05/18 17:55:10 bertg Exp $
+/* $Id: frame.c,v 5.14 2001/05/18 21:43:34 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -528,9 +528,9 @@ static void Frame_shuffle(void)
 	    object_shuffle[i] = i;
 	}
 	/* permute. */
-	for (i = 0; i < NumObjs; i++) {
+	for (i = NumObjs - 1; i >= 0; --i) {
 	    if (i == object_shuffle[i]) {
-		dest = (unsigned short)(rfrac() * NumObjs);
+		dest = (unsigned short)(rfrac() * i);
 		tmp = object_shuffle[i];
 		object_shuffle[i] = object_shuffle[dest];
 		object_shuffle[dest] = tmp;
@@ -542,12 +542,10 @@ static void Frame_shuffle(void)
 	}
 	/* permute. */
 	for (i = 0; i < NumPlayers; i++) {
-	    if (i == player_shuffle[i]) {
-		dest = (unsigned short)(rfrac() * NumPlayers);
-		tmp = player_shuffle[i];
-		player_shuffle[i] = player_shuffle[dest];
-		player_shuffle[dest] = tmp;
-	    }
+	    dest = (unsigned short)(rfrac() * NumPlayers);
+	    tmp = player_shuffle[i];
+	    player_shuffle[i] = player_shuffle[dest];
+	    player_shuffle[dest] = tmp;
 	}
     }
 }
