@@ -14,6 +14,9 @@ it now can happen that the number of servers listed in the client
 welcome screen is rather small.  This is now improved by trying
 to read at least 30 servers from both metaservers.
 
+The -messagesToStdout option now also prints internally generated
+messages.
+
 ===============================================================================
 
 This is a summary of changes of release 4.5.1 compared to release 4.5.0.
@@ -1736,6 +1739,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.70 2002/04/11 22:23:10 bertg Exp $
+==== $Id: ChangeLog,v 5.71 2002/04/13 16:13:31 bertg Exp $
 ===============================================================================
 
