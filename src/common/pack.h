@@ -1,4 +1,4 @@
-/* $Id: pack.h,v 5.1 2001/05/14 13:07:03 bertg Exp $
+/* $Id: pack.h,v 5.2 2001/05/25 13:00:43 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -96,8 +96,9 @@
  * 4.2.1.0: high bit in radar size means player is a teammate.
  * 4.3.0.0: transmit phasing separately from cloaking
  * 4.4.0.0: new object (asteroid)
+ * 4.4.0.1: fast radar packet
  */
-#define	MAGIC		0x4400F4ED
+#define	MAGIC		0x4401F4ED
 
 #define MAGIC2VERSION(M)	(((M) >> 16) & 0xFFFF)
 #define VERSION2MAGIC(V)	((((V) & 0xFFFF) << 16) | (MAGIC & 0xFFFF))
