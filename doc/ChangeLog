@@ -20,6 +20,10 @@ only contains a definition for the server password.  The advantage
 of this is that you can set the file permissions so that others
 cannot read its contents.
 
+Zemyla submitted a patch to fix a small bug in his old blockFriction patch.
+The problem was that the option -blockFrictionVisible would not work.
+This patch fixes it.
+
 ===============================================================================
 
 This is a summary of changes of release 4.4.0 compared to release 4.3.2.
@@ -1410,6 +1414,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.26 2001/06/26 09:42:36 bertg Exp $
+==== $Id: ChangeLog,v 5.27 2001/06/26 19:15:01 bertg Exp $
 ===============================================================================
 
