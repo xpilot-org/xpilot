@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.22 2001/05/25 00:22:50 bertg Exp $
+/* $Id: frame.c,v 5.23 2001/05/25 08:48:48 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -314,32 +314,31 @@ static void Frame_radar_buffer_send(int conn)
     }
     else {
 	unsigned char buf[3*256];
-	if (buf != NULL) {
-	    int buf_index = 0, fast_count = 0;
-	    for (i = 0; i < num_radar; i++) {
-		p = &radar_ptr[radar_shuffle[i]];
-		radar_x = (radar_width * p->x) / World.width;
-		radar_y = (radar_height * p->y) / World.height;
-		if (radar_y >= 1024) {
-		    continue;
-		}
-		buf[buf_index++] = (unsigned char)(radar_x);
-		buf[buf_index++] = (unsigned char)(radar_y & 0xFF);
-		buf[buf_index] = (unsigned char)((radar_y >> 2) & 0xC0);
-		if (p->size & 0x80) {
-		    buf[buf_index] |= (unsigned char)(0x20);
-		}
-		buf[buf_index] |= (unsigned char)(p->size & 0x03);
-		buf_index++;
-		fast_count++;
-		if (fast_count >= 256) {
-		    break;
-		}
+	int buf_index = 0;
+	int fast_count = 0;
+
+	if (num_radar > 256) {
+	    num_radar = 256;
+	}
+	for (i = 0; i < num_radar; i++) {
+	    p = &radar_ptr[radar_shuffle[i]];
+	    radar_x = (radar_width * p->x) / World.width;
+	    radar_y = (radar_height * p->y) / World.height;
+	    if (radar_y >= 1024) {
+		continue;
 	    }
-	    if (fast_count > 0) {
-		Send_fastradar(conn, buf, fast_count);
+	    buf[buf_index++] = (unsigned char)(radar_x);
+	    buf[buf_index++] = (unsigned char)(radar_y & 0xFF);
+	    buf[buf_index] = (unsigned char)((radar_y >> 2) & 0xC0);
+	    if (p->size & 0x80) {
+		buf[buf_index] |= (unsigned char)(0x20);
 	    }
-	    free(buf);
+	    buf[buf_index] |= (unsigned char)(p->size & 0x03);
+	    buf_index++;
+	    fast_count++;
+	}
+	if (fast_count > 0) {
+	    Send_fastradar(conn, buf, fast_count);
 	}
     }
 
