@@ -1,4 +1,4 @@
-/* $Id: net.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: net.c,v 5.2 2001/05/07 11:38:56 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -44,7 +44,6 @@
 #endif
 
 #ifdef _WINDOWS
-# include "../client/NT/winClient.h"
 # include "NT/winNet.h"
 # undef	va_start		/* there are bad versions in windows.h's "stdarg.h" */
 # undef	va_end
