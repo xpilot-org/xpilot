@@ -1,4 +1,4 @@
-/* $Id: socklib.c,v 5.4 2001/06/22 05:27:42 dik Exp $
+/* $Id: socklib.c,v 5.5 2001/06/26 09:49:05 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -85,7 +85,6 @@
 
 /* Socklib Includes And Definitions */
 #include "version.h"
-#include "config.h"
 #include "socklib.h"
 #include "commonproto.h"
 
@@ -423,7 +422,6 @@ int sock_open_udp(sock_t *sock, char *dotaddr, int port)
 	return sock_set_error(sock, errno, SOCK_CALL_SOCKET, __LINE__);
     }
 
-    xpprintf("sock_open_udp: port=%d\n", port);
     sock_flags_add(sock, SOCK_FLAG_UDP);
 
     memset(&addr, 0, sizeof(addr));
