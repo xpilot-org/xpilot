@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 5.12 2001/05/25 12:27:56 bertg Exp $
+/* $Id: robot.c,v 5.13 2001/06/05 15:54:54 gkoopman Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1105,8 +1105,8 @@ void Robot_update(void)
     else {
 	new_robot_delay = 0;
 	if (NumRobots > 0) {
-	    if ((num_playing_ships >= World.NumBases)
-		|| (num_any_ships >= NUM_IDS)
+	    if ((num_playing_ships > World.NumBases)
+		|| (num_any_ships > NUM_IDS)
 		|| (num_playing_ships > maxRobots && NumRobots > minRobots)) {
 		Robot_delete(-1, false);
 	    }
