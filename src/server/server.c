@@ -1,4 +1,4 @@
-/* $Id: server.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: server.c,v 5.2 2001/05/07 11:42:17 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -76,7 +76,7 @@ char server_version[] = VERSION;
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 5.1 2001/04/24 13:51:06 bertg Exp $";
+    "@(#)$Id: server.c,v 5.2 2001/05/07 11:42:17 dik Exp $";
 #endif
 
 /*
@@ -197,7 +197,8 @@ int main(int argc, char **argv)
      */
     Log_game("START");
 
-    Contact_init();
+    if (!Contact_init())
+		return(FALSE);
 
     Meta_init();
 
@@ -311,7 +312,7 @@ void Main_loop(void)
 /*
  *  Last function, exit with grace.
  */
-void End_game(void)
+int End_game(void)
 {
     player		*pl;
     char		msg[MSG_LEN];
@@ -347,6 +348,7 @@ void End_game(void)
 #ifndef _WINDOWS
     exit (0);
 #endif
+	return(FALSE);                  /* return FALSE so windows bubbles out of the main loop */
 }
 
 /*
