@@ -1,4 +1,4 @@
-/* $Id: datagram.c,v 5.4 2001/06/26 09:51:49 bertg Exp $
+/* $Id: datagram.c,v 5.5 2001/06/26 09:53:26 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -61,7 +61,7 @@ int create_dgram_addr_socket(sock_t *sock, char *dotaddr, int port)
 {
     static int		saved;
     static sock_t	save_sock;
-    int			status;
+    int			status = SOCK_IS_ERROR;
     int			i;
 
     if (saved == 0) {
