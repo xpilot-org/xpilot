@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.24 1993/08/19 07:35:08 kenrsc Exp $
+/* $Id: client.h,v 3.25 1993/08/24 12:16:48 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -48,6 +48,8 @@ typedef struct {
     short	name_width;	/* In pixels */
     short	name_len;	/* In bytes */
     char	name[MAX_CHARS];
+    char	real[MAX_CHARS];
+    char	host[MAX_CHARS];
 } other_t;
 
 typedef struct {
@@ -112,6 +114,7 @@ extern short 	numTransporters;
 extern short	numFrontShots;
 extern short	numBackShots;
 extern short	numAfterburners;
+extern short	numLasers;
 
 extern short	lock_id;		/* Id of player locked onto */
 extern short	lock_dir;		/* Direction of lock */
@@ -176,7 +179,8 @@ int Check_pos_by_index(int ind, int *xp, int *yp);
 int Check_index_by_pos(int x, int y);
 other_t *Other_by_id(int id);
 int Handle_leave(int id);
-int Handle_player(int id, int team, int mychar, char *player_name);
+int Handle_player(int id, int team, int mychar, char *player_name,
+		  char *real_name, char *host_name);
 int Handle_score(int id, int score, int life, int mychar);
 int Handle_score_object(int score, int x, int y, char *msg);
 int Handle_war(int robot_id, int killer_id);
@@ -191,6 +195,7 @@ int Client_fd(void);
 int Client_input(int);
 void Client_flush(void);
 void Client_sync(void);
+int Client_wrap_mode(void);
 int xevent(int);
 
 #endif

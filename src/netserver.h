@@ -1,4 +1,4 @@
-/* $Id: netserver.h,v 3.12 1993/08/19 07:35:16 kenrsc Exp $
+/* $Id: netserver.h,v 3.13 1993/08/24 12:17:11 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -122,12 +122,13 @@ int Send_self(int ind,
     int lock_id, int lock_dist, int lock_dir,
     int check, int cloaks, int sensors, int mines,
     int missiles, int ecms, int transporters, int extra_shots, int back_shots,
-    int afterburners, int num_tanks, int current_tank,
+    int afterburners, int lasers, int num_tanks, int current_tank,
     int fuel_sum, int fuel_max);
 int Send_leave(int ind, int id);
 int Send_war(int ind, int robot_id, int killer_id);
 int Send_seek(int ind, int programmer_id, int robot_id, int sought_id);
-int Send_player(int ind, int id, int team, int mychar, char *name);
+int Send_player(int ind, int id, int team, int mychar, char *name,
+		char *real, char *disp);
 int Send_score(int ind, int id, int score, int life, int mychar);
 int Send_score_object(int ind, int score, int x, int y, char *string);
 int Send_base(int ind, int id, int num);
@@ -148,6 +149,7 @@ int Send_ecm(int ind, int x, int y, int size);
 int Send_ship(int ind, int x, int y, int id, int dir, int shield, int cloak);
 int Send_refuel(int ind, int x0, int y0, int x1, int y1);
 int Send_connector(int ind, int x0, int y0, int x1, int y1);
+int Send_laser(int ind, int color, int x0, int y0, int x1, int y1);
 int Send_radar(int ind, int x, int y);
 int Send_damaged(int ind, int damaged);
 int Send_message(int ind, char *msg);

@@ -1305,6 +1305,59 @@ int Widget_create_popup(int width, int height, int border,
     return popup_desc;
 }
 
+int Widget_create_confirm(char *confirm_str,
+			  int (*callback)(int, void *, char **))
+{
+    static char		button_str[] = "CLOSE";
+    const int		label_height = textFont->ascent + textFont->descent,
+			button_height = 3 * (buttonFont->ascent
+				+ buttonFont->descent) / 2,
+			label_width = 10 + XTextWidth(textFont, confirm_str,
+						      strlen(confirm_str)),
+			button_width = 2 * button_height
+				+ XTextWidth(buttonFont, button_str,
+					     strlen(button_str)),
+			label_space = 2 * label_height,
+			button_space = button_height,
+			popup_height = 2 * label_space + label_height
+				+ 2 * button_space + button_height,
+			popup_width = MAX(label_width + 2*label_space,
+					  button_width + 2*button_space);
+    int			popup_desc,
+			label_desc,
+			button_desc;
+
+    popup_desc = Widget_create_popup(popup_width, popup_height, 1,
+    				"Confirm", "Confirm");
+    if (popup_desc == NO_WIDGET) {
+	return NO_WIDGET;
+    }
+    label_desc = Widget_create_label(popup_desc,
+				     (popup_width - label_width) / 2,
+				     label_space,
+				     label_width, label_height,
+				     0, confirm_str);
+    if (label_desc == NO_WIDGET) {
+	Widget_destroy(popup_desc);
+	return NO_WIDGET;
+    }
+    button_desc = Widget_create_activate(popup_desc,
+					 (popup_width - button_width) / 2,
+					 popup_height - button_height
+					 	- button_space,
+					 button_width, button_height,
+					 0, button_str,
+					 callback,
+					 (void *)popup_desc);
+    if (button_desc == NO_WIDGET) {
+	Widget_destroy(popup_desc);
+	Widget_destroy(label_desc);
+	return NO_WIDGET;
+    }
+    Widget_map_sub(popup_desc);
+    return popup_desc;
+}
+
 int Widget_backing_store(int widget_desc, int mode)
 {
     XSetWindowAttributes	sattr;
@@ -1373,4 +1426,3 @@ int Widget_raise(int widget_desc)
     }
     return widget_desc;
 }
-

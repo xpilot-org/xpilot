@@ -12,6 +12,6 @@
 #ifndef	CONFIGURE_H
 #define	CONFIGURE_H
 
-int Config(void);
+int Config(bool);
 
 #endif

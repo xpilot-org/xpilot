@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.26 1993/08/19 07:35:12 kenrsc Exp $
+/* $Id: netclient.c,v 3.27 1993/08/24 12:17:06 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -98,6 +98,7 @@ static void Receive_init(void)
     receive_tbl[PKT_SELF]	= Receive_self;
     receive_tbl[PKT_DAMAGED]	= Receive_damaged;
     receive_tbl[PKT_CONNECTOR]	= Receive_connector;
+    receive_tbl[PKT_LASER]	= Receive_laser;
     receive_tbl[PKT_REFUEL]	= Receive_refuel;
     receive_tbl[PKT_SHIP]	= Receive_ship;
     receive_tbl[PKT_ECM]	= Receive_ecm;
@@ -1200,7 +1201,8 @@ int Receive_self(void)
 		nextCheckPoint, lockDir,
     		numCloaks, numSensors, numMines, numRockets,
     		numEcms, numTransporters, numFrontShots,
-    		numBackShots, numAfterburners, num_tanks, currentTank;
+    		numBackShots, numAfterburners, numLasers,
+    		num_tanks, currentTank;
 
     n = Packet_scanf(&rbuf, "%c" "%hd%hd%hd%hd%c" "%c%c%c"
 		     "%hd%hd%c" "%c%c%c%c" "%c%c%c%c%c" "%c%c%c" "%hd%hd",
@@ -1216,6 +1218,14 @@ int Receive_self(void)
     if (n <= 0) {
 	return n;
     }
+    if (version >= 0x3041) {
+	n = Packet_scanf(&rbuf, "%c", &numLasers);
+	if (n <= 0) {
+	    return n;
+	}
+    } else {
+	numLasers = 0;
+    }
     n = Handle_self(x, y, vx, vy, heading,
 		    (float) power,
 		    (float) turnspeed,
@@ -1224,7 +1234,8 @@ int Receive_self(void)
 		    nextCheckPoint, numCloaks, numSensors, numMines,
 		    numRockets, numEcms, numTransporters,
 		    numFrontShots, numBackShots,
-		    numAfterburners, num_tanks, currentTank,
+		    numAfterburners, numLasers,
+		    num_tanks, currentTank,
 		    fuelSum, fuelMax, rbuf.len);
     if (n == -1) {
 	return -1;
@@ -1259,6 +1270,22 @@ int Receive_connector(void)
 	return n;
     }
     if ((n = Handle_connector(x0, y0, x1, y1)) == -1) {
+	return -1;
+    }
+    return 1;
+}
+
+int Receive_laser(void)
+{
+    int		n;
+    short	x0, y0, x1, y1;
+    u_byte	ch, color;
+
+    if ((n = Packet_scanf(&rbuf, "%c%c%hd%hd%hd%hd",
+			  &ch, &color, &x0, &y0, &x1, &y1)) <= 0) {
+	return n;
+    }
+    if ((n = Handle_laser(color, x0, y0, x1, y1)) == -1) {
 	return -1;
     }
     return 1;
@@ -1538,13 +1565,22 @@ int Receive_player(void)
     int			n;
     short		id;
     u_byte		ch, team, mychar;
-    char		name[MAX_CHARS];
+    char		name[MAX_CHARS], real[MAX_CHARS], host[MAX_CHARS];
 
-    if ((n = Packet_scanf(&cbuf, "%c%hd%c%c%s", &ch,
-			  &id, &team, &mychar, name)) <= 0) {
-	return n;
+    if (version < 0x3041) {
+	if ((n = Packet_scanf(&cbuf, "%c%hd%c%c%s", &ch,
+			      &id, &team, &mychar, name)) <= 0) {
+	    return n;
+	}
+	real[0] = '\0';
+	host[0] = '\0';
+    } else {
+	if ((n = Packet_scanf(&cbuf, "%c%hd%c%c%s%s%s", &ch,
+			      &id, &team, &mychar, name, real, host)) <= 0) {
+	    return n;
+	}
     }
-    if ((n = Handle_player(id, team, mychar, name)) == -1) {
+    if ((n = Handle_player(id, team, mychar, name, real, host)) == -1) {
 	return -1;
     }
     return 1;

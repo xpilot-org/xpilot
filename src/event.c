@@ -1,4 +1,4 @@
-/* $Id: event.c,v 3.13 1993/08/19 07:35:10 kenrsc Exp $
+/* $Id: event.c,v 3.14 1993/08/24 12:16:59 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 3.13 1993/08/19 07:35:10 kenrsc Exp $";
+    "@(#)$Id: event.c,v 3.14 1993/08/24 12:16:59 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -107,7 +107,6 @@ int Handle_keyboard(int ind)
 	    case KEY_TANK_PREV:
 		if (pl->fuel.num_tanks) {
 		    pl->fuel.current += (key==KEY_TANK_NEXT) ? 1 : -1;
-		    pl->fuel.count = FUEL_NOTIFY;
 		    if (pl->fuel.current < 0)
 			pl->fuel.current = pl->fuel.num_tanks;
 		    else if (pl->fuel.current > pl->fuel.num_tanks)
@@ -220,6 +219,7 @@ int Handle_keyboard(int ind)
 	    case KEY_SHIELD:
 		if (BIT(pl->have, OBJ_SHIELD)) {
 		    SET_BIT(pl->used, OBJ_SHIELD);
+		    CLR_BIT(pl->used, OBJ_LASER);	/* don't remove! */
 		}
 		break;
 
@@ -263,6 +263,13 @@ int Handle_keyboard(int ind)
 		if (BIT(World.rules->mode, ALLOW_NUKES)
 		    && pl->missiles > NUKE_MIN_SMART) {
 		    Fire_shot(ind, OBJ_NUKE, pl->dir);
+		}
+		break;
+
+	    case KEY_FIRE_LASER:
+		if (pl->lasers > 0 && BIT(pl->used, OBJ_SHIELD) == 0) {
+		    SET_BIT(pl->used, OBJ_LASER);
+		    pl->laser_length = 0;
 		}
 		break;
 
@@ -340,7 +347,6 @@ int Handle_keyboard(int ind)
 		break;
 
 	    case KEY_REFUEL:
-		pl->fuel.count = FUEL_NOTIFY;
 		Refuel(ind);
 		break;
 
@@ -419,7 +425,6 @@ int Handle_keyboard(int ind)
 
 	    case KEY_REFUEL:
 		CLR_BIT(pl->used, OBJ_REFUEL);
-		pl->fuel.count = FUEL_NOTIFY;
 		break;
 
 	    case KEY_CONNECTOR:
@@ -427,11 +432,16 @@ int Handle_keyboard(int ind)
 		break;
 
 	    case KEY_SHIELD:
-		CLR_BIT(pl->used, OBJ_SHIELD);
+		CLR_BIT(pl->used, OBJ_SHIELD|OBJ_LASER);
 		break;
 
 	    case KEY_FIRE_SHOT:
 		CLR_BIT(pl->used, OBJ_FIRE);
+		break;
+
+	    case KEY_FIRE_LASER:
+		CLR_BIT(pl->used, OBJ_LASER);
+		pl->laser_length = 0;
 		break;
 
 	    case KEY_THRUST:

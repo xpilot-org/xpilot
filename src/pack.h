@@ -1,4 +1,4 @@
-/* $Id: pack.h,v 3.12 1993/08/19 07:35:19 kenrsc Exp $
+/* $Id: pack.h,v 3.13 1993/08/24 12:17:14 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -49,9 +49,11 @@
  * and a `player->version' variable.
  * 3.0.4: the so-called `pizza-mode' introduced a new packet type.
  * The score packet now also includes pl->mychar.
- *
+ * 3.0.4.1: new laser weapon introduces another packet change.
+ * Because there is an unofficial (and forbidden) 3.0.4 version floating
+ * around the sub patchlevel number is used to distinguish versions.
  */
-#define	MAGIC		0x3040F4ED
+#define	MAGIC		0x3041F4ED
 
 #define MAGIC2VERSION(M)	(((M) >> 16) & 0xFFFF)
 #define VERSION2MAGIC(V)	((((V) & 0xFFFF) << 16) | (MAGIC & 0xFFFF))

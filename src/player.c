@@ -1,4 +1,4 @@
-/* $Id: player.c,v 3.12 1993/08/19 07:35:21 kenrsc Exp $
+/* $Id: player.c,v 3.13 1993/08/24 12:17:22 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: player.c,v 3.12 1993/08/19 07:35:21 kenrsc Exp $";
+    "@(#)$Id: player.c,v 3.13 1993/08/24 12:17:22 bjoerns Exp $";
 #endif
 
 
@@ -183,7 +183,6 @@ void Init_player(int ind)
     pl->best_run	= 0;
     pl->best_lap	= 0;
     pl->count		= -1;
-    pl->fuel.count	= 0;
     pl->shield_time	= 0;
 
     pl->type		= OBJ_PLAYER;
@@ -208,6 +207,8 @@ void Init_player(int ind)
     pl->fs		= 0;
     pl->name[0]		= '\0';
     pl->ecms 		= 0;
+    pl->lasers 		= 0;
+    pl->laser_length	= 0;
     pl->ecmInfo.size	= 0;
     pl->damaged 	= 0;
 
@@ -308,23 +309,20 @@ void Update_score_table(void)
     int			i, j;
     player		*pl, *tmp;
 
-    for (i = 0; i < NumPlayers; i++) {
-	pl = Players[i];
-	if (pl->conn == NOT_CONNECTED) {
-	    continue;
-	}
-	for (j = 0; j < NumPlayers; j++) {
-	    tmp = Players[j];
-	    if (tmp->score != tmp->prev_score
-		|| tmp->life != tmp->prev_life
-		|| tmp->mychar != tmp->prev_mychar) {
-		tmp->prev_score = tmp->score;
-		tmp->prev_life = tmp->life;
-		tmp->prev_mychar = tmp->mychar;
-		if (Send_score(pl->conn, tmp->id, tmp->score,
-			       tmp->life, tmp->mychar) == -1) {
-		    break;
+    for (j = 0; j < NumPlayers; j++) {
+	pl = Players[j];
+	if (pl->score != pl->prev_score
+	    || pl->life != pl->prev_life
+	    || pl->mychar != pl->prev_mychar) {
+	    pl->prev_score = pl->score;
+	    pl->prev_life = pl->life;
+	    pl->prev_mychar = pl->mychar;
+	    for (i = 0; i < NumPlayers; i++) {
+		tmp = Players[i];
+		if (tmp->conn == NOT_CONNECTED) {
+		    continue;
 		}
+		Send_score(tmp->conn, pl->id, pl->score, pl->life, pl->mychar);
 	    }
 	}
     }
@@ -515,6 +513,8 @@ void Kill_player(int ind)
     pl->count		= RECOVERY_DELAY;
     pl->ecms 		= 0;
     pl->ecmInfo.size	= 0;
+    pl->lasers 		= 0;
+    pl->laser_length	= 0;
     pl->damaged 	= 0;
     pl->lock.distance	= 0;
 

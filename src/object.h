@@ -1,4 +1,4 @@
-/* $Id: object.h,v 3.13 1993/08/19 07:35:18 kenrsc Exp $
+/* $Id: object.h,v 3.14 1993/08/24 12:17:12 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -24,6 +24,7 @@
 #define OBJ_NUKE		(1UL<<3)
 #define OBJ_CANNON_DEBRIS	(1UL<<4)	/* Cannon objects */
 #define OBJ_CANNON_SHOT		(1UL<<5)
+#define OBJ_LASER		(1UL<<6)
 #define OBJ_BALL		(1UL<<7)
 #define OBJ_SHOT		(1UL<<8)	/* Misc. objects */
 #define OBJ_SMART_SHOT		(1UL<<9)
@@ -112,7 +113,6 @@ typedef struct {
     int		current;		/* Number of currently used tank */
     int		num_tanks;		/* Number of tanks */
     long	tank[MAX_TANKS];
-    long	count;			/* Display fuel for how long? */
     long	l1;			/* Fuel critical level */
     long	l2;			/* Fuel warning level */
     long	l3;			/* Fuel notify level */
@@ -178,6 +178,8 @@ typedef struct {
     int		cloaks;			/* Number of cloaks. */
     int		sensors;		/* Number of sensors */
     int		missiles;		/* Number of missiles. */
+    int		lasers;			/* Number of laser items. */
+    int		laser_length;		/* Length of laser. */
     int		ecms;			/* Number of ecms. */
     int		transporters;		/* number of transporters */
     int		shot_max;		/* Maximum number of shots active */
@@ -214,7 +216,7 @@ typedef struct {
     char	prev_mychar;		/* Special char for player */
     char	name[MAX_CHARS];	/* Nick-name of player */
     char	realname[MAX_CHARS];	/* Real name of player */
-    char	hostname[MAX_CHARS];	/* Display name of player */
+    char	hostname[MAX_CHARS];	/* Hostname of client player uses */
     u_short	team;			/* What team is the player on? */
     u_short	pseudo_team;		/* Which team is used for my tanks */
 					/* (detaching!) */

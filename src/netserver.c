@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.26 1993/08/19 07:35:14 kenrsc Exp $
+/* $Id: netserver.c,v 3.27 1993/08/24 12:17:09 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -196,8 +196,8 @@ static int Init_setup(void)
 		    }
 		    switch (World.wormHoles[i].type) {
 		    case WORM_NORMAL: *mapptr = SETUP_WORM_NORMAL; break;
-		    case WORM_IN:     *mapptr = SETUP_WORM_NORMAL; break;
-		    case WORM_OUT:    *mapptr = SETUP_SPACE; break;
+		    case WORM_IN:     *mapptr = SETUP_WORM_IN; break;
+		    case WORM_OUT:    *mapptr = SETUP_WORM_OUT; break;
 		    default:
 			error("Wrong type of wormhole (%d) at (%d,%d).",
 			    World.wormHoles[i].type, x, y);
@@ -885,7 +885,8 @@ static int Handle_login(int ind)
     /*
      * Tell him about himself first.
      */
-    Send_player(pl->conn, pl->id, pl->team, pl->mychar, pl->name);
+    Send_player(pl->conn, pl->id, pl->team, pl->mychar, pl->name,
+		pl->realname, pl->hostname);
     Send_score(pl->conn, pl->id, pl->score, pl->life, pl->mychar);
     Send_base(pl->conn, pl->id, pl->home_base);
     /*
@@ -893,7 +894,8 @@ static int Handle_login(int ind)
      */
     for (i = 0; i < NumPlayers - 1; i++) {
 	Send_player(pl->conn, Players[i]->id,
-		    Players[i]->team, Players[i]->mychar, Players[i]->name);
+		    Players[i]->team, Players[i]->mychar, Players[i]->name,
+		    Players[i]->realname, Players[i]->hostname);
 	Send_score(pl->conn, Players[i]->id,
 		   Players[i]->score, Players[i]->life, Players[i]->mychar);
 	Send_base(pl->conn, Players[i]->id, Players[i]->home_base);
@@ -904,7 +906,8 @@ static int Handle_login(int ind)
     for (i = 0; i < NumPlayers - 1; i++) {
 	if (Players[i]->conn != NOT_CONNECTED) {
 	    Send_player(Players[i]->conn, pl->id,
-			pl->team, pl->mychar, pl->name);
+			pl->team, pl->mychar, pl->name,
+			pl->realname, pl->hostname);
 	    Send_score(Players[i]->conn, pl->id, pl->score,
 		       pl->life, pl->mychar);
 	    Send_base(Players[i]->conn, pl->id, pl->home_base);
@@ -913,6 +916,7 @@ static int Handle_login(int ind)
 	 * And tell him about the relationships others have with eachother.
 	 */
 	else if (Players[i]->robot_mode != RM_NOT_ROBOT
+	    && Players[i]->robot_mode != RM_OBJECT
 	    && Players[i]->robot_lock == LOCK_PLAYER) {
 	    Send_war(pl->conn, Players[i]->id, Players[i]->robot_lock_id);
 	}
@@ -1349,15 +1353,16 @@ int Send_self(int ind,
     int lock_id, int lock_dist, int lock_dir,
     int check, int cloaks, int sensors, int mines,
     int missiles, int ecms, int transporters, int extra_shots, int back_shots,
-    int afterburners, int num_tanks, int current_tank,
+    int afterburners, int lasers, int num_tanks, int current_tank,
     int fuel_sum, int fuel_max)
 {
-    int			pw, ts, tr;
+    connection_t	*connp = &Conn[ind];
+    int			pw, ts, tr, n;
 
     pw = (int) (power + 0.5);
     ts = (int) (turnspeed + 0.5);
     tr = (int) (turnresistance * 255.0 + 0.5);
-    return Packet_printf(&Conn[ind].w, "%c" "%hd%hd%hd%hd%c" "%c%c%c"
+    n = Packet_printf(&connp->w, "%c" "%hd%hd%hd%hd%c" "%c%c%c"
 	"%hd%hd%c" "%c%c%c%c" "%c%c%c%c%c" "%c%c%c" "%hd%hd",
 	PKT_SELF,
 	x, y, vx, vy, dir,
@@ -1367,6 +1372,13 @@ int Send_self(int ind,
 	missiles, ecms, transporters, extra_shots, back_shots,
 	afterburners, num_tanks, current_tank,
 	fuel_sum >> FUEL_SCALE_BITS, fuel_max >> FUEL_SCALE_BITS);
+    if (n <= 0) {
+	return n;
+    }
+    if (connp->version >= 0x3041) {
+	n = Packet_printf(&connp->w, "%c", lasers);
+    }
+    return n;
 }
 
 /*
@@ -1425,7 +1437,8 @@ int Send_seek(int ind, int programmer_id, int robot_id, int sought_id)
 /*
  * Somebody is joining the game.
  */
-int Send_player(int ind, int id, int team, int mychar, char *name)
+int Send_player(int ind, int id, int team, int mychar, char *name,
+		char *real, char *host)
 {
     connection_t	*connp = &Conn[ind];
 
@@ -1436,8 +1449,12 @@ int Send_player(int ind, int id, int team, int mychar, char *name)
 	    connp->state, connp->id);
 	return 0;
     }
-    return Packet_printf(&connp->c, "%c%hd%c%c%s", PKT_PLAYER,
-			 id, team, mychar, name);
+    if (connp->version < 0x3041) {
+	return Packet_printf(&connp->c, "%c%hd%c%c%s", PKT_PLAYER,
+			     id, team, mychar, name);
+    }
+    return Packet_printf(&connp->c, "%c%hd%c%c%s%s%s", PKT_PLAYER,
+			 id, team, mychar, name, real, host);
 }
 
 /*
@@ -1611,6 +1628,17 @@ int Send_connector(int ind, int x0, int y0, int x1, int y1)
 {
     return Packet_printf(&Conn[ind].w, "%c%hd%hd%hd%hd", PKT_CONNECTOR,
 	x0, y0, x1, y1);
+}
+
+int Send_laser(int ind, int color, int x0, int y0, int x1, int y1)
+{
+    connection_t *connp = &Conn[ind];
+
+    if (connp->version < 0x3041) {
+	return Send_connector(ind, x0, y0, x1, y1);
+    }
+    return Packet_printf(&connp->w, "%c%c%hd%hd%hd%hd", PKT_LASER,
+			 color, x0, y0, x1, y1);
 }
 
 int Send_radar(int ind, int x, int y)

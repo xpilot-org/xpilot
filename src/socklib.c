@@ -25,11 +25,91 @@
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 3.12 1993/08/19 07:35:25 kenrsc Exp $
+ * RCS:      $Id: socklib.c,v 3.13 1993/08/24 12:17:30 bjoerns Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 3.12  1993/08/19 07:35:25  kenrsc
- * Log:      Added patch from bert (3f4changes)
+ * Log:      Revision 3.13  1993/08/24 12:17:30  bjoerns
+ * Log:      Summary provided by Bert:
  * Log:
+ * Log:      1) Lasers.
+ * Log:      #define MAX_LASERS              8
+ * Log:      #define MIN_LASER_LEN           100
+ * Log:      #define MAX_LASER_LEN           350
+ * Log:      #define EXTRA_LASER_LEN         ((MAX_LASER_LEN-MIN_LASER_LEN)/(MAX_LASERS-1))
+ * Log:      #define LASER_LENGTH(lasers)    (MIN_LASER_LEN + ((lasers)-1)*EXTRA_LASER_LEN)
+ * Log:      #define LASER_COST(lasers)      (ED_LASER*LASER_LENGTH(lasers)/MAX_LASER_LEN)
+ * Log:      #define ED_LASER                (-80.0*FUEL_SCALE_FACT)
+ * Log:      #define ED_LASER_HIT            (-120.0*FUEL_SCALE_FACT)
+ * Log:      Lasers costs quite a lot of fuel and it remains to be seen if they
+ * Log:      are useful at all.  But I didn't want to risk introducing a weapon
+ * Log:      which was too heavy.  So rather start low profile then.
+ * Log:      Robots defend against lasers and use them if possible.
+ * Log:      The default key for firing a laser is the slash key.
+ * Log:
+ * Log:      2) Add player info to the Player packet for new to be developed
+ * Log:      player info window.
+ * Log:
+ * Log:      3) Sliding radar is now also selectable from the configure window.
+ * Log:
+ * Log:      4) Fix for player mutual crash scores.  The scores for the second player
+ * Log:      were disadvantaged by the scores just calculated for the first player.
+ * Log:      This depended upon the order of the players in the Players[] array.
+ * Log:
+ * Log:      5) Removed all pl->fuel.count = FUEL_NOTIFY; statements from the server
+ * Log:      as this is a client only business.
+ * Log:
+ * Log:      6) Moved the robot war declarations from collision.c to robot.c in a
+ * Log:      new function because it was also needed in LaserCollision().
+ * Log:
+ * Log:      7) The configuration window stuff is now also savable to $(HOME)/.xpilotrc.
+ * Log:      It checks to only replace resources that it understands and will add
+ * Log:      resources that were missing.  The screen related resources are not
+ * Log:      saved because they may have been derived from a X display particular
+ * Log:      resource file.
+ * Log:
+ * Log:      8) Changed most of the `double buffer' names into 'color switch'
+ * Log:      were appropriate.
+ * Log:
+ * Log:      9) Changed PACK version into 0x3041 to differentiate from the 0x3040 versions.
+ * Log:
+ * Log:      10) Changed About window to create room for the new Laser item info.
+ * Log:      The window is now also somewhat smaller to fit into 1024x768 screens.
+ * Log:
+ * Log:      11) All the sliding radar X stuff is now move into a separate subroutine
+ * Log:      in paint.c.
+ * Log:
+ * Log:      12) The rand() calls in Place_item for gravity items wasn't doing anything.
+ * Log:      It read: (((rand()&7)-3)/4) which always evaluates to zero.
+ * Log:
+ * Log:      13) ECMs also damage lasers.
+ * Log:
+ * Log:      14) Fixed a score update bug introduced by a previous 3.0.4 patch.
+ * Log:
+ * Log:      15) Increased the robot manouvring lookahead a little, because robots
+ * Log:      crashed into the walls too often after the previous lookahead limitation.
+ * Log:
+ * Log:      16) Some of the robot idle mode manouvring compensates for gravity a little.
+ * Log:
+ * Log:      17) New easy to use confirmation popup widget for short messages.
+ * Log:
+ * Log:      18) Changes to the wideangle item to have three streams of bullets.
+ * Log:      Otherwise it looked too much the same as the laser item.
+ * Log:
+ * Log:      19) When installing a new colormap try to allocate the first 16 colors
+ * Log:      the same as the default colormap to reduce the chance that the window
+ * Log:      manager decorations and other colors will flicker because of the
+ * Log:      color switching.
+ * Log:
+ * Log:      20) If the default visual is DirectColor or TrueColor then automatically.
+ * Log:      try to use a PseudoColor visual.
+ * Log:
+ * Log:      21) Fix for the CONFIG/SCORE label in the menu.  The bug was pointed
+ * Log:      out by Fred Hucht.
+ * Log:
+ * Log:      22) The client accepts now more then one server on the command line.
+ * Log:
+ * Revision 3.12  1993/08/19  07:35:25  kenrsc
+ * Added patch from bert (3f4changes)
+ *
  * Revision 3.11  1993/08/16  17:03:42  kenrsc
  * Changes by Bert (see patch 3a4 for more info
  *
@@ -958,9 +1038,14 @@ int	flag;
     i = ioctl(fd, FIONBIO, &flag);
 #if defined(__sun__)
     if (i < 0) {
-	error("ioctl(FIONBIO) failed");
 	error("Check out file %s at line number %d", __FILE__, __LINE__);
-	error("Try the fcntl(F_SETFL) possibility and mail xpilot@cs.uit.no");
+	/*
+	 * Some Suns have problems getting ioctl(FIONBIO) to work.
+	 * This is almost certain due to not having run fixincludes
+	 * correctly after installing GCC (need root permission for that).
+	 * Using the fcntl(O_NDELAY) above may work.  Please let
+	 * us know at xpilot@cs.uit.no if that works for you or not.
+	 */
     }
 #endif
     return i;
@@ -1475,6 +1560,7 @@ char	*host, *sbuf;
     struct sockaddr_in	the_addr;
     struct hostent	*hp;
 
+    sl_errno = 0;
     (void) memset((char *)&the_addr, 0, sizeof(struct sockaddr_in));
     the_addr.sin_family		= AF_INET;
     the_addr.sin_port		= htons(port);

@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 3.18 1993/08/02 12:54:54 bjoerns Exp $
+/* $Id: collision.c,v 3.19 1993/08/24 12:16:51 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.18 1993/08/02 12:54:54 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 3.19 1993/08/24 12:16:51 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)			\
@@ -37,6 +37,7 @@ static bool Landing(int ind, int point, int blockdir);
 static int Rate(int winner, int looser);
 static void ObjectCollision(int start, int max);
 static void PlayerCollision(int max_objs);
+static void LaserCollision(void);
 static void PlayerObjectCollision(int ind, int max_objs);
 
 
@@ -81,6 +82,7 @@ void Check_collision(void)
     }
     ObjectCollision(0, max_objs);
     PlayerCollision(max_objs);
+    LaserCollision();
     if (max_objs < NumObjs) {
 	ObjectCollision(max_objs, NumObjs);
     }
@@ -160,7 +162,7 @@ static void ObjectCollision(int start, int max)
 
 static void PlayerCollision(int max_objs)
 {
-    int		i, j, x, y, sc, t;
+    int		i, j, x, y, sc, sc2, t;
     player	*pl;
     int		xd, yd;
 
@@ -214,14 +216,14 @@ static void PlayerCollision(int max_objs)
 					pl->name, Players[j]->name);
 				Set_message(msg);
 				sc = Rate(Players[j]->score, pl->score) / 3;
+				sc2 = Rate(pl->score, Players[j]->score) / 3;
 				sprintf(msg, "[%s]", Players[j]->name);
 				SCORE(i, -sc, 
 				      (int) pl->pos.x/BLOCK_SZ, 
 				      (int) pl->pos.y/BLOCK_SZ,
 				      msg);
-				sc = Rate(pl->score, Players[j]->score) / 3;
 				sprintf(msg, "[%s]", pl->name);
-				SCORE(j, -sc, 
+				SCORE(j, -sc2, 
 				      (int) Players[j]->pos.x/BLOCK_SZ, 
 				      (int) Players[j]->pos.y/BLOCK_SZ,
 				      msg);
@@ -588,6 +590,7 @@ static void PlayerObjectCollision(int i, int max_objs)
 	case OBJ_BACK_SHOT:
 	case OBJ_AFTERBURNER:
 	case OBJ_TRANSPORTER:
+	case OBJ_LASER:
 	    range = SHIP_SZ + ITEM_SIZE/2;
 	    break;
 
@@ -658,12 +661,16 @@ static void PlayerObjectCollision(int i, int max_objs)
 	    break;
 	case OBJ_ENERGY_PACK:
 	    Add_fuel(&(pl->fuel), ENERGY_PACK_FUEL);
-	    pl->fuel.count = FUEL_NOTIFY;
 	    sound_play_sensors(pl->pos.x, pl->pos.y, ENERGY_PACK_PICKUP_SOUND);
 	    break;
 	case OBJ_MINE_PACK:
 	    pl->mines += 1 + (rand()&1);
 	    sound_play_sensors(pl->pos.x, pl->pos.y, MINE_PACK_PICKUP_SOUND);
+	    break;
+	case OBJ_LASER:
+	    if (++pl->lasers > MAX_LASERS) {
+		pl->lasers = MAX_LASERS;
+	    }
 	    break;
 	case OBJ_TANK: {
 	    int c = pl->fuel.current;
@@ -682,7 +689,6 @@ static void PlayerObjectCollision(int i, int max_objs)
 		pl->emptymass += TANK_MASS;
 	    }
 	    Add_fuel(&(pl->fuel), TANK_FUEL(pl->fuel.current));
-	    pl->fuel.count = FUEL_NOTIFY;
 	    pl->fuel.current = c;
 	    sound_play_sensors(pl->pos.x, pl->pos.y, TANK_PICKUP_SOUND);
 	    break;
@@ -837,27 +843,7 @@ static void PlayerObjectCollision(int i, int max_objs)
 		    }
 		}
 		Set_message(msg);
-
-		if (pl->robot_mode != RM_NOT_ROBOT
-		    && pl->robot_mode != RM_OBJECT
-		    && killer != i
-		    && rand()%100 < Players[killer]->score-pl->score) {
-		    /* Give fuel for offensive */
-		    pl->fuel.sum = MAX_PLAYER_FUEL;
-
-		    if (pl->robot_lock != LOCK_PLAYER
-			|| pl->robot_lock_id != Players[killer]->id) {
-			for (k = 0; k < NumPlayers; k++) {
-			    if (Players[k]->conn != NOT_CONNECTED) {
-				Send_war(Players[k]->conn, pl->id, 
-					 Players[killer]->id);
-			    }
-			}
-			sound_play_all(DECLARE_WAR_SOUND);
-			pl->robot_lock_id = Players[killer]->id;
-			pl->robot_lock = LOCK_PLAYER;
-		    }
-		}
+		Robot_war(i, killer);
 		break;
 	    case OBJ_CANNON_SHOT:
 		SET_BIT(pl->status, KILLED);
@@ -1367,4 +1353,203 @@ int wormXY(int x, int y)
 	    break;
 
     return i;
+}
+
+
+static void LaserCollision(void)
+{
+    typedef struct victim {
+	int			ind;	/* player index */
+	float			x;
+	float			y;
+	float			prev_dist;
+    } victim_t;
+
+    int				ind, i, j, len, max, hits, sc,
+				max_victims = 0,
+				num_victims = 0;
+    victim_t			*victims = NULL;
+    float			x, y, x1, x2, y1, y2, dx, dy, dist, cost;
+    player			*pl, *vic;
+    object			obj;
+    const int			sample_distance = 5;
+    char			msg[MSG_LEN];
+
+    if (itemLaserProb <= 0) {
+	return;
+    }
+    for (ind = 0; ind < NumPlayers; ind++) {
+	pl = Players[ind];
+	if (pl->lasers <= 0) {
+	    continue;
+	}
+	if (BIT(pl->used, OBJ_LASER|OBJ_SHIELD) != OBJ_LASER) {
+	    CLR_BIT(pl->used, OBJ_LASER);
+	    pl->laser_length = 0;
+	    continue;
+	}
+	if (BIT(pl->status, PLAYING|GAME_OVER|KILLED|PAUSE) != PLAYING) {
+	    CLR_BIT(pl->used, OBJ_LASER);
+	    pl->laser_length = 0;
+	    continue;
+	}
+
+	len = LASER_LENGTH(pl->lasers);
+	cost = LASER_COST(pl->lasers);
+	if (pl->fuel.sum < -cost) {
+	    pl->laser_length = 0;
+	    CLR_BIT(pl->used, OBJ_LASER);
+	    continue;
+	}
+	Add_fuel(&(pl->fuel), cost);
+
+	x1 = pl->pos.x + ships[pl->dir].pts[0].x;
+	y1 = pl->pos.y + ships[pl->dir].pts[0].y;
+	if (BIT(World.rules->mode, WRAP_PLAY)) {
+	    if (x1 < 0) {
+		x1 += World.width;
+	    }
+	    else if (x1 >= World.width) {
+		x1 -= World.width;
+	    }
+	    if (y1 < 0) {
+		y1 += World.height;
+	    }
+	    else if (y1 >= World.height) {
+		y1 -= World.height;
+	    }
+	    x2 = x1 + tcos(pl->dir) * len;
+	    y2 = y1 + tsin(pl->dir) * len;
+	} else {
+	    if (x1 < 0
+		|| y1 < 0
+		|| x1 >= World.width
+		|| y1 >= World.height) {
+		pl->laser_length = 0;
+		continue;
+	    }
+	    x2 = x1 + tcos(pl->dir) * len;
+	    if (x2 < 0) {
+		len = len * (0 - x1) / (x2 - x1);
+		x2 = x1 + tcos(pl->dir) * len;
+	    }
+	    if (x2 >= World.width) {
+		len = len * (World.width - 1 - x1) / (x2 - x1);
+		x2 = x1 + tcos(pl->dir) * len;
+	    }
+	    y2 = y1 + tsin(pl->dir) * len;
+	    if (y2 < 0) {
+		len = len * (0 - y1) / (y2 - y1);
+		x2 = x1 + tcos(pl->dir) * len;
+		y2 = y1 + tsin(pl->dir) * len;
+	    }
+	    if (y2 > World.height) {
+		len = len * (World.height - 1 - y1) / (y2 - y1);
+		x2 = x1 + tcos(pl->dir) * len;
+		y2 = y1 + tsin(pl->dir) * len;
+	    }
+	    if (len <= 0) {
+		pl->laser_length = 0;
+		continue;
+	    }
+	}
+	pl->laser_length = len;
+
+	num_victims = 0;
+	for (i = 0; i < NumPlayers; i++) {
+	    vic = Players[i];
+	    if (BIT(vic->status, PLAYING|GAME_OVER|KILLED|PAUSE) != PLAYING) {
+		continue;
+	    }
+	    if (TEAM(i, ind) || PSEUDO_TEAM(i, ind)) {
+		continue;
+	    }
+	    if (Wrap_length(vic->pos.x - x1, vic->pos.y - y1) >= len+SHIP_SZ) {
+		continue;
+	    }
+	    if (max_victims == 0) {
+		victims = (victim_t *) malloc(NumPlayers * sizeof(victim_t));
+		if (victims == NULL) {
+		    break;
+		}
+		max_victims = NumPlayers;
+	    }
+	    victims[num_victims].ind = i;
+	    victims[num_victims].x = vic->pos.x;
+	    victims[num_victims].y = vic->pos.y;
+	    victims[num_victims].prev_dist = 1e10;
+	    num_victims++;
+	}
+	obj.type = OBJ_SHOT;
+	obj.life = 1;
+	obj.owner = pl->id;
+	obj.id = pl->id;
+	obj.count = 0;
+	dx = x2 - x1;
+	dy = y2 - y1;
+	max = MAX(ABS(dx), ABS(dy));
+	if (max == 0) {
+	    continue;
+	}
+
+	for (i = 0, hits = 0; i <= max && hits == 0; i += sample_distance) {
+
+	    x = x1 + i * dx / max;
+	    y = y1 + i * dy / max;
+	    if (BIT(World.rules->mode, WRAP_PLAY)) {
+		if (x < 0) {
+		    x += World.width;
+		}
+		else if (x >= World.width) {
+		    x -= World.width;
+		}
+		if (y < 0) {
+		    y += World.height;
+		}
+		else if (y >= World.height) {
+		    y -= World.height;
+		}
+	    }
+	    obj.pos.x = obj.prevpos.x = x;
+	    obj.pos.y = obj.prevpos.y = y;
+	    WallCollide(&obj,
+			(int)(x / BLOCK_SZ), (int)(y / BLOCK_SZ),
+			0, 0, 0);
+	    if (obj.life == 0) {
+		break;
+	    }
+	    for (j = 0; j < num_victims; j++) {
+		dist = Wrap_length(x - victims[j].x, y - victims[j].y);
+		if (dist <= SHIP_SZ) {
+		    hits++;
+		    vic = Players[victims[j].ind];
+		    Add_fuel(&(vic->fuel), ED_LASER_HIT);
+		    vic->forceVisible++;
+		    if (BIT(vic->used, OBJ_SHIELD) == 0) {
+			SET_BIT(vic->status, KILLED);
+			sc = Rate(pl->score, vic->score);
+			SCORE(ind, sc, x / BLOCK_SZ, y / BLOCK_SZ, vic->name);
+			SCORE(victims[j].ind, -sc, x / BLOCK_SZ, y / BLOCK_SZ,
+			      pl->name);
+			sprintf(msg, "%s got roasted alive by %s's laser.",
+			        vic->name, pl->name);
+			Set_message(msg);
+			Robot_war(victims[j].ind, ind);
+		    }
+		}
+		else if (dist >= victims[j].prev_dist) {
+		    victims[j] = victims[--num_victims];
+		    j--;
+		} else {
+		    victims[j].prev_dist = dist;
+		}
+	    }
+	}
+	if (i < max) {
+	    pl->laser_length = (pl->laser_length * i) / max;
+	}
+    }
+    if (max_victims > 0 && victims != NULL) {
+	free(victims);
+    }
 }

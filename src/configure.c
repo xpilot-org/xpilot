@@ -14,15 +14,16 @@
 #include <X11/Xos.h>
 #include <X11/Xutil.h>
 
+#include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <pwd.h>
 #include <ctype.h>
 #include <errno.h>
 #include <string.h>
 #include <limits.h>
 
 #include "version.h"
-#include "config.h"
 #include "client.h"
 #include "paint.h"
 #include "draw.h"
@@ -32,6 +33,9 @@
 #include "widget.h"
 #include "configure.h"
 
+#ifndef PATH_MAX
+#define PATH_MAX	1024
+#endif
 
 static int Config_create_power(int widget_desc, int *height);
 static int Config_create_turnSpeed(int widget_desc, int *height);
@@ -49,6 +53,7 @@ static int Config_create_fuelWarning(int widget_desc, int *height);
 static int Config_create_fuelCritical(int widget_desc, int *height);
 static int Config_create_fuelGauge(int widget_desc, int *height);
 static int Config_create_outlineWorld(int widget_desc, int *height);
+static int Config_create_slidingRadar(int widget_desc, int *height);
 static int Config_create_backgroundPointDist(int widget_desc, int *height);
 #ifdef SOUND
 static int Config_create_maxVolume(int widget_desc, int *height);
@@ -60,19 +65,32 @@ static int Config_create_turnSpeedMeter(int widget_desc, int *height);
 static int Config_create_packetSizeMeter(int widget_desc, int *height);
 static int Config_create_packetLossMeter(int widget_desc, int *height);
 static int Config_create_packetDropMeter(int widget_desc, int *height);
+static int Config_create_save(int widget_desc, int *height);
 
 static int Config_update_instruments(int widget_desc, void *data, bool *val);
 static int Config_update_altPower(int widget_desc, void *data, float *val);
-static int Config_update_altTurnResistance(int widget_desc, void *data, float *val);
+static int Config_update_altTurnResistance(int widget_desc, void *data,
+					   float *val);
 static int Config_update_altTurnSpeed(int widget_desc, void *data, float *val);
 static int Config_update_power(int widget_desc, void *data, float *val);
-static int Config_update_turnResistance(int widget_desc, void *data, float *val);
+static int Config_update_turnResistance(int widget_desc, void *data,
+					float *val);
 static int Config_update_turnSpeed(int widget_desc, void *data, float *val);
 
 static int Config_close(int widget_desc, void *data, char **strptr);
 static int Config_next(int widget_desc, void *data, char **strptr);
 static int Config_prev(int widget_desc, void *data, char **strptr);
+static int Config_save(int widget_desc, void *data, char **strptr);
+static int Config_save_confirm_callback(int widget_desc, void *popup_desc,
+					char **strptr);
 
+typedef struct xpilotrc {
+    char	*line;
+    short	size;
+} xpilotrc_t;
+
+static xpilotrc_t	*xpilotrc_ptr;
+static int		num_xpilotrc, max_xpilotrc;
 
 static bool		config_created = false,
 			config_mapped = false;
@@ -94,7 +112,8 @@ static int		config_page,
 			config_float_width,
 			config_arrow_width,
 			config_arrow_height;
-static int		*config_widget_desc;
+static int		*config_widget_desc,
+			config_save_confirm_desc = NO_WIDGET;
 static int		(*config_creator[])(int widget_desc, int *height) = {
     Config_create_power,
     Config_create_turnSpeed,
@@ -112,6 +131,7 @@ static int		(*config_creator[])(int widget_desc, int *height) = {
     Config_create_fuelCritical,
     Config_create_fuelGauge,
     Config_create_outlineWorld,
+    Config_create_slidingRadar,
     Config_create_backgroundPointDist,
 #ifdef SOUND
     Config_create_maxVolume,
@@ -122,7 +142,8 @@ static int		(*config_creator[])(int widget_desc, int *height) = {
     Config_create_turnSpeedMeter,
     Config_create_packetSizeMeter,
     Config_create_packetLossMeter,
-    Config_create_packetDropMeter
+    Config_create_packetDropMeter,
+    Config_create_save
 };
 
 static void Create_config(void)
@@ -497,6 +518,15 @@ static int Config_create_outlineWorld(int widget_desc, int *height)
 			      (void *) SHOW_OUTLINE_WORLD);
 }
 
+static int Config_create_slidingRadar(int widget_desc, int *height)
+{
+    return Config_create_bool(widget_desc, height, "slidingRadar",
+			      BIT(instruments, SHOW_SLIDING_RADAR)
+				  ? true : false,
+			      Config_update_instruments,
+			      (void *) SHOW_SLIDING_RADAR);
+}
+
 static int Config_create_backgroundPointDist(int widget_desc, int *height)
 {
     return Config_create_int(widget_desc, height,
@@ -576,12 +606,43 @@ static int Config_create_packetDropMeter(int widget_desc, int *height)
 			      (void *) SHOW_PACKET_DROP_METER);
 }
 
+static int Config_create_save(int widget_desc, int *height)
+{
+    static char		save_str[] = "Save Configuration";
+    int			space,
+			button_desc,
+			width = 2 * config_button_space
+				+ XTextWidth(buttonFont, save_str,
+					     strlen(save_str));
+
+    space = config_height - (*height + 2*config_entry_height + 2*config_space);
+    if (space < 0) {
+	return 0;
+    }
+    button_desc =
+	Widget_create_activate(widget_desc,
+			       (config_width - width) / 2,
+			       *height + space / 2,
+			       width, config_button_height,
+			       0, save_str,
+			       Config_save, (void *)save_str);
+    if (button_desc == NO_WIDGET) {
+	return 0;
+    }
+    *height += config_entry_height + config_space + space;
+
+    return 1;
+}
+
 static int Config_update_instruments(int widget_desc, void *data, bool *val)
 {
     if (*val == false) {
 	CLR_BIT(instruments, (long)data);
     } else {
 	SET_BIT(instruments, (long)data);
+    }
+    if ((long)data == SHOW_SLIDING_RADAR) {
+	Paint_sliding_radar();
     }
     return 0;
 }
@@ -624,18 +685,253 @@ static int Config_update_altTurnResistance(int widget_desc, void *data, float *v
     return 0;
 }
 
-int Config(void)
+static void Config_save_failed(char *reason, char **strptr)
+{
+    if (config_save_confirm_desc != NO_WIDGET) {
+	Widget_destroy(config_save_confirm_desc);
+    }
+    config_save_confirm_desc
+	= Widget_create_confirm(reason, Config_save_confirm_callback);
+    if (config_save_confirm_desc != NO_WIDGET) {
+	Widget_raise(config_save_confirm_desc);
+    }
+    *strptr = "Saving failed...";
+}
+
+static int Xpilotrc_add(char *line)
+{
+    int			size;
+    char		*str;
+
+    if (strncmp(line, "XPilot", 6) != 0 && strncmp(line, "xpilot", 6) != 0) {
+	return 0;
+    }
+    if (line[6] != '.' && line[6] != '*') {
+	return 0;
+    }
+    if ((str = strchr(line + 7, ':')) == NULL) {
+	return 0;
+    }
+    size = str - (line + 7);
+    if (max_xpilotrc <= 0 || xpilotrc_ptr == NULL) {
+	num_xpilotrc = 0;
+	max_xpilotrc = 75;
+	if ((xpilotrc_ptr = (xpilotrc_t *)
+		malloc(max_xpilotrc * sizeof(xpilotrc_t))) == NULL) {
+	    max_xpilotrc = 0;
+	    return -1;
+	}
+    }
+    if (num_xpilotrc >= max_xpilotrc) {
+	max_xpilotrc *= 2;
+	if ((xpilotrc_ptr = (xpilotrc_t *) realloc(xpilotrc_ptr,
+		max_xpilotrc * sizeof(xpilotrc_t))) == NULL) {
+	    max_xpilotrc = 0;
+	    return -1;
+	}
+    }
+    if ((str = strdup(line)) == NULL) {
+	return -1;
+    }
+    xpilotrc_ptr[num_xpilotrc].line = str;
+    xpilotrc_ptr[num_xpilotrc].size = size;
+    num_xpilotrc++;
+    return 0;
+}
+
+static void Xpilotrc_end(FILE *fp)
+{
+    int			i;
+
+    if (max_xpilotrc <= 0 || xpilotrc_ptr == NULL) {
+	return;
+    }
+    for (i = 0; i < num_xpilotrc; i++) {
+	fprintf(fp, "%s", xpilotrc_ptr[i].line);
+	free(xpilotrc_ptr[i].line);
+    }
+    free(xpilotrc_ptr);
+    xpilotrc_ptr = NULL;
+    max_xpilotrc = 0;
+    num_xpilotrc = 0;
+}
+
+static void Xpilotrc_use(char *line)
+{
+    int			i;
+
+    for (i = 0; i < num_xpilotrc; i++) {
+	if (strncmp(xpilotrc_ptr[i].line + 7, line + 7,
+		    xpilotrc_ptr[i].size + 1) == 0) {
+	    free(xpilotrc_ptr[i].line);
+	    xpilotrc_ptr[i--] = xpilotrc_ptr[--num_xpilotrc];
+	}
+    }
+}
+
+static void Config_save_resource(FILE *fp, char *resource, char *value)
+{
+    char		buf[256];
+
+    sprintf(buf, "xpilot.%s:\t\t%s\n", resource, value);
+    Xpilotrc_use(buf);
+    fprintf(fp, "%s", buf);
+}
+
+static void Config_save_float(FILE *fp, char *resource, float value)
+{
+    char		buf[40];
+
+    sprintf(buf, "%.3f", value);
+    Config_save_resource(fp, resource, buf);
+}
+
+static void Config_save_int(FILE *fp, char *resource, int value)
+{
+    char		buf[20];
+
+    sprintf(buf, "%d", value);
+    Config_save_resource(fp, resource, buf);
+}
+
+static void Config_save_bool(FILE *fp, char *resource, int value)
+{
+    char		buf[20];
+
+    sprintf(buf, "%s", (value != 0) ? "True" : "False");
+    Config_save_resource(fp, resource, buf);
+}
+
+static int Config_save(int widget_desc, void *button_str, char **strptr)
+{
+    extern char		*Get_keyResourceString(keys_t key);
+    int			i,
+			len;
+    KeySym		ks;
+    keys_t		key, prev_key;
+    struct passwd	*pwent;
+    FILE		*fp;
+    char		*str,
+			*home,
+			*base = ".xpilotrc",
+			buf[512],
+			oldfile[PATH_MAX],
+			newfile[PATH_MAX];
+
+    *strptr = "Saving...";
+    Widget_draw(widget_desc);
+    Client_flush();
+
+    if ((home = getenv("HOME")) == NULL
+	&& ((pwent = getpwuid(getuid())) == NULL
+	|| (home = pwent->pw_dir)[0] == '\0')
+	|| access(home, 0) == -1) {
+	Config_save_failed("Can't find home directory.", strptr);
+	return 1;
+    }
+    sprintf(oldfile, "%s/%s", home, base);
+    if ((fp = fopen(oldfile, "r")) != NULL) {
+	while (fgets(buf, sizeof buf, fp)) {
+	    buf[sizeof buf - 1] = '\0';
+	    Xpilotrc_add(buf);
+	}
+	fclose(fp);
+    }
+    sprintf(newfile, "%s/%s.new", home, base);
+    unlink(newfile);
+    if ((fp = fopen(newfile, "w")) == NULL) {
+	Config_save_failed("Can't open file to save to.", strptr);
+	return 1;
+    }
+    Config_save_resource(fp, "name", name);
+    Config_save_float(fp, "power", power);
+    Config_save_float(fp, "turnSpeed", turnspeed);
+    Config_save_float(fp, "turnResistance", turnresistance);
+    Config_save_float(fp, "altPower", power_s);
+    Config_save_float(fp, "altTurnSpeed", turnspeed_s);
+    Config_save_float(fp, "altTurnResistance", turnresistance_s);
+    Config_save_float(fp, "speedFactHUD", hud_move_fact);
+    Config_save_float(fp, "speedFactPTR", ptr_move_fact);
+    Config_save_float(fp, "fuelNotify", fuelLevel3);
+    Config_save_float(fp, "fuelWarning", fuelLevel2);
+    Config_save_float(fp, "fuelCritical", fuelLevel1);
+    Config_save_bool(fp, "showShipName", BIT(instruments, SHOW_SHIP_NAME));
+    Config_save_bool(fp, "showHUD", BIT(instruments, SHOW_HUD_INSTRUMENTS));
+    Config_save_bool(fp, "verticalHUDLine", BIT(instruments, SHOW_HUD_VERTICAL));
+    Config_save_bool(fp, "horizontalHUDLine", BIT(instruments, SHOW_HUD_HORIZONTAL));
+    Config_save_bool(fp, "fuelMeter", BIT(instruments, SHOW_FUEL_METER));
+    Config_save_bool(fp, "fuelGauge", BIT(instruments, SHOW_FUEL_GAUGE));
+    Config_save_bool(fp, "turnSpeedMeter", BIT(instruments, SHOW_TURNSPEED_METER));
+    Config_save_bool(fp, "powerMeter", BIT(instruments, SHOW_POWER_METER));
+    Config_save_bool(fp, "packetSizeMeter", BIT(instruments, SHOW_PACKET_SIZE_METER));
+    Config_save_bool(fp, "packetLossMeter", BIT(instruments, SHOW_PACKET_LOSS_METER));
+    Config_save_bool(fp, "packetDropMeter", BIT(instruments, SHOW_PACKET_DROP_METER));
+    Config_save_bool(fp, "slidingRadar", BIT(instruments, SHOW_SLIDING_RADAR));
+    Config_save_bool(fp, "outlineWorld", BIT(instruments, SHOW_OUTLINE_WORLD));
+    Config_save_int(fp, "backgroundPointDist", map_point_distance);
+    Config_save_int(fp, "receiveWindowSize", receive_window_size);
+#if SOUND
+    Config_save_int(fp, "maxVolume", maxVolume);
+#endif
+    buf[0] = '\0';
+    for (i = 0, prev_key = KEY_DUMMY; i < maxKeyDefs; i++, prev_key = key) {
+	ks = keyDefs[i].keysym;
+	key = keyDefs[i].key;
+	if ((str = XKeysymToString(ks)) == NULL) {
+	    continue;
+	}
+	if (key != prev_key && buf[0] != '\0') {
+	    Config_save_resource(fp, Get_keyResourceString(prev_key), buf);
+	    buf[0] = '\0';
+	}
+	if (buf[0] != '\0') {
+	    strcat(buf, " ");
+	}
+	strcat(buf, str);
+    }
+    Xpilotrc_end(fp);
+    fclose(fp);
+    sprintf(newfile, "%s/%s.bak", home, base);
+    rename(oldfile, newfile);
+    unlink(oldfile);
+    sprintf(newfile, "%s/%s.new", home, base);
+    rename(newfile, oldfile);
+
+    if (config_save_confirm_desc != NO_WIDGET) {
+	Widget_destroy(config_save_confirm_desc);
+	config_save_confirm_desc = NO_WIDGET;
+    }
+
+    *strptr = (char *) button_str;
+    return 1;
+}
+
+static int Config_save_confirm_callback(int widget_desc, void *popup_desc, char **strptr)
+{
+    if (config_save_confirm_desc != NO_WIDGET) {
+	Widget_destroy((int)popup_desc);
+	config_save_confirm_desc = NO_WIDGET;
+    }
+}
+
+int Config(bool doit)
 {
     if (config_created == false) {
+	if (doit == false) {
+	    return 0;
+	}
 	Create_config();
     }
     if (config_mapped == false) {
-	Widget_raise(config_widget_desc[config_page]);
-	config_mapped = true;
+	if (doit == true) {
+	    Widget_raise(config_widget_desc[config_page]);
+	    config_mapped = true;
+	}
     } else {
-	Widget_unmap(config_widget_desc[config_page]);
-	config_mapped = false;
+	if (doit == false) {
+	    Widget_unmap(config_widget_desc[config_page]);
+	    config_mapped = false;
+	}
     }
     return (config_mapped == true);
 }
-

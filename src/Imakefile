@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 3.9 1993/08/16 17:03:13 kenrsc Exp $
+/* $Id: Imakefile,v 3.10 1993/08/24 12:16:44 bjoerns Exp $
  *
  *      This file is part of the XPilot project, written by
  *
@@ -87,8 +87,8 @@ NCDAUDIOINC = -I/usr/local/include
 NCDAUDIOLIB = -L/usr/local/lib -laudio
 
 /* #define RPLAY_SOUND			/* Uncomment for rplay sound support */
-RPLAYAUDIOINC = -I/usr/local/include
-RPLAYAUDIOLIB = -L/usr/local/lib -lrplay
+RPLAYAUDIOINC = -I/users/staff/bjoerns/src/xpilot/rplay3.0PL2
+RPLAYAUDIOLIB = -L/users/staff/bjoerns/src/xpilot/rplay3.0PL2 -lrplay
 
 
 /*

@@ -1,4 +1,4 @@
-/* $Id: item.h,v 3.6 1993/06/28 20:53:41 bjoerns Exp $
+/* $Id: item.h,v 3.7 1993/08/24 12:17:03 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,9 +23,12 @@
 #define ITEM_MINE_PACK		8
 #define ITEM_ROCKET_PACK	9
 #define ITEM_ECM		10
-#define NUM_ITEMS		11
+#define ITEM_LASER		11
+#define NUM_ITEMS		12
 
 /* Each item is ITEM_SIZE x ITEM_SIZE */
 #define ITEM_SIZE		16
+
+#define ITEM_TRIANGLE_SIZE	(5*ITEM_SIZE/7 + 1)
 
 #endif /* ITEM_H */

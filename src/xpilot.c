@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 3.14 1993/08/19 07:35:29 kenrsc Exp $
+/* $Id: xpilot.c,v 3.15 1993/08/24 12:17:41 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -41,7 +41,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 3.14 1993/08/19 07:35:29 kenrsc Exp $";
+    "@(#)$Id: xpilot.c,v 3.15 1993/08/24 12:17:41 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -534,7 +534,7 @@ static bool Connect_to_server(void)
 int main(int argc, char *argv[])
 {
     char		*disp;
-    int			i;
+    int			i, n;
     struct passwd	*pwent;
     bool		connected = false;
 #ifdef	LIMIT_ACCESS
@@ -615,18 +615,21 @@ int main(int argc, char *argv[])
 	exit (-1);
 #endif
 
-    if (argc > 1) {
-	strncpy(server_host, argv[1], sizeof server_host - 1);
-    }
-
     /*
      * --- Try to contact server ---
      */
-    if (server_host[0] != '\0') {	/* Server specified on command line? */
-	if (DgramSend(sbuf.sock, server_host, contact_port,
-		      sbuf.buf, sbuf.len) == -1) {
-	    error("Can't send contact request to server at %s port %d",
-		server_host, contact_port);
+    if (argc > 1) {		/* Server specified on command line? */
+	n = 0;
+	for (i = 1; i < argc; i++) {
+	    if (DgramSend(sbuf.sock, argv[i], contact_port,
+			  sbuf.buf, sbuf.len) == -1) {
+		error("Can't send contact request to server at %s port %d",
+		      argv[i], contact_port);
+	    } else {
+		n++;
+	    }
+	}
+	if (n == 0) {
 	    exit(1);
 	}
 

@@ -1,4 +1,4 @@
-/* $Id: paint.h,v 3.15 1993/08/16 17:03:36 kenrsc Exp $
+/* $Id: paint.h,v 3.16 1993/08/24 12:17:19 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -27,14 +27,16 @@ int Handle_self(int x, int y, int vx, int vy, int dir,
     float power, float turnspeed, float turnresistance,
     int lock_id, int lock_dist, int lock_dir,
     int nextCheckPoint, int numCloaks, int numSensors, int numMines,
-    int numRockets, int numEcms, int numTransporters, int numFrontShots, int numBackShots,
-    int numAfterburners, int num_tanks, int currentTank,
+    int numRockets, int numEcms, int numTransporters, int numFrontShots,
+    int numBackShots, int numAfterburners, int numLasers,
+    int num_tanks, int currentTank,
     int fuel_sum, int fuel_max, int packet_size);
 int Handle_damaged(int damaged);
 int Handle_destruct(int count);
 int Handle_shutdown(int count, int delay);
 int Handle_refuel(int x0, int y0, int x1, int y1);
 int Handle_connector(int x0, int y0, int x1, int y1);
+int Handle_laser(int color, int x1, int y1, int x2, int y2);
 int Handle_smart(int x, int y, int dir);
 int Handle_ball(int x, int y, int id);
 int Handle_ship(int x, int y, int id, int dir, int shield, int cloak);
@@ -51,6 +53,7 @@ int Handle_vfuel(int x, int y, long fuel);
 int Handle_vbase(int x, int y, int xi, int yi, int type);
 int Handle_message(char *msg);
 void Paint_item(u_byte type, Drawable d, GC gc, int x, int y);
+void Paint_sliding_radar(void);
 void Paint_world_radar(void);
 
 /*

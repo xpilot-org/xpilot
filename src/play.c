@@ -1,4 +1,4 @@
-/* $Id: play.c,v 3.13 1993/08/19 07:35:20 kenrsc Exp $
+/* $Id: play.c,v 3.14 1993/08/24 12:17:21 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 3.13 1993/08/19 07:35:20 kenrsc Exp $";
+    "@(#)$Id: play.c,v 3.14 1993/08/24 12:17:21 bjoerns Exp $";
 #endif
 
 
@@ -217,6 +217,7 @@ void Item_damage(int ind)
     pl->ecms		= rand() % (pl->ecms + 1);
     pl->cloaks		= rand() % (pl->cloaks + 1);
     pl->sensors		= rand() % (pl->sensors + 1);
+    pl->lasers		= rand() % (pl->lasers + 1);
  
     if (pl->cloaks <= 0) {
 	CLR_BIT(pl->used, OBJ_CLOAKING_DEVICE);
@@ -282,13 +283,14 @@ void Place_item(int type, player *pl)
         } while (World.block[x][y] != SPACE);
     }
     if (grav) {
-        vx = ((rand()&7)-3)/4;
-        vy = ((rand()&7)-3)/4;
-	vy -= Gravity * 12;
+        vx = (rand()&7)-3;
+        vy = (rand()&7)-3;
         if (pl) {
             vx += pl->vel.x;
             vy += pl->vel.y;
-        }
+        } else {
+	    vy -= Gravity * 12;
+	}
     }
 
     item->color = RED;
@@ -340,6 +342,9 @@ void Place_item(int type, player *pl)
     case ITEM_TRANSPORTER:
 	item->type = OBJ_TRANSPORTER;
 	break;
+    case ITEM_LASER:
+	item->type = OBJ_LASER;
+	break;
     default:
 	item->type = OBJ_ROCKET_PACK;
 	break;
@@ -381,6 +386,9 @@ void Throw_items(player *pl)
     for (i=pl->mines; i>0; i-=2)
         if ((rand()&127) < ThrowItemOnKillRand)
             Place_item(ITEM_MINE_PACK, pl);
+    for (i=pl->lasers; i; i--)
+        if ((rand()&127) < ThrowItemOnKillRand)
+            Place_item(ITEM_LASER, pl);
 }
 
 
@@ -758,6 +766,9 @@ void Delete_shot(int ind)
     case OBJ_TRANSPORTER:
 	World.items[ITEM_TRANSPORTER].num--;
 	break;
+    case OBJ_LASER:
+	World.items[ITEM_LASER].num--;
+	break;
     case OBJ_CLOAKING_DEVICE:
 	World.items[ITEM_CLOAKING_DEVICE].num--;
 	break;
@@ -870,7 +881,7 @@ void do_transporter(player *pl)
 	p = Players[i];
 
 	if (p != pl
-	    && BIT(p->status, PLAYING|PAUSE) == PLAYING
+	    && BIT(p->status, PLAYING|PAUSE|GAME_OVER) == PLAYING
 	    && p->robot_mode != RM_OBJECT
 	    && (l = Wrap_length((pl->pos.x - p->pos.x), (pl->pos.y - p->pos.y)))
 		< closestLength)
@@ -946,6 +957,9 @@ void do_transporter(player *pl)
 	    case OBJ_TRANSPORTER:
 		STEAL(transporters, "a transporter");
 		break;
+	    case OBJ_LASER:
+		STEAL(lasers, "a laser");
+		break;
 	    case OBJ_TANK:
 		{
 		    int             no,c,
@@ -974,7 +988,6 @@ void do_transporter(player *pl)
 		    pl->fuel.tank[no] = 0;
 		    pl->emptymass += TANK_MASS;
 		    Add_fuel(&(pl->fuel), p->fuel.tank[t]);
-		    p->fuel.count = pl->fuel.count = FUEL_NOTIFY;
 		    pl->fuel.current = c;
 
 		    what = "a tank";
@@ -996,7 +1009,6 @@ void do_transporter(player *pl)
 			    (int) (percent * 100.0 + 0.5), p->name);
 		    Add_fuel(&(pl->fuel), amount);
 		    Add_fuel(&(p->fuel), -amount);
-		    pl->fuel.count = p->fuel.count = FUEL_NOTIFY;
 		    Set_message(msg);
 		    return;
 		}
@@ -1046,9 +1058,13 @@ void do_ecm(player *pl)
 	    int c = rand() % ECM_DAMAGE_COUNT;
 	    p->forceVisible += c;
 
-	    if (p->robot_mode == RM_NOT_ROBOT || p->robot_mode == RM_OBJECT)
+	    if (p->robot_mode == RM_NOT_ROBOT || p->robot_mode == RM_OBJECT) {
 		p->damaged += c;
-	    else
+		/* ECM destroys lasers */
+		if (pl->lasers > 0) {
+		    pl->lasers = (c * pl->lasers) / ECM_DAMAGE_COUNT;
+		}
+	    } else
 		if (pl->lock.tagged == LOCK_PLAYER
 		    && (pl->lock.distance < pl->sensor_range
 			|| !BIT(World.rules->mode, LIMITED_VISIBILITY))
@@ -1558,12 +1574,11 @@ void Tank_handle_detach(player *pl)
     if (pl->fuel.current)
 	pl->fuel.current--;
 
-    pl->fuel.count = FUEL_NOTIFY;
-
     for (i = 0; i < NumPlayers - 1; i++) {
 	if (Players[i]->conn != NOT_CONNECTED) {
 	    Send_player(Players[i]->conn, dummy->id, dummy->team,
-			dummy->mychar, dummy->name);
+			dummy->mychar, dummy->name,
+			dummy->realname, dummy->hostname);
 	    Send_score(Players[i]->conn, dummy->id, dummy->score, dummy->life,
 		       dummy->mychar);
 	}

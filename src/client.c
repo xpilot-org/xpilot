@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.27 1993/08/19 07:35:07 kenrsc Exp $
+/* $Id: client.c,v 3.28 1993/08/24 12:16:47 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -53,6 +53,7 @@ short 	numTransporters;
 short	numFrontShots;
 short	numBackShots;
 short	numAfterburners;
+short	numLasers;
 
 short	lock_id;		/* Id of player locked onto */
 short	lock_dir;		/* Direction of lock */
@@ -551,7 +552,8 @@ int Handle_leave(int id)
     return 0;
 }
 
-int Handle_player(int id, int team, int mychar, char *player_name)
+int Handle_player(int id, int team, int mychar, char *player_name,
+		  char *real_name, char *host_name)
 {
     other_t		*other;
 
@@ -604,6 +606,10 @@ int Handle_player(int id, int team, int mychar, char *player_name)
     other->name_width = 0;
     strncpy(other->name, player_name, sizeof(other->name));
     other->name[sizeof(other->name) - 1] = '\0';
+    strncpy(other->real, real_name, sizeof(other->real));
+    other->real[sizeof(other->real) - 1] = '\0';
+    strncpy(other->host, host_name, sizeof(other->host));
+    other->host[sizeof(other->host) - 1] = '\0';
     scoresChanged = 1;
 
     return 0;
@@ -804,10 +810,6 @@ int Client_setup(void)
 
     RadarHeight = (256.0/Setup->x) * Setup->y + 0.5;
 
-    if (BIT(Setup->mode, WRAP_PLAY) == 0) {
-	CLR_BIT(instruments, SHOW_SLIDING_RADAR);
-    }
-
     if (Init_window() == -1) {
 	return -1;
     }
@@ -865,4 +867,9 @@ void Client_flush(void)
 void Client_sync(void)
 {
     XSync(dpy, False);
+}
+
+int Client_wrap_mode(void)
+{
+    return (BIT(Setup->mode, WRAP_PLAY) != 0);
 }

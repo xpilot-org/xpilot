@@ -150,6 +150,10 @@ int Widget_create_arrow_right(int parent_desc, int x, int y,
 int Widget_create_arrow_left(int parent_desc, int x, int y,
 			     int width, int height,
 			     int border, int related_desc);
+int Widget_create_popup(int width, int height, int border,
+			char *window_name, char *icon_name);
+int Widget_create_confirm(char *confirm_str,
+			  int (*callback)(int, void *, char **));
 int Widget_map_sub(int widget_desc);
 int Widget_map(int widget_desc);
 int Widget_raise(int widget_desc);

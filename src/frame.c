@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 3.12 1993/08/16 17:03:21 kenrsc Exp $
+/* $Id: frame.c,v 3.13 1993/08/24 12:17:01 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,7 +23,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 3.12 1993/08/16 17:03:21 kenrsc Exp $";
+    "@(#)$Id: frame.c,v 3.13 1993/08/24 12:17:01 bjoerns Exp $";
 #endif
 
 #define BLOCK_FULL	((FULL + (BLOCK_SZ - 1)) / BLOCK_SZ)
@@ -177,10 +177,11 @@ static void debris_end(int conn)
     }
 }
 
-static void Frame_status(int conn, int ind)
+static int Frame_status(int conn, int ind)
 {
     player		*pl = Players[ind];
-    int			lock_ind,
+    int			n,
+			lock_ind,
 			lock_id = -1,
 			lock_dist = 0,
 			lock_dir = 0;
@@ -212,7 +213,7 @@ static void Frame_status(int conn, int ind)
 	}
     }
 
-    Send_self(conn,
+    n = Send_self(conn,
 	(int) (pl->pos.x + 0.5),
 	(int) (pl->pos.y + 0.5),
 	(int) pl->vel.x,
@@ -234,10 +235,14 @@ static void Frame_status(int conn, int ind)
 	pl->extra_shots,
 	pl->back_shots,
 	pl->afterburners,
+	pl->lasers,
 	pl->fuel.num_tanks,
 	pl->fuel.current,
 	pl->fuel.sum,
 	pl->fuel.max);
+    if (n <= 0) {
+	return 0;
+    }
 
     if (BIT(pl->status, SELF_DESTRUCT) && pl->count > 0) {
 	Send_destruct(conn, pl->count);
@@ -245,6 +250,7 @@ static void Frame_status(int conn, int ind)
     if (Shutdown != -1) {
 	Send_shutdown(conn, Shutdown, ShutdownDelay);
     }
+    return 1;
 }
 
 static void Frame_map(int conn, int ind)
@@ -394,6 +400,11 @@ static void Frame_shots(int conn, int ind)
 	case OBJ_TRANSPORTER:
 	    Send_item(conn, x, y, ITEM_TRANSPORTER);
 	    break;
+	case OBJ_LASER:
+	    if (pl->version >= 0x3041) {
+		Send_item(conn, x, y, ITEM_LASER);
+	    }
+	    break;
 	default:
 	    error("Frame_shots: Shot type %d not defined.", shot->type);
 	    break;
@@ -405,7 +416,8 @@ static void Frame_ships(int conn, int ind)
 {
     player		*pl = Players[ind],
 			*pl_i;
-    int			i, flag;
+    int			i, flag, color;
+    float		x1, x2, y1, y2;
 
     for (i = 0; i < NumPlayers; i++) {
 	pl_i = Players[i];
@@ -436,23 +448,42 @@ static void Frame_ships(int conn, int ind)
 	    Send_trans(conn, (int) (pl->pos.x + 0.5), (int) (pl->pos.y + 0.5),
 		       (int) (pl_i->pos.x + 0.5), (int) (pl_i->pos.y + 0.5));
 	}
-
-	/* Don't transmit inforation is fighter is invisible */
-	if (!pl->visibility[i].canSee
-	    && i != ind
-	    && !TEAM(i, ind)) {
-	    continue;
+	if (pl_i->lasers > 0
+	    && BIT(pl_i->used, OBJ_LASER)
+	    && pl_i->laser_length > 0) {
+	    x1 = pl_i->pos.x + ships[pl_i->dir].pts[0].x;
+	    y1 = pl_i->pos.y + ships[pl_i->dir].pts[0].y;
+	    x2 = x1 + tcos(pl_i->dir) * pl_i->laser_length;
+	    y2 = y1 + tsin(pl_i->dir) * pl_i->laser_length;
+	    if (TEAM(ind, i) && ind != i) {
+		color = BLUE;
+	    } else {
+		color = RED;
+	    }
+	    Send_laser(conn,
+		color,
+		(int) (x1 + 0.5),
+		(int) (y1 + 0.5),
+		(int) (x2 + 0.5),
+		(int) (y2 + 0.5));  
 	}
 
-	/* Transmit ship information */
-	Send_ship(conn,
-	    (int) (pl_i->pos.x + 0.5),
-	    (int) (pl_i->pos.y + 0.5),
-	    pl_i->id,
-	    pl_i->dir,
-	    BIT(pl_i->used, OBJ_SHIELD) != 0,
-	    BIT(pl_i->used, OBJ_CLOAKING_DEVICE) != 0
-	);
+	/* Don't transmit information is fighter is invisible */
+	if (pl->visibility[i].canSee
+	    || i == ind
+	    || TEAM(i, ind)) {
+	    /*
+	     * Transmit ship information
+	     */
+	    Send_ship(conn,
+		(int) (pl_i->pos.x + 0.5),
+		(int) (pl_i->pos.y + 0.5),
+		pl_i->id,
+		pl_i->dir,
+		BIT(pl_i->used, OBJ_SHIELD) != 0,
+		BIT(pl_i->used, OBJ_CLOAKING_DEVICE) != 0
+	    );
+	}
 	if (BIT(pl_i->used, OBJ_REFUEL)) {
 	    if (inview(pl, World.fuel[pl_i->fs].pos.x,
 			   World.fuel[pl_i->fs].pos.y)) {
@@ -582,7 +613,9 @@ void Frame_update(void)
 	    Send_damaged(conn, Players[ind]->damaged);
 	    Players[ind]->damaged--;
 	} else {
-	    Frame_status(conn, ind);
+	    if (Frame_status(conn, ind) <= 0) {
+		continue;
+	    }
 	    Frame_map(conn, ind);
 	    Frame_shots(conn, ind);
 	    Frame_ships(conn, ind);

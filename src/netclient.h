@@ -1,4 +1,4 @@
-/* $Id: netclient.h,v 3.10 1993/08/16 17:03:27 kenrsc Exp $
+/* $Id: netclient.h,v 3.11 1993/08/24 12:17:08 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -35,6 +35,7 @@ int Receive_message(void);
 int Receive_self(void);
 int Receive_refuel(void);
 int Receive_connector(void);
+int Receive_laser(void);
 int Receive_smart(void);
 int Receive_ball(void);
 int Receive_ship(void);

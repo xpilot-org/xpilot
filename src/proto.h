@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 3.7 1993/08/16 17:03:39 kenrsc Exp $
+/* $Id: proto.h,v 3.8 1993/08/24 12:17:24 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -105,6 +105,7 @@ extern void Kill_player(int ind);
  */
 extern void Init_robot(int ind);
 extern void Update_robots(void);
+extern void Robot_war(int ind, int killer);
 
 /*
  * Prototypes for rules.c

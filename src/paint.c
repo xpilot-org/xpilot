@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.36 1993/08/16 17:03:34 kenrsc Exp $
+/* $Id: paint.c,v 3.37 1993/08/24 12:17:17 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -122,6 +122,10 @@ typedef struct {
 } connector_t;
 
 typedef struct {
+    short		color, x1, y1, x2, y2;
+} laser_t;
+
+typedef struct {
     short		x, y, dir;
 } smart_t;
 
@@ -183,6 +187,8 @@ static refuel_t		*refuel_ptr;
 static int		 num_refuel, max_refuel;
 static connector_t	*connector_ptr;
 static int		 num_connector, max_connector;
+static laser_t		*laser_ptr;
+static int		 num_laser, max_laser;
 static smart_t		*smart_ptr;
 static int		 num_smart, max_smart;
 static ball_t		*ball_ptr;
@@ -498,7 +504,7 @@ void Paint_item_symbol(u_byte type, Drawable d, GC gc, int x, int y)
 
 void Paint_item(u_byte type, Drawable d, GC gc, int x, int y)
 {
-    const int		SIZE = 5*ITEM_SIZE/7 + 1;
+    const int		SIZE = ITEM_TRIANGLE_SIZE;
 
     points[0].x = x - SIZE;
     points[0].y = y - SIZE;
@@ -525,7 +531,7 @@ void Paint_item(u_byte type, Drawable d, GC gc, int x, int y)
 
 static void Paint_shots(void)
 {
-    int		color, i, j, id, x, y, xs, ys, size;
+    int		color, i, j, id, x, y, xs, ys, size, x1, x2, y1, y2;
     char	*p, str[2];
 
     if (num_itemtype > 0) {
@@ -662,6 +668,33 @@ static void Paint_shots(void)
 	XSetLineAttributes(dpy, gc, 0,
 			   LineSolid, CapButt, JoinMiter);
 	RELEASE(smart_ptr, num_smart, max_smart);
+    }
+
+    if (num_laser > 0) {
+	XSetLineAttributes(dpy, gc, 3,
+			   LineSolid, CapButt, JoinMiter);
+	for (i = 0; i < num_laser; i++) {
+	    x1 = laser_ptr[i].x1;
+	    y1 = laser_ptr[i].y1;
+	    x2 = laser_ptr[i].x2;
+	    y2 = laser_ptr[i].y2;
+	    if (wrap(&x1, &y1) && wrap(&x2, &y2)) {
+		x1 = X(x1);
+		y1 = Y(y1);
+		x2 = X(x2);
+		y2 = Y(y2);
+		if ((unsigned)(color = laser_ptr[i].color) >= NUM_COLORS) {
+		    color = WHITE;
+		}
+		SET_FG(colors[color].pixel);
+		XDrawLine(dpy, p_draw, gc,
+			  x1, y1,
+			  x2, y2);
+	    }
+	}
+	XSetLineAttributes(dpy, gc, 0,
+			   LineSolid, CapButt, JoinMiter);
+	RELEASE(laser_ptr, num_laser, max_laser);
     }
 }
 
@@ -1055,6 +1088,9 @@ static void Paint_HUD(void)
 	    break;
 	case ITEM_TRANSPORTER:
 	    num = numTransporters;
+	    break;
+	case ITEM_LASER:
+	    num = numLasers;
 	    break;
 	case ITEM_ENERGY_PACK:
 	default:
@@ -2017,6 +2053,39 @@ static void Paint_world(void)
 }
 
 
+void Paint_sliding_radar(void)
+{
+    if (BIT(Setup->mode, WRAP_PLAY) == 0) {
+	return;
+    }
+    if (p_radar != s_radar) {
+	return;
+    }
+    if (BIT(instruments, SHOW_SLIDING_RADAR) != 0) {
+	if (s_radar != radar) {
+	    return;
+	}
+	s_radar = XCreatePixmap(dpy, radar,
+				256, RadarHeight,
+				DefaultDepth(dpy, DefaultScreen(dpy)));
+	p_radar = s_radar;
+	if (radar_exposed == true) {
+	    Paint_world_radar();
+	}
+    } else {
+	if (s_radar == radar) {
+	    return;
+	}
+	XFreePixmap(dpy, s_radar);
+	s_radar = radar;
+	p_radar = s_radar;
+	if (radar_exposed == true) {
+	    Paint_world_radar();
+	}
+    }
+}
+
+
 void Paint_world_radar(void)
 {
     int			i, xi, yi, xm, ym, xp, yp;
@@ -2034,6 +2103,8 @@ void Paint_world_radar(void)
 	/* Clear radar */
 	XSetForeground(dpy, radarGC, colors[BLACK].pixel);
 	XFillRectangle(dpy, s_radar, radarGC, 0, 0, 256, RadarHeight);
+    } else {
+	XClearWindow(dpy, radar);
     }
     XSetForeground(dpy, radarGC, colors[BLUE].pixel);
 
@@ -2235,7 +2306,8 @@ void Paint_frame(void)
      * Now switch planes and clear the screen.
      */
     if (p_radar != radar && radar_exposed == true) {
-	if (BIT(instruments, SHOW_SLIDING_RADAR) == 0) {
+	if (BIT(instruments, SHOW_SLIDING_RADAR) == 0
+	    || BIT(Setup->mode, WRAP_PLAY) == 0) {
 	    XCopyArea(dpy, p_radar, radar, gc,
 		      0, 0, 256, RadarHeight, 0, 0);
 	} else {
@@ -2275,7 +2347,7 @@ void Paint_frame(void)
 
     dbuff_switch(dbuf_state);
 
-    if (doubleBuffer) {
+    if (colorSwitch) {
 	XSetPlaneMask(dpy, gc, dbuf_state->drawing_planes);
 	XSetPlaneMask(dpy, messageGC, dbuf_state->drawing_planes);
     }
@@ -2352,7 +2424,8 @@ int Handle_self(int x, int y, int vx, int vy, int newHeading,
 		int newNumCloaks, int newNumSensors, int newNumMines,
 		int newNumRockets, int newNumEcms, int newNumTransporters,
 		int newExtraShots, int newRearShots,
-		int newAfterBurners, int newNumTanks, int newCurrentTank,
+		int newAfterBurners, int newNumLasers,
+		int newNumTanks, int newCurrentTank,
 		int newFuelSum, int newFuelMax, int newPacketSize)
 {
     pos.x = x;
@@ -2376,6 +2449,7 @@ int Handle_self(int x, int y, int vx, int vy, int newHeading,
     numFrontShots = newExtraShots;
     numBackShots = newRearShots;
     numAfterburners = newAfterBurners;
+    numLasers = newNumLasers;
     numTanks = newNumTanks;
     fuelCurrent = newCurrentTank;
     if (newFuelSum > fuelSum && selfVisible != 0) {
@@ -2457,6 +2531,19 @@ int Handle_connector(int x0, int y0, int x1, int y1)
     t.y0 = y0;
     t.y1 = y1;
     HANDLE(connector_ptr, num_connector, max_connector, t);
+    return 0;
+}
+
+int Handle_laser(int color, int x1, int y1, int x2, int y2)
+{
+    laser_t	t;
+
+    t.color = color;
+    t.x1 = x1;
+    t.x2 = x2;
+    t.y1 = y1;
+    t.y2 = y2;
+    HANDLE(laser_ptr, num_laser, max_laser, t);
     return 0;
 }
 

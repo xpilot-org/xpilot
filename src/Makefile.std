@@ -1,4 +1,4 @@
-# $Id: Makefile.std,v 3.7 1993/08/16 17:03:14 kenrsc Exp $
+# $Id: Makefile.std,v 3.8 1993/08/24 12:16:46 bjoerns Exp $
 #
 # Set the version number here so that we can we use it when installing
 # the binaries in the destination directory.
@@ -346,8 +346,8 @@ cmdline.o : cmdline.c global.h config.h types.h rules.h object.h const.h bit.h \
   keys.h map.h item.h draw.h version.h proto.h error.h robot.h defaults.h 
 collision.o : collision.c global.h config.h types.h rules.h object.h const.h \
   bit.h keys.h map.h item.h draw.h version.h proto.h error.h score.h robot.h saudio.h 
-configure.o : configure.c version.h config.h client.h const.h types.h keys.h \
-  dbuff.h paint.h draw.h xinit.h bit.h netclient.h widget.h configure.h 
+configure.o : configure.c version.h client.h const.h types.h keys.h dbuff.h \
+  paint.h draw.h xinit.h bit.h netclient.h widget.h configure.h 
 dbuff.o : dbuff.c client.h const.h types.h keys.h dbuff.h draw.h bit.h 
 default.o : default.c version.h config.h const.h object.h types.h bit.h keys.h \
   client.h dbuff.h paint.h draw.h pack.h socklib.h netclient.h xinit.h 
@@ -373,11 +373,11 @@ option.o : option.c global.h config.h types.h rules.h object.h const.h bit.h \
 paint.o : paint.c version.h client.h const.h types.h keys.h dbuff.h error.h \
   draw.h item.h xinit.h setup.h rules.h bit.h paint.h net.h socklib.h netclient.h 
 play.o : play.c global.h config.h types.h rules.h object.h const.h bit.h keys.h \
-  map.h item.h draw.h version.h proto.h error.h score.h robot.h saudio.h 
+  map.h item.h draw.h version.h proto.h error.h score.h robot.h saudio.h netserver.h 
 player.o : player.c global.h config.h types.h rules.h object.h const.h bit.h \
-  keys.h map.h item.h draw.h version.h proto.h error.h score.h robot.h 
+  keys.h map.h item.h draw.h version.h proto.h error.h score.h robot.h netserver.h 
 robot.o : robot.c global.h config.h types.h rules.h object.h const.h bit.h keys.h \
-  map.h item.h draw.h version.h proto.h error.h score.h robot.h 
+  map.h item.h draw.h version.h proto.h error.h score.h robot.h saudio.h 
 rules.o : rules.c global.h config.h types.h rules.h object.h const.h bit.h keys.h \
   map.h item.h draw.h version.h proto.h error.h 
 saudio.o : saudio.c global.h config.h types.h rules.h object.h const.h bit.h \
@@ -397,10 +397,10 @@ widget.o : widget.c version.h client.h const.h types.h keys.h dbuff.h paint.h \
   draw.h xinit.h bit.h error.h widget.h 
 xevent.o : xevent.c client.h const.h types.h keys.h dbuff.h xinit.h draw.h paint.h \
   bit.h setup.h netclient.h widget.h 
-xinit.o : xinit.c version.h icon.h client.h const.h types.h keys.h dbuff.h paint.h \
-  draw.h xinit.h bit.h widget.h configure.h item.h items/itemRocketPack.xbm items/itemCloakingDevice.xbm \
-  items/itemEnergyPack.xbm items/itemWideangleShot.xbm items/itemRearShot.xbm \
-  items/itemMinePack.xbm items/itemSensorPack.xbm items/itemTank.xbm items/itemEcm.xbm \
-  items/itemAfterburner.xbm items/itemTransporter.xbm 
-xpilot.o : xpilot.c config.h pack.h socklib.h const.h types.h version.h bit.h \
+xinit.o : xinit.c version.h rules.h icon.h client.h const.h types.h keys.h dbuff.h \
+  paint.h draw.h xinit.h bit.h setup.h widget.h configure.h item.h items/itemRocketPack.xbm \
+  items/itemCloakingDevice.xbm items/itemEnergyPack.xbm items/itemWideangleShot.xbm \
+  items/itemRearShot.xbm items/itemMinePack.xbm items/itemSensorPack.xbm items/itemTank.xbm \
+  items/itemEcm.xbm items/itemAfterburner.xbm items/itemTransporter.xbm items/itemLaser.xbm 
+xpilot.o : xpilot.c config.h pack.h socklib.h const.h types.h bit.h version.h \
   net.h 

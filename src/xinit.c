@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.27 1993/08/19 07:35:27 kenrsc Exp $
+/* $Id: xinit.c,v 3.28 1993/08/24 12:17:37 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -24,18 +24,20 @@
 #include <errno.h>
 
 #include "version.h"
+#include "rules.h"
 #include "icon.h"
 #include "client.h"
 #include "paint.h"
 #include "draw.h"
 #include "xinit.h"
 #include "bit.h"
+#include "setup.h"
 #include "widget.h"
 #include "configure.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.27 1993/08/19 07:35:27 kenrsc Exp $";
+    "@(#)$Id: xinit.c,v 3.28 1993/08/24 12:17:37 bjoerns Exp $";
 #endif
 
 extern message_t	*Msg[];
@@ -53,7 +55,7 @@ char	visualName[MAX_VISUAL_NAME];
 Visual	*visual;
 int	dispDepth;
 bool	mono;
-bool	doubleBuffer;
+bool	colorSwitch;
 
 
 static XFontStruct	*font;
@@ -86,6 +88,7 @@ static struct {
 #include "items/itemEcm.xbm"
 #include "items/itemAfterburner.xbm"
 #include "items/itemTransporter.xbm"
+#include "items/itemLaser.xbm"
 /* NB!  Is dependent on the order of the items in item.h */
 static struct {
     char*	data;
@@ -98,10 +101,10 @@ static struct {
     {	itemRearShot_bits,
 	    "Extra rear cannon"					},
     {	itemAfterburner_bits,
-	    "Afterburner; makes your engines more efficient"	},
+	    "Afterburner; makes your engines more powerful"	},
     {	itemCloakingDevice_bits,
 	    "Cloaking device; "
-	    "makes you invisible, both on radar and on screen"	},
+	    "makes you almost invisible, both on radar and on screen"	},
     {	itemSensorPack_bits,
 	    "Sensor; "
 	    "enables you to see cloaked opponents more easily"	},
@@ -124,6 +127,11 @@ static struct {
 	    "can be used to disturb electronic equipment, for instance "
 	    "can it be used to confuse smart missiles and reprogram "
 	    "robots to seak certain players"			},
+    {	itemLaser_bits,
+	    "Laser; "
+	    "limited range laser beam, costs a lot of fuel, "
+	    "having more laser items increases the range of the laser, "
+	    "they can be irrepairably damaged by ECMs" },
 };
 Pixmap	itemBitmaps[NUM_ITEMS];		/* Bitmaps for the items */
     
@@ -138,7 +146,7 @@ char dashes[NUM_DASHES] = { 8, 4 };
 
 /* Information window dimensions */
 #define ABOUT_WINDOW_WIDTH	600
-#define ABOUT_WINDOW_HEIGHT	768
+#define ABOUT_WINDOW_HEIGHT	700
 #define TALK_TEXT_HEIGHT	(textFont->ascent + textFont->descent)
 #define TALK_OUTSIDE_BORDER	2
 #define TALK_INSIDE_BORDER	3
@@ -158,7 +166,7 @@ char dashes[NUM_DASHES] = { 8, 4 };
 #define COLOR_RED		"#FF3A27"
 #define GRAY_BLACK		"#000000"
 #define GRAY_WHITE		"#FFFFFF"
-#define GRAY_BLUE		"#999999"
+#define GRAY_BLUE		"#AAAAAA"
 #define GRAY_RED		"#BBBBBB"
 
 static void createAboutWindow(void);
@@ -168,6 +176,7 @@ static int Quit_callback(int, void *, char **);
 static int About_callback(int, void *, char **);
 static int Keys_callback(int, void *, char **);
 static int Config_callback(int, void *, char **);
+static int Score_callback(int, void *, char **);
 
 
 /*
@@ -211,6 +220,51 @@ int Parse_colors(Colormap cmap)
 }
 
 
+/*
+ * Create a private colormap and if color switching is on then
+ * also copy the first few colors from the default colormp
+ * into it to prevent ugly color effects on the rest of the screen.
+ */
+static void Get_colormap(void)
+{
+    int			i;
+    const int		log_num_colors = 2,
+			color_switch_entries = (1 << 2*log_num_colors),
+			max_color = MIN(16,
+			    MIN(DisplayCells(dpy, DefaultScreen(dpy)),
+				visual->map_entries - color_switch_entries));
+    unsigned long	pixels[16];
+    XColor		acolor[16];
+
+    printf("Creating a private colormap\n");
+    colormap = XCreateColormap(dpy, DefaultRootWindow(dpy),
+			       visual, AllocNone);
+    if (visual->class == StaticGray ||
+	visual->class == StaticColor ||
+	visual->class == TrueColor) {
+	return;
+    }
+    if (max_color <= 0) {
+	return;
+    }
+    if (colorSwitch == false || mono == true) {
+	return;
+    }
+    if (XAllocColorCells(dpy, colormap, False, NULL, 0, pixels, max_color)
+	== False) {
+	errno = 0;
+	error("Can't pre-alloc color cells");
+	return;
+    }
+    for (i = 0; i < max_color; i++) {
+	acolor[i].pixel = pixels[i];
+    }
+    XQueryColors(dpy, DefaultColormap(dpy, DefaultScreen(dpy)),
+		 acolor, max_color);
+    XStoreColors(dpy, colormap, acolor, max_color);
+}
+
+
 static char *Visual_class_name(int visual_class)
 {
     return  (visual_class == StaticGray)  ? "StaticGray"  :
@@ -240,7 +294,7 @@ void List_visuals(void)
     for (i = 0; i < num; i++) {
 	printf("Visual class       %12s\n",
 	       Visual_class_name(vinfo_ptr[i].class));
-	printf("    id                 %8d\n", vinfo_ptr[i].visualid);
+	printf("    id                     0x%02x\n", vinfo_ptr[i].visualid);
 	printf("    screen             %8d\n", vinfo_ptr[i].screen);
 	printf("    depth              %8d\n", vinfo_ptr[i].depth);
 	printf("    red_mask           0x%06x\n", vinfo_ptr[i].red_mask);
@@ -257,6 +311,8 @@ static void Get_visual_info(void)
 {
     int				i,
 				num,
+				best_size,
+				cmap_size,
 				visual_id,
 				visual_class;
     XVisualInfo			*vinfo_ptr,
@@ -296,6 +352,11 @@ static void Get_visual_info(void)
 	    error("Unknown visual class named \"%s\", using default\n",
 		visualName);
 	}
+    } else {
+    	visual = DefaultVisual(dpy, DefaultScreen(dpy));
+    	if (visual->class == TrueColor || visual->class == DirectColor) {
+	    visual_class = PseudoColor;
+	}
     }
     if (visual_class >= 0 || visual_id >= 0) {
 	mask = 0;
@@ -320,19 +381,25 @@ static void Get_visual_info(void)
 	else {
 	    best_vinfo = vinfo_ptr;
 	    for (i = 1; i < num; i++) {
-		if (vinfo_ptr[i].colormap_size > best_vinfo->colormap_size) {
+		best_size = best_vinfo->colormap_size;
+		cmap_size = vinfo_ptr[i].colormap_size;
+		if (cmap_size > best_size) {
+		    if (best_size < 256) {
+			best_vinfo = &vinfo_ptr[i];
+		    }
+		}
+		else if (cmap_size >= 256) {
 		    best_vinfo = &vinfo_ptr[i];
 		}
 	    }
 	    visual = best_vinfo->visual;
 	    visual_class = best_vinfo->class;
 	    dispDepth = best_vinfo->depth;
-	    colormap = XCreateColormap(dpy, DefaultRootWindow(dpy),
-				       visual, AllocNone);
 	    XFree((void *) vinfo_ptr);
-	    printf("using visual %s with depth %d and %d colors\n",
+	    printf("Using visual %s with depth %d and %d colors\n",
 		   Visual_class_name(visual->class), dispDepth,
 		   visual->map_entries);
+	    Get_colormap();
 	}
     }
     if (visual_class < 0) {
@@ -341,6 +408,7 @@ static void Get_visual_info(void)
 	colormap = 0;
     }
 }
+
 
 /*
  * The following function initializes a player window.
@@ -388,22 +456,21 @@ int Init_window(void)
     /*
      * Get misc. display info.
      */
-    if (visual->map_entries < 8) {
+    if (visual->map_entries < NUM_COLORS) {
 	mono = true;
-	doubleBuffer = false;
+	colorSwitch = false;
     }
-    if (visual->map_entries < (1 << 4)) {
-	doubleBuffer = false;
+    if (visual->map_entries < (1 << 2*2)) {
+	colorSwitch = false;
     }
     if (visual->class == StaticGray ||
 	visual->class == StaticColor ||
 	visual->class == TrueColor) {
-	doubleBuffer = false;
+	colorSwitch = false;
     }
     if (mono == true) {
-	doubleBuffer = false;
+	colorSwitch = false;
     }
-
 
     /*
      * Initialize the double buffering routine.
@@ -413,7 +480,7 @@ int Init_window(void)
 				 ? colormap
 				 : DefaultColormap(dpy,
 						   DefaultScreen(dpy)),
-			     (doubleBuffer) ? COLOR_SWITCH : PIXMAP_COPY,
+			     (colorSwitch) ? COLOR_SWITCH : PIXMAP_COPY,
 			     (mono) ? 1 : 2,
 			     colors);
 
@@ -423,14 +490,13 @@ int Init_window(void)
 	/*
 	 * Create a private colormap if we can't allocate enough colors.
 	 */
-	colormap = XCreateColormap(dpy, DefaultRootWindow(dpy),
-				   visual,
-				   AllocNone);
+	Get_colormap();
+
 	/*
 	 * Try to initialize the double buffering again.
 	 */
 	dbuf_state = start_dbuff(dpy, colormap,
-				 (doubleBuffer) ? COLOR_SWITCH : PIXMAP_COPY,
+				 (colorSwitch) ? COLOR_SWITCH : PIXMAP_COPY,
 				 (mono) ? 1 : 2,
 				 colors);
     }
@@ -545,7 +611,7 @@ int Init_window(void)
 	      GXcopy, AllPlanes);
 
     
-    if (doubleBuffer)
+    if (colorSwitch)
 	XSetPlaneMask(dpy, gc, dbuf_state->drawing_planes);
 
 
@@ -613,6 +679,8 @@ int Init_window(void)
 			      "KEYS", Keys_callback, NULL);
     Widget_add_pulldown_entry(menu_button,
 			      "CONFIG", Config_callback, NULL);
+    Widget_add_pulldown_entry(menu_button,
+			      "SCORE", Score_callback, NULL);
     Widget_map_sub(button_form);
 
     /* Create score list window */
@@ -687,23 +755,18 @@ int Init_window(void)
 
 
     /*
-     * Initialize misc. pixmaps if we're not double buffering.
+     * Initialize misc. pixmaps if we're not color switching.
      */
-    if (doubleBuffer == false) {
+    if (colorSwitch == false) {
 	p_radar = XCreatePixmap(dpy, radar, 256, RadarHeight, dispDepth);
 	s_radar = XCreatePixmap(dpy, radar, 256, RadarHeight, dispDepth);
 	p_draw  = XCreatePixmap(dpy, draw, 768, 768, dispDepth);
     }
     else {
-	if (BIT(instruments, SHOW_SLIDING_RADAR) != 0) {
-	    s_radar = XCreatePixmap(dpy, radar,
-				    256, RadarHeight,
-				    DefaultDepth(dpy, DefaultScreen(dpy)));
-	} else {
-	    s_radar = radar;
-	}
+	s_radar = radar;
 	p_radar = s_radar;
 	p_draw = draw;
+	Paint_sliding_radar();
     }
 
     XAutoRepeatOff(dpy);	/* We don't want any autofire, yet! */
@@ -837,7 +900,7 @@ void Expose_about_window(void)
 
     switch (about_page) {
     case 0: {
-	int	i, y;
+	int	i, y, old_y, box_start, box_end;
 	y = DrawShadowText(dpy, about_w, textGC,
 			   BORDER, BORDER,
 			   "BONUS ITEMS\n"
@@ -849,26 +912,39 @@ void Expose_about_window(void)
 			   "new equipment.  If a fighter explodes, some of "
 			   "its equipment might be found among the debris.",
 			   colors[WHITE].pixel, colors[BLACK].pixel);
-	y += ITEM_SIZE + BORDER;
+	y += BORDER;
+	box_start = y;
+	y += BORDER / 2;
 	for (i=0; i<NUM_ITEMS; i++) {
-	    int old_y = y;
+
+	    y += BORDER / 2;
 
 	    /* Draw description text */
+	    old_y = y;
 	    y = DrawShadowText(dpy, about_w, textGC,
-			       5*BORDER + 2*ITEM_SIZE, y,
+			       5*BORDER + 2*ITEM_SIZE, old_y,
 			       itemBitmapData[i].keysText,
 			       colors[WHITE].pixel, colors[BLACK].pixel);
+	    if (y - old_y < 2 * ITEM_TRIANGLE_SIZE) {
+		y = old_y + 2 * ITEM_TRIANGLE_SIZE;
+	    }
+	    box_end = y + BORDER / 2;
+	    if (i == NUM_ITEMS - 1) {
+		box_end += BORDER / 2;
+	    }
 
 	    /* Paint the item on the left side */
 	    XSetForeground(dpy, textGC, colors[BLACK].pixel);
 	    XFillRectangle(dpy, about_w, textGC,
-			   BORDER, old_y - (ITEM_SIZE + BORDER)/2,
-			   2*ITEM_SIZE+2*BORDER, y-old_y+BORDER+ITEM_SIZE);
+			   BORDER, box_start,
+			   2*ITEM_SIZE+2*BORDER, box_end - box_start);
 	    XSetForeground(dpy, textGC, colors[RED].pixel);
-	    Paint_item(i, about_w, textGC, 2*BORDER + ITEM_SIZE, (y+old_y)/2);
+	    Paint_item(i, about_w, textGC, 2*BORDER + ITEM_SIZE,
+		       old_y + ITEM_TRIANGLE_SIZE);
 	    XSetForeground(dpy, textGC, colors[WHITE].pixel);
 
-	    y += ITEM_SIZE + BORDER;
+	    y = box_end;
+	    box_start = box_end;
 	}
     }
 	break;
@@ -1242,11 +1318,14 @@ static int Keys_callback(int widget_desc, void *data, char **str)
 
 static int Config_callback(int widget_desc, void *data, char **str)
 {
-    if (Config() != 0) {
-	*str = "SCORE";
-    } else {
-	*str = "CONFIG";
-    }
+    Config(true);
+    return 0;
+}
+
+
+static int Score_callback(int widget_desc, void *data, char **str)
+{
+    Config(false);
     return 0;
 }
 

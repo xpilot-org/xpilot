@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 3.6 1993/08/16 17:03:40 kenrsc Exp $
+/* $Id: rules.c,v 3.7 1993/08/24 12:17:27 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -16,7 +16,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: rules.c,v 3.6 1993/08/16 17:03:40 kenrsc Exp $";
+    "@(#)$Id: rules.c,v 3.7 1993/08/24 12:17:27 bjoerns Exp $";
 #endif
 
 
@@ -26,9 +26,10 @@ long	KILLING_SHOTS =
 long	DEF_BITS = (VELOCITY_GAUGE|FUEL_GAUGE|POWER_GAUGE);
 long	KILL_BITS = (THRUSTING|PLAYING|KILLED|SELF_DESTRUCT|PAUSE);
 long	DEF_HAVE =
-	(OBJ_SHOT|OBJ_SHIELD|OBJ_COMPASS|OBJ_REFUEL|OBJ_CONNECTOR|OBJ_FIRE);
+	(OBJ_SHOT|OBJ_SHIELD|OBJ_COMPASS|OBJ_REFUEL|OBJ_CONNECTOR
+	|OBJ_FIRE|OBJ_LASER);
 long	DEF_USED = (OBJ_SHIELD|OBJ_COMPASS);
-long	USED_KILL = (OBJ_REFUEL|OBJ_CONNECTOR|OBJ_FIRE);
+long	USED_KILL = (OBJ_REFUEL|OBJ_CONNECTOR|OBJ_FIRE|OBJ_LASER);
 
 
 /*
@@ -98,6 +99,7 @@ void Set_world_rules(void)
     Init_item(ITEM_BACK_SHOT, itemRearshotProb);
     Init_item(ITEM_AFTERBURNER, itemAfterburnerProb);
     Init_item(ITEM_TRANSPORTER, itemTransporterProb);
+    Init_item(ITEM_LASER, itemLaserProb);
     DEF_USED &= DEF_HAVE;
 
     /*

@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.25 1993/08/19 07:35:09 kenrsc Exp $
+/* $Id: default.c,v 3.26 1993/08/24 12:16:57 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,7 +37,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.25 1993/08/19 07:35:09 kenrsc Exp $";
+    "@(#)$Id: default.c,v 3.26 1993/08/24 12:16:57 bjoerns Exp $";
 #endif
 
 #ifndef PATH_MAX
@@ -78,6 +78,8 @@ static struct _keyResources
 	KEY_FIRE_HEAT,			"Fire heat seaking missile" },
     { "keyFireNuke",			"n",
 	KEY_FIRE_NUKE,			"Fire nuclear missile" },
+    { "keyFireLaser",			"slash",
+	KEY_FIRE_LASER,			"Activate laser beam" },
     { "keyDropMine",			"Tab",
 	KEY_DROP_MINE,			"Drop a mine (bomb)" },
     { "keyDetachMine",			"bracketright",
@@ -222,7 +224,7 @@ static XrmOptionDescRec opts[] = {
     	XrmoptionSepArg,			NULL },
     { "-mono",				".mono",
     	XrmoptionNoArg,				"True" },
-    { "-doubleBuffer",			".doubleBuffer",
+    { "-colorSwitch",			".colorSwitch",
     	XrmoptionSepArg,			NULL },
     { "-black",				".black",
     	XrmoptionSepArg,			NULL },
@@ -251,6 +253,8 @@ static XrmOptionDescRec opts[] = {
     { "-keyFireHeat",			".keyFireHeat",
 	XrmoptionSepArg,			NULL },
     { "-keyFireNuke",			".keyFireNuke",
+	XrmoptionSepArg,			NULL },
+    { "-keyFireLaser",			".keyFireLaser",
 	XrmoptionSepArg,			NULL },
     { "-keyDropMine",			".keyDropMine",
 	XrmoptionSepArg,			NULL },
@@ -323,6 +327,21 @@ char* Get_keyhelpstring(keys_t key)
     for (i = 0; i < NELEM(keyResources); i++)
 	if (keyResources[i].key == key) {
 	    str = keyResources[i].helpLine;
+	    break;
+	}
+
+    return str;
+}
+
+
+char* Get_keyResourceString(keys_t key)
+{
+    int i;
+    char* str = "Oops";
+
+    for (i = 0; i < NELEM(keyResources); i++)
+	if (keyResources[i].key == key) {
+	    str = keyResources[i].resource;
 	    break;
 	}
 
@@ -652,8 +671,8 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 		 visualName, sizeof visualName);
     Get_bool_resource(rDB, myName, myClass, "mono", "False", &i);
     mono = (i != 0) ? true : false;
-    Get_bool_resource(rDB, myName, myClass, "doubleBuffer", "True", &i);
-    doubleBuffer = (i != 0) ? true : false;
+    Get_bool_resource(rDB, myName, myClass, "colorSwitch", "True", &i);
+    colorSwitch = (i != 0) ? true : false;
     Get_string_resource(rDB, myName, myClass, "black", "",
 			color_names[BLACK], sizeof(color_names[BLACK]));
     Get_string_resource(rDB, myName, myClass, "white", "",

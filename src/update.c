@@ -1,4 +1,4 @@
-/* $Id: update.c,v 3.13 1993/08/16 17:03:44 kenrsc Exp $
+/* $Id: update.c,v 3.14 1993/08/24 12:17:32 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,7 +20,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 3.13 1993/08/16 17:03:44 kenrsc Exp $";
+    "@(#)$Id: update.c,v 3.14 1993/08/24 12:17:32 bjoerns Exp $";
 #endif
 
 
@@ -343,9 +343,6 @@ void Update_objects(void)
 	LIMIT(pl->turnspeed, MIN_PLAYER_TURNSPEED, MAX_PLAYER_TURNSPEED);
 	LIMIT(pl->turnresistance, MIN_PLAYER_TURNRESISTANCE,
 				  MAX_PLAYER_TURNRESISTANCE);
-
-	if (pl->fuel.count > 0)
-	    pl->fuel.count--;
 
 	if (pl->count > 0) {
 	    pl->count--;
