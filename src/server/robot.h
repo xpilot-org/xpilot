@@ -1,4 +1,4 @@
-/* $Id: robot.h,v 5.4 2001/11/28 17:23:50 kimiko Exp $
+/* $Id: robot.h,v 5.5 2002/01/07 19:56:54 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -25,20 +25,6 @@
 
 #ifndef ROBOT_H
 #define ROBOT_H
-
-/*
- * We should have these configurable for experimentation.
-
-#define	NORMAL_ROBOT_SPEED	3.0
-#define	ATTACK_ROBOT_SPEED	12.0
-#define MAX_ROBOT_SPEED		20.0
- */
-
-#define	NORMAL_ROBOT_SPEED	10.0
-#define	ATTACK_ROBOT_SPEED	20.0
-#define MAX_ROBOT_SPEED		20.0
- 
-#define ROB_LOOK_AH		2
 
 /*
  * We would like to support several different robot types.

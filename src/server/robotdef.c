@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.28 2001/11/30 17:47:44 bertg Exp $
+/* $Id: robotdef.c,v 5.29 2002/01/07 19:56:54 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -59,6 +59,8 @@
 
 char robotdef_version[] = VERSION;
 
+
+#define ROB_LOOK_AH		2
 
 #define WITHIN(NOW,THEN,DIFF) (NOW<=THEN && (THEN-NOW)<DIFF)
 
