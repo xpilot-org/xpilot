@@ -14,8 +14,10 @@ it now can happen that the number of servers listed in the client
 welcome screen is rather small.  This is now improved by trying
 to read at least 30 servers from both metaservers.
 
-The -messagesToStdout option now also prints internally generated
+The -messagesToStdout client option now also prints internally generated
 messages.
+
+The +cloakedShield server option now also works in shield enabled maps.
 
 ===============================================================================
 
@@ -1739,6 +1741,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.71 2002/04/13 16:13:31 bertg Exp $
+==== $Id: ChangeLog,v 5.72 2002/04/13 18:30:48 bertg Exp $
 ===============================================================================
 
