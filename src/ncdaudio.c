@@ -1,6 +1,6 @@
-/* $Id: ncdaudio.c,v 3.7 1994/02/07 13:20:00 bjoerns Exp $
+/* $Id: ncdaudio.c,v 3.10 1995/01/11 19:35:43 bert Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-95 by
  *
  *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
  *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
@@ -29,7 +29,11 @@
 #include <stdlib.h>
 #include <audio/audiolib.h>
 #include <audio/soundlib.h>
+
+#include "version.h"
 #include "audio.h"
+
+char audio_version[] = VERSION;
 
 AuServer       *aud;
 AuDeviceID      device;

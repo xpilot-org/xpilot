@@ -1,6 +1,6 @@
-/* $Id: object.h,v 3.37 1994/04/11 21:01:41 bert Exp $
+/* $Id: object.h,v 3.56 1995/01/24 17:06:16 bert Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-95 by
  *
  *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
  *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
@@ -24,62 +24,67 @@
 #ifndef	OBJECT_H
 #define	OBJECT_H
 
-#include "const.h"
-#include "types.h"
-#include "bit.h"
+#ifndef KEYS_H
+/* need NUM_KEYS */
 #include "keys.h"
-#include "rules.h"
+#endif
+#ifndef BIT_H
+/* need BITV_DECL */
+#include "bit.h"
+#endif
+#ifndef DRAW_H
+/* need wireobj */
 #include "draw.h"
+#endif
+#ifndef ITEM_H
+/* need NUM_ITEMS */
+#include "item.h"
+#endif
 
+/*
+ * Different types of objects, including player.
+ * Robots and tanks are players but have an additional bit.
+ * Smart missile, heat seaker and torpedoe can be merged into missile.
+ * ECM doesn't really need an object type.
+ * Lasers and pulses can be merged.
+ */
+#define OBJ_PLAYER		(1U<<0)
+#define OBJ_DEBRIS		(1U<<1)
+#define OBJ_SPARK		(1U<<2)
+#define OBJ_EMERGENCY_THRUST	(1U<<3)
+#define OBJ_AUTOPILOT		(1U<<4)
+#define OBJ_TRACTOR_BEAM	(1U<<5)
+#define OBJ_LASER		(1U<<6)
+#define OBJ_BALL		(1U<<7)
+#define OBJ_SHOT		(1U<<8)
+#define OBJ_SMART_SHOT		(1U<<9)
+#define OBJ_CLOAKING_DEVICE	(1U<<10)
+#define OBJ_SHIELD		(1U<<11)
+#define OBJ_REFUEL		(1U<<12)
+#define OBJ_REPAIR		(1U<<13)
+#define OBJ_COMPASS		(1U<<14)
+#define OBJ_MINE		(1U<<15)
+#define OBJ_ECM			(1U<<16)
+#define OBJ_TORPEDO		(1U<<17)
+#define OBJ_HEAT_SHOT		(1U<<18)
+#define OBJ_AFTERBURNER		(1U<<19)
+#define OBJ_CONNECTOR		(1U<<20)
+#define OBJ_PULSE		(1U<<21)
+#define OBJ_EMERGENCY_SHIELD	(1U<<22)
+#define OBJ_ITEM		(1U<<23)
 
-#define OBJ_PLAYER		(1UL<<0)	/* Types of objects */
-#define OBJ_DEBRIS		(1UL<<1)
-#define OBJ_SPARK		(1UL<<2)
-#define OBJ_EMERGENCY_THRUST	(1UL<<3)	/* Was OBJ_NUKE */
-#define OBJ_AUTOPILOT		(1UL<<4)	/* Was OBJ_CANNON_DEBRIS */
-#define OBJ_TRACTOR_BEAM	(1UL<<5)	/* Was OBJ_CANNON_SHOT */
-#define OBJ_LASER		(1UL<<6)
-#define OBJ_BALL		(1UL<<7)
-#define OBJ_SHOT		(1UL<<8)	/* Misc. objects */
-#define OBJ_SMART_SHOT		(1UL<<9)
-#define OBJ_ROCKET_PACK		(1UL<<10)
-#define OBJ_CLOAKING_DEVICE	(1UL<<11)
-#define OBJ_ENERGY_PACK		(1UL<<12)
-#define OBJ_WIDEANGLE_SHOT	(1UL<<13)
-#define OBJ_SHIELD		(1UL<<14)
-#define OBJ_REFUEL		(1UL<<15)
-#define OBJ_REPAIR		(1UL<<16)
-#define OBJ_COMPASS		(1UL<<17)
-#define OBJ_BACK_SHOT		(1UL<<18)
-#define OBJ_MINE		(1UL<<19)
-#define OBJ_MINE_PACK		(1UL<<20)
-#define OBJ_SENSOR_PACK		(1UL<<21)
-#define OBJ_TANK		(1UL<<22)
-#define OBJ_ECM			(1UL<<23)
-#define OBJ_TORPEDO		(1UL<<24)
-#define OBJ_HEAT_SHOT		(1UL<<25)
-#define OBJ_AFTERBURNER		(1UL<<26)
-#define OBJ_CONNECTOR		(1UL<<27)
-#define OBJ_TRANSPORTER         (1UL<<28)
-#define OBJ_FIRE		(1UL<<29)
-#define OBJ_PULSE		(1UL<<30)
+/*
+ * Some object types are overloaded.
+ */
+#define OBJ_EXT_TANK		(1U<<1)
+#define OBJ_EXT_ROBOT		(1U<<2)
 
-#define OBJ_ALL_ITEMS	\
-	OBJ_AFTERBURNER|\
-	OBJ_AUTOPILOT|\
-	OBJ_BACK_SHOT|\
-	OBJ_CLOAKING_DEVICE|\
-	OBJ_ECM|\
-	OBJ_EMERGENCY_THRUST|\
-	OBJ_ENERGY_PACK|\
-	OBJ_LASER|\
-	OBJ_MINE_PACK|\
-	OBJ_ROCKET_PACK|\
-	OBJ_SENSOR_PACK|\
-	OBJ_TANK|\
-	OBJ_TRACTOR_BEAM|\
-	OBJ_TRANSPORTER|\
-	OBJ_WIDEANGLE_SHOT
+#define IS_TANK_IND(ind)	IS_TANK_PTR(Players[ind])
+#define IS_ROBOT_IND(ind)	IS_ROBOT_PTR(Players[ind])
+#define IS_HUMAN_IND(ind)	IS_HUMAN_PTR(Players[ind])
+#define IS_TANK_PTR(pl)		(BIT((pl)->type_ext,OBJ_EXT_TANK)==OBJ_EXT_TANK)
+#define IS_ROBOT_PTR(pl)	(BIT((pl)->type_ext,OBJ_EXT_ROBOT)==OBJ_EXT_ROBOT)
+#define IS_HUMAN_PTR(pl)	(!BIT((pl)->type_ext,OBJ_EXT_TANK|OBJ_EXT_ROBOT))
 
 /*
  * Weapons modifiers.
@@ -98,12 +103,12 @@ typedef struct {
 #define CLEAR_MODS(mods)	memset(&(mods), 0, sizeof(modifiers))
 
 #define MODS_NUCLEAR_MAX	2	/* - N FN */
-#define NUCLEAR			(1L<<0)
-#define FULLNUCLEAR		(1L<<1)
+#define NUCLEAR			(1U<<0)
+#define FULLNUCLEAR		(1U<<1)
 
 #define MODS_WARHEAD_MAX	3	/* - C I CI */
-#define CLUSTER			(1L<<0)
-#define IMPLOSION		(1L<<1)
+#define CLUSTER			(1U<<0)
+#define IMPLOSION		(1U<<1)
 
 #define MODS_VELOCITY_MAX	3	/* - V1 V2 V3 */
 #define MODS_MINI_MAX		3	/* - X2 X3 X4 */
@@ -111,43 +116,47 @@ typedef struct {
 #define MODS_POWER_MAX		3	/* - B1 B2 B3 */
 
 #define MODS_LASER_MAX		2	/* - LS LB */
-#define STUN			(1L<<0)
-#define BLIND			(1L<<1)
+#define STUN			(1U<<0)
+#define BLIND			(1U<<1)
 
-#define LOCK_NONE		0x00	/* Locked on player */
+#define LOCK_NONE		0x00	/* No lock */
 #define LOCK_PLAYER		0x01	/* Locked on player */
 #define LOCK_VISIBLE		0x02	/* Lock information was on HUD */
 					/* computed just before frame shown */
 					/* and client input checked */
+#define LOCKBANK_MAX		4	/* Maximum number of locks in bank */
 
 #define NOT_CONNECTED		(-1)
 
 typedef struct _object object;
 struct _object {
-    byte	color;			/* Color of object */		
+    byte	color;			/* Color of object */
+    u_byte	dir;			/* Direction of acceleration */
     int		id;			/* For shots => id of player */
     position	prevpos;		/* Object's previous position... */
     position	pos;			/* World coordinates */
     vector	vel;
     vector	acc;
-    int		dir;
     float	max_speed;
     float	mass;
     int		type;
     long	info;			/* Miscellaneous info */
-    int		life;			/* No of ticks left to live */
+    long	life;			/* No of ticks left to live */
     int		count;			/* Misc timings */
     long	status;
     modifiers	mods;			/* Modifiers to this object */
 
+    /* up to here all object types (including players!) should be the same. */
+
     float	turnspeed;		/* for missiles only */
+    long	fuselife;		/* Ticks left when considered fused */
 
     object	*cell_list;		/* linked list for cell lookup */
 
     int 	owner;			/* Who's object is this ? */
-                                        /* (spare for id)*/
+					/* (spare for id)*/
     int		treasure;		/* Which treasure does ball belong */
-    int		new_info;
+    int		new_info;		/* smart re-lock id after confusion */
     float	length;			/* Distance between ball and player */
     float	ecm_range;		/* Range from last ecm center */
     int		spread_left;		/* how much spread time left */
@@ -164,7 +173,7 @@ typedef struct {
     long	max;			/* How much fuel can you take? */
     int		current;		/* Number of currently used tank */
     int		num_tanks;		/* Number of tanks */
-    long	tank[MAX_TANKS];
+    long	tank[1 + MAX_TANKS];	/* main fixed tank + extra tanks. */
     long	l1;			/* Fuel critical level */
     long	l2;			/* Fuel warning level */
     long	l3;			/* Fuel notify level */
@@ -175,7 +184,7 @@ struct _visibility {
     long	lastChange;
 };
 
-#define MAX_PLAYER_ECMS	16		/* Maximum simultaneous per player */
+#define MAX_PLAYER_ECMS		8	/* Maximum simultaneous per player */
 typedef struct _ecm_info ecm_info;
 struct _ecm_info {
     int		count;
@@ -200,8 +209,23 @@ typedef struct {
 typedef struct _trans_info trans_info;
 struct _trans_info {
     int 	count,
-    		pl_id;
+		pl_id;
 };
+
+/*
+ * Shove-information.
+ *
+ * This is for keeping a record of the last N times the player was shoved,
+ * for assigning wall-smash-blame, where N=MAX_RECORDED_SHOVES.
+ */
+#define MAX_RECORDED_SHOVES 4
+
+typedef struct {
+    int		pusher_id;
+    int		time;
+} shove_t;
+
+struct robot_data;
 
 /* IMPORTANT
  *
@@ -211,13 +235,13 @@ struct _trans_info {
  */
 typedef struct player player;
 struct player {
-    byte	color;			/* Color of object */		
+    byte	color;			/* Color of object */
+    u_byte	dir;			/* Direction of acceleration */
     int		id;			/* Unique id of object */
     position	prevpos;		/* Previous position... */
     position	pos;			/* World coordinates */
     vector	vel;			/* Velocity of object */
     vector	acc;			/* Acceleration constant */
-    int		dir;			/* Direction of acceleration */
     float	max_speed;		/* Maximum speed of object */
     float	mass;			/* Mass of object (incl. cargo) */
     int		type;			/* Type of object */
@@ -227,8 +251,15 @@ struct player {
     long	status;			/** Status, currently **/
     modifiers	mods;			/* Modifiers in effect */
 
+    /* up to here the player type should be the same as an object. */
+
+    int		type_ext;		/* extended type info (tank, robot) */
+
     float	turnspeed;		/* How fast player acc-turns */
     float	velocity;		/* Absolute speed */
+
+    int		kills;			/* Number of kills this round */
+    int		deaths;			/* Number of deaths this round */
 
     long	used;			/** Items you use **/
     long	have;			/** Items you have **/
@@ -247,7 +278,6 @@ struct player {
     long	score;			/* Current score of player */
     long	prev_score;		/* Last score that has been updated */
     int		prev_life;		/* Last life that has been updated */
-    char	*shape_str;		/* ship shape description in text */
     wireobj	*ship;			/* wire model of ship shape */
     float	power;			/* Force of thrust */
     float	power_s;		/* Saved power fiks */
@@ -255,26 +285,19 @@ struct player {
     float	turnresistance_s;	/* Saved (see above) */
     float	sensor_range;		/* Range of sensors (radar) */
     int		shots;			/* Number of active shots by player */
+    int		missile_rack;		/* Next missile rack to be active */
 
-    int		afterburners;		/* Number of afterburners */
-    int		extra_shots;		/* Number of extra shots / 2 */
-    int		back_shots;		/* Number of rear shots */
-    int		mines;			/* Number of mines. */
-    int		cloaks;			/* Number of cloaks. */
-    int		sensors;		/* Number of sensors */
-    int		missiles;		/* Number of missiles. */
-    int		lasers;			/* Number of laser items. */
     int		num_pulses;		/* Number of laser pulses in the air. */
     int		max_pulses;		/* Max. number of laser pulses. */
     pulse_t	*pulses;		/* Info on laser pulses. */
-    int		ecms;			/* Number of ecms. */
-    int		transporters;		/* Number of transporters */
-    int		autopilots;		/* Number of autopilots */
-    int		emergency_thrusts;	/* Number of emergency thrusts */
-    int		tractor_beams;		/* Number of tractor beams */
 
     int		emergency_thrust_left;	/* how much emergency thrust left */
     int		emergency_thrust_max;	/* maximum time left */
+    int		emergency_shield_left;	/* how much emergency shield left */
+    int		emergency_shield_max;	/* maximum time left */
+
+    int		item[NUM_ITEMS];	/* for each item type how many */
+
     float	auto_power_s;		/* autopilot saves of current */
     float	auto_turnacc_s;		/* power, turnacc, turnspeed and */
     float	auto_turnspeed_s;	/* turnresistance settings. Restored */
@@ -290,13 +313,14 @@ struct player {
     int		repair_target;		/* Repairing this target */
     int		fs;			/* Connected to fuel station fs */
     int		check;			/* Next check point to pass */
+    int		prev_check;		/* Previous check point for score */
     int		time;			/* The time a player has used */
     int		round;			/* Number of rounds player have done */
+    int		prev_round;		/* Previous rounds value for score */
     int		best_lap;		/* Players best lap time */
-    int		best_run;		/* Best race time */
     int		last_lap;		/* Time on last pass */
     int		last_lap_time;		/* What was your last pass? */
-    int		last_time;		/* What was the time? */
+    int		last_check_dir;		/* player dir at last checkpoint */
 
     int		home_base;		/* Num of home base */
     struct {
@@ -305,6 +329,7 @@ struct player {
 	position    pos;		/* Position of locked object */
 	float	    distance;		/* Distance to object */
     } lock;
+    int		lockbank[LOCKBANK_MAX]; /* Saved player locks */
 
     char	mychar;			/* Special char for player */
     char	prev_mychar;		/* Special char for player */
@@ -315,36 +340,39 @@ struct player {
     u_short	pseudo_team;		/* Which team is used for my tanks */
 					/* (detaching!) */
     object	*ball;
+
     /*
-     * Robot variables
+     * Pointer to robot private data (dynamically allocated).
+     * Only used in robot code.
      */
-    int		robot_mode;		/* For players->RM_NOT_ROBOT */
-    long	robot_count;		/* Misc timings, minimizes rand()use */
-    int		robot_ind;		/* Index in the robot array */
-    int		robot_lock;
-    int		robot_lock_id;
+    struct robot_data	*robot_data_ptr;
 
-
-
+    /*
+     * A record of who's been pushing me (a circular buffer).
+     */
+    shove_t     shove_record[MAX_RECORDED_SHOVES];
+    int         shove_next;
 
     struct _visibility *visibility;
 
-    int updateVisibility, forceVisible, damaged;
-    int wormDrawCount, wormHoleHit, wormHoleDest;
+    int		updateVisibility, forceVisible, damaged;
+    int		wormDrawCount, wormHoleHit, wormHoleDest;
 
     ecm_info	ecmInfo;		/* list of active ecms */
     trans_info  transInfo;		/* list of active transporters */
 
-    int	rplay_fd;			/* rplay UDP socket fd */
-
-    int conn;				/* connection index, -1 if robot */
-    unsigned version;			/* XPilot version number of client */
+    int		conn;			/* connection index, -1 if robot */
+    unsigned	version;		/* XPilot version number of client */
 
     BITV_DECL(last_keyv, NUM_KEYS);	/* Keyboard state */
     BITV_DECL(prev_keyv, NUM_KEYS);	/* Keyboard state */
-    int key_changed;
+    int		key_changed;
 
-    void *audio;			/* audio private data */
+    void	*audio;			/* audio private data */
+
+    int		player_fps;		/* FPS that this player can do */
+    int		player_round;		/* Divisor for player FPS calculation */
+    int		player_count;		/* Player's current frame count */
 };
 
 #endif

@@ -1,6 +1,6 @@
-/* $Id: netserver.c,v 3.76 1994/04/11 16:58:40 bert Exp $
+/* $Id: netserver.c,v 3.107 1995/03/04 19:21:07 bert Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-95 by
  *
  *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
  *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
@@ -58,7 +58,7 @@
  * The second intermediate state is entered after the
  * ready-but-not-playing-yet state and before the actively-playing state.
  * The difference being that in this second intermediate state the client
- * is already considered an active player by the rest of the server 
+ * is already considered an active player by the rest of the server
  * but should not get frame updates yet until it has acknowledged its last
  * reliable data.
  *
@@ -97,6 +97,7 @@
 #endif
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <errno.h>
 #ifndef  VMS
 #include <sys/param.h>
@@ -104,6 +105,15 @@
 #if defined(__hpux) || defined(VMS)
 #include <time.h>
 #else
+#if defined(_AIX)
+#if !defined(_BSD_INCLUDES)
+#define _BSD_INCLUDES
+#endif
+#include <time.h>
+#endif
+#ifdef sco
+#include <time.h>
+#endif
 #include <sys/time.h>
 #endif
 #ifdef VMS
@@ -117,11 +127,13 @@
 #include <ctype.h>
 
 #define SERVER
-#include "global.h"
 #include "version.h"
+#include "config.h"
+#include "const.h"
+#include "global.h"
+#include "proto.h"
 #include "map.h"
 #include "pack.h"
-#include "error.h"
 #include "bit.h"
 #include "socklib.h"
 #include "net.h"
@@ -130,12 +142,12 @@
 #include "packet.h"
 #include "setup.h"
 #undef NETSERVER_C
-#include "robot.h"
 #include "saudio.h"
-#include "draw.h"
 #ifdef sco
 #undef select		/* Xos.h defines select as XSelect */
 #endif
+
+char netserver_version[] = VERSION;
 
 #define MAX_SELECT_FD			(sizeof(int) * 8 - 1)
 #define MAX_MOTD_CHUNK			512
@@ -224,6 +236,7 @@ static int Init_setup(void)
 	    case CWISE_GRAV:	*mapptr = SETUP_CWISE_GRAV; break;
 	    case POS_GRAV:	*mapptr = SETUP_POS_GRAV; break;
 	    case NEG_GRAV:	*mapptr = SETUP_NEG_GRAV; break;
+	    case ITEM_CONCENTRATOR:	*mapptr = SETUP_ITEM_CONCENTRATOR; break;
 	    case WORMHOLE:
 		switch (World.wormHoles[wormhole++].type) {
 		case WORM_NORMAL: *mapptr = SETUP_WORM_NORMAL; break;
@@ -374,6 +387,8 @@ void Init_receive(void)
     login_receive[PKT_MODIFIERBANK]		= Receive_modifier_bank;
     login_receive[PKT_MOTD]			= Receive_motd;
     login_receive[PKT_SHAPE]			= Receive_shape;
+    login_receive[PKT_REQUEST_AUDIO]		= Receive_audio_request;
+    login_receive[PKT_ASYNC_FPS]		= Receive_fps_request;
 
     playing_receive[PKT_ACK]			= Receive_ack;
     playing_receive[PKT_VERIFY]			= Receive_discard;
@@ -394,6 +409,9 @@ void Init_receive(void)
     playing_receive[PKT_MODIFIERBANK]		= Receive_modifier_bank;
     playing_receive[PKT_MOTD]			= Receive_motd;
     playing_receive[PKT_SHAPE]			= Receive_shape;
+    playing_receive[PKT_POINTER_MOVE]		= Receive_pointer_move;
+    playing_receive[PKT_REQUEST_AUDIO]		= Receive_audio_request;
+    playing_receive[PKT_ASYNC_FPS]		= Receive_fps_request;
 }
 
 /*
@@ -431,24 +449,20 @@ int Setup_net_server(int maxconn, int contsock)
  * Cleanup a connection.  The client may not know yet that
  * it is thrown out of the game so we send it a quit packet.
  * We send it twice because of UDP it could get lost.
- * Because there may be many reasons why a connection may
- * need to be destroyed we print the source file and line
- * number in order to be able to analyse any problems easily.
- * Since 3.0.6 the client also receives a short reason why the
- * connection was terminated.
+ * Since 3.0.6 the client receives a short message
+ * explaining why the connection was terminated.
  */
-void Destroy_connection(int ind, char *reason, char *file, int line)
+void Destroy_connection(int ind, char *reason)
 {
     connection_t	*connp = &Conn[ind];
     int			id,
 			len,
 			sock;
-    char		pkt[MAX_NAME_LEN];
+    char		pkt[MAX_CHARS];
 
     if (connp->state == CONN_FREE) {
 	errno = 0;
-	error("Cannot destroy empty connection (%s,%d,\"%s\")",
-	      file, line, reason);
+	error("Cannot destroy empty connection (\"%s\")", reason);
 	return;
     }
     sock = connp->w.sock;
@@ -461,9 +475,12 @@ void Destroy_connection(int ind, char *reason, char *file, int line)
 	write(sock, pkt, len);
     }
 #ifndef SILENT
-    printf("Destroying connection for %s=%s@%s|%s (\"%s\",%s,%d)\n",
-	    connp->nick, connp->real, connp->host, connp->dpy,
-	    reason, file, line);
+    printf("Goodbye %s=%s@%s|%s (\"%s\")\n",
+	    connp->nick ? connp->nick : "",
+	    connp->real ? connp->real : "",
+	    connp->host ? connp->host : "",
+	    connp->dpy ? connp->dpy : "",
+	    reason);
 #endif
     connp->state = CONN_FREE;
     if (connp->id != -1) {
@@ -481,8 +498,11 @@ void Destroy_connection(int ind, char *reason, char *file, int line)
     if (connp->dpy != NULL) {
 	free(connp->dpy);
     }
-    if (connp->shape != NULL) {
-	free(connp->shape);
+    if (connp->addr != NULL) {
+	free(connp->addr);
+    }
+    if (connp->host != NULL) {
+	free(connp->host);
     }
     Sockbuf_cleanup(&connp->w);
     Sockbuf_cleanup(&connp->r);
@@ -490,7 +510,7 @@ void Destroy_connection(int ind, char *reason, char *file, int line)
     memset(connp, 0, sizeof(*connp));
 
     /* Tell the meta server */
-    Send_meta_server();
+    Send_meta_server(1);
 
     if (write(sock, pkt, len) != len) {
 	GetSocketError(sock);
@@ -533,7 +553,7 @@ int Setup_connection(char *real, char *nick, char *dpy,
 		 * May happen for multi-homed hosts
 		 * and if previous packet got lost.
 		 */
-		login_in_progress = 1; 
+		login_in_progress = 1;
 		return connp->my_port;
 	    } else {
 		/*
@@ -557,8 +577,7 @@ int Setup_connection(char *real, char *nick, char *dpy,
 	return -1;
     }
     if (sock >= MAX_SELECT_FD) {
-	/* Not handled with our current oldfashioned use of select(2).
-	 * Tell the client that we are old and lazy. */
+	/* Not handled with our current oldfashioned use of select(2). */
 	errno = 0;
 	error("Socket filedescriptor too big");
 	close(sock);
@@ -594,7 +613,9 @@ int Setup_connection(char *real, char *nick, char *dpy,
     connp->real = strdup(real);
     connp->nick = strdup(nick);
     connp->dpy = strdup(dpy);
-    connp->shape = NULL;
+    connp->addr = strdup(addr);
+    connp->host = strdup(host);
+    connp->ship = NULL;
     connp->team = team;
     connp->version = version;
     connp->state = CONN_LISTENING;
@@ -603,7 +624,7 @@ int Setup_connection(char *real, char *nick, char *dpy,
     connp->id = -1;
     connp->last_key_change = 0;
     connp->reliable_offset = 0;
-    connp->reliable_unsend = 0;
+    connp->reliable_unsent = 0;
     connp->last_send_loops = 0;
     connp->retransmit_at_loop = 0;
     connp->rtt_retransmit = DEFAULT_RETRANSMIT;
@@ -618,16 +639,18 @@ int Setup_connection(char *real, char *nick, char *dpy,
     connp->view_height = DEF_VIEW_SIZE;
     connp->debris_colors = 0;
     connp->spark_rand = DEF_SPARK_RAND;
-    strncpy(connp->addr, addr, sizeof(connp->addr) - 1);
-    strncpy(connp->host, host, sizeof(connp->host) - 1);
     if (connp->w.buf == NULL
 	|| connp->r.buf == NULL
 	|| connp->c.buf == NULL
 	|| connp->real == NULL
 	|| connp->nick == NULL
-	|| connp->dpy == NULL) {
+	|| connp->dpy == NULL
+	|| connp->addr == NULL
+	|| connp->host == NULL
+	) {
 	error("Not enough memory for connection");
-	Destroy_connection(free_conn_index, "no memory", __FILE__, __LINE__);
+	/* socket is not yet connected, but it doesn't matter much. */
+	Destroy_connection(free_conn_index, "no memory");
 	return -1;
     }
 
@@ -648,9 +671,7 @@ static int Handle_listening(int ind)
 			real[MAX_NAME_LEN];
 
     if (connp->state != CONN_LISTENING) {
-	errno = 0;
-	error("Connection not in listening state");
-	Destroy_connection(ind, "not listening", __FILE__, __LINE__);
+	Destroy_connection(ind, "not listening");
 	return -1;
     }
     Sockbuf_clear(&connp->r);
@@ -663,8 +684,7 @@ static int Handle_listening(int ind)
 	    n = 0;
 	}
 	else if (n != 0) {
-	    Destroy_connection(ind, "read first packet error",
-			       __FILE__, __LINE__);
+	    Destroy_connection(ind, "read first packet error");
 	}
 	return n;
     }
@@ -673,27 +693,27 @@ static int Handle_listening(int ind)
     if (DgramConnect(connp->w.sock, connp->addr, connp->his_port) == -1) {
 	error("Cannot connect datagram socket (%s,%d)",
 	      connp->host, connp->his_port);
-	Destroy_connection(ind, "connect error", __FILE__, __LINE__);
+	Destroy_connection(ind, "connect error");
 	return -1;
     }
 #ifndef SILENT
-    printf("Connected to %s/%d", connp->host, connp->his_port);
+    printf("Welcome %s=%s@%s|%s (%s/%d)", connp->nick, connp->real,
+	   connp->host, connp->dpy, connp->addr, connp->his_port);
     if (connp->version != MY_VERSION)
-	printf(" (version %04x)\n", connp->version);
-    else
-	printf("\n");
+	printf(" (version %04x)", connp->version);
+    printf("\n");
 #endif
     if (connp->r.ptr[0] != PKT_VERIFY) {
 	Send_reply(ind, PKT_VERIFY, PKT_FAILURE);
 	Send_reliable(ind);
-	Destroy_connection(ind, "not connecting", __FILE__, __LINE__);
+	Destroy_connection(ind, "not connecting");
 	return -1;
     }
     if ((n = Packet_scanf(&connp->r, "%c%s%s",
 			  &type, real, nick)) <= 0) {
 	Send_reply(ind, PKT_VERIFY, PKT_FAILURE);
 	Send_reliable(ind);
-	Destroy_connection(ind, "verify incomplete", __FILE__, __LINE__);
+	Destroy_connection(ind, "verify incomplete");
 	return -1;
     }
     if (strcmp(real, connp->real) != 0
@@ -704,14 +724,14 @@ static int Handle_listening(int ind)
 #endif
 	Send_reply(ind, PKT_VERIFY, PKT_FAILURE);
 	Send_reliable(ind);
-	Destroy_connection(ind, "verify incorrect", __FILE__, __LINE__);
+	Destroy_connection(ind, "verify incorrect");
 	return -1;
     }
     Sockbuf_clear(&connp->w);
     if (Send_reply(ind, PKT_VERIFY, PKT_SUCCESS) == -1
-    	|| Packet_printf(&connp->c, "%c%u", PKT_MAGIC, connp->magic) <= 0
+	|| Packet_printf(&connp->c, "%c%u", PKT_MAGIC, connp->magic) <= 0
 	|| Send_reliable(ind) <= 0) {
-	Destroy_connection(ind, "confirm failed", __FILE__, __LINE__);
+	Destroy_connection(ind, "confirm failed");
 	return -1;
     }
     connp->state = CONN_DRAIN;
@@ -732,9 +752,10 @@ static int Handle_setup(int ind)
 			len;
 
     if (connp->state != CONN_SETUP) {
-	Destroy_connection(ind, "not setup", __FILE__, __LINE__);
+	Destroy_connection(ind, "not setup");
 	return -1;
     }
+
     if (connp->setup == 0) {
 	n = Packet_printf(&connp->c,
 			  "%ld" "%ld%hd" "%hd%hd" "%hd%hd" "%s%s",
@@ -744,13 +765,14 @@ static int Handle_setup(int ind)
 			  Setup->frames_per_second, Setup->map_order,
 			  Setup->name, Setup->author);
 	if (n <= 0) {
-	    Destroy_connection(ind, "setup 0 write error", __FILE__, __LINE__);
+	    Destroy_connection(ind, "setup 0 write error");
 	    return -1;
 	}
 	connp->setup = (char *) &Setup->map_data[0] - (char *) Setup;
     }
     else if (connp->setup < Setup->setup_size) {
 	if (connp->c.len > 0) {
+	    /* If there is still unacked reliable data test for acks. */
 	    if ((n = Handle_input(ind)) == -1) {
 		return -1;
 	    }
@@ -759,7 +781,7 @@ static int Handle_setup(int ind)
     if (connp->setup < Setup->setup_size) {
 	len = MIN(connp->c.size, 4096) - connp->c.len;
 	if (len <= 0) {
-	    /* Wait for ack */
+	    /* Wait for acknowledgement of previously transmitted data. */
 	    return 0;
 	}
 	if (len > Setup->setup_size - connp->setup) {
@@ -767,8 +789,7 @@ static int Handle_setup(int ind)
 	}
 	buf = (char *) Setup;
 	if (Sockbuf_write(&connp->c, &buf[connp->setup], len) != len) {
-	    Destroy_connection(ind, "sockbuf write setup error",
-			       __FILE__, __LINE__);
+	    Destroy_connection(ind, "sockbuf write setup error");
 	    return -1;
 	}
 	connp->setup += len;
@@ -796,6 +817,7 @@ static int Handle_login(int ind)
     connection_t	*connp = &Conn[ind];
     player		*pl;
     int			i,
+			war_on_id,
 			conn_bit;
     char		msg[MSG_LEN];
 
@@ -810,9 +832,6 @@ static int Handle_login(int ind)
 	return -1;
     }
     if (BIT(World.rules->mode, TEAM_PLAY)) {
-	if (connp->team == TEAM_NOT_SET) {
-	    connp->team = 0;
-	}
 	if (connp->team < 0 || connp->team >= MAX_TEAMS) {
 	    errno = 0;
 	    error("Invalid team %d", connp->team);
@@ -835,7 +854,7 @@ static int Handle_login(int ind)
 	    return -1;
 	}
     }
-    Init_player(NumPlayers, connp->shape);
+    Init_player(NumPlayers, connp->ship);
     pl = Players[NumPlayers];
     strcpy(pl->name, connp->nick);
     strcpy(pl->realname, connp->real);
@@ -867,9 +886,8 @@ static int Handle_login(int ind)
     }
 
 #ifndef	SILENT
-    printf("%s (%d, %s@%s|%s) starts at startpos %d.\n",
-	   pl->name, NumPlayers, pl->realname,
-	   connp->host, connp->dpy, pl->home_base);
+    printf("%s (%d) starts at startpos %d.\n",
+	   pl->name, NumPlayers, pl->home_base);
 #endif
 
     /*
@@ -885,7 +903,7 @@ static int Handle_login(int ind)
 	Send_player(pl->conn, Players[i]->id);
 	Send_score(pl->conn, Players[i]->id,
 		   Players[i]->score, Players[i]->life, Players[i]->mychar);
-	if (Players[i]->robot_mode != RM_OBJECT) {
+	if (!IS_TANK_IND(i)) {
 	    Send_base(pl->conn, Players[i]->id, Players[i]->home_base);
 	}
     }
@@ -902,13 +920,13 @@ static int Handle_login(int ind)
 	/*
 	 * And tell him about the relationships others have with eachother.
 	 */
-	else if (Players[i]->robot_mode != RM_NOT_ROBOT
-	    && Players[i]->robot_mode != RM_OBJECT
-	    && BIT(Players[i]->robot_lock, LOCK_PLAYER)) {
-	    Send_war(pl->conn, Players[i]->id, Players[i]->robot_lock_id);
+	else if (IS_ROBOT_IND(i)) {
+	    if ((war_on_id = Robot_war_on_player(i)) != -1) {
+		Send_war(pl->conn, Players[i]->id, war_on_id);
+	    }
 	}
     }
- 
+
     if (NumPlayers == 1) {
 	sprintf(msg, "Welcome to \"%s\", made by %s.",
 		World.name, World.author);
@@ -920,14 +938,6 @@ static int Handle_login(int ind)
 		pl->name, pl->realname, World.name, World.author);
     }
     Set_message(msg);
-
-#ifdef SOUND
-    if (sound_player_init(pl) < 0) {
-	error("Silent mode\n");
-    }
-
-    sound_play_all(START_SOUND);
-#endif
 
     conn_bit = (1 << ind);
     for (i = 0; i < World.NumCannons; i++) {
@@ -957,10 +967,16 @@ static int Handle_login(int ind)
 	if (World.targets[i].dead_time == 0
 	    && World.targets[i].damage == TARGET_DAMAGE) {
 	    SET_BIT(World.targets[i].conn_mask, conn_bit);
+	    CLR_BIT(World.targets[i].update_mask, conn_bit);
 	} else {
 	    CLR_BIT(World.targets[i].conn_mask, conn_bit);
+	    SET_BIT(World.targets[i].update_mask, conn_bit);
 	}
     }
+
+    sound_player_init(pl);
+
+    sound_play_all(START_SOUND);
 
     return 0;
 }
@@ -993,13 +1009,15 @@ static int Handle_input(int ind)
 	return Handle_listening(ind);
     } else {
 	if (connp->state != CONN_FREE) {
-	    Destroy_connection(ind, "not input", __FILE__, __LINE__);
+	    Destroy_connection(ind, "not input");
 	}
 	return -1;
     }
+    connp->num_keyboard_updates = 0;
+
     Sockbuf_clear(&connp->r);
     if (Sockbuf_read(&connp->r) == -1) {
-	Destroy_connection(ind, "input error", __FILE__, __LINE__);
+	Destroy_connection(ind, "input error");
 	return -1;
     }
     if (connp->r.len <= 0) {
@@ -1048,7 +1066,7 @@ int Input(void)
 			state,
 			found,
 			fdmask,
-    			count,
+			count,
 			save_mask,
 			contact_mask,
 			num_input = 0,
@@ -1081,7 +1099,7 @@ int Input(void)
 		sprintf(msg, "%s mysteriously disappeared!?", connp->nick);
 		Set_message(msg);
 	    }
-	    Destroy_connection(i, "timeout", __FILE__, __LINE__);
+	    Destroy_connection(i, "timeout");
 	    continue;
 	}
 	if (connp->state != CONN_PLAYING) {
@@ -1206,7 +1224,7 @@ int Input(void)
 
     if (num_logins > 0) {
 	/* Tell the meta server */
-	Send_meta_server();
+	Send_meta_server(1);
     }
 
     return num_logins;
@@ -1225,7 +1243,7 @@ int Send_reply(int ind, int replyto, int result)
 
     n = Packet_printf(&connp->c, "%c%c%c", PKT_REPLY, replyto, result);
     if (n == -1) {
-	Destroy_connection(ind, "write error", __FILE__, __LINE__);
+	Destroy_connection(ind, "write error");
 	return -1;
     }
     return n;
@@ -1235,22 +1253,19 @@ int Send_reply(int ind, int replyto, int result)
  * Send all frame data related to the player self and his HUD.
  */
 int Send_self(int ind,
-    int x, int y, int vx, int vy, int dir,
-    float power, float turnspeed, float turnresistance,
-    int lock_id, int lock_dist, int lock_dir,
-    int check, int cloaks, int sensors, int mines,
-    int missiles, int ecms, int transporters, int extra_shots, int back_shots,
-    int afterburners, int lasers, int emergency_thrusts, int tractor_beams,
-    int autopilots, int autopilotlight,
-    int num_tanks, int current_tank, int fuel_sum, int fuel_max, long status)
+	      player *pl,
+	      int lock_id,
+	      int lock_dist,
+	      int lock_dir,
+	      int autopilotlight,
+	      long status,
+	      char *mods)
 {
     connection_t	*connp = &Conn[ind];
-    int			pw, ts, tr, n;
+    int			n;
     u_byte		stat = status;
+    int			sbuf_len = connp->w.len;
 
-    pw = (int) (power + 0.5);
-    ts = (int) (turnspeed + 0.5);
-    tr = (int) (turnresistance * 255.0 + 0.5);
     n = Packet_printf(&connp->w,
 		      "%c"
 		      "%hd%hd%hd%hd%c"
@@ -1264,19 +1279,35 @@ int Send_self(int ind,
 		      "%c%c"
 		      ,
 		      PKT_SELF,
-		      x, y, vx, vy, dir,
-		      pw, ts, tr,
-		      lock_id, lock_dist, lock_dir, check,
+		      (int) (pl->pos.x + 0.5), (int) (pl->pos.y + 0.5),
+		      (int) pl->vel.x, (int) pl->vel.y,
+		      pl->dir,
+		      (int) (pl->power + 0.5),
+		      (int) (pl->turnspeed + 0.5),
+		      (int) (pl->turnresistance * 255.0 + 0.5),
+		      lock_id, lock_dist, lock_dir,
+		      pl->check,
 
-		      cloaks, sensors, mines, missiles, ecms,
+		      pl->item[ITEM_CLOAK],
+		      pl->item[ITEM_SENSOR],
+		      pl->item[ITEM_MINE],
+		      pl->item[ITEM_MISSILE],
+		      pl->item[ITEM_ECM],
 
-		      transporters, extra_shots, back_shots, afterburners,
-		      num_tanks,
+		      pl->item[ITEM_TRANSPORTER],
+		      pl->item[ITEM_WIDEANGLE],
+		      pl->item[ITEM_REARSHOT],
+		      pl->item[ITEM_AFTERBURNER],
+		      pl->fuel.num_tanks,
 
-		      lasers, emergency_thrusts, tractor_beams, autopilots,
+		      pl->item[ITEM_LASER],
+		      pl->item[ITEM_EMERGENCY_THRUST],
+		      pl->item[ITEM_TRACTOR_BEAM],
+		      pl->item[ITEM_AUTOPILOT],
 
-		      current_tank,
-		      fuel_sum >> FUEL_SCALE_BITS, fuel_max >> FUEL_SCALE_BITS,
+		      pl->fuel.current,
+		      pl->fuel.sum >> FUEL_SCALE_BITS,
+		      pl->fuel.max >> FUEL_SCALE_BITS,
 
 		      connp->view_width, connp->view_height,
 		      connp->debris_colors,
@@ -1285,16 +1316,23 @@ int Send_self(int ind,
 		      autopilotlight
 
 		      );
-		     
-    return n;
-}
+    if (n <= 0) {
+	return n;
+    }
+    if (connp->version >= 0x3200) {
+	n = Packet_printf(&connp->w,
+			  "%c",
+			  pl->item[ITEM_EMERGENCY_SHIELD]);
+	if (n <= 0) {
+	    connp->w.len = sbuf_len;
+	}
+    }
+    n = Packet_printf(&Conn[ind].w, "%c%s", PKT_MODIFIERS, mods);
+    if (n <= 0) {
+	connp->w.len = sbuf_len;
+    }
 
-/*
- * Send the current weapon modifiers in effect.
- */
-int Send_modifiers(int ind, char *mods)
-{
-    return Packet_printf(&Conn[ind].w, "%c%s", PKT_MODIFIERS, mods);
+    return n;
 }
 
 /*
@@ -1304,8 +1342,7 @@ int Send_leave(int ind, int id)
 {
     connection_t	*connp = &Conn[ind];
 
-    if (connp->state != CONN_PLAYING
-	&& connp->state != CONN_READY) {
+    if (!BIT(connp->state, CONN_PLAYING | CONN_READY)) {
 	errno = 0;
 	error("Connection not ready for leave info (%d,%d)",
 	      connp->state, connp->id);
@@ -1321,8 +1358,7 @@ int Send_war(int ind, int robot_id, int killer_id)
 {
     connection_t	*connp = &Conn[ind];
 
-    if (connp->state != CONN_PLAYING
-	&& connp->state != CONN_READY) {
+    if (!BIT(connp->state, CONN_PLAYING | CONN_READY)) {
 	errno = 0;
 	error("Connection not ready for war declaration (%d,%d,%d)",
 	      ind, connp->state, connp->id);
@@ -1339,8 +1375,7 @@ int Send_seek(int ind, int programmer_id, int robot_id, int sought_id)
 {
     connection_t	*connp = &Conn[ind];
 
-    if (connp->state != CONN_PLAYING
-	&& connp->state != CONN_READY) {
+    if (!BIT(connp->state, CONN_PLAYING | CONN_READY)) {
 	errno = 0;
 	error("Connection not ready for seek declaration (%d,%d,%d)",
 	      ind, connp->state, connp->id);
@@ -1357,6 +1392,9 @@ int Send_player(int ind, int id)
 {
     connection_t	*connp = &Conn[ind];
     player		*pl = Players[GetInd[id]];
+    int			n;
+    char		buf[MSG_LEN], ext[MSG_LEN];
+    int			sbuf_len = connp->c.len;
 
     if (!BIT(connp->state, CONN_PLAYING|CONN_READY)) {
 	errno = 0;
@@ -1364,12 +1402,23 @@ int Send_player(int ind, int id)
 	      connp->state, connp->id);
 	return 0;
     }
-    return Packet_printf(&connp->c,
-			 "%c%hd" "%c%c" "%s%s%s" "%S",
-			 PKT_PLAYER, pl->id,
-			 pl->team, pl->mychar,
-			 pl->name, pl->realname, pl->hostname,
-			 (pl->shape_str) ? pl->shape_str : "");
+    Convert_ship_2_string(pl->ship, buf, ext,
+			  (connp->version < 0x3200) ? 0x3100 : 0x3200);
+    n = Packet_printf(&connp->c,
+		      "%c%hd" "%c%c" "%s%s%s" "%S",
+		      PKT_PLAYER, pl->id,
+		      pl->team, pl->mychar,
+		      pl->name, pl->realname, pl->hostname,
+		      buf);
+    if (connp->version > 0x3200) {
+	if (n > 0) {
+	    n = Packet_printf(&connp->c, "%S", ext);
+	    if (n <= 0) {
+		connp->c.len = sbuf_len;
+	    }
+	}
+    }
+    return n;
 }
 
 /*
@@ -1379,8 +1428,7 @@ int Send_score(int ind, int id, int score, int life, int mychar)
 {
     connection_t	*connp = &Conn[ind];
 
-    if (connp->state != CONN_PLAYING
-	&& connp->state != CONN_READY) {
+    if (!BIT(connp->state, CONN_PLAYING | CONN_READY)) {
 	errno = 0;
 	error("Connection not ready for score(%d,%d)",
 	    connp->state, connp->id);
@@ -1391,14 +1439,33 @@ int Send_score(int ind, int id, int score, int life, int mychar)
 }
 
 /*
+ * Send the new race info for some player to a client.
+ */
+int Send_timing(int ind, int id, int check, int round)
+{
+    connection_t	*connp = &Conn[ind];
+
+    if (connp->version < 0x3261) {
+	return 1;
+    }
+    if (!BIT(connp->state, CONN_PLAYING | CONN_READY)) {
+	errno = 0;
+	error("Connection not ready for timing(%d,%d)",
+	      connp->state, connp->id);
+	return 0;
+    }
+    return Packet_printf(&connp->c, "%c%hd%hu", PKT_TIMING,
+			 id, round * MAX_CHECKS + check);
+}
+
+/*
  * Send info about a player having which base.
  */
 int Send_base(int ind, int id, int num)
 {
     connection_t	*connp = &Conn[ind];
 
-    if (connp->state != CONN_PLAYING
-	&& connp->state != CONN_READY) {
+    if (!BIT(connp->state, CONN_PLAYING | CONN_READY)) {
 	errno = 0;
 	error("Connection not ready for base info (%d,%d)",
 	    connp->state, connp->id);
@@ -1407,6 +1474,9 @@ int Send_base(int ind, int id, int num)
     return Packet_printf(&connp->c, "%c%hd%hu", PKT_BASE, id, num);
 }
 
+/*
+ * Send the amount of fuel in a fuelstation.
+ */
 int Send_fuel(int ind, int num, int fuel)
 {
     return Packet_printf(&Conn[ind].w, "%c%hu%hu", PKT_FUEL,
@@ -1417,14 +1487,13 @@ int Send_score_object(int ind, int score, int x, int y, char *string)
 {
     connection_t	*connp = &Conn[ind];
 
-    if (connp->state != CONN_PLAYING
-	&& connp->state != CONN_READY) {
+    if (!BIT(connp->state, CONN_PLAYING | CONN_READY)) {
 	errno = 0;
 	error("Connection not ready for base info (%d,%d)",
 	    connp->state, connp->id);
 	return 0;
     }
-    return Packet_printf(&Conn[ind].c, "%c%hd%hu%hu%s",PKT_SCORE_OBJECT, 
+    return Packet_printf(&Conn[ind].c, "%c%hd%hu%hu%s",PKT_SCORE_OBJECT,
 			 score, x, y, string);
 }
 
@@ -1448,6 +1517,14 @@ int Send_shutdown(int ind, int count, int delay)
 int Send_thrusttime(int ind, int count, int max)
 {
     return Packet_printf(&Conn[ind].w, "%c%hd%hd", PKT_THRUSTTIME, count, max);
+}
+
+int Send_shieldtime(int ind, int count, int max)
+{
+    if (Conn[ind].version < 0x3200) {
+	return 1;
+    }
+    return Packet_printf(&Conn[ind].w, "%c%hd%hd", PKT_SHIELDTIME, count, max);
 }
 
 int Send_debris(int ind, int type, unsigned char *p, int n)
@@ -1503,15 +1580,6 @@ int Send_fastshot(int ind, int type, unsigned char *p, int n)
     return n;
 }
 
-int Send_shot(int ind, int x, int y, int color, int teamshot)
-{
-    connection_t	*connp = &Conn[ind];
-    int			id;
-
-    id = (teamshot ? PKT_TEAMSHOT : PKT_SHOT);
-    return Packet_printf(&connp->w, "%c%hd%hd", id + color, x, y);
-}
-
 int Send_missile(int ind, int x, int y, int len, int dir)
 {
     return Packet_printf(&Conn[ind].w, "%c%hd%hd%c%c",
@@ -1533,12 +1601,17 @@ int Send_mine(int ind, int x, int y, int teammine, int id)
 
 int Send_target(int ind, int num, int dead_time, int damage)
 {
-    return Packet_printf(&Conn[ind].w, "%c%hu%hu%hu", PKT_TARGET, 
+    return Packet_printf(&Conn[ind].w, "%c%hu%hu%hu", PKT_TARGET,
 			 num, dead_time, damage);
 }
 
 int Send_item(int ind, int x, int y, int type)
 {
+    if (type >= ITEM_EMERGENCY_SHIELD) {
+	if (Conn[ind].version < 0x3200) {
+	    return 1;
+	}
+    }
     return Packet_printf(&Conn[ind].w, "%c%hd%hd%c", PKT_ITEM, x, y, type);
 }
 
@@ -1554,16 +1627,20 @@ int Send_ecm(int ind, int x, int y, int size)
 
 int Send_trans(int ind, int x1, int y1, int x2, int y2)
 {
-    return Packet_printf(&Conn[ind].w,"%c%hd%hd%hd%hd", 
+    return Packet_printf(&Conn[ind].w,"%c%hd%hd%hd%hd",
 			 PKT_TRANS, x1, y1, x2, y2);
 }
 
-int Send_ship(int ind, int x, int y, int id, int dir, int shield, int cloak)
+int Send_ship(int ind, int x, int y, int id, int dir,
+	      int shield, int cloak, int emergency_shield)
 {
     return Packet_printf(&Conn[ind].w,
-			 "%c%hd%hd%hd" "%c%c",
+			 "%c%hd%hd%hd" "%c" "%c",
 			 PKT_SHIP, x, y, id,
-			 dir, (shield != 0) | ((cloak != 0) << 1));
+			 dir,
+			 (shield != 0) | ((cloak != 0) << 1)
+			     | ((emergency_shield != 0) << 2)
+			);
 }
 
 int Send_refuel(int ind, int x0, int y0, int x1, int y1)
@@ -1586,9 +1663,6 @@ int Send_laser(int ind, int color, int x, int y, int len, int dir)
 {
     connection_t *connp = &Conn[ind];
 
-    if (connp->version < 0x3043) {
-	return 1;
-    }
     return Packet_printf(&connp->w, "%c%c%hd%hd%hd%c", PKT_LASER,
 			 color, x, y, len, dir);
 }
@@ -1633,16 +1707,10 @@ int Send_message(int ind, char *msg)
 {
     connection_t	*connp = &Conn[ind];
 
-    if (connp->state != CONN_PLAYING
-	&& connp->state != CONN_READY) {
+    if (!BIT(connp->state, CONN_PLAYING | CONN_READY)) {
 	errno = 0;
 	error("Connection not ready for message (%d,%d)",
 	    connp->state, connp->id);
-	return 0;
-    }
-    if (strlen(msg) >= MSG_LEN) {
-	errno = 0;
-	error("Output message too big (%s)", msg);
 	return 0;
     }
     return Packet_printf(&connp->c, "%c%S", PKT_MESSAGE, msg);
@@ -1668,7 +1736,7 @@ int Send_start_of_frame(int ind)
     if (Packet_printf(&connp->w,
 		      "%c%ld%ld",
 		      PKT_START, loops, connp->last_key_change) <= 0) {
-	Destroy_connection(ind, "write error", __FILE__, __LINE__);
+	Destroy_connection(ind, "write error");
 	return -1;
     }
 
@@ -1686,7 +1754,7 @@ int Send_end_of_frame(int ind)
     n = Packet_printf(&connp->w, "%c%ld", PKT_END, loops);
     last_packet_of_frame = 0;
     if (n == -1) {
-	Destroy_connection(ind, "write error", __FILE__, __LINE__);
+	Destroy_connection(ind, "write error");
 	return -1;
     }
     if (n == 0) {
@@ -1710,7 +1778,7 @@ int Send_end_of_frame(int ind)
 	}
     }
     if (Sockbuf_flush(&connp->w) == -1) {
-	Destroy_connection(ind, "flush error", __FILE__, __LINE__);
+	Destroy_connection(ind, "flush error");
 	return -1;
     }
     Sockbuf_clear(&connp->w);
@@ -1747,13 +1815,17 @@ static int Receive_keyboard(int ind)
 	pl->key_changed = 1;
 	Handle_keyboard(GetInd[connp->id]);
     }
+    if (connp->num_keyboard_updates++ && (connp->state & CONN_PLAYING)) {
+	Destroy_connection(ind, "no macros");
+	return -1;
+    }
 
     return 1;
 }
 
 static int Receive_quit(int ind)
 {
-    Destroy_connection(ind, "client quit", __FILE__, __LINE__);
+    Destroy_connection(ind, "client quit");
 
     return -1;
 }
@@ -1767,13 +1839,13 @@ static int Receive_play(int ind)
     if ((n = Packet_scanf(&connp->r, "%c", &ch)) != 1) {
 	errno = 0;
 	error("Cannot receive play packet");
-	Destroy_connection(ind, "receive error", __FILE__, __LINE__);
+	Destroy_connection(ind, "receive error");
 	return -1;
     }
     if (ch != PKT_PLAY) {
 	errno = 0;
 	error("Packet is not of play type");
-	Destroy_connection(ind, "not play", __FILE__, __LINE__);
+	Destroy_connection(ind, "not play");
 	return -1;
     }
     if (connp->state != CONN_LOGIN) {
@@ -1784,7 +1856,7 @@ static int Receive_play(int ind)
 	    }
 	    errno = 0;
 	    error("Connection not in login state (%02x)", connp->state);
-	    Destroy_connection(ind, "not login", __FILE__, __LINE__);
+	    Destroy_connection(ind, "not login");
 	    return -1;
 	}
 	if (Send_reliable(ind) == -1) {
@@ -1794,10 +1866,10 @@ static int Receive_play(int ind)
     }
     Sockbuf_clear(&connp->w);
     if (Handle_login(ind) == -1) {
-	Destroy_connection(ind, "login failed", __FILE__, __LINE__);
+	Destroy_connection(ind, "login failed");
 	return -1;
     }
-   
+
     return 2;
 }
 
@@ -1812,7 +1884,7 @@ static int Receive_power(int ind)
 
     if ((n = Packet_scanf(&connp->r, "%c%hd", &ch, &tmp)) <= 0) {
 	if (n == -1) {
-	    Destroy_connection(ind, "read error", __FILE__, __LINE__);
+	    Destroy_connection(ind, "read error");
 	}
 	return n;
     }
@@ -1840,14 +1912,23 @@ static int Receive_power(int ind)
     default:
 	errno = 0;
 	error("Not a power packet (%d,%02x)", ch, connp->state);
-	Destroy_connection(ind, "not power", __FILE__, __LINE__);
+	Destroy_connection(ind, "not power");
 	return -1;
     }
     return 1;
 }
 
 /*
- * This thing still is not finished, but it works better than in PL 0 I hope.
+ * Send the reliable data.
+ * If the client is in the receive-frame-updates state then
+ * all reliable data is piggybacked at the end of the
+ * frame update packets.  (Except maybe for the MOTD data, which
+ * could be transmitted in its own packets since MOTDs can be big.)
+ * Otherwise if the client is not actively playing yet then
+ * the reliable data is sent in its own packets since there
+ * is no other data to combine it with.
+ *
+ * This thing still is not finished, but it works better than in 3.0.0 I hope.
  */
 int Send_reliable(int ind)
 {
@@ -1885,7 +1966,7 @@ int Send_reliable(int ind)
 	/*
 	 * It is no time to retransmit yet.
 	 */
-	if (max_todo <= connp->reliable_unsend - connp->reliable_offset
+	if (max_todo <= connp->reliable_unsent - connp->reliable_offset
 			+ min_send_size
 	    || connp->w.len == 0) {
 	    /*
@@ -1898,6 +1979,8 @@ int Send_reliable(int ind)
     else if (connp->retransmit_at_loop != 0) {
 	/*
 	 * Timeout.
+	 * Either our packet or the acknowledgement got lost,
+	 * so retransmit.
 	 */
 	connp->acks >>= 1;
     }
@@ -1909,7 +1992,7 @@ int Send_reliable(int ind)
 			  len, rel_off, loops) <= 0
 	    || Sockbuf_write(&connp->w, read_buf, len) != len) {
 	    error("Cannot write reliable data");
-	    Destroy_connection(ind, "write error", __FILE__, __LINE__);
+	    Destroy_connection(ind, "write error");
 	    return -1;
 	}
 	if ((n = Sockbuf_flush(&connp->w)) < len) {
@@ -1920,7 +2003,7 @@ int Send_reliable(int ind)
 		break;
 	    } else {
 		error("Cannot flush reliable data (%d)", n);
-		Destroy_connection(ind, "flush error", __FILE__, __LINE__);
+		Destroy_connection(ind, "flush error");
 		return -1;
 	    }
 	}
@@ -1957,8 +2040,8 @@ int Send_reliable(int ind)
 	connp->retransmit_at_loop = loops + connp->rtt_retransmit;
     }
 
-    if (rel_off > connp->reliable_unsend) {
-	connp->reliable_unsend = rel_off;
+    if (rel_off > connp->reliable_unsent) {
+	connp->reliable_unsent = rel_off;
     }
 
     return (max_todo - todo);
@@ -1979,13 +2062,13 @@ static int Receive_ack(int ind)
 			  &ch, &rel, &rel_loops)) <= 0) {
 	errno = 0;
 	error("Cannot read ack packet (%d)", n);
-	Destroy_connection(ind, "read error", __FILE__, __LINE__);
+	Destroy_connection(ind, "read error");
 	return -1;
     }
     if (ch != PKT_ACK) {
 	errno = 0;
 	error("Not an ack packet (%d)", ch);
-	Destroy_connection(ind, "not ack", __FILE__, __LINE__);
+	Destroy_connection(ind, "not ack");
 	return -1;
     }
     rtt = loops - rel_loops;
@@ -2042,7 +2125,7 @@ static int Receive_ack(int ind)
 	errno = 0;
 	error("Bad ack (diff=%ld,cru=%ld,c=%ld,len=%d)",
 	    diff, rel, connp->reliable_offset, connp->c.len);
-	Destroy_connection(ind, "bad ack", __FILE__, __LINE__);
+	Destroy_connection(ind, "bad ack");
 	return -1;
     }
     else if (diff <= 0) {
@@ -2057,7 +2140,7 @@ static int Receive_ack(int ind)
     else {
 	connp->acks++;
     }
-    if (connp->reliable_offset >= connp->reliable_unsend) {
+    if (connp->reliable_offset >= connp->reliable_unsent) {
 	/*
 	 * All reliable data has been sent and acked.
 	 */
@@ -2090,7 +2173,7 @@ static int Receive_discard(int ind)
 
     errno = 0;
     error("Discarding packet %d while in state %02x",
-	connp->r.ptr[0], connp->state);
+	  connp->r.ptr[0], connp->state);
     connp->r.ptr = connp->r.buf + connp->r.len;
 
     return 0;
@@ -2102,7 +2185,7 @@ static int Receive_undefined(int ind)
 
     errno = 0;
     error("Unknown packet type (%d,%02x)", connp->r.ptr[0], connp->state);
-    Destroy_connection(ind, "undefined packet", __FILE__, __LINE__);
+    Destroy_connection(ind, "undefined packet");
     return -1;
 }
 
@@ -2117,15 +2200,15 @@ static int Receive_ack_cannon(int ind)
     if ((n = Packet_scanf(&connp->r, "%c%ld%hu",
 			  &ch, &loops_ack, &num)) <= 0) {
 	if (n == -1) {
-	    Destroy_connection(ind, "read error", __FILE__, __LINE__);
+	    Destroy_connection(ind, "read error");
 	}
 	return n;
     }
     if (num >= World.NumCannons) {
-	Destroy_connection(ind, "bad cannon ack", __FILE__, __LINE__);
+	Destroy_connection(ind, "bad cannon ack");
 	return -1;
     }
-    if (loops_ack >= World.cannon[num].last_change) {
+    if (loops_ack > World.cannon[num].last_change) {
 	SET_BIT(World.cannon[num].conn_mask, 1 << ind);
     }
     return 1;
@@ -2142,15 +2225,15 @@ static int Receive_ack_fuel(int ind)
     if ((n = Packet_scanf(&connp->r, "%c%ld%hu",
 			  &ch, &loops_ack, &num)) <= 0) {
 	if (n == -1) {
-	    Destroy_connection(ind, "read error", __FILE__, __LINE__);
+	    Destroy_connection(ind, "read error");
 	}
 	return n;
     }
     if (num >= World.NumFuels) {
-	Destroy_connection(ind, "bad fuel ack", __FILE__, __LINE__);
+	Destroy_connection(ind, "bad fuel ack");
 	return -1;
     }
-    if (loops_ack >= World.fuel[num].last_change) {
+    if (loops_ack > World.fuel[num].last_change) {
 	SET_BIT(World.fuel[num].conn_mask, 1 << ind);
     }
     return 1;
@@ -2167,16 +2250,29 @@ static int Receive_ack_target(int ind)
     if ((n = Packet_scanf(&connp->r, "%c%ld%hu",
 			  &ch, &loops_ack, &num)) <= 0) {
 	if (n == -1) {
-	    Destroy_connection(ind, "read error", __FILE__, __LINE__);
+	    Destroy_connection(ind, "read error");
 	}
 	return n;
     }
     if (num >= World.NumTargets) {
-	Destroy_connection(ind, "bad target ack", __FILE__, __LINE__);
+	Destroy_connection(ind, "bad target ack");
 	return -1;
     }
-    if (loops_ack >= World.targets[num].last_change) {
+    /*
+     * Because the "loops" value as received by the client as part
+     * of a frame update is 1 higher than the actual change to the
+     * target in collision.c a valid map object change
+     * acknowledgement must be at least 1 higher.
+     * That's why we should use the '>' symbol to compare
+     * and not the '>=' symbol.
+     * The same applies to cannon and fuelstation updates.
+     * This fix was discovered for 3.2.7, previously some
+     * destroyed targets could have been displayed with
+     * a diagonal cross through them.
+     */
+    if (loops_ack > World.targets[num].last_change) {
 	SET_BIT(World.targets[num].conn_mask, 1 << ind);
+	CLR_BIT(World.targets[num].update_mask, 1 << ind);
     }
     return 1;
 }
@@ -2187,21 +2283,25 @@ static int Receive_ack_target(int ind)
  * If the string does not match one team or one player the message is not sent.
  * If no colon, the message is general.
  */
-
 static void Handle_talk(int ind, char *str)
 {
+    connection_t	*connp = &Conn[ind];
+    player		*pl = Players[GetInd[connp->id]];
     int			i, sent, team, len;
     char		*cp,
-			msg[MSG_LEN * 2]; 
+			msg[MSG_LEN * 2];
 
-    if ((cp = strchr (str, ':')) == NULL || cp == str) {
-	sprintf(msg, "%s [%s]", str, Players[ind]->name);
+    if ((cp = strchr (str, ':')) == NULL
+	|| cp == str
+	|| strchr("-_~)(/\\}{[]", cp[1])	/* smileys are smileys */
+	) {
+	sprintf(msg, "%s [%s]", str, pl->name);
 	Set_message(msg);
 	return;
     }
     *cp++ = '\0';
     len = strlen (str);
-    sprintf(msg, "%s [%s]", cp, Players[ind]->name);
+    sprintf(msg, "%s [%s]", cp, pl->name);
 
     if (strspn(str, "0123456789") == len) {		/* Team message */
 	team = atoi (str);
@@ -2213,14 +2313,41 @@ static void Handle_talk(int ind, char *str)
 	    }
 	}
 	if (sent) {
-	    if (Players[ind]->team != team)
-		Set_player_message (Players[ind], msg);
+	    if (pl->team != team)
+		Set_player_message (pl, msg);
 	} else {
 	    sprintf(msg, "Message not sent, nobody in team %d!",
 		    team);
-	    Set_player_message(Players[ind], msg);
+	    Set_player_message(pl, msg);
 	}
-    } else {						/* Player message */
+    }
+    else if (strcasecmp(str, "god") == 0) {
+	FILE *fp = fopen(LOGFILE, "a");
+	if (fp) {
+	    time_t		now;
+	    struct tm		*tmp;
+	    static char		month_names[13][4] = {
+				    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+				    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+				    "Bug"
+				};
+
+	    time(&now);
+	    tmp = localtime(&now);
+	    fprintf(fp,
+		    "[%s]{%s@%s(%s)|%s}(%02d %s %02d:%02d:%02d):\n"
+		    "\t%s\n",
+		    pl->name,
+		    pl->realname, connp->host, connp->addr, connp->dpy,
+		    tmp->tm_mday, month_names[tmp->tm_mon],
+		    tmp->tm_hour, tmp->tm_min, tmp->tm_sec,
+		    cp);
+	    fclose(fp);
+	    sprintf(msg + strlen(msg), ":[%s]", "GOD");
+	    Set_player_message(pl, msg);
+	}
+    }
+    else {						/* Player message */
 	for (sent = -1, i = 0; i < NumPlayers; i++) {
 	    if (strncasecmp(Players[i]->name, str, len) == 0
 		|| strncasecmp(Players[i]->realname, str, len) == 0)
@@ -2230,18 +2357,18 @@ static void Handle_talk(int ind, char *str)
 	case -2:
 	    sprintf(msg, "Message not sent, %s matches more than one player!",
 		    str);
-	    Set_player_message(Players[ind], msg);
+	    Set_player_message(pl, msg);
 	    break;
 	case -1:
 	    sprintf(msg, "Message not sent, %s does not match any player!",
 		    str);
-	    Set_player_message(Players[ind], msg);
+	    Set_player_message(pl, msg);
 	    break;
 	default:
-	    if (sent != ind) {
+	    if (Players[sent] != pl) {
 		sprintf(msg + strlen(msg), ":[%s]", Players[sent]->name);
 		Set_player_message(Players[sent], msg);
-		Set_player_message(Players[ind], msg);
+		Set_player_message(pl, msg);
 	    }
 	    break;
 	}
@@ -2258,19 +2385,19 @@ static int Receive_talk(int ind)
 
     if ((n = Packet_scanf(&connp->r, "%c%ld%s", &ch, &seq, str)) <= 0) {
 	if (n == -1) {
-	    Destroy_connection(ind, "read error", __FILE__, __LINE__);
+	    Destroy_connection(ind, "read error");
 	}
 	return n;
     }
     if (seq > connp->talk_sequence_num) {
 	if ((n = Packet_printf(&connp->c, "%c%ld", PKT_TALK_ACK, seq)) <= 0) {
 	    if (n == -1) {
-		Destroy_connection(ind, "write error", __FILE__, __LINE__);
+		Destroy_connection(ind, "write error");
 	    }
 	    return n;
 	}
 	connp->talk_sequence_num = seq;
-	Handle_talk (GetInd[connp->id], str);
+	Handle_talk (ind, str);
     }
     return 1;
 }
@@ -2285,7 +2412,7 @@ static int Receive_display(int ind)
     if ((n = Packet_scanf(&connp->r, "%c%hd%hd%c%c", &ch, &width, &height,
 			  &debris_colors, &spark_rand)) <= 0) {
 	if (n == -1) {
-	    Destroy_connection(ind, "read error", __FILE__, __LINE__);
+	    Destroy_connection(ind, "read error");
 	}
 	return n;
     }
@@ -2317,21 +2444,21 @@ static int Receive_modifier_bank(int ind)
 {
     connection_t	*connp = &Conn[ind];
     player		*pl;
-    char		bank;
+    unsigned char	bank;
     char		str[MAX_CHARS];
     unsigned char	ch;
     char		*cp;
     modifiers		mods;
     int			n;
 
-    if ((n = Packet_scanf(&connp->r, "%c%c%s", &ch, &bank, &str)) <= 0) {
+    if ((n = Packet_scanf(&connp->r, "%c%c%s", &ch, &bank, str)) <= 0) {
 	if (n == -1) {
-	    Destroy_connection(ind, "read modbank", __FILE__, __LINE__);
+	    Destroy_connection(ind, "read modbank");
 	}
 	return n;
     }
     pl = Players[GetInd[connp->id]];
-    if (bank >= 0 && bank < NUM_MODBANKS) {
+    if (bank < NUM_MODBANKS) {
 	CLEAR_MODS(mods);
 	if (BIT(World.rules->mode, ALLOW_MODIFIERS)) {
 	    for (cp = str; *cp; cp++) {
@@ -2411,16 +2538,24 @@ static int Receive_shape(int ind)
     connection_t	*connp = &Conn[ind];
     int			n;
     char		ch;
-    char		str[MSG_LEN];
+    char		str[2*MSG_LEN];
 
     if ((n = Packet_scanf(&connp->r, "%c%S", &ch, str)) <= 0) {
 	if (n == -1) {
-	    Destroy_connection(ind, "read shape", __FILE__, __LINE__);
+	    Destroy_connection(ind, "read shape");
 	}
 	return n;
     }
-    if (connp->state == CONN_LOGIN) {
-	connp->shape = (*str) ? strdup(str) : NULL;
+    if (connp->version > 0x3200) {
+	if ((n = Packet_scanf(&connp->r, "%S", &str[strlen(str)])) <= 0) {
+	    if (n == -1) {
+		Destroy_connection(ind, "read shape ext");
+	    }
+	    return n;
+	}
+    }
+    if (connp->state == CONN_LOGIN && connp->ship == NULL) {
+	connp->ship = Parse_shape_str(str);
     }
     return 1;
 }
@@ -2437,7 +2572,7 @@ static int Receive_motd(int ind)
 			  "%c%ld%ld",
 			  &ch, &offset, &bytes)) <= 0) {
 	if (n == -1) {
-	    Destroy_connection(ind, "read error", __FILE__, __LINE__);
+	    Destroy_connection(ind, "read error");
 	}
 	return n;
     }
@@ -2464,13 +2599,13 @@ static int Send_motd(int ind)
     if (off < 0) {
 	errno = 0;
 	error("Send_motd bad offset %ld", off);
-	Destroy_connection(ind, "motd offset", __FILE__, __LINE__);
+	Destroy_connection(ind, "motd offset");
 	return -1;
     }
     if (connp->c.len >= MAX_RELIABLE_DATA_PACKET_SIZE) {
 	return 1;
     }
-    if (motd_fp || (motd_fp = fopen(motd, "r"))) {
+    if (motd_fp || (motd_fp = fopen(SERVERMOTDFILE, "r"))) {
 	if (fseek(motd_fp, 0, SEEK_END) >= 0) {
 	    size = ftell(motd_fp);
 	    if (size < 0) {
@@ -2494,25 +2629,110 @@ static int Send_motd(int ind)
     if (len <= 0) {
 	len = 0;
 	connp->motd_offset = -1;
-	fclose(motd_fp);
-	motd_fp = NULL;
+	if (motd_fp) {
+	    fclose(motd_fp);
+	    motd_fp = NULL;
+	}
     }
     if (Packet_printf(&connp->c,
 		      "%c%ld%hd%ld",
 		      PKT_MOTD, off, len, size) <= 0) {
-	Destroy_connection(ind, "motd header", __FILE__, __LINE__);
+	Destroy_connection(ind, "motd header");
 	return -1;
     }
     if (len > 0) {
 	connp->motd_offset += len;
 	if (Sockbuf_write(&connp->c, buf, len) != len) {
-	    Destroy_connection(ind, "motd data",
-			       __FILE__, __LINE__);
+	    Destroy_connection(ind, "motd data");
 	    return -1;
 	}
     }
 
     /* Return ok */
     return 0;
+}
+
+static int Receive_pointer_move(int ind)
+{
+    connection_t	*connp = &Conn[ind];
+    player		*pl;
+    unsigned char	ch;
+    short		movement;
+    int			n;
+    float		turnspeed, turndir;
+
+    if ((n = Packet_scanf(&connp->r, "%c%hd", &ch, &movement)) <= 0) {
+	if (n == -1) {
+	    Destroy_connection(ind, "read error");
+	}
+	return n;
+    }
+    pl = Players[GetInd[connp->id]];
+    if (BIT(pl->used, OBJ_AUTOPILOT))
+	Autopilot(ind, 0);
+    turnspeed = movement * pl->turnspeed / MAX_PLAYER_TURNSPEED;
+    if (turnspeed < 0) {
+	turndir = -1;
+	turnspeed = -turnspeed;
+    }
+    else {
+	turndir = 1;
+    }
+    LIMIT(turnspeed, MIN_PLAYER_TURNSPEED, MAX_PLAYER_TURNSPEED);
+    pl->turnvel -= turndir * turnspeed;
+
+    return 1;
+}
+
+static int Receive_fps_request(int ind)
+{
+    connection_t	*connp = &Conn[ind];
+    player		*pl;
+    int			n;
+    unsigned char	ch;
+    unsigned char	fps;
+
+    if ((n = Packet_scanf(&connp->r, "%c%c", &ch, &fps)) <= 0) {
+	if (n == -1) {
+	    Destroy_connection(ind, "read error");
+	}
+	return n;
+    }
+    if (connp->id != -1) {
+	pl = Players[GetInd[connp->id]];
+	pl->player_fps = fps;
+	if (fps > FPS) pl->player_fps = FPS;
+	if (fps < (FPS / 2)) pl->player_fps = FPS / 2;
+	if (fps == 0) pl->player_fps = FPS;
+	n = FPS - fps;
+	if (n <= 0) {
+	    pl->player_count = 0;
+	} else {
+	    pl->player_count = FPS / n;
+	}
+    }
+
+    return 1;
+}
+static int Receive_audio_request(int ind)
+{
+    connection_t	*connp = &Conn[ind];
+    player		*pl;
+    int			n;
+    unsigned char	ch;
+    unsigned char	onoff;
+
+    if ((n = Packet_scanf(&connp->r, "%c%c", &ch, &onoff)) <= 0) {
+	if (n == -1) {
+	    Destroy_connection(ind, "read error");
+	}
+	return n;
+    }
+    if (connp->id != -1) {
+	pl = Players[GetInd[connp->id]];
+	sound_player_onoff(pl, onoff);
+    }
+
+    return 1;
 }
 

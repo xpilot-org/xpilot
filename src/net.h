@@ -1,6 +1,6 @@
-/* $Id: net.h,v 3.14 1994/03/06 20:39:07 bert Exp $
+/* $Id: net.h,v 3.20 1995/01/11 19:36:42 bert Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-95 by
  *
  *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
  *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
@@ -24,14 +24,12 @@
 #ifndef	NET_H
 #define	NET_H
 
-#include "socklib.h"
-#include "const.h"
 
 #define MIN_SOCKBUF_SIZE	1024
 #define MAX_SOCKBUF_SIZE	(50*1024)
 
 #define SERVER_RECV_SIZE	MIN_SOCKBUF_SIZE
-#if defined(LINUX) || defined(__linux__)
+#if defined(LINUX0)
 /* bwahg, linux tcp/ip still has silly limitations in 0.99.15 */
 #define SERVER_SEND_SIZE	(3*512 + 3*128)
 #else
@@ -62,21 +60,16 @@
 #define MAX_SOCKBUF_RETRIES	2
 
 /*
- * Currently biggest packet size.
- */
-#define	MAX_PACKET_SIZE		(1 + MSG_LEN)
-
-/*
  * A buffer to reduce the number of system calls made and to reduce
  * the number of network packets.
  */
 typedef struct {
     int		sock;		/* socket filedescriptor */
-    char	*buf;		/* i/o buffer */
+    char	*buf;		/* i/o data buffer */
     int		size;		/* size of buffer */
-    int		len;		/* amount of data in buffer */
-    char	*ptr;		/* current position in buffer */
-    int		state;		/* read/write/locked/error */
+    int		len;		/* amount of data in buffer (writing/reading) */
+    char	*ptr;		/* current position in buffer (reading) */
+    int		state;		/* read/write/locked/error status flags */
 } sockbuf_t;
 
 int Sockbuf_init(sockbuf_t *sbuf, int sock, int size, int state);

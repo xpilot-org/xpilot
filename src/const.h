@@ -1,6 +1,6 @@
-/* $Id: const.h,v 3.42 1994/04/07 16:29:16 bert Exp $
+/* $Id: const.h,v 3.56 1995/01/15 16:58:25 bert Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-95 by
  *
  *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
  *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
@@ -32,20 +32,32 @@
  * MAXFLOAT and INT_MAX instead.
  */
 #ifndef	FLT_MAX
-#   if defined(__sgi)
-#       include <float.h>	/* FLT_MAX for SGI Personal Iris */
+#   if defined(__sgi) || defined(__FreeBSD__)
+#       include <float.h>	/* FLT_MAX for SGI Personal Iris or FreeBSD */
 #   else
 #	if defined(__sun__)
 #           include <values.h>	/* MAXFLOAT for suns */
 #	endif
 #	ifdef VMS
 #	    include <float.h>
-#	else
+#	endif
+#   endif
+#   if !defined(FLT_MAX)
+#	if defined(MAXFLOAT)
 #	    define FLT_MAX	MAXFLOAT
+#	else
+#	    define FLT_MAX	1e30f	/* should suffice :-) */
 #	endif
 #   endif
 #endif
 #ifndef	RAND_MAX
+    /*
+     * Ough!  If this is possible then we shouldn't be using RAND_MAX!
+     * Older systems which don't have RAND_MAX likely should have it
+     * to be defined as 32767, not as INT_MAX!
+     * We better get our own pseudo-random library to overcome this mess
+     * and get a uniform solution for everything.
+     */
 #   define  RAND_MAX	INT_MAX
 #endif
 
@@ -53,7 +65,7 @@
 #ifndef	M_PI
 #   define PI		3.14159265358979323846
 #else
-#   define	PI		M_PI
+#   define PI		M_PI
 #endif
 
 /* Not everyone has LINE_MAX either, *sigh* */
@@ -61,16 +73,32 @@
 #   define LINE_MAX 2048
 #endif
 
-#define RES			128
+#define RES		128
 
-#define BLOCK_SZ		35
+#define BLOCK_SZ	35
 
 #define TABLE_SIZE	RES
-#define tsin(x)		(tbl_sin[MOD2(x, TABLE_SIZE)])
-#define tcos(x)		(tbl_sin[MOD2((x)+TABLE_SIZE/4, TABLE_SIZE)])
+
+#if 0
+  /* The way it was: one table, and always range checking. */
+# define tsin(x)	(tbl_sin[MOD2(x, TABLE_SIZE)])
+# define tcos(x)	(tbl_sin[MOD2((x)+TABLE_SIZE/4, TABLE_SIZE)])
+#else
+# if 0
+   /* Range checking: find out where the table size is exceeded. */
+#  define CHK2(x, m)	((MOD2(x, m) != x) ? (printf("MOD %s:%d:%s\n", __FILE__, __LINE__, #x), MOD2(x, m)) : (x))
+# else
+   /* No range checking. */
+#  define CHK2(x, m)	(x)
+# endif
+  /* New table lookup with optional range checking and no extra calculations. */
+# define tsin(x)	(tbl_sin[CHK2(x, TABLE_SIZE)])
+# define tcos(x)	(tbl_cos[CHK2(x, TABLE_SIZE)])
+#endif
 
 #define NELEM(a)	((int)(sizeof(a) / sizeof((a)[0])))
 
+#undef ABS
 #define ABS(x)			( (x)<0 ? -(x) : (x) )
 #ifndef VMS
 #ifndef MAX
@@ -110,6 +138,10 @@
 #  define MOD2(x, m)		( (x) & ((m) - 1) )
 #endif	/* MOD2 */
 
+/* Do NOT change these! */
+#define MAX_CHECKS		26
+#define MAX_TEAMS		10
+
 #define PSEUDO_TEAM(i,j)\
 	(Players[(i)]->pseudo_team == Players[(j)]->pseudo_team)
 
@@ -136,13 +168,10 @@
 #define EXPIRED_MINE_ID		4096   /* assume no player has this id */
 #define MAX_PSEUDO_PLAYERS      16
 
-#define PLAYER_ITEM_RATE        5
-
 #define MAX_MSGS		8
 #define MAX_SCROLL_LEN		4096
 #define MAX_CHARS		80
 #define MSG_LEN			256
-#define MAX_SHAPE_LEN		MSG_LEN
 
 #define FONT_LEN		256
 
@@ -168,7 +197,6 @@
 #define MIN_PLAYER_FUEL		(350<<FUEL_SCALE_BITS)
 #define REFUEL_RATE		(5<<FUEL_SCALE_BITS)
 #define ENERGY_PACK_FUEL        ((500+(rand()&511))<<FUEL_SCALE_BITS)
-#define RACE_PLAYER_FUEL	(500<<FUEL_SCALE_BITS)
 #define DEFAULT_PLAYER_FUEL	(1000<<FUEL_SCALE_BITS)
 #define FUEL_NOTIFY             (16*FPS)
 
@@ -221,6 +249,7 @@
 	((BIT((o)->mods.nuclear, NUCLEAR) && BIT((o)->mods.warhead, CLUSTER)) \
 	 ? nukeClusterDamage : 1.0f)
 
+#define MINE_RADIUS		8
 #define MINE_RANGE              (VISIBILITY_DISTANCE*0.1)
 #define MINE_SENSE_BASE_RANGE   (MINE_RANGE*1.3)
 #define MINE_SENSE_RANGE_FACTOR (MINE_RANGE*0.3)
@@ -244,8 +273,6 @@
 #define NUKE_SPEED_TIME		(2*FPS)
 #define NUKE_ACC 		(5*TORPEDO_ACC)
 #define NUKE_RANGE		(MINE_RANGE*1.5)
-#define NUKE_MIN_SMART		(nukeMinSmarts)
-#define NUKE_MIN_MINE		(nukeMinMines)
 #define NUKE_MASS_MULT		1
 #define NUKE_MINE_EXPL_MULT	3
 #define NUKE_SMART_EXPL_MULT	4
@@ -261,8 +288,6 @@
 #define HEAT_WIDE_TIMEOUT       (8*FPS)
 #define HEAT_WIDE_ERROR         16
 
-#define MAX_MISSILES_PER_PACK	4
-
 #define CLUSTER_MASS_SHOTS(mass) ((mass) * 0.9 / ShotsMass)
 #define CLUSTER_MASS_DRAIN(mass) (CLUSTER_MASS_SHOTS(mass)*ED_SHOT)
 
@@ -273,31 +298,29 @@
 #define HEAT_SHOT_LEN		15
 #define TORPEDO_LEN		18
 
-#define MINE_RADIUS		8
-
 #define MAX_LASERS		5
 #define PULSE_SPEED		90
 #define PULSE_SAMPLE_DISTANCE	5
 #define PULSE_LENGTH		(PULSE_SPEED - PULSE_SAMPLE_DISTANCE)
 #define PULSE_MAX_LIFE		6
-#define PULSE_LIFE(lasers)	(PULSE_MAX_LIFE - (MAX_LASERS - (lasers)) / 2)
+#define PULSE_LIFE(lasers)	(PULSE_MAX_LIFE - (MAX_LASERS+1 - (lasers)) / 4)
 
 #define MAX_TRACTORS		4
 
-#define TRACTOR_MAX_RANGE(pl)  (200 + (pl)->tractor_beams * 50)
-#define TRACTOR_MAX_FORCE(pl)  (-40 + (pl)->tractor_beams * -20)
+#define TRACTOR_MAX_RANGE(pl)  (200 + (pl)->item[ITEM_TRACTOR_BEAM] * 50)
+#define TRACTOR_MAX_FORCE(pl)  (-40 + (pl)->item[ITEM_TRACTOR_BEAM] * -20)
 #define TRACTOR_PERCENT(pl, maxdist) \
 	(1.0-(0.5*(pl)->lock.distance/(maxdist)))
 #define TRACTOR_COST(percent) (-1.5 * FUEL_SCALE_FACT * (percent))
 #define TRACTOR_FORCE(pl, percent, maxforce) \
 	((percent) * (maxforce) * ((pl)->tractor_pressor ? -1 : 1))
 
-#define WALL_RETURN_TIME        32
 #define WARN_TIME               2
 
 #define BALL_STRING_LENGTH      120
 
 #define TEAM_NOT_SET		0xffff
+#define TEAM_NOT_SET_STR	"4095"
 
 #define DEBRIS_MASS             4.5
 #define DEBRIS_SPEED(intensity) ((rand()%(1+(intensity>>2)))|20)
@@ -312,8 +335,6 @@
 
 #define WORM_BRAKE_FACTOR	1
 #define WORMCOUNT		64
-
-#define ROB_LOOK_AH		2
 
 #ifdef __GNUC__
 #define	INLINE	inline

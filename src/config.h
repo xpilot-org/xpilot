@@ -1,6 +1,6 @@
-/* $Id: config.h,v 3.15 1994/02/07 13:19:30 bjoerns Exp $
+/* $Id: config.h,v 3.19 1995/03/04 19:09:02 bert Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-95 by
  *
  *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
  *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
@@ -25,11 +25,13 @@
 #define CONFIG_H
 
 #ifdef MOD2
-#  error MOD2 already defined - config.h should be included before const.h
+#error "MOD2 already defined - config.h should be included before const.h"
 #endif
 
 /*
  * Configure these, that's what they're here for.
+ * Explanation about all these compile time configuration options
+ * is in the Makefile.std and in the Imakefile.
  */
 #ifndef LOCALGURU
 #    define LOCALGURU		"xpilot@cs.uit.no"
@@ -65,6 +67,13 @@
 #    define MAPDIR		LIBPREFIX ".maps]"
 #else
 #    define MAPDIR		LIBDIR "maps/"
+#endif
+#endif
+#ifndef TEXTUREDIR
+#ifdef VMS
+#    define TEXTUREDIR		LIBPREFIX ".textures]"
+#else
+#    define TEXTUREDIR		LIBDIR "textures/"
 #endif
 #endif
 #ifndef SOUNDFILE

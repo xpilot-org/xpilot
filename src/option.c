@@ -1,6 +1,6 @@
-/* $Id: option.c,v 3.18 1994/02/07 13:20:15 bjoerns Exp $
+/* $Id: option.c,v 3.25 1995/02/05 13:41:09 bert Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-95 by
  *
  *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
  *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
@@ -31,14 +31,20 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
+
 #define SERVER
+#include "version.h"
+#include "config.h"
+#include "const.h"
 #include "global.h"
-#include "robot.h"
+#include "proto.h"
 #include "map.h"
 #include "defaults.h"
 
+char option_version[] = VERSION;
+
 #ifndef PATH_MAX
-#define PATH_MAX	1024
+#define PATH_MAX	1023
 #endif
 
 #define	NHASH	29
@@ -200,7 +206,7 @@ static char *getMultilineValue(char *delimiter, FILE *ifile)
     int         ich;
 
     bol = s;
-    while (1) {
+    for (;;) {
 	ich = getc(ifile);
 	if (ich == EOF) {
 	    s = (char *)realloc(s, i + 1);
@@ -247,15 +253,15 @@ static char *getMultilineValue(char *delimiter, FILE *ifile)
  */
 #define EXPAND					\
     if (i == slen) {				\
-        s = (char *)realloc(s, slen *= 2);	\
+	s = (char *)realloc(s, slen *= 2);	\
     }
 static void parseLine(FILE *ifile)
 {
     int         ich;
     char       *value,
-               *head,
-               *name,
-               *s = (char *)malloc(128);
+	       *head,
+	       *name,
+	       *s = (char *)malloc(128);
     int         slen = 128;
     int         i = 0;
     int         override = 0;
@@ -357,7 +363,7 @@ static void parseLine(FILE *ifile)
     while (*value && isascii(*value) && isspace(*value))
 	++value;
     if (!*value) {
-	error("%s line %s: no value specified.\n",
+	error("%s line %d: no value specified.\n",
 	      FileName, LineNumber);
 	free(name);
 	free(head);
@@ -444,7 +450,7 @@ static int parseOldMapFile(FILE *ifile)
 #if defined(COMPRESSED_MAPS)
 static FILE *openCompressedDefaultsFile(void)
 {
-    char	buf[PATH_MAX + sizeof(ZCAT_FORMAT)];
+    char	buf[PATH_MAX + sizeof(ZCAT_FORMAT) + 1];
 
     if (access(FileName, 4) == 0) {
 	sprintf(buf, ZCAT_FORMAT, FileName);
@@ -461,7 +467,7 @@ static FILE *openDefaultsFile(char *filename)
     bool	hasmap = false;
     FILE	*ifile;
 
-    if ((FileName = (char *)malloc(PATH_MAX)) == NULL) {
+    if ((FileName = (char *)malloc(PATH_MAX + 1)) == NULL) {
 	return NULL;
     }
     strcpy(FileName, filename);
@@ -576,11 +582,11 @@ void parseOptions(void)
 	    FPS);
 	End_game();
     }
-    
+
     for (i = 0; i < NHASH; i++)
 	for (tmp = hashArray[i]; tmp; tmp = tmp->next) {
 	    /* Does it have a default?   (If so, get a pointer to it) */
-	    if (desc = (optionDesc *)tmp->def) {
+	    if ((desc = (optionDesc *)tmp->def) != NULL) {
 		if (desc->variable) {
 		    switch (desc->type) {
 
@@ -589,7 +595,7 @@ void parseOptions(void)
 
 		    case valInt:
 			{
-			    int        *ptr = desc->variable;
+			    int        *ptr = (int *)desc->variable;
 
 			    *ptr = atoi(tmp->value);
 			    break;
@@ -597,7 +603,7 @@ void parseOptions(void)
 
 		    case valReal:
 			{
-			    float     *ptr = desc->variable;
+			    float     *ptr = (float *)desc->variable;
 
 			    *ptr = atof(tmp->value);
 			    break;
@@ -675,7 +681,5 @@ void parseOptions(void)
 	}
     }
 }
-
-
 
 

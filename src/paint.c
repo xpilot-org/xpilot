@@ -1,6 +1,6 @@
-/* $Id: paint.c,v 3.87 1994/04/13 18:34:37 bert Exp $
+/* $Id: paint.c,v 3.131 1995/03/05 19:55:34 bert Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-95 by
  *
  *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
  *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
@@ -21,10 +21,6 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-#include <X11/Xproto.h>
-#include <X11/Xlib.h>
-#include <X11/Xos.h>
-
 #ifdef VMS
 #include <unixio.h>
 #include <unixlib.h>
@@ -32,43 +28,51 @@
 #include <unistd.h>
 #endif
 #include <stdlib.h>
+#include <string.h>
 #include <stdio.h>
 #include <ctype.h>
 #include <math.h>
 #include <time.h>
+#include <limits.h>
+
+#include <X11/Xlib.h>
+#include <X11/Xos.h>
 
 #include "version.h"
-#include "client.h"
+#include "config.h"
 #include "const.h"
 #include "error.h"
-#include "draw.h"
-#include "item.h"
 #include "paint.h"
 #include "xinit.h"
 #include "setup.h"
 #include "rules.h"
 #include "bit.h"
+#include "keys.h"
 #include "net.h"
 #include "netclient.h"
+#include "dbuff.h"
+#include "record.h"
+#include "texture.h"
+
+char paint_version[] = VERSION;
 
 #ifndef ERASE
 #define ERASE		0
 #endif
 
 #define ERASE_INITIALIZED	(1 << 0)
-#define ERASE_DAMAGED		(1 << 1)
 
 #define MAX_LINE_WIDTH	4	/* widest line drawn */
 
 #define X(co)  ((int) ((co) - world.x))
-#define Y(co)  ((int) (view_height - (co) + world.y))
+#define Y(co)  ((int) (world.y + view_height - (co)))
 
 extern float  		tbl_sin[];
+extern float  		tbl_cos[];
 extern setup_t		*Setup;
 extern int		RadarHeight;
 extern score_object_t	score_objects[MAX_SCORE_OBJECTS];
 extern int 		score_object;
-extern int		hudColor;
 
 
 /*
@@ -80,7 +84,6 @@ XFontStruct* scoreListFont;
 XFontStruct* buttonFont;
 XFontStruct* textFont;
 XFontStruct* talkFont;
-XFontStruct* keyListFont;
 XFontStruct* motdFont;
 char	gameFontName[FONT_LEN];	/* The fonts used in the game */
 char	messageFontName[FONT_LEN];
@@ -88,10 +91,10 @@ char	scoreListFontName[FONT_LEN];
 char	buttonFontName[FONT_LEN];
 char	textFontName[FONT_LEN];
 char	talkFontName[FONT_LEN];
-char	keyListFontName[FONT_LEN];
 char	motdFontName[FONT_LEN];
 
 Display	*dpy;			/* Display of player (pointer) */
+Display	*kdpy;			/* Keyboard display */
 short	about_page;		/* Which page is the player on? */
 u_short	team;			/* What team is the player on? */
 
@@ -102,11 +105,11 @@ GC	buttonGC;		/* GC for the buttons */
 GC	scoreListGC;		/* GC for the player list */
 GC	textGC;			/* GC for the info text */
 GC	talkGC;			/* GC for the message window */
-GC	keyListGC;		/* GC for the keys text */
 GC	motdGC;			/* GC for the motd text */
 
 Window	top;			/* Top-level window (topshell) */
 Window	draw;			/* Main play window */
+Window	keyboard;		/* Keyboard window */
 Pixmap	p_draw;			/* Saved pixmap for the drawing */
 					/* area (monochromes use this) */
 Window	radar;			/* Radar window */
@@ -115,7 +118,6 @@ Pixmap	p_radar, s_radar;	/* Pixmaps for the radar (implements */
 				/* the planes hack on the radar for */
 				/* monochromes) */
 long	dpl_1[2], dpl_2[2];	/* Used by radar hack */
-Window	keys_w;			/* Help window */
 Window	about_w;		/* About window */
 Window	about_close_b;		/* About window's close button */
 Window	about_next_b;		/* About window's next button */
@@ -125,8 +127,12 @@ Window	talk_w;			/* Talk window */
 XColor	colors[MAX_COLORS];	/* Colors */
 Colormap	colormap;	/* Private colormap */
 int	maxColors;		/* Max. number of colors to use */
+int	hudColor;		/* Color index for HUD drawing */
+int	hudLockColor;		/* Color index for lock on HUD drawing */
+int	wallColor;		/* Color index for wall drawing */
+int	targetRadarColor;	/* Color index for targets on radar. */
 bool	gotFocus;
-bool	radar_exposed;
+int	radar_exposures;
 bool	players_exposed;
 short	view_width, view_height;	/* Visible area according to server */
 u_byte	debris_colors;		/* Number of debris intensities from server */
@@ -136,18 +142,19 @@ bool	markingLights;
 int	titleFlip;		/* Do special title bar flipping? */
 int	shieldDrawMode = -1;	/* Either LineOnOffDash or LineSolid */
 char	modBankStr[NUM_MODBANKS][MAX_CHARS];	/* modifier banks */
+char	*texturePath;		/* Path list of texture directories */
+char	*wallTextureFile;	/* Filename of wall texture */
+
 int	(*radarPlayerRectFN)	/* Function to draw player on radar */
 	(Display *disp, Drawable d, GC gc,
 	 int x, int y, unsigned width, unsigned height);
-
-dbuff_state_t   *dbuf_state;	/* Holds current dbuff state */
 
 int		maxKeyDefs;
 keydefs_t	*keyDefs;
 
 other_t	*self;			/* player info */
 
-message_t		*Msg[MAX_MSGS];
+message_t		*TalkMsg[MAX_MSGS], *GameMsg[MAX_MSGS];
 
 
 static void Paint_clock(int redraw);
@@ -184,7 +191,7 @@ typedef struct {
 
 typedef struct {
     short		x, y, id, dir;
-    u_byte		shield, cloak;
+    u_byte		shield, cloak, eshield;
 } ship_t;
 
 typedef struct {
@@ -194,10 +201,6 @@ typedef struct {
 typedef struct {
     short		x, y, type;
 } itemtype_t;
-
-typedef struct {
-    short		x, y, color;
-} shot_t;
 
 typedef struct {
     short		x, y, size;
@@ -266,10 +269,6 @@ static mine_t		*mine_ptr;
 static int		 num_mine, max_mine;
 static itemtype_t	*itemtype_ptr;
 static int		 num_itemtype, max_itemtype;
-static shot_t		*shot_ptr;
-static int		 num_shot, max_shot;
-static shot_t		*teamshot_ptr;
-static int		 num_teamshot, max_teamshot;
 static ecm_t		*ecm_ptr;
 static int		 num_ecm, max_ecm;
 static trans_t 		*trans_ptr;
@@ -291,26 +290,46 @@ static debris_t		*fastshot_ptr[DEBRIS_TYPES * 2];
 static int		 num_fastshot[DEBRIS_TYPES * 2],
 			 max_fastshot[DEBRIS_TYPES * 2];
 
-#define HANDLE(P,N,M,T)							\
+/*
+ * Macro to add one new element of a given type to a dynamic array.
+ * T is the type of the element.
+ * P is the pointer to the array memory.
+ * N is the current number of elements in the array.
+ * M is the current size of the array.
+ * V is the new element to add.
+ * The goal is to keep the number of malloc/realloc calls low
+ * while not wasting too much memory because of over-allocation.
+ */
+#define HANDLE(T,P,N,M,V)							\
     if (N >= M && ((M <= 0)						\
-	? (P = (void *) malloc((M = 1) * sizeof(*P)))			\
-	: (P = (void *) realloc(P, (M += M) * sizeof(*P)))) == NULL) {	\
+	? (P = (T *) malloc((M = 1) * sizeof(*P)))			\
+	: (P = (T *) realloc(P, (M += M) * sizeof(*P)))) == NULL) {	\
 	error("No memory");						\
 	N = M = 0;							\
 	return -1;							\
     } else								\
-    	(P[N++] = T)
+	(P[N++] = V)
 
 #ifndef PAINT_FREE
 # define PAINT_FREE	1
 #endif
 #if PAINT_FREE
-# define RELEASE(P, N, M)	(free(P), (M) = 0, (N) = 0)
+# define RELEASE(P, N, M)	if (!(N)) ; else (free(P), (M) = 0, (N) = 0)
 #else
 # define RELEASE(P, N, M)	((N) = 0)
 #endif
 
 #if ERASE
+/*
+ * Macro to make room in a given dynamic array for new elements.
+ * P is the pointer to the array memory.
+ * N is the current number of elements in the array.
+ * M is the current size of the array.
+ * T is the type of the elements.
+ * E is the number of new elements to store in the array.
+ * The goal is to keep the number of malloc/realloc calls low
+ * while not wasting too much memory because of over-allocation.
+ */
 #define EXPAND(P,N,M,T,E)						\
     if ((N) + (E) > (M)) {						\
 	if ((M) <= 0) {							\
@@ -344,14 +363,6 @@ static long		loops = 0,
 static XPoint		points[255];
 static XGCValues	gcv;
 
-static XPoint		diamond[] = {
-    { 0, -DSIZE },
-    { DSIZE, -DSIZE },
-    { -DSIZE, -DSIZE },
-    { -DSIZE, DSIZE },
-    { DSIZE, DSIZE }
-};
-
 static XRectangle	*rect_ptr[MAX_COLORS];
 static int		num_rect[MAX_COLORS], max_rect[MAX_COLORS];
 static XArc		*arc_ptr[MAX_COLORS];
@@ -359,7 +370,7 @@ static int		num_arc[MAX_COLORS], max_arc[MAX_COLORS];
 static XSegment		*seg_ptr[MAX_COLORS];
 static int		num_seg[MAX_COLORS], max_seg[MAX_COLORS];
 
-static Pixel		current_foreground;
+static unsigned long	current_foreground;
 
 #define RESET_FG()	(current_foreground = -1)
 #define SET_FG(PIXEL)				\
@@ -369,7 +380,7 @@ static Pixel		current_foreground;
 #define FIND_NAME_WIDTH(other)						\
     if ((other)->name_width == 0) {					\
 	(other)->name_len = strlen((other)->name);			\
-	(other)->name_width = XTextWidth(gameFont, (other)->name,	\
+	(other)->name_width = 2 + XTextWidth(gameFont, (other)->name,	\
 					 (other)->name_len);		\
     }
 
@@ -377,6 +388,11 @@ static Pixel		current_foreground;
 static void Erase_start(void)
 {
     int			i;
+
+    if (damaged > 0) {
+	error("BUG: Erase_start while damaged");
+	return;
+    }
 
     if (erase[0].flags == 0) {
 	printf("ERASE is On!\n");
@@ -399,22 +415,18 @@ static void Erase_end(void)
     int			i,
 			linewidth = false;
 
+    if (damaged > 0) {
+	error("BUG: Erase_end while damaged");
+	return;
+    }
+
     if (erp == &erase[0]) {
 	erp = &erase[1];
     } else {
 	erp = &erase[0];
     }
 
-    if (damaged > 0) {
-	return;
-    }
-
     SET_FG(colors[BLACK].pixel);
-    if (BIT(erp->flags, ERASE_DAMAGED)) {
-	XFillRectangle(dpy, draw, gc, 0, 0, draw_width, draw_height);
-	CLR_BIT(erp->flags, ERASE_DAMAGED);
-	return;
-    }
 
     if (erp->num_rect != 0) {
 	XFillRectangles(dpy, p_draw, gc, erp->rect_ptr, erp->num_rect);
@@ -426,11 +438,9 @@ static void Erase_end(void)
     }
     for (i = 0; i <= MAX_LINE_WIDTH; i++) {
 	if (erp->num_seg[i] != 0) {
-	    if (i != 0) {
-		XSetLineAttributes(dpy, gc, i,
-				   LineSolid, CapButt, JoinMiter);
-		linewidth = true;
-	    }
+	    XSetLineAttributes(dpy, gc, i,
+			       LineSolid, CapProjecting, JoinMiter);
+	    linewidth = true;
 	    XDrawSegments(dpy, p_draw, gc, erp->seg_ptr[i], erp->num_seg[i]);
 	    UNEXPAND(erp->seg_ptr[i], erp->num_seg[i], erp->max_seg[i]);
 	}
@@ -580,7 +590,7 @@ static void Rectangle_end(void)
     for (i = 0; i < maxColors; i++) {
 	if (num_rect[i] > 0) {
 	    SET_FG(colors[i].pixel);
-	    XFillRectangles(dpy, p_draw, gc, rect_ptr[i], num_rect[i]);
+	    rd.fillRectangles(dpy, p_draw, gc, rect_ptr[i], num_rect[i]);
 	    Erase_rectangles(rect_ptr[i], num_rect[i]);
 	    RELEASE(rect_ptr[i], num_rect[i], max_rect[i]);
 	}
@@ -595,7 +605,7 @@ static int Rectangle_add(int color, int x, int y, int width, int height)
     t.y = y;
     t.width = width;
     t.height = height;
-    HANDLE(rect_ptr[color], num_rect[color], max_rect[color], t);
+    HANDLE(XRectangle, rect_ptr[color], num_rect[color], max_rect[color], t);
     return 0;
 }
 
@@ -615,7 +625,7 @@ static void Arc_end(void)
     for (i = 0; i < maxColors; i++) {
 	if (num_arc[i] > 0) {
 	    SET_FG(colors[i].pixel);
-	    XDrawArcs(dpy, p_draw, gc,
+	    rd.drawArcs(dpy, p_draw, gc,
 		arc_ptr[i], num_arc[i]);
 	    Erase_arcs(arc_ptr[i], num_arc[i]);
 	    RELEASE(arc_ptr[i], num_arc[i], max_arc[i]);
@@ -636,7 +646,7 @@ static int Arc_add(int color,
     t.height = height;
     t.angle1 = angle1;
     t.angle2 = angle2;
-    HANDLE(arc_ptr[color], num_arc[color], max_arc[color], t);
+    HANDLE(XArc, arc_ptr[color], num_arc[color], max_arc[color], t);
     return 0;
 }
 
@@ -656,7 +666,7 @@ static void Segment_end(void)
     for (i = 0; i < maxColors; i++) {
 	if (num_seg[i] > 0) {
 	    SET_FG(colors[i].pixel);
-	    XDrawSegments(dpy, p_draw, gc,
+	    rd.drawSegments(dpy, p_draw, gc,
 		seg_ptr[i], num_seg[i]);
 	    Erase_segments(seg_ptr[i], num_seg[i]);
 	    RELEASE(seg_ptr[i], num_seg[i], max_seg[i]);
@@ -672,7 +682,7 @@ static int Segment_add(int color, int x1, int y1, int x2, int y2)
     t.y1 = y1;
     t.x2 = x2;
     t.y2 = y2;
-    HANDLE(seg_ptr[color], num_seg[color], max_seg[color], t);
+    HANDLE(XSegment, seg_ptr[color], num_seg[color], max_seg[color], t);
     return 0;
 }
 
@@ -681,7 +691,7 @@ static char *scroll(char *string, int start, int len)
 {
     static char str[MAX_SCROLL_LEN];
     int i;
-    
+
     for (i=0; string[i+start] && i<length; i++)
 	str[i] = string[i+start];
     str[length] = '\0';
@@ -690,82 +700,75 @@ static char *scroll(char *string, int start, int len)
 }
 #endif
 
+/*
+ * Draw a meter of some kind on screen.
+ * When the x-offset is specified as a negative value then
+ * the meter is drawn relative to the right side of the screen,
+ * otherwise from the normal left side.
+ */
+static void Paint_meter(int xoff, int y, char *title, int val, int max)
+{
 #define METER_WIDTH		200
 #define METER_HEIGHT		8
 
-static void Paint_meter(int x, int y, char *title, int val, int max)
-{
     const int	mw1_4 = METER_WIDTH/4,
-    		mw2_4 = METER_WIDTH/2,
+		mw2_4 = METER_WIDTH/2,
 		mw3_4 = 3*METER_WIDTH/4,
 		mw4_4 = METER_WIDTH,
-    		BORDER = 5;
+		BORDER = 5;
+    int		x, xstr;
+
+    if (xoff >= 0) {
+	x = xoff;
+	xstr = x + METER_WIDTH + BORDER;
+    } else {
+	x = view_width - (METER_WIDTH - xoff);
+	xstr = x - (BORDER + XTextWidth(gameFont, title, strlen(title)));
+    }
 
     Rectangle_add(RED,
 		  x+2, y+2,
-		  (int)(((METER_WIDTH-3)*val)/max), METER_HEIGHT-3);
+		  (int)(((METER_WIDTH-3)*val)/(max?max:1)), METER_HEIGHT-3);
     SET_FG(colors[WHITE].pixel);
-    XDrawRectangle(dpy, p_draw, gc,
+    rd.drawRectangle(dpy, p_draw, gc,
 		   x, y, METER_WIDTH, METER_HEIGHT);
     Erase_4point(x, y, METER_WIDTH, METER_HEIGHT);
 
     /* Paint scale levels(?) */
-    Segment_add(WHITE, x, y-4,		x,	y+METER_HEIGHT+4);
+    Segment_add(WHITE, x,       y-4,	x,       y+METER_HEIGHT+4);
     Segment_add(WHITE, x+mw4_4, y-4,	x+mw4_4, y+METER_HEIGHT+4);
     Segment_add(WHITE, x+mw2_4, y-3,	x+mw2_4, y+METER_HEIGHT+3);
     Segment_add(WHITE, x+mw1_4, y-1,	x+mw1_4, y+METER_HEIGHT+1);
     Segment_add(WHITE, x+mw3_4, y-1,	x+mw3_4, y+METER_HEIGHT+1);
-    XDrawString(dpy, p_draw, gc,
-		x+METER_WIDTH+BORDER, y+(gameFont->ascent+METER_HEIGHT)/2,
-		title, strlen(title));
-    Erase_rectangle(x+METER_WIDTH+BORDER - 1,
+
+    rd.drawString(dpy, p_draw, gc,
+		  xstr, y+(gameFont->ascent+METER_HEIGHT)/2,
+		  title, strlen(title));
+    Erase_rectangle(xstr,
 		    y+(gameFont->ascent+METER_HEIGHT)/2 - gameFont->ascent,
 		    XTextWidth(gameFont, title, strlen(title)) + 2,
 		    gameFont->ascent + gameFont->descent);
 }
 
-static int wrap(int *x, int *y)
+static int wrap(int *xp, int *yp)
 {
-    int x1, y1;
+    int			x = *xp, y = *yp;
 
-    if (*x >= world.x
-	&& *x <= world.x + view_width
-	&& *y >= world.y
-	&& *y <= world.y + view_height) {
-	return 1;
+    if (x < world.x || x > world.x + view_width) {
+	if (x < realWorld.x || x > realWorld.x + view_width) {
+	    return 0;
+	}
+	*xp += world.x - realWorld.x;
     }
-    if (BIT(Setup->mode, WRAP_PLAY) && wrappedWorld) {
-	if ((wrappedWorld & 1) && *x > view_width) {
-	    x1 = *x - Setup->width;
-	} else {
-	    x1 = *x;
+    if (y < world.y || y > world.y + view_height) {
+	if (y < realWorld.y || y > realWorld.y + view_height) {
+	    return 0;
 	}
-	if ((wrappedWorld & 2) && *y > view_height) {
-	    y1 = *y - Setup->height;
-	} else {
-	    y1 = *y;
-	}
-	if (x1 >= realWorld.x
-	    && x1 <= realWorld.x + view_width
-	    && y1 >= realWorld.y
-	    && y1 <= realWorld.y + view_height) {
-	    
-	    if ((wrappedWorld & 1) && *x == x1) {
-		*x = x1 + Setup->width;
-	    }
-	    if ((wrappedWorld & 2) && *y == y1) {
-		*y = y1 + Setup->height;
-	    }
-	    return 1;
-	}
+	*yp += world.y - realWorld.y;
     }
-#if 0
-    errno = 0;
-    error("Object (%d, %d) not in view (%d, %d) (%x)",
-	  *x, *y, pos.x, pos.y, wrappedWorld);
-#endif
-    return 0;
+    return 1;
 }
+
 
 void Game_over_action(u_byte stat)
 {
@@ -786,22 +789,23 @@ void Game_over_action(u_byte stat)
     old_stat = stat;
 }
 
-static void Paint_item_symbol(u_byte type, Drawable d, GC gc, int x, int y)
+static void Paint_item_symbol(u_byte type, Drawable d, GC mygc, int x, int y)
 {
     gcv.stipple = itemBitmaps[type];
     gcv.fill_style = FillStippled;
     gcv.ts_x_origin = x;
     gcv.ts_y_origin = y;
-    XChangeGC(dpy, gc,
+    XChangeGC(dpy, mygc,
 	      GCStipple|GCFillStyle|GCTileStipXOrigin|GCTileStipYOrigin,
 	      &gcv);
-    XFillRectangle(dpy, d, gc, x, y, ITEM_SIZE, ITEM_SIZE);
+    rd.paintItemSymbol(type, d, mygc, x, y);
+    XFillRectangle(dpy, d, mygc, x, y, ITEM_SIZE, ITEM_SIZE);
     gcv.fill_style = FillSolid;
-    XChangeGC(dpy, gc, GCFillStyle, &gcv);
+    XChangeGC(dpy, mygc, GCFillStyle, &gcv);
 }
 
 
-void Paint_item(u_byte type, Drawable d, GC gc, int x, int y)
+void Paint_item(u_byte type, Drawable d, GC mygc, int x, int y)
 {
     const int		SIZE = ITEM_TRIANGLE_SIZE;
 
@@ -814,19 +818,19 @@ void Paint_item(u_byte type, Drawable d, GC gc, int x, int y)
     points[2].y = y - SIZE;
     points[3] = points[0];
     SET_FG(colors[BLUE].pixel);
-    XDrawLines(dpy, d, gc, points, 4, CoordModeOrigin);
+    rd.drawLines(dpy, d, mygc, points, 4, CoordModeOrigin);
 #endif
 
     SET_FG(colors[RED].pixel);
 #if 0
     str[0] = itemtype_ptr[i].type + '0';
     str[1] = '\0';
-    XDrawString(dpy, d, gc,
+    rd.drawString(dpy, d, mygc,
 		x - XTextWidth(gameFont, str, 1)/2,
 		y + SIZE - 1,
 		str, 1);
 #endif
-    Paint_item_symbol(type, d, gc, x - ITEM_SIZE/2, y - SIZE + 2);
+    Paint_item_symbol(type, d, mygc, x - ITEM_SIZE/2, y - SIZE + 2);
 }
 
 
@@ -849,29 +853,6 @@ static void Paint_shots(void)
 	    }
 	}
 	RELEASE(itemtype_ptr, num_itemtype, max_itemtype);
-    }
-
-    if (num_shot > 0) {
-	for (i = 0; i < num_shot; i++) {
-	    x = shot_ptr[i].x;
-	    y = shot_ptr[i].y;
-	    if (wrap(&x, &y)) {
-		Rectangle_add(shot_ptr[i].color, X(x), Y(y), 3, 3);
-	    }
-	}
-	RELEASE(shot_ptr, num_shot, max_shot);
-    }
-
-    if (num_teamshot > 0) {
-	for (i = 0; i < num_teamshot; i++) {
-	    x = teamshot_ptr[i].x;
-	    y = teamshot_ptr[i].y;
-	    if (wrap(&x, &y)) {
-		Rectangle_add(teamshot_ptr[i].color, X(x), Y(y),
-			      teamshot_size, teamshot_size);
-	    }
-	}
-	RELEASE(teamshot_ptr, num_teamshot, max_teamshot);
     }
 
     if (num_ball > 0) {
@@ -942,10 +923,10 @@ static void Paint_shots(void)
 		mine_points[0].y = y - 1;
 		if (mine_ptr[i].teammine == 0) {
 			SET_FG(colors[BLUE].pixel);
-			XFillRectangle(dpy, p_draw, gc, x - 7, y - 2, 15, 5);
+			rd.fillRectangle(dpy, p_draw, gc, x - 7, y - 2, 15, 5);
 		}
 		SET_FG(colors[WHITE].pixel);
-		XDrawLines(dpy, p_draw, gc,
+		rd.drawLines(dpy, p_draw, gc,
 			   mine_points, 21, CoordModePrevious);
 		Erase_rectangle(x - 8, y - 3, 17, 7);
 
@@ -953,46 +934,46 @@ static void Paint_shots(void)
 		 * Determine if the name of the player who is safe
 		 * from the mine should be drawn.
 		 * Mines unsafe to all players have the name "Expired"
-		 * We do not know who is safe for mines sent with id==0 
+		 * We do not know who is safe for mines sent with id==0
 		 */
 		if (BIT(instruments, SHOW_MINE_NAME) && mine_ptr[i].id!=0) {
 		    other_t *other;
 		    char *name;
 		    int name_width, name_len;
 		    if (mine_ptr[i].id == EXPIRED_MINE_ID) {
-		        static char *expired_name = "Expired";
-		        static int expired_name_width = 0;
-		        static int expired_name_len = 0;
-		        if (expired_name_len == 0) {
+			static char *expired_name = "Expired";
+			static int expired_name_width = 0;
+			static int expired_name_len = 0;
+			if (expired_name_len == 0) {
 			    expired_name_len = strlen(expired_name);
 			    expired_name_width = XTextWidth(gameFont,
 							    expired_name,
 							    expired_name_len);
-		        }
-		        name = expired_name;
-		        name_len = expired_name_len;
-		        name_width = expired_name_width;
+			}
+			name = expired_name;
+			name_len = expired_name_len;
+			name_width = expired_name_width;
 		    } else if ((other=Other_by_id(mine_ptr[i].id))!=NULL) {
-		        FIND_NAME_WIDTH(other);
-		        name = other->name;
-		        name_len = other->name_len;
-		        name_width = other->name_width;
+			FIND_NAME_WIDTH(other);
+			name = other->name;
+			name_len = other->name_len;
+			name_width = other->name_width;
 		    } else {
-		        static char *unknown_name = "Not of this world!";
-		        static int unknown_name_width = 0;
-		        static int unknown_name_len = 0;
-		        if (unknown_name_len == 0) {
+			static char *unknown_name = "Not of this world!";
+			static int unknown_name_width = 0;
+			static int unknown_name_len = 0;
+			if (unknown_name_len == 0) {
 			    unknown_name_len = strlen(unknown_name);
 			    unknown_name_width = XTextWidth(gameFont,
 							    unknown_name,
 							    unknown_name_len);
-		        }
-		        name = unknown_name;
-		        name_len = unknown_name_len;
-		        name_width = unknown_name_width;
+			}
+			name = unknown_name;
+			name_len = unknown_name_len;
+			name_width = unknown_name_width;
 		    }
 		    if (name!=NULL) {
-		        XDrawString(dpy, p_draw, gc,
+			rd.drawString(dpy, p_draw, gc,
 				    x - name_width / 2,
 				    y + gameFont->ascent + 4,
 				    name, name_len);
@@ -1009,22 +990,33 @@ static void Paint_shots(void)
     x_areas = (view_width + 255) >> 8;
     y_areas = (view_height + 255) >> 8;
     areas = x_areas * y_areas;
-    max = areas * (debris_colors > 0 ? debris_colors : 4);
+    max = areas * (debris_colors >= 3 ? debris_colors : 4);
 
 #define BASE_X(i)	((i % x_areas) << 8)
 #define BASE_Y(i)	(view_height - 1 - (((i / x_areas) % y_areas) << 8))
 #define COLOR(i)	(i / areas)
+#if 0
+/* before "sparkColors" option: */
 #define DEBRIS_COLOR(color) \
 	((debris_colors > 4) ?				\
-	 (4 + (((color & 1) << 2) | (color >> 1))) :	\
+	 (5 + (((color & 1) << 2) | (color >> 1))) :	\
 	 ((debris_colors >= 3) ?			\
-	  (color + 4) : (color)))
+	  (5 + color) : (color)))
+#else
+/* adjusted for "sparkColors" option: */
+#define DEBRIS_COLOR(color) \
+	((debris_colors > 4) ?				\
+	 ((((color & 1) << 2) | (color >> 1))) :	\
+	  (color))
+#endif
 
     for (i = 0; i < max; i++) {
 	if (num_debris[i] > 0) {
 	    x = BASE_X(i);
 	    y = BASE_Y(i);
-	    color = DEBRIS_COLOR(COLOR(i));
+	    color = COLOR(i);
+	    color = DEBRIS_COLOR(color);
+	    color = spark_color[color];
 	    for (j = 0; j < num_debris[i]; j++) {
 		Rectangle_add(color,
 			      x + debris_ptr[i][j].x - spark_size/2,
@@ -1032,7 +1024,7 @@ static void Paint_shots(void)
 			      spark_size, spark_size);
 	    }
 	    RELEASE(debris_ptr[i], num_debris[i], max_debris[i]);
-    	}
+	}
     }
 
     /*
@@ -1052,7 +1044,7 @@ static void Paint_shots(void)
 			      shot_size, shot_size);
 	    }
 	    RELEASE(fastshot_ptr[i], num_fastshot[i], max_fastshot[i]);
-    	}
+	}
 
 	/*
 	 * Teamshots are in range DEBRIS_TYPES to DEBRIS_TYPES*2-1 in fastshot.
@@ -1068,11 +1060,11 @@ static void Paint_shots(void)
 			      teamshot_size, teamshot_size);
 	    }
 	    RELEASE(fastshot_ptr[t], num_fastshot[t], max_fastshot[t]);
-    	}
+	}
     }
 
     if (num_missile > 0) {
-        int len;
+	int len;
 	SET_FG(colors[WHITE].pixel);
 	XSetLineAttributes(dpy, gc, 4,
 			   LineSolid, CapButt, JoinMiter);
@@ -1080,14 +1072,15 @@ static void Paint_shots(void)
 	    x = missile_ptr[i].x;
 	    y = missile_ptr[i].y;
 	    len = MISSILE_LEN;
-	    if (missile_ptr[i].len > 0)
-	      len = missile_ptr[i].len;
+	    if (missile_ptr[i].len > 0) {
+		len = missile_ptr[i].len;
+	    }
 	    if (wrap(&x, &y)) {
 		x1 = X(x);
 		y1 = Y(y);
 		x2 = (int)(x1 - tcos(missile_ptr[i].dir) * len);
 		y2 = (int)(y1 + tsin(missile_ptr[i].dir) * len);
-		XDrawLine(dpy, p_draw, gc, x1, y1, x2, y2);
+		rd.drawLine(dpy, p_draw, gc, x1, y1, x2, y2);
 		Erase_segment(4, x1, y1, x2, y2);
 	    }
 	}
@@ -1111,7 +1104,7 @@ static void Paint_shots(void)
 		    color = WHITE;
 		}
 		SET_FG(colors[color].pixel);
-		XDrawLine(dpy, p_draw, gc,
+		rd.drawLine(dpy, p_draw, gc,
 			  X(x1), Y(y1),
 			  X(x2), Y(y2));
 		Erase_segment(3, X(x1), Y(y1), X(x2), Y(y2));
@@ -1125,7 +1118,8 @@ static void Paint_shots(void)
 
 static void Paint_ships(void)
 {
-    int			i, j, x, y, cnt, dir, x0, y0, x1, y1, size;
+    int			i, x, y, x0, y0, x1, y1;
+    int			cnt, dir, size, lcnt, ship_color;
     unsigned long	mask;
     other_t		*other;
     static int		pauseCharWidth = -1;
@@ -1146,17 +1140,17 @@ static void Paint_ships(void)
 		SET_FG(colors[BLUE].pixel);
 		x0 = X(x - half_pause_size);
 		y0 = Y(y + half_pause_size);
-		XFillRectangle(dpy, p_draw, gc,
+		rd.fillRectangle(dpy, p_draw, gc,
 			       x0, y0,
 			       2*half_pause_size+1, 2*half_pause_size+1);
 		if (paused_ptr[i].count <= 0 || loops % 10 >= 5) {
 		    SET_FG(colors[mono?BLACK:WHITE].pixel);
-		    XDrawRectangle(dpy, p_draw, gc,
+		    rd.drawRectangle(dpy, p_draw, gc,
 				   x0 - 1,
 				   y0 - 1,
 				   2*(half_pause_size+1),
 				   2*(half_pause_size+1));
-		    XDrawString(dpy, p_draw, gc,
+		    rd.drawString(dpy, p_draw, gc,
 				X(x - pauseCharWidth/2),
 				Y(y - gameFont->ascent/2),
 				"P", 1);
@@ -1185,7 +1179,6 @@ static void Paint_ships(void)
     }
 
     if (num_ship > 0) {
-	SET_FG(colors[WHITE].pixel);
 	for (i = 0; i < num_ship; i++) {
 	    x = ship_ptr[i].x;
 	    y = ship_ptr[i].y;
@@ -1193,8 +1186,8 @@ static void Paint_ships(void)
 		dir = ship_ptr[i].dir;
 		ship = Ship_by_id(ship_ptr[i].id);
 		for (cnt = 0; cnt < ship->num_points; cnt++) {
-		    points[cnt].x = X(x + ship->pts[dir][cnt].x);
-		    points[cnt].y = Y(y + ship->pts[dir][cnt].y);
+		    points[cnt].x = X(x + ship->pts[cnt][dir].x);
+		    points[cnt].y = Y(y + ship->pts[cnt][dir].y);
 		}
 		points[cnt++] = points[0];
 
@@ -1207,7 +1200,8 @@ static void Paint_ships(void)
 		    && self->id != ship_ptr[i].id
 		    && (other = Other_by_id(ship_ptr[i].id)) != NULL) {
 		    FIND_NAME_WIDTH(other);
-		    XDrawString(dpy, p_draw, gc,
+		    SET_FG(colors[WHITE].pixel);
+		    rd.drawString(dpy, p_draw, gc,
 				X(x - other->name_width / 2),
 				Y(y - gameFont->ascent - 15),
 				other->name, other->name_len);
@@ -1218,57 +1212,81 @@ static void Paint_ships(void)
 				    gameFont->ascent + gameFont->descent);
 		}
 
+		ship_color = WHITE;
+#if ERASE
+/*
+ * If ERASE is defined outline the locked ship in a different color,
+ * instead of mucking around with polygons.
+ */
+		if (lock_id == ship_ptr[i].id
+		    && ship_ptr[i].id != -1
+		    && lock_dist != 0) {
+		    ship_color = RED;
+		}
+#endif
+#ifndef NO_BLUE_TEAM
+		if (BIT(Setup->mode, TEAM_PLAY)
+		    && self != NULL
+		    && self->id != ship_ptr[i].id
+		    && (other = Other_by_id(ship_ptr[i].id)) != NULL
+		    && self->team == other->team) {
+		    ship_color = BLUE;
+		}
+#endif
+
 		if (ship_ptr[i].cloak == 0) {
 		    if (gcv.line_style != LineSolid) {
 			gcv.line_style = LineSolid;
 			XChangeGC(dpy, gc, GCLineStyle, &gcv);
 		    }
-		    XDrawLines(dpy, p_draw, gc, points, cnt, 0);
+		    SET_FG(colors[ship_color].pixel);
+		    rd.drawLines(dpy, p_draw, gc, points, cnt, 0);
+		    Erase_points(0, points, cnt);
+#if !ERASE
 		    if (lock_id == ship_ptr[i].id
 			&& ship_ptr[i].id != -1
 			&& lock_dist != 0) {
-			XFillPolygon(dpy, p_draw, gc, points, cnt,
-				     Complex, CoordModeOrigin);
-			x0 = x1 = y0 = y1 = 0;
-			for (j = 0; j < cnt; j++) {
-			    if (points[j].x < x0) x0 = points[j].x;
-			    else if (points[j].x > x1) x1 = points[j].x;
-			    if (points[j].y < y0) y0 = points[j].y;
-			    else if (points[j].y > y1) y1 = points[j].y;
-			}
-			Erase_rectangle(x0, y0, x1 + 2 - x0, y1 + 2 - y0);
-		    } else {
-			Erase_points(0, points, cnt);
+			rd.fillPolygon(dpy, p_draw, gc,
+				       points, cnt,
+				       Complex, CoordModeOrigin);
 		    }
+#endif
+
 		    if (markingLights) {
 			if (((loops + ship_ptr[i].id) & 0xF) == 0) {
-			    Rectangle_add(RED,
-                                points[ship->pt1].x-2,
-                                points[ship->pt1].y-2, 6, 6);
-			    Segment_add(RED,
-                                points[ship->pt1].x-8,
-                                points[ship->pt1].y,
-                                points[ship->pt1].x+8,
-                                points[ship->pt1].y);
-			    Segment_add(RED,
-                                points[ship->pt1].x,
-                                points[ship->pt1].y-8,
-                                points[ship->pt1].x,
-                                points[ship->pt1].y+8);
+			    for (lcnt = 0; lcnt < ship->num_l_light; lcnt++) {
+				Rectangle_add(RED,
+				    X(x + ship->l_light[lcnt][dir].x) - 2,
+				    Y(y + ship->l_light[lcnt][dir].y) - 2,
+				    6, 6);
+				Segment_add(RED,
+				    X(x + ship->l_light[lcnt][dir].x)-8,
+				    Y(y + ship->l_light[lcnt][dir].y),
+				    X(x + ship->l_light[lcnt][dir].x)+8,
+				    Y(y + ship->l_light[lcnt][dir].y));
+				Segment_add(RED,
+				    X(x + ship->l_light[lcnt][dir].x),
+				    Y(y + ship->l_light[lcnt][dir].y)-8,
+				    X(x + ship->l_light[lcnt][dir].x),
+				    Y(y + ship->l_light[lcnt][dir].y)+8);
+			    }
 			} else if (((loops + ship_ptr[i].id) & 0xF) == 2) {
-                            Rectangle_add(BLUE,
-                                points[ship->pt2].x-2,
-                                points[ship->pt2].y-2, 6, 6);
-                            Segment_add(BLUE,
-                                points[ship->pt2].x-8,
-                                points[ship->pt2].y,
-                                points[ship->pt2].x+8,
-                                points[ship->pt2].y);
-                            Segment_add(BLUE,
-                                points[ship->pt2].x,
-                                points[ship->pt2].y-8,
-                                points[ship->pt2].x,
-                                points[ship->pt2].y+8);
+			    for (lcnt = 0; lcnt < ship->num_r_light; lcnt++) {
+				int rightLightColor = maxColors > 4 ? 4 : BLUE;
+				Rectangle_add(rightLightColor,
+				    X(x + ship->r_light[lcnt][dir].x)-2,
+				    Y(y + ship->r_light[lcnt][dir].y)-2, 6, 6);
+				Segment_add(rightLightColor,
+				    X(x + ship->r_light[lcnt][dir].x)-8,
+				    Y(y + ship->r_light[lcnt][dir].y),
+				    X(x + ship->r_light[lcnt][dir].x)+8,
+				    Y(y + ship->r_light[lcnt][dir].y));
+				Segment_add(rightLightColor,
+				    X(x + ship->r_light[lcnt][dir].x),
+				    Y(y + ship->r_light[lcnt][dir].y)-8,
+				    X(x + ship->r_light[lcnt][dir].x),
+				    Y(y + ship->r_light[lcnt][dir].y)+8);
+			    }
 			}
 		    }
 		}
@@ -1282,26 +1300,32 @@ static void Paint_ships(void)
 #endif
 			XChangeGC(dpy, gc, mask, &gcv);
 		    }
+		    SET_FG(colors[ship_color].pixel);
 		    if (ship_ptr[i].cloak) {
 #if ERASE
 			int j;
-			for (j = 0; j < 3; j++) {
-			    XDrawLine(dpy, p_draw, gc,
+			for (j = 0; j < cnt - 1; j++) {
+			    rd.drawLine(dpy, p_draw, gc,
 				      points[j].x, points[j].y,
 				      points[j + 1].x, points[j + 1].y);
 			}
 			Erase_points(1, points, cnt);
 #else
-			XDrawLines(dpy, p_draw, gc, points, cnt, 0);
+			rd.drawLines(dpy, p_draw, gc, points, cnt, 0);
 #endif
 		    }
 		    if (ship_ptr[i].shield) {
-			XDrawArc(dpy, p_draw, gc,
-				 X(x - 17),
-				 Y(y + 17),
+			rd.drawArc(dpy, p_draw, gc, X(x - 17), Y(y + 17),
 				 34, 34, 0, 64 * 360);
 			Erase_arc(X(x - 17), Y(y + 17),
 				  34, 34, 0, 64 * 360);
+
+			if (ship_ptr[i].eshield) {	/* Emergency Shield */
+			    rd.drawArc(dpy, p_draw, gc, X(x - 19), Y(y + 19),
+				38, 38, 0, 64 * 360);
+			    Erase_arc(X(x - 19), Y(y + 19),
+				38, 38, 0, 64 * 360);
+			}
 		    }
 		}
 	    }
@@ -1327,7 +1351,7 @@ static void Paint_ships(void)
 		y1 = refuel_ptr[i].y1;
 		if (wrap(&x0, &y0)
 		    && wrap(&x1, &y1)) {
-		    XDrawLine(dpy, p_draw, gc,
+		    rd.drawLine(dpy, p_draw, gc,
 			      X(x0), Y(y0),
 			      X(x1), Y(y1));
 		    Erase_segment(1, X(x0), Y(y0), X(x1), Y(y1));
@@ -1345,18 +1369,18 @@ static void Paint_ships(void)
 		y1 = connector_ptr[i].y1;
 		if (connector_ptr[i].tractor) {
 		    if (!cdashing) {
-			XSetDashes(dpy, gc, 0, cdashes, NUM_CDASHES);
+			rd.setDashes(dpy, gc, 0, cdashes, NUM_CDASHES);
 			cdashing = 1;
 		    }
 		} else {
 		    if (cdashing) {
-			XSetDashes(dpy, gc, 0, dashes, NUM_DASHES);
+			rd.setDashes(dpy, gc, 0, dashes, NUM_DASHES);
 			cdashing = 0;
 		    }
 		}
 		if (wrap(&x0, &y0)
 		    && wrap(&x1, &y1)) {
-		    XDrawLine(dpy, p_draw, gc,
+		    rd.drawLine(dpy, p_draw, gc,
 			      X(x0), Y(y0),
 			      X(x1), Y(y1));
 		    Erase_segment(1, X(x0), Y(y0), X(x1), Y(y1));
@@ -1364,7 +1388,7 @@ static void Paint_ships(void)
 	    }
 	    RELEASE(connector_ptr, num_connector, max_connector);
 	    if (cdashing)
-		XSetDashes(dpy, gc, 0, dashes, NUM_DASHES);
+		rd.setDashes(dpy, gc, 0, dashes, NUM_DASHES);
 	}
 	if (num_trans > 0) {
 	    for (i = 0; i < num_trans; i++) {
@@ -1372,10 +1396,11 @@ static void Paint_ships(void)
 		y0 = trans_ptr[i].y1;
 		x1 = trans_ptr[i].x2;
 		y1 = trans_ptr[i].y2;
-		if (wrap(&x0, &y0) && wrap(&x1, &y1))
-		    XDrawLine(dpy, p_draw, gc, 
+		if (wrap(&x0, &y0) && wrap(&x1, &y1)) {
+		    rd.drawLine(dpy, p_draw, gc,
 			      X(x0), Y(y0), X(x1), Y(y1));
 		    Erase_segment(1, X(x0), Y(y0), X(x1), Y(y1));
+		}
 	    }
 	    RELEASE(trans_ptr, num_trans, max_trans);
 	}
@@ -1398,14 +1423,14 @@ static void Paint_score_objects(void)
 	score_object_t*	sobj = &score_objects[i];
 	if (sobj->count > 0) {
 	    if (sobj->count%3) {
-		x = sobj->x * BLOCK_SZ + BLOCK_SZ/2 - sobj->msg_width/2; 
+		x = sobj->x * BLOCK_SZ + BLOCK_SZ/2 - sobj->msg_width/2;
 		y = sobj->y * BLOCK_SZ + BLOCK_SZ/2 - gameFont->ascent/2;
 		if (wrap(&x, &y)) {
-		    SET_FG(colors[RED].pixel);
-		    XDrawString(dpy, p_draw, gc,
-				X(x), 
+		    SET_FG(colors[hudColor].pixel);
+		    rd.drawString(dpy, p_draw, gc,
+				X(x),
 				Y(y),
-				sobj->msg, 
+				sobj->msg,
 				sobj->msg_len);
 		    Erase_rectangle(X(x) - 1, Y(y) - gameFont->ascent,
 				    sobj->msg_width + 2,
@@ -1425,32 +1450,40 @@ static void Paint_score_objects(void)
 static void Paint_meters(void)
 {
     if (BIT(instruments, SHOW_FUEL_METER))
-	Paint_meter(10, 10, "Fuel", fuelSum, fuelMax);
+	Paint_meter(-10, 20, "Fuel", (int)fuelSum, (int)fuelMax);
     if (BIT(instruments, SHOW_POWER_METER) || control_count)
-     	Paint_meter(10, 40, "Power", power, MAX_PLAYER_POWER);
+	Paint_meter(-10, 40, "Power", (int)power, (int)MAX_PLAYER_POWER);
     if (BIT(instruments, SHOW_TURNSPEED_METER) || control_count)
-	Paint_meter(10, 60, "Turnspeed", turnspeed, MAX_PLAYER_TURNSPEED);
+	Paint_meter(-10, 60, "Turnspeed",
+		    (int)turnspeed, (int)MAX_PLAYER_TURNSPEED);
     if (control_count > 0)
 	control_count--;
     if (BIT(instruments, SHOW_PACKET_SIZE_METER))
-	Paint_meter(10, 80, "Packet",
+	Paint_meter(-10, 80, "Packet",
 		   (packet_size >= 4096) ? 4096 : packet_size, 4096);
     if (BIT(instruments, SHOW_PACKET_LOSS_METER))
-	Paint_meter(10, 100, "Loss", packet_loss, FPS);
+	Paint_meter(-10, 100, "Loss", packet_loss, FPS);
     if (BIT(instruments, SHOW_PACKET_DROP_METER))
-	Paint_meter(10, 120, "Drop", packet_drop, FPS);
+	Paint_meter(-10, 120, "Drop", packet_drop, FPS);
 
-    if (thrusttime >= 0)
+    if (thrusttime >= 0 && thrusttimemax > 0)
 	Paint_meter((view_width-300)/2 -32, 2*view_height/3,
 		    "Thrust Left",
 		    (thrusttime >= thrusttimemax ? thrusttimemax : thrusttime),
 		    thrusttimemax);
 
+    if (shieldtime >= 0 && shieldtimemax > 0)
+	Paint_meter((view_width-300)/2 -32, 2*view_height/3 + 20,
+		    "Shields Left",
+		    (shieldtime >= shieldtimemax ? shieldtimemax : shieldtime),
+		    shieldtimemax);
+
     if (destruct > 0)
-	Paint_meter((view_width-300)/2 -32, 3*view_height/4,
+	Paint_meter((view_width-300)/2 -32, 2*view_height/3 + 40,
 		   "Self destructing", destruct, 150);
+
     if (shutdown_count >= 0)
-	Paint_meter((view_width-300)/2 -32, 4*view_height/5,
+	Paint_meter((view_width-300)/2 -32, 2*view_height/3 + 60,
 		   "SHUTDOWN", shutdown_count, shutdown_delay);
 }
 
@@ -1465,7 +1498,7 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
     static int	mapdiag = 0;
 
     if (mapdiag == 0) {
-	mapdiag = LENGTH(Setup->x * BLOCK_SZ, Setup->y * BLOCK_SZ);
+	mapdiag = (int)LENGTH(Setup->x * BLOCK_SZ, Setup->y * BLOCK_SZ);
     }
 
     /*
@@ -1475,7 +1508,7 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
 	return;
     }
     FIND_NAME_WIDTH(target);
-    XDrawString(dpy, p_draw, gc,
+    rd.drawString(dpy, p_draw, gc,
 		hud_pos_x - target->name_width / 2,
 		hud_pos_y - HUD_SIZE+HUD_OFFSET - gameFont->descent - BORDER,
 		target->name, target->name_len);
@@ -1486,7 +1519,7 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
 		    gameFont->ascent + gameFont->descent);
     if (lock_dist != 0) {
 	sprintf(str, "%03d", lock_dist / BLOCK_SZ);
-	XDrawString(dpy, p_draw, gc,
+	rd.drawString(dpy, p_draw, gc,
 		    hud_pos_x + HUD_SIZE - HUD_OFFSET + BORDER,
 		    hud_pos_y - HUD_SIZE+HUD_OFFSET
 		    - gameFont->descent - BORDER,
@@ -1499,7 +1532,6 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
 	if (lock_dist > WARNING_DISTANCE || warningCount++ % 2 == 0) {
 	    int size = MIN(mapdiag / lock_dist, 10);
 
-/* XXX:	    SET_FG(colors[RED].pixel);*/
 	    if (size == 0) {
 		size = 1;
 	    }
@@ -1513,16 +1545,17 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
 			      - size * 0.5),
 			size, size, 0, 64*360);
 	    } else {
+		SET_FG(colors[hudLockColor].pixel);
 		x = (int)(hud_pos_x + HUD_SIZE * 0.6 * tcos(lock_dir)
 			  - size * 0.5),
 		y = (int)(hud_pos_y - HUD_SIZE * 0.6 * tsin(lock_dir)
 			  - size * 0.5),
-		XFillArc(dpy, p_draw, gc,
+		rd.fillArc(dpy, p_draw, gc,
 			 x, y,
 			 size, size, 0, 64*360);
 		Erase_rectangle(x, y, size, size);
+		SET_FG(colors[hudColor].pixel);       
 	    }
-/* XXX:	    SET_FG(colors[BLUE].pixel); */
 	}
     }
 }
@@ -1530,28 +1563,29 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
 
 static void Paint_HUD(void)
 {
-    const int BORDER = 3;
-    int vert_pos, horiz_pos, size;
-    char str[50];
-    int hud_pos_x;
-    int hud_pos_y;
-    int	i, j, maxWidth = -1, rect_x, rect_y, rect_width, rect_height;
-    static int vertSpacing = -1;
-    static char autopilot[] = "Autopilot";
+    const int		BORDER = 3;
+    int			vert_pos, horiz_pos, size;
+    char		str[50];
+    int			hud_pos_x;
+    int			hud_pos_y;
+    int			i, j, maxWidth = -1,
+			rect_x, rect_y, rect_width, rect_height;
+    static int		vertSpacing = -1;
+    static char		autopilot[] = "Autopilot";
 
     int modlen = 0;
 
-    /* 
+    /*
      * Show speed pointer
      */
     if (ptr_move_fact != 0.0
 	&& selfVisible != 0
 	&& (vel.x != 0 || vel.y != 0)) {
-        Segment_add(hudColor,
+	Segment_add(hudColor,
 		    view_width / 2,
 		    view_height / 2,
-		    view_width / 2 - ptr_move_fact*vel.x,
-		    view_height / 2 + ptr_move_fact*vel.y);
+		    (int)(view_width / 2 - ptr_move_fact*vel.x),
+		    (int)(view_height / 2 + ptr_move_fact*vel.y));
     }
 
     if (!BIT(instruments, SHOW_HUD_INSTRUMENTS)) {
@@ -1563,21 +1597,21 @@ static void Paint_HUD(void)
      */
     SET_FG(colors[hudColor].pixel);
 
-    hud_pos_x = view_width / 2 - hud_move_fact*vel.x;
-    hud_pos_y = view_height / 2 + hud_move_fact*vel.y;
+    hud_pos_x = (int)(view_width / 2 - hud_move_fact*vel.x);
+    hud_pos_y = (int)(view_height / 2 + hud_move_fact*vel.y);
 
     /* HUD frame */
     gcv.line_style = LineOnOffDash;
     XChangeGC(dpy, gc, GCLineStyle | GCDashOffset, &gcv);
-    
+
     if (BIT(instruments, SHOW_HUD_HORIZONTAL)) {
-	XDrawLine(dpy, p_draw, gc,
+	rd.drawLine(dpy, p_draw, gc,
 		  hud_pos_x-HUD_SIZE, hud_pos_y-HUD_SIZE+HUD_OFFSET,
 		  hud_pos_x+HUD_SIZE, hud_pos_y-HUD_SIZE+HUD_OFFSET);
 	Erase_segment(0,
 		      hud_pos_x-HUD_SIZE, hud_pos_y-HUD_SIZE+HUD_OFFSET,
 		      hud_pos_x+HUD_SIZE, hud_pos_y-HUD_SIZE+HUD_OFFSET);
-	XDrawLine(dpy, p_draw, gc,
+	rd.drawLine(dpy, p_draw, gc,
 		  hud_pos_x-HUD_SIZE, hud_pos_y+HUD_SIZE-HUD_OFFSET,
 		  hud_pos_x+HUD_SIZE, hud_pos_y+HUD_SIZE-HUD_OFFSET);
 	Erase_segment(0,
@@ -1585,13 +1619,13 @@ static void Paint_HUD(void)
 		      hud_pos_x+HUD_SIZE, hud_pos_y+HUD_SIZE-HUD_OFFSET);
     }
     if (BIT(instruments, SHOW_HUD_VERTICAL)) {
-	XDrawLine(dpy, p_draw, gc,
-		  hud_pos_x-HUD_SIZE+HUD_OFFSET, hud_pos_y-HUD_SIZE, 
+	rd.drawLine(dpy, p_draw, gc,
+		  hud_pos_x-HUD_SIZE+HUD_OFFSET, hud_pos_y-HUD_SIZE,
 		  hud_pos_x-HUD_SIZE+HUD_OFFSET, hud_pos_y+HUD_SIZE);
 	Erase_segment(0,
-		      hud_pos_x-HUD_SIZE+HUD_OFFSET, hud_pos_y-HUD_SIZE, 
+		      hud_pos_x-HUD_SIZE+HUD_OFFSET, hud_pos_y-HUD_SIZE,
 		      hud_pos_x-HUD_SIZE+HUD_OFFSET, hud_pos_y+HUD_SIZE);
-	XDrawLine(dpy, p_draw, gc,
+	rd.drawLine(dpy, p_draw, gc,
 		  hud_pos_x+HUD_SIZE-HUD_OFFSET, hud_pos_y-HUD_SIZE,
 		  hud_pos_x+HUD_SIZE-HUD_OFFSET, hud_pos_y+HUD_SIZE);
 	Erase_segment(0,
@@ -1600,8 +1634,8 @@ static void Paint_HUD(void)
     }
     gcv.line_style = LineSolid;
     XChangeGC(dpy, gc, GCLineStyle, &gcv);
-    
-    
+
+
     /* Special itemtypes */
     if (vertSpacing < 0)
 	vertSpacing
@@ -1616,7 +1650,7 @@ static void Paint_HUD(void)
     for (i=0; i<NUM_ITEMS; i++) {
 	int num = numItems[i];
 
-	if (i == ITEM_ENERGY_PACK)
+	if (i == ITEM_FUEL)
 	    continue;
 
 	if (BIT(instruments, SHOW_ITEMS)) {
@@ -1644,7 +1678,7 @@ static void Paint_HUD(void)
 	    sprintf(str, "%d", num);
 	    len = strlen(str);
 	    width = XTextWidth(gameFont, str, len);
-	    XDrawString(dpy, p_draw, gc,
+	    rd.drawString(dpy, p_draw, gc,
 			horiz_pos - ITEM_SIZE - BORDER - width,
 			vert_pos + ITEM_SIZE/2 + gameFont->ascent/2,
 			str, len);
@@ -1674,10 +1708,10 @@ static void Paint_HUD(void)
 
     /* Fuel notify, HUD meter on */
     if (fuelCount || fuelSum < fuelLevel3) {
- 	sprintf(str, "%04d", fuelSum);
- 	XDrawString(dpy, p_draw, gc,
+	sprintf(str, "%04d", (int)fuelSum);
+	rd.drawString(dpy, p_draw, gc,
 		    hud_pos_x + HUD_SIZE-HUD_OFFSET+BORDER,
- 		    hud_pos_y + HUD_SIZE-HUD_OFFSET+BORDER + gameFont->ascent,
+		    hud_pos_y + HUD_SIZE-HUD_OFFSET+BORDER + gameFont->ascent,
 		    str, strlen(str));
 	Erase_rectangle(hud_pos_x + HUD_SIZE-HUD_OFFSET+BORDER - 1,
 			hud_pos_y + HUD_SIZE-HUD_OFFSET+BORDER,
@@ -1688,9 +1722,9 @@ static void Paint_HUD(void)
 		strcpy(str,"M ");
 	    else
 		sprintf(str, "T%d", fuelCurrent);
- 	    XDrawString(dpy, p_draw, gc,
+	    rd.drawString(dpy, p_draw, gc,
 			hud_pos_x + HUD_SIZE-HUD_OFFSET + BORDER,
- 		        hud_pos_y + HUD_SIZE-HUD_OFFSET + BORDER
+			hud_pos_y + HUD_SIZE-HUD_OFFSET + BORDER
 			+ gameFont->descent + 2*gameFont->ascent,
 			str, strlen(str));
 	    Erase_rectangle(hud_pos_x + HUD_SIZE-HUD_OFFSET + BORDER - 1,
@@ -1709,7 +1743,7 @@ static void Paint_HUD(void)
 	score_object_t*	sobj
 	    = &score_objects[(i+score_object)%MAX_SCORE_OBJECTS];
 	if (sobj->hud_msg_len > 0) {
-	    XDrawString(dpy, p_draw, gc,
+	    rd.drawString(dpy, p_draw, gc,
 			hud_pos_x - sobj->hud_msg_width/2,
 			hud_pos_y + HUD_SIZE-HUD_OFFSET + BORDER
 			+ gameFont->ascent
@@ -1725,9 +1759,9 @@ static void Paint_HUD(void)
     }
 
     if (time_left >= 0) {
-	sprintf(str, "%3d:%02d", time_left / 60, time_left % 60);
+	sprintf(str, "%3d:%02d", (int)(time_left / 60), (int)(time_left % 60));
 	size = XTextWidth(gameFont, str, strlen(str));
-	XDrawString(dpy, p_draw, gc,
+	rd.drawString(dpy, p_draw, gc,
 		    hud_pos_x - HUD_SIZE+HUD_OFFSET - BORDER - size,
 		    hud_pos_y - HUD_SIZE+HUD_OFFSET - BORDER
 			- gameFont->descent,
@@ -1739,38 +1773,36 @@ static void Paint_HUD(void)
 
     /* Update the modifiers */
     modlen = strlen(mods);
-    XDrawString(dpy, p_draw, gc,
+    rd.drawString(dpy, p_draw, gc,
 		hud_pos_x - HUD_SIZE+HUD_OFFSET-BORDER
-		- XTextWidth(gameFont, mods, modlen),
+		    - XTextWidth(gameFont, mods, modlen),
 		hud_pos_y + HUD_SIZE-HUD_OFFSET+BORDER
-		+ gameFont->ascent,
+		    + gameFont->ascent,
 		mods, strlen(mods));
 
     Erase_rectangle(hud_pos_x - HUD_SIZE+HUD_OFFSET-BORDER
-		    - XTextWidth(gameFont, mods, modlen),
+			- XTextWidth(gameFont, mods, modlen),
 		    hud_pos_y + HUD_SIZE-HUD_OFFSET+BORDER,
-		    XTextWidth(gameFont, mods, modlen) + 2,
+			XTextWidth(gameFont, mods, modlen) + 2,
 		    gameFont->ascent + gameFont->descent);
 
-    if (autopilotLight)
-    {
-	XDrawString(dpy, p_draw, gc,
+    if (autopilotLight) {
+	rd.drawString(dpy, p_draw, gc,
 		    hud_pos_x - XTextWidth(gameFont, autopilot,
 					   sizeof(autopilot)-1)/2,
 		    hud_pos_y - HUD_SIZE+HUD_OFFSET - BORDER
-		        - gameFont->descent * 2 - gameFont->ascent,
+			- gameFont->descent * 2 - gameFont->ascent,
 		    autopilot, sizeof(autopilot)-1);
-	
+
 	Erase_rectangle(hud_pos_x - XTextWidth(gameFont, autopilot,
 						sizeof(autopilot)-1)/2,
 			hud_pos_y - HUD_SIZE+HUD_OFFSET - BORDER
-			- gameFont->descent * 2 - gameFont->ascent * 2,
+			    - gameFont->descent * 2 - gameFont->ascent * 2,
 			XTextWidth(gameFont, autopilot,
 				   sizeof(autopilot)-1) + 2,
 			gameFont->ascent + gameFont->descent);
-
     }
-    
+
     /* Fuel gauge, must be last */
     if (BIT(instruments, SHOW_FUEL_GAUGE) == 0
 	|| !((fuelCount)
@@ -1787,7 +1819,7 @@ static void Paint_HUD(void)
     }
 
 /* XXX:   SET_FG(colors[BLUE].pixel);*/
-    XDrawRectangle(dpy, p_draw, gc,
+    rd.drawRectangle(dpy, p_draw, gc,
 		  hud_pos_x + HUD_SIZE - HUD_OFFSET + FUEL_GAUGE_OFFSET - 1,
 		  hud_pos_y - HUD_SIZE + HUD_OFFSET + FUEL_GAUGE_OFFSET - 1,
 		  HUD_OFFSET - (2*FUEL_GAUGE_OFFSET) + 3,
@@ -1798,7 +1830,7 @@ static void Paint_HUD(void)
 		 HUD_FUEL_GAUGE_SIZE + 3);
 
     size = (HUD_FUEL_GAUGE_SIZE * fuelSum) / fuelMax;
-    XFillRectangle(dpy, p_draw, gc,
+    rd.fillRectangle(dpy, p_draw, gc,
 		   hud_pos_x + HUD_SIZE - HUD_OFFSET + FUEL_GAUGE_OFFSET + 1,
 		   hud_pos_y - HUD_SIZE + HUD_OFFSET + FUEL_GAUGE_OFFSET
 		   + HUD_FUEL_GAUGE_SIZE - size + 1,
@@ -1811,46 +1843,56 @@ static void Paint_HUD(void)
 
 static void Paint_messages(void)
 {
-    int i, x, y, width;
+    int		i, x, y, top_y, bot_y, width, len;
     const int	BORDER = 10,
 		SPACING = messageFont->ascent+messageFont->descent+1;
+    message_t	*msg;
 
     if (charsPerTick <= 0.0)
 	charsPerTick = (float)charsPerSecond / FPS;
 
-    for (y = view_height - messageFont->descent - BORDER, i = 0;
-	 i < MAX_MSGS;
-	 i++, y -= SPACING) {
-	int len;
+    top_y = BORDER + messageFont->ascent;
+    bot_y = view_height - messageFont->descent - BORDER;
 
-	if (!BIT(instruments, SHOW_MESSAGES) && Msg[i]->alignment == LEFT)
+    for (i = 0; i < 2 * MAX_MSGS; i++) {
+	if (i < MAX_MSGS) {
+	    msg = TalkMsg[i];
+	} else {
+	    msg = GameMsg[i - MAX_MSGS];
+	}
+	if (msg->len == 0)
 	    continue;
-
-	if (Msg[i]->len == 0)
-	    continue;
-	else if (Msg[i]->life-- > MSG_FLASH)
-	    XSetForeground(dpy, messageGC, colors[RED].pixel);
-	else if (Msg[i]->life > 0)
-	    XSetForeground(dpy, messageGC, colors[WHITE].pixel);
-	else {
-	    Msg[i]->txt[0] = '\0';
-	    Msg[i]->len = 0;
+	if (msg->life-- <= 0) {
+	    msg->txt[0] = '\0';
+	    msg->len = 0;
+	    msg->life = 0;
 	    continue;
 	}
-	len = charsPerTick * (MSG_DURATION - Msg[i]->life);
-	len = MIN(Msg[i]->len, len);
-	if (Msg[i]->alignment == RIGHT) {
-	    x = view_width-BORDER - Msg[i]->pixelLen;
-	} else {
+	if (i < MAX_MSGS) {
 	    x = BORDER;
-	}
-	XDrawString(dpy, p_draw, messageGC,
-		    x, y,
-		    Msg[i]->txt, len);
-	if (len < Msg[i]->len) {
-	    width = XTextWidth(messageFont, Msg[i]->txt, len);
+	    y = top_y;
+	    top_y += SPACING;
 	} else {
-	    width = Msg[i]->pixelLen;
+	    if (!BIT(instruments, SHOW_MESSAGES)) {
+		continue;
+	    }
+	    x = BORDER;
+	    y = bot_y;
+	    bot_y -= SPACING;
+	}
+	if (msg->life > MSG_FLASH)
+	    XSetForeground(dpy, messageGC, colors[RED].pixel);
+	else
+	    XSetForeground(dpy, messageGC, colors[WHITE].pixel);
+	len = (int)(charsPerTick * (MSG_DURATION - msg->life));
+	len = MIN(msg->len, len);
+	rd.drawString(dpy, p_draw, messageGC,
+		      x, y,
+		      msg->txt, len);
+	if (len < msg->len) {
+	    width = XTextWidth(messageFont, msg->txt, len);
+	} else {
+	    width = msg->pixelLen;
 	}
 	Erase_rectangle(x - 1, y - messageFont->ascent,
 			width + 2,
@@ -1861,26 +1903,25 @@ static void Paint_messages(void)
 
 void Add_message(char *message)
 {
-    int i;
-    message_t *tmp;
-    
-    
-    tmp = Msg[MAX_MSGS-1];
-    for (i=MAX_MSGS-1; i>0; i--)
-	Msg[i] = Msg[i-1];
-    
-    Msg[0] = tmp;
-    
-    Msg[0]->life = MSG_DURATION;
-    strcpy(Msg[0]->txt, message);
-    Msg[0]->len = strlen(message);
-    Msg[0]->pixelLen = XTextWidth(messageFont, Msg[0]->txt, Msg[0]->len);
+    int			i, len;
+    message_t		*tmp, **msg_set;
 
-    if (Msg[0]->txt[Msg[0]->len-1] == ']'
-	|| strncmp(Msg[0]->txt, " <", 2) == 0)
-	Msg[0]->alignment = RIGHT;
-    else
-	Msg[0]->alignment = LEFT;
+    len = strlen(message);
+    if (message[len - 1] == ']' || strncmp(message, " <", 2) == 0) {
+	msg_set = TalkMsg;
+    } else {
+	msg_set = GameMsg;
+    }
+    tmp = msg_set[MAX_MSGS - 1];
+    for (i = MAX_MSGS - 1; i > 0; i--) {
+	msg_set[i] = msg_set[i - 1];
+    }
+    msg_set[0] = tmp;
+
+    msg_set[0]->life = MSG_DURATION;
+    strcpy(msg_set[0]->txt, message);
+    msg_set[0]->len = len;
+    msg_set[0]->pixelLen = XTextWidth(messageFont, msg_set[0]->txt, msg_set[0]->len);
 }
 
 
@@ -1888,9 +1929,9 @@ static void Paint_radar(void)
 {
     int			i, x, y, x1, y1, xw, yw;
     const float		xf = 256.0f / (float)Setup->width,
-    			yf = (float)RadarHeight / (float)Setup->height;
+			yf = (float)RadarHeight / (float)Setup->height;
 
-    if (radar_exposed == false) {
+    if (radar_exposures == 0) {
 	return;
     }
     if (s_radar != p_radar) {
@@ -1903,7 +1944,7 @@ static void Paint_radar(void)
 	XFillRectangle(dpy, p_radar,
 		       radarGC, 0, 0, 256, RadarHeight);
     }
-    
+
     XSetForeground(dpy, radarGC, colors[WHITE].pixel);
 
     /* Checkpoint */
@@ -1911,10 +1952,23 @@ static void Paint_radar(void)
 	Check_pos_by_index(nextCheckPoint, &x, &y);
 	x = (int)(x * BLOCK_SZ * xf + 0.5);
 	y = RadarHeight - (int)(y * BLOCK_SZ * yf + 0.5) + DSIZE - 1;
-	diamond[0].x = x;
-	diamond[0].y = y;
+	/* top */
+	points[0].x = x;
+	points[0].y = y;
+	/* right */
+	points[1].x = x + DSIZE;
+	points[1].y = y - DSIZE;
+	/* bottom */
+	points[2].x = x;
+	points[2].y = y - 2*DSIZE;
+	/* left */
+	points[3].x = x - DSIZE;
+	points[3].y = y - DSIZE;
+	/* top */
+	points[4].x = x;
+	points[4].y = y;
 	XDrawLines(dpy, p_radar, radarGC,
-		   diamond, 5, CoordModePrevious);
+		   points, 5, 0);
     }
     if (selfVisible != 0 && loops % 16 < 13) {
 	x = (int)(pos.x * xf + 0.5);
@@ -2019,7 +2073,7 @@ static void Paint_vcannon(void)
 		continue;
 	    }
 	    points[3] = points[0];
-	    XDrawLines(dpy, p_draw, gc, points, 4, 0);
+	    rd.drawLines(dpy, p_draw, gc, points, 4, 0);
 	    Erase_points(0, points, 4);
 	}
 	RELEASE(vcannon_ptr, num_vcannon, max_vcannon);
@@ -2043,12 +2097,12 @@ static void Paint_vfuel(void)
 	    size = (BLOCK_SZ - 2*FUEL_BORDER) * fuel / MAX_STATION_FUEL;
 #if ERASE
 	    /* speedup for slow old cheap graphics cards like cg3. */
-	    XDrawLine(dpy, p_draw, gc,
+	    rd.drawLine(dpy, p_draw, gc,
 		      X(x + FUEL_BORDER), Y(y + FUEL_BORDER + size),
 		      X(x + FUEL_BORDER + (BLOCK_SZ - 2*FUEL_BORDER)),
 		      Y(y + FUEL_BORDER + size));
 #else
-	    XFillRectangle(dpy, p_draw, gc,
+	    rd.fillRectangle(dpy, p_draw, gc,
 			  X(x + FUEL_BORDER), Y(y + FUEL_BORDER + size),
 			  BLOCK_SZ - 2*FUEL_BORDER + 1, size + 1);
 #endif
@@ -2064,7 +2118,7 @@ static void Paint_vfuel(void)
 	for (i = 0; i < num_vfuel; i++) {
 	    x = vfuel_ptr[i].x;
 	    y = vfuel_ptr[i].y;
-	    XDrawString(dpy, p_draw, gc,
+	    rd.drawString(dpy, p_draw, gc,
 			X(x + BLOCK_SZ/2 - XTextWidth(gameFont, s, 1)/2),
 			Y(y + BLOCK_SZ/2 - gameFont->ascent/2),
 			s, 1);
@@ -2113,7 +2167,7 @@ static void Paint_vbase(void)
 		Segment_add(WHITE,
 			    X(x-1), Y(y+BLOCK_SZ),
 			    X(x-1), Y(y));
-    		y += BLOCK_SZ/2 - gameFont->ascent/2;
+		y += BLOCK_SZ/2 - gameFont->ascent/2;
 		x -= BORDER;
 		break;
 	    default:
@@ -2124,7 +2178,10 @@ static void Paint_vbase(void)
 	    if (Base_info_by_pos(xi, yi, &id, &team) == -1) {
 		continue;
 	    }
-	    if (BIT(Setup->mode, TEAM_PLAY)) {
+/* only draw base teams if ship naming is on, SKS 25/05/94
+*/
+	    if (BIT(Setup->mode, TEAM_PLAY) &&
+		BIT(instruments, SHOW_SHIP_NAME)) {
 		s[0] = '0' + team;
 		s[1] = ' ';
 		s[2] = '\0';
@@ -2132,7 +2189,7 @@ static void Paint_vbase(void)
 		if (type == SETUP_BASE_RIGHT) {
 		    x -= size;
 		}
-		XDrawString(dpy, p_draw, gc,
+		rd.drawString(dpy, p_draw, gc,
 			    X(x), Y(y),
 			    s, 2);
 		Erase_rectangle(X(x) - 1, Y(y) - gameFont->ascent,
@@ -2142,12 +2199,15 @@ static void Paint_vbase(void)
 		    x += size;
 		}
 	    }
-	    if ((other = Other_by_id(id)) != NULL) {
+/* only draw base names if ship naming is on, SKS 25/05/94
+*/
+	    if ((other = Other_by_id(id)) != NULL &&
+		BIT(instruments, SHOW_SHIP_NAME)) {
 		FIND_NAME_WIDTH(other);
 		if (type == SETUP_BASE_RIGHT) {
 		    x -= other->name_width;
 		}
-		XDrawString(dpy, p_draw, gc,
+		rd.drawString(dpy, p_draw, gc,
 			    X(x), Y(y),
 			    other->name, other->name_len);
 		Erase_rectangle(X(x) - 1, Y(y) - gameFont->ascent,
@@ -2159,286 +2219,354 @@ static void Paint_vbase(void)
     }
 }
 
+/*
+ * Draw the current player view of the map in the large viewing area.
+ * This includes drawing walls, fuelstations, targets and cannons.
+ *
+ * Walls can be drawn in three ways:
+ *
+ *  1) Like the original grid.
+ *
+ *  2) In outline mode (thanks to Tero Kivinen).
+ *     Replace this with an explanation about how outline mode works.
+ *
+ *  3) In filled mode (thanks to Steven Singer).
+ *     How does filled mode work?
+ *     It's cunning.  It scans from left to right across an area 1 block deep.
+ *     Say the map is :
+ *     
+ *     space       wall    space  w  s w
+ *             /        |        / \  | |
+ *            /         |        |  \ | |     <- Scanning this line
+ *           /          |        |   \| |
+ *     
+ *     It starts from the left and determines if it's in wall or outside wall.
+ *     If it is it sets tl and bl (top left and bottom left) to the left hand
+ *     side of the window.
+ *     It then examines each block in turn and decides if the block starts
+ *     or ends a wall.  If it starts it sets tl and bl, it it ends it sets
+ *     tr and br (top right and bottom right).
+ *     When it finds a wall end it draws a filled polygon (bl, y) -
+ *     (tl, y + BLOCK_SZ) - (tr, y + BLOCK_SZ) - (br, y) and reset the pointers
+ *     to indicate outside of wall.
+ *     Hence the line indicated above would be drawn with 3 filled polygons.
+ *
+ */
 static void Paint_world(void)
 {
-    int xi, yi, xb, yb, size, fuel, color;
-    int rxb, ryb;
-    int dot;
-    int x, y;
-    const int WS_PR_SC_W = 1+(float)view_width/BLOCK_SZ;
-    const int WS_PR_SC_H = 1+(float)view_height/BLOCK_SZ;
-    static const int INSIDE_WS=BLOCK_SZ-2;
-    static int wormDrawCount;
-    int type, mapoff;
-    int sx = 0, sy = 0;
-    char s[2];
+    int			xi, yi, xb, yb, xe, ye, size, fuel, color;
+    int			rxb, ryb;
+    int			x, y;
+    int			type;
+    int			dot;
+    int			fill_top_left = -1,
+			fill_top_right = -1,
+			fill_bottom_left = -1,
+			fill_bottom_right = -1;
+    char		s[2];
+    static const int	INSIDE_BL = BLOCK_SZ - 2;
+    static int		wormDrawCount;
+    unsigned char	*mapptr, *mapbase;
+    static int		wallTileReady = 0;
+    static Pixmap	wallTile = None;
+    int			wallTileDoit = false;
 
+    if (BIT(instruments, SHOW_TEXTURED_WALLS)) {
+	if (!wallTileReady) {
+	    wallTile = Texture_wall();
+	    wallTileReady = (wallTile == None) ? -1 : 1;
+	}
+	if (wallTileReady == 1) {
+	    wallTileDoit = true;
+	    XSetTile(dpy, gc, wallTile);
+	    XSetTSOrigin(dpy, gc, -realWorld.x, realWorld.y);
+	}
+    }
 
     wormDrawCount = (wormDrawCount + 1) & 7;
 
-    xb = (world.x/BLOCK_SZ);
-    yb = (world.y/BLOCK_SZ);
-    if (!BIT (Setup->mode, WRAP_PLAY)) {
+    xb = ((world.x < 0) ? (world.x - (BLOCK_SZ - 1)) : world.x) / BLOCK_SZ;
+    yb = ((world.y < 0) ? (world.y - (BLOCK_SZ - 1)) : world.y) / BLOCK_SZ;
+    xe = (world.x + view_width) / BLOCK_SZ;
+    ye = (world.y + view_height) / BLOCK_SZ;
+    if (!BIT(Setup->mode, WRAP_PLAY)) {
 	if (xb < 0)
-	    sx = -xb;
+	    xb = 0;
 	if (yb < 0)
-	    sy = -yb;
-	if (world.x < 0) {
-	    Segment_add(BLUE,
+	    yb = 0;
+	if (xe >= Setup->x)
+	    xe = Setup->x - 1;
+	if (ye >= Setup->y)
+	    ye = Setup->y - 1;
+	if (world.x <= 0) {
+	    Segment_add(wallColor,
 			X(0), Y(0),
 			X(0), Y(Setup->height));
 	}
 	if (world.x + view_width >= Setup->width) {
-	    Segment_add(BLUE,
+	    Segment_add(wallColor,
 			X(Setup->width), Y(0),
 			X(Setup->width), Y(Setup->height));
 	}
-	if (world.y < 0) {
-	    Segment_add(BLUE,
+	if (world.y <= 0) {
+	    Segment_add(wallColor,
 			X(0), Y(0),
 			X(Setup->width), Y(0));
 	}
 	if (world.y + view_height >= Setup->height) {
-	    Segment_add(BLUE,
+	    Segment_add(wallColor,
 			X(0), Y(Setup->height),
 			X(Setup->width), Y(Setup->height));
 	}
     }
 
-    for (rxb = sx, xi = xb + rxb, x = xi * BLOCK_SZ, mapoff = xi * Setup->y;
-	    rxb <= WS_PR_SC_W;
-	    rxb++, xi++, x += BLOCK_SZ, mapoff += Setup->y) {
+    y = yb * BLOCK_SZ;
+    yi = mod(yb, Setup->y);
+    mapbase = Setup->map_data + yi;
 
-	if (xi >= Setup->x) {
+    for (ryb = yb; ryb <= ye; ryb++, yi++, y += BLOCK_SZ, mapbase++) {
+
+	if (yi == Setup->y) {
+	    if (!BIT(Setup->mode, WRAP_PLAY))
+		break;
+	    yi = 0;
+	    mapbase = Setup->map_data;
+	}
+
+	x = xb * BLOCK_SZ;
+	xi = mod(xb, Setup->x);
+	mapptr = mapbase + xi * Setup->y;
+
+	for (rxb = xb; rxb <= xe; rxb++, xi++, x += BLOCK_SZ,
+	     mapptr += Setup->y) {
+
 	    if (xi == Setup->x) {
 		if (!BIT(Setup->mode, WRAP_PLAY))
 		    break;
-	    }
-	    xi -= Setup->x;
-	    mapoff = xi * Setup->y;
-	}
-
-	for (ryb = sy, yi = ryb + yb, y = yi * BLOCK_SZ;
-		ryb <= WS_PR_SC_H;
-		ryb++, yi++, y += BLOCK_SZ) {
-
-	    if (yi >= Setup->y) {
-		if (yi == Setup->y) {
-		    if (!BIT(Setup->mode, WRAP_PLAY))
-			break;
-		}
-		yi -= Setup->y;
+		xi = 0;
+		mapptr = mapbase;
 	    }
 
-	    type = Setup->map_data[mapoff + yi];
+	    type = *mapptr;
 
-	    if (type & BLUE_BIT) {
-		if (type & BLUE_LEFT) {
-		    Segment_add(BLUE,
-				X(x),
-				Y(y),
-				X(x),
-				Y(y+BLOCK_SZ));
-		}
-		if (type & BLUE_DOWN) {
-		    Segment_add(BLUE,
-				X(x),
-				Y(y),
-				X(x+BLOCK_SZ),
-				Y(y));
-		}
-		if (type & BLUE_RIGHT) {
-		    Segment_add(BLUE,
-				X(x+BLOCK_SZ),
-				Y(y),
-				X(x+BLOCK_SZ),
-				Y(y+BLOCK_SZ));
-		}
-		if (type & BLUE_UP) {
-		    Segment_add(BLUE,
-				X(x),
-				Y(y+BLOCK_SZ),
-				X(x+BLOCK_SZ),
-				Y(y+BLOCK_SZ));
-		}
-		if ((type & BLUE_FUEL) == BLUE_FUEL) {
-		    fuel = Fuel_by_pos(xi, yi);
-		    Handle_vfuel(x, y, fuel);
-		}
-		else if (type & BLUE_OPEN) {
-		    Segment_add(BLUE,
-				X(x),
-				Y(y),
-				X(x+BLOCK_SZ),
-				Y(y+BLOCK_SZ));
-		}
-		else if (type & BLUE_CLOSED) {
-		    Segment_add(BLUE,
-				X(x),
-				Y(y+BLOCK_SZ),
-				X(x+BLOCK_SZ),
-				Y(y));
-		}
-		continue;
-	    }
+	    if (!(type & BLUE_BIT)) {
 
-	    switch (type) {
-		
-	    case SETUP_CHECK:
-		SET_FG(colors[BLUE].pixel);
-		points[0].x = X(x+(BLOCK_SZ/2));
-		points[0].y = Y(y);
-		points[1].x = X(x);
-		points[1].y = Y(y+BLOCK_SZ/2);
-		points[2].x = X(x+BLOCK_SZ/2);
-		points[2].y = Y(y+BLOCK_SZ);
-		points[3].x = X(x+BLOCK_SZ);
-		points[3].y = Y(y+(BLOCK_SZ/2));
-		points[4] = points[0];
+		switch (type) {
 
-		if (Check_index_by_pos(xi, yi) == nextCheckPoint) {
-		    XFillPolygon(dpy, p_draw, gc,
-				 points, 5, Convex, CoordModeOrigin);
-		    Erase_rectangle(X(x), Y(y+BLOCK_SZ),
-				    BLOCK_SZ, BLOCK_SZ);
-		} else {
-		    XDrawLines(dpy, p_draw, gc,
-			       points, 5, 0); 
-		    Erase_points(0, points, 5);
-		}
-		break;
-		
-	    case SETUP_ACWISE_GRAV:
-		Arc_add(RED,
-			X(x+5), Y(y+BLOCK_SZ-5),
-			BLOCK_SZ-10, BLOCK_SZ-10, 64*150, 64*300);
-		Segment_add(RED,
-			    X(x+BLOCK_SZ/2),
-			    Y(y+BLOCK_SZ-5),
-			    X(x+BLOCK_SZ/2+4),
-			    Y(y+BLOCK_SZ-1));
-		Segment_add(RED,
-			    X(x+BLOCK_SZ/2),
-			    Y(y+BLOCK_SZ-5),
-			    X(x+BLOCK_SZ/2+4),
-			    Y(y+BLOCK_SZ-9));
-		break;
-		
-	    case SETUP_CWISE_GRAV:
-		Arc_add(RED,
-			X(x+5), Y(y+BLOCK_SZ-5),
-			BLOCK_SZ-10, BLOCK_SZ-10, 64*90, 64*300);
-		Segment_add(RED,
-			    X(x+BLOCK_SZ/2),
-			    Y(y+BLOCK_SZ-5),
-			    X(x+BLOCK_SZ/2-4),
-			    Y(y+BLOCK_SZ-1));
-		Segment_add(RED,
-			    X(x+BLOCK_SZ/2),
-			    Y(y+BLOCK_SZ-5),
-			    X(x+BLOCK_SZ/2-4),
-			    Y(y+BLOCK_SZ-9));
-		break;
-		
-	    case SETUP_POS_GRAV:
-		Arc_add(RED,
-			X(x+1), Y(y+BLOCK_SZ-1),
-			INSIDE_WS, INSIDE_WS, 0, 64*360);
-		Segment_add(RED,
-			  X(x+BLOCK_SZ/2),
-			  Y(y+5),
-			  X(x+BLOCK_SZ/2),
-			  Y(y+BLOCK_SZ-5));
-		Segment_add(RED,
-			    X(x+5),
-			    Y(y+BLOCK_SZ/2),
-			    X(x+BLOCK_SZ-5),
-			    Y(y+BLOCK_SZ/2));
-		break;
-		
-	    case SETUP_NEG_GRAV:
-		Arc_add(RED,
-			X(x+1), Y(y+BLOCK_SZ-1),
-			INSIDE_WS, INSIDE_WS, 0, 64*360);
-		Segment_add(RED,
-			    X(x+5),
-			    Y(y+BLOCK_SZ/2),
-			    X(x+BLOCK_SZ-5),
-			    Y(y+BLOCK_SZ/2));
-		break;
-		
-	    case SETUP_WORM_IN:
-	    case SETUP_WORM_NORMAL:
-		{
-		    static int wormOffset[8][3] = {
-			{ 10, 10, 10 },
-			{ 5, 10, 10 },
-			{ 0, 10, 10 },
-			{ 0, 5, 10 },
-			{ 0, 0, 10 },
-			{ 5, 0, 10 },
-			{ 10, 0, 10 },
-			{ 10, 5, 10 }
-		    };
+		case SETUP_FILLED_NO_DRAW:
+		    if (BIT(instruments, SHOW_FILLED_WORLD|SHOW_TEXTURED_WALLS)
+			&& fill_top_left == -1) {
+			fill_top_left = fill_bottom_left = x;
+		    }
+		    break;
+
+		case SETUP_CHECK:
+		    SET_FG(colors[BLUE].pixel);
+		    points[0].x = X(x+(BLOCK_SZ/2));
+		    points[0].y = Y(y);
+		    points[1].x = X(x);
+		    points[1].y = Y(y+BLOCK_SZ/2);
+		    points[2].x = X(x+BLOCK_SZ/2);
+		    points[2].y = Y(y+BLOCK_SZ);
+		    points[3].x = X(x+BLOCK_SZ);
+		    points[3].y = Y(y+(BLOCK_SZ/2));
+		    points[4] = points[0];
+
+		    if (Check_index_by_pos(xi, yi) == nextCheckPoint) {
+			rd.fillPolygon(dpy, p_draw, gc,
+				       points, 5,
+				       Convex, CoordModeOrigin);
+			Erase_rectangle(X(x), Y(y+BLOCK_SZ),
+					BLOCK_SZ, BLOCK_SZ);
+		    } else {
+			rd.drawLines(dpy, p_draw, gc,
+				   points, 5, 0);
+			Erase_points(0, points, 5);
+		    }
+		    break;
+
+		case SETUP_ACWISE_GRAV:
+		    Arc_add(RED,
+			    X(x+5), Y(y+BLOCK_SZ-5),
+			    BLOCK_SZ-10, BLOCK_SZ-10, 64*150, 64*300);
+		    Segment_add(RED,
+				X(x+BLOCK_SZ/2),
+				Y(y+BLOCK_SZ-5),
+				X(x+BLOCK_SZ/2+4),
+				Y(y+BLOCK_SZ-1));
+		    Segment_add(RED,
+				X(x+BLOCK_SZ/2),
+				Y(y+BLOCK_SZ-5),
+				X(x+BLOCK_SZ/2+4),
+				Y(y+BLOCK_SZ-9));
+		    break;
+
+		case SETUP_CWISE_GRAV:
+		    Arc_add(RED,
+			    X(x+5), Y(y+BLOCK_SZ-5),
+			    BLOCK_SZ-10, BLOCK_SZ-10, 64*90, 64*300);
+		    Segment_add(RED,
+				X(x+BLOCK_SZ/2),
+				Y(y+BLOCK_SZ-5),
+				X(x+BLOCK_SZ/2-4),
+				Y(y+BLOCK_SZ-1));
+		    Segment_add(RED,
+				X(x+BLOCK_SZ/2),
+				Y(y+BLOCK_SZ-5),
+				X(x+BLOCK_SZ/2-4),
+				Y(y+BLOCK_SZ-9));
+		    break;
+
+		case SETUP_POS_GRAV:
+		    Arc_add(RED,
+			    X(x+1), Y(y+BLOCK_SZ-1),
+			    INSIDE_BL, INSIDE_BL, 0, 64*360);
+		    Segment_add(RED,
+			      X(x+BLOCK_SZ/2),
+			      Y(y+5),
+			      X(x+BLOCK_SZ/2),
+			      Y(y+BLOCK_SZ-5));
+		    Segment_add(RED,
+				X(x+5),
+				Y(y+BLOCK_SZ/2),
+				X(x+BLOCK_SZ-5),
+				Y(y+BLOCK_SZ/2));
+		    break;
+
+		case SETUP_NEG_GRAV:
+		    Arc_add(RED,
+			    X(x+1), Y(y+BLOCK_SZ-1),
+			    INSIDE_BL, INSIDE_BL, 0, 64*360);
+		    Segment_add(RED,
+				X(x+5),
+				Y(y+BLOCK_SZ/2),
+				X(x+BLOCK_SZ-5),
+				Y(y+BLOCK_SZ/2));
+		    break;
+
+		case SETUP_WORM_IN:
+		case SETUP_WORM_NORMAL:
+		    {
+			static int wormOffset[8][3] = {
+			    { 10, 10, 10 },
+			    { 5, 10, 10 },
+			    { 0, 10, 10 },
+			    { 0, 5, 10 },
+			    { 0, 0, 10 },
+			    { 5, 0, 10 },
+			    { 10, 0, 10 },
+			    { 10, 5, 10 }
+			};
 #define _O 	wormOffset[wormDrawCount]
 #define ARC(_x, _y, _w)						\
-    Arc_add(RED,						\
-	    X(x) + (_x),					\
-	    Y(y + BLOCK_SZ) + (_y),				\
-	    INSIDE_WS - (_w), INSIDE_WS - (_w), 0, 64 * 360)
+	Arc_add(RED,						\
+		X(x) + (_x),					\
+		Y(y + BLOCK_SZ) + (_y),				\
+		INSIDE_BL - (_w), INSIDE_BL - (_w), 0, 64 * 360)
 
-		    SET_FG(colors[RED].pixel);
-		    ARC(0, 0, 0);
-		    ARC(_O[0], _O[1], _O[2]);
-		    ARC(_O[0] * 2, _O[1] * 2, _O[2] * 2);
+			SET_FG(colors[RED].pixel);
+			ARC(0, 0, 0);
+			ARC(_O[0], _O[1], _O[2]);
+			ARC(_O[0] * 2, _O[1] * 2, _O[2] * 2);
+			break;
+		    }
+
+		case SETUP_ITEM_CONCENTRATOR:
+		    {
+			static struct concentrator_triangle {
+			    int		radius;
+			    int		displ;
+			    int		dir_off;
+			    int		rot_speed;
+			    int		rot_dir;
+			} tris[] = {
+			    { 14, 3, 0, 1, 0 },
+			    { 11, 5, 3, 2, 0 },
+			    {  7, 8, 5, 3, 0 },
+			};
+			static unsigned	rot_dir;
+			static long		concentratorloop;
+			unsigned		rdir, tdir;
+			int			i, cx, cy;
+			XPoint		pts[4];
+
+			SET_FG(colors[RED].pixel);
+			if (concentratorloop != loops) {
+			    concentratorloop = loops;
+			    rot_dir += 5;
+			    for (i = 0; i < NELEM(tris); i++) {
+				tris[i].rot_dir += tris[i].rot_speed;
+			    }
+			}
+			for (i = 0; i < NELEM(tris); i++) {
+			    rdir = MOD2(rot_dir + tris[i].dir_off, RES);
+			    cx = X(x + BLOCK_SZ / 2)
+				+ tris[i].displ * tcos(rdir);
+			    cy = Y(y + BLOCK_SZ / 2)
+				+ tris[i].displ * tsin(rdir);
+			    tdir = MOD2(tris[i].rot_dir, RES);
+			    pts[0].x = cx + tris[i].radius * tcos(tdir);
+			    pts[0].y = cy + tris[i].radius * tsin(tdir);
+			    pts[1].x = cx + tris[i].radius
+					  * tcos(MOD2(tdir + RES/3, RES));
+			    pts[1].y = cy + tris[i].radius
+					  * tsin(MOD2(tdir + RES/3, RES));
+			    pts[2].x = cx + tris[i].radius
+					  * tcos(MOD2(tdir + 2*RES/3, RES));
+			    pts[2].y = cy + tris[i].radius
+					  * tsin(MOD2(tdir + 2*RES/3, RES));
+			    pts[3] = pts[0];
+			    rd.drawLines(dpy, p_draw, gc,
+					 pts, NELEM(pts), CoordModeOrigin);
+			    Erase_points(0, pts, NELEM(pts));
+			}
+		    }
 		    break;
-		}
 
-	    case SETUP_CANNON_UP:
-	    case SETUP_CANNON_DOWN:
-	    case SETUP_CANNON_RIGHT:
-	    case SETUP_CANNON_LEFT:
-		if (Cannon_dead_time_by_pos(xi, yi, &dot) <= 0) {
-		    Handle_vcannon(x, y, type);
+		case SETUP_CANNON_UP:
+		case SETUP_CANNON_DOWN:
+		case SETUP_CANNON_RIGHT:
+		case SETUP_CANNON_LEFT:
+		    if (Cannon_dead_time_by_pos(xi, yi, &dot) <= 0) {
+			Handle_vcannon(x, y, type);
+			break;
+		    }
+		    if (dot == 0) {
+			break;
+		    }
+		    /*FALLTHROUGH*/
+
+		case SETUP_SPACE_DOT:
+		    Rectangle_add(BLUE,
+				  X(x + BLOCK_SZ / 2) - (map_point_size >> 1),
+				  Y(y + BLOCK_SZ / 2) - (map_point_size >> 1),
+				  map_point_size, map_point_size);
 		    break;
-		}
-		if (dot == 0) {
+
+		case SETUP_BASE_UP:
+		case SETUP_BASE_RIGHT:
+		case SETUP_BASE_DOWN:
+		case SETUP_BASE_LEFT:
+		    Handle_vbase(x, y, xi, yi, type);
 		    break;
-		}
-		/*FALLTHROUGH*/
 
-	    case SETUP_SPACE_DOT:
-		Rectangle_add(BLUE,
-			      X(x + BLOCK_SZ / 2),
-			      Y(y + BLOCK_SZ / 2),
-			      map_point_size, map_point_size);
-		break;
-
-	    case SETUP_BASE_UP:
-	    case SETUP_BASE_RIGHT:
-	    case SETUP_BASE_DOWN:
-	    case SETUP_BASE_LEFT:
-		Handle_vbase(x, y, xi, yi, type);
-		break;
-
-	    case SETUP_TARGET+0:
-	    case SETUP_TARGET+1:
-	    case SETUP_TARGET+2:
-	    case SETUP_TARGET+3:
-	    case SETUP_TARGET+4:
-	    case SETUP_TARGET+5:
-	    case SETUP_TARGET+6:
-	    case SETUP_TARGET+7:
-	    case SETUP_TARGET+8:
-	    case SETUP_TARGET+9:
-		{
+		case SETUP_TARGET+0:
+		case SETUP_TARGET+1:
+		case SETUP_TARGET+2:
+		case SETUP_TARGET+3:
+		case SETUP_TARGET+4:
+		case SETUP_TARGET+5:
+		case SETUP_TARGET+6:
+		case SETUP_TARGET+7:
+		case SETUP_TARGET+8:
+		case SETUP_TARGET+9: {
 		    int 	a1,a2,b1,b2;
 		    int 	damage;
-		    
+
 		    if (Target_alive(xi, yi, &damage) != 0)
 			break;
 
-		    if (team == type - SETUP_TARGET) {
+		    if (self && self->team == type - SETUP_TARGET) {
 			color = BLUE;
 		    } else {
 			color = RED;
@@ -2454,10 +2582,10 @@ static void Paint_world(void)
 		    Segment_add(color, a1, b1, a2, b1);
 		    Segment_add(color, a1, b2, a2, b2);
 
-		    XDrawRectangle(dpy, p_draw, gc,
-				   X(x+(BLOCK_SZ+2)/4),
-				   Y(y+3*BLOCK_SZ/4),
-				   BLOCK_SZ/2, BLOCK_SZ/2);
+		    rd.drawRectangle(dpy, p_draw, gc,
+				     X(x+(BLOCK_SZ+2)/4),
+				     Y(y+3*BLOCK_SZ/4),
+				     BLOCK_SZ/2, BLOCK_SZ/2);
 		    Erase_4point(X(x+(BLOCK_SZ+2)/4),
 				 Y(y+3*BLOCK_SZ/4),
 				 BLOCK_SZ/2, BLOCK_SZ/2);
@@ -2465,10 +2593,10 @@ static void Paint_world(void)
 		    if (BIT(Setup->mode, TEAM_PLAY)) {
 			s[0] = '0' + type - SETUP_TARGET; s[1] = '\0';
 			size = XTextWidth(gameFont, s, 1);
-			XDrawString(dpy, p_draw, gc,
-				    X(x + BLOCK_SZ/2 - size/2),
-				    Y(y + BLOCK_SZ/2 - gameFont->ascent/2),
-				    s, 1);
+			rd.drawString(dpy, p_draw, gc,
+				      X(x + BLOCK_SZ/2 - size/2),
+				      Y(y + BLOCK_SZ/2 - gameFont->ascent/2),
+				      s, 1);
 			Erase_rectangle(X(x + BLOCK_SZ/2 - size/2) - 1,
 					Y(y + BLOCK_SZ/2 - gameFont->ascent/2)
 					    - gameFont->ascent,
@@ -2492,50 +2620,203 @@ static void Paint_world(void)
 				    X(b1), Y(a2));
 		    }
 		}
-		break;
+		    break;
 
-	    case SETUP_TREASURE+0:
-	    case SETUP_TREASURE+1:
-	    case SETUP_TREASURE+2:
-	    case SETUP_TREASURE+3:
-	    case SETUP_TREASURE+4:
-	    case SETUP_TREASURE+5:
-	    case SETUP_TREASURE+6:
-	    case SETUP_TREASURE+7:
-	    case SETUP_TREASURE+8:
-	    case SETUP_TREASURE+9:
-		if (team == type - SETUP_TREASURE) {
-		    color = BLUE;
-		} else {
-		    color = RED;
+		case SETUP_TREASURE+0:
+		case SETUP_TREASURE+1:
+		case SETUP_TREASURE+2:
+		case SETUP_TREASURE+3:
+		case SETUP_TREASURE+4:
+		case SETUP_TREASURE+5:
+		case SETUP_TREASURE+6:
+		case SETUP_TREASURE+7:
+		case SETUP_TREASURE+8:
+		case SETUP_TREASURE+9:
+		    if (self && self->team == type - SETUP_TREASURE) {
+			color = BLUE;
+		    } else {
+			color = RED;
+		    }
+		    SET_FG(colors[color].pixel);
+		    Segment_add(color,
+				X(x),Y(y),
+				X(x),Y(y + BLOCK_SZ/2));
+		    Segment_add(color,
+				X(x + BLOCK_SZ),Y(y),
+				X(x + BLOCK_SZ),
+				Y(y + BLOCK_SZ/2));
+		    Segment_add(color,
+				X(x),Y(y),
+				X(x + BLOCK_SZ),Y(y));
+		    Arc_add(color,
+			    X(x),
+			    Y(y + BLOCK_SZ),
+			    BLOCK_SZ, BLOCK_SZ, 0, 64*180);
+		    s[1] = '\0'; s[0] = '0' + type - SETUP_TREASURE;
+		    rd.drawString(dpy, p_draw, gc,
+				  X(x+BLOCK_SZ/2),
+				  Y(y+BLOCK_SZ/2),
+				  s, 1);
+		    Erase_rectangle(X(x+BLOCK_SZ/2) - 1,
+				    Y(y+BLOCK_SZ/2) - gameFont->ascent,
+				    XTextWidth(gameFont, s, 1) + 2,
+				    gameFont->ascent + gameFont->descent);
+		    break;
+
+		default:
+		    break;
 		}
-		SET_FG(colors[color].pixel);
-		Segment_add(color,
-			    X(x),Y(y),
-			    X(x),Y(y + BLOCK_SZ/2));
-		Segment_add(color,
-			    X(x + BLOCK_SZ),Y(y),
-			    X(x + BLOCK_SZ),
-			    Y(y + BLOCK_SZ/2));
-		Segment_add(color,
-			    X(x),Y(y),
-			    X(x + BLOCK_SZ),Y(y));
-		Arc_add(color,
-			X(x),
-			Y(y + BLOCK_SZ),
-			BLOCK_SZ, BLOCK_SZ, 0, 64*180);
-		s[1] = '\0'; s[0] = '0' + type - SETUP_TREASURE;
-		XDrawString(dpy, p_draw, gc,
-			    X(x+BLOCK_SZ/2),
-			    Y(y+BLOCK_SZ/2), s, 1);
-		Erase_rectangle(X(x+BLOCK_SZ/2) - 1, Y(y+BLOCK_SZ/2),
-				XTextWidth(gameFont, s, 1) + 2,
-				gameFont->ascent + gameFont->descent);
-		break;
-
-	    default:
-		break;
 	    }
+	    else {
+		if (!BIT(instruments, SHOW_FILLED_WORLD|SHOW_TEXTURED_WALLS)) {
+		    if (type & BLUE_LEFT) {
+			Segment_add(wallColor,
+				    X(x),
+				    Y(y),
+				    X(x),
+				    Y(y+BLOCK_SZ));
+		    }
+		    if (type & BLUE_DOWN) {
+			Segment_add(wallColor,
+				    X(x),
+				    Y(y),
+				    X(x+BLOCK_SZ),
+				    Y(y));
+		    }
+		    if (type & BLUE_RIGHT) {
+			Segment_add(wallColor,
+				    X(x+BLOCK_SZ),
+				    Y(y),
+				    X(x+BLOCK_SZ),
+				    Y(y+BLOCK_SZ));
+		    }
+		    if (type & BLUE_UP) {
+			Segment_add(wallColor,
+				    X(x),
+				    Y(y+BLOCK_SZ),
+				    X(x+BLOCK_SZ),
+				    Y(y+BLOCK_SZ));
+		    }
+		    if ((type & BLUE_FUEL) == BLUE_FUEL) {
+			fuel = Fuel_by_pos(xi, yi);
+			Handle_vfuel(x, y, fuel);
+		    }
+		    else if (type & BLUE_OPEN) {
+			Segment_add(wallColor,
+				    X(x),
+				    Y(y),
+				    X(x+BLOCK_SZ),
+				    Y(y+BLOCK_SZ));
+		    }
+		    else if (type & BLUE_CLOSED) {
+			Segment_add(wallColor,
+				    X(x),
+				    Y(y+BLOCK_SZ),
+				    X(x+BLOCK_SZ),
+				    Y(y));
+		    }
+		}
+		else {
+		    if ((type & BLUE_FUEL) == BLUE_FUEL) {
+			fuel = Fuel_by_pos(xi, yi);
+			Handle_vfuel(x, y, fuel);
+		    }
+		    else if (type & BLUE_OPEN) {
+			if (type & BLUE_BELOW) {
+			    fill_top_left = x + BLOCK_SZ;
+			    fill_bottom_left = x;
+			    fill_top_right = fill_bottom_right = -1;
+			} else {
+			    fill_top_right = x + BLOCK_SZ;
+			    fill_bottom_right = x;
+			}
+		    }
+		    else if (type & BLUE_CLOSED) {
+			if (!(type & BLUE_BELOW)) {
+			    fill_top_left = x;
+			    fill_bottom_left = x + BLOCK_SZ;
+			    fill_top_right = fill_bottom_right = -1;
+			} else {
+			    fill_top_right = x;
+			    fill_bottom_right = x + BLOCK_SZ;
+			}
+		    }
+		    if (type & BLUE_RIGHT) {
+			fill_top_right = fill_bottom_right = x + BLOCK_SZ;
+		    }
+		    if (fill_top_left == -1) {
+			fill_top_left = fill_bottom_left = x;
+		    }
+		    if (fill_top_right != -1) {
+			points[0].x = X(fill_bottom_left);
+			points[0].y = Y(y);
+			points[1].x = X(fill_top_left);
+			points[1].y = Y(y + BLOCK_SZ);
+			points[2].x = X(fill_top_right);
+			points[2].y = Y(y + BLOCK_SZ);
+			points[3].x = X(fill_bottom_right);
+			points[3].y = Y(y);
+			points[4] = points[0];
+			if (wallTileDoit) {
+			    XSetFillStyle(dpy, gc, FillTiled);
+			} else {
+			    SET_FG(colors[wallColor].pixel);
+			}
+			rd.fillPolygon(dpy, p_draw, gc,
+				       points, 5,
+				       Convex, CoordModeOrigin);
+			if (wallTileDoit) {
+			    XSetFillStyle(dpy, gc, FillSolid);
+			}
+#if ERASE
+			{
+			    int left_x = MIN(fill_bottom_left, fill_top_left);
+			    int right_x = MAX(fill_bottom_right, fill_top_right);
+			    Erase_rectangle(X(left_x), Y(y + BLOCK_SZ),
+					    right_x - left_x + 1, BLOCK_SZ);
+			}
+#endif
+			fill_top_left =
+			fill_top_right =
+			fill_bottom_left =
+			fill_bottom_right = -1;
+		    }
+		}
+	    }
+	}
+
+	if (fill_top_left != -1) {
+	    points[0].x = X(fill_bottom_left);
+	    points[0].y = Y(y);
+	    points[1].x = X(fill_top_left);
+	    points[1].y = Y(y + BLOCK_SZ);
+	    points[2].x = X(x);
+	    points[2].y = Y(y + BLOCK_SZ);
+	    points[3].x = X(x);
+	    points[3].y = Y(y);
+	    points[4] = points[0];
+	    if (wallTileDoit) {
+		XSetFillStyle(dpy, gc, FillTiled);
+	    } else {
+		SET_FG(colors[wallColor].pixel);
+	    }
+	    rd.fillPolygon(dpy, p_draw, gc,
+			   points, 5,
+			   Convex, CoordModeOrigin);
+	    if (wallTileDoit) {
+		XSetFillStyle(dpy, gc, FillSolid);
+	    }
+#if ERASE
+	    {
+		int left_x = MIN(fill_bottom_left, fill_top_left);
+		Erase_rectangle(X(left_x), Y(y + BLOCK_SZ),
+				x - left_x + 1, BLOCK_SZ);
+	    }
+#endif
+	    fill_top_left =
+	    fill_top_right =
+	    fill_bottom_left =
+	    fill_bottom_right = -1;
 	}
     }
 }
@@ -2555,9 +2836,11 @@ void Paint_sliding_radar(void)
 	}
 	s_radar = XCreatePixmap(dpy, radar,
 				256, RadarHeight,
-				DefaultDepth(dpy, DefaultScreen(dpy)));
+				dispDepth);
+				/* not anymore since 3.3.0:
+				DefaultDepth(dpy, DefaultScreen(dpy))); */
 	p_radar = s_radar;
-	if (radar_exposed == true) {
+	if (radar_exposures > 0) {
 	    Paint_world_radar();
 	}
     } else {
@@ -2567,7 +2850,7 @@ void Paint_sliding_radar(void)
 	XFreePixmap(dpy, s_radar);
 	s_radar = radar;
 	p_radar = s_radar;
-	if (radar_exposed == true) {
+	if (radar_exposures > 0) {
 	    Paint_world_radar();
 	}
     }
@@ -2576,7 +2859,8 @@ void Paint_sliding_radar(void)
 
 void Paint_world_radar(void)
 {
-    int			i, xi, yi, xm, ym, xp, yp;
+    int			i, xi, yi, xm, ym, xp, yp, xmoff, xioff;
+    int			type, vis, damage;
     float		xs, ys;
     int			npoint = 0, nsegment = 0, start, end;
     const int		max = 256;
@@ -2584,8 +2868,10 @@ void Paint_world_radar(void)
     XSegment		segments[256];
     XPoint		points[256];
 
-    if (s_radar == p_radar) 
-	XSetPlaneMask(dpy, radarGC, 
+    radar_exposures = 2;
+
+    if (s_radar == p_radar)
+	XSetPlaneMask(dpy, radarGC,
 		      AllPlanes&(~(dpl_1[0]|dpl_1[1])));
     if (s_radar != radar) {
 	/* Clear radar */
@@ -2614,11 +2900,16 @@ void Paint_world_radar(void)
     if (Setup->x >= 256) {
 	xs = (float)(256 - 1) / (Setup->x - 1);
 	ys = (float)(RadarHeight - 1) / (Setup->y - 1);
-	for (xi=0; xi<Setup->x; xi++) {
+	for (xi = 0; xi < Setup->x; xi++) {
 	    start = end = -1;
 	    xp = (int)(xi * xs + 0.5);
-	    for (yi=0; yi<Setup->y; yi++) {
-		if (visible[Setup->map_data[xi * Setup->y + yi]] != 0) {
+	    xioff = xi * Setup->y;
+	    for (yi = 0; yi < Setup->y; yi++) {
+		type = Setup->map_data[xioff + yi];
+		if (type >= SETUP_TARGET && type < SETUP_TARGET+10)
+		    vis = (Target_alive(xi, yi, &damage) == 0);
+		else vis = visible[type];
+		if (vis) {
 		    yp = (int)(yi * ys + 0.5);
 		    if (start == -1) {
 			start = end = yp;
@@ -2626,9 +2917,7 @@ void Paint_world_radar(void)
 			end = yp;
 		    }
 		}
-		if (start != -1
-		    && (visible[Setup->map_data[xi * Setup->y + yi]] == 0
-		    || yi == Setup->y - 1)) {
+		if (start != -1 && (!vis || yi == Setup->y - 1)) {
 		    if (end > start) {
 			segments[nsegment].x1 = xp;
 			segments[nsegment].y1 = RadarHeight - 1 - start;
@@ -2657,13 +2946,18 @@ void Paint_world_radar(void)
     } else {
 	xs = (float)(Setup->x - 1) / (256 - 1);
 	ys = (float)(Setup->y - 1) / (RadarHeight - 1);
-	for (xi=0; xi<256; xi++) {
-	    xm = (int)(xi * xs + 0.5) * Setup->y;
+	for (xi = 0; xi < 256; xi++) {
+	    xm = (int)(xi * xs + 0.5);
+	    xmoff = xm * Setup->y;
 	    start = end = -1;
 	    xp = xi;
-	    for (yi=0; yi<RadarHeight; yi++) {
+	    for (yi = 0; yi < RadarHeight; yi++) {
 		ym = (int)(yi * ys + 0.5);
-		if (visible[Setup->map_data[xm + ym]] != 0) {
+		type = Setup->map_data[xmoff + ym];
+		vis = visible[type];
+		if (type >= SETUP_TARGET && type < SETUP_TARGET+10)
+		    vis = (Target_alive(xm, ym, &damage) == 0);
+		if (vis) {
 		    yp = yi;
 		    if (start == -1) {
 			start = end = yp;
@@ -2671,9 +2965,7 @@ void Paint_world_radar(void)
 			end = yp;
 		    }
 		}
-		if (start != -1
-		    && (visible[Setup->map_data[xm + ym]] == 0
-		    || yi == RadarHeight - 1)) {
+		if (start != -1 && (!vis || yi == RadarHeight - 1)) {
 		    if (end > start) {
 			segments[nsegment].x1 = xp;
 			segments[nsegment].y1 = RadarHeight - 1 - start;
@@ -2710,14 +3002,94 @@ void Paint_world_radar(void)
     }
 
     if (s_radar == p_radar)
-	XSetPlaneMask(dpy, radarGC, 
+	XSetPlaneMask(dpy, radarGC,
+		      AllPlanes&(~(dpl_2[0]|dpl_2[1])));
+
+    for (i = 0;; i++) {
+	int dead_time, damage;
+	if (Target_by_index(i, &xi, &yi, &dead_time, &damage) == -1) {
+	    break;
+	}
+	if (dead_time) {
+	    continue;
+	}
+	Paint_radar_block(xi, yi, targetRadarColor);
+    }
+}
+
+/*
+ * Try and draw an area of the radar which represents block position
+ * `xi' `yi'.  If `draw' is zero the area is cleared.
+ */
+void Paint_radar_block(int xi, int yi, int color)
+{
+    float	xs, ys;
+    int		xp, yp, xw, yw;
+
+    if (s_radar == p_radar)
+	XSetPlaneMask(dpy, radarGC, AllPlanes&(~(dpl_1[0]|dpl_1[1])));
+    XSetForeground(dpy, radarGC, colors[color].pixel);
+
+    if (Setup->x >= 256) {
+	xs = (float)(256 - 1) / (Setup->x - 1);
+	ys = (float)(RadarHeight - 1) / (Setup->y - 1);
+	xp = (int)(xi * xs + 0.5);
+	yp = RadarHeight - 1 - (int)(yi * ys + 0.5);
+	XDrawPoint(dpy, s_radar, radarGC, xp, yp);
+    } else {
+	xs = (float)(Setup->x - 1) / (256 - 1);
+	ys = (float)(Setup->y - 1) / (RadarHeight - 1);
+	/*
+	 * Calculate the min and max points on the radar that would show
+	 * block position `xi' and `yi'.  Note `xp' is the minimum x coord
+	 * for `xi',which is one more than the previous xi value would give,
+	 * and `xw' is the maximum, which is then changed to a width value.
+	 * Similarly for `yw' and `yp' (the roles are reversed because the
+	 * radar is upside down).
+	 */
+	xp = (int)((xi - 0.5) / xs) + 1;
+	xw = (int)((xi + 0.5) / xs);
+	yw = (int)((yi - 0.5) / ys) + 1;
+	yp = (int)((yi + 0.5) / ys);
+	xw -= xp;
+	yw = yp - yw;
+	yp = RadarHeight - 1 - yp;
+	XFillRectangle(dpy, s_radar, radarGC, xp, yp, xw+1, yw+1);
+    }
+    if (s_radar == p_radar)
+	XSetPlaneMask(dpy, radarGC,
 		      AllPlanes&(~(dpl_2[0]|dpl_2[1])));
 }
 
+void Paint_REC(void)
+{
+    int			w = -1;
+    int			x, y;
+    char		buf[32];
+    int			mb, ck, len;
+    long		size;
+
+    if (!recording || (loops % 16) < 8)
+	return;
+
+    SET_FG(colors[RED].pixel);
+    size = Record_size();
+    mb = size >> 20;
+    ck = (10 * (size - ((long)mb << 20))) >> 20;
+    sprintf(buf, "REC %d.%d", mb, ck);
+    len = strlen(buf);
+    w = XTextWidth(gameFont, buf, len);
+    x = view_width - 10 - w;
+    y = 10 + gameFont->ascent;
+    XDrawString(dpy, p_draw, gc, x, y, buf, len);
+    Erase_rectangle(x-1, 10, w+2, gameFont->ascent + gameFont->descent);
+}
 
 void Paint_frame(void)
 {
-    static long scroll_i = 0;
+    static long		scroll_i = 0;
+    static int		prev_damaged = 0;
+    static int		prev_prev_damaged = 0;
 
     if (start_loops != end_loops) {
 	errno = 0;
@@ -2747,14 +3119,24 @@ void Paint_frame(void)
 	    XStoreName(dpy, top, COPYRIGHT);
 	else
 	    XStoreName(dpy, top, TITLE);
-	
+
     }
 #endif
+
+    rd.newFrame();
+
 
     /*
      * Do we really need to draw all this if the player is damaged?
      */
     if (damaged <= 0) {
+	if (prev_prev_damaged) {
+	    SET_FG(colors[BLACK].pixel);
+	    XFillRectangle(dpy, draw, gc, 0, 0, draw_width, draw_height);
+	}
+
+	Erase_start();
+
 	Arc_start();
 
 	Rectangle_start();
@@ -2779,6 +3161,9 @@ void Paint_frame(void)
 	Segment_start();
 	Paint_meters();
 	Paint_HUD();
+
+	Paint_REC();
+
 	Rectangle_end();
 	Segment_end();
 
@@ -2788,11 +3173,28 @@ void Paint_frame(void)
 	Paint_radar();
 	Paint_score_objects();
     }
+    else {
+	/* Damaged. */
+
+	XSetFunction(dpy, gc, GXxor);
+	SET_FG(colors[BLACK].pixel ^ colors[BLUE].pixel);
+	XFillRectangle(dpy, draw, gc, 0, 0, draw_width, draw_height);
+	XSetFunction(dpy, gc, GXcopy);
+	SET_FG(colors[BLACK].pixel);
+    }
+    prev_prev_damaged = prev_damaged;
+    prev_damaged = damaged;
+
+    rd.endFrame();
+
+    if (radar_exposures == 1) {
+	Paint_world_radar();
+    }
 
     /*
      * Now switch planes and clear the screen.
      */
-    if (p_radar != radar && radar_exposed == true) {
+    if (p_radar != radar && radar_exposures > 0) {
 	if (BIT(instruments, SHOW_SLIDING_RADAR) == 0
 	    || BIT(Setup->mode, WRAP_PLAY) == 0) {
 	    XCopyArea(dpy, p_radar, radar, gc,
@@ -2828,6 +3230,9 @@ void Paint_frame(void)
 		      x, y, w, h, 0, 0);
 	}
     }
+    else if (radar_exposures > 2) {
+	Paint_world_radar();
+    }
     if (p_draw != draw)
 	XCopyArea(dpy, p_draw, draw, gc,
 		  0, 0, view_width, view_height, 0, 0);
@@ -2839,17 +3244,8 @@ void Paint_frame(void)
 	XSetPlaneMask(dpy, messageGC, dbuf_state->drawing_planes);
     }
 
-    if (damaged > 0) {
-	XSetFunction(dpy, gc, GXxor);
-	SET_FG(colors[BLACK].pixel ^ colors[BLUE].pixel);
-	XFillRectangle(dpy, draw, gc, 0, 0, draw_width, draw_height);
-	XSetFunction(dpy, gc, GXcopy);
-#if ERASE
-	SET_BIT(erp->flags, ERASE_DAMAGED);
-	Erase_end();
-#endif
-    }
-    else {
+    if (!damaged) {
+	/* Prepare invisible buffer for next frame by clearing. */
 #if ERASE
 	Erase_end();
 #else
@@ -2887,8 +3283,6 @@ int Handle_start(long server_loops)
     num_ship = 0;
     num_mine = 0;
     num_itemtype = 0;
-    num_shot = 0;
-    num_teamshot = 0;
     num_ecm = 0;
     num_trans = 0;
     num_paused = 0;
@@ -2899,7 +3293,6 @@ int Handle_start(long server_loops)
     for (i = 0; i < DEBRIS_TYPES; i++) {
 	num_debris[i] = 0;
     }
-    Erase_start();
 
     damaged = 0;
     destruct = 0;
@@ -2907,6 +3300,7 @@ int Handle_start(long server_loops)
     shutdown_count = -1;
     eyesId = (self != NULL) ? self->id : 0;
     thrusttime = -1;
+    shieldtime = -1;
     return 0;
 }
 
@@ -2954,21 +3348,18 @@ int Handle_self(int x, int y, int vx, int vy, int newHeading,
     world.x = pos.x - (view_width / 2);
     world.y = pos.y - (view_height / 2);
     realWorld = world;
-    wrappedWorld = 0;
     if (BIT(Setup->mode, WRAP_PLAY)) {
-	if (world.x < 0) {
-	    wrappedWorld |= 1;
+	if (world.x < 0 && world.x + view_width < Setup->width) {
 	    world.x += Setup->width;
-	} else if (world.x + view_width >= Setup->width) {
-	    realWorld.x -= Setup->width;
-	    wrappedWorld |= 1;
 	}
-	if (world.y < 0) {
-	    wrappedWorld |= 2;
+	else if (world.x > 0 && world.x + view_width >= Setup->width) {
+	    realWorld.x -= Setup->width;
+	}
+	if (world.y < 0 && world.y + view_height < Setup->height) {
 	    world.y += Setup->height;
-	} else if (world.y + view_height >= Setup->height) {
+	}
+	else if (world.y > 0 && world.y + view_height >= Setup->height) {
 	    realWorld.y -= Setup->height;
-	    wrappedWorld |= 2;
 	}
     }
     return 0;
@@ -3015,6 +3406,13 @@ int Handle_thrusttime(int count, int max)
     return 0;
 }
 
+int Handle_shieldtime(int count, int max)
+{
+    shieldtime = count;
+    shieldtimemax = max;
+    return 0;
+}
+
 int Handle_refuel(int x0, int y0, int x1, int y1)
 {
     refuel_t	t;
@@ -3023,7 +3421,7 @@ int Handle_refuel(int x0, int y0, int x1, int y1)
     t.x1 = x1;
     t.y0 = y0;
     t.y1 = y1;
-    HANDLE(refuel_ptr, num_refuel, max_refuel, t);
+    HANDLE(refuel_t, refuel_ptr, num_refuel, max_refuel, t);
     return 0;
 }
 
@@ -3036,7 +3434,7 @@ int Handle_connector(int x0, int y0, int x1, int y1, int tractor)
     t.y0 = y0;
     t.y1 = y1;
     t.tractor = tractor;
-    HANDLE(connector_ptr, num_connector, max_connector, t);
+    HANDLE(connector_t, connector_ptr, num_connector, max_connector, t);
     return 0;
 }
 
@@ -3049,7 +3447,7 @@ int Handle_laser(int color, int x, int y, int len, int dir)
     t.y = y;
     t.len = len;
     t.dir = dir;
-    HANDLE(laser_ptr, num_laser, max_laser, t);
+    HANDLE(laser_t, laser_ptr, num_laser, max_laser, t);
     return 0;
 }
 
@@ -3061,7 +3459,7 @@ int Handle_missile(int x, int y, int len, int dir)
     t.y = y;
     t.dir = dir;
     t.len = len;
-    HANDLE(missile_ptr, num_missile, max_missile, t);
+    HANDLE(missile_t, missile_ptr, num_missile, max_missile, t);
     return 0;
 }
 
@@ -3072,11 +3470,11 @@ int Handle_ball(int x, int y, int id)
     t.x = x;
     t.y = y;
     t.id = id;
-    HANDLE(ball_ptr, num_ball, max_ball, t);
+    HANDLE(ball_t, ball_ptr, num_ball, max_ball, t);
     return 0;
 }
 
-int Handle_ship(int x, int y, int id, int dir, int shield, int cloak)
+int Handle_ship(int x, int y, int id, int dir, int shield, int cloak, int eshield)
 {
     ship_t	t;
 
@@ -3086,7 +3484,8 @@ int Handle_ship(int x, int y, int id, int dir, int shield, int cloak)
     t.dir = dir;
     t.shield = shield;
     t.cloak = cloak;
-    HANDLE(ship_ptr, num_ship, max_ship, t);
+    t.eshield = eshield;
+    HANDLE(ship_t, ship_ptr, num_ship, max_ship, t);
 
     if (id == eyesId) {
 	selfVisible = 1;
@@ -3104,7 +3503,7 @@ int Handle_mine(int x, int y, int teammine, int id)
     t.y = y;
     t.teammine = teammine;
     t.id = id;
-    HANDLE(mine_ptr, num_mine, max_mine, t);
+    HANDLE(mine_t, mine_ptr, num_mine, max_mine, t);
     return 0;
 }
 
@@ -3115,29 +3514,7 @@ int Handle_item(int x, int y, int type)
     t.x = x;
     t.y = y;
     t.type = type;
-    HANDLE(itemtype_ptr, num_itemtype, max_itemtype, t);
-    return 0;
-}
-
-int Handle_shot(int x, int y, int color)
-{
-    shot_t	t;
-
-    t.x = x;
-    t.y = y;
-    t.color = color;
-    HANDLE(shot_ptr, num_shot, max_shot, t);
-    return 0;
-}
-
-int Handle_teamshot(int x, int y, int color)
-{
-    shot_t	t;
-
-    t.x = x;
-    t.y = y;
-    t.color = color;
-    HANDLE(teamshot_ptr, num_teamshot, max_teamshot, t);
+    HANDLE(itemtype_t, itemtype_ptr, num_itemtype, max_itemtype, t);
     return 0;
 }
 
@@ -3193,7 +3570,7 @@ int Handle_ecm(int x, int y, int size)
     t.x = x;
     t.y = y;
     t.size = size;
-    HANDLE(ecm_ptr, num_ecm, max_ecm, t);
+    HANDLE(ecm_t, ecm_ptr, num_ecm, max_ecm, t);
     return 0;
 }
 
@@ -3205,7 +3582,7 @@ int Handle_trans(int x1, int y1, int x2, int y2)
     t.y1 = y1;
     t.x2 = x2;
     t.y2 = y2;
-    HANDLE(trans_ptr, num_trans, max_trans, t);
+    HANDLE(trans_t, trans_ptr, num_trans, max_trans, t);
     return 0;
 }
 
@@ -3216,7 +3593,7 @@ int Handle_paused(int x, int y, int count)
     t.x = x;
     t.y = y;
     t.count = count;
-    HANDLE(paused_ptr, num_paused, max_paused, t);
+    HANDLE(paused_t, paused_ptr, num_paused, max_paused, t);
     return 0;
 }
 
@@ -3227,7 +3604,7 @@ int Handle_radar(int x, int y, int size)
     t.x = x;
     t.y = y;
     t.size = size;
-    HANDLE(radar_ptr, num_radar, max_radar, t);
+    HANDLE(radar_t, radar_ptr, num_radar, max_radar, t);
     return 0;
 }
 
@@ -3254,7 +3631,7 @@ int Handle_vcannon(int x, int y, int type)
     t.x = x;
     t.y = y;
     t.type = type;
-    HANDLE(vcannon_ptr, num_vcannon, max_vcannon, t);
+    HANDLE(vcannon_t, vcannon_ptr, num_vcannon, max_vcannon, t);
     return 0;
 }
 
@@ -3265,7 +3642,7 @@ int Handle_vfuel(int x, int y, long fuel)
     t.x = x;
     t.y = y;
     t.fuel = fuel;
-    HANDLE(vfuel_ptr, num_vfuel, max_vfuel, t);
+    HANDLE(vfuel_t, vfuel_ptr, num_vfuel, max_vfuel, t);
     return 0;
 }
 
@@ -3278,7 +3655,7 @@ int Handle_vbase(int x, int y, int xi, int yi, int type)
     t.xi = xi;
     t.yi = yi;
     t.type = type;
-    HANDLE(vbase_ptr, num_vbase, max_vbase, t);
+    HANDLE(vbase_t, vbase_ptr, num_vbase, max_vbase, t);
     return 0;
 }
 
@@ -3299,10 +3676,15 @@ void Paint_score_start(void)
     if (showRealName) {
 	strcpy(headingStr, "NICK=USER@HOST");
     } else {
-	if (BIT(Setup->mode, TEAM_PLAY))
+	strcpy(headingStr, "  ");
+	if (BIT(Setup->mode, TIMING)) {
+	    if (version >= 0x3261) {
+		strcat(headingStr, "LAP ");
+	    }
+	}
+	else if (BIT(Setup->mode, TEAM_PLAY)) {
 	    strcpy(headingStr, " TM ");
-	else
-	    strcpy(headingStr, "  ");
+	}
 	strcat(headingStr, "SCORE ");
 	if (BIT(Setup->mode, LIMITED_LIVES))
 	    strcat(headingStr, "LIFE");
@@ -3333,18 +3715,20 @@ void Paint_score_entry(int entry_num,
 		       other_t* other,
 		       bool best)
 {
-    static char	teamStr[3], lifeStr[6], label[MSG_LEN];
-    static int lineSpacing = -1, firstLine;
-    int thisLine;
+    static char		raceStr[8], teamStr[4], lifeStr[8], label[MSG_LEN];
+    static int		lineSpacing = -1, firstLine;
+    int			thisLine;
 
     /*
      * First time we're here, set up miscellaneous strings for
      * efficiency and calculate some other constants.
      */
     if (lineSpacing == -1) {
-	teamStr[0] = teamStr[2] = '\0';
+	memset(raceStr, '\0', sizeof raceStr);
+	memset(teamStr, '\0', sizeof teamStr);
+	memset(lifeStr, '\0', sizeof lifeStr);
 	teamStr[1] = ' ';
-	lifeStr[0] = '\0';
+	raceStr[2] = ' ';
 
 	lineSpacing
 	    = scoreListFont->ascent + scoreListFont->descent + 3;
@@ -3361,19 +3745,36 @@ void Paint_score_entry(int entry_num,
     } else {
 	other_t*	war = Other_by_id(other->war_id);
 
-	if (BIT(Setup->mode, TEAM_PLAY))
+	if (BIT(Setup->mode, TIMING)) {
+	    raceStr[0] = ' ';
+	    raceStr[1] = ' ';
+	    if (version >= 0x3261) {
+		if ((other->mychar == ' ' || other->mychar == 'R')
+		    && other->round + other->check > 0) {
+		    if (other->round > 99) {
+			sprintf(raceStr, "%3d", other->round);
+		    }
+		    else {
+			sprintf(raceStr, "%d.%c",
+				other->round, other->check + 'a');
+		    }
+		}
+	    }
+	}
+	else if (BIT(Setup->mode, TEAM_PLAY)) {
 	    teamStr[0] = other->team + '0';
+	}
 
 	if (BIT(Setup->mode, LIMITED_LIVES))
 	    sprintf(lifeStr, " %3d", other->life);
 
 	if (war) {
-	    sprintf(label, "%c %s%5d%s  %s (%s)",
-		    other->mychar, teamStr, other->score, lifeStr,
+	    sprintf(label, "%c %s%s%5d%s  %s (%s)",
+		    other->mychar, raceStr, teamStr, other->score, lifeStr,
 		    other->name, war->name);
 	} else {
-	    sprintf(label, "%c %s%5d%s  %s",
-		    other->mychar, teamStr, other->score, lifeStr,
+	    sprintf(label, "%c %s%s%5d%s  %s",
+		    other->mychar, raceStr, teamStr, other->score, lifeStr,
 		    other->name);
 	}
     }
@@ -3381,11 +3782,21 @@ void Paint_score_entry(int entry_num,
     /*
      * Draw the line
      */
-    ShadowDrawString(dpy, players, scoreListGC,
-		     BORDER, thisLine,
-		     label,
-		     colors[WHITE].pixel,
-		     colors[BLACK].pixel);
+    if ((other->mychar == 'D'
+	|| other->mychar == 'P'
+	|| other->mychar == 'W')
+	&& !mono) {
+	XSetForeground(dpy, scoreListGC, colors[BLACK].pixel);
+	XDrawString(dpy, players, scoreListGC,
+		    BORDER, thisLine,
+		    label, strlen(label));
+    } else {
+	ShadowDrawString(dpy, players, scoreListGC,
+			 BORDER, thisLine,
+			 label,
+			 colors[WHITE].pixel,
+			 colors[BLACK].pixel);
+    }
 
     /*
      * Underline the best player
@@ -3393,7 +3804,7 @@ void Paint_score_entry(int entry_num,
     if (best) {
 	XDrawLine(dpy, players, scoreListGC,
 		  BORDER, thisLine,
-  		  SCORE_LIST_WINDOW_WIDTH - BORDER, thisLine);
+		  SCORE_LIST_WINDOW_WIDTH - BORDER, thisLine);
     }
 }
 

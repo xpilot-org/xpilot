@@ -1,6 +1,6 @@
-/* $Id: global.h,v 3.49 1994/03/30 16:56:23 bert Exp $
+/* $Id: global.h,v 3.67 1995/03/04 19:06:32 bert Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-95 by
  *
  *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
  *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
@@ -24,20 +24,14 @@
 #ifndef	GLOBAL_H
 #define	GLOBAL_H
 
-#include <stdio.h>
-/*#include <stdlib.h> */
-#include <math.h>
-#include <errno.h>
-#include "config.h"
-#include "types.h"
-#include "rules.h"
+#ifndef OBJECT_H
+/* need player */
 #include "object.h"
+#endif
+#ifndef MAP_H
+/* need World_map */
 #include "map.h"
-#include "draw.h"
-#include "bit.h"
-#include "version.h"
-#include "proto.h"
-
+#endif
 
 #ifndef MAX
 #define MAX(a,b)  ((a) > (b) ? (a) : (b))
@@ -75,11 +69,13 @@ extern long		DEF_BITS, KILL_BITS, DEF_HAVE, DEF_USED, USED_KILL;
 extern long		GetInd[];
 #endif
 extern float		tbl_sin[];
+extern float		tbl_cos[];
 #ifdef SERVER
 extern int		ShutdownServer, ShutdownDelay;
 extern bool		RawMode;
 extern bool		NoQuit;
 extern int		framesPerSecond;
+extern long		main_loops;
 extern char		*mapFileName;
 extern int		mapRule;
 extern char		*mapData;
@@ -88,7 +84,6 @@ extern int		mapHeight;
 extern char		*mapName;
 extern char		*mapAuthor;
 extern int 		contactPort;
-extern char		*motd;
 extern bool		crashWithPlayer;
 extern bool		bounceWithPlayer;
 extern bool		playerKillings;
@@ -113,11 +108,12 @@ extern float		objectWallBounceLifeFactor;
 extern float		wallBounceFuelDrainMult;
 extern float		wallBounceDestroyItemProb;
 
-extern float		playerMinimumStartFuel;
-
 extern bool		limitedVisibility;
+extern float		minVisibilityDistance;
+extern float		maxVisibilityDistance;
 extern bool		limitedLives;
 extern int		worldLives;
+extern bool		endOfRoundReset;
 extern bool		teamPlay;
 extern bool		teamAssign;
 extern bool		teamImmunity;
@@ -131,8 +127,6 @@ extern float		gravityAngle;
 extern bool		gravityPointSource;
 extern bool		gravityClockwise;
 extern bool		gravityAnticlockwise;
-extern int		MovingItemsRand;
-extern int 		ThrowItemOnKillRand;
 extern int		nukeMinSmarts;
 extern int		nukeMinMines;
 extern float		nukeClusterDamage;
@@ -150,58 +144,39 @@ extern bool		shieldedItemPickup;
 extern bool		shieldedMining;
 extern bool		laserIsStunGun;
 extern bool		targetKillTeam;
+extern bool		targetSync;
 extern bool		reportToMetaServer;
 
 extern bool		playersOnRadar;
 extern bool		missilesOnRadar;
 extern bool		minesOnRadar;
 extern bool		nukesOnRadar;
+extern bool		treasuresOnRadar;
 extern bool 		identifyMines;
 extern bool		distinguishMissiles;
+extern int		maxMissilesPerPack;
 extern bool		targetTeamCollision;
 extern bool		treasureKillTeam;
 extern bool		treasureCollisionDestroys;
 extern bool		treasureCollisionMayKill;
 
 extern float 		dropItemOnKillProb;
+extern float		detonateItemOnKillProb;
 extern float 		movingItemProb;
-extern float 		itemEnergyPackProb;
-extern float 		itemTankProb;
-extern float		itemECMProb;
-extern float		itemMineProb;
-extern float 		itemMissileProb;
-extern float		itemCloakProb;
-extern float		itemSensorProb;
-extern float		itemWideangleProb;
-extern float		itemRearshotProb;
-extern float		itemAfterburnerProb;
-extern float		itemTransporterProb;
-extern float		itemLaserProb;
-extern float		itemEmergencyThrustProb;
-extern float		itemTractorBeamProb;
-extern float		itemAutopilotProb;
+extern float            rogueHeatProb;
+extern float            rogueMineProb;
 extern float		itemProbMult;
 extern float		maxItemDensity;
+extern int		itemConcentratorRadius;
 extern float		gameDuration;
 extern time_t		gameOverTime;
 
-extern int		initialFuel;
-extern int		initialTanks;
-extern int		initialECMs;
-extern int		initialMines;
-extern int		initialMissiles;
-extern int		initialCloaks;
-extern int		initialSensors;
-extern int		initialWideangles;
-extern int		initialRearshots;
-extern int		initialAfterburners;
-extern int		initialTransporters;
-extern int		initialLasers;
-extern int		initialEmergencyThrusts;
-extern int		initialTractorBeams;
-extern int		initialAutopilots;
-
 extern char	       	*scoreTableFileName;
+
+extern float		friction;
+extern float		checkpointRadius;
+extern int		raceLaps;
+
 #endif
 
 #endif /* GLOBAL_H */

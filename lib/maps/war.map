@@ -1,15 +1,11 @@
 # This map was built for team play and the use of targets.
-# Any time a target gets blown up (it takes a certain amount of
-# damage), all the players on the team owning the target lose
-# points, all the players on the team that blew it up gain
-# points.  We've got a version that, whenever a target is
-# destroyed, all the players on that team explode.
 mapWidth:	120
 mapHeight:	80
 mapName:	Team Warfare
 mapAuthor:	Andy Skinner
 teamPlay:	yes
-edgeWrap:	yes
+targetKillTeam: yes
+edgeWrap:	no
 mapData: \multiline: EndofMapdata
 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 x                                                                                                                      x
@@ -68,9 +64,9 @@ x                                                    xxxxxxxxxxxxxxxx           
 x                                                   xxxxxxxxxxxxxxxxx                                                  x
 x                                                   xxxxxxxxxxxxxxxxxxx                                                x
 x                                                 0   xxxxxxxxxxxxxxxx x                                               x
-x                                               xxxxxxxxxxxxxxxxxxxxxxx                                                x
-x                                              dxxxxxxxxxxxxxxxxxxxxxxx x                                              x
-x                                                 xxxxxxxxxxxxxxxxxxxxx x                                              x
+xw<                                             xxxxxxxxxxxxxxxxxxxxxxx                                              >qx
+x+f                                            dxxxxxxxxxxxxxxxxxxxxxxx x                                            d+x
+xs>                                               xxxxxxxxxxxxxxxxxxxxx x                                            <ax
 x                                                 xxxxxxxxxxxxxxxxxxxxxxx                                              x
 x                                                  xxxxxxxxxxxxxxxxxxxxx                                               x
 x                                                 qxxxxxxxxxxxxxxxxxxxxx xf                                            x
@@ -83,7 +79,7 @@ xxx>   <xxxx                                               xxxx                 
           ax                                               axxs                                             xs          
            x                                               !xx!                                             x           
            x                                               qxxw                                             x           
-           x                                               xxxx                                             x           
+           x                                               #xx#                                             x           
            x                                   1  1  1  1  xxxx   2  2  2  2                                x           
            x                                  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                               x           
            x                                  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx                               x           

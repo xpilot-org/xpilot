@@ -1,6 +1,6 @@
-/* $Id: xinit.h,v 3.26 1994/04/12 13:43:18 bjoerns Exp $
+/* $Id: xinit.h,v 3.35 1995/01/29 16:22:23 bert Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-95 by
  *
  *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
  *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
@@ -24,12 +24,6 @@
 #ifndef	XINIT_H
 #define	XINIT_H
 
-#include <X11/Xproto.h>
-#include <X11/Xlib.h>
-#include <X11/Xos.h>
-
-#include "client.h"
-
 #define MAX_VISUAL_NAME	12
 
 #define MIN_TOP_WIDTH	(640 + 2)
@@ -39,7 +33,8 @@
 #define MAX_TOP_HEIGHT	1024
 #define DEF_TOP_HEIGHT	768
 
-#define HavePlanes(d) (DisplayPlanes(d, DefaultScreen(d)) > 2)
+#define MAX_POINTER_BUTTONS 5
+
 #define HaveColor(d)							\
     (DefaultVisual(d, DefaultScreen(d))->class == PseudoColor		\
      || DefaultVisual(d, DefaultScreen(d))->class == GrayScale)
@@ -57,6 +52,9 @@ extern int		top_width, top_height;
 extern int		draw_width, draw_height;
 extern char		*geometry;
 extern bool		autoServerMotdPopup;
+extern char		sparkColors[MSG_LEN];
+extern int		spark_color[MAX_COLORS];
+extern int		num_spark_colors;
 
 /*
  * Prototypes for xinit.c
@@ -64,26 +62,25 @@ extern bool		autoServerMotdPopup;
 extern int Parse_colors(Colormap cmap);
 extern void List_visuals(void);
 extern int Init_window(void);
-extern int Alloc_msgs(int number);
+extern int Alloc_msgs(void);
 extern void Free_msgs(void);
 extern void Expose_info_window(void);
-extern void Expose_keys_window(void);
 extern void Expose_button_window(int color, Window w);
 extern void Info(Window w);
-extern void Keys(Window w);
 extern void Talk_cursor(bool visible);
 extern void Talk_map_window(bool map);
-extern void Talk_event(XEvent *event);
+extern int Talk_do_event(XEvent *event);
 extern void Quit(void);
 extern int FatalError(Display *dpy);
 extern void Draw_score_table(void);
 extern void Resize(Window w, int width, int height);
 
 extern int DrawShadowText(Display*, Window w, GC gc,
-			  int x_border, int start_y,
-			  char *str, Pixel fg, Pixel bg);
-extern void ShadowDrawString(Display*, Window w, GC gc, int x,
-			   int start_y, char *str, Pixel fg, Pixel bg);
+			  int x_border, int start_y, char *str,
+			  unsigned long fg, unsigned long bg);
+extern void ShadowDrawString(Display*, Window w, GC gc,
+			     int x, int start_y, char *str,
+			     unsigned long fg, unsigned long bg);
 void About(Window w);
 void Expose_about_window(void);
 int Handle_motd(long off, char *buf, int len, long filesize);

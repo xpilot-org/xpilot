@@ -1,6 +1,6 @@
-/* $Id: join.c,v 3.22 1994/04/05 20:27:11 bert Exp $
+/* $Id: join.c,v 3.27 1995/01/11 19:32:34 bert Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-95 by
  *
  *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
  *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
@@ -45,13 +45,21 @@
 #endif
 
 #include "version.h"
+#include "config.h"
+#include "const.h"
 #include "error.h"
 #include "client.h"
 #include "netclient.h"
 
+char join_version[] = VERSION;
+
 #ifndef SCORE_UPDATE_DELAY
 # define SCORE_UPDATE_DELAY	4
 #endif
+
+
+extern void Record_cleanup(void);
+
 
 void Input_loop(void)
 {
@@ -87,7 +95,7 @@ void Input_loop(void)
     rfds |= (1 << netfd);
     max = (clientfd > netfd) ? clientfd : netfd;
     for (tfds = rfds; ; rfds = tfds) {
-	if (scoresChanged != 0 && ++scoresChanged > SCORE_UPDATE_DELAY
+	if ((scoresChanged != 0 && ++scoresChanged > SCORE_UPDATE_DELAY)
 	    || result > 1) {
 	    if (scoresChanged > 2 * SCORE_UPDATE_DELAY) {
 		Client_score_table();
@@ -226,6 +234,7 @@ int Join(char *server_addr, char *server_name, int port, char *real,
 
     Net_cleanup();
     Client_cleanup();
+    Record_cleanup();
 
     return 0;
 }

@@ -1,6 +1,6 @@
-/* $Id: rules.h,v 3.19 1994/03/30 17:06:15 bert Exp $
+/* $Id: rules.h,v 3.26 1995/01/11 19:56:07 bert Exp $
  *
- * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-94 by
+ * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-95 by
  *
  *      Bjørn Stabell        (bjoerns@staff.cs.uit.no)
  *      Ken Ronny Schouten   (kenrsc@stud.cs.uit.no)
@@ -24,6 +24,9 @@
 #ifndef RULES_H
 #define RULES_H
 
+/*
+ * Bitfield definitions for playing mode.
+ */
 #define CRASH_WITH_PLAYER	(1<<0)
 #define BOUNCE_WITH_PLAYER	(1<<1)
 #define PLAYER_KILLINGS		(1<<2)
@@ -38,7 +41,10 @@
 #define ALLOW_CLUSTERS		(1<<11)
 #define ALLOW_MODIFIERS		(1<<12)
 #define ALLOW_LASER_MODIFIERS	(1<<13)
-#define IDENTIFY_MINES		(1<<14)
+/*
+ * Client uses only a subset of them:
+ */
+#define CLIENT_RULES_MASK	(WRAP_PLAY|TEAM_PLAY|TIMING|LIMITED_LIVES)
 
 /*
  * Possible object and player status bits.
@@ -49,8 +55,9 @@
 #define PLAYING			(1L<<0)		/* Not returning to base */
 #define PAUSE			(1L<<1) 	/* Must stay below 8 */
 #define GAME_OVER		(1L<<2)		/* Must stay below 8 */
-#define THRUSTING		(1L<<3)
-#define SELF_DESTRUCT		(1L<<4)
+#define THRUSTING		(1L<<3)		/* not used by client? */
+#define SELF_DESTRUCT		(1L<<4)		/* not used by client? */
+#define WANT_AUDIO		(1L<<5)		/* whether client has SOUND */
 
 #define KILLED			(1L<<10)
 #define GRAVITY			(1L<<11)
@@ -62,18 +69,15 @@
 #define RECREATE		(1L<<17)	/* Recreate ball */
 #define FROMBOUNCE		(1L<<18)	/* Spark from wall bounce */
 #define OWNERIMMUNE		(1L<<19)	/* Owner is immune to object */
-
-/* #define WAITING_SHOTS	(1L<<32) */
-/* #define SHOT_GRAVITY		(1L<<32) */
-/* #define LOOSE_MASS		(1L<<32) */
-/* #define INACTIVE		(1L<<32) */
-/* #define FUEL_GAUGE		(1L<<32) */
-/* #define VELOCITY_GAUGE	(1L<<32) */
-/* #define POWER_GAUGE		(1L<<32) */
+#define REPROGRAM		(1L<<20)	/* Player reprogramming */
+#define NOEXPLOSION		(1L<<21)	/* No ball recreate explosion */
+#define COLLISIONSHOVE		(1L<<22)	/* Collision counts as shove */
+#define FINISH			(1L<<23)	/* Reached race finish */
+#define RACE_OVER		(1L<<24)	/* After finished and score. */
 
 typedef struct {
-    int lives;
-    long mode;
+    int		lives;
+    long	mode;
 } rules_t;
 
 #endif
