@@ -1,4 +1,4 @@
-/* $Id: gfx2d.c,v 5.1 2001/04/16 15:41:39 bertg Exp $
+/* $Id: gfx2d.c,v 5.2 2001/05/01 10:02:02 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -106,12 +106,6 @@ int Picture_init(xp_picture_t *picture, int height, int width, int images)
  */
 static int Picture_find_path(const char *filename, char *path)
 {
-#ifdef _WINDOWS
-#define PATHNAME_SEP	'\\'
-#else
-#define PATHNAME_SEP	'/'
-#endif
-
     char		*dir, *colon;
     int			len;
 
