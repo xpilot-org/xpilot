@@ -1,4 +1,4 @@
-/* $Id: caudio.c,v 5.1 2001/05/07 15:23:27 bertg Exp $
+/* $Id: caudio.c,v 5.2 2001/05/12 18:07:05 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -61,7 +61,7 @@ static struct {
 void audioInit(char *display)
 {
     FILE           *fp;
-    char            buf[512], *file, *sound, *ifile, *p;
+    char            buf[512], *file, *sound, *ifile;
     int             i, j;
 
     if (!maxVolume) {
@@ -119,7 +119,7 @@ void audioInit(char *display)
     audioEnabled = !audioDeviceInit(audioServer[0] ? audioServer : display);
 }
 
-void audioCleanup()
+void audioCleanup(void)
 {
     /* release malloc'ed memory here */
     int			i;
@@ -136,7 +136,7 @@ void audioCleanup()
     }
 }
 
-void audioEvents()
+void audioEvents(void)
 {
     if (audioEnabled)
 	audioDeviceEvents();
