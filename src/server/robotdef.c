@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.15 2001/05/25 12:28:11 bertg Exp $
+/* $Id: robotdef.c,v 5.16 2001/05/25 12:59:41 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1744,25 +1744,6 @@ static int Robot_default_play_check_map(int ind)
     target_i = -1;
     target_dist = Visibility_distance;
 
-    for (j = 0; j < World.NumCannons; j++) {
-
-	if (World.cannon[j].dead_time > 0)
-	    continue;
-
-	if (BIT(World.rules->mode, TEAM_PLAY)
-	    && World.cannon[j].team == pl->team)
-	    continue;
-
-	if ((dx = World.cannon[j].pix_pos.x - pl->pos.x,
-		dx = WRAP_DX(dx), ABS(dx)) < cannon_dist
-	    && (dy= World.cannon[j].pix_pos.y - pl->pos.y,
-		dy = WRAP_DY(dy), ABS(dy)) < cannon_dist
-	    && (distance = (int)LENGTH(dx, dy)) < cannon_dist) {
-	    cannon_i = j;
-	    cannon_dist = distance;
-	}
-    }
-
     for (j = 0; j < World.NumFuels; j++) {
 
 	if (World.fuel[j].fuel < 100 * FUEL_SCALE_FACT)
@@ -1830,6 +1811,26 @@ static int Robot_default_play_check_map(int ind)
 	}
 	CLR_BIT(my_data->longterm_mode, TARGET_KILL);
     }
+
+    for (j = 0; j < World.NumCannons; j++) {
+
+	if (World.cannon[j].dead_time > 0)
+	    continue;
+
+	if (BIT(World.rules->mode, TEAM_PLAY)
+	    && World.cannon[j].team == pl->team)
+	    continue;
+
+	if ((dx = World.cannon[j].pix_pos.x - pl->pos.x,
+		dx = WRAP_DX(dx), ABS(dx)) < cannon_dist
+	    && (dy= World.cannon[j].pix_pos.y - pl->pos.y,
+		dy = WRAP_DY(dy), ABS(dy)) < cannon_dist
+	    && (distance = (int)LENGTH(dx, dy)) < cannon_dist) {
+	    cannon_i = j;
+	    cannon_dist = distance;
+	}
+    }
+
     if (cannon_i >= 0) {
 
 	dx = World.cannon[cannon_i].pix_pos.x;
