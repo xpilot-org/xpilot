@@ -1,4 +1,4 @@
-/* $Id: guiobjects.c,v 5.5 2001/05/14 13:07:03 bertg Exp $
+/* $Id: guiobjects.c,v 5.6 2001/05/14 13:59:17 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -62,22 +62,15 @@
 #include "protoclient.h"
 #include "portability.h"
 #include "blockbitmaps.h"
+#include "wreckshape.h"
+#include "astershape.h"
 
 
 char guiobjects_version[] = VERSION;
 
 
-#define NUM_WRECKAGE_SHAPES	3
-#define NUM_WRECKAGE_POINTS	12
-
-#define NUM_ASTEROID_SHAPES	2
-#define NUM_ASTEROID_POINTS	12
-
 extern setup_t		*Setup;
 
-extern position *wreckageShapes[NUM_WRECKAGE_SHAPES][NUM_WRECKAGE_POINTS];
-
-extern position *asteroidShapes[NUM_ASTEROID_SHAPES][NUM_ASTEROID_POINTS];
 
 extern XGCValues	gcv;
 

@@ -1,4 +1,4 @@
-/* $Id: paintobjects.c,v 5.2 2001/05/14 13:07:03 bertg Exp $
+/* $Id: paintobjects.c,v 5.3 2001/05/14 13:59:17 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -62,6 +62,8 @@
 #include "guiobjects.h"
 #include "gfx3d.h"
 #include "blockbitmaps.h" /* can go away if Paint_item_symbol is moved to gui_objects.c */
+#include "wreckshape.h"
+#include "astershape.h"
 
 char paintobjects_version[] = VERSION;
 
@@ -71,32 +73,19 @@ char paintobjects_version[] = VERSION;
 #define BASE_Y(i)	((ext_view_height - 1 - (((i / x_areas) % y_areas) << 8)) - ext_view_y_offset)
 
 
-#define NUM_WRECKAGE_SHAPES 3
-#define NUM_WRECKAGE_POINTS 12
-
-
 static int wreckageRawShapes[NUM_WRECKAGE_SHAPES][NUM_WRECKAGE_POINTS][2] = {
-    { {-9, 6}, {-2, 8}, { 5, 2}, { 9, 3}, {10, 0}, { 5,-1},
-      { 3, 0}, {-2,-9}, {-5,-6}, {-3,-2}, {-7,-1}, {-5, 2} },
-    { {-8,-9}, {-9,-3}, {-7, 3}, {-1, 7}, { 8, 9}, { 9, 6},
-      { 2, 5}, {-2, 2}, { 4,-1}, { 2,-5}, { 0,-2}, {-5,-2} },
-    { {-9,-2}, {-7, 2}, {-2,-3}, { 2,-3}, { 0, 1}, { 1,10},
-      { 4, 9}, { 4, 2}, { 7,-2}, { 7,-5}, { 2,-8}, {-4,-7} },
+    { WRECKAGE_SHAPE_0 },
+    { WRECKAGE_SHAPE_1 },
+    { WRECKAGE_SHAPE_2 },
 };
 
 
 position *wreckageShapes[NUM_WRECKAGE_SHAPES][NUM_WRECKAGE_POINTS];
 
 
-#define NUM_ASTEROID_SHAPES 2
-#define NUM_ASTEROID_POINTS 12
-
-
 static int asteroidRawShapes[NUM_ASTEROID_SHAPES][NUM_ASTEROID_POINTS][2] = {
-    { {-10,0}, {-7, 6}, {-2, 8}, { 0,10}, { 5, 8}, { 9, 4},
-      {10, 0}, { 7,-5}, { 6,-9}, {0,-10}, {-5,-7}, {-7,-5} },
-    { {-10,0}, {-8, 7}, {-4, 9}, { 0,10}, { 5, 7}, { 6, 3},
-      {10, 0}, { 9,-4}, { 7,-7}, {0,-10}, {-6,-9}, {-9,-7} },
+    { ASTEROID_SHAPE_0 },
+    { ASTEROID_SHAPE_1 },
 };
 
 
