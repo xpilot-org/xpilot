@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.41 2001/11/29 14:48:12 bertg Exp $
+/* $Id: cmdline.c,v 5.42 2001/11/29 18:16:33 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -722,7 +722,9 @@ static option_desc options[] = {
 	valString,
 	tuner_none,
 	"The filename of the map to use.\n"
-	"Or \"wild\" if you want a map by The Wild Map Generator.\n",
+	"Or \"wild\" if you want a map by The Wild Map Generator.\n"
+	"The geometry of a \"wild\" map is given by the -mapWidth\n"
+	"and the -mapHeight options.\n",
 	OPT_COMMAND | OPT_DEFAULTS
     },
     {
