@@ -3,6 +3,14 @@
 ====                         XPilot Change Log                             ====
 ===============================================================================
 
+This is a summary of changes of release 4.4.2 compared to release 4.4.1.
+
+Paul Alexander Drees submitted a bugfix for the Windows version of XPilot.
+It used to be that, if you typed a message, the score window would go blank
+until a new set of scores came in.
+
+===============================================================================
+
 This is a summary of changes of release 4.4.1 compared to release 4.4.0.
 
 When tuning text options at run time like the password the server
@@ -1417,6 +1425,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.28 2001/07/02 08:10:49 bertg Exp $
+==== $Id: ChangeLog,v 5.29 2001/07/03 16:20:09 bertg Exp $
 ===============================================================================
 

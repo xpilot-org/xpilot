@@ -1,4 +1,4 @@
-/* $Id: xevent.c,v 5.2 2001/06/02 21:01:34 bertg Exp $
+/* $Id: xevent.c,v 5.3 2001/07/03 16:20:09 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -283,6 +283,8 @@ static void Talk_set_state(bool onoff)
 	initialPointerControl = false;
 	Pointer_control_set_state(true);
     }
+
+    scoresChanged = 1;
 }
 #endif
 
