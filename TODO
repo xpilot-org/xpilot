@@ -9,9 +9,11 @@ Hi priority:
 
 Medium priority:
 ----------------
+- The collision detection is a mess, WallCollide() should call Landing()
+  if the object is a player.
 
 Low priority:
 ----------------
-- Give special items weight
+- Give special items weight (done?)
 - Use mouse for navigation
-- Graphical help window
+- Graphical help window (should be cleaned up)
