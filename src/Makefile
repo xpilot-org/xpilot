@@ -2,7 +2,7 @@
 # Set the version number here so that we can we use it when installing
 # the binaries in the destination directory.
 #
-VERSION=3.0betaPL0
+VERSION=3.0b.0
 
 INSTALLDIR=//home/bianco/xpilot/xpilot-3.0b/bin
 
@@ -34,7 +34,7 @@ APOLLO_XLIB =
 HPPA_CC = cc
 HPPA_CFLAGS = $(DEFS) -Aa -D_HPUX_SOURCE +ESlit +w2 -z
 #HPPA_OPT = +O3 +OS
-HPPA_OPT = 
+HPPA_OPT =
 HPPA_DEBUG = -g
 HPPA_PROF = -G
 HPPA_XLIB = -lX11

@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 3.4 1993/06/04 17:13:19 kenrsc Exp $
+/* $Id: cmdline.c,v 3.5 1993/06/04 18:57:55 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 3.4 1993/06/04 17:13:19 kenrsc Exp $";
+    "@(#)$Id: cmdline.c,v 3.5 1993/06/04 18:57:55 bjoerns Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -279,27 +279,33 @@ void Parser(int argc, char *argv[])
 	}
 	error("Unknown option '%s'", argv[i]);
     }
-    
+
+    /*
+     * Read local defaults file
+     */
+    if (fname = getOption("defaultsFileName"))
+	parseDefaultsFile(fname);
+    else
+	parseDefaultsFile(DEFAULTS_FILE_NAME);
+
+    /*
+     * Read map file if map data not found yet
+     */
     if (!(fname = getOption("mapData"))) {
 	if (!(fname = getOption("mapFileName"))) {
 #ifndef SILENT
 	    printf("Map not specified, trying to open " DEFAULT_MAP "\n");
 #endif
-	    if (!parseDefaultsFile(DEFAULT_MAP)) {
+	    if (!parseDefaultsFile(DEFAULT_MAP))
 		error("Unable to read " DEFAULT_MAP);
-	    }
 	} else {
 	    if (!parseDefaultsFile(fname)) {
 		error("Unable to read %s, trying to open " DEFAULT_MAP, fname);
-		parseDefaultsFile(DEFAULT_MAP);
+		if (!parseDefaultsFile(DEFAULT_MAP))
+		    error("Unable to read " DEFAULT_MAP);
 	    }
 	}
     }
-    
-    if (fname = getOption("defaultsFileName"))
-	parseDefaultsFile(fname);
-    else
-	parseDefaultsFile(DEFAULTS_FILE_NAME);
     
     for (j = 0; j < NELEM(options); j++)
 	addOption(options[j].name, options[j].defaultValue, 0, &options[j]);
