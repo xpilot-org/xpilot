@@ -1,4 +1,4 @@
-$Id: TESTERS,v 3.5 1993/06/12 21:16:27 bjoerns Exp $
+$Id: TESTERS,v 3.6 1993/06/20 20:59:57 bjoerns Exp $
 
 			  TESTERS for XPilot v3.0
 
@@ -18,5 +18,7 @@ M	Maurice Abraham		maurice@hpopd.pwd.hp.com	// Robots etc.
 	Jim Hickey		jimh@hprpcd.rose.hp.com		// New features
 	Robert Blum		blum@pool.informatik.rwth-achen.de
 	Harvey Thompson		harveyt@sco.COM
+	Greg Renda		greg@ncd.com			// NCD/sound
+								// fixes
 
 (M = Don't have access to the Internet, mail a copy)
