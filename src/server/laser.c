@@ -1,4 +1,4 @@
-/* $Id: laser.c,v 1.2 2001/05/18 17:56:42 bertg Exp $
+/* $Id: laser.c,v 1.3 2001/05/18 17:57:53 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -216,6 +216,7 @@ static void Laser_pulse_hits_player(
 	pulse->len = PULSE_LENGTH;
 	pulse->refl = true;
 	*refl = true;
+	return;
     }
 
     sound_play_sensors(vicpl->pos.x, vicpl->pos.y,
