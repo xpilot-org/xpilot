@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.12 2001/05/21 21:32:27 bertg Exp $
+/* $Id: robotdef.c,v 5.13 2001/05/23 16:57:21 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -615,7 +615,7 @@ static bool Really_empty_space(int ind, int x, int y)
     case FUEL:
     case TREASURE:
 	return false;
-	break;
+
     case WORMHOLE:
 	if (!wormholeVisible
 	    || World.wormHoles[World.itemID[x][y]].type == WORM_OUT) {
@@ -623,7 +623,7 @@ static bool Really_empty_space(int ind, int x, int y)
 	} else {
 	    return false;
 	}
-	break;
+
     case TARGET:
 	if (!targetTeamCollision
 	    && BIT(World.rules->mode, TEAM_PLAY)
@@ -632,7 +632,7 @@ static bool Really_empty_space(int ind, int x, int y)
 	} else {
 	    return false;
 	}
-	break;
+
     case CANNON:
 	if (teamImmunity
 	    && BIT(World.rules->mode, TEAM_PLAY)
@@ -641,6 +641,8 @@ static bool Really_empty_space(int ind, int x, int y)
 	} else {
 	    return false;
 	}
+
+    default:
 	break;
     }
     return false;
@@ -1518,7 +1520,7 @@ static int Importance(int ind, long itemtype)
 	    } else {
 		return ROBOT_MUST_HAVE_ITEM;
 	    }
-	    break;
+
 	case ITEM_REARSHOT:
 	case ITEM_WIDEANGLE:
 	    if (ShotsMax <= 0
@@ -1528,7 +1530,7 @@ static int Importance(int ind, long itemtype)
 	    } else {
 		return ROBOT_MUST_HAVE_ITEM;
 	    }
-	    break;
+
 	case ITEM_MISSILE:
 	    if (ShotsMax <= 0
 		|| ShotsLife <= 0
@@ -1537,20 +1539,23 @@ static int Importance(int ind, long itemtype)
 	    } else {
 		return ROBOT_MUST_HAVE_ITEM;
 	    }
-	    break;
+
 	case ITEM_MINE:
 	case ITEM_CLOAK:
 	    return ROBOT_MUST_HAVE_ITEM;
-	    break;
+
 	case ITEM_LASER:
 	    if (playerKillings) {
 		return ROBOT_MUST_HAVE_ITEM;
 	    } else {
 		return ROBOT_HANDY_ITEM;
 	    }
-	    break;
+
 	case ITEM_PHASING:	/* robots don't know how to use them yet */
 	    return ROBOT_IGNORE_ITEM;
+
+	default:
+	    break;
 	}
     }
     return ROBOT_HANDY_ITEM;
