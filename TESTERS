@@ -1,4 +1,4 @@
-$Id: TESTERS,v 1.4 1993/03/09 14:29:38 kenrsc Exp $
+$Id: TESTERS,v 1.5 1993/03/09 15:37:23 bjoerns Exp $
 
 			  TESTERS for XPilot v2.0
 
@@ -18,22 +18,7 @@ Beta testers:
 								// optimizer
 	Randall			ge!severy%severy@uunet.UU.NET
 	Evan Miller		emiller@swatc1.convex.com	// Convex port
-	Eric Flink		flink@hpfcdn.fc.hp.com		// Ignition++
+	Eric Flink		flink@hpfcdn.fc.hp.com		// HP release
 M	Maurice Abraham		maurice@hpopd.pwd.hp.com	// Robots etc.
-<<<<<<< TESTERS
 	Andy Skinner		skinner@stdavids.picker.com	// Map etc.
-
-
-
-
-
-
-
-
-
-
-
-||||||| 1.3
-=======
 	Stig Hemmer		stig@pvv.unit.no
->>>>>>> /tmp/T4a20489
