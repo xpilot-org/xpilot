@@ -1,4 +1,4 @@
-/* $Id: blockbitmaps.c,v 5.2 2001/04/24 20:40:18 bertg Exp $
+/* $Id: blockbitmaps.c,v 5.3 2001/06/03 17:21:06 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -39,10 +39,14 @@
 #include "blockbitmaps.h"
 #include "gfx2d.h"
 
+#include "version.h"
 #include "error.h"
 #include "const.h"
 #include "paint.h"
 #include "portability.h"
+
+
+char blockbitmaps_version[] = VERSION;
 
 
 int scaled_bitmaps = 0;

@@ -1,4 +1,4 @@
-/* $Id: textinterface.c,v 5.5 2001/06/02 21:01:21 bertg Exp $
+/* $Id: textinterface.c,v 5.6 2001/06/03 17:21:26 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -61,6 +61,7 @@
 #include "commonproto.h"
 
 
+char textinterface_version[] = VERSION;
 
 
 #define MAX_LINE	MSG_LEN	/* should not be smaller than MSG_LEN */

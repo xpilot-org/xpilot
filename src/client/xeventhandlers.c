@@ -1,4 +1,4 @@
-/* $Id: xeventhandlers.c,v 5.1 2001/06/02 21:01:39 bertg Exp $
+/* $Id: xeventhandlers.c,v 5.2 2001/06/03 17:21:34 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -64,6 +64,10 @@
 #include "talk.h"
 #include "configure.h"
 #include "xeventhandlers.h"
+
+
+char xeventhandlers_version[] = VERSION;
+
 
 extern int	talk_key_repeat_count;  /* xevent.c */
 extern XEvent	talk_key_repeat_event;  /* xevent.c */

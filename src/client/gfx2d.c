@@ -1,4 +1,4 @@
-/* $Id: gfx2d.c,v 5.4 2001/06/02 21:00:28 bertg Exp $
+/* $Id: gfx2d.c,v 5.5 2001/06/03 17:21:19 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -45,6 +45,9 @@
 #include "const.h"
 #include "portability.h"
 #include "commonproto.h"
+
+
+char gfx2d_version[] = VERSION;
 
 
 #ifndef PATH_MAX

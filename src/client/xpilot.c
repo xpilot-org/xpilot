@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 5.6 2001/06/02 21:01:55 bertg Exp $
+/* $Id: xpilot.c,v 5.7 2001/06/03 17:21:49 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -221,45 +221,57 @@ int main(int argc, char *argv[])
     return 1;
 }
 
+
 /*
  * Verify that all source files making up this program have been
  * compiled for the same version.  Too often bugs have been reported
  * for incorrectly compiled programs.
  */
+extern char about_version[];
 #ifdef SOUND
-    extern char		audio_version[];
+extern char audio_version[];
 #endif
-    extern char		about_version[],
-			caudio_version[],
-			checknames_version[],
-			client_version[],
-			colors_version[],
-			configure_version[],
-			dbuff_version[],
-			default_version[],
-			error_version[],
-			join_version[],
-			math_version[],
-			net_version[],
-			netclient_version[],
-			paint_version[],
-			paintdata_version[],
-			painthud_version[],
-			paintmap_version[],
-			paintobjects_version[],
-			paintradar_version[],
-			portability_version[],
-			query_version[],
-			record_version[],
-			shipshape_version[],
-			socklib_version[],
-			talk_version[],
-			texture_version[],
-			widget_version[],
-			xevent_version[],
-			xinit_version[],
-			xpilot_version[],
-			xpmread_version[];
+extern char blockbitmaps_version[];
+extern char caudio_version[];
+extern char checknames_version[];
+extern char client_version[];
+extern char colors_version[];
+extern char config_version[];
+extern char configure_version[];
+extern char datagram_version[];
+extern char dbuff_version[];
+extern char default_version[];
+extern char error_version[];
+extern char gfx2d_version[];
+extern char guimap_version[];
+extern char guiobjects_version[];
+extern char join_version[];
+extern char math_version[];
+extern char net_version[];
+extern char netclient_version[];
+extern char paint_version[];
+extern char paintdata_version[];
+extern char painthud_version[];
+extern char paintmap_version[];
+extern char paintobjects_version[];
+extern char paintradar_version[];
+extern char portability_version[];
+extern char query_version[];
+extern char record_version[];
+extern char shipshape_version[];
+extern char socklib_version[];
+extern char talk_version[];
+extern char talkmacros_version[];
+extern char textinterface_version[];
+extern char texture_version[];
+extern char welcome_version[];
+extern char widget_version[];
+extern char xevent_version[];
+extern char xeventhandlers_version[];
+extern char xinit_version[];
+extern char xpilot_version[];
+extern char xpmread_version[];
+
 
 static void Check_client_versions(void)
 {
@@ -270,16 +282,22 @@ static void Check_client_versions(void)
     } file_versions[] = {
 	{ "about", about_version },
 #ifdef SOUND
-	{ "*audio", audio_version },
+	{ "audio", audio_version },
 #endif
+	{ "blockbitmaps", blockbitmaps_version },
 	{ "caudio", caudio_version },
 	{ "checknames", checknames_version },
 	{ "client", client_version },
 	{ "colors", colors_version },
+	{ "config", config_version },
 	{ "configure", configure_version },
+	{ "datagram", datagram_version },
 	{ "dbuff", dbuff_version },
 	{ "default", default_version },
 	{ "error", error_version },
+	{ "gfx2d", gfx2d_version },
+	{ "guimap", guimap_version },
+	{ "guiobjects", guiobjects_version },
 	{ "join", join_version },
 	{ "math", math_version },
 	{ "net", net_version },
@@ -296,9 +314,13 @@ static void Check_client_versions(void)
 	{ "shipshape", shipshape_version },
 	{ "socklib", socklib_version },
 	{ "talk", talk_version },
+	{ "talkmacros", talkmacros_version },
+	{ "textinterface", textinterface_version },
 	{ "texture", texture_version },
+	{ "welcome", welcome_version },
 	{ "widget", widget_version },
 	{ "xevent", xevent_version },
+	{ "xeventhandlers", xeventhandlers_version },
 	{ "xinit", xinit_version },
 	{ "xpilot", xpilot_version },
 	{ "xpmread", xpmread_version },
