@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.30 2001/08/26 19:27:25 gkoopman Exp $
+/* $Id: cmdline.c,v 5.31 2001/09/09 17:13:30 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -235,6 +235,7 @@ DFLOAT		ballConnectorSpringConstant;
 DFLOAT		ballConnectorDamping;
 DFLOAT		maxBallConnectorRatio;
 DFLOAT		ballConnectorLength;
+bool		connectorIsString;	/* can the connector get shorter? */
 
 DFLOAT		friction;		/* friction only affects ships */
 DFLOAT		blockFriction;		/* friction in friction blocks */
@@ -1353,6 +1354,16 @@ static option_desc options[] = {
 	valReal,
 	tuner_dummy,
 	"How long is a normal connector string?\n",
+	OPT_ORIGIN_ANY | OPT_VISIBLE
+    },
+    {
+	"connectorIsString",
+	"connectorIsString",
+	"no",
+	&connectorIsString,
+	valBool,
+	tuner_dummy,
+	"Is the ball connector made of string?\n",
 	OPT_ORIGIN_ANY | OPT_VISIBLE
     },
     {

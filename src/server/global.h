@@ -1,4 +1,4 @@
-/* $Id: global.h,v 5.14 2001/08/26 19:27:25 gkoopman Exp $
+/* $Id: global.h,v 5.15 2001/09/09 17:13:30 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -222,6 +222,7 @@ extern DFLOAT		ballConnectorSpringConstant;
 extern DFLOAT		ballConnectorDamping;
 extern DFLOAT		maxBallConnectorRatio;
 extern DFLOAT		ballConnectorLength;
+extern bool		connectorIsString;
 
 extern DFLOAT 		dropItemOnKillProb;
 extern DFLOAT		detonateItemOnKillProb;

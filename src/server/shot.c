@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.23 2001/08/26 19:27:26 gkoopman Exp $
+/* $Id: shot.c,v 5.24 2001/09/09 17:13:30 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1603,6 +1603,11 @@ void Move_ball(int ind)
 
     /* compute force by spring for this length */
     force = ballConnectorSpringConstant * ratio;
+
+    /* If we have string-style connectors then it is allowed to be
+     * shorted than its natural length. */
+    if (connectorIsString && ratio > 0.0)
+	return;
 
     /* if the tether is too long or too short, release it */
     if (ABS(ratio) > maxBallConnectorRatio) {
