@@ -1,9 +1,9 @@
-# $Id: Makefile,v 3.11 1993/06/24 18:17:28 bjoerns Exp $
+# $Id: Makefile,v 3.12 1993/06/28 11:43:08 bjoerns Exp $
 #
 # Set the version number here so that we can we use it when installing
 # the binaries in the destination directory.
 #
-VERSION=3.0b.6
+VERSION=3.0b.8
 
 # Change these for your site
 INSTALLDIR=/usr/local/games
@@ -79,12 +79,16 @@ AIX_XLIB = -lX11
 
 #
 # Flags for Linux on a 486.
-# Currently it is not possible for a Linux client to join a non-Linux server.
-# 
+# Linux versions up to 0.99pl9 should define LINUX when compiling
+# as there are some network deficiences which are reportedly solved
+# in 0.99pl10.  Defining LINUX makes it impossible for a Linux client
+# to join a non-Linux server due to different (smaller) packet sizes.
+#
 LINUX_CC = gcc
-LINUX_CFLAGS = $(DEFS)
-LINUX_OPT = -O6 -m486 -fomit-frame-pointer
-LINUX_PROF = -O6 -m486 -pg
+LINUX_CFLAGS = $(DEFS) -DLINUX
+LINUX_OPT = -O2 -m486 -W -Wstrict-prototypes
+LINUX_DEBUG = -O2 -m486 -W -Wstrict-prototypes -g
+LINUX_PROF = -O2 -m486 -pg
 LINUX_MLIB = -lm
 LINUX_XLIB = -lX11
 
@@ -180,6 +184,9 @@ aix:
 
 linux:
 	@make targets "CC=$(LINUX_CC)" "CFLAGS=$(LINUX_CFLAGS) $(LINUX_OPT)" "MLIB=$(LINUX_MLIB)" "XLIB=$(LINUX_XLIB)"
+
+linux-debug:
+      @make targets "CC=$(LINUX_CC)" "CFLAGS=$(LINUX_CFLAGS) $(LINUX_DEBUG)" "
 
 linux-prof:
 	@make targets "CC=$(LINUX_CC)" "CFLAGS=$(LINUX_CFLAGS) $(LINUX_PROF)" "MLIB=$(LINUX_MLIB)" "XLIB=$(LINUX_XLIB)"

@@ -1,4 +1,4 @@
-/* $Id: xevent.c,v 3.6 1993/06/23 03:06:33 bjoerns Exp $
+/* $Id: xevent.c,v 3.7 1993/06/28 11:43:41 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -114,7 +114,7 @@ void Key_event(XEvent *event)
     Net_key_change();
 }
 
-int xevent()
+int xevent(void)
 {
     int			i, n;
     XEvent		event;

@@ -1,4 +1,4 @@
-/* $Id: net.h,v 3.3 1993/06/23 03:05:52 bjoerns Exp $
+/* $Id: net.h,v 3.4 1993/06/28 11:43:22 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,7 +23,7 @@
 #define MIN_SOCKBUF_SIZE	1024
 #define MAX_SOCKBUF_SIZE	(50*1024)
 #define SERVER_RECV_SIZE	MIN_SOCKBUF_SIZE
-#ifdef linux
+#ifdef LINUX
 #define SERVER_SEND_SIZE	(3*512 + 3*128)
 #else
 #define SERVER_SEND_SIZE	(4*1024)

@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 3.10 1993/06/23 16:32:51 bjoerns Exp $
+/* $Id: collision.c,v 3.11 1993/06/28 11:43:14 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.10 1993/06/23 16:32:51 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 3.11 1993/06/28 11:43:14 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)			\
@@ -948,6 +948,8 @@ static void WallCollide(object *obj, int x, int y,
 		if (Players[j]->team == targ->team) {
 		    SCORE(j, -sc, targ->pos.x, targ->pos.y,
 			  "Target:");
+		    if (targetKillTeam)
+			SET_BIT(Players[j]->status, KILLED);
 		}
 		else if (Players[j]->team == Players[killer]->team &&
 			 (Players[j]->team != 0 || j == killer)) {
@@ -1156,6 +1158,8 @@ static void WallCollide(object *obj, int x, int y,
 			SCORE(killer, Rate(pl->score, CANNON_SCORE)/4,
 			      x, y, "");
 		    }
+
+		    obj->life = 0;
 		}
 		
 		break;

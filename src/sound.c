@@ -1,4 +1,6 @@
-/* $Id: sound.c,v 3.4 1993/06/24 08:48:14 bjoerns Exp $ */
+/* $Id: sound.c,v 3.5 1993/06/28 11:43:38 bjoerns Exp $ */
+
+#ifdef SOUND
 
 #include <sys/types.h>
 #include <sys/param.h>
@@ -11,8 +13,6 @@
 #include "const.h"
 #include "limits.h"
 #include "sound.h"
-
-#ifdef SOUND
 
 #include "rplay.h"
 

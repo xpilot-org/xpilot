@@ -1,4 +1,4 @@
-/* $Id: timer.c,v 3.2 1993/06/23 03:06:28 bjoerns Exp $
+/* $Id: timer.c,v 3.3 1993/06/28 11:43:39 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -50,11 +50,11 @@ void Loop_delay(void)
     last_msec = msec;
 }
 
-void block_timer()
+void block_timer(void)
 {	/* dummy */
 }
 
-void allow_timer()
+void allow_timer(void)
 {	/* dummy */
 }
 #else
@@ -101,7 +101,7 @@ static void sig_ok(int signum, int flag)
  * Prevent the real-time timer from interrupting system calls.
  * Globally accessible.
  */
-void block_timer()
+void block_timer(void)
 {
     sig_ok(SIGALRM, 0);
 }
@@ -110,7 +110,7 @@ void block_timer()
  * Unblock the real-time timer.
  * Globally accessible.
  */
-void allow_timer()
+void allow_timer(void)
 {
     sig_ok(SIGALRM, 1);
 }

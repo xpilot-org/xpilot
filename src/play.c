@@ -1,4 +1,4 @@
-/* $Id: play.c,v 3.6 1993/06/23 03:06:11 bjoerns Exp $
+/* $Id: play.c,v 3.7 1993/06/28 11:43:33 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,7 +21,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 3.6 1993/06/23 03:06:11 bjoerns Exp $";
+    "@(#)$Id: play.c,v 3.7 1993/06/28 11:43:33 bjoerns Exp $";
 #endif
 
 
@@ -1079,7 +1079,7 @@ void Move_smart_shot(int ind)
     object *shot = Obj[ind];
     player *pl;
     int	   angle, theta;
-    float min;
+    float min = 0.0;
     float acc;
     float x_dif = 0.0;
     float y_dif = 0.0;

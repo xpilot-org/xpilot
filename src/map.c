@@ -1,4 +1,4 @@
-/* $Id: map.c,v 3.5 1993/06/23 03:05:47 bjoerns Exp $
+/* $Id: map.c,v 3.6 1993/06/28 11:43:21 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,7 +23,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 3.5 1993/06/23 03:05:47 bjoerns Exp $";
+    "@(#)$Id: map.c,v 3.6 1993/06/28 11:43:21 bjoerns Exp $";
 #endif
 
 
@@ -40,7 +40,7 @@ u_short Find_closest_team(int posx, int posy);
  * Sets as many blocks as possible to FILLED_NO_DRAW.
  * You won't notice any difference. :)
  */
-void Optimize_map()
+void Optimize_map(void)
 {
     int x, y, type;
 
@@ -194,7 +194,7 @@ static void Map_error(int line_num)
 }
 
 
-void Grok_map()
+void Grok_map(void)
 {
     int i, x, y, c;
     bool done_line = false;

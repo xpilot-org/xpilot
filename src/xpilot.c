@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 3.5 1993/06/25 00:05:46 bjoerns Exp $
+/* $Id: xpilot.c,v 3.6 1993/06/28 11:43:45 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -21,7 +21,7 @@
 #include <sys/time.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
-#ifndef linux
+#ifndef LINUX
 #include <net/if.h>
 #endif
 #include <netdb.h>
@@ -37,7 +37,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 3.5 1993/06/25 00:05:46 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 3.6 1993/06/28 11:43:45 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -69,7 +69,7 @@ int			Argc;
  * the machine has more than one connection, you'll have to specify the server
  * machine manually if it isn't on the first net.
  */
-void initaddr()
+void initaddr(void)
 {
     struct hostent	*hinfo, *he;
     char		tmp[MAX_LINE];
@@ -606,12 +606,14 @@ int main(int argc, char *argv[])
     /*
      * --- Correct the display --- May need modification
      */
+#ifndef LINUX
     if (display[0] == '\0'
 	|| strstr(display, "unix:0") != NULL
 	|| strstr(display, "local:0") != NULL
 	|| strcmp(display, ":0.0") == 0
 	|| strcmp(display, ":0") == 0)
 	sprintf(display, "%s:0", hostname);
+#endif
     tmpteam = team;
     if (Client_defaults(display, core->realname, name, &tmpteam) == -1) {
 	/* Can't open display */
@@ -648,7 +650,7 @@ int main(int argc, char *argv[])
 	    connected = Connect_to_server();
 
     } else {				/* Search after servers... */
-#ifdef linux
+#ifdef LINUX
 	printf("On Linux you need to specify which host to connect to\n");
 #else
 	int Query_all(int sockfd, int port, char *msg, int msglen);
@@ -682,7 +684,7 @@ int main(int argc, char *argv[])
 
 
 
-#ifndef linux
+#ifndef LINUX
 /*
  * Code which uses 'real' broadcasting to find server.  Provided by
  * Bert Gijsbers.  Thanks alot!

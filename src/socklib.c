@@ -25,11 +25,64 @@
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 3.2 1993/06/12 20:35:37 bjoerns Exp $
+ * RCS:      $Id: socklib.c,v 3.3 1993/06/28 11:43:36 bjoerns Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 3.2  1993/06/12 20:35:37  bjoerns
- * Log:      Applied yet anoter patch from Bert, this time he has implemented clustering of objects (sparks for the moment).
+ * Log:      Revision 3.3  1993/06/28 11:43:36  bjoerns
+ * Log:      Applied PL8 which was handled completely by Bert Gijsbers.
  * Log:
+ * Log:
+ * Log:      SUMMARY OF CHANGES
+ * Log:
+ * Log:      Andy Skinner contributed a new targetKillTeam option.
+ * Log:      When turned on it will kill all players in the team that just
+ * Log:      lost their target.  The default value is off/inactive.
+ * Log:
+ * Log:      Any remaining problems  with the login sequence should be fixed
+ * Log:      due to a thorough revision/rewrite of the receive-window-size code.
+ * Log:      E.g., the `ufo-problem' reported by Andy should be gone.
+ * Log:
+ * Log:      Player info is now transmitted and stored in a less bugprone way.
+ * Log:      All problems with player names and radar visibility should
+ * Log:      now be fixed.
+ * Log:
+ * Log:      The flashing of the 'F' in fuelstations should now be gone.
+ * Log:      The solution was to use the proper pre-xored pixel value as
+ * Log:      foreground for xor operations.
+ * Log:
+ * Log:      Drawing the new score objects now also work across edge wrap.
+ * Log:
+ * Log:      Shots are now killed if they hit a cannon.
+ * Log:
+ * Log:      In Move_smart_shot() `min' wasn't allways initialised before use.
+ * Log:
+ * Log:      The PacketDrawMeter is removed (was overkill).
+ * Log:
+ * Log:      The mineDraw resource is removed (was overkill).
+ * Log:
+ * Log:      Mines are now drawn like they already appeared in the new
+ * Log:      items and HUD instead of a small-blue-almost-invisible circle.
+ * Log:
+ * Log:      Several functions have now a (void) prototype when no arguments
+ * Log:      to shut up the compiler.
+ * Log:
+ * Log:      The backgroundPointDist resource code is now checking for division
+ * Log:      by zero.
+ * Log:
+ * Log:      The printing of duplicate reliable data packet info is commented out.
+ * Log:
+ * Log:      The drawing of fuelstations is buffered and optimised to reduce
+ * Log:      changing of GCs.
+ * Log:
+ * Log:      The '#ifdef SOUND' statement in sound.c is now on top of the sound.c file
+ * Log:      like suggested in alt.games.xpilot.
+ * Log:
+ * Log:      DrawShadowText() wasn't always returning a value.
+ * Log:
+ * Log:      Small changes to pixmaps for Tank, Transporter and Cloak items.
+ * Log:
+ * Revision 3.2  1993/06/12  20:35:37  bjoerns
+ * Applied yet anoter patch from Bert, this time he has implemented clustering of objects (sparks for the moment).
+ *
  * Revision 3.1  1993/05/28  18:04:02  bjoerns
  * Applied new giant patch from Bert.  Here's a summary I got from him:
  *
@@ -656,7 +709,7 @@ SocketLinger(fd)
 int	fd;
 #endif /* __STDC__ */
 {
-#ifdef linux
+#ifdef LINUX
     /*
      * As of 0.99.9 Linux doesn't have LINGER stuff.
      * This is likely to be improved in later versions however.

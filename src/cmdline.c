@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 3.12 1993/06/25 00:22:56 bjoerns Exp $
+/* $Id: cmdline.c,v 3.13 1993/06/28 11:43:13 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 3.12 1993/06/25 00:22:56 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 3.13 1993/06/28 11:43:13 bjoerns Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -95,6 +95,7 @@ float		maxItemDensity;
 bool		allowNukes;
 bool		playersOnRadar;		/* Are players visible on radar? */
 bool		missilesOnRadar;	/* Are missiles visible on radar? */
+bool		targetKillTeam;		/* if your target explodes, you die */
 
 static optionDesc options[] = {
   { "help", "help", "Print out this message", "0", NULL, valInt },
@@ -154,6 +155,9 @@ static optionDesc options[] = {
   { "playerStartsShielded", "playerStartShielded",
 	"Players start with shields up",
 	"yes", &playerStartsShielded, valBool },
+  { "targetKillTeam", "targetKillTeam",
+	"Do team members die when target explodes?", "no",
+	&targetKillTeam, valBool },
   { "limitedVisibility", "limitedVisibility",
 	"Should the players have a limited visibility?",
 	"no", &limitedVisibility, valBool },

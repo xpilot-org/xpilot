@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.13 1993/06/23 03:05:33 bjoerns Exp $
+/* $Id: default.c,v 3.14 1993/06/28 11:43:17 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -24,7 +24,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.13 1993/06/23 03:05:33 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.14 1993/06/28 11:43:17 bjoerns Exp $";
 #endif
 
 /*
@@ -90,7 +90,7 @@ static int ON(char *optval)
 
 static float atod(char *str)
 {
-    float tmp;
+    float tmp = 0.0;
 
     sscanf(str, "%f", &tmp);
     return (tmp);
@@ -112,7 +112,7 @@ char* Get_keyhelpstring(keys_t key)
 }
 
 
-void Get_defaults()
+void Get_defaults(void)
 {
     char		*str;
     int			i;
@@ -219,14 +219,10 @@ void Get_defaults()
     /*
      * Visual appearance of objects on screen.
      */
-    str = XGetDefault(dpy, "xpilot", "mineDraw");
-    if (str) {
-	mine_draw = strdup(str);
-    } else {
-	mine_draw = NULL;
-    }
     str = XGetDefault(dpy, "xpilot", "backgroundPointDist");
-    map_point_distance = str ? atoi(str) : 8;
+    if (str == NULL || (map_point_distance = atoi(str)) <= 0) {
+	map_point_distance = 8;
+    }
 
     /*
      * HUD (Head Up Display) related parameters
@@ -315,14 +311,6 @@ void Get_defaults()
 	    SET_BIT(instruments, SHOW_PACKET_SIZE_METER);
 	} else {
 	    CLR_BIT(instruments, SHOW_PACKET_SIZE_METER);
-	}
-    }
-    str = XGetDefault(dpy, "xpilot", "packetDrawMeter");
-    if (str) {
-	if (ON(str)) {
-	    SET_BIT(instruments, SHOW_PACKET_DRAW_METER);
-	} else {
-	    CLR_BIT(instruments, SHOW_PACKET_DRAW_METER);
 	}
     }
     str = XGetDefault(dpy, "xpilot", "packetLossMeter");

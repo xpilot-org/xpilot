@@ -1,4 +1,4 @@
-/* $Id: join.c,v 3.5 1993/06/23 03:05:44 bjoerns Exp $
+/* $Id: join.c,v 3.6 1993/06/28 11:43:19 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -34,7 +34,7 @@
 
 extern int		scoresChanged;
 
-void Input_loop()
+void Input_loop(void)
 {
     int			rfds,
 			tfds,

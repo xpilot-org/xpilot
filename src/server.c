@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.11 1993/06/25 00:16:18 bjoerns Exp $
+/* $Id: server.c,v 3.12 1993/06/28 11:43:34 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -36,7 +36,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.11 1993/06/25 00:16:18 bjoerns Exp $";
+    "@(#)$Id: server.c,v 3.12 1993/06/28 11:43:34 bjoerns Exp $";
 #endif
 
 
@@ -69,7 +69,7 @@ static void	Wait_for_new_players(void);
 
 extern int	login_in_progress;
 
-void Send_meta_server();
+void Send_meta_server(void);
 
 int main(int argc, char *argv[])
 {
@@ -175,7 +175,7 @@ int main(int argc, char *argv[])
     return (-1);
 }
 
-void Send_meta_server()
+void Send_meta_server(void)
 {
     char string[MAX_STR_LEN];
     char status[MAX_STR_LEN];	
@@ -203,7 +203,7 @@ void Send_meta_server()
 /*
  * Main loop.
  */
-void Main_Loop()
+void Main_Loop(void)
 {
     extern void		Loop_delay(void);
     register int	i, x;

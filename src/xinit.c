@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.17 1993/06/25 00:05:44 bjoerns Exp $
+/* $Id: xinit.c,v 3.18 1993/06/28 11:43:42 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -31,7 +31,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.17 1993/06/25 00:05:44 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.18 1993/06/28 11:43:42 bjoerns Exp $";
 #endif
 
 extern message_t	*Msg[];
@@ -121,8 +121,8 @@ char dashes[NUM_DASHES] = { 8, 4 };
 #define ABOUT_WINDOW_HEIGHT	768
 
 
-static void createAboutWindow();
-static void createHelpWindow();
+static void createAboutWindow(void);
+static void createHelpWindow(void);
 
 
 /*
@@ -149,7 +149,7 @@ XFontStruct* Set_font(Display* dpy, GC gc, char* fontName)
  * It returns 0 if the initialization was successful, 
  * or -1 if it couldn't initialize the double buffering routine.
  */
-int Init_window()
+int Init_window(void)
 {
     int			i, p, values;
     XGCValues		xgc;
@@ -546,7 +546,7 @@ int DrawShadowText(Display* dpy, Window w, GC gc,
     XWindowAttributes	wattr;
 
     if (str==NULL || *str=='\0')
-	return;
+	return 0;
 
     /* Get width of window */
     XGetWindowAttributes(dpy, w, &wattr);
@@ -598,7 +598,7 @@ int DrawShadowText(Display* dpy, Window w, GC gc,
 
 #define NUM_ABOUT_PAGES	3
 
-void Expose_about_window()
+void Expose_about_window(void)
 {
     XClearWindow(dpy, about_w);
 
@@ -690,7 +690,7 @@ void Expose_about_window()
 }
 
 
-static void createAboutWindow()
+static void createAboutWindow(void)
 {
     const int	windowWidth = ABOUT_WINDOW_WIDTH,
     		buttonWindowHeight = 2*BTN_BORDER
@@ -752,7 +752,7 @@ static void createAboutWindow()
 }
 
 
-static void createHelpWindow()
+static void createHelpWindow(void)
 {
     const int buttonWindowHeight
 	= 2*BTN_BORDER + buttonFont->ascent + buttonFont->descent;
@@ -858,7 +858,7 @@ static void createHelpWindow()
 }
 
     
-void Expose_help_window()
+void Expose_help_window(void)
 {
     XClearWindow(dpy, help_w);
 
@@ -971,7 +971,7 @@ void Help(Window w)
 /*
  * Cleanup player structure, close the display etc.
  */
-void Quit()
+void Quit(void)
 {
     if (dpy != NULL) {
 	XAutoRepeatOn(dpy);

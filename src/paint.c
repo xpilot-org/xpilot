@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.28 1993/06/25 00:05:38 bjoerns Exp $
+/* $Id: paint.c,v 3.29 1993/06/28 11:43:29 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -101,8 +101,6 @@ keydefs_t keyDefs[MAX_KEY_DEFS];
 
 other_t	*self;			/* player info */
 
-char	*mine_draw;		/* formula how to draw mines */
-
 message_t		*Msg[MAX_MSGS];
 
 
@@ -163,6 +161,11 @@ typedef struct {
 } vcannon_t;
 
 typedef struct {
+    short		x, y;
+    long		fuel;
+} vfuel_t;
+
+typedef struct {
     short		x, y, xi, yi, type;
 } vbase_t;
 
@@ -196,6 +199,8 @@ static radar_t		*radar_ptr;
 static int		 num_radar, max_radar;
 static vcannon_t	*vcannon_ptr;
 static int		 num_vcannon, max_vcannon;
+static vfuel_t		*vfuel_ptr;
+static int		 num_vfuel, max_vfuel;
 static vbase_t		*vbase_ptr;
 static int		 num_vbase, max_vbase;
 static debris_t		*debris_ptr[DEBRIS_TYPES];
@@ -267,7 +272,7 @@ static void Rectangle_start(void)
     }
 }
 
-static void Rectangle_end()
+static void Rectangle_end(void)
 {
     int i;
 
@@ -307,7 +312,7 @@ static void Arc_start(void)
     }
 }
 
-static void Arc_end()
+static void Arc_end(void)
 {
     int i;
 
@@ -352,7 +357,7 @@ static void Segment_start(void)
     }
 }
 
-static void Segment_end()
+static void Segment_end(void)
 {
     int i;
 
@@ -511,9 +516,9 @@ void Paint_item(u_byte type, Drawable d, GC gc, int x, int y)
 }
 
 
-static void Paint_shots()
+static void Paint_shots(void)
 {
-    int		color, filled, i, j, id, radius, x, y, xs, ys, size;
+    int		color, i, j, id, x, y, xs, ys, size;
     char	*p, str[2];
 
     if (num_itemtype > 0) {
@@ -571,55 +576,44 @@ static void Paint_shots()
     }
 
     if (num_mine > 0) {
+	static XPoint mine_points[21] = {
+	    { 0, 0 },
+	    { 1, 0 },
+	    { 0, -1 },
+	    { 4, 0 },
+	    { 0, -1 },
+	    { 6, 0 },
+	    { 0, 1 },
+	    { 4, 0 },
+	    { 0, 1 },
+	    { 1, 0 },
+	    { 0, 2 },
+	    { -1, 0 },
+	    { 0, 1 },
+	    { -4, 0 },
+	    { 0, 1 },
+	    { -6, 0 },
+	    { 0, -1 },
+	    { -4, 0 },
+	    { 0, -1 },
+	    { -1, 0 },
+	    { 0, -2 }
+	};
 	for (i = 0; i < num_mine; i++) {
 	    x = mine_ptr[i].x;
 	    y = mine_ptr[i].y;
 	    if (wrap(&x, &y)) {
 		x = X(x);
 		y = Y(y);
-		if ((p = mine_draw) != NULL) {
-		    for (; *p; p++) {
-			if (isdigit(*p)) {
-			    radius = *p - '0';
-			    while (p[1] && (p++, isdigit(*p))) {
-				radius = (10 * radius) + (*p - '0');
-			    }
-			} else {
-			    radius = 8;
-			}
-			switch (*p) {
-			case 'R': color = RED; filled = 1; break;
-			case 'r': color = RED; filled = 0; break;
-			case 'B': color = BLUE; filled = 1; break;
-			case 'b': color = BLUE; filled = 0; break;
-			case 'W': color = WHITE; filled = 1; break;
-			case 'w': color = WHITE; filled = 0; break;
-			case 'A': color = BLACK; filled = 1; break;
-			case 'a': color = BLACK; filled = 0; break;
-			default:
-			    printf("bad mine draw resource: \"%s\"\n",
-				mine_draw);
-			    free(mine_draw);
-			    mine_draw = NULL;
-			    p = str; str[0] = str[1] = '\0';
-			    continue;
-			}
-			if (filled) {
-			    SET_FG(colors[color].pixel);
-			    XFillArc(dpy, p_draw, gc,
-				     x - radius / 2,
-				     y - radius / 2,
-				     radius, radius, 0, 64*360);
-			} else {
-			    Arc_add(color,
-				    x - radius / 2,
-				    y - radius / 2,
-				    radius, radius, 0, 64*360);
-			}
-		    }
-		} else {
-		    Arc_add(BLUE, x - 4, y - 4, 8, 8, 0, 64*360);
-		}
+		mine_points[0].x = x - 8;
+		mine_points[0].y = y - 1;
+		SET_FG(colors[BLUE].pixel);
+		XFillRectangle(dpy, p_draw, gc,
+			       x - 7, y - 2, 15, 5);
+		SET_FG(colors[RED].pixel);
+		XDrawLines(dpy, p_draw, gc,
+			   mine_points, 21, CoordModePrevious);
+		/* Arc_add(BLUE, x - 4, y - 4, 8, 8, 0, 64*360); */
 	    }
 	}
 	RELEASE(mine_ptr, num_mine, max_mine);
@@ -664,7 +658,7 @@ static void Paint_shots()
     }
 }
 
-static void Paint_ships()
+static void Paint_ships(void)
 {
     int			i, x, y, dir, x0, y0, x1, y1;
     unsigned long	mask;
@@ -846,22 +840,24 @@ static void Paint_ships()
 }
 
 
-static void Paint_score_objects()
+static void Paint_score_objects(void)
 {
-    int		i;
+    int		i, x, y;
 
     for (i=0; i < MAX_SCORE_OBJECTS; i++) {
 	score_object_t*	sobj = &score_objects[i];
 	if (sobj->count > 0) {
-	    if (sobj->count%2) {
-		SET_FG(colors[RED].pixel);
-		XDrawString(dpy, p_draw, gc,
-			    X(sobj->x * BLOCK_SZ + BLOCK_SZ/2
-			      - sobj->msg_width/2), 
-			    Y(sobj->y * BLOCK_SZ + BLOCK_SZ/2
-			      - gameFont->ascent/2),
-			    sobj->msg, 
-			    sobj->msg_len);
+	    if (sobj->count%3) {
+		x = sobj->x * BLOCK_SZ + BLOCK_SZ/2 - sobj->msg_width/2; 
+		y = sobj->y * BLOCK_SZ + BLOCK_SZ/2 - gameFont->ascent/2;
+		if (wrap(&x, &y)) {
+		    SET_FG(colors[RED].pixel);
+		    XDrawString(dpy, p_draw, gc,
+				X(x), 
+				Y(y),
+				sobj->msg, 
+				sobj->msg_len);
+		}
 	    }
 	    sobj->count++;
 	    if (sobj->count > SCORE_OBJECT_COUNT) {
@@ -873,7 +869,7 @@ static void Paint_score_objects()
 }
 
 
-static void Paint_meters()
+static void Paint_meters(void)
 {
     if (BIT(instruments, SHOW_FUEL_METER))
 	Paint_meter(10, 10, "Fuel", fuelSum, fuelMax);
@@ -887,13 +883,10 @@ static void Paint_meters()
     if (BIT(instruments, SHOW_PACKET_SIZE_METER))
 	Paint_meter(10, 80, "Packet",
 		   (packet_size >= 4096) ? 4096 : packet_size, 4096);
-    if (BIT(instruments, SHOW_PACKET_DRAW_METER))
-	Paint_meter(10, 100, "Draw",
-		   FPS - (packet_loss + packet_drop), FPS);
     if (BIT(instruments, SHOW_PACKET_LOSS_METER))
-	Paint_meter(10, 120, "Loss", packet_loss, FPS);
+	Paint_meter(10, 100, "Loss", packet_loss, FPS);
     if (BIT(instruments, SHOW_PACKET_DROP_METER))
-	Paint_meter(10, 140, "Drop", packet_drop, FPS);
+	Paint_meter(10, 120, "Drop", packet_drop, FPS);
 
     if (destruct > 0)
 	Paint_meter((FULL-300)/2 -32, 3*FULL/4,
@@ -954,7 +947,7 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
 }
 
 
-static void Paint_HUD()
+static void Paint_HUD(void)
 {
     const int BORDER = 3;
     int vert_pos, horiz_pos, size;
@@ -1149,7 +1142,7 @@ static void Paint_HUD()
 		   HUD_OFFSET - (2*FUEL_GAUGE_OFFSET), size);
 }
 
-static void Paint_messages()
+static void Paint_messages(void)
 {
     int i, y;
     const int	BORDER = 10,
@@ -1192,7 +1185,7 @@ void Add_message(char *message)
 }
 
 
-static void Paint_radar()
+static void Paint_radar(void)
 {
     int			i, x, y;
     const float		xf = 256.0f / (float)(Setup->x * BLOCK_SZ),
@@ -1236,7 +1229,7 @@ static void Paint_radar()
     }
 }
 
-static void Paint_vcannon()
+static void Paint_vcannon(void)
 {
     int			i, x, y, type;
 
@@ -1291,7 +1284,45 @@ static void Paint_vcannon()
     }
 }
 
-static void Paint_vbase()
+static void Paint_vfuel(void)
+{
+#define FUEL_BORDER 2
+
+    int			i, x, y, size;
+    long		fuel;
+    char		s[2];
+
+    if (num_vfuel > 0) {
+	SET_FG(colors[RED].pixel);
+	for (i = 0; i < num_vfuel; i++) {
+	    x = vfuel_ptr[i].x;
+	    y = vfuel_ptr[i].y;
+	    fuel = vfuel_ptr[i].fuel;
+	    size = (BLOCK_SZ - 2*FUEL_BORDER) * fuel / MAX_STATION_FUEL;
+	    XFillRectangle(dpy, p_draw, gc,
+			   X(x + FUEL_BORDER),
+			   Y(y + FUEL_BORDER + size),
+			   BLOCK_SZ - 2*FUEL_BORDER + 1,
+			   size + 1);
+	}
+	/* Draw F in fuel cells */
+	s[0] = 'F'; s[1] = '\0';
+	XSetFunction(dpy, gc, GXxor);
+	SET_FG(colors[BLACK].pixel ^ colors[RED].pixel);
+	for (i = 0; i < num_vfuel; i++) {
+	    x = vfuel_ptr[i].x;
+	    y = vfuel_ptr[i].y;
+	    XDrawString(dpy, p_draw, gc,
+			X(x + BLOCK_SZ/2 - XTextWidth(gameFont, s, 1)/2),
+			Y(y + BLOCK_SZ/2 - gameFont->ascent/2),
+			s, 1);
+	}
+	XSetFunction(dpy, gc, GXcopy);
+	RELEASE(vfuel_ptr, num_vfuel, max_vfuel);
+    }
+}
+
+static void Paint_vbase(void)
 {
     const int	BORDER = 4;					/* in pixels */
     int		i, id, x, y, xi, yi, type;
@@ -1405,7 +1436,7 @@ static void Paint_vbase()
     }
 }
 
-static void Paint_world()
+static void Paint_world(void)
 {
     int xi, yi, xb, yb, size, fuel, color;
     int rxb, ryb;
@@ -1461,26 +1492,8 @@ static void Paint_world()
 	    switch (type = Setup->map_data[xi * Setup->y + yi]) {
 		
 	    case SETUP_FUEL:
-#define FUEL_BORDER 2
-		SET_FG(colors[RED].pixel);
 		fuel = Fuel_by_pos(xi, yi);
-		size = (BLOCK_SZ - 2*FUEL_BORDER)
-		    * fuel / MAX_STATION_FUEL;
-		XFillRectangle(dpy, p_draw, gc,
-			       X(x) + FUEL_BORDER,
-			       Y(y) - FUEL_BORDER - size,
-			       BLOCK_SZ - 2*FUEL_BORDER + 1,
-			       size + 1);
-
-		/* Draw F in fuel cell */
-		s[0] = 'F'; s[1] = '\0';
-		XSetFunction(dpy, gc, GXxor);
-		XDrawString(dpy, p_draw, gc,
-			    X(x + BLOCK_SZ/2
-			      - XTextWidth(gameFont, s, 1)/2),
-			    Y(y + BLOCK_SZ/2 - gameFont->ascent/2),
-			    s, 1);
-		XSetFunction(dpy, gc, GXcopy);
+		Handle_vfuel(x, y, fuel);
 		/*FALLTHROUGH*/
 
 	    case SETUP_FILLED:
@@ -1656,7 +1669,7 @@ static void Paint_world()
 
 	    case SETUP_SPACE: {
                 int bg_point_dist = map_point_distance;
-                
+
 		if (xdot || ydot
 		    || (bg_point_dist != 0
 			&& (xi%bg_point_dist) == 0
@@ -1791,7 +1804,7 @@ static void Paint_world()
 }
 
 
-void Paint_world_radar()
+void Paint_world_radar(void)
 {
     int			i, xi, yi, xm, ym, xp, yp;
     float		xs, ys;
@@ -1927,7 +1940,7 @@ void Paint_world_radar()
 }
 
 
-void Paint_frame()
+void Paint_frame(void)
 {
     static long scroll_i = 0;
 
@@ -1978,6 +1991,7 @@ void Paint_frame()
 	Rectangle_start();
 	Segment_start();
 
+	Paint_vfuel();
 	Paint_vcannon();
 	Paint_vbase();
 	Paint_shots();
@@ -2085,6 +2099,7 @@ int Handle_start(long server_loops)
     num_paused = 0;
     num_radar = 0;
     num_vcannon = 0;
+    num_vfuel = 0;
     num_vbase = 0;
     for (i = 0; i < DEBRIS_TYPES; i++) {
 	num_debris[i] = 0;
@@ -2386,6 +2401,17 @@ int Handle_vcannon(int x, int y, int type)
     return 0;
 }
 
+int Handle_vfuel(int x, int y, long fuel)
+{
+    vfuel_t	t;
+
+    t.x = x;
+    t.y = y;
+    t.fuel = fuel;
+    HANDLE(vfuel_ptr, num_vfuel, max_vfuel, t);
+    return 0;
+}
+
 int Handle_vbase(int x, int y, int xi, int yi, int type)
 {
     vbase_t	t;
@@ -2402,7 +2428,7 @@ int Handle_vbase(int x, int y, int xi, int yi, int type)
 #define BORDER			6
 #define SCORE_LIST_WINDOW_WIDTH	256
 
-void Paint_score_start()
+void Paint_score_start(void)
 {
     static bool	first = true;
     static char	headingStr[MSG_LEN];

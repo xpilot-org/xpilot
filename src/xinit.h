@@ -1,4 +1,4 @@
-/* $Id: xinit.h,v 3.5 1993/06/23 03:06:36 bjoerns Exp $
+/* $Id: xinit.h,v 3.6 1993/06/28 11:43:44 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -24,15 +24,15 @@ extern Atom		ProtocolAtom, KillAtom;
 /*
  * Prototypes for xinit.c
  */
-extern int Init_window();
+extern int Init_window(void);
 extern int Alloc_msgs(int number);
 extern void Free_msgs(void);
-extern void Expose_info_window();
-extern void Expose_help_window();
+extern void Expose_info_window(void);
+extern void Expose_help_window(void);
 extern void Expose_button_window(int color, Window w);
 extern void Info(Window w);
 extern void Help(Window w);
-extern void Quit();
+extern void Quit(void);
 extern int FatalError(Display *dpy);
 extern void Draw_score_table(void);
 

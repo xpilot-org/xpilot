@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.15 1993/06/23 19:06:50 bjoerns Exp $
+/* $Id: client.h,v 3.16 1993/06/28 11:43:12 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -27,9 +27,8 @@
 #define SHOW_SHIP_NAME		(1<<7)
 #define SHOW_SLIDING_RADAR	(1<<8)
 #define SHOW_PACKET_SIZE_METER	(1<<10)
-#define SHOW_PACKET_DRAW_METER	(1<<11)
-#define SHOW_PACKET_LOSS_METER	(1<<12)
-#define SHOW_PACKET_DROP_METER	(1<<13)
+#define SHOW_PACKET_LOSS_METER	(1<<11)
+#define SHOW_PACKET_DROP_METER	(1<<12)
 
 #define PACKET_LOSS		0
 #define PACKET_DROP		1

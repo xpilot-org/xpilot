@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.16 1993/06/24 17:57:01 bjoerns Exp $
+/* $Id: netserver.c,v 3.17 1993/06/28 11:43:26 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -927,33 +927,46 @@ static int Handle_login(int ind)
     }
 
 #ifndef	SILENT
-    printf("%s (%d, %s@%s|%s) starts at startpos %d.\n", pl->name,
-	NumPlayers, pl->realname, connp->host, connp->dpy, pl->home_base);
+    printf("%s (%d, %s@%s|%s) starts at startpos %d.\n",
+	   pl->name, NumPlayers, pl->realname,
+	   connp->host, connp->dpy, pl->home_base);
 #endif
 
-    /* Tell him about all the others. */
-    for (i = 0; i < NumPlayers; i++) {
-	Send_player(pl->conn, Players[i]->id, Players[i]->team,
-	    Players[i]->mychar, Players[i]->name);
+    /*
+     * Tell him about himself first.
+     */
+    Send_player(pl->conn, pl->id, pl->team, pl->mychar, pl->name);
+    Send_score(pl->conn, pl->id, pl->score, pl->life);
+    Send_base(pl->conn, pl->id, pl->home_base);
+    /*
+     * And tell him about all the others.
+     */
+    for (i = 0; i < NumPlayers - 1; i++) {
+	Send_player(pl->conn, Players[i]->id,
+		    Players[i]->team, Players[i]->mychar, Players[i]->name);
 	Send_score(pl->conn, Players[i]->id,
-	    Players[i]->score, Players[i]->life);
+		   Players[i]->score, Players[i]->life);
 	Send_base(pl->conn, Players[i]->id, Players[i]->home_base);
     }
-    /* And tell all the others about him. */
+    /*
+     * And tell all the others about him.
+     */
     for (i = 0; i < NumPlayers - 1; i++) {
 	if (Players[i]->conn != NOT_CONNECTED) {
-	    Send_player(Players[i]->conn, pl->id, pl->team, pl->mychar,
-		pl->name);
+	    Send_player(Players[i]->conn, pl->id,
+			pl->team, pl->mychar, pl->name);
 	    Send_score(Players[i]->conn, pl->id, pl->score, pl->life);
 	    Send_base(Players[i]->conn, pl->id, pl->home_base);
 	}
-	/* And tell him about the relationships others have with eachother. */
+	/*
+	 * And tell him about the relationships others have with eachother.
+	 */
 	else if (Players[i]->robot_mode != RM_NOT_ROBOT
 	    && Players[i]->robot_lock == LOCK_PLAYER) {
 	    Send_war(pl->conn, Players[i]->id, Players[i]->robot_lock_id);
 	}
     }
-
+ 
     if (NumPlayers == 1) {
 	sprintf(msg, "Welcome to \"%s\", made by %s.",
 		World.name, World.author);

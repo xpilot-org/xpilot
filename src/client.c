@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.19 1993/06/24 22:14:48 bjoerns Exp $
+/* $Id: client.c,v 3.20 1993/06/28 11:43:10 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -497,23 +497,20 @@ int Handle_leave(int id)
     char		msg[MSG_LEN];
 
     if ((other = Other_by_id(id)) != NULL) {
-	/* ignore tanks and robots */
+	if (other == self) {
+	    errno = 0;
+	    error("Self left?!");
+	    self = NULL;
+	}
+	/*
+	 * Ignore tanks and robots.
+	 */
 	if (other->mychar != 'T'
 	    && other->mychar != 'R') {
 	    sprintf(msg, "%s left the game.", other->name);
 	    Add_message(msg);
 	}
 	num_others--;
-	if (self != NULL && self >= other) {
-	    if (self == other) {
-		/* I leave? */
-		errno = 0;
-		error("Self left\n");
-		self = NULL;
-	    } else {
-		self--;
-	    }
-	}
 	while (other < &Others[num_others]) {
 	    *other = other[1];
 	    other++;
@@ -533,7 +530,6 @@ int Handle_leave(int id)
 int Handle_player(int id, int team, int mychar, char *player_name)
 {
     other_t		*other;
-    int			ind;
 
     if ((other = Other_by_id(id)) != NULL) {
 	errno = 0;
@@ -546,25 +542,33 @@ int Handle_player(int id, int team, int mychar, char *player_name)
 	    if (num_others == 0) {
 		Others = (other_t *) malloc(max_others * sizeof(other_t));
 	    } else {
-		if (self != NULL) {
-		    ind = Others - self;
-		}
 		Others = (other_t *) realloc(Others,
 		    max_others * sizeof(other_t));
-		if (self != NULL) {
-		    self = &Others[ind];
-		}
 	    }
 	    if (Others == NULL) {
 		error("Not enough memory for player info");
 		num_others = max_others = 0;
+		self = NULL;
 		return -1;
+	    }
+	    if (self != NULL) {
+		/*
+		 * We've made `self' the first member of Others[].
+		 */
+		self = &Others[0];
 	    }
 	}
 	other = &Others[num_others++];
     }
     if (self == NULL
 	&& strcmp(name, player_name) == 0) {
+	if (other != &Others[0]) {
+	    /*
+	     * Make `self' the first member of Others[].
+	     */
+	    *other = Others[0];
+	    other = &Others[0];
+	}
 	self = other;
     }
     other->id = id;
@@ -633,7 +637,7 @@ int Handle_score_object(int score, int x, int y, char *msg)
     sobj->count = 1;
 
     /* Initialize sobj->hud_msg (is shown on the HUD) */
-    if (strlen(msg) > 0) {
+    if (msg[0] != '\0') {
 	sprintf(sobj->hud_msg, "%s %d", msg, score);
 	sobj->hud_msg_len = strlen(sobj->hud_msg);
 	sobj->hud_msg_width = XTextWidth(gameFont,
@@ -652,7 +656,7 @@ int Handle_score_object(int score, int x, int y, char *msg)
     return 0;
 }
 
-void Client_score_table()
+void Client_score_table(void)
 {
     other_t		*other,
 			*war,
