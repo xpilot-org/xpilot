@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 5.7 2001/05/25 00:22:49 bertg Exp $
+/* $Id: netclient.c,v 5.8 2001/06/04 20:32:51 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2011,7 +2011,7 @@ int Receive_fastradar(void)
 	x = *ptr++;
 	y = *ptr++;
 	y |= (*ptr & 0xC0) << 2;
-	size = (*ptr & 0x03);
+	size = (*ptr & 0x07);
 	if (*ptr & 0x20) {
 	    size |= 0x80;
 	}
