@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.12 2001/05/24 22:41:58 bertg Exp $
+/* $Id: cmdline.c,v 5.13 2001/05/26 22:29:57 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -36,9 +36,9 @@
 #include "version.h"
 #include "config.h"
 #include "const.h"
+#include "defaults.h"
 #include "global.h"
 #include "proto.h"
-#include "defaults.h"
 #include "error.h"
 #include "portability.h"
 #include "checknames.h"
@@ -292,16 +292,17 @@ extern char	conf_robotfile_string[];	/* from common/config.c */
 ** is OK to modify the option during runtime
 ** and no follow up action is needed.
 */
-static void tuner_none(void)  {}
-static void tuner_dummy(void) {}
-static void tuner_names(void) {
-    Fix_real_name(robotRealName);
-    Fix_real_name(tankRealName);
-    Fix_host_name(robotHostName);
-    Fix_host_name(tankHostName);
-}
+void tuner_none(void)  {}
+void tuner_dummy(void) {}
 
-static optionDesc options[] = {
+
+static void Tune_robot_real_name(void) { Fix_real_name(robotRealName); }
+static void Tune_robot_host_name(void) { Fix_host_name(robotHostName); }
+static void Tune_tank_real_name(void)  { Fix_real_name(tankRealName); }
+static void Tune_tank_host_name(void)  { Fix_host_name(tankHostName); }
+
+
+static option_desc options[] = {
     {
 	"help",
 	"help",
@@ -520,7 +521,7 @@ static optionDesc options[] = {
 	"robot",
 	&robotRealName,
 	valString,
-	tuner_names,
+	Tune_robot_real_name,
 	"What is the robots' apparent real name?\n",
 	MAP("Robots")
     },
@@ -530,7 +531,7 @@ static optionDesc options[] = {
 	"xpilot.org",
 	&robotHostName,
 	valString,
-	tuner_names,
+	Tune_robot_host_name,
 	"What is the robots' apparent host name?\n",
 	MAP("Robots")
     },
@@ -540,7 +541,7 @@ static optionDesc options[] = {
 	"tank",
 	&tankRealName,
 	valString,
-	tuner_names,
+	Tune_tank_real_name,
 	"What is the tanks' apparent real name?\n",
 	MAP(NULL)
     },
@@ -550,7 +551,7 @@ static optionDesc options[] = {
 	"tanks.org",
 	&tankHostName,
 	valString,
-	tuner_names,
+	Tune_tank_host_name,
 	"What is the tanks' apparent host name?\n",
 	MAP(NULL)
     },
@@ -2984,397 +2985,34 @@ static optionDesc options[] = {
 };
 
 
-static void Parse_help(char *progname)
-{
-    int			j;
-    const char		*str;
+static int options_inited;
 
-    xpprintf("Usage: %s [ options ]\n"
-	   "Where options include:\n"
-	   "\n",
-	   progname);
-    for (j = 0; j < NELEM(options); j++) {
-	xpprintf("    %s%s",
-	       options[j].type == valBool ? "-/+" : "-",
-	       options[j].name);
-	if (strcasecmp(options[j].commandLineOption, options[j].name))
-	    xpprintf(" or %s", options[j].commandLineOption);
-	xpprintf(" %s\n",
-	       options[j].type == valInt ? "<integer>" :
-	       options[j].type == valReal ? "<real>" :
-	       options[j].type == valString ? "<string>" :
-	       options[j].type == valIPos ? "<position>" :
-	       options[j].type == valSec ? "<seconds>" :
-	       options[j].type == valPerSec ? "<per-second>" :
-	       "");
-	for (str = options[j].helpLine; *str; str++) {
-	    if (str == options[j].helpLine || str[-1] == '\n') {
-		putchar('\t');
-	    }
-	    putchar(*str);
-	}
-	if (str > options[j].helpLine && str[-1] != '\n') {
-	    putchar('\n');
-	}
-	putchar('\n');
+
+option_desc* Get_option_descs(int *count_ptr)
+{
+    if (options_inited == 0) {
+	error("options not initialized");
+	exit(1);
     }
-    xpprintf(
-"    \n"
-"    The probabilities are in the range [0.0-1.0] and they refer to the\n"
-"    probability that an event will occur in a block per second.\n"
-"    Boolean options are turned off by using +<option>.\n"
-"    \n"
-"    Please refer to the manual pages, xpilots(6) and xpilot(6),\n"
-"    for more specific help.\n"
-	  );
+
+    *count_ptr = NELEM(options);
+    return &options[0];
 }
 
-static void Parse_dump_mapedit(char *progname)
+
+bool Init_options(void)
 {
-    int			j;
+    int			i;
 
-    xpprintf("# mapeditor value table\n");
-    xpprintf("# Generated for xpilot version %s\n", TITLE);
-    for (j = 0; j < NELEM(options); j++) {
-	if (options[j].type != valVoid) {
-	    if (options[j].mapperPos) {
-		xpprintf("$$\n");
-		xpprintf("%s\n%s\n%s\n%d\n%s\n",
-			options[j].name,
-			options[j].mapperPos,
-			options[j].commandLineOption,
-			options[j].type,
-			options[j].defaultValue
-			);
-	    }
-	}
-    }
-    xpprintf("\n");
-}
-
-static void Parse_dump_man(char *progname)
-{
-    int			j;
-
-    for (j = 0; j < NELEM(options); j++) {
-	if (options[j].type != valVoid) {
-	    int len = strlen(options[j].name);
-	    xpprintf("%s:%*s%s\n", options[j].name,
-		   (len < 40) ? (40 - len) : 1, "",
-		   (options[j].defaultValue != NULL)
-		       ? options[j].defaultValue
-		       : "");
-	}
-    }
-    xpprintf("\n");
-}
-
-static void Parse_dump_windows(char *progname)
-{
-    int			j;
-
-    for (j = 0; j < NELEM(options); j++) {
-	if (options[j].type != valVoid) {
-	    int len = strlen(options[j].name);
-	    xpprintf("%s:%*s%s\n", options[j].name,
-		   (len < 40) ? (40 - len) : 1, "",
-		   (options[j].defaultValue != NULL)
-		       ? options[j].defaultValue
-		       : "");
-	}
-    }
-    xpprintf("\n");
-}
-
-static void Parse_dump(char *progname)
-{
-    int			j;
-
-    xpprintf("\n");
-    xpprintf("# %s option dump\n", progname);
-    xpprintf("# \n");
-    xpprintf("# LIBDIR = %s\n", Conf_libdir());
-    xpprintf("# DEFAULTS_FILE_NAME = %s\n", Conf_defaults_file_name());
-    xpprintf("# MAPDIR = %s\n", Conf_mapdir());
-    xpprintf("# DEFAULT_MAP = %s\n", Conf_default_map());
-    xpprintf("# SERVERMOTDFILE = %s\n", Conf_servermotdfile());
-    xpprintf("# \n");
-    for (j = 0; j < NELEM(options); j++) {
-	if (options[j].type != valVoid) {
-	    int len = strlen(options[j].name);
-	    xpprintf("%s:%*s%s\n", options[j].name,
-		   (len < 40) ? (40 - len) : 1, "",
-		   (options[j].defaultValue != NULL)
-		       ? options[j].defaultValue
-		       : "");
-	}
-    }
-    xpprintf("\n");
-}
-
-int Parse_list(int *index, char *buf)
-{
-    int			i = *index;
-
-    if (i < 0 || i >= NELEM(options)) {
-	return -1;
-    }
-    if (options[i].defaultValue == NULL) {
-	return 0;
-    }
-    switch (options[i].type) {
-    case valInt:
-    case valSec:
-	sprintf(buf, "%s:%d", options[i].name,
-		*(int *)options[i].variable);
-	break;
-    case valReal:
-    case valPerSec:
-	sprintf(buf, "%s:%g", options[i].name,
-		*(DFLOAT *)options[i].variable);
-	break;
-    case valBool:
-	sprintf(buf, "%s:%s", options[i].name,
-		*(bool *)options[i].variable ? "yes" : "no");
-	break;
-    case valIPos:
-	sprintf(buf, "%s:%d,%d", options[i].name,
-		((ipos *)options[i].variable)->x,
-		((ipos *)options[i].variable)->y);
-	break;
-    case valString:
-	sprintf(buf, "%s:%s", options[i].name,
-		*(char **)options[i].variable);
-	break;
-    default:
-	return 0;
-    }
-    return 1;
-}
-
-int Parser(int argc, char **argv)
-{
-    int			i, j;
-    int			status;
-    char		*fname;
-
-
-    for (i = 1; i < argc; i++) {
-	if (strcmp("-help", argv[i]) == 0
-	    || strcmp("-h", argv[i]) == 0) {
-	    Parse_help(*argv);
+    for (i = 0; i < NELEM(options); i++) {
+	if (Option_add_desc(&options[i]) == FALSE) {
 	    return FALSE;
 	}
-	if (strcmp("-dump", argv[i]) == 0) {
-	    Parse_dump(*argv);
-	    return FALSE;
-	}
-	if (strcmp("-dumpMapedit", argv[i]) == 0) {
-	    Parse_dump_mapedit(*argv);
-	    return FALSE;
-	}
-	if (strcmp("-dumpMan", argv[i]) == 0) {
-	    Parse_dump_man(*argv);
-	    return FALSE;
-	}
-	if (strcmp("-dumpWindows", argv[i]) == 0) {
-	    Parse_dump_windows(*argv);
-	    return FALSE;
-	}
-	if (strcmp("-version", argv[i]) == 0 || strcmp("-v", argv[i]) == 0) {
-	    puts(TITLE);
-	    return FALSE;
-	}
-
-	if (argv[i][0] == '-' || argv[i][0] == '+') {
-	    for (j = 0; j < NELEM(options); j++) {
-		if (!strcasecmp(options[j].commandLineOption, argv[i] + 1)
-		    || !strcasecmp(options[j].name, argv[i] + 1)) {
-		    if (options[j].type == valBool) {
-			if (argv[i][0] == '-')
-			    addOption(options[j].name, "true", 1, NULL);
-			else
-			    addOption(options[j].name, "false", 1, NULL);
-		    } else if (options[j].type == valVoid) {
-				break;
-			} else {
-			if (i + 1 == argc) {
-			    errno = 0;
-			    error("Option '%s' needs an argument",
-				  options[j].commandLineOption);
-			} else
-			    addOption(options[j].name,
-				      argv[++i], 1, NULL);
-		    }
-		    break;
-		}
-	    }
-	    if (j < NELEM(options)) {
-		continue;
-	    }
-	}
-	errno = 0;
-	error("Unknown option '%s'", argv[i]);
     }
 
-    /*
-     * Read map file if map data not found yet.
-     */
-    if (!(fname = getOption("mapData"))) {
-	if ((fname = getOption("mapFileName")) != NULL) {
-	    if (strcasecmp(fname, "wild") && !parseMapFile(fname)) {
-		xpprintf("Unable to read %s, trying to open %s\n",
-			fname, Conf_default_map());
-		if (!parseMapFile(Conf_default_map()))
-		    xpprintf("Unable to read %s\n", Conf_default_map());
-	    }
-	} else {
-	    xpprintf("Map not specified, trying to open %s\n", Conf_default_map());
-	    if (!parseMapFile(Conf_default_map()))
-		xpprintf("Unable to read %s\n", Conf_default_map());
-	}
-    }
+    options_inited = 1;
 
-    /*
-     * Read local defaults file
-     */
-    if ((fname = getOption("defaultsFileName")) != NULL)
-	parseDefaultsFile(fname);
-    else
-	parseDefaultsFile(Conf_defaults_file_name());
-
-    for (j = 0; j < NELEM(options); j++)
-	addOption(options[j].name, options[j].defaultValue, 0, &options[j]);
-    parseOptions();
-    status = Grok_map();
-
-    return status;
+    return TRUE;
 }
 
-
-/*
- * Some options can be modified during the game.
- * Options which can be modified have a so called tuner function,
- * which checks the validity of the new option value, and possibly
- * does something extra depending upon the option in question.
- * Options which don't need such a tuner function set it to `tuner_dummy'.
- * Options which cannot be modified have the tuner set to `tuner_none'.
- */
-int Tune_option(char *opt, char *val)
-{
-    int			ival;
-    DFLOAT		fval;
-    int			j;
-
-    for (j = 0; j < NELEM(options); j++) {
-	if (strcasecmp(options[j].commandLineOption, opt)
-	    && strcasecmp(options[j].name, opt)) {
-	    continue;
-	}
-	if (options[j].tuner == tuner_none) {
-	    return -1;	/* Operation undefined */
-	}
-	switch (options[j].type) {
-	case valInt:
-	    if (sscanf(val, "%d", &ival) != 1) {
-		return 0;
-	    }
-	    *(int *)options[j].variable = ival;
-	    (*options[j].tuner)();
-	    return 1;
-	case valBool:
-	    if (ON(val)) {
-		*(bool *)options[j].variable = true;
-	    }
-	    else if (OFF(val)) {
-		*(bool *)options[j].variable = false;
-	    }
-	    else {
-		return 0;
-	    }
-	    (*options[j].tuner)();
-	    return 1;
-	case valReal:
-	    if (sscanf(val, "%f", &fval) != 1) {
-		return 0;
-	    }
-	    *(DFLOAT *)options[j].variable = fval;
-	    (*options[j].tuner)();
-	    return 1;
-	case valSec:
-	    if (sscanf(val, "%d", &ival) != 1) {
-		return 0;
-	    }
-	    *(int *)options[j].variable = ival * FPS;
-	    (*options[j].tuner)();
-	    return 1;
-	case valPerSec:
-	    if (sscanf(val, "%f", &fval) != 1) {
-		return 0;
-	    }
-	    *(DFLOAT *)options[j].variable = fval / FPS;
-	    (*options[j].tuner)();
-	    return 1;
-	case valString:
-	    /* this is dubious and results in unfreed memory: */
-	    {
-		char *s = xp_strdup(val);
-		if (!s) {
-		    return 0;
-		}
-		*(char **)options[j].variable = s;
-		(*options[j].tuner)();
-		return 1;
-	    }
-	default:
-	    return -1;	/* Operation undefined */
-	}
-    }
-    return -2;	/* Can't find variable */
-}
-
-int Get_option(const char *name, char *value) {
-    optionDesc *opt;
-
-    if (!(opt = findOption(name))) return -2;	/* Variable not found */
-    switch (opt->type) {
-    case valInt:
-	sprintf(value, "%d", *((int *)opt->variable));
-	break;
-    case valReal:
-	sprintf(value, "%g", *((DFLOAT *)opt->variable));
-	break;
-    case valBool:
-	sprintf(value, "%s", *((bool *)opt->variable) ? "true" : "false");
-	break;
-    case valString:
-	sprintf(value, "%s", *((char **)opt->variable));
-	break;
-    case valSec:
-	sprintf(value, "%d", *((int *)opt->variable) / FPS);
-	break;
-    case valPerSec:
-	sprintf(value, "%g", *((DFLOAT *)opt->variable) * FPS);
-	break;
-    case valIPos:
-	sprintf(value, "%d, %d", ((ipos *)opt->variable)->x, ((ipos *)opt->variable)->y);
-    default:
-	return -1;
-    }
-    return 1;
-}
-
-optionDesc* findOption(const char* name)
-{
-    int		j;
-
-    for (j = 0; j < NELEM(options); j++) {
-	if (!strcasecmp(options[j].commandLineOption, name)
-	    || !strcasecmp(options[j].name, name))
-	{
-	    return(&options[j]);
-	}
-    }
-    return NULL;
-}
 

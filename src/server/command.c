@@ -1,4 +1,4 @@
-/* $Id: command.c,v 5.4 2001/05/17 12:33:56 bertg Exp $
+/* $Id: command.c,v 5.5 2001/05/26 22:29:57 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -646,7 +646,7 @@ static int Cmd_set(char *arg, player *pl, int oper, char *msg)
 	    sprintf(msg, "Operation successful.");
 	else {
 	    char value[MAX_CHARS];
-	    Get_option(option, value);
+	    Get_option_value(option, value);
 	    sprintf(msg, " < Option %s set to %s by %s. >",
 		    option, value, pl->name);
 	    Set_message(msg);
@@ -719,12 +719,12 @@ static int Cmd_get(char *arg, player *pl, int oper, char *msg)
 	strcpy(msg, "Cannot retrieve that option.");
 	return CMD_RESULT_ERROR;
     }
-    if (!(value = malloc(80))) {
+    if (!(value = malloc(MAX_CHARS))) {
 	strcpy(msg, "Out of memory.");
 	return CMD_RESULT_ERROR;
     }
 
-    i = Get_option(arg, value);
+    i = Get_option_value(arg, value);
 
     switch (i) {
     case 1:
@@ -740,6 +740,7 @@ static int Cmd_get(char *arg, player *pl, int oper, char *msg)
     }
 
     free(value);
+
     return CMD_RESULT_ERROR;
 }
 

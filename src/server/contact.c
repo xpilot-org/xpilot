@@ -1,4 +1,4 @@
-/* $Id: contact.c,v 5.4 2001/05/13 20:26:38 bertg Exp $
+/* $Id: contact.c,v 5.5 2001/05/26 22:29:57 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -649,7 +649,7 @@ void Contact(int fd, void *arg)
 	    Packet_printf(&ibuf, "%u%c%c", my_magic, reply_to, status);
 
 	    for (change = false, full = false; !full && !bad; ) {
-		switch (Parse_list(&i, str)) {
+		switch (Parser_list_option(&i, str)) {
 		case -1:
 		    bad = true;
 		    break;

@@ -1,4 +1,4 @@
-/* $Id: option.c,v 5.4 2001/05/26 17:01:11 bertg Exp $
+/* $Id: option.c,v 5.5 2001/05/26 22:29:57 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -28,16 +28,9 @@
 #include <ctype.h>
 #include <limits.h>
 #include <errno.h>
-#include <sys/types.h>
 
 #ifndef _WINDOWS
 # include <unistd.h>
-#endif
-
-#ifdef _WINDOWS
-# include <windows.h>
-# include <io.h>
-# define read(__a, __b, __c)	_read(__a, __b, __c)
 #endif
 
 #define SERVER
@@ -46,7 +39,6 @@
 #include "const.h"
 #include "global.h"
 #include "proto.h"
-#include "map.h"
 #include "defaults.h"
 #include "error.h"
 #include "types.h"
@@ -56,16 +48,34 @@
 char option_version[] = VERSION;
 
 
-#define	NHASH	317
+#define	HASH_SIZE	317
 
 
-static valPair    *hashArray[NHASH];
+typedef struct _hash_value hash_value;
+struct _hash_value {
+    char	*value;
+    int		override;
+    optOrigin	origin;
+    option_desc	*desc;
+    int		refcount;
+};
+
+
+typedef struct _hash_node hash_node;
+struct _hash_node {
+    hash_node	*next;
+    char	*name;
+    hash_value	*value;
+};
+
+
+static hash_node* Option_hash_array[HASH_SIZE];
 
 
 /*
  * Compute a reasonable case-insensitive hash value across a character string.
  */
-static unsigned int hash(const char *name)
+static int Option_hash_string(const char *name)
 {
     unsigned int	hashVal = 0;
     const unsigned char	*string = (const unsigned char *)name;
@@ -74,41 +84,275 @@ static unsigned int hash(const char *name)
     for (i = 0; string[i] != '\0'; i++) {
 	unsigned char	c = string[i];
 
-	if (isascii(c) && isalpha(c) && islower(c))
+	if (isascii(c) && isalpha(c) && islower(c)) {
 	    c = toupper(c);
+	}
+
 	hashVal = (((hashVal << 1) + c) ^ i);
-	while (hashVal > NHASH)
-	    hashVal = (hashVal % NHASH) + (hashVal / NHASH);
+
+	while (hashVal > HASH_SIZE) {
+	    hashVal = (hashVal % HASH_SIZE) + (hashVal / HASH_SIZE);
+	}
     }
-    return hashVal % NHASH;
+    return (int)(hashVal % HASH_SIZE);
+}
+
+
+static void Option_free_value(hash_value* val)
+{
+    if (val->refcount <= 0) {
+	error("Illegal refcount in free_value");
+	return;
+    }
+    val->refcount--;
+    if (val->refcount == 0) {
+	if (val->value) {
+	    free(val->value);
+	    val->value = NULL;
+	}
+	free(val);
+    }
 }
 
 
 /*
- * Allocate a new bucket for the hash table and fill in its values.
+ * Allocate a new option hash value and fill in its values.
  */
-static valPair *newOption(const char *name, const char *value)
+static hash_value *Option_allocate_value(
+	const char	*value,
+	option_desc	*opt,
+	optOrigin	origin)
 {
-    valPair    *tmp = (valPair *)malloc(sizeof(valPair));
+    hash_value	*tmp = (hash_value *)malloc(sizeof(hash_value));
 
-    if (!tmp)
-	return (valPair *) NULL;
-
-    tmp->name = xp_strdup(name);
-    tmp->value = xp_strdup(value);
-
-    if (!tmp->name || !tmp->value) {
-	if (tmp->name) {
-	    free(tmp->name);
+    if (tmp == NULL) {
+	error("Not enough memory");
+    }
+    else {
+	tmp->desc = opt;
+	tmp->override = 0;
+	tmp->origin = origin;
+	tmp->refcount = 0;
+	if (value == NULL) {
+	    tmp->value = NULL;
 	}
-	if (tmp->value) {
-	    free(tmp->value);
+	else {
+	    tmp->value = xp_strdup(value);
+	    if (tmp->value == NULL) {
+		error("Not enough memory");
+		free(tmp);
+		tmp = NULL;
+	    }
 	}
-	free(tmp);
-	return (valPair *) NULL;
     }
 
     return tmp;
+}
+
+
+static void Option_free_node(hash_node* node)
+{
+    if (node->value) {
+	Option_free_value(node->value);
+	node->value = NULL;
+    }
+    node->next = NULL;
+    free(node);
+}
+
+
+/*
+ * Allocate a new node for the hash table and fill in its values.
+ */
+static hash_node *Option_allocate_node(const char *name, hash_value *value)
+{
+    hash_node	*tmp = (hash_node *)malloc(sizeof(hash_node));
+
+    if (tmp == NULL) {
+	error("Not enough memory");
+    }
+    else {
+	tmp->next = NULL;
+	tmp->value = value;
+	tmp->name = xp_strdup(name);
+	if (tmp->name == NULL) {
+	    error("Not enough memory");
+	    free(tmp);
+	    tmp = NULL;
+	}
+	else {
+	    if (tmp->value) {
+		tmp->value->refcount++;
+	    }
+	}
+    }
+
+    return tmp;
+}
+
+
+static void Option_add_node(hash_node *node)
+{
+    hash_node	*np;
+    int		ix = Option_hash_string(node->name);
+
+    for (np = Option_hash_array[ix]; np; np = np->next) {
+	if (!strcasecmp(node->name, np->name)) {
+	    error("Option_add_node node exists (%s, %s)\n",
+		    node->name, np->name);
+	    exit(1);
+	}
+    }
+
+    node->next = Option_hash_array[ix];
+    Option_hash_array[ix] = node;
+}
+
+
+bool Option_add_desc(option_desc *desc)
+{
+    hash_value	*val = Option_allocate_value(NULL, desc, OPT_INIT);
+    hash_node	*node1, *node2;
+
+    if (!val) {
+	return FALSE;
+    }
+
+    node1 = Option_allocate_node(desc->name, val);
+    if (!node1) {
+	Option_free_value(val);
+	return FALSE;
+    }
+
+    node2 = NULL;
+    if (strcasecmp(desc->name, desc->commandLineOption)) {
+	node2 = Option_allocate_node(desc->commandLineOption, val);
+	if (!node2) {
+	    Option_free_node(node1);
+	    Option_free_value(val);
+	    return FALSE;
+	}
+    }
+
+    Option_add_node(node1);
+    if (node2 != NULL) {
+	Option_add_node(node2);
+    }
+
+    return TRUE;
+}
+
+
+static void Option_change_node(
+	hash_node	*node,
+	const char	*name,
+	const char	*value,
+	int		override,
+	optOrigin	opt_origin)
+{
+    bool	set_ok = FALSE;
+
+    if (node->value == NULL) {
+	set_ok = TRUE;
+    }
+    else {
+	switch (opt_origin) {
+	    case OPT_COMMAND:
+		/* command line always overrides */
+		set_ok = TRUE;
+		break;
+
+	    case OPT_DEFAULTS:
+		switch (node->value->origin) {
+		    case OPT_COMMAND:
+			/* never modify command line arg. */
+			break;
+
+		    case OPT_DEFAULTS:
+			/* can't change if previous value has override. */
+			if (!node->value->override) {
+			    set_ok = TRUE;
+			}
+			break;
+
+		    case OPT_MAP:
+			/* defaults file override wins over map. */
+			if (override) {
+			    set_ok = TRUE;
+			}
+			break;
+		    
+		    case OPT_INIT:
+			set_ok = TRUE;
+			break;
+
+		    default:
+			error("unknown node->value origin in set value");
+			exit(1);
+		}
+		break;
+
+	    case OPT_MAP:
+		switch (node->value->origin) {
+		    case OPT_COMMAND:
+			/* never modify command line arg. */
+			break;
+
+		    case OPT_DEFAULTS:
+			/* can't change if defaults value has override. */
+			if (!node->value->override) {
+			    set_ok = TRUE;
+			}
+			break;
+
+		    case OPT_MAP:
+			/* can't change if previous value has override. */
+			if (!node->value->override) {
+			    set_ok = TRUE;
+			}
+			break;
+		    
+		    case OPT_INIT:
+			set_ok = TRUE;
+			break;
+
+		    default:
+			error("unknown node->value origin in set value");
+			exit(1);
+		}
+		break;
+
+	    default:
+		error("unknown opt_origin in set value");
+		exit(1);
+	}
+    }
+
+    if (set_ok == TRUE) {
+	if (node->value == NULL) {
+	    node->value = Option_allocate_value(value, NULL, opt_origin);
+	    if (node->value == NULL) {
+		error("Not enough memory.");
+		exit(1);
+	    }
+	    else {
+		node->value->refcount++;
+	    }
+	}
+	else {
+	    if (node->value->value != NULL) {
+		free(node->value->value);
+	    }
+	    if (value == NULL) {
+		node->value->value = NULL;
+	    }
+	    else {
+		node->value->value = xp_strdup(value);
+	    }
+	}
+	node->value->override = override;
+	node->value->origin = opt_origin;
+    }
 }
 
 
@@ -119,24 +363,19 @@ static valPair *newOption(const char *name, const char *value)
  * to the hash table regardless of override.   Either way, if desc is nonzero,
  * it is attached to the name-value pair - this will only happen once anyway.
  */
-void addOption(const char *name, const char *value, int override, void *desc)
+void Option_set_value(
+	const char	*name,
+	const char	*value,
+	int		override,
+	optOrigin	opt_origin)
 {
-    valPair    *vp;
-    int         ix = hash(name);
+    hash_node	*np;
+    hash_value	*vp;
+    int		ix = Option_hash_string(name);
 
-    for (vp = hashArray[ix]; vp; vp = vp->next) {
-	if (!strcasecmp(name, vp->name)) {
-	    if (override && value) {
-		char       *s = xp_strdup(value);
-
-		if (!s)
-		    return;
-		free(vp->value);
-		vp->value = s;
-	    }
-	    if (desc) {
-		vp->desc = desc;
-	    }
+    for (np = Option_hash_array[ix]; np; np = np->next) {
+	if (!strcasecmp(name, np->name)) {
+	    Option_change_node(np, name, value, override, opt_origin);
 	    return;
 	}
     }
@@ -145,12 +384,17 @@ void addOption(const char *name, const char *value, int override, void *desc)
 	return;
     }
 
-    vp = newOption(name, value);
-    if (!vp)
-	return;
-    vp->desc = desc;
-    vp->next = hashArray[ix];
-    hashArray[ix] = vp;
+    vp = Option_allocate_value(value, NULL, opt_origin);
+    if (!vp) {
+	exit(1);
+    }
+    np = Option_allocate_node(name, vp);
+    if (!np) {
+	exit(1);
+    }
+
+    np->next = Option_hash_array[ix];
+    Option_hash_array[ix] = np;
 }
 
 
@@ -160,685 +404,33 @@ void addOption(const char *name, const char *value, int override, void *desc)
  */
 char *getOption(const char *name)
 {
-    valPair    *vp;
-    int         ix = hash(name);
+    hash_node	*np;
+    int		ix = Option_hash_string(name);
 
-    for (vp = hashArray[ix]; vp; vp = vp->next)
-	if (!strcasecmp(name, vp->name))
-	    return vp->value;
+    for (np = Option_hash_array[ix]; np; np = np->next) {
+	if (!strcasecmp(name, np->name)) {
+	    return np->value->value;
+	}
+    }
 
     return (char *)NULL;
 }
 
 
-static char	*FileName;
-static int	LineNumber;
-
-
 /*
- * Skips to the end of the line.
+ * Free all option related dynamically allocated memory.
  */
-static void toeol(char **map_ptr)
+void Options_free(void)
 {
-    int		ich;
+    int		i;
+    hash_node	*np;
 
-    while (**map_ptr) {
-	ich = **map_ptr;
-	(*map_ptr)++;
-        if (ich == '\n') {
-            ++LineNumber;
-            return;
-        }
-    }
-}
-
-
-/*
- * Skips to the first non-whitespace character, returning that character.
- */
-static int skipspace(char **map_ptr)
-{
-    int		ich;
-
-    while (**map_ptr) {
-	ich = **map_ptr;
-	(*map_ptr)++;
-        if (ich == '\n') {
-            ++LineNumber;
-            return ich;
-        }
-        if (!isascii(ich) || !isspace(ich))
-            return ich;
-    }
-    return '\0';
-}
-
-
-/*
- * Read in a multiline value.
- */
-static char *getMultilineValue(char **map_ptr, char *delimiter)
-{
-    char       *s = (char *)malloc(32768);
-    int         i = 0;
-    int         slen = 32768;
-    char       *bol;
-    int         ich;
-
-    bol = s;
-    for (;;) {
-	ich = **map_ptr;
-	(*map_ptr)++;
-	if (ich == '\0') {
-	    s = (char *)realloc(s, i + 1);
-	    s[i] = '\0';
-	    return s;
-	}
-	if (i == slen) {
-	    char       *t = s;
-
-	    slen += (slen / 2) + 8192;
-	    s = (char *)realloc(s, slen);
-	    bol += s - t;
-	}
-	if (ich == '\n') {
-	    s[i] = 0;
-	    if (delimiter && !strcmp(bol, delimiter)) {
-		char       *t = s;
-
-		s = (char *)realloc(s, bol - s + 1);
-		s[bol - t] = '\0';
-		return s;
-	    }
-	    bol = &s[i + 1];
-	    ++LineNumber;
-	}
-	s[i++] = ich;
-    }
-}
-
-
-/*
- * Parse a standard line from a defaults file, in the form Name: value.
- * Name must start at the beginning of the line with an alphabetic character.
- * Whitespace within name is ignored. Value may contain any character other
- * than # or newline, but leading and trailing whitespace are discarded.
- *
- * Characters after a # are ignored - this can be used for comments.
- *
- * If value begins with \override:, the override flag is set when addOption
- * is called, so that this value will override an existing value.
- * The \override: sequence is not retained in the stored value.
- *
- * If value starts with \multiline:, then the rest of the line is used
- * as a delimiter, and subsequent lines are read and saved as the value
- * until the delimiter is encountered.   No interpretation is done on
- * the text in the multiline sequence, so # does not serve as a comment
- * character there, and newlines and whitespace are not discarded.
- *
- * Lines can also be in the form "define: name value".
- * And similarly "define: name \multiline: TAG".
- *
- * Names can be macros which are expanded inplace with the keyword expand like:
- * expand: name
- *
- */
-#define EXPAND					\
-    if (i == slen) {				\
-	s = (char *)realloc(s, slen *= 2);	\
-    }
-static void parseLine(char **map_ptr)
-{
-    int		ich;
-    char       *value,
-	       *head,
-	       *name,
-	       *s = (char *)malloc(128);
-    char       *p;
-    int         slen = 128;
-    int         i = 0;
-    int         override = 0;
-    int         multiline = 0;
-
-    ich = **map_ptr;
-    (*map_ptr)++;
-
-    /* Skip blank lines... */
-    if (ich == '\n') {
-	++LineNumber;
-	free(s);
-	return;
-    }
-    /* Skip leading space... */
-    if (isascii(ich) && isspace(ich)) {
-	ich = skipspace(map_ptr);
-	if (ich == '\n') {
-	    free(s);
-	    return;
+    for (i = 0; i < HASH_SIZE; i++) {
+	while ((np = Option_hash_array[i]) != NULL) {
+	    Option_hash_array[i] = np->next;
+	    Option_free_node(np);
 	}
     }
-    /* Skip lines that start with comment character... */
-    if (ich == '#') {
-	toeol(map_ptr);
-	free(s);
-	return;
-    }
-    /* Skip lines that start with the end of the file... :') */
-    if (ich == '\0') {
-	free(s);
-	return;
-    }
-    /* *** I18nize? *** */
-    if (!isascii(ich) || !isalpha(ich)) {
-	error("%s line %d: Names must start with an alphabetic.\n",
-	      FileName, LineNumber);
-	toeol(map_ptr);
-	free(s);
-	return;
-    }
-    s[i++] = ich;
-    do {
-	ich = **map_ptr;
-	(*map_ptr)++;
-
-	if (ich == '\n' || ich == '#' || ich == '\0') {
-	    error("%s line %d: No colon found on line.\n",
-		  FileName, LineNumber);
-	    if (ich == '#')
-		toeol(map_ptr);
-	    else
-		++LineNumber;
-	    free(s);
-	    return;
-	}
-	if (isascii(ich) && isspace(ich))
-	    continue;
-	if (ich == ':')
-	    break;
-	EXPAND;
-	s[i++] = ich;
-    } while (1);
-
-    ich = skipspace(map_ptr);
-
-    EXPAND;
-    s[i++] = '\0';
-    name = s;
-
-    s = (char *)malloc(slen = 128);
-    i = 0;
-    do {
-	EXPAND;
-	s[i++] = ich;
-	ich = **map_ptr;
-	(*map_ptr)++;
-    } while (ich != '\0' && ich != '#' && ich != '\n');
-
-    if (ich == '\n')
-	++LineNumber;
-
-    if (ich == '#')
-	toeol(map_ptr);
-
-    EXPAND;
-    s[i++] = 0;
-    head = value = s;
-    s = value + strlen(value) - 1;
-    while (s >= value && isascii(*s) && isspace(*s))
-	--s;
-    *++s = 0;
-
-    /* Deal with `define: MACRO \multiline: TAG'. */
-    if (strcmp(name, "define") == 0) {
-	p = value;
-	while (*p && isascii(*p) && !isspace(*p)) {
-	    p++;
-	}
-	*p++ = '\0';
-
-	/* name becomes value */
-	free(name);
-	name = (char *)malloc(p - value + 1);
-	memcpy(name, value, p - value);
-	name[p - value] = '\0';
-
-	/* Move value to \multiline */
-	while (*p && isspace(*p)) {
-	    p++;
-	}
-	value = p;
-    }
-
-    if (!strncmp(value, "\\override:", 10)) {
-	override = 1;
-	value += 10;
-    }
-    while (*value && isascii(*value) && isspace(*value))
-	++value;
-    if (!strncmp(value, "\\multiline:", 11)) {
-	multiline = 1;
-	value += 11;
-    }
-    while (*value && isascii(*value) && isspace(*value))
-	++value;
-    if (!*value) {
-	error("%s line %d: no value specified.\n",
-	      FileName, LineNumber);
-	free(name);
-	free(head);
-	return;
-    }
-    if (multiline) {
-	value = getMultilineValue(map_ptr, value);
-	/*
-	 * This dynamic memory returned by getMultilineValue()
-	 * is not freed anywhere.  Thanks to a Purify report
-	 * by Daniel Edward Lovinger <del+@cmu.edu>.
-	 * This problem is not so easy to fix.  Later.
-	 */
-    }
-
-    /* Deal with `expand: MACRO'. */
-    if (strcmp(name, "expand") == 0) {
-	p = getOption(value);
-	if (!p) {
-	    error("Can't expand `%s' since it's not already defined.\n", value);
-	}
-	else {
-	    while (*p) {
-		parseLine(&p);
-	    }
-	}
-    }
-#ifdef REGIONS /* not yet */
-    /* Deal with `region: \multiline: TAG'. */
-    else if (strcmp(name, "region") == 0) {
-	if (!multiline) { /* Must be multiline. */
-	    error("regions must use `\\multiline:'.\n");
-	    free(name);
-	    free(head);
-	    return;
-	}
-	p = value;
-	while (*p) {
-	    parseLine(&p);
-	}
-    }
-#endif
-    else {
-	addOption(name, value, override, (optionDesc *) 0);
-    }
-
-    /*
-     * if (multiline) free (value);
-     */
-    if (multiline) free (value);
-    free(name);
-    free(head);
-    return;
-}
-#undef EXPAND
-
-
-/*
- * Parse a file containing defaults (and possibly a map).
- */
-static bool parseOpenFile(FILE *ifile)
-{
-    int		fd, map_offset, map_size, n;
-    char       *map_buf;
-
-    LineNumber = 1;
-
-    fd = fileno(ifile);
-
-    /* Using a 200 map sample, the average map size is 37k.
-       This chunk size could be increased to avoid lots of
-       reallocs. */
-#define MAP_CHUNK_SIZE	8192
-
-    map_offset = 0;
-    map_size = 2*MAP_CHUNK_SIZE;
-    map_buf = (char *) malloc(map_size + 1);
-    if (!map_buf) {
-	error("Not enough memory to read the map!");
-	return false;
-    }
-
-    for (;;) {
-	n = read(fd, &map_buf[map_offset], map_size - map_offset);
-	if (n < 0) {
-	    error("Error reading map!");
-	    free(map_buf);
-	    return false;
-	}
-	if (n == 0) {
-	    break;
-	}
-	map_offset += n;
-
-	if (map_size - map_offset < MAP_CHUNK_SIZE) {
-	    map_size += (map_size / 2) + MAP_CHUNK_SIZE;
-	    map_buf = (char *) realloc(map_buf, map_size + 1);
-	    if (!map_buf) {
-		error("Not enough memory to read the map!");
-		return false;
-	    }
-	}
-    }
-
-    map_buf = (char *) realloc(map_buf, map_offset + 1);
-    map_buf[map_offset] = '\0'; /* EOF */
-
-    if (isdigit(*map_buf)) {
-	errno = 0;
-	error("%s is in old (v1.x) format, please convert it with mapmapper",
-	      FileName);
-	free(map_buf);
-	return false;
-    } else {
-	/* Parse all the lines in the file. */
-	char *map_ptr = map_buf;
-	while (*map_ptr) {
-	    parseLine(&map_ptr);
-	}
-    }
-
-    free(map_buf);
-
-    return true;
-}
-
-
-static int copyFilename(const char *file)
-{
-    if (FileName) {
-	free(FileName);
-    }
-    FileName = xp_strdup(file);
-    return (FileName != 0);
-}
-
-
-static FILE *fileOpen(const char *file)
-{
-    FILE *fp = fopen(file, "r");
-    if (fp ) {
-	if (!copyFilename(file)) {
-	    fclose(fp);
-	    fp = NULL;
-	}
-    }
-    return fp;
-}
-
-
-static void fileClose(FILE *fp)
-{
-    fclose(fp);
-    if (FileName) {
-	free(FileName);
-	FileName = NULL;
-    }
-}
-
-
-/*
- * Test if filename has the XPilot map extension.
- */
-static int hasMapExtension(const char *filename)
-{
-    int fnlen = strlen(filename);
-    if (fnlen > 3 && !strcmp(&filename[fnlen - 3], ".xp")){ 
-	return 1;
-    }
-    if (fnlen > 4 && !strcmp(&filename[fnlen - 3], ".map")){ 
-	return 1;
-    }
-    return 0;
-}
-
-
-/*
- * Test if filename has a directory component.
- */
-static int hasDirectoryPrefix(const char *filename)
-{
-    static const char	sep = '/';
-    return (strchr(filename, sep) != NULL);
-}
-
-
-/*
- * Combine a directory and a file.
- * Returns new path as dynamically allocated memory.
- */
-static char *fileJoin(const char *dir, const char *file)
-{
-    static const char	sep = '/';
-    char		*path;
-
-    path = (char *) malloc(strlen(dir) + 1 + strlen(file) + 1);
-    if (path) {
-	sprintf(path, "%s%c%s", dir, sep, file);
-    }
-    return path;
-}
-
-
-/*
- * Combine a file and a filename extension.
- * Returns new path as dynamically allocated memory.
- */
-static char *fileAddExtension(const char *file, const char *ext)
-{
-    char		*path;
-
-    path = (char *) malloc(strlen(file) + strlen(ext) + 1);
-    if (path) {
-	sprintf(path, "%s%s", file, ext);
-    }
-    return path;
-}
-
-
-#if defined(COMPRESSED_MAPS)
-static int	usePclose;
-
-
-static int isCompressed(const char *filename)
-{
-    int fnlen = strlen(filename);
-    int celen = strlen(Conf_zcat_ext());
-    if (fnlen > celen && !strcmp(&filename[fnlen - celen], Conf_zcat_ext())) {
-	return 1;
-    }
-    return 0;
-}
-
-
-static void closeCompressedFile(FILE *fp)
-{
-    if (usePclose) {
-	pclose(fp);
-	usePclose = 0;
-	if (FileName) {
-	    free(FileName);
-	    FileName = NULL;
-	}
-    } else {
-	fileClose(fp);
-    }
-}
-
-
-static FILE *openCompressedFile(const char *filename)
-{
-    FILE		*fp = NULL;
-    char		*cmdline = NULL;
-    char		*newname = NULL;
-
-    usePclose = 0;
-    if (!isCompressed(filename)) {
-	if (access(filename, 4) == 0) {
-	    return fileOpen(filename);
-	}
-	newname = fileAddExtension(filename, Conf_zcat_ext());
-	if (!newname) {
-	    return NULL;
-	}
-	filename = newname;
-    }
-    if (access(filename, 4) == 0) {
-	cmdline = (char *) malloc(strlen(Conf_zcat_format()) + strlen(filename) + 1);
-	if (cmdline) {
-	    sprintf(cmdline, Conf_zcat_format(), filename);
-	    fp = popen(cmdline, "r");
-	    if (fp) {
-		usePclose = 1;
-		if (!copyFilename(filename)) {
-		    closeCompressedFile(fp);
-		    fp = NULL;
-		}
-	    }
-	}
-    }
-    if (newname) free(newname);
-    if (cmdline) free(cmdline);
-    return fp;
-}
-
-#else
-
-static int isCompressed(const char *filename)
-{
-    return 0;
-}
-
-static void closeCompressedFile(FILE *fp)
-{
-    fileClose(fp);
-}
-
-static FILE *openCompressedFile(const char *filename)
-{
-    return fileOpen(filename);
-}
-#endif
-
-/*
- * Open a map file.
- * Filename argument need not contain map filename extension
- * or compress filename extension.
- * The search order should be:
- *      filename
- *      filename.gz              if COMPRESSED_MAPS is true
- *      filename.xp
- *      filename.xp.gz           if COMPRESSED_MAPS is true
- *      filename.map
- *      filename.map.gz          if COMPRESSED_MAPS is true
- *      MAPDIR filename
- *      MAPDIR filename.gz       if COMPRESSED_MAPS is true
- *      MAPDIR filename.xp
- *      MAPDIR filename.xp.gz    if COMPRESSED_MAPS is true
- *      MAPDIR filename.map
- *      MAPDIR filename.map.gz   if COMPRESSED_MAPS is true
- */
-static FILE *openMapFile(const char *filename)
-{
-    FILE		*fp = NULL;
-    char		*newname;
-    char		*newpath;
-
-    fp = openCompressedFile(filename);
-    if (fp) {
-	return fp;
-    }
-    if (!isCompressed(filename)) {
-	if (!hasMapExtension(filename)) {
-	    newname = fileAddExtension(filename, ".xp");
-	    fp = openCompressedFile(newname);
-	    free(newname);
-	    if (fp) {
-		return fp;
-	    }
-	    newname = fileAddExtension(filename, ".map");
-	    fp = openCompressedFile(newname);
-	    free(newname);
-	    if (fp) {
-		return fp;
-	    }
-	}
-    }
-    if (!hasDirectoryPrefix(filename)) {
-	newpath = fileJoin(Conf_mapdir(), filename);
-	if (!newpath) {
-	    return NULL;
-	}
-	if (hasDirectoryPrefix(newpath)) {
-	    /* call recursively. */
-	    fp = openMapFile(newpath);
-	}
-	free(newpath);
-	if (fp) {
-	    return fp;
-	}
-    }
-    return NULL;
-}
-
-
-static void closeMapFile(FILE *fp)
-{
-    closeCompressedFile(fp);
-}
-
-
-static FILE *openDefaultsFile(const char *filename)
-{
-    return fileOpen(filename);
-}
-
-
-static void closeDefaultsFile(FILE *fp)
-{
-    fileClose(fp);
-}
-
-
-/*
- * Parse a file containing defaults.
- */
-bool parseDefaultsFile(const char *filename)
-{
-    FILE       *ifile;
-    bool	result;
-
-    if ((ifile = openDefaultsFile(filename)) == NULL) {
-	return false;
-    }
-    result = parseOpenFile(ifile);
-    closeDefaultsFile(ifile);
-
-    return true;
-}
-
-
-/*
- * Parse a file containing a map.
- */
-bool parseMapFile(const char *filename)
-{
-    FILE       *ifile;
-    bool	result;
-
-    if ((ifile = openMapFile(filename)) == NULL) {
-	return false;
-    }
-    result = parseOpenFile(ifile);
-    closeMapFile(ifile);
-
-    return true;
 }
 
 
@@ -847,12 +439,13 @@ bool parseMapFile(const char *filename)
  * assigned to them.   Process the defaults and, if possible, set the
  * associated variables.
  */
-void parseOptions(void)
+void Options_parse(void)
 {
-    int         i;
-    valPair    *vp, *next;
-    char       *fpsstr;
-    optionDesc *desc;
+    int		i;
+    hash_node	*np;
+    char	*fpsstr;
+    option_desc	*desc;
+    const char	*value;
 
     /*
      * This must be done in order that FPS will return the eventual
@@ -868,117 +461,113 @@ void parseOptions(void)
 	End_game();
     }
 
-    for (i = 0; i < NHASH; i++) {
-	for (vp = hashArray[i]; vp; vp = vp->next) {
-	    /* Does it have a default?   (If so, get a pointer to it) */
-	    if ((desc = (optionDesc *)vp->desc) != NULL) {
-		if (desc->variable) {
-		    switch (desc->type) {
+    for (i = 0; i < HASH_SIZE; i++) {
+	for (np = Option_hash_array[i]; np; np = np->next) {
+	    /* Does it have a description?   If so, get a pointer to it */
+	    if ((desc = np->value->desc) == NULL) {
+		continue;
+	    }
 
-		    case valVoid:
+	    /* get value from command line, defaults file or map file. */
+	    value = np->value->value;
+	    if (value == NULL) {
+		/* no value has been set, so get the option default value. */
+		value = desc->defaultValue;
+		if (value == NULL) {
+		    continue;
+		}
+	    }
+
+	    if (desc->variable) {
+		switch (desc->type) {
+
+		case valVoid:
+		    break;
+
+		case valInt:
+		    {
+			int        *ptr = (int *)desc->variable;
+
+			*ptr = atoi(value);
 			break;
+		    }
 
-		    case valInt:
-			{
-			    int        *ptr = (int *)desc->variable;
+		case valReal:
+		    {
+			DFLOAT     *ptr = (DFLOAT *)desc->variable;
 
-			    *ptr = atoi(vp->value);
+			*ptr = atof(value);
+			break;
+		    }
+
+		case valBool:
+		    {
+			bool	*ptr = (bool *)desc->variable;
+
+			if (!strcasecmp(value, "yes")
+			    || !strcasecmp(value, "on")
+			    || !strcasecmp(value, "true"))
+			    *ptr = true;
+			else if (!strcasecmp(value, "no")
+				 || !strcasecmp(value, "off")
+				 || !strcasecmp(value, "false"))
+			    *ptr = false;
+			else {
+			    error("Invalid boolean value for %s - %s\n",
+				  desc->name, value);
+			}
+			break;
+		    }
+
+		case valIPos:
+		    {
+			ipos       *ptr = (ipos *)desc->variable;
+			char       *s;
+
+			s = strchr(value, ',');
+			if (!s) {
+			    error("Invalid coordinate pair for %s - %s\n",
+				  desc->name, value);
 			    break;
 			}
+			ptr->x = atoi(value);
+			ptr->y = atoi(++s);
+			break;
+		    }
 
-		    case valReal:
-			{
-			    DFLOAT     *ptr = (DFLOAT *)desc->variable;
+		case valString:
+		    {
+			char      **ptr = (char **)desc->variable;
 
-			    *ptr = atof(vp->value);
-			    break;
+			*ptr = xp_strdup(value);
+			if (*ptr == NULL) {
+			    error("Not enough memory");
+			    exit(1);
 			}
+			break;
+		    }
 
-		    case valBool:
-			{
-			    bool	*ptr = (bool *)desc->variable;
+		case valSec:
+		    {
+			int		*ptr = (int *)desc->variable;
 
-			    if (!strcasecmp(vp->value, "yes")
-				|| !strcasecmp(vp->value, "on")
-				|| !strcasecmp(vp->value, "true"))
-				*ptr = true;
-			    else if (!strcasecmp(vp->value, "no")
-				     || !strcasecmp(vp->value, "off")
-				     || !strcasecmp(vp->value, "false"))
-				*ptr = false;
-			    else {
-				error("Invalid boolean value for %s - %s\n",
-				      desc->name, vp->value);
-			    }
-			    break;
-			}
+			*ptr = (int)(atof(value) * FPS);
+			break;
+		    }
 
-		    case valIPos:
-			{
-			    ipos       *ptr = (ipos *)desc->variable;
-			    char       *s;
+		case valPerSec:
+		    {
+			DFLOAT	*ptr = (DFLOAT *)desc->variable;
 
-			    s = strchr(vp->value, ',');
-			    if (!s) {
-				error("Invalid coordinate pair for %s - %s\n",
-				      desc->name, vp->value);
-				break;
-			    }
-			    ptr->x = atoi(vp->value);
-			    ptr->y = atoi(++s);
-			    break;
-			}
-
-		    case valString:
-			{
-			    char      **ptr = (char **)desc->variable;
-
-			    *ptr = vp->value;
-			    break;
-			}
-
-		    case valSec:
-			{
-			    int		*ptr = (int *)desc->variable;
-
-			    *ptr = (int)(atof(vp->value) * FPS);
-			    break;
-			}
-
-		    case valPerSec:
-			{
-			    DFLOAT	*ptr = (DFLOAT *)desc->variable;
-
-			    *ptr = (DFLOAT)(atof(vp->value) / FPS);
-			    break;
-			}
+			*ptr = (DFLOAT)(atof(value) / FPS);
+			break;
 		    }
 		}
 	    }
 	}
     }
 
-    for (i = 0; i < NHASH; i++) {
-	for (vp = hashArray[i]; vp; vp = next) {
-	    free(vp->name);
-	    /* free(vp->value); */
-	    next = vp->next;
-	    memset((void *)vp, 0, sizeof(*vp));
-	    free(vp);
-	}
-    }
+    Options_free();
 }
 
 
-#ifdef _WINDOWS
-/* clear the hashArray in case we're restarted */
-void	FreeOptions()
-{
-	int		i;
-    /* valPair    *vp, *next; */
-
-	for (i=0; i<NHASH; i++) {
-	}
-
-}
-#endif

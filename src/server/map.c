@@ -1,4 +1,4 @@
-/* $Id: map.c,v 5.6 2001/05/24 20:08:52 bertg Exp $
+/* $Id: map.c,v 5.7 2001/05/26 22:29:57 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -231,7 +231,7 @@ static void Map_error(int line_num)
 }
 
 
-int Grok_map(void)
+bool Grok_map(void)
 {
     int i, x, y, c;
     char *s;

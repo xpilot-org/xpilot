@@ -1,4 +1,4 @@
-/* $Id: defaults.h,v 5.2 2001/05/26 15:21:26 bertg Exp $
+/* $Id: defaults.h,v 5.3 2001/05/26 22:29:57 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -25,25 +25,34 @@
 #ifndef DEFAULTS_H
 #define DEFAULTS_H
 
-typedef struct _valPair {
-    struct _valPair *next;
-    char *name;
-    char *value;
-    void *desc;
-} valPair;
-
 enum valType {
-	valVoid,	/* variable is not a variable */
-	valInt,		/* variable is type int */
-	valReal,	/* variable is type float */
-	valBool,	/* variable is type bool */
-	valIPos,	/* variable is type ipos */
-	valString,	/* variable is type char* */
-	valSec,		/* variable is type int (converted to frames) */
-	valPerSec	/* variable is type float (converted to per-frame) */
+    valVoid,		/* variable is not a variable */
+    valInt,		/* variable is type int */
+    valReal,		/* variable is type float */
+    valBool,		/* variable is type bool */
+    valIPos,		/* variable is type ipos */
+    valString,		/* variable is type char* */
+    valSec,		/* variable is type int (converted to frames) */
+    valPerSec		/* variable is type float (converted to per-frame) */
 };
 
-typedef struct {
+
+enum _optOrigin {
+    OPT_INIT = 0,
+    OPT_MAP = 1,
+    OPT_DEFAULTS = 2,
+    OPT_COMMAND = 4
+};
+typedef enum _optOrigin optOrigin;
+
+
+enum _opt_flag {
+    OPT_FLAG = 0,
+};
+typedef enum _opt_flag opt_flag;
+
+
+typedef struct _option_desc {
     const char		*name;
     const char		*commandLineOption;
     const char		*defaultValue;
@@ -52,8 +61,11 @@ typedef struct {
     void		(*tuner)(void);
     const char		*helpLine;
     const char*		mapperPos;	/* where in the xpmapper table this item appears */
-} optionDesc;
+    int			flags;
+} option_desc;
 
-optionDesc*	findOption(const char* name);
+
+option_desc*	Find_option_by_name(const char* name);
+option_desc*	Get_option_descs(int *count_ptr);
 
 #endif

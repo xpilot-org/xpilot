@@ -1,4 +1,4 @@
-/* $Id: proto.h,v 5.16 2001/05/21 21:19:01 bertg Exp $
+/* $Id: proto.h,v 5.17 2001/05/26 22:29:57 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -74,7 +74,7 @@ bool team_dead(int team);
  * Prototypes for map.c
  */
 void Free_map(void);
-int Grok_map(void);
+bool Grok_map(void);
 void Find_base_direction(void);
 void Compute_gravity(void);
 DFLOAT Wrap_findDir(DFLOAT dx, DFLOAT dy);
@@ -95,10 +95,13 @@ void Make_table(void);
 /*
  * Prototypes for cmdline.c
  */
-int Parse_list(int *index, char *buf);
-int Parser(int argc, char **argv);
-int Tune_option(char *opt, char *val);
-int Get_option(const char *opt, char *val);
+#ifdef DEFAULTS_H
+option_desc* Get_option_descs(int *count_ptr);
+#endif
+void tuner_none(void);
+void tuner_dummy(void);
+bool Init_options(void);
+
 
 /*
  * Prototypes for play.c
@@ -323,11 +326,34 @@ void Phasing(int ind, int on);
 /*
  * Prototypes for option.c
  */
-void addOption(const char *name, const char *value, int override, void *def);
+#ifdef DEFAULTS_H
+bool Option_add_desc(option_desc *desc);
+void Option_set_value(
+	const char	*name,
+	const char	*value,
+	int		override,
+	optOrigin	opt_origin);
+#endif
 char *getOption(const char *name);
+void Options_free(void);
+void Options_parse(void);
+
+/*
+ * Prototypes for parser.c
+ */
+int Parser_list_option(int *index, char *buf);
+bool Parser(int argc, char **argv);
+int Tune_option(char *name, char *val);
+int Get_option_value(const char *name, char *value);
+#ifdef DEFAULTS_H
+option_desc* Find_option_by_name(const char* name);
+#endif
+
+/*
+ * Prototypes for fileparser.c
+ */
 bool parseDefaultsFile(const char *filename);
 bool parseMapFile(const char *filename);
-void parseOptions(void);
 
 /*
  * Prototypes for laser.c
