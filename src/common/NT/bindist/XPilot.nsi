@@ -1,5 +1,5 @@
 # XPilot.nsi - the script to NSIS, the NullSoft Install System.
-# $Id: XPilot.nsi,v 5.1 2001/05/19 10:11:58 bertg Exp $
+# $Id: XPilot.nsi,v 5.2 2001/05/20 01:49:04 dik Exp $
 #              Copyright 2001 Jarno van der Kolk <jarno@j-a-r-n-o.nl>
 #              Released under GNU General Public License Version 2 
 # The NullSoft Install System can be found here http://www.nullsoft.com/free/nsis/
@@ -182,15 +182,16 @@ Section "Start Menu Shortcuts"
 SectionIn 12
 SetOutPath "$INSTDIR"
 CreateDirectory "$SMPROGRAMS\XPilot"
-CreateDirectory "$SMPROGRAMS\XPilot\Doc"
+CreateDirectory "$SMPROGRAMS\XPilot\doc"
 CreateShortCut "$SMPROGRAMS\XPilot\XPilot.lnk" "$INSTDIR\XPilot.exe" "" "$INSTDIR\XPilot.exe" 0
 CreateShortCut "$SMPROGRAMS\XPilot\XPilot.ini.lnk" "$INSTDIR\XPilot.ini" "" "$INSTDIR\XPilot.ini" 0
 CreateShortCut "$SMPROGRAMS\XPilot\XPilotServer.lnk" "$INSTDIR\XPilotServer.exe" "" "$INSTDIR\XPilotServer.exe" 0
-CreateShortCut "$SMPROGRAMS\XPilot\XPwho.lnk" "$INSTDIR\XPwho.exe" "" "$INSTDIR\Xpwho.exe" 0
-CreateShortCut "$SMPROGRAMS\XPilot\Doc\README.lnk" "$INSTDIR\README.txt" ""
-CreateShortCut "$SMPROGRAMS\XPilot\Doc\License.lnk" "$INSTDIR\License.txt" ""
-CreateShortCut "$SMPROGRAMS\XPilot\Doc\Server Settings.lnk" "$INSTDIR\ServerOpts.txt" ""
-CreateShortCut "$SMPROGRAMS\XPilot\Doc\The XPilot Page.lnk" "$INSTDIR\Doc\The XPilot Page.url" ""
+CreateShortCut "$SMPROGRAMS\XPilot\XPwho.lnk" "$INSTDIR\XPwho.exe" "" "$INSTDIR\XPwho.exe" 0
+CreateShortCut "$SMPROGRAMS\XPilot\doc\README.lnk" "$INSTDIR\README.txt" ""
+CreateShortCut "$SMPROGRAMS\XPilot\doc\License.lnk" "$INSTDIR\License.txt" ""
+CreateShortCut "$SMPROGRAMS\XPilot\doc\ChangeLog.lnk" "$INSTDIR\doc\ChangeLog.txt" ""
+CreateShortCut "$SMPROGRAMS\XPilot\doc\Server Settings.lnk" "$INSTDIR\ServerOpts.txt" ""
+CreateShortCut "$SMPROGRAMS\XPilot\doc\The XPilot Page.lnk" "$INSTDIR\doc\The XPilot Page.url" ""
 #IfFileExists $INSTDIR\XPShipEditor 0 1
 CreateShortCut "$SMPROGRAMS\XPilot\XPShipEditor.lnk" "$INSTDIR\XPShipEditor\XPShipEditor.exe" "" "$INSTDIR\XPShipEditor\XPShipEditor.exe" 0
 #IfFileExists $INSTDIR\MapEditor 0 1
@@ -222,9 +223,9 @@ Delete $INSTDIR\*.*
 
 ; remove shortcuts, if any.
 Delete "$SMPROGRAMS\XPilot\*.*"
-Delete "$SMPROGRAMS\XPilot\Doc\*.*"
+Delete "$SMPROGRAMS\XPilot\doc\*.*"
 ; remove directories used.
-RMDir "$SMPROGRAMS\XPilot\Doc"
+RMDir "$SMPROGRAMS\XPilot\doc"
 RMDir "$SMPROGRAMS\XPilot"
 RMDir "$INSTDIR\XPShipEditor"
 RMDir "$INSTDIR\mapXpress"
