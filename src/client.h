@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.7 1993/06/15 22:00:37 bjoerns Exp $
+/* $Id: client.h,v 3.8 1993/06/16 01:33:44 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -155,7 +155,7 @@ typedef struct {
     GC		gcb;			/* GC for the buttons */
     GC		gcp;			/* GC for the player list */
     GC		gctxt;			/* GC for the info/help text */
-    short	txtLineSpacing;		/* Pixels between - text GC font */
+
     Window	top;			/* Top-level window (topshell) */
     Window	draw;			/* Main play window */
     Pixmap	p_draw;			/* Saved pixmap for the drawing */
