@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.34 1993/08/31 12:37:19 bjoerns Exp $
+/* $Id: xinit.c,v 3.35 1993/09/02 11:27:20 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,7 +37,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.34 1993/08/31 12:37:19 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.35 1993/09/02 11:27:20 kenrsc Exp $";
 #endif
 
 #define MAX_VISUAL_CLASS	6
@@ -574,17 +574,14 @@ int Init_window(void)
 	? colormap
 	: DefaultColormap(dpy, DefaultScreen(dpy));
     mask |= CWColormap;
-    if (DisplayWidth(dpy, DefaultScreen(dpy)) >= 1280
-	&& version >= 0x3041) {
-	top_width = MAX_TOP_WIDTH;
-    } else {
+    if (version < 0x3041) {
 	top_width = DEF_TOP_WIDTH;
-    }
-    if (DisplayHeight(dpy, DefaultScreen(dpy)) >= MAX_TOP_HEIGHT
-	&& version >= 0x3041) {
-	top_height = MAX_TOP_HEIGHT;
-    } else {
 	top_height = DEF_TOP_HEIGHT;
+    } else {
+	top_width = DisplayWidth(dpy, DefaultScreen(dpy));
+	top_height = DisplayHeight(dpy, DefaultScreen(dpy));
+	LIMIT(top_width, MIN_TOP_WIDTH, MAX_TOP_WIDTH);
+	LIMIT(top_height, MIN_TOP_HEIGHT, MAX_TOP_HEIGHT);
     }
     top = XCreateWindow(dpy,
 			DefaultRootWindow(dpy),

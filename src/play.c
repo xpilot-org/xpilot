@@ -1,4 +1,4 @@
-/* $Id: play.c,v 3.15 1993/08/29 20:21:09 bjoerns Exp $
+/* $Id: play.c,v 3.16 1993/09/02 11:27:18 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 3.15 1993/08/29 20:21:09 bjoerns Exp $";
+    "@(#)$Id: play.c,v 3.16 1993/09/02 11:27:18 kenrsc Exp $";
 #endif
 
 
@@ -1065,8 +1065,8 @@ void do_ecm(player *pl)
 	    if (p->robot_mode == RM_NOT_ROBOT || p->robot_mode == RM_OBJECT) {
 		p->damaged += c;
 		/* ECM destroys lasers */
-		if (pl->lasers > 0) {
-		    pl->lasers = (c * pl->lasers) / ECM_DAMAGE_COUNT;
+		if (p->lasers > 0) {
+		    p->lasers = (c * p->lasers) / ECM_DAMAGE_COUNT;
 		}
 	    } else
 		if (pl->lock.tagged == LOCK_PLAYER

@@ -1,4 +1,4 @@
-/* $Id: event.c,v 3.14 1993/08/24 12:16:59 bjoerns Exp $
+/* $Id: event.c,v 3.15 1993/09/02 11:27:13 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 3.14 1993/08/24 12:16:59 bjoerns Exp $";
+    "@(#)$Id: event.c,v 3.15 1993/09/02 11:27:13 kenrsc Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -77,8 +77,11 @@ int Handle_keyboard(int ind)
 	pressed = BITV_ISSET(pl->last_keyv, key) != 0;
 	BITV_TOGGLE(pl->prev_keyv, key);
 
-	if (!BIT(pl->status, PLAYING))		/* Allow these functions */
-	    switch (key) {			/* while you're 'dead'. */
+	/*
+	 * Allow these functions while you're 'dead'.
+	 */
+	if (BIT(pl->status, PLAYING|GAME_OVER|PAUSE) != PLAYING)
+	    switch (key) {
 	    case KEY_PAUSE:
 	    case KEY_LOCK_NEXT:
 	    case KEY_LOCK_PREV:

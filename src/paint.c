@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.46 1993/08/31 14:25:30 bjoerns Exp $
+/* $Id: paint.c,v 3.47 1993/09/02 11:27:15 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -2103,14 +2103,14 @@ void Paint_world_radar(void)
     }
 
     if (Setup->x >= 256) {
-	xs = 256.0 / Setup->x;
-	ys = (float)RadarHeight / Setup->y;
+	xs = (float)(256 - 1) / (Setup->x - 1);
+	ys = (float)(RadarHeight - 1) / (Setup->y - 1);
 	for (xi=0; xi<Setup->x; xi++) {
 	    start = end = -1;
-	    xp = (int)((xi + 0.5) * xs);
+	    xp = (int)(xi * xs + 0.5);
 	    for (yi=0; yi<Setup->y; yi++) {
 		if (visible[Setup->map_data[xi * Setup->y + yi]] != 0) {
-		    yp = (int)((yi + 0.5) * ys);
+		    yp = (int)(yi * ys + 0.5);
 		    if (start == -1) {
 			start = end = yp;
 		    } else {
@@ -2146,8 +2146,8 @@ void Paint_world_radar(void)
 	    }
 	}
     } else {
-	xs = Setup->x / 256.0;
-	ys = Setup->y / (float)RadarHeight;
+	xs = (float)(Setup->x - 1) / (256 - 1);
+	ys = (float)(Setup->y - 1) / (RadarHeight - 1);
 	for (xi=0; xi<256; xi++) {
 	    xm = (int)(xi * xs + 0.5) * Setup->y;
 	    start = end = -1;
