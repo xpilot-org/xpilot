@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.21 1993/08/16 17:03:41 kenrsc Exp $
+/* $Id: server.c,v 3.22 1993/08/19 07:35:23 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -44,7 +44,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.21 1993/08/16 17:03:41 kenrsc Exp $";
+    "@(#)$Id: server.c,v 3.22 1993/08/19 07:35:23 kenrsc Exp $";
 #endif
 
 
@@ -73,7 +73,7 @@ static bool		Log = true;
 static bool		NoPlayersEnteredYet = true;
 static bool		lock = false;
 static void		Wait_for_new_players(void);
-time_t			gameOverTime;
+time_t			gameOverTime = 0;
 
 extern int		login_in_progress;
 
@@ -147,7 +147,10 @@ int main(int argc, char *argv[])
 	error("Could not create Dgram socket");
 	End_game();
     }
-    SetSocketNonBlocking(Socket, 1);
+    if (SetSocketNonBlocking(Socket, 1) == -1) {
+	error("Can't make contact socket non-blocking");
+	End_game();
+    }
     if (Sockbuf_init(&ibuf, Socket, SERVER_SEND_SIZE,
 		     SOCKBUF_READ | SOCKBUF_WRITE | SOCKBUF_DGRAM) == -1) {
 	error("No memory for contact buffer");
@@ -517,9 +520,11 @@ bool Check_new_players(void)
 	 */
 	if (nick_name[0] == 0
 	    || real_name[0] == 0
-	    || disp_name[0] == 0
 	    || nick_name[0] < 'A'
 	    || nick_name[0] > 'Z') {
+	    errno = 0;
+	    error("Invalid name parameters (%s,%s) from %s@%s",
+		  nick_name, real_name, real_name, in_host);
 	    status = E_INVAL;
 	}
 

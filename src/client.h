@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.23 1993/08/18 17:45:51 kenrsc Exp $
+/* $Id: client.h,v 3.24 1993/08/19 07:35:08 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -177,7 +177,7 @@ int Check_index_by_pos(int x, int y);
 other_t *Other_by_id(int id);
 int Handle_leave(int id);
 int Handle_player(int id, int team, int mychar, char *player_name);
-int Handle_score(int id, int score, int life);
+int Handle_score(int id, int score, int life, int mychar);
 int Handle_score_object(int score, int x, int y, char *msg);
 int Handle_war(int robot_id, int killer_id);
 int Handle_seek(int programmer_id, int robot_id, int sought_id);

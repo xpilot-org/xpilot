@@ -1,4 +1,4 @@
-/* $Id: play.c,v 3.12 1993/08/16 17:03:38 kenrsc Exp $
+/* $Id: play.c,v 3.13 1993/08/19 07:35:20 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,10 +18,11 @@
 #include "robot.h"
 #include "saudio.h"
 #include "bit.h"
+#include "netserver.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 3.12 1993/08/16 17:03:38 kenrsc Exp $";
+    "@(#)$Id: play.c,v 3.13 1993/08/19 07:35:20 kenrsc Exp $";
 #endif
 
 
@@ -1505,6 +1506,7 @@ void Tank_handle_detach(player *pl)
     updateScores	= true;
     dummy->count	= -1;		/* Don't commit suicide :) */
     dummy->conn		= NOT_CONNECTED;
+    dummy->audio	= NULL;
 
     /* Fuel is the one from choosen tank */
     dummy->fuel.sum     =
@@ -1560,9 +1562,10 @@ void Tank_handle_detach(player *pl)
 
     for (i = 0; i < NumPlayers - 1; i++) {
 	if (Players[i]->conn != NOT_CONNECTED) {
-	    Send_player(Players[i]->conn, dummy->id, dummy->team, dummy->mychar,
-		dummy->name);
-	    Send_score(Players[i]->conn, dummy->id, dummy->score, dummy->life);
+	    Send_player(Players[i]->conn, dummy->id, dummy->team,
+			dummy->mychar, dummy->name);
+	    Send_score(Players[i]->conn, dummy->id, dummy->score, dummy->life,
+		       dummy->mychar);
 	}
     }
 }

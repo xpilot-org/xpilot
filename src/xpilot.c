@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 3.13 1993/08/16 17:03:50 kenrsc Exp $
+/* $Id: xpilot.c,v 3.14 1993/08/19 07:35:29 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -41,7 +41,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 3.13 1993/08/16 17:03:50 kenrsc Exp $";
+    "@(#)$Id: xpilot.c,v 3.14 1993/08/19 07:35:29 kenrsc Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -570,7 +570,8 @@ int main(int argc, char *argv[])
     /*
      * --- Setup core of pack ---
      */
-    if ((pwent = getpwuid(geteuid())) == NULL) {
+    if ((pwent = getpwuid(geteuid())) == NULL
+	|| pwent->pw_name[0] == '\0') {
 	error("Can't get user info for user id %d", geteuid());
 	exit(1);
     }

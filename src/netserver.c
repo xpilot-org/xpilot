@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.25 1993/08/16 17:03:28 kenrsc Exp $
+/* $Id: netserver.c,v 3.26 1993/08/19 07:35:14 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -578,7 +578,7 @@ int Setup_connection(char *real, char *nick, char *dpy,
 	return -1;
     }
     if (SetSocketNonBlocking(sock, 1) == -1) {
-	error("Can't make socket non-blocking");
+	error("Can't make client socket non-blocking");
 	close(sock);
 	return -1;
     }
@@ -886,7 +886,7 @@ static int Handle_login(int ind)
      * Tell him about himself first.
      */
     Send_player(pl->conn, pl->id, pl->team, pl->mychar, pl->name);
-    Send_score(pl->conn, pl->id, pl->score, pl->life);
+    Send_score(pl->conn, pl->id, pl->score, pl->life, pl->mychar);
     Send_base(pl->conn, pl->id, pl->home_base);
     /*
      * And tell him about all the others.
@@ -895,7 +895,7 @@ static int Handle_login(int ind)
 	Send_player(pl->conn, Players[i]->id,
 		    Players[i]->team, Players[i]->mychar, Players[i]->name);
 	Send_score(pl->conn, Players[i]->id,
-		   Players[i]->score, Players[i]->life);
+		   Players[i]->score, Players[i]->life, Players[i]->mychar);
 	Send_base(pl->conn, Players[i]->id, Players[i]->home_base);
     }
     /*
@@ -905,7 +905,8 @@ static int Handle_login(int ind)
 	if (Players[i]->conn != NOT_CONNECTED) {
 	    Send_player(Players[i]->conn, pl->id,
 			pl->team, pl->mychar, pl->name);
-	    Send_score(Players[i]->conn, pl->id, pl->score, pl->life);
+	    Send_score(Players[i]->conn, pl->id, pl->score,
+		       pl->life, pl->mychar);
 	    Send_base(Players[i]->conn, pl->id, pl->home_base);
 	}
 	/*
@@ -1436,13 +1437,13 @@ int Send_player(int ind, int id, int team, int mychar, char *name)
 	return 0;
     }
     return Packet_printf(&connp->c, "%c%hd%c%c%s", PKT_PLAYER,
-	id, team, mychar, name);
+			 id, team, mychar, name);
 }
 
 /*
  * Send the new score for some player to a client.
  */
-int Send_score(int ind, int id, int score, int life)
+int Send_score(int ind, int id, int score, int life, int mychar)
 {
     connection_t	*connp = &Conn[ind];
 
@@ -1453,8 +1454,12 @@ int Send_score(int ind, int id, int score, int life)
 	    connp->state, connp->id);
 	return 0;
     }
-    return Packet_printf(&connp->c, "%c%hd%hd%hd", PKT_SCORE,
-	id, score, life);
+    if (connp->version < 0x3040) {
+	return Packet_printf(&connp->c, "%c%hd%hd%hd", PKT_SCORE,
+			     id, score, life);
+    }
+    return Packet_printf(&connp->c, "%c%hd%hd%hd%c", PKT_SCORE,
+			 id, score, life, mychar);
 }
 
 /*
@@ -1620,20 +1625,25 @@ int Send_damaged(int ind, int damaged)
 
 int Send_audio(int ind, int type, int vol)
 {
-    return Packet_printf(&Conn[ind].w, "%c%c%c", PKT_AUDIO, type, vol);
+    connection_t *connp = &Conn[ind];
+
+    if (connp->w.size - connp->w.len <= 32) {
+	return 0;
+    }
+    return Packet_printf(&connp->w, "%c%c%c", PKT_AUDIO, type, vol);
 }
 
 int Send_time_left(int ind, long sec)
 {
-  connection_t *connp = &Conn[ind];
+    connection_t *connp = &Conn[ind];
 
-  /*
-   * Send only to clients that support this packet type.
-   */
-  if (connp->version < 0x3040) {
-      return 0; 
-  }
-  return Packet_printf(&connp->w, "%c%ld", PKT_TIME_LEFT, sec);
+    /*
+    * Send only to clients that support this packet type.
+    */
+    if (connp->version < 0x3040) {
+	return 0; 
+    }
+    return Packet_printf(&connp->w, "%c%ld", PKT_TIME_LEFT, sec);
 }
 
 int Send_message(int ind, char *msg)

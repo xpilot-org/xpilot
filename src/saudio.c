@@ -1,4 +1,4 @@
-/* $Id: saudio.c,v 3.3 1993/06/28 20:54:17 bjoerns Exp $
+/* $Id: saudio.c,v 3.4 1993/08/19 07:35:22 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -57,6 +57,8 @@ static void queue_audio(player * pl, int index, int volume)
 
 int sound_player_init(player * pl)
 {
+    pl->audio = NULL;
+
     return 0;
 }
 
@@ -124,6 +126,7 @@ void sound_play_queued(player * pl)
                     n;
 
     p = (AudioQPtr)pl->audio;
+    pl->audio = NULL;
 
     while (p) {
 	n = p->next;
@@ -131,8 +134,6 @@ void sound_play_queued(player * pl)
 	free(p);
 	p = n;
     }
-
-    pl->audio = NULL;
 }
 
 void sound_close(player * pl)
@@ -141,12 +142,11 @@ void sound_close(player * pl)
                     n;
 
     p = (AudioQPtr)pl->audio;
+    pl->audio = NULL;
 
     while (p) {
 	n = p->next;
 	free(p);
 	p = n;
     }
-
-    pl->audio = NULL;
 }

@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.25 1993/08/16 17:03:25 kenrsc Exp $
+/* $Id: netclient.c,v 3.26 1993/08/19 07:35:12 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -1573,13 +1573,20 @@ int Receive_score(void)
 {
     int			n;
     short		id, score, life;
-    u_byte		ch;
+    u_byte		ch, mychar;
 
-    if ((n = Packet_scanf(&cbuf, "%c%hd%hd%hd", &ch,
-			  &id, &score, &life)) <= 0) {
+    if (version < 0x3040) {
+	n = Packet_scanf(&cbuf, "%c%hd%hd%hd", &ch,
+			 &id, &score, &life);
+	mychar = '\0';
+    } else {
+	n = Packet_scanf(&cbuf, "%c%hd%hd%hd%c", &ch,
+			 &id, &score, &life, &mychar);
+    }
+    if (n <= 0) {
 	return n;
     }
-    if ((n = Handle_score(id, score, life)) == -1) {
+    if ((n = Handle_score(id, score, life, mychar)) == -1) {
 	return -1;
     }
     return 1;

@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.26 1993/08/18 17:45:50 kenrsc Exp $
+/* $Id: client.c,v 3.27 1993/08/19 07:35:07 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -668,7 +668,7 @@ int Handle_seek(int programmer_id, int robot_id, int sought_id)
     return 0;
 }
 
-int Handle_score(int id, int score, int life)
+int Handle_score(int id, int score, int life, int mychar)
 {
     other_t		*other;
 
@@ -678,9 +678,13 @@ int Handle_score(int id, int score, int life)
 	return 0;
     }
     else if (other->score != score
-	|| other->life != life) {
+	|| other->life != life
+	|| other->mychar != mychar && version >= 0x3040) {
 	other->score = score;
 	other->life = life;
+	if (version >= 0x3040) {
+	    other->mychar = mychar;
+	}
 	scoresChanged = 1;
     }
 

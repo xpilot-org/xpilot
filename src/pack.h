@@ -1,4 +1,4 @@
-/* $Id: pack.h,v 3.11 1993/08/16 17:03:30 kenrsc Exp $
+/* $Id: pack.h,v 3.12 1993/08/19 07:35:19 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -15,7 +15,6 @@
 #include "socklib.h"
 #include "const.h"
 #include "types.h"
-#include "version.h"
 
 #define CAP_LETTER(c)	(c = (c>='a' && c<='z') ? c-'a'+'A' : c)
 
@@ -49,6 +48,8 @@
  * maintains for each connection a `connection_t->version'
  * and a `player->version' variable.
  * 3.0.4: the so-called `pizza-mode' introduced a new packet type.
+ * The score packet now also includes pl->mychar.
+ *
  */
 #define	MAGIC		0x3040F4ED
 

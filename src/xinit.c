@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.26 1993/08/16 17:03:47 kenrsc Exp $
+/* $Id: xinit.c,v 3.27 1993/08/19 07:35:27 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -35,7 +35,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.26 1993/08/16 17:03:47 kenrsc Exp $";
+    "@(#)$Id: xinit.c,v 3.27 1993/08/19 07:35:27 kenrsc Exp $";
 #endif
 
 extern message_t	*Msg[];
@@ -249,7 +249,7 @@ void List_visuals(void)
 	printf("    colormap_size      %8d\n", vinfo_ptr[i].colormap_size);
 	printf("    bits_per_rgb       %8d\n", vinfo_ptr[i].bits_per_rgb);
     }
-    XFree(vinfo_ptr);
+    XFree((void *) vinfo_ptr);
 }
 
 
@@ -329,7 +329,7 @@ static void Get_visual_info(void)
 	    dispDepth = best_vinfo->depth;
 	    colormap = XCreateColormap(dpy, DefaultRootWindow(dpy),
 				       visual, AllocNone);
-	    XFree(vinfo_ptr);
+	    XFree((void *) vinfo_ptr);
 	    printf("using visual %s with depth %d and %d colors\n",
 		   Visual_class_name(visual->class), dispDepth,
 		   visual->map_entries);

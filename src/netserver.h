@@ -1,4 +1,4 @@
-/* $Id: netserver.h,v 3.11 1993/08/02 12:55:17 bjoerns Exp $
+/* $Id: netserver.h,v 3.12 1993/08/19 07:35:16 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -128,7 +128,7 @@ int Send_leave(int ind, int id);
 int Send_war(int ind, int robot_id, int killer_id);
 int Send_seek(int ind, int programmer_id, int robot_id, int sought_id);
 int Send_player(int ind, int id, int team, int mychar, char *name);
-int Send_score(int ind, int id, int score, int life);
+int Send_score(int ind, int id, int score, int life, int mychar);
 int Send_score_object(int ind, int score, int x, int y, char *string);
 int Send_base(int ind, int id, int num);
 int Send_fuel(int ind, int num, int fuel);

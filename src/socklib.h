@@ -14,11 +14,14 @@
  *
  * This software is provided "as is" without any express or implied warranty.
  *
- * RCS:      $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/src/socklib.h,v 3.2 1993/08/02 12:51:20 bjoerns Exp $
+ * RCS:      $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/src/socklib.h,v 3.3 1993/08/19 07:35:26 kenrsc Exp $
  * Log:      $Log: socklib.h,v $
- * Log:      Revision 3.2  1993/08/02 12:51:20  bjoerns
- * Log:      Patchlevel 2.
+ * Log:      Revision 3.3  1993/08/19 07:35:26  kenrsc
+ * Log:      Added patch from bert (3f4changes)
  * Log:
+ * Revision 3.2  1993/08/02  12:51:20  bjoerns
+ * Patchlevel 2.
+ *
  * Revision 3.1  1993/08/02  12:41:43  bjoerns
  * Patchlevel 1.
  *
@@ -73,6 +76,7 @@
 #define SL_ERECEIVE		10	/* Receive error */
 
 #ifndef _SOCKLIB_LIBSOURCE
+#include <netinet/in.h>			/* for sockaddr_in */
 extern int
     sl_errno,
     sl_timeout_s,

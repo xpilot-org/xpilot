@@ -1,4 +1,4 @@
-/* $Id: object.h,v 3.12 1993/08/07 02:23:43 kenrsc Exp $
+/* $Id: object.h,v 3.13 1993/08/19 07:35:18 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -211,6 +211,7 @@ typedef struct {
     } lock;
 
     char	mychar;			/* Special char for player */
+    char	prev_mychar;		/* Special char for player */
     char	name[MAX_CHARS];	/* Nick-name of player */
     char	realname[MAX_CHARS];	/* Real name of player */
     char	hostname[MAX_CHARS];	/* Display name of player */

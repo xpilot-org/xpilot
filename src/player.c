@@ -1,4 +1,4 @@
-/* $Id: player.c,v 3.11 1993/08/15 00:33:33 kenrsc Exp $
+/* $Id: player.c,v 3.12 1993/08/19 07:35:21 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -15,10 +15,11 @@
 #include "score.h"
 #include "robot.h"
 #include "bit.h"
+#include "netserver.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: player.c,v 3.11 1993/08/15 00:33:33 kenrsc Exp $";
+    "@(#)$Id: player.c,v 3.12 1993/08/19 07:35:21 kenrsc Exp $";
 #endif
 
 
@@ -203,6 +204,7 @@ void Init_player(int ind)
     pl->shot_mass	= ShotsMass;
     pl->color		= WHITE;
     pl->score		= 0;
+    pl->prev_score	= 0;
     pl->fs		= 0;
     pl->name[0]		= '\0';
     pl->ecms 		= 0;
@@ -219,7 +221,9 @@ void Init_player(int ind)
         pl->pseudo_team = pseudo_team_no++;
     }
     pl->mychar		= ' ';
+    pl->prev_mychar	= pl->mychar;
     pl->life		= World.rules->lives;
+    pl->prev_life	= pl->life;
 
     /*
      * If limited lives and if nobody has lost a life yet, you may enter
@@ -232,6 +236,7 @@ void Init_player(int ind)
 	if (too_late) {
 	    pl->mychar	= 'W';
 	    pl->life	= 0;
+	    pl->prev_life = pl->life;
 	    pl->status |= GAME_OVER;
 	}
     }
@@ -310,10 +315,14 @@ void Update_score_table(void)
 	}
 	for (j = 0; j < NumPlayers; j++) {
 	    tmp = Players[j];
-	    if (tmp->score != tmp->prev_score ||
-		tmp->life != tmp->prev_life) {
-		if (Send_score(pl->conn, tmp->id,
-		    tmp->score, tmp->life) == -1) {
+	    if (tmp->score != tmp->prev_score
+		|| tmp->life != tmp->prev_life
+		|| tmp->mychar != tmp->prev_mychar) {
+		tmp->prev_score = tmp->score;
+		tmp->prev_life = tmp->life;
+		tmp->prev_mychar = tmp->mychar;
+		if (Send_score(pl->conn, tmp->id, tmp->score,
+			       tmp->life, tmp->mychar) == -1) {
 		    break;
 		}
 	    }

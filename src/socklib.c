@@ -25,11 +25,14 @@
  * function into a separate function call.  When a socket is non-blocking
  * then lingering on close didn't seem like a good idea to me.
  *
- * RCS:      $Id: socklib.c,v 3.11 1993/08/16 17:03:42 kenrsc Exp $
+ * RCS:      $Id: socklib.c,v 3.12 1993/08/19 07:35:25 kenrsc Exp $
  * Log:      $Log: socklib.c,v $
- * Log:      Revision 3.11  1993/08/16 17:03:42  kenrsc
- * Log:      Changes by Bert (see patch 3a4 for more info
+ * Log:      Revision 3.12  1993/08/19 07:35:25  kenrsc
+ * Log:      Added patch from bert (3f4changes)
  * Log:
+ * Revision 3.11  1993/08/16  17:03:42  kenrsc
+ * Changes by Bert (see patch 3a4 for more info
+ *
  * Revision 3.10  1993/08/15  00:33:34  kenrsc
  * Changed back soem of the code for the meta server. Fixed a small bug.
  *
@@ -947,10 +950,20 @@ int	fd;
 int	flag;
 #endif /* __STDC__ */
 {
-#if (_SEQUENT_) || defined(__sun__)
+#if (_SEQUENT_) /* || defined(__sun__) ??? */
     return (fcntl(fd, F_SETFL, (flag != 0) ? O_NDELAY: 0 ));
 #else
-    return (ioctl(fd, FIONBIO, &flag));
+    int                       i;
+ 
+    i = ioctl(fd, FIONBIO, &flag);
+#if defined(__sun__)
+    if (i < 0) {
+	error("ioctl(FIONBIO) failed");
+	error("Check out file %s at line number %d", __FILE__, __LINE__);
+	error("Try the fcntl(F_SETFL) possibility and mail xpilot@cs.uit.no");
+    }
+#endif
+    return i;
 #endif
 } /* SetSocketNonBlocking */
 
@@ -1703,11 +1716,11 @@ int	fd, port, sbuf_size, rbuf_size;
 char	*host, *sbuf, *rbuf;
 #endif /* __STDC__ */
 {
-    int		retval;
+    int		retval = -1;
     int		retry = sl_default_retries;
     
     (void) signal(SIGALRM, ((void (*) ())DgramInthandler));
-    while (retry)
+    while (retry > 0)
     {
 	if (DgramSend(fd, host, port, sbuf, sbuf_size) == -1)
 	    return (-1);

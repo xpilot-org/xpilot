@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.24 1993/08/18 17:45:52 kenrsc Exp $
+/* $Id: default.c,v 3.25 1993/08/19 07:35:09 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,7 +37,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.24 1993/08/18 17:45:52 kenrsc Exp $";
+    "@(#)$Id: default.c,v 3.25 1993/08/19 07:35:09 kenrsc Exp $";
 #endif
 
 #ifndef PATH_MAX
@@ -392,6 +392,24 @@ static int Get_resource(XrmDatabase db, char *myName, char *myClass,
 }
 
 
+static int Get_string_resource(XrmDatabase db, char *myName, char *myClass,
+			       char *resource, char *fallback, char *result,
+			       unsigned size)
+{
+    char		*src, *dst;
+
+    Get_resource(db, myName, myClass, resource, fallback, result, size);
+    src = dst = result;
+    while ((*src & 0x7f) == *src && isgraph(*src) == 0 && *src != '\0') {
+	src++;
+    }
+    while ((*src & 0x7f) != *src || isgraph(*src) != 0) {
+	*dst++ = *src++;
+    }
+    *dst = '\0';
+}
+
+
 static void Get_float_resource(XrmDatabase db, char *myName, char *myClass,
 			       char *resource, float fallback, float *result)
 {
@@ -561,8 +579,8 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
     Get_resource(argDB, myName, myClass, "shutdown", "", shut_msg,
 		 MAX_CHARS);
 
-    if (Get_resource(argDB, myName, myClass, "display", NULL, dispName,
-		     MAX_DISP_LEN) == 0
+    if (Get_string_resource(argDB, myName, myClass, "display", NULL, dispName,
+			    MAX_DISP_LEN) == 0
 	|| dispName[0] == '\0') {
 	if ((ptr = getenv("DISPLAY")) != NULL) {
 	    strncpy(dispName, ptr, MAX_DISP_LEN);
@@ -596,8 +614,8 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 
     XrmMergeDatabases(argDB, &rDB);
 
-    Get_resource(rDB, myName, myClass, "name", realName, nickName,
-		 MAX_NAME_LEN);
+    Get_string_resource(rDB, myName, myClass, "name", realName, nickName,
+			MAX_NAME_LEN);
     CAP_LETTER(nickName[0]);
     if (nickName[0] < 'A' || nickName[0] > 'Z') {
 	errno = 0;
@@ -636,14 +654,14 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
     mono = (i != 0) ? true : false;
     Get_bool_resource(rDB, myName, myClass, "doubleBuffer", "True", &i);
     doubleBuffer = (i != 0) ? true : false;
-    Get_resource(rDB, myName, myClass, "black", "",
-		 color_names[BLACK], sizeof(color_names[BLACK]));
-    Get_resource(rDB, myName, myClass, "white", "",
-		 color_names[WHITE], sizeof(color_names[WHITE]));
-    Get_resource(rDB, myName, myClass, "blue", "",
-		 color_names[BLUE], sizeof(color_names[BLUE]));
-    Get_resource(rDB, myName, myClass, "red", "",
-		 color_names[RED], sizeof(color_names[RED]));
+    Get_string_resource(rDB, myName, myClass, "black", "",
+			color_names[BLACK], sizeof(color_names[BLACK]));
+    Get_string_resource(rDB, myName, myClass, "white", "",
+			color_names[WHITE], sizeof(color_names[WHITE]));
+    Get_string_resource(rDB, myName, myClass, "blue", "",
+			color_names[BLUE], sizeof(color_names[BLUE]));
+    Get_string_resource(rDB, myName, myClass, "red", "",
+			color_names[RED], sizeof(color_names[RED]));
 
     instruments = 0;
     Get_bool_resource(rDB, myName, myClass, "showShipName", "True", &i);
@@ -724,8 +742,8 @@ void Parse_options(int *argcp, char **argvp, char *realName, char *host,
 	  MAX_RECEIVE_WINDOW_SIZE);
 
 #ifdef SOUND
-    Get_resource(rDB, myName, myClass, "sounds", SOUNDFILE, sounds,
-		 sizeof sounds);
+    Get_string_resource(rDB, myName, myClass, "sounds", SOUNDFILE, sounds,
+			sizeof sounds);
 
     Get_int_resource(rDB, myName, myClass, "maxVolume", 100, &maxVolume);
 

@@ -1,4 +1,4 @@
-/* $Id: event.c,v 3.12 1993/08/03 11:53:37 bjoerns Exp $
+/* $Id: event.c,v 3.13 1993/08/19 07:35:10 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 3.12 1993/08/03 11:53:37 bjoerns Exp $";
+    "@(#)$Id: event.c,v 3.13 1993/08/19 07:35:10 kenrsc Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -309,9 +309,13 @@ int Handle_keyboard(int ind)
 			pl->updateVisibility = 1;
 			SET_BIT(pl->status, PAUSE);
 			CLR_BIT(pl->status, SELF_DESTRUCT|PLAYING);
+			pl->mychar = 'P';
+			updateScores = true;
 		    } else
 			if (pl->count <= 0) {
 			    CLR_BIT(pl->status, PAUSE);
+			    pl->mychar = ' ';
+			    updateScores = true;
 			    if (!BIT(pl->status, GAME_OVER)) {
 				Go_home(ind);
 				SET_BIT(pl->status, PLAYING);
