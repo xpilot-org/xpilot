@@ -138,6 +138,10 @@ SOURCE=..\item.c
 # End Source File
 # Begin Source File
 
+SOURCE=..\laser.c
+# End Source File
+# Begin Source File
+
 SOURCE=..\map.c
 # End Source File
 # Begin Source File
@@ -183,6 +187,10 @@ SOURCE=..\saudio.c
 # Begin Source File
 
 SOURCE=..\sched.c
+# End Source File
+# Begin Source File
+
+SOURCE=..\score.c
 # End Source File
 # Begin Source File
 
