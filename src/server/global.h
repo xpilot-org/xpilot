@@ -1,4 +1,4 @@
-/* $Id: global.h,v 5.8 2001/05/14 20:21:59 bertg Exp $
+/* $Id: global.h,v 5.9 2001/05/18 13:50:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -283,6 +283,8 @@ extern char		*tankShipShape;
 
 extern int		clientPortStart;
 extern int		clientPortEnd;
+
+extern long		KILLING_SHOTS;
 
 #endif /* GLOBAL_H */
 
