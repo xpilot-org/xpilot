@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.46 2001/12/04 20:03:47 kimiko Exp $
+/* $Id: collision.c,v 5.47 2001/12/05 15:42:10 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1458,6 +1458,11 @@ static void AsteroidCollision(void)
 		continue;
 	    /* don't collide with self */
 	    if (obj == ast)
+		continue;
+	    /* don't collide with phased balls */
+	    if (BIT(obj->type, OBJ_BALL)
+		&& obj->id != -1
+		&& BIT(Players[GetInd[obj->id]]->used, HAS_PHASING_DEVICE))
 		continue;
 
 	    radius = ast->pl_radius + obj->pl_radius;
