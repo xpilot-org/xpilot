@@ -1,4 +1,4 @@
-/* $Id: parser.c,v 1.6 2001/05/27 13:58:13 bertg Exp $
+/* $Id: parser.c,v 1.7 2001/05/27 14:25:22 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -455,7 +455,9 @@ int Tune_option(char *name, char *val)
 		return 0;
 	    }
 	    if (opt->variable != NULL) {
-		free(opt->variable);
+		if (*(char **)(opt->variable) != opt->defaultValue) {
+		    free(opt->variable);
+		}
 	    }
 	    *(char **)opt->variable = s;
 	    (*opt->tuner)();

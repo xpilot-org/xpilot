@@ -1,4 +1,4 @@
-/* $Id: option.c,v 5.8 2001/05/27 07:03:26 bertg Exp $
+/* $Id: option.c,v 5.9 2001/05/27 14:25:38 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -116,8 +116,10 @@ static void Option_free_value(hash_value* val)
     val->refcount--;
     if (val->refcount == 0) {
 	if (val->value) {
-	    free(val->value);
-	    val->value = NULL;
+	    if (!val->desc || val->value != val->desc->defaultValue) {
+		free(val->value);
+		val->value = NULL;
+	    }
 	}
 	free(val);
 	hash_values_freed++;
@@ -130,7 +132,7 @@ static void Option_free_value(hash_value* val)
  */
 static hash_value *Option_allocate_value(
 	const char	*value,
-	option_desc	*opt,
+	option_desc	*desc,
 	optOrigin	origin)
 {
     hash_value	*tmp = (hash_value *)malloc(sizeof(hash_value));
@@ -139,12 +141,17 @@ static hash_value *Option_allocate_value(
 	error("Not enough memory");
     }
     else {
-	tmp->desc = opt;
+	tmp->desc = desc;
 	tmp->override = 0;
 	tmp->origin = origin;
 	tmp->refcount = 0;
 	if (value == NULL) {
-	    tmp->value = NULL;
+	    if (desc != NULL && desc->defaultValue != NULL) {
+		tmp->value = xp_safe_strdup(desc->defaultValue);
+	    }
+	    else {
+		tmp->value = NULL;
+	    }
 	}
 	else {
 	    tmp->value = xp_strdup(value);
@@ -257,7 +264,6 @@ bool Option_add_desc(option_desc *desc)
 	node2 = Option_allocate_node(desc->commandLineOption, val);
 	if (!node2) {
 	    Option_free_node(node1);
-	    Option_free_value(val);
 	    return FALSE;
 	}
     }
@@ -388,7 +394,10 @@ static void Option_change_node(
 	}
 	else {
 	    if (node->value->value != NULL) {
-		free(node->value->value);
+		option_desc *desc = node->value->desc;
+		if (!desc || node->value->value != desc->defaultValue) {
+		    free(node->value->value);
+		}
 	    }
 	    if (value == NULL) {
 		node->value->value = NULL;
