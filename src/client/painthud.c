@@ -1,4 +1,4 @@
-/* $Id: painthud.c,v 5.6 2001/09/18 18:19:20 bertg Exp $
+/* $Id: painthud.c,v 5.7 2001/09/19 09:31:52 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -380,13 +380,14 @@ void Paint_hudradar(void)
     int		hrscale = 3;
     int		hrw = hrscale * 256;
     int		hrh = hrscale * RadarHeight;
-    int		sz = SHIP_SZ / 2;
     float	xf = (float)hrw / (float)Setup->width, 
 		yf = (float)hrh / (float)Setup->height;
 
     for (i = 0; i < num_radar; i++) {
 
-        if ((radar_ptr[i].size & 0x80) == 0) {
+        int sz = radar_ptr[i].size;
+
+        if ((sz & 0x80) == 0) {
 
             int x = radar_ptr[i].x * hrscale - 
                 (world.x + ext_view_width / 2) * xf;
@@ -394,18 +395,21 @@ void Paint_hudradar(void)
             int y = radar_ptr[i].y * hrscale - 
                 (world.y + ext_view_height / 2) * yf;
 
+            if (BIT(Setup->mode, WRAP_PLAY)) {
+                if (x < 0) {
+                    if (-x > hrw/2) x += hrw;
+                } else {
+                    if (x > hrw/2) x -= hrw;
+                }
 
-            if (x < 0) {
-                if (-x > hrw/2) x += hrw;
-            } else {
-                if (x > hrw/2) x -= hrw;
+                if (y < 0) {
+                    if (-y > hrh/2) y += hrh;
+                } else {
+                    if (y > hrh/2) y -= hrh;
+                }
             }
 
-            if (y < 0) {
-                if (-y > hrh/2) y += hrh;
-            } else {
-                if (y > hrh/2) y -= hrh;
-            }
+            sz = (sz > 0) ? sz * hrscale : hrscale;
 
             Arc_add(hudColor,
                     x + ext_view_width / 2 - sz / 2, 
