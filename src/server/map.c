@@ -1,4 +1,4 @@
-/* $Id: map.c,v 5.13 2001/07/08 10:24:43 bertg Exp $
+/* $Id: map.c,v 5.14 2001/07/08 10:25:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1360,25 +1360,21 @@ void remove_temp_wormhole(int ind)
 
 void tuner_teamcannons(void)
 {
-	int i;
-	int team;
+    int i;
+    int team;
 
-	if(teamCannons)
-	{
-		for (i=0;i<World.NumCannons;i++)
-		{
-			team = Find_closest_team(World.cannon[i].blk_pos.x,
-				World.cannon[i].blk_pos.y);
-			if (team == TEAM_NOT_SET)
-			{
-				error("Couldn't find a matching team for the target.");
-			}
-			World.cannon[i].team = team;
-		}
+    if (teamCannons) {
+	for (i = 0; i < World.NumCannons; i++) {
+	    team = Find_closest_team(World.cannon[i].blk_pos.x,
+				     World.cannon[i].blk_pos.y);
+	    if (team == TEAM_NOT_SET) {
+		error("Couldn't find a matching team for the cannon.");
+	    }
+	    World.cannon[i].team = team;
 	}
-	else
-	{
-		for (i=0;i<World.NumCannons;i++)
-			World.cannon[i].team = TEAM_NOT_SET;
-	}
+    }
+    else {
+	for (i = 0; i < World.NumCannons; i++)
+	    World.cannon[i].team = TEAM_NOT_SET;
+    }
 }
