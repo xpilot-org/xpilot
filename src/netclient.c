@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.15 1993/06/24 17:56:58 bjoerns Exp $
+/* $Id: netclient.c,v 3.16 1993/06/25 00:05:33 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -886,6 +886,9 @@ static int Net_read(sockbuf_t *sbuf, long *sloops)
 	    return 0;
 	}
 	if (sbuf->ptr[0] != PKT_START) {
+#ifndef SILENT
+	    write(1, "ufo\n", 4);
+#endif
 	    return 1;
 	}
 	n = Packet_scanf(sbuf, "%c%ld", &ch, &loop);
@@ -919,8 +922,7 @@ int Net_input(void)
 		i,
 		j,
 		n,
-		last_pkt,
-		ufo = 0;
+		last_pkt;
     sockbuf_t	sbuf;
 
     for (i = 0; i < receive_window_size; i++) {
@@ -928,6 +930,13 @@ int Net_input(void)
 	    /*
 	     * Already contains a frame.
 	     */
+	    if (frame_pkt[i].len <= 0
+		|| frame_pkt[i].ptr != frame_pkt[i].buf) {
+		errno = 0;
+		error("bad frame (%d,%d,%d)\n",
+		      frame_nr[i], frame_pkt[i].len,
+		      frame_pkt[i].ptr - frame_pkt[i].buf);
+	    }
 	    if (frame_nr[i] < oldest_time || oldest_index == -1) {
 		oldest_index = i;
 		oldest_time = frame_nr[i];
@@ -939,7 +948,6 @@ int Net_input(void)
 	     * Contains an unidentifiable packet.
 	     * No more input until this one is processed.
 	     */
-	    ufo = 1;
 	    break;
 	}
 	if ((n = Net_read(&frame_pkt[i], &frame_nr[i])) <= 0) {
@@ -947,6 +955,12 @@ int Net_input(void)
 		/*
 		 * No more new packets available.
 		 */
+		if (i == 0) {
+		    /*
+		     * No frames to be processed.
+		     */
+		    return 0;
+		}
 		break;
 	    } else {
 		return n;
@@ -957,7 +971,7 @@ int Net_input(void)
 	     * Contains an unidentifiable packet.
 	     * No more input until this one is processed.
 	     */
-	    ufo = 1;
+	    break;
 	} else {
 	    /*
 	     * Check for duplicate packets.
@@ -971,6 +985,8 @@ int Net_input(void)
 		/*
 		 * Duplicate.  Drop it.
 		 */
+		frame_nr[i] = 0;
+		Sockbuf_clear(&frame_pkt[i]);
 		i--;	/* correct for for loop increment. */
 		continue;
 	    }
@@ -983,11 +999,6 @@ int Net_input(void)
 	    /*
 	     * Drop oldest packet.
 	     */
-	    if (oldest_index == -1) {
-		errno = 0;
-		error("index bug (%s,%d)", __FILE__, __LINE__);
-		return -1;
-	    }
 	    if (oldest_index < i) {
 		/*
 		 * Switch buffers to prevent gaps.
@@ -1004,10 +1015,12 @@ int Net_input(void)
 	     * Reset loop index.
 	     */
 	    i = -1;	/* correct for for loop increment. */
+	    continue;
 	}
-	if (ufo == 1) {
-	    break;
-	}
+    }
+    if (i == receive_window_size) {
+	errno = 0;
+	error("No empty frame buffers");
     }
 
     /*

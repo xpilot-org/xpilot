@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 3.4 1993/06/23 03:06:38 bjoerns Exp $
+/* $Id: xpilot.c,v 3.5 1993/06/25 00:05:46 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,13 +37,14 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 3.4 1993/06/23 03:06:38 bjoerns Exp $";
+    "@(#)$Id: xpilot.c,v 3.5 1993/06/25 00:05:46 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
 
 static int		socket_c,		/* Contact socket */
     			socket_i,		/* Info socket */
+    			contact_port,
     			server_port,
     			login_port;
 static pack_t		req;
@@ -489,6 +490,7 @@ int main(int argc, char *argv[])
     /*
      * --- Miscellaneous initialization ---
      */
+    contact_port = SERVER_PORT;
     initaddr();
     init_error(argv[0]);
 
@@ -538,6 +540,7 @@ int main(int argc, char *argv[])
 		   "	-list			lists all accessible servers\n"
 		   "	-shutdown [msg]		shuts down the server\n"
 		   "	-display		which X server to contact\n"
+		   "	-port <number>		specifies server port\n"
 		   "	server			which game server to contact\n"
 		   "\nIf no server is specified, the command will affect all "
 		   "servers.\n", argv[0]);
@@ -585,6 +588,14 @@ int main(int argc, char *argv[])
 		strcpy(shutdown_reason, "Unknown reason.");
 	    continue;
 	}
+	if (strcmp(argv[i], "-port") == 0) {
+	    contact_port = atoi(argv[++i]);
+	    if (contact_port <= 0) {
+		error("Invalid port number %d", contact_port);
+		exit(0);
+	    }
+	    continue;
+	}
 
 	if (argv[i][0] == '-') {
 	    error("Unkown option '%s'", argv[i]);
@@ -630,7 +641,7 @@ int main(int argc, char *argv[])
      * --- Try to contact server ---
      */
     if (server_host[0] != '\0') {	/* Server specified on command line? */
-	DgramSend(socket_c, server_host, SERVER_PORT,
+	DgramSend(socket_c, server_host, contact_port,
 		  (char *)&req, sizeof(contact_pack_t));
 
 	if (Get_contact_message())
@@ -643,7 +654,7 @@ int main(int argc, char *argv[])
 	int Query_all(int sockfd, int port, char *msg, int msglen);
 
 	SetTimeout(10, 0);
-	if (Query_all(socket_c, SERVER_PORT,
+	if (Query_all(socket_c, contact_port,
 		  (char *)&req, sizeof(contact_pack_t)) == -1) {
 	    error("Couldn't send query packets");
 	    exit(1);

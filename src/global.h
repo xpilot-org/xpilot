@@ -1,4 +1,4 @@
-/* $Id: global.h,v 3.6 1993/06/23 03:05:40 bjoerns Exp $
+/* $Id: global.h,v 3.7 1993/06/25 00:05:30 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -75,6 +75,7 @@ extern int		mapWidth;
 extern int		mapHeight;
 extern char		*mapName;
 extern char		*mapAuthor;
+extern int 		serverPort;
 extern bool		crashWithPlayer;
 extern bool		playerKillings;
 extern bool		playerShielding;

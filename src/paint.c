@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.27 1993/06/24 21:16:54 bjoerns Exp $
+/* $Id: paint.c,v 3.28 1993/06/25 00:05:38 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -469,9 +469,24 @@ static int wrap(int *x, int *y)
 }
 
 
+void Paint_item_symbol(u_byte type, Drawable d, GC gc, int x, int y)
+{
+    gcv.stipple = itemBitmaps[type];
+    gcv.fill_style = FillStippled;
+    gcv.ts_x_origin = x;
+    gcv.ts_y_origin = y;
+    XChangeGC(dpy, gc,
+	      GCStipple|GCFillStyle|GCTileStipXOrigin|GCTileStipYOrigin,
+	      &gcv);
+    XFillRectangle(dpy, d, gc, x, y, ITEM_SIZE, ITEM_SIZE);
+    gcv.fill_style = FillSolid;
+    XChangeGC(dpy, gc, GCFillStyle, &gcv);
+}
+
+
 void Paint_item(u_byte type, Drawable d, GC gc, int x, int y)
 {
-    const int		SIZE = 5*ITEM_SIZE/6 + 1;
+    const int		SIZE = 5*ITEM_SIZE/7 + 1;
 
     points[0].x = x - SIZE;
     points[0].y = y - SIZE;
@@ -480,8 +495,10 @@ void Paint_item(u_byte type, Drawable d, GC gc, int x, int y)
     points[2].x = x + SIZE;
     points[2].y = y - SIZE;
     points[3] = points[0];
+    SET_FG(colors[BLUE].pixel);
     XDrawLines(dpy, d, gc, points, 4, CoordModeOrigin);
 
+    SET_FG(colors[RED].pixel);
 #if 0
     str[0] = itemtype_ptr[i].type + '0';
     str[1] = '\0';
@@ -490,9 +507,7 @@ void Paint_item(u_byte type, Drawable d, GC gc, int x, int y)
 		y + SIZE - 1,
 		str, 1);
 #endif
-    XCopyArea(dpy, itemBitmaps[type], d, gc,
-	      0, 0, ITEM_SIZE, ITEM_SIZE,
-	      x - ITEM_SIZE/2, y - SIZE + 2);
+    Paint_item_symbol(type, d, gc, x - ITEM_SIZE/2, y - SIZE + 2);
 }
 
 
@@ -938,17 +953,6 @@ static void Paint_lock(int hud_pos_x, int hud_pos_y)
     }
 }
 
-/* Draw the item count string on the HUD */
-#define DRAW_ITEM_COUNT_STRING()				      \
-{								      \
-    int len = strlen(str);					      \
-    vert_pos += gameFont->ascent + gameFont->descent + 1;	      \
-    XDrawString(dpy, p_draw, gc,				      \
-		hud_pos_x - HUD_SIZE+HUD_OFFSET-BORDER		      \
-		- XTextWidth(gameFont, str, len),		      \
-		vert_pos,					      \
-		str, len);					      \
-}
 
 static void Paint_HUD()
 {
@@ -1057,10 +1061,10 @@ static void Paint_HUD()
 	if (num > 0) {
 	    int len, width;
 
-	    XCopyArea(dpy, itemBitmaps[i], p_draw, gc,
-		      0, 0, ITEM_SIZE, ITEM_SIZE,
-		      horiz_pos - ITEM_SIZE, vert_pos);
+	    /* Paint item symbol */
+	    Paint_item_symbol(i, p_draw, gc, horiz_pos - ITEM_SIZE, vert_pos);
 
+	    /* Paint item count */
 	    sprintf(str, "%d", num);
 	    len = strlen(str);
 	    width = XTextWidth(gameFont, str, len);

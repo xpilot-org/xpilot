@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 3.9 1993/06/23 03:05:24 bjoerns Exp $
+/* $Id: cmdline.c,v 3.10 1993/06/25 00:05:29 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 3.9 1993/06/23 03:05:24 bjoerns Exp $";
+    "@(#)$Id: cmdline.c,v 3.10 1993/06/25 00:05:29 bjoerns Exp $";
 #endif
 
 float		Gravity;		/* Power of gravity */
@@ -49,6 +49,7 @@ int		mapWidth;		/* Width of the universe */
 int		mapHeight;		/* Height of the universe */
 char		*mapName;		/* Name of the universe */
 char		*mapAuthor;		/* Name of the creator */
+int		serverPort;		/* Contact port number */
 
 bool		crashWithPlayer;	/* Can a player hit another player? */
 bool		playerKillings;		/* Can players kill each other? */
@@ -136,6 +137,8 @@ static optionDesc options[] = {
 	"unknown", &mapName, valString },
   { "mapAuthor", "mapAuthor", "Name of map's author",
 	"anonymous", &mapAuthor, valString },
+  { "serverPort", "port", "Contact port number",
+	"15345", &serverPort, valInt },
   { "mapData", "mapData", "The map's topology",
 	"", &mapData, valString },
   { "crashWithPlayer", "crashWithPlayer", 

@@ -1,4 +1,4 @@
-/* $Id: item.h,v 3.4 1993/06/24 21:16:51 bjoerns Exp $
+/* $Id: item.h,v 3.5 1993/06/25 00:05:32 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -12,17 +12,17 @@
 #ifndef ITEM_H
 #define ITEM_H
 
-#define ITEM_ROCKET_PACK	0
-#define ITEM_CLOAKING_DEVICE	1
-#define ITEM_ENERGY_PACK	2
-#define ITEM_WIDEANGLE_SHOT	3
-#define ITEM_BACK_SHOT		4
-#define ITEM_AFTERBURNER	5
-#define ITEM_MINE_PACK		6
-#define ITEM_SENSOR_PACK	7
-#define ITEM_TANK		8
-#define ITEM_ECM		9
-#define ITEM_TRANSPORTER	10
+#define ITEM_ENERGY_PACK	0
+#define ITEM_WIDEANGLE_SHOT	1
+#define ITEM_BACK_SHOT		2
+#define ITEM_AFTERBURNER	3
+#define ITEM_CLOAKING_DEVICE	4
+#define ITEM_SENSOR_PACK	5
+#define ITEM_TRANSPORTER	6
+#define ITEM_TANK		7
+#define ITEM_MINE_PACK		8
+#define ITEM_ROCKET_PACK	9
+#define ITEM_ECM		10
 #define NUM_ITEMS		11
 
 /* Each item is ITEM_SIZE x ITEM_SIZE */

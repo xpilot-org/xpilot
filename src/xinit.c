@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.16 1993/06/24 18:25:44 bjoerns Exp $
+/* $Id: xinit.c,v 3.17 1993/06/25 00:05:44 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -31,7 +31,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.16 1993/06/24 18:25:44 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.17 1993/06/25 00:05:44 bjoerns Exp $";
 #endif
 
 extern message_t	*Msg[];
@@ -66,43 +66,44 @@ static int		KeyDescOffset;
 #include "items/itemEcm.xbm"
 #include "items/itemAfterburner.xbm"
 #include "items/itemTransporter.xbm"
+/* NB!  Is dependent on the order of the items in item.h */
 static struct {
     char*	data;
     char*	helpText;
 } itemBitmapData[NUM_ITEMS] = {
-    {	itemRocketPack_bits,
-	    "Rocket; can be utilized as smart missile, "
-	    "heat seaking missile, nuclear missile or just a "
-	    "plain unguided missile (torpedo)"			},
-    {	itemCloakingDevice_bits,
-	    "Cloaking device; "
-	    "makes you invisible, both on radar and on screen"	},
     {	itemEnergyPack_bits,
 	    "Extra energy/fuel"					},
     {	itemWideangleShot_bits,
 	    "Extra front cannons"				},
     {	itemRearShot_bits,
 	    "Extra rear cannon"					},
-    {	itemMinePack_bits,
-	    "Mine; "
-	    "can be dropped as a bomb or as a stationary mine"	},
+    {	itemAfterburner_bits,
+	    "Afterburner; makes your engines more efficient"	},
+    {	itemCloakingDevice_bits,
+	    "Cloaking device; "
+	    "makes you invisible, both on radar and on screen"	},
     {	itemSensorPack_bits,
 	    "Sensor; "
 	    "enables you to see cloaked opponents more easily"	},
+    {	itemTransporter_bits,
+	    "Transporter; enables you to steal equipment from "
+	    "other players"					},
     {	itemTank_bits,
 	    "Tank; "
 	    "makes refueling quicker, increases maximum fuel "
 	    "capacity and can be jettisoned to confuse enemies"	},
+    {	itemMinePack_bits,
+	    "Mine; "
+	    "can be dropped as a bomb or as a stationary mine"	},
+    {	itemRocketPack_bits,
+	    "Rocket; can be utilized as smart missile, "
+	    "heat seaking missile, nuclear missile or just a "
+	    "plain unguided missile (torpedo)"			},
     {	itemEcm_bits,
 	    "ECM (Electronic Counter Measures); "
 	    "can be used to disturb electronic equipment, for instance "
 	    "can it be used to confuse smart missiles and reprogram "
 	    "robots to seak certain players"			},
-    {	itemAfterburner_bits,
-	    "Afterburner; makes your engines more efficient"	},
-    {	itemTransporter_bits,
-	    "Transporter; enables you to steal equipment from "
-	    "other players"					},
 };
 Pixmap	itemBitmaps[NUM_ITEMS];		/* Bitmaps for the items */
     
@@ -233,11 +234,9 @@ int Init_window()
      */
     for (i=0; i<NUM_ITEMS; i++)
 	itemBitmaps[i]
-	    = XCreatePixmapFromBitmapData(dpy, top,
-				  (char *)itemBitmapData[i].data,
-				  ITEM_SIZE, ITEM_SIZE,
-				  colors[RED].pixel, colors[BLACK].pixel,
-				  DefaultDepth(dpy, DefaultScreen(dpy)));
+	    = XCreateBitmapFromData(dpy, top,
+				    (char *)itemBitmapData[i].data,
+				    ITEM_SIZE, ITEM_SIZE);
 
 
     /*
@@ -698,8 +697,12 @@ static void createAboutWindow()
 		    + buttonFont->ascent + buttonFont->descent,
 		windowHeight = ABOUT_WINDOW_HEIGHT;
     int		textWidth;
+    XSetWindowAttributes	setAttr;
 
 
+    /*
+     * Create the window and initialize window name.
+     */
     about_w
 	= XCreateSimpleWindow(dpy, DefaultRootWindow(dpy),
 			      0, 0,
@@ -709,6 +712,11 @@ static void createAboutWindow()
     XStoreName(dpy, about_w, "XPilot - information");
     XSetIconName(dpy, about_w, "XPilot/info");
 
+    /*
+     * Enable backing store if possible.
+     */
+    setAttr.backing_store = Always;
+    XChangeWindowAttributes(dpy, about_w, CWBackingStore, &setAttr);
 
     textWidth = XTextWidth(buttonFont, "CLOSE", 5);
     about_close_b
@@ -720,6 +728,9 @@ static void createAboutWindow()
 			      0, 0,
 			      colors[buttonColor].pixel);
 
+    /*
+     * Create 'buttons' in the window.
+     */
     textWidth = XTextWidth(buttonFont, "NEXT", 4);
     about_next_b
 	= XCreateSimpleWindow(dpy, about_w,
@@ -736,6 +747,8 @@ static void createAboutWindow()
 			      2*BTN_BORDER + textWidth, buttonWindowHeight,
 			      0, 0,
 			      colors[buttonColor].pixel);
+
+    Expose_about_window();
 }
 
 
@@ -744,6 +757,8 @@ static void createHelpWindow()
     const int buttonWindowHeight
 	= 2*BTN_BORDER + buttonFont->ascent + buttonFont->descent;
     int windowWidth=0, windowHeight=0, maxKeyNameLen=0, maxKeyDescLen=0;
+    XSetWindowAttributes	setAttr;
+
 
     char* Get_keyhelpstring(key_t);
 
@@ -821,6 +836,12 @@ static void createHelpWindow()
     XSetIconName(dpy, help_w, "XPilot/keys");
 
     /*
+     * Enable backing store if possible.
+     */
+    setAttr.backing_store = Always;
+    XChangeWindowAttributes(dpy, about_w, CWBackingStore, &setAttr);
+
+    /*
      * Create buttons.
      */
     help_close_b
@@ -832,6 +853,8 @@ static void createHelpWindow()
 			      buttonWindowHeight,
 			      0, 0,
 			      colors[buttonColor].pixel);
+
+    Expose_help_window();
 }
 
     
