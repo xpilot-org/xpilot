@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 3.7 1993/08/02 12:54:45 bjoerns Exp $
+/* $Id: Imakefile,v 3.8 1993/08/07 15:17:08 bjoerns Exp $
  *
  *      This file is part of the XPilot project, written by
  *
@@ -96,7 +96,7 @@ RPLAYAUDIOLIB = -L/usr/local/lib -lrplay
  * SGI users must select their CCOPTIONS here.
  */
 USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
-/* STRDUP_OBJ = usleep.o		/* Uncomment if you lack strdup() */
+/* STRDUP_OBJ = strdup.o		/* Uncomment if you lack strdup() */
 /* STRCASECMP_OBJ = strcasecmp.o	/* Uncomment if you lack strcasecmp()*/
 /* CCOPTIONS = -I/usr/local/include	/* You might need this one */
 /* CCOPTIONS = -xansi -prototypes -D__STDC__	/* For SGI (needed!) SGI */
