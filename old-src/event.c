@@ -1,4 +1,4 @@
-/* $Id: event.c,v 1.9 1993/03/31 12:47:32 kenrsc Exp $
+/* $Id: event.c,v 1.10 1993/04/01 15:44:49 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 1.9 1993/03/31 12:47:32 kenrsc Exp $";
+    "@(#)$Id: event.c,v 1.10 1993/04/01 15:44:49 kenrsc Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {double _tmp = _a; _a = _b; _b = _tmp;}
@@ -211,15 +211,16 @@ void Key_event(int ind, XEvent *event)
 		    SET_BIT(pl->used, OBJ_SHIELD);
 		break;
 
-	case KEY_DROP_BALL:
-	    if (BIT(pl->have, OBJ_BALL)) {
-		for (i=0; pl->id == Obj[i]->id 
-		     && BIT(Obj[i]->type, OBJ_BALL); i++)
-		    ;
-		Obj[i]->id = -1;
-		CLR_BIT(pl->have, OBJ_BALL);
-	    }
-	    break;
+	    case KEY_DROP_BALL:
+		if (BIT(pl->have, OBJ_BALL)) {
+		    i=0;
+		    while (i < NumObjs &&  pl->id != Obj[i]->id 
+			   && Obj[i]->type == OBJ_BALL)
+			i++;
+		    Obj[i]->id = -1;
+		    CLR_BIT(pl->have, OBJ_BALL);
+		}
+		break;
 
 	    case KEY_FIRE_SHOT:
 		Fire_shot(ind, OBJ_SHOT, pl->dir);
