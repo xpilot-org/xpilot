@@ -1,4 +1,4 @@
-/* $Id: command.c,v 5.6 2001/11/10 17:40:42 bertg Exp $
+/* $Id: command.c,v 5.7 2001/11/26 21:21:41 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -646,7 +646,7 @@ static int Cmd_set(char *arg, player *pl, int oper, char *msg)
 	    sprintf(msg, "Operation successful.");
 	else {
 	    char value[MAX_CHARS];
-	    Get_option_value(option, value);
+	    Get_option_value(option, value, sizeof(value));
 	    sprintf(msg, " < Option %s set to %s by %s. >",
 		    option, value, pl->name);
 	    Set_message(msg);
@@ -706,7 +706,7 @@ static int Cmd_pause(char *arg, player *pl, int oper, char *msg)
 
 static int Cmd_get(char *arg, player *pl, int oper, char *msg)
 {
-    char *value;
+    char value[MAX_CHARS];
     int i;
 
     if (!arg || !*arg) {
@@ -719,17 +719,12 @@ static int Cmd_get(char *arg, player *pl, int oper, char *msg)
 	strcpy(msg, "Cannot retrieve that option.");
 	return CMD_RESULT_ERROR;
     }
-    if (!(value = malloc(MAX_CHARS))) {
-	strcpy(msg, "Out of memory.");
-	return CMD_RESULT_ERROR;
-    }
 
-    i = Get_option_value(arg, value);
+    i = Get_option_value(arg, value, sizeof(value));
 
     switch (i) {
     case 1:
 	sprintf(msg, "The value of %s is %s.", arg, value);
-	free(value);
 	return CMD_RESULT_SUCCESS;
     case -2:
 	sprintf(msg, "No option named %s.", arg);
@@ -738,8 +733,6 @@ static int Cmd_get(char *arg, player *pl, int oper, char *msg)
 	strcpy(msg, "Generic error.");
 	break;
     }
-
-    free(value);
 
     return CMD_RESULT_ERROR;
 }
