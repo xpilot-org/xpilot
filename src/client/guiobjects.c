@@ -1,4 +1,4 @@
-/* $Id: guiobjects.c,v 5.8 2001/05/19 16:48:56 bertg Exp $
+/* $Id: guiobjects.c,v 5.9 2001/05/20 10:02:45 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -267,15 +267,9 @@ void Gui_paint_wreck(int x, int y, bool deadly, int wtype, int rot, int size)
     int color, cnt, tx, ty;
     static XPoint points[NUM_WRECKAGE_POINTS+2];
 
-    color = (deadly) ? WHITE: RED;
-
-
     for (cnt = 0; cnt < NUM_WRECKAGE_POINTS; cnt++) {
-	tx = (int)wreckageShapes[wtype][cnt][rot].x;
-	ty = (int)wreckageShapes[wtype][cnt][rot].y;
-	
-	tx = tx * size / 256;
-	ty = ty * size / 256;
+	tx = (int)(wreckageShapes[wtype][cnt][rot].x * size) >> 8;
+	ty = (int)(wreckageShapes[wtype][cnt][rot].y * size) >> 8;
 
 	points[cnt].x = WINSCALE(X(x + tx));
 	points[cnt].y = WINSCALE(Y(y + ty));
@@ -283,11 +277,13 @@ void Gui_paint_wreck(int x, int y, bool deadly, int wtype, int rot, int size)
     }
     points[cnt++] = points[0];
 
+    color = (deadly) ? WHITE: RED;
     SET_FG(colors[color].pixel);
     rd.drawLines(dpy, p_draw, gc, points, cnt, 0);
     Erase_points(0, points, cnt);
 
 }
+
 
 void Gui_paint_asteroid(int x, int y, int type, int rot, int size)
 {
