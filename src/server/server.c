@@ -1,4 +1,4 @@
-/* $Id: server.c,v 5.9 2001/05/28 16:31:32 bertg Exp $
+/* $Id: server.c,v 5.10 2001/06/02 21:03:22 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -737,8 +737,6 @@ void Game_Over(void)
  * compiled for the same version.  Too often bugs have been reported
  * for incorrectly compiled programs.
  */
-static void Check_server_versions(void)
-{
     extern char		cannon_version[],
 			cmdline_version[],
 			collision_version[],
@@ -766,6 +764,8 @@ static void Check_server_versions(void)
 			shot_version[],
 			update_version[],
 			walls_version[];
+static void Check_server_versions(void)
+{
     static struct file_version {
 	char		filename[16];
 	char		*versionstr;

@@ -1,4 +1,4 @@
-/* $Id: default.c,v 5.9 2001/05/08 11:35:29 bertg Exp $
+/* $Id: default.c,v 5.10 2001/06/02 21:00:22 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2450,7 +2450,6 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     char		resValue[MAX(2*MSG_LEN, PATH_MAX + 1)];
     XrmDatabase		argDB = 0, rDB = 0;
 
-    extern void		Record_init(char *filename);
 #ifndef _WINDOWS
     XrmOptionDescRec	*xopt;
     int			size;
@@ -3000,10 +2999,13 @@ static void Get_test_resources(XrmDatabase rDB)
 	    XSetErrorHandler(X_error_handler);
 	}
 	else if (!strncasecmp(s, "after", 5)) {
-	    XSetAfterFunction(dpy, (int (*)()) X_after);
+	    XSetAfterFunction(dpy, (int (*)(
+#if NeedNestedPrototypes
+					    Display *
+#endif
+					    )) X_after);
 	}
 	else if (!strncasecmp(s, "color", 3)) {
-	    extern void Colors_debug(void);
 	    Colors_debug();
 	}
 	else {

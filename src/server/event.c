@@ -1,4 +1,4 @@
-/* $Id: event.c,v 5.3 2001/05/17 12:33:56 bertg Exp $
+/* $Id: event.c,v 5.4 2001/06/02 21:02:42 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -127,7 +127,7 @@ bool team_dead(int team)
 /*
  * Return true if a lock is allowed.
  */
-bool Player_lock_allowed(int ind, int lock)
+static bool Player_lock_allowed(int ind, int lock)
 {
     player		*pl = Players[ind];
 

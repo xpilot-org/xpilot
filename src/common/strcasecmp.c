@@ -1,4 +1,4 @@
-/* $Id: strcasecmp.c,v 5.1 2001/05/08 11:35:29 bertg Exp $
+/* $Id: strcasecmp.c,v 5.2 2001/06/02 21:02:25 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -25,6 +25,11 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
+
+
+/* prototypes to shut up strict compiler. */
+int strcasecmp(const char *str1, const char *str2);
+int strncasecmp(const char *str1, const char *str2, size_t n);
 
 
 /*

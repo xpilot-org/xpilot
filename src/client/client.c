@@ -1,4 +1,4 @@
-/* $Id: client.c,v 5.4 2001/05/17 13:31:08 bertg Exp $
+/* $Id: client.c,v 5.5 2001/06/02 21:00:09 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1432,8 +1432,6 @@ static void Free_selectionAndHistory(void)
 
 int Client_init(char *server, unsigned server_version)
 {
-    extern void Make_table(void);
-
     version = server_version;
 
     Make_table();

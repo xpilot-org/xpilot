@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.14 2001/05/28 21:57:42 bertg Exp $
+/* $Id: netserver.c,v 5.15 2001/06/02 21:02:57 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2047,7 +2047,6 @@ int Send_end_of_frame(int ind)
 {
     connection_t	*connp = &Conn[ind];
     int			n;
-    extern int		last_packet_of_frame;
 
     last_packet_of_frame = 1;
     n = Packet_printf(&connp->w, "%c%ld", PKT_END, frame_loops);

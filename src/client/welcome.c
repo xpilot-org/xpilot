@@ -1,4 +1,4 @@
-/* $Id: welcome.c,v 5.3 2001/05/08 11:35:29 bertg Exp $
+/* $Id: welcome.c,v 5.4 2001/06/02 21:01:27 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -229,7 +229,7 @@ static void Not_enough_memory(void)
 /*
  * Process only exposure events.
  */
-static void Welcome_process_exposure_events()
+static void Welcome_process_exposure_events(void)
 {
     XEvent			event;
 
@@ -859,7 +859,7 @@ static void Meta_dns_lookup(void)
     }
 }
 
-static void Ping_servers()
+static void Ping_servers(void)
 {
     static int		serial;		/* mark pings to identify stale reply */
     const int		interval = 1000 / 14;	/* assumes we can do 14fps of pings */

@@ -1,4 +1,4 @@
-/* $Id: guiobjects.c,v 5.9 2001/05/20 10:02:45 bertg Exp $
+/* $Id: guiobjects.c,v 5.10 2001/06/02 21:00:40 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -64,6 +64,7 @@
 #include "blockbitmaps.h"
 #include "wreckshape.h"
 #include "astershape.h"
+#include "guiobjects.h"
 
 
 char guiobjects_version[] = VERSION;
@@ -594,7 +595,7 @@ void Gui_paint_ships_end()
 }
 
 
-void Gui_paint_rounddelay(int x, int y)
+static void Gui_paint_rounddelay(int x, int y)
 {
     char s[12];
     int	 t, text_width;
@@ -611,7 +612,7 @@ void Gui_paint_rounddelay(int x, int y)
 
 
 /*  Here starts the paint functions for ships  (MM) */
-void Gui_paint_ship_name(int x , int y, other_t *other)
+static void Gui_paint_ship_name(int x , int y, other_t *other)
 {
     FIND_NAME_WIDTH(other);
     SET_FG(colors[WHITE].pixel);
@@ -626,7 +627,7 @@ void Gui_paint_ship_name(int x , int y, other_t *other)
 }
 
 
-int Gui_calculate_ship_color(int id, other_t *other)
+static int Gui_calculate_ship_color(int id, other_t *other)
 {
     int ship_color = WHITE;
 
@@ -656,7 +657,7 @@ int Gui_calculate_ship_color(int id, other_t *other)
 }
 
 
-void Gui_paint_marking_lights(int id, int x, int y, shipobj *ship, int dir)
+static void Gui_paint_marking_lights(int id, int x, int y, shipobj *ship, int dir)
 {
     int lcnt;
 
@@ -699,7 +700,7 @@ void Gui_paint_marking_lights(int id, int x, int y, shipobj *ship, int dir)
 }
 
 
-void Gui_paint_shields_deflectors(int x, int y, int radius, int shield,
+static void Gui_paint_shields_deflectors(int x, int y, int radius, int shield,
 				  int deflector, int eshield, int ship_color)
 {
     int		e_radius = radius + 4;
@@ -750,28 +751,28 @@ void Gui_paint_shields_deflectors(int x, int y, int radius, int shield,
     }
 }
 
-void Set_drawstyle_dashed();
+static void Set_drawstyle_dashed(int ship_color, int cloak);
 
-void Gui_paint_ship_cloaked(int ship_color, XPoint *points, int point_count)
+static void Gui_paint_ship_cloaked(int ship_color, XPoint *points, int point_count)
 {
     Set_drawstyle_dashed(ship_color, 1);
     rd.drawLines(dpy, p_draw, gc, points, point_count, 0);
     Erase_points(1, points, point_count);
 }
 
-void Gui_paint_ship_phased(int ship_color, XPoint *points, int point_count)
+static void Gui_paint_ship_phased(int ship_color, XPoint *points, int point_count)
 {
     Gui_paint_ship_cloaked(ship_color, points, point_count);
 }
 
-void generic_paint_ship(int x, int y, int ang, int ship)
+static void generic_paint_ship(int x, int y, int ang, int ship)
 {
     PaintBitmap(p_draw, ship, WINSCALE(X(x) - 16), WINSCALE(Y(y) - 16),
 		WINSCALE(32), WINSCALE(32), ang);
 }
 
 
-void Gui_paint_ship_uncloaked(int id, XPoint *points,
+static void Gui_paint_ship_uncloaked(int id, XPoint *points,
 			      int ship_color, int point_count)
 {
     if (gcv.line_style != LineSolid) {
@@ -795,7 +796,7 @@ void Gui_paint_ship_uncloaked(int id, XPoint *points,
 }
 
 
-void Set_drawstyle_dashed(int ship_color, int cloak)
+static void Set_drawstyle_dashed(int ship_color, int cloak)
 {
     int mask;
     if (gcv.line_style != LineOnOffDash) {
@@ -814,7 +815,7 @@ void Set_drawstyle_dashed(int ship_color, int cloak)
 }
 
 
-int set_shipshape(int world_x, int world_y,
+static int set_shipshape(int world_x, int world_y,
 		  int dir, shipobj *ship, XPoint *points)
 {
     int			cnt;

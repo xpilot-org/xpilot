@@ -1,4 +1,4 @@
-/* $Id: talk.c,v 5.2 2001/05/08 11:35:29 bertg Exp $
+/* $Id: talk.c,v 5.3 2001/06/02 21:01:15 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -211,7 +211,7 @@ void Talk_map_window(bool map)
  * thus selection.talk.state == SEL_SELECTED indicates that it
  * should not be drawn emphasized
  */
-void Talk_refresh(void)
+static void Talk_refresh(void)
 {
     int len;
 
@@ -243,7 +243,7 @@ void Talk_refresh(void)
 /*
  * add a line to the history.
  */
-void Add_msg_to_history(char *message)
+static void Add_msg_to_history(char *message)
 {
     char *tmp;
     char **msg_set;
@@ -284,7 +284,7 @@ void Add_msg_to_history(char *message)
  * (thus save_talk not as parameter here)
  *
  */
-char *Get_msg_from_history(int* pos, char *message, keys_t direction)
+static char *Get_msg_from_history(int* pos, char *message, keys_t direction)
 {
     int i;
     char **msg_set;
@@ -371,7 +371,7 @@ void Print_messages_to_stdout(void)
  * substitutes this text, means: delete the text before inserting the
  * new character and place the character at this `gap'.
  */
-void Talk_delete_emphasized_text(void)
+static void Talk_delete_emphasized_text(void)
 {
 
     int		oldlen, newlen;
@@ -1127,14 +1127,14 @@ int Talk_place_cursor(XButtonEvent* xbutton, bool pending)
     return cursor_pos;
 }
 
-void Clear_talk_selection(void)
+static void Clear_talk_selection(void)
 {
     selection.talk.x1 = selection.talk.x2 = 0;
     selection.talk.state = SEL_NONE;
     selection.talk.incl_nl = false;
 }
 
-void Clear_draw_selection(void)
+static void Clear_draw_selection(void)
 {
     selection.draw.x1 = selection.draw.x2
 	= selection.draw.y1 = selection.draw.y2 = 0;

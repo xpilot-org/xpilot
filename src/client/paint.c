@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 5.2 2001/05/13 12:14:48 bertg Exp $
+/* $Id: paint.c,v 5.3 2001/06/02 21:00:50 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -397,7 +397,7 @@ void Paint_frame(void)
 #define SCORE_BORDER		6
 
 
-void Paint_score_background(int thisLine)
+static void Paint_score_background(int thisLine)
 {
     if (!blockBitmaps) {
 	XClearWindow(dpy, players);

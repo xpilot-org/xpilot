@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 5.5 2001/05/08 11:35:29 bertg Exp $
+/* $Id: xpilot.c,v 5.6 2001/06/02 21:01:55 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -226,9 +226,6 @@ int main(int argc, char *argv[])
  * compiled for the same version.  Too often bugs have been reported
  * for incorrectly compiled programs.
  */
-static void Check_client_versions(void)
-{
-#ifndef _WINDOWS	/* gotta put this back in before source released */
 #ifdef SOUND
     extern char		audio_version[];
 #endif
@@ -263,6 +260,10 @@ static void Check_client_versions(void)
 			xinit_version[],
 			xpilot_version[],
 			xpmread_version[];
+
+static void Check_client_versions(void)
+{
+#ifndef _WINDOWS	/* gotta put this back in before source released */
     static struct file_version {
 	char		filename[16];
 	char		*versionstr;
@@ -322,3 +323,4 @@ static void Check_client_versions(void)
     }
 #endif
 }
+

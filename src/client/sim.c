@@ -1,4 +1,4 @@
-/* $Id: sim.c,v 5.3 2001/05/07 15:23:27 bertg Exp $
+/* $Id: sim.c,v 5.4 2001/06/02 21:01:08 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -259,6 +259,8 @@ void Simulate(void)
 }
 
 #else
+
+void Simulate(void);
 
 void Simulate(void)
 {

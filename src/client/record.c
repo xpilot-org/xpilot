@@ -1,4 +1,4 @@
-/* $Id: record.c,v 5.2 2001/05/12 18:08:29 bertg Exp $
+/* $Id: record.c,v 5.3 2001/06/02 21:01:03 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -91,6 +91,9 @@ static void Dummy_endFrame(void) {}
 static void Dummy_paintItemSymbol(unsigned char type, Drawable drawable,
 				  GC mygc, int x, int y, int color) {}
 
+extern char	hostname[];
+
+
 /*
  * Miscellaneous recording functions.
  * These are only called when (recording == True).
@@ -153,7 +156,6 @@ static void RWriteString(char *str)
  */
 static void RWriteHeader(void)
 {
-    extern char			hostname[];
     time_t			t;
     char			buf[256];
     char			*ptr;

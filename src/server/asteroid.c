@@ -1,4 +1,4 @@
-/* $Id: asteroid.c,v 5.10 2001/05/31 15:57:07 bertg Exp $
+/* $Id: asteroid.c,v 5.11 2001/06/02 21:02:30 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -37,13 +37,13 @@
 #include "version.h"
 #include "config.h"
 #include "const.h"
+#include "list.h"
 #include "global.h"
 #include "proto.h"
 #include "saudio.h"
 #include "bit.h"
 #include "objpos.h"
 #include "asteroid.h"
-#include "list.h"
 
 
 char asteroid_version[] = VERSION;

@@ -1,4 +1,4 @@
-/* $Id: draw.h,v 5.2 2001/05/17 13:31:08 bertg Exp $
+/* $Id: draw.h,v 5.3 2001/06/02 21:02:09 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -127,6 +127,7 @@ extern void Calculate_shield_radius(shipobj *w);
 extern int Validate_shape_str(char *str);
 extern void Convert_ship_2_string(shipobj *w, char *buf, char *ext,
 				  unsigned shape_version);
+void Rotate_point(position pt[RES]);
 
 extern DFLOAT rfrac(void);
 

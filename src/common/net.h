@@ -1,4 +1,4 @@
-/* $Id: net.h,v 5.1 2001/05/01 10:02:26 bertg Exp $
+/* $Id: net.h,v 5.2 2001/06/02 21:02:14 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -71,6 +71,8 @@ typedef struct {
     char	*ptr;		/* current position in buffer (reading) */
     int		state;		/* read/write/locked/error status flags */
 } sockbuf_t;
+
+extern int last_packet_of_frame;
 
 int Sockbuf_init(sockbuf_t *sbuf, sock_t *sock, int size, int state);
 int Sockbuf_cleanup(sockbuf_t *sbuf);

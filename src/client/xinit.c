@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 5.2 2001/05/08 11:35:29 bertg Exp $
+/* $Id: xinit.c,v 5.3 2001/06/02 21:01:45 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -353,17 +353,18 @@ static void Init_spark_colors(void)
  * Initialize miscellaneous window hints and properties.
  */
 #ifndef _WINDOWS
+extern char		**Argv;
+extern int		Argc;
+extern char		myClass[];
+
 static void Init_disp_prop(Display *d, Window win,
 			   int w, int h, int x, int y,
 			   int flags)
 {
-    extern char		**Argv;
-    extern int		Argc;
     XClassHint		xclh;
     XWMHints		xwmh;
     XSizeHints		xsh;
     char		msg[256];
-    extern char		myClass[];
 
     xwmh.flags	   = InputHint|StateHint|IconPixmapHint;
     xwmh.input	   = True;

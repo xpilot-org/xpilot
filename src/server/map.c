@@ -1,4 +1,4 @@
-/* $Id: map.c,v 5.9 2001/05/27 09:31:14 bertg Exp $
+/* $Id: map.c,v 5.10 2001/06/02 21:02:48 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -928,15 +928,6 @@ bool Grok_map(void)
  */
 static void Generate_random_map(void)
 {
-    extern int Wildmap(
-	    int width,
-	    int height,
-	    char *name,
-	    char *author,
-	    char **data,
-	    int *width_ptr,
-	    int *height_ptr);
-
     int		width, height;
 
     edgeWrap = TRUE;

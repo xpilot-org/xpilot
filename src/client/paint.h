@@ -1,4 +1,4 @@
-/* $Id: paint.h,v 5.2 2001/05/14 13:07:03 bertg Exp $
+/* $Id: paint.h,v 5.3 2001/06/02 21:00:55 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -249,6 +249,7 @@ void Paint_meters(void);
 void Paint_HUD(void);
 int  Get_message(int* pos, char * message, int req_length, int key );
 void Paint_messages(void);
+void Add_pending_messages(void);
 void Paint_recording(void);
 void Paint_frame(void);
 int Handle_time_left(long sec);

@@ -1,4 +1,4 @@
-/* $Id: sched.c,v 5.3 2001/06/01 15:55:30 bertg Exp $
+/* $Id: sched.c,v 5.4 2001/06/02 21:03:16 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -566,10 +566,11 @@ void stop_sched(void)
 }
 
 
+extern int End_game(void);
+
+
 static void sched_select_error(void)
 {
-    extern int End_game(void);
-
 #ifndef _WINDOWS
     error("sched select error");
 #else

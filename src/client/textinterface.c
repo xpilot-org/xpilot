@@ -1,4 +1,4 @@
-/* $Id: textinterface.c,v 5.4 2001/05/08 11:35:29 bertg Exp $
+/* $Id: textinterface.c,v 5.5 2001/06/02 21:01:21 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -53,11 +53,11 @@
 #include "error.h"
 #include "socklib.h"
 #include "net.h"
-#include "protoclient.h"
 #include "datagram.h"
 #include "portability.h"
 #include "checknames.h"
 #include "connectparam.h"
+#include "protoclient.h"
 #include "commonproto.h"
 
 

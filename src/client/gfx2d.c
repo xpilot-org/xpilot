@@ -1,4 +1,4 @@
-/* $Id: gfx2d.c,v 5.3 2001/05/07 15:23:27 bertg Exp $
+/* $Id: gfx2d.c,v 5.4 2001/06/02 21:00:28 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -347,8 +347,11 @@ RGB_COLOR Picture_get_pixel(const xp_picture_t *picture, int image,
     Purpose: Find the color value of the 1x1 pixel with upperleft corner x,y.
     Note that x and y is doubles.
 */
-RGB_COLOR Picture_get_pixel_avg(const xp_picture_t *picture, int image, 
-				double x, double y)
+static RGB_COLOR Picture_get_pixel_avg(
+	const xp_picture_t	*picture,
+	int			image, 
+	double			x,
+	double			y)
 {    
     int		r_x, r_y;
     double	frac_x, frac_y;

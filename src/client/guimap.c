@@ -1,4 +1,4 @@
-/* $Id: guimap.c,v 5.3 2001/05/13 12:14:48 bertg Exp $
+/* $Id: guimap.c,v 5.4 2001/06/02 21:00:35 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -57,6 +57,7 @@
 #include "xinit.h"
 #include "protoclient.h"
 #include "blockbitmaps.h"
+#include "guimap.h"
 
 
 char guimap_version[] = VERSION;
@@ -239,7 +240,7 @@ void Gui_paint_cannon(int x, int y, int type)
 }
 
 
-void Gui_paint_fuel(int x, int y, long fuel)
+void Gui_paint_fuel(int x, int y, int fuel)
 {
 	int fuel_images = Block_bitmap_images(BM_FUEL);
 

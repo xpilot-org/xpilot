@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.34 2001/05/31 20:52:35 gkoopman Exp $
+/* $Id: collision.c,v 5.35 2001/06/02 21:02:36 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -66,9 +66,10 @@ char collision_version[] = VERSION;
  * invaluable insights.
  */
 #if 0
-int in_range_acd(int p1x, int p1y, int p2x, int p2y,
-		 int q1x, int q1y, int q2x, int q2y,
-		 int r)
+static int in_range_acd(
+	int p1x, int p1y, int p2x, int p2y,
+	int q1x, int q1y, int q2x, int q2y,
+	int r)
 {
     long		fac1, fac2;
     double		tmin, fminx, fminy;
@@ -139,9 +140,10 @@ int in_range_acd(int p1x, int p1y, int p2x, int p2y,
 	return 0;
 }
 #else
-int in_range_acd(int p1x, int p1y, int p2x, int p2y,
-		 int q1x, int q1y, int q2x, int q2y,
-		 int r)
+static int in_range_acd(
+	int p1x, int p1y, int p2x, int p2y,
+	int q1x, int q1y, int q2x, int q2y,
+	int r)
 {
     long	fac1, fac2;
     double	tmin, fminx, fminy;

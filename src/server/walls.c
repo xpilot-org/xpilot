@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.14 2001/06/01 15:55:30 bertg Exp $
+/* $Id: walls.c,v 5.15 2001/06/02 21:03:31 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -167,7 +167,6 @@ static void Walldist_init(void)
     int			mindist;
     int			maxdist = 2 * MIN(World.x, World.y);
     int			newdist;
-    void		Tune_coriolis();
 
     typedef struct Qelmt { short x, y; } Qelmt_t;
     Qelmt_t		*q;
