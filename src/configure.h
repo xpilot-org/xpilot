@@ -13,5 +13,6 @@
 #define	CONFIGURE_H
 
 int Config(bool);
+void Config_resize(void);
 
 #endif

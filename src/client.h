@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.27 1993/08/27 18:49:46 bjoerns Exp $
+/* $Id: client.h,v 3.28 1993/08/30 23:29:22 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,12 +37,12 @@
 
 #define MAX_SCORE_OBJECTS	10
 
-#define MAX_SPARK_SIZE		2
+#define MAX_SPARK_SIZE		8
 #define MIN_SPARK_SIZE		1
 #define DEF_SPARK_SIZE		2
-#define MAX_MAP_POINT_SIZE	2
+#define MAX_MAP_POINT_SIZE	8
 #define MIN_MAP_POINT_SIZE	0
-#define DEF_MAP_POINT_SIZE	1
+#define DEF_MAP_POINT_SIZE	2
 
 typedef struct {
     float	ratio;

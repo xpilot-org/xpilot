@@ -1,4 +1,4 @@
-/* $Id: paint.c,v 3.43 1993/08/30 19:45:51 bjoerns Exp $
+/* $Id: paint.c,v 3.44 1993/08/30 23:29:28 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -293,8 +293,7 @@ static void Rectangle_end(void)
     for (i = 0; i < maxColors; i++) {
 	if (num_rect[i] > 0) {
 	    SET_FG(colors[i].pixel);
-	    XDrawRectangles(dpy, p_draw, gc,
-		rect_ptr[i], num_rect[i]);
+	    XFillRectangles(dpy, p_draw, gc, rect_ptr[i], num_rect[i]);
 	    RELEASE(rect_ptr[i], num_rect[i], max_rect[i]);
 	}
     }
@@ -412,14 +411,15 @@ static void Paint_meter(int x, int y, char *title, int val, int max)
 		mw4_4 = METER_WIDTH,
     		BORDER = 5;
 
-    SET_FG(colors[RED].pixel);
-    XFillRectangle(dpy, p_draw, gc, x+2, y+2,
-		   (int)(((METER_WIDTH-3)*val)/max), METER_HEIGHT-3);
+    Rectangle_add(RED,
+		  x+2, y+2,
+		  (int)(((METER_WIDTH-3)*val)/max), METER_HEIGHT-3);
     SET_FG(colors[WHITE].pixel);
-    Rectangle_add(WHITE, x, y, METER_WIDTH, METER_HEIGHT);
+    XDrawRectangle(dpy, p_draw, gc,
+		   x, y, METER_WIDTH, METER_HEIGHT);
 
     /* Paint scale levels(?) */
-    Segment_add(WHITE, x, y-4,		x, y+METER_HEIGHT+4);
+    Segment_add(WHITE, x, y-4,		x,	y+METER_HEIGHT+4);
     Segment_add(WHITE, x+mw4_4, y-4,	x+mw4_4, y+METER_HEIGHT+4);
     Segment_add(WHITE, x+mw2_4, y-3,	x+mw2_4, y+METER_HEIGHT+3);
     Segment_add(WHITE, x+mw1_4, y-1,	x+mw1_4, y+METER_HEIGHT+1);
@@ -537,7 +537,7 @@ static void Paint_shots(void)
 	    x = shot_ptr[i].x;
 	    y = shot_ptr[i].y;
 	    if (wrap(&x, &y)) {
-		Rectangle_add(shot_ptr[i].color, X(x), Y(y), 2, 2);
+		Rectangle_add(shot_ptr[i].color, X(x), Y(y), 3, 3);
 	    }
 	}
 	RELEASE(shot_ptr, num_shot, max_shot);
@@ -599,6 +599,7 @@ static void Paint_shots(void)
 	    { -1, 0 },
 	    { 0, -2 }
 	};
+
 	for (i = 0; i < num_mine; i++) {
 	    x = mine_ptr[i].x;
 	    y = mine_ptr[i].y;
@@ -608,9 +609,8 @@ static void Paint_shots(void)
 		mine_points[0].x = x - 8;
 		mine_points[0].y = y - 1;
 		SET_FG(colors[BLUE].pixel);
-		XFillRectangle(dpy, p_draw, gc,
-			       x - 7, y - 2, 15, 5);
-		SET_FG(colors[RED].pixel);
+		XFillRectangle(dpy, p_draw, gc, x - 7, y - 2, 15, 5);
+		SET_FG(colors[WHITE].pixel);
 		XDrawLines(dpy, p_draw, gc,
 			   mine_points, 21, CoordModePrevious);
 		/* Arc_add(BLUE, x - 4, y - 4, 8, 8, 0, 64*360); */
@@ -636,26 +636,10 @@ static void Paint_shots(void)
 	    }
 	    y = view_height - 1 - y;
 	    for (j = 0; j < num_debris[i]; j++) {
-		int bits = 3;
-		/*
-		 * Vary the size of the debris to make a 'sparkeling'
-		 * effect.  Reuse the rand() as long as possible for
-		 * efficiency.  'bits' is the number of bits too use
-		 * for indexing the width and height arrays, it can
-		 * be 1, 2 or 3.  The lower 'bits' is, the smaller
-		 * the sparks will be.
-		 */
-		static int width[] = { 1, 0, 1, 1, 2, 2, 3, 2 };
-		static int height[] = { 0, 1, 1, 2, 1, 2, 2, 3 };
-		static int fuzz = 0;
-		if ((fuzz >> (2*bits)) == 0)
-		    fuzz = rand();
 		Rectangle_add(color,
 			      x + debris_ptr[i][j].x,
 			      y - debris_ptr[i][j].y,
-			      width[fuzz % (1<<bits)],
-			      height[(fuzz>>bits) % (1<<bits)]);
-		fuzz >>= bits;
+			      spark_size, spark_size);
 	    }
 	    RELEASE(debris_ptr[i], num_debris[i], max_debris[i]);
 	}
@@ -717,6 +701,7 @@ static void Paint_ships(void)
     other_t		*other;
     static int		pauseCharWidth = -1;
 
+    gcv.dash_offset = DASHES_LENGTH - (loops % DASHES_LENGTH);
     if (num_paused > 0) {
 	const int half_pause_size = 3*BLOCK_SZ/7;
 
@@ -735,10 +720,11 @@ static void Paint_ships(void)
 			       2*half_pause_size+1, 2*half_pause_size+1);
 		if (paused_ptr[i].count <= 0 || loops % 10 >= 5) {
 		    SET_FG(colors[WHITE].pixel);
-		    Rectangle_add(WHITE,
-				  X(x - (half_pause_size + 1)),
-				  Y(y + (half_pause_size + 1)),
-				  2*(half_pause_size+1), 2*(half_pause_size+1));
+		    XDrawRectangle(dpy, p_draw, gc,
+				   X(x - (half_pause_size + 1)),
+				   Y(y + (half_pause_size + 1)),
+				   2*(half_pause_size+1),
+				   2*(half_pause_size+1));
 		    XDrawString(dpy, p_draw, gc,
 				X(x - pauseCharWidth/2),
 				Y(y - gameFont->ascent/2),
@@ -892,6 +878,7 @@ static void Paint_ships(void)
 	gcv.line_style = LineSolid;
 	XChangeGC(dpy, gc, GCLineStyle, &gcv);
     }
+    gcv.dash_offset = 0;
 }
 
 
@@ -1197,7 +1184,8 @@ static void Paint_HUD(void)
 	fuelCount--;
     }
 
-    Rectangle_add(BLUE,
+    SET_FG(colors[BLUE].pixel);
+    XDrawRectangle(dpy, p_draw, gc,
 		  hud_pos_x + HUD_SIZE - HUD_OFFSET + FUEL_GAUGE_OFFSET - 1,
 		  hud_pos_y - HUD_SIZE + HUD_OFFSET + FUEL_GAUGE_OFFSET - 1,
 		  HUD_OFFSET - (2*FUEL_GAUGE_OFFSET) + 3,
@@ -1399,17 +1387,14 @@ static void Paint_vfuel(void)
     char		s[2];
 
     if (num_vfuel > 0) {
-	SET_FG(colors[RED].pixel);
 	for (i = 0; i < num_vfuel; i++) {
 	    x = vfuel_ptr[i].x;
 	    y = vfuel_ptr[i].y;
 	    fuel = vfuel_ptr[i].fuel;
 	    size = (BLOCK_SZ - 2*FUEL_BORDER) * fuel / MAX_STATION_FUEL;
-	    XFillRectangle(dpy, p_draw, gc,
-			   X(x + FUEL_BORDER),
-			   Y(y + FUEL_BORDER + size),
-			   BLOCK_SZ - 2*FUEL_BORDER + 1,
-			   size + 1);
+	    Rectangle_add(RED,
+			  X(x + FUEL_BORDER), Y(y + FUEL_BORDER + size),
+			  BLOCK_SZ - 2*FUEL_BORDER + 1, size + 1);
 	}
 	/* Draw F in fuel cells */
 	s[0] = 'F'; s[1] = '\0';
@@ -2259,14 +2244,14 @@ void Paint_frame(void)
      * Do we really need to draw all this if the player is damaged?
      */
     if (damaged <= 0) {
-	Rectangle_start();
 	Arc_start();
+
+	Rectangle_start();
 	Segment_start();
-
 	Paint_world();
-
 	Rectangle_end();
 	Segment_end();
+
 	Rectangle_start();
 	Segment_start();
 
@@ -2274,23 +2259,19 @@ void Paint_frame(void)
 	Paint_vcannon();
 	Paint_vbase();
 	Paint_shots();
-
-	gcv.dash_offset = DASHES_LENGTH - (loops % DASHES_LENGTH);
 	Paint_ships();
-	gcv.dash_offset = 0;
-
-	Paint_HUD();
 
 	Rectangle_end();
 	Segment_end();
+
 	Rectangle_start();
 	Segment_start();
-
 	Paint_meters();
-
+	Paint_HUD();
 	Rectangle_end();
-	Arc_end();
 	Segment_end();
+
+	Arc_end();
 
 	Paint_messages();
 	Paint_radar();

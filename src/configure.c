@@ -163,7 +163,7 @@ static void Create_config(void)
     config_x = 0;
     config_y = RadarHeight + ButtonHeight + 2;
     config_width = 256;
-    config_height = 768 - config_y;
+    config_height = top_height - config_y;
     config_text_space = 3;
     config_text_height = config_text_space
 			+ textFont->ascent + textFont->descent;
@@ -959,4 +959,36 @@ int Config(bool doit)
 	}
     }
     return (config_mapped == true);
+}
+
+void Config_destroy(void)
+{
+    int			i;
+
+    if (config_created == true) {
+	if (config_mapped == true) {
+	    Widget_unmap(config_widget_desc[config_page]);
+	    config_mapped = false;
+	}
+	for (i = 0; i < config_max; i++) {
+	    Widget_destroy(config_widget_desc[i]);
+	}
+	config_created = false;
+	free(config_widget_desc);
+	config_widget_desc = NULL;
+	config_max = 0;
+	config_page = 0;
+    }
+}
+
+void Config_resize(void)
+{
+    bool		mapped = config_created;
+
+    if (config_created == true) {
+	Config_destroy();
+	if (mapped == true) {
+	    Config(mapped);
+	}
+    }
 }

@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.32 1993/08/30 19:45:55 bjoerns Exp $
+/* $Id: xinit.c,v 3.33 1993/08/30 23:29:31 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -37,7 +37,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.32 1993/08/30 19:45:55 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.33 1993/08/30 23:29:31 bjoerns Exp $";
 #endif
 
 #define MAX_VISUAL_CLASS	6
@@ -1589,6 +1589,7 @@ void Resize(Window w, int width, int height)
 			  TALK_WINDOW_X, TALK_WINDOW_Y,
 			  TALK_WINDOW_WIDTH, TALK_WINDOW_HEIGHT);
     }
+    Config_resize();
 }
 
 
