@@ -71,6 +71,8 @@ CLEAN :
 	-@erase "$(INTDIR)\id.sbr"
 	-@erase "$(INTDIR)\item.obj"
 	-@erase "$(INTDIR)\item.sbr"
+	-@erase "$(INTDIR)\laser.obj"
+	-@erase "$(INTDIR)\laser.sbr"
 	-@erase "$(INTDIR)\list.obj"
 	-@erase "$(INTDIR)\list.sbr"
 	-@erase "$(INTDIR)\map.obj"
@@ -107,6 +109,8 @@ CLEAN :
 	-@erase "$(INTDIR)\saudio.sbr"
 	-@erase "$(INTDIR)\sched.obj"
 	-@erase "$(INTDIR)\sched.sbr"
+	-@erase "$(INTDIR)\score.obj"
+	-@erase "$(INTDIR)\score.sbr"
 	-@erase "$(INTDIR)\server.obj"
 	-@erase "$(INTDIR)\server.sbr"
 	-@erase "$(INTDIR)\ship.obj"
@@ -201,7 +205,9 @@ BSC32_SBRS= \
 	"$(INTDIR)\strdup.sbr" \
 	"$(INTDIR)\strlcpy.sbr" \
 	"$(INTDIR)\winNet.sbr" \
-	"$(INTDIR)\wsockerrs.sbr"
+	"$(INTDIR)\wsockerrs.sbr" \
+	"$(INTDIR)\score.sbr" \
+	"$(INTDIR)\laser.sbr"
 
 "$(OUTDIR)\xpilots.bsc" : "$(OUTDIR)" $(BSC32_SBRS)
     $(BSC32) @<<
@@ -260,7 +266,9 @@ LINK32_OBJS= \
 	"$(INTDIR)\strlcpy.obj" \
 	"$(INTDIR)\winNet.obj" \
 	"$(INTDIR)\wsockerrs.obj" \
-	"$(INTDIR)\xpilots.res"
+	"$(INTDIR)\xpilots.res" \
+	"$(INTDIR)\score.obj" \
+	"$(INTDIR)\laser.obj"
 
 "$(OUTDIR)\XPilotServer.exe" : "$(OUTDIR)" $(DEF_FILE) $(LINK32_OBJS)
     $(LINK32) @<<
@@ -309,6 +317,8 @@ CLEAN :
 	-@erase "$(INTDIR)\id.sbr"
 	-@erase "$(INTDIR)\item.obj"
 	-@erase "$(INTDIR)\item.sbr"
+	-@erase "$(INTDIR)\laser.obj"
+	-@erase "$(INTDIR)\laser.sbr"
 	-@erase "$(INTDIR)\list.obj"
 	-@erase "$(INTDIR)\list.sbr"
 	-@erase "$(INTDIR)\map.obj"
@@ -345,6 +355,8 @@ CLEAN :
 	-@erase "$(INTDIR)\saudio.sbr"
 	-@erase "$(INTDIR)\sched.obj"
 	-@erase "$(INTDIR)\sched.sbr"
+	-@erase "$(INTDIR)\score.obj"
+	-@erase "$(INTDIR)\score.sbr"
 	-@erase "$(INTDIR)\server.obj"
 	-@erase "$(INTDIR)\server.sbr"
 	-@erase "$(INTDIR)\ship.obj"
@@ -442,7 +454,9 @@ BSC32_SBRS= \
 	"$(INTDIR)\strdup.sbr" \
 	"$(INTDIR)\strlcpy.sbr" \
 	"$(INTDIR)\winNet.sbr" \
-	"$(INTDIR)\wsockerrs.sbr"
+	"$(INTDIR)\wsockerrs.sbr" \
+	"$(INTDIR)\score.sbr" \
+	"$(INTDIR)\laser.sbr"
 
 "$(OUTDIR)\xpilots.bsc" : "$(OUTDIR)" $(BSC32_SBRS)
     $(BSC32) @<<
@@ -501,7 +515,9 @@ LINK32_OBJS= \
 	"$(INTDIR)\strlcpy.obj" \
 	"$(INTDIR)\winNet.obj" \
 	"$(INTDIR)\wsockerrs.obj" \
-	"$(INTDIR)\xpilots.res"
+	"$(INTDIR)\xpilots.res" \
+	"$(INTDIR)\score.obj" \
+	"$(INTDIR)\laser.obj"
 
 "$(OUTDIR)\XPilotServer.exe" : "$(OUTDIR)" $(DEF_FILE) $(LINK32_OBJS)
     $(LINK32) @<<
@@ -611,6 +627,12 @@ SOURCE=..\item.c
 	$(CPP) $(CPP_PROJ) $(SOURCE)
 
 
+SOURCE=..\laser.c
+
+"$(INTDIR)\laser.obj"	"$(INTDIR)\laser.sbr" : $(SOURCE) "$(INTDIR)"
+	$(CPP) $(CPP_PROJ) $(SOURCE)
+
+
 SOURCE=..\map.c
 
 "$(INTDIR)\map.obj"	"$(INTDIR)\map.sbr" : $(SOURCE) "$(INTDIR)"
@@ -680,6 +702,12 @@ SOURCE=..\saudio.c
 SOURCE=..\sched.c
 
 "$(INTDIR)\sched.obj"	"$(INTDIR)\sched.sbr" : $(SOURCE) "$(INTDIR)"
+	$(CPP) $(CPP_PROJ) $(SOURCE)
+
+
+SOURCE=..\score.c
+
+"$(INTDIR)\score.obj"	"$(INTDIR)\score.sbr" : $(SOURCE) "$(INTDIR)"
 	$(CPP) $(CPP_PROJ) $(SOURCE)
 
 
