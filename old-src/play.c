@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.13 1993/03/25 00:44:35 bjoerns Exp $
+/* $Id: play.c,v 1.14 1993/03/25 20:58:54 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.13 1993/03/25 00:44:35 bjoerns Exp $";
+    "@(#)$Id: play.c,v 1.14 1993/03/25 20:58:54 bjoerns Exp $";
 #endif
 
 
@@ -32,8 +32,8 @@ void Thrust(int ind)
     object *spark;
     int dir, num_sparks, the_color, alt_thrust;
     double the_mass;
-    const int spread = (RES*0.3);
-    const int spreadoffset = (spread/2);
+    const int spread = RES*0.3;
+    const int spreadoffset = spread/2;
     double x, y;
 
 
@@ -75,6 +75,7 @@ void Thrust(int ind)
         }
     }
 }
+
 
 #ifdef TURN_FUEL
 void Turn_thrust(int ind,int num_sparks)
@@ -313,6 +314,8 @@ void Place_item(int type, player *pl)
 	item->type = OBJ_SMART_SHOT_PACK;
 	break;
     }
+
+    World.items[type].num++;
 }
 
 

@@ -1,4 +1,4 @@
-/* $Id: update.c,v 1.9 1993/03/24 03:24:18 bjoerns Exp $
+/* $Id: update.c,v 1.10 1993/03/25 20:58:57 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 1.9 1993/03/24 03:24:18 bjoerns Exp $";
+    "@(#)$Id: update.c,v 1.10 1993/03/25 20:58:57 bjoerns Exp $";
 #endif
 
 
@@ -100,7 +100,6 @@ void Update_objects(void)
 	    && World.items[i].chance > 0
 	    && rand()%World.items[i].chance == 0) {
 
-	    World.items[i].num++;
 	    Place_item(i, 0);
 	}
 
