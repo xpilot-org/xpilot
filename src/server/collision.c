@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.55 2002/03/17 13:25:13 kimiko Exp $
+/* $Id: collision.c,v 5.56 2002/03/17 21:18:27 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -809,7 +809,7 @@ static void Player_collides_with_ball(int ind, object *obj, int radius)
 	    strcat(msg, "  How strange!");
 	    sc = Rate(0, pl->score)
 		   * ballKillScoreMult
-		   * suicideScoreMult;
+		   * selfKillScoreMult;
 	    SCORE(ind, -sc,
 		  OBJ_X_IN_BLOCKS(pl),
 		  OBJ_Y_IN_BLOCKS(pl),
@@ -1111,7 +1111,7 @@ static void Player_collides_with_debris(int ind, object *obj)
 	if (killer == -1 || killer == ind) {
 	    sc = Rate(0, pl->score)
 		   * explosionKillScoreMult
-		   * suicideScoreMult;
+		   * selfKillScoreMult;
 	    SCORE(ind, -sc,
 		  OBJ_X_IN_BLOCKS(pl),
 		  OBJ_Y_IN_BLOCKS(pl),
@@ -1308,7 +1308,7 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
 		    sound_play_sensors(pl->pos.x, pl->pos.y,
 				       PLAYER_SHOT_THEMSELF_SOUND);
 		    strcat(msg, "  How strange!");
-		    sc = Rate(0, pl->score) * suicideScoreMult;
+		    sc = Rate(0, pl->score) * selfKillScoreMult;
 		} else {
 		    Players[killer]->kills++;
 		    sc = Rate(Players[killer]->score, pl->score);

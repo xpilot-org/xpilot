@@ -1,4 +1,4 @@
-/* $Id: laser.c,v 5.11 2002/03/17 13:25:13 kimiko Exp $
+/* $Id: laser.c,v 5.12 2002/03/17 21:18:27 kimiko Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -265,7 +265,7 @@ static void Laser_pulse_hits_player(
 		if (vicpl->id == pl->id) {
 		    sc = Rate(0, pl->score)
 			   * laserKillScoreMult
-			   * suicideScoreMult;
+			   * selfKillScoreMult;
 		    SCORE(victim->ind, -sc,
 			  OBJ_X_IN_BLOCKS(vicpl),
 			  OBJ_Y_IN_BLOCKS(vicpl),

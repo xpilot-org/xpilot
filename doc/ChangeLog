@@ -7,14 +7,14 @@ This is a summary of changes of release 4.5.1 compared to release 4.5.0.
 
 Zemyla submitted code to remove all items at the end-of-round reset.
 
-Kimiko Koopman submitted a patch which adds two new options, suicideScoreMult
+Kimiko Koopman submitted a patch which adds two new options, selfKillScoreMult
 and unownedKillScoreMult (the latter is based on an idea from Paul Drees):
     - scores for killing yourself or being killed by an unowned object
       (like an asteroid) are now rated the same way other kills are, which
       means that players with higher scores get penalized more than players
       with lower scores.
-    - suicideScoreMult, default 0.5, rates the score for killing oneself,
-      including self-destructing
+    - selfKillScoreMult, default 0.5, rates the score for killing oneself,
+      including self-destructing.
     - unownedKillScoreMult, default 0.5, rates the score for being killed
       by asteroids and unowned shots, balls, etc.
     - with these defaults, the base penalty for such kills is 5 points, just
@@ -1707,6 +1707,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.65 2002/03/17 14:53:19 kimiko Exp $
+==== $Id: ChangeLog,v 5.66 2002/03/17 21:19:40 kimiko Exp $
 ===============================================================================
 
