@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.20 2001/05/28 19:22:09 bertg Exp $
+/* $Id: cmdline.c,v 5.21 2001/05/28 19:23:18 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2925,7 +2925,7 @@ static option_desc options[] = {
     {
 	"maxVisibleObject",
 	"maxVisibleObjects",
-	"700",
+	"1000",
 	&maxVisibleObject,
 	valInt,
 	tuner_dummy,
