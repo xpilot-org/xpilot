@@ -147,6 +147,8 @@ CLEAN :
 	-@erase "$(INTDIR)\xpilots.sbr"
 	-@erase "$(INTDIR)\xpilotsDlg.obj"
 	-@erase "$(INTDIR)\xpilotsDlg.sbr"
+	-@erase "$(INTDIR)\xpmemory.obj"
+	-@erase "$(INTDIR)\xpmemory.sbr"
 	-@erase "$(OUTDIR)\xpilots.bsc"
 	-@erase "$(OUTDIR)\XPilotServer.exe"
 
@@ -245,6 +247,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\socklib.sbr" \
 	"$(INTDIR)\strdup.sbr" \
 	"$(INTDIR)\strlcpy.sbr" \
+	"$(INTDIR)\xpmemory.sbr" \
 	"$(INTDIR)\winNet.sbr" \
 	"$(INTDIR)\wsockerrs.sbr"
 
@@ -308,6 +311,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\socklib.obj" \
 	"$(INTDIR)\strdup.obj" \
 	"$(INTDIR)\strlcpy.obj" \
+	"$(INTDIR)\xpmemory.obj" \
 	"$(INTDIR)\winNet.obj" \
 	"$(INTDIR)\wsockerrs.obj" \
 	"$(INTDIR)\xpilots.res"
@@ -440,6 +444,8 @@ CLEAN :
 	-@erase "$(INTDIR)\xpilots.sbr"
 	-@erase "$(INTDIR)\xpilotsDlg.obj"
 	-@erase "$(INTDIR)\xpilotsDlg.sbr"
+	-@erase "$(INTDIR)\xpmemory.obj"
+	-@erase "$(INTDIR)\xpmemory.sbr"
 	-@erase "$(OUTDIR)\xpilots.bsc"
 	-@erase "$(OUTDIR)\XPilotServer.exe"
 	-@erase "$(OUTDIR)\XPilotServer.ilk"
@@ -540,6 +546,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\socklib.sbr" \
 	"$(INTDIR)\strdup.sbr" \
 	"$(INTDIR)\strlcpy.sbr" \
+	"$(INTDIR)\xpmemory.sbr" \
 	"$(INTDIR)\winNet.sbr" \
 	"$(INTDIR)\wsockerrs.sbr"
 
@@ -603,6 +610,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\socklib.obj" \
 	"$(INTDIR)\strdup.obj" \
 	"$(INTDIR)\strlcpy.obj" \
+	"$(INTDIR)\xpmemory.obj" \
 	"$(INTDIR)\winNet.obj" \
 	"$(INTDIR)\wsockerrs.obj" \
 	"$(INTDIR)\xpilots.res"
@@ -933,6 +941,12 @@ SOURCE=..\..\common\strdup.c
 SOURCE=..\..\common\strlcpy.c
 
 "$(INTDIR)\strlcpy.obj"	"$(INTDIR)\strlcpy.sbr" : $(SOURCE) "$(INTDIR)"
+	$(CPP) $(CPP_PROJ) $(SOURCE)
+
+
+SOURCE=..\..\common\xpmemory.c
+
+"$(INTDIR)\xpmemory.obj"	"$(INTDIR)\xpmemory.sbr" : $(SOURCE) "$(INTDIR)"
 	$(CPP) $(CPP_PROJ) $(SOURCE)
 
 

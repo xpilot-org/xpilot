@@ -162,6 +162,8 @@ CLEAN :
 	-@erase "$(INTDIR)\XPilotNT.sbr"
 	-@erase "$(INTDIR)\xpilotView.obj"
 	-@erase "$(INTDIR)\xpilotView.sbr"
+	-@erase "$(INTDIR)\xpmemory.obj"
+	-@erase "$(INTDIR)\xpmemory.sbr"
 	-@erase "$(OUTDIR)\xpilot.bsc"
 	-@erase "$(OUTDIR)\xpilot.exe"
 	-@erase "$(OUTDIR)\xpilot.map"
@@ -265,6 +267,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\socklib.sbr" \
 	"$(INTDIR)\strdup.sbr" \
 	"$(INTDIR)\strlcpy.sbr" \
+	"$(INTDIR)\xpmemory.sbr" \
 	"$(INTDIR)\winNet.sbr" \
 	"$(INTDIR)\winX.sbr" \
 	"$(INTDIR)\winX11.sbr" \
@@ -335,6 +338,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\socklib.obj" \
 	"$(INTDIR)\strdup.obj" \
 	"$(INTDIR)\strlcpy.obj" \
+	"$(INTDIR)\xpmemory.obj" \
 	"$(INTDIR)\winNet.obj" \
 	"$(INTDIR)\winX.obj" \
 	"$(INTDIR)\winX11.obj" \
@@ -484,6 +488,8 @@ CLEAN :
 	-@erase "$(INTDIR)\XPilotNT.sbr"
 	-@erase "$(INTDIR)\xpilotView.obj"
 	-@erase "$(INTDIR)\xpilotView.sbr"
+	-@erase "$(INTDIR)\xpmemory.obj"
+	-@erase "$(INTDIR)\xpmemory.sbr"
 	-@erase "$(OUTDIR)\xpilot.bsc"
 	-@erase "$(OUTDIR)\xpilot.exe"
 	-@erase "$(OUTDIR)\xpilot.ilk"
@@ -588,6 +594,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\socklib.sbr" \
 	"$(INTDIR)\strdup.sbr" \
 	"$(INTDIR)\strlcpy.sbr" \
+	"$(INTDIR)\xpmemory.sbr" \
 	"$(INTDIR)\winNet.sbr" \
 	"$(INTDIR)\winX.sbr" \
 	"$(INTDIR)\winX11.sbr" \
@@ -658,6 +665,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\socklib.obj" \
 	"$(INTDIR)\strdup.obj" \
 	"$(INTDIR)\strlcpy.obj" \
+	"$(INTDIR)\xpmemory.obj" \
 	"$(INTDIR)\winNet.obj" \
 	"$(INTDIR)\winX.obj" \
 	"$(INTDIR)\winX11.obj" \
@@ -806,6 +814,8 @@ CLEAN :
 	-@erase "$(INTDIR)\XPilotNT.sbr"
 	-@erase "$(INTDIR)\xpilotView.obj"
 	-@erase "$(INTDIR)\xpilotView.sbr"
+	-@erase "$(INTDIR)\xpmemory.obj"
+	-@erase "$(INTDIR)\xpmemory.sbr"
 	-@erase "$(OUTDIR)\xpilot.bsc"
 	-@erase "$(OUTDIR)\XPilot.map"
 	-@erase ".\Release\xpilot.exe"
@@ -909,6 +919,7 @@ BSC32_SBRS= \
 	"$(INTDIR)\socklib.sbr" \
 	"$(INTDIR)\strdup.sbr" \
 	"$(INTDIR)\strlcpy.sbr" \
+	"$(INTDIR)\xpmemory.sbr" \
 	"$(INTDIR)\winNet.sbr" \
 	"$(INTDIR)\winX.sbr" \
 	"$(INTDIR)\winX11.sbr" \
@@ -979,6 +990,7 @@ LINK32_OBJS= \
 	"$(INTDIR)\socklib.obj" \
 	"$(INTDIR)\strdup.obj" \
 	"$(INTDIR)\strlcpy.obj" \
+	"$(INTDIR)\xpmemory.obj" \
 	"$(INTDIR)\winNet.obj" \
 	"$(INTDIR)\winX.obj" \
 	"$(INTDIR)\winX11.obj" \
@@ -1330,6 +1342,12 @@ SOURCE=..\..\common\strdup.c
 SOURCE=..\..\common\strlcpy.c
 
 "$(INTDIR)\strlcpy.obj"	"$(INTDIR)\strlcpy.sbr" : $(SOURCE) "$(INTDIR)"
+	$(CPP) $(CPP_PROJ) $(SOURCE)
+
+
+SOURCE=..\..\common\xpmemory.c
+
+"$(INTDIR)\xpmemory.obj"	"$(INTDIR)\xpmemory.sbr" : $(SOURCE) "$(INTDIR)"
 	$(CPP) $(CPP_PROJ) $(SOURCE)
 
 
