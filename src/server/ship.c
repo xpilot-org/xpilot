@@ -1,4 +1,4 @@
-/* $Id: ship.c,v 5.15 2001/11/29 14:48:12 bertg Exp $
+/* $Id: ship.c,v 5.16 2001/11/30 20:05:57 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -450,7 +450,7 @@ void Tank_handle_detach(player *pl)
     dummy->home_base	= pl->home_base;
     dummy->team		= pl->team;
     dummy->pseudo_team	= pl->pseudo_team;
-    dummy->alliance	= pl->alliance;
+    dummy->alliance	= ALLIANCE_NOT_SET;
     dummy->invite	= NO_ID;
     dummy->mychar       = 'T';
     dummy->score	= pl->score - tankScoreDecrement;
@@ -498,6 +498,11 @@ void Tank_handle_detach(player *pl)
     NumPlayers++;
     NumPseudoPlayers++;
     updateScores = true;
+
+    /* Possibly join alliance. */
+    if (pl->alliance != ALLIANCE_NOT_SET) {
+	Player_join_alliance(GetInd[dummy->id], GetInd[pl->id]);
+    }
 
     sound_play_sensors(pl->pos.x, pl->pos.y, TANK_DETACH_SOUND);
 

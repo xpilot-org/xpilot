@@ -1,4 +1,4 @@
-/* $Id: alliance.c,v 1.7 2001/11/30 18:52:59 bertg Exp $
+/* $Id: alliance.c,v 1.8 2001/11/30 20:05:53 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -59,7 +59,6 @@ static void Alliance_add_player(alliance_t *alliance, player *pl);
 static int Alliance_remove_player(alliance_t *alliance, player *pl);
 static void Set_alliance_message(alliance_t *alliance, const char *msg);
 static int Create_alliance(int ind1, int ind2);
-static void Player_join_alliance(int ind, int ally_ind);
 static void Dissolve_alliance(int id);
 static void Merge_alliances(int id1, int id2);
 
@@ -71,6 +70,10 @@ int Invite_player(int ind, int ally_ind)
 
     if (ind == ally_ind) {
 	/* we can never form an alliance with ourselves */
+	return 0;
+    }
+    if (IS_TANK_IND(ally_ind)) {
+	/* tanks can't handle invitations */
 	return 0;
     }
     if (ALLIANCE(ind, ally_ind)) {
@@ -329,23 +332,30 @@ static int Create_alliance(int ind1, int ind2)
 }
 
 /* adds a player to an existing alliance */
-static void Player_join_alliance(int ind, int ally_ind)
+void Player_join_alliance(int ind, int ally_ind)
 {
     player	*pl = Players[ind],
 		*ally = Players[ally_ind];
     alliance_t	*alliance = Find_alliance(ally->alliance);
     char	msg[MSG_LEN];
 
-    /* announce first to avoid sending the player two messages */
-    if (announceAlliances) {
-	sprintf(msg, " < %s has joined alliance %d >", pl->name, alliance->id);
-	Set_message(msg);
-    } else {
-	sprintf(msg, " < %s has joined your alliance >", pl->name);
-	Set_alliance_message(alliance, msg);
-	sprintf(msg, " < You have joined %s's alliance >", ally->name);
-	Set_player_message(pl, msg);
+    if (!IS_TANK_IND(ind)) {
+	/* announce first to avoid sending the player two messages */
+	if (announceAlliances) {
+	    sprintf(msg, " < %s has joined alliance %d >",
+		    pl->name, alliance->id);
+	    Set_message(msg);
+	}
+	else {
+	    sprintf(msg, " < %s has joined your alliance >", pl->name);
+	    Set_alliance_message(alliance, msg);
+	    if (IS_HUMAN_PTR(pl)) {
+		sprintf(msg, " < You have joined %s's alliance >", ally->name);
+		Set_player_message(pl, msg);
+	    }
+	}
     }
+
     Alliance_add_player(alliance, pl);
 }
 
@@ -379,14 +389,17 @@ int Leave_alliance(int ind)
     alliance = Find_alliance(pl->alliance);
     Alliance_remove_player(alliance, pl);
     /* announcement */
-    if (announceAlliances) {
-	sprintf(msg, " < %s has left alliance %d >", pl->name, alliance->id);
-	Set_message(msg);
-    } else {
-	sprintf(msg, " < %s has left your alliance >", pl->name);
-	Set_alliance_message(alliance, msg);
-	if (IS_HUMAN_PTR(pl)) {
-	    Set_player_message(pl, " < You have left the alliance >");
+    if (!IS_TANK_IND(ind)) {
+	if (announceAlliances) {
+	    sprintf(msg, " < %s has left alliance %d >", pl->name,
+		    alliance->id);
+	    Set_message(msg);
+	} else {
+	    sprintf(msg, " < %s has left your alliance >", pl->name);
+	    Set_alliance_message(alliance, msg);
+	    if (IS_HUMAN_PTR(pl)) {
+		Set_player_message(pl, " < You have left the alliance >");
+	    }
 	}
     }
     if (alliance->NumMembers <= 1) {
