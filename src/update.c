@@ -1,4 +1,4 @@
-/* $Id: update.c,v 3.0 1993/05/21 18:36:54 bjoerns Exp $
+/* $Id: update.c,v 3.1 1993/05/21 19:54:25 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 3.0 1993/05/21 18:36:54 bjoerns Exp $";
+    "@(#)$Id: update.c,v 3.1 1993/05/21 19:54:25 kenrsc Exp $";
 #endif
 
 
@@ -148,9 +148,17 @@ void Update_objects(void)
     /*
      * Update targets
      */
-    for (i = 0; i < World.NumTargets; i++)
-	if (World.targets[i].dead_time > 0)
+    for (i = 0; i < World.NumTargets; i++) {
+	if (World.targets[i].dead_time > 0) {
 	    World.targets[i].dead_time--;
+	}
+	else if (World.targets[i].damage < TARGET_DAMAGE) {
+	    World.targets[i].damage += TARGET_REPAIR_PER_FRAME;
+	    if (World.targets[i].damage > TARGET_DAMAGE) {
+		World.targets[i].damage = TARGET_DAMAGE;
+	    }
+	}
+    }
 
     /* * * * * *
      *

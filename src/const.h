@@ -1,4 +1,4 @@
-/* $Id: const.h,v 3.0 1993/05/21 18:35:01 bjoerns Exp $
+/* $Id: const.h,v 3.1 1993/05/21 19:54:22 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -135,8 +135,9 @@
 #define DEFAULT_PLAYER_FUEL	(1000<<FUEL_SCALE_BITS)
 #define FUEL_NOTIFY             (16*FPS)
 
-#define TARGET_DEAD_TIME       1000
-#define TARGET_DAMAGE          (200*FUEL_SCALE_FACT)
+#define TARGET_DEAD_TIME	1000
+#define TARGET_DAMAGE		(200*FUEL_SCALE_FACT)
+#define TARGET_REPAIR_PER_FRAME	(TARGET_DAMAGE / (FPS * 60 * 20))
 
 #define LG2_MAX_AFTER_BURNER    4
 #define ALT_SPARK_MASS_FACT     4.2

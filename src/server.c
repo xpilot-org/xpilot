@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.0 1993/05/21 18:36:34 bjoerns Exp $Id: server.c,v 3.0 1993/05/21 18:36:34 bjoerns Exp $
+/* $Id: server.c,v 3.1 1993/05/21 19:54:24 kenrsc Exp $Id: server.c,v 3.1 1993/05/21 19:54:24 kenrsc Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -35,7 +35,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.0 1993/05/21 18:36:34 bjoerns Exp $";
+    "@(#)$Id: server.c,v 3.1 1993/05/21 19:54:24 kenrsc Exp $";
 #endif
 
 
@@ -136,6 +136,7 @@ int main(int argc, char *argv[])
 	error("Could not create Dgram socket");
 	End_game();
     }
+    SetSocketNonBlocking(Socket, 1);
 
     SetTimeout(0, 0);
 
@@ -215,6 +216,8 @@ void Main_Loop()
 #endif
 
     setjmp(SavedEnv);
+
+    SetTimeout(0, 0);
 
     while (NoQuit
 	   || NumPlayers - NumPseudoPlayers > NumRobots
@@ -377,9 +380,12 @@ bool Check_new_players(void)
     /*
      * Someone connected to us, now try and deschiffer the message :)
      */
+    errno = 0;
     if ((bytes = DgramReceiveAny(Socket, (char *)&in, sizeof(pack_t))) <= 0) {
-	error("SocketRead (pack from %s)", DgramLastaddr());
-	GetSocketError(Socket);
+	if (errno != EWOULDBLOCK && errno != EINTR) {
+	    error("SocketRead (pack from %s)", DgramLastaddr());
+	    GetSocketError(Socket);
+	}
 	return (new_players);
     }
 
