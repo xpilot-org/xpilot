@@ -1,4 +1,4 @@
-/* $Id: welcome.c,v 5.0 2001/04/07 20:00:58 dik Exp $
+/* $Id: welcome.c,v 5.1 2001/04/24 13:41:39 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -69,7 +69,7 @@ char welcome_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: welcome.c,v 5.0 2001/04/07 20:00:58 dik Exp $";
+    "@(#)$Id: welcome.c,v 5.1 2001/04/24 13:41:39 bertg Exp $";
 #endif
 
 
@@ -95,6 +95,8 @@ static char sourceid[] =
  * which is listed by the meta servers.
  */
 #define SI_DATA(it)		((server_info_t *)LI_DATA(it))
+
+#ifndef _WINDOWS
 
 /*
  * All the fields for a server in one line of meta output.
@@ -2158,3 +2160,11 @@ int Welcome_screen(Connect_param_t *conpar)
     return result;
 }
 
+#else
+
+int Welcome_screen(Connect_param_t *conpar)
+{
+    return 0;
+}
+
+#endif
