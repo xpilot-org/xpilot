@@ -1,4 +1,4 @@
-# $Id: Makefile.std,v 5.14 2001/05/26 22:29:56 bertg Exp $
+# $Id: Makefile.std,v 5.15 2001/05/26 22:32:31 bertg Exp $
 #
 # XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
 #
@@ -737,9 +737,9 @@ cell.o: cell.c ../common/version.h ../common/config.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
  click.h map.h ../common/rules.h proto.h ../common/error.h
 cmdline.o: cmdline.c ../common/version.h ../common/config.h \
- ../common/const.h ../common/types.h global.h object.h \
+ ../common/const.h ../common/types.h defaults.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
- click.h map.h ../common/rules.h proto.h defaults.h ../common/error.h \
+ click.h map.h ../common/rules.h proto.h ../common/error.h \
  ../common/portability.h ../common/checknames.h \
  ../common/commonproto.h
 collision.o: collision.c ../common/version.h ../common/config.h \
@@ -763,6 +763,11 @@ event.o: event.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
  click.h map.h ../common/rules.h proto.h score.h saudio.h netserver.h
+fileparser.o: fileparser.c ../common/version.h ../common/config.h \
+ ../common/const.h ../common/types.h defaults.h global.h object.h \
+ ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
+ click.h map.h ../common/rules.h proto.h ../common/error.h \
+ ../common/commonproto.h
 frame.o: frame.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
@@ -808,6 +813,12 @@ option.o: option.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h global.h object.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
  click.h map.h ../common/rules.h proto.h defaults.h ../common/error.h \
+ ../common/commonproto.h
+parser.o: parser.c ../common/version.h ../common/config.h \
+ ../common/const.h ../common/types.h defaults.h global.h object.h \
+ ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
+ click.h map.h ../common/rules.h proto.h ../common/error.h \
+ ../common/portability.h ../common/checknames.h \
  ../common/commonproto.h
 play.o: play.c ../common/version.h ../common/config.h \
  ../common/const.h ../common/types.h global.h object.h \
@@ -873,9 +884,7 @@ walls.o: walls.c ../common/version.h ../common/config.h \
  ../common/keys.h ../common/bit.h ../common/draw.h ../common/item.h \
  click.h map.h ../common/rules.h proto.h score.h saudio.h netserver.h \
  ../common/pack.h ../common/error.h walls.h objpos.h
-wildmap.o: wildmap.c ../common/portability.h ../common/const.h \
- ../common/types.h ../common/error.h map.h ../common/rules.h \
- ../common/item.h
+wildmap.o: wildmap.c ../common/portability.h
 xp-replay.o: xp-replay.c ../client/recordfmt.h ../common/item.h \
  buttons.h xp-replay.h ../client/items/itemRocketPack.xbm \
  ../client/items/itemCloakingDevice.xbm \
