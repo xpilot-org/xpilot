@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: player.c,v 5.1 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -45,12 +45,13 @@
 #include "saudio.h"
 #include "error.h"
 #include "objpos.h"
+#include "draw.h"
 
 char player_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: player.c,v 5.0 2001/04/07 20:01:00 dik Exp $";
+    "@(#)$Id: player.c,v 5.1 2001/05/07 16:35:23 bertg Exp $";
 #endif
 
 extern int Rate(int winner, int loser);
@@ -355,9 +356,7 @@ int Init_player(int ind, wireobj *ship)
     pl->acc.x	= pl->acc.y	= 0.0;
     pl->float_dir = pl->dir	= DIR_UP;
     pl->turnvel		= 0.0;
-#ifdef	TURN_FUEL
     pl->oldturnvel	= 0.0;
-#endif
     pl->turnacc		= 0.0;
     pl->mass		= ShipMass;
     pl->emptymass	= ShipMass;
@@ -375,7 +374,15 @@ int Init_player(int ind, wireobj *ship)
 	pl->ship = ship;
     }
     else {
+/*
 	pl->ship = Default_ship();
+*/
+	wireobj *tryship = Parse_shape_str(defaultShipShape);
+
+	if (tryship)
+	    pl->ship = tryship;
+	else
+	    pl->ship = Default_ship();
     }
 
     pl->power			= 45.0;
@@ -667,13 +674,15 @@ void Reset_all_players(void)
 	for (i = 0; i < World.NumTreasures; i++) {
 	    World.treasures[i].destroyed = 0;
 	    World.treasures[i].have = false;
-	    Make_treasure_ball(i);
+	    if (!World.treasures[i].empty) {
+		Make_treasure_ball(i);
+	    }
 	}
 
 	/* Reset the teams */
 	for (i = 0; i < MAX_TEAMS; i++) {
 	    World.teams[i].TreasuresDestroyed = 0;
-	    World.teams[i].TreasuresLeft = World.teams[i].NumTreasures;
+	    World.teams[i].TreasuresLeft = World.teams[i].NumTreasures - World.teams[i].NumEmptyTreasures;
 	}
 
 	if (endOfRoundReset) {
@@ -1576,6 +1585,7 @@ void Compute_game_status(void)
 
 	    for (treasures_destroyed = i = 0; i < MAX_TEAMS; i++)
 		treasures_destroyed += (World.teams[i].NumTreasures
+					- World.teams[i].NumEmptyTreasures
 					- World.teams[i].TreasuresLeft);
 	    if (treasures_destroyed)
 		Team_game_over(winning_team, " by staying in the game");
@@ -1722,7 +1732,11 @@ void Delete_player(int ind)
 	if (IS_TANK_IND(i)
 	    && Players[i]->lock.pl_id == id) {
 	    /* remove tanks which were released by this player. */
-	    Delete_player(i);
+	    if (keepShots) {
+		Players[i]->lock.pl_id = -1;
+	    } else {
+		Delete_player(i);
+	    }
 	    continue;
 	}
 	if (BIT(Players[i]->lock.tagged, LOCK_PLAYER|LOCK_VISIBLE)

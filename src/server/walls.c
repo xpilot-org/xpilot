@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: walls.c,v 5.1 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -75,6 +75,11 @@ static char msg[MSG_LEN];
  * to the nearest wall.  Measured in blocks times 2.
  */
 static unsigned char **walldist;
+
+/*
+ * Coriolis x and y velocity shifts.  Calculated once per coriolis setting.
+ */
+static DFLOAT corc, cors;
 
 /*
  * Allocate memory for the two dimensional "walldist" array.
@@ -170,6 +175,7 @@ static void Walldist_init(void)
     int			mindist;
     int			maxdist = 2 * MIN(World.x, World.y);
     int			newdist;
+    void		Tune_coriolis();
 
     typedef struct Qelmt { short x, y; } Qelmt_t;
     Qelmt_t		*q;
@@ -325,6 +331,8 @@ void Move_init(void)
 	mp.obj_cannon_mask |= OBJ_ITEM;
     mp.obj_target_mask = mp.obj_cannon_mask | OBJ_BALL | OBJ_SPARK;
     mp.obj_treasure_mask = mp.obj_bounce_mask | OBJ_BALL | OBJ_PULSE;
+
+    Tune_coriolis();
 }
 
 static void Bounce_edge(move_state_t *ms, move_bounce_t bounce)
@@ -1005,7 +1013,12 @@ static void Move_segment(move_state_t *ms)
 		    sprintf(msg," < The ball was loose for %ld frames >",
 			    LONG_MAX - mi->obj->life);
 		    Set_message(msg);
-		    if (Punish_team(GetInd[mi->obj->owner],
+		    if (captureTheFlag
+			&& !World.treasures[ms->treasure].have
+			&& !World.treasures[ms->treasure].empty) {
+			strcpy(msg, "Your treasure must be safe before you can cash an opponent's!");
+			Set_player_message(Players[GetInd[mi->obj->owner]], msg);
+		    } else if (Punish_team(GetInd[mi->obj->owner],
 				    mi->obj->treasure, ms->treasure))
 			CLR_BIT(mi->obj->status, RECREATE);
 		}
@@ -1534,7 +1547,7 @@ static void Cannon_dies(move_state_t *ms)
     int			killer = -1;
     player		*pl = NULL;
 
-    cannon->dead_time = CANNON_DEAD_TIME;
+    cannon->dead_time = cannonDeadTime;
     cannon->conn_mask = 0;
     World.block[cannon->blk_pos.x][cannon->blk_pos.y] = SPACE;
     Cannon_throw_items(ms->cannon);
@@ -1673,7 +1686,7 @@ static void Object_hits_target(move_state_t *ms, long player_cost)
 
     targ->update_mask = (unsigned) -1;
     targ->damage = TARGET_DAMAGE;
-    targ->dead_time = TARGET_DEAD_TIME;
+    targ->dead_time = targetDeadTime;
 
     /*
      * Destroy target.
@@ -2139,6 +2152,10 @@ static void Player_crash(move_state_t *ms, int pt, bool turning)
 		      OBJ_X_IN_BLOCKS(pl),
 		      OBJ_Y_IN_BLOCKS(pl),
 		      pl->name);
+		if (i >= num_pushers - 1) {
+		    pusher->kills++;
+		}
+
 	    }
 	    sc = (int)floor(Rate(average_pusher_score, pl->score)
 		       * shoveKillScoreMult);
@@ -2146,8 +2163,13 @@ static void Player_crash(move_state_t *ms, int pt, bool turning)
 		  OBJ_X_IN_BLOCKS(pl),
 		  OBJ_Y_IN_BLOCKS(pl),
 		  "[Shove]");
+
 	    strcpy(msg_ptr, ".");
 	    Set_message(msg);
+
+	    /* Robots will declare war on anyone who shoves them. */
+	    i = (int)(rfrac() * num_pushers);
+	    Robot_war(ind, GetInd[pushers[i]->id]);
 	}
     }
 
@@ -2179,6 +2201,8 @@ void Move_player(int ind)
     ivec		sign;		/* sign (-1 or 1) of direction */
     ipos		block;		/* block index */
     bool		pos_update = false;
+    DFLOAT		fric;
+    DFLOAT		oldvx, oldvy;
 
 
     if (BIT(pl->status, PLAYING|PAUSE|GAME_OVER|KILLED) != PLAYING) {
@@ -2196,8 +2220,21 @@ void Move_player(int ind)
 	return;
     }
 
-    pl->vel.x *= (1.0f - friction);
-    pl->vel.y *= (1.0f - friction);
+/* Figure out which friction to use. */
+    switch (World.block[pl->pos.bx][pl->pos.by]) {
+    case FRICTION:
+	fric = blockFriction;
+	break;
+    default:
+	fric = friction;
+	break;
+    }
+
+    oldvx = pl->vel.x;
+    oldvy = pl->vel.y;
+
+    pl->vel.x = (1.0f - fric) * (oldvx * corc + oldvy * cors);
+    pl->vel.y = (1.0f - fric) * (oldvy * corc - oldvx * cors);
 
     Player_position_remember(pl);
 
@@ -2664,4 +2701,14 @@ void Turn_player(int ind)
 	Player_crash(&ms[crash], crash, true);
     }
 
+}
+
+void Tune_coriolis(void) {
+    int cor_rad;
+
+    coriolis = coriolis % 360;
+    cor_rad = coriolis * TABLE_SIZE / 360;
+
+    corc = tcos(cor_rad);
+    cors = tsin(cor_rad);
 }

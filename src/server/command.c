@@ -1,4 +1,4 @@
-/* $Id: command.c,v 5.1 2001/05/07 15:23:28 bertg Exp $
+/* $Id: command.c,v 5.2 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -51,7 +51,7 @@ char command_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: command.c,v 5.1 2001/05/07 15:23:28 bertg Exp $";
+    "@(#)$Id: command.c,v 5.2 2001/05/07 16:35:23 bertg Exp $";
 #endif
 
 
@@ -129,6 +129,7 @@ static int Cmd_set(char *arg, player *pl, int oper, char *msg);
 static int Cmd_kick(char *arg, player *pl, int oper, char *msg);
 static int Cmd_queue(char *arg, player *pl, int oper, char *msg);
 static int Cmd_advance(char *arg, player *pl, int oper, char *msg);
+static int Cmd_get(char *arg, player *pl, int oper, char *msg);
 
 
 typedef struct {
@@ -148,6 +149,13 @@ static Command_info commands[] = {
 	"Move the player to the front of the queue.  (operator)",
 	1,
 	Cmd_advance
+    },
+    {
+	"get",
+	"g",
+	"/get <option>.  Gets a server option.",
+	0,
+	Cmd_get
     },
     {
 	"help",
@@ -478,8 +486,11 @@ static int Cmd_help(char *arg, player *pl, int oper, char *msg)
     int			i;
 
     if (!*arg) {
+/*
 	strcpy(msg, "Commands: "
 		    "advance "
+		    "addr "
+		    "get "
 		    "help "
 		    "kick "
 		    "lock "
@@ -491,6 +502,12 @@ static int Cmd_help(char *arg, player *pl, int oper, char *msg)
 		    "team "
 		    "version "
 	      );
+*/
+	strcpy(msg, "Commands: ");
+	for(i = 0; i < NELEM(commands); i++) {
+	    strcat(msg, commands[i].name);
+	    strcat(msg, " ");
+	}
     }
     else {
 	for (i = 0; i < NELEM(commands); i++) {
@@ -632,10 +649,13 @@ static int Cmd_set(char *arg, player *pl, int oper, char *msg)
 	if (!strcasecmp(option, "password"))
 	    sprintf(msg, "Operation successful.");
 	else {
+	    char value[MAX_CHARS];
+	    Get_option(option, value);
 	    sprintf(msg, " < Option %s set to %s by %s. >",
 		    option, value, pl->name);
 	    Set_message(msg);
 	    strcpy(msg, "");
+	    
 	    return CMD_RESULT_SUCCESS;
 	}
     }
@@ -687,5 +707,78 @@ static int Cmd_pause(char *arg, player *pl, int oper, char *msg)
 
     return CMD_RESULT_ERROR;
 }
+
+static int Cmd_get(char *arg, player *pl, int oper, char *msg)
+{
+    char *value;
+    int i;
+
+    if (!arg || !*arg) {
+	strcpy(msg, "Usage: /get option.");
+	return CMD_RESULT_ERROR;
+    }
+
+    if (!strcasecmp(arg, "password") ||
+	!strcasecmp(arg, "mapData")) {
+	strcpy(msg, "Cannot retrieve that option.");
+	return CMD_RESULT_ERROR;
+    }
+    if (!(value = malloc(80))) {
+	strcpy(msg, "Out of memory.");
+	return CMD_RESULT_ERROR;
+    }
+
+    i = Get_option(arg, value);
+
+    switch (i) {
+    case 1:
+	sprintf(msg, "The value of %s is %s.", arg, value);
+	free(value);
+	return CMD_RESULT_SUCCESS;
+    case -2:
+	sprintf(msg, "No option named %s.", arg);
+	break;
+    default:
+	strcpy(msg, "Generic error.");
+	break;
+    }
+
+    free(value);
+    return CMD_RESULT_ERROR;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 

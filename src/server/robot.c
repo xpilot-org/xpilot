@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 5.1 2001/05/07 15:23:28 bertg Exp $
+/* $Id: robot.c,v 5.2 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -772,8 +772,8 @@ static void Robot_create(void)
     robot->robot_data_ptr = new_data;
 
     strlcpy(robot->name, rob->name, MAX_CHARS);
-    strlcpy(robot->realname, "robot", MAX_CHARS);
-    strlcpy(robot->hostname, "xpilot.org", MAX_CHARS);
+    strlcpy(robot->realname, robotRealName, MAX_CHARS);
+    strlcpy(robot->hostname, robotHostName, MAX_CHARS);
 
     robot->color = WHITE;
     robot->turnspeed = MAX_PLAYER_TURNSPEED;

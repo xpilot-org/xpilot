@@ -1,4 +1,4 @@
-/* $Id: default.c,v 5.7 2001/05/07 15:23:27 bertg Exp $
+/* $Id: default.c,v 5.8 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -65,6 +65,7 @@
 #include "portability.h"
 #include "talk.h"
 #include "default.h"
+#include "checknames.h"
 
 
 char default_version[] = VERSION;
@@ -72,7 +73,7 @@ char default_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 5.7 2001/05/07 15:23:27 bertg Exp $";
+    "@(#)$Id: default.c,v 5.8 2001/05/07 16:35:23 bertg Exp $";
 #endif
 
 #define DISPLAY_ENV	"DISPLAY"
@@ -150,6 +151,20 @@ option options[] = {
 	"",
 	KEY_DUMMY,
 	"Set the nickname.\n"
+    },
+    {
+	"user",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Set the realname.\n"
+    },
+    {
+	"host",
+	NULL,
+	"",
+	KEY_DUMMY,
+	"Set the hostname.\n"
     },
     {
 	"join",
@@ -2424,7 +2439,8 @@ static void Get_file_defaults(XrmDatabase *rDBptr)
 void Parse_options(int *argcp, char **argvp, char *realName, int *port,
 		   int *my_team, int *text, int *list,
 		   int *join, int *noLocalMotd,
-		   char *nickName, char *dispName, char *shut_msg)
+		   char *nickName, char *dispName, char *hostName,
+		   char *shut_msg)
 {
     char		*ptr;
     char		*str;
@@ -2574,6 +2590,18 @@ void Parse_options(int *argcp, char **argvp, char *realName, int *port,
     }
 
     Get_bool_resource(rDB, "ignoreWindowManager", &ignoreWindowManager);
+
+    Get_resource(rDB, "user", resValue, MAX_NAME_LEN);
+    if (resValue[0]) {
+	strlcpy(realName, resValue, MAX_NAME_LEN);
+    }
+    Fix_real_name(realName);
+
+    Get_resource(rDB, "host", resValue, MAX_HOST_LEN);
+    if (resValue[0]) {
+	strlcpy(hostName, resValue, MAX_HOST_LEN);
+    }
+    Fix_host_name(hostName);
 
     Get_resource(rDB, "name", nickName, MAX_NAME_LEN);
     if (!nickName[0]) {

@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: cmdline.c,v 5.2 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -41,17 +41,19 @@
 #include "defaults.h"
 #include "error.h"
 #include "portability.h"
+#include "checknames.h"
 #include "commonproto.h"
 
 char cmdline_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: cmdline.c,v 5.1 2001/04/24 13:51:06 bertg Exp $";
+    "@(#)$Id: cmdline.c,v 5.2 2001/05/07 16:35:23 bertg Exp $";
 #endif
 
 DFLOAT		Gravity;		/* Power of gravity */
 DFLOAT		ShipMass;		/* Default mass of ship */
+DFLOAT		ballMass;		/* Default mass of balls */
 DFLOAT		ShotsMass;		/* Default mass of shots */
 DFLOAT		ShotsSpeed;		/* Default speed of shots */
 int		ShotsLife;		/* Default number of ticks */
@@ -122,6 +124,7 @@ bool		teamFuel;		/* Do fuelstations belong to teams? */
 bool		teamCannons;		/* Do cannons belong to teams? */
 int		cannonSmartness;	/* Accuracy of cannonfire */
 bool		cannonsUseItems;	/* Do cannons use items? */
+int		cannonDeadTime;		/* How long do cannons stay dead? */
 bool		keepShots;		/* Keep shots when player leaves? */
 bool		onePlayerOnly;		/* Can there be multiple players? */
 bool		timing;			/* Is this a race? */
@@ -168,6 +171,7 @@ DFLOAT		crashScoreMult;
 DFLOAT		mineScoreMult;
 
 DFLOAT 		movingItemProb;		/* Probability for moving items */
+DFLOAT		randomItemProb;		/* Probability for random-appearing items */
 DFLOAT		dropItemOnKillProb;	/* Probability for players items to */
 					/* drop when player is killed */
 DFLOAT		detonateItemOnKillProb;	/* Probaility for remaining items to */
@@ -214,12 +218,23 @@ bool		teamImmunity;		/* Is team immune from player action */
 bool		targetKillTeam;		/* if your target explodes, you die? */
 bool		targetTeamCollision;	/* Does team collide with target? */
 bool		targetSync;		/* all targets reappear together */
+int		targetDeadTime;		/* How long do targgets stay dead? */
 bool		treasureKillTeam;	/* die if treasure is destroyed? */
+bool		captureTheFlag;		/* does treasure have to be safe when balls are cashed? */
 bool		treasureCollisionDestroys;
 bool		treasureCollisionMayKill;
 bool		wreckageCollisionMayKill;
 
+DFLOAT		ballConnectorSpringConstant;
+DFLOAT		ballConnectorDamping;
+DFLOAT		maxBallConnectorRatio;
+DFLOAT		ballConnectorLength;
+
 DFLOAT		friction;		/* friction only affects ships */
+DFLOAT		blockFriction;		/* friction in friction blocks */
+bool		blockFrictionVisible;	/* if yes, friction blocks are decor; */
+					/* if no, friction blocks are space */
+int		coriolis;		/* angle the ship's velocity turns in a frame */
 DFLOAT		checkpointRadius;      	/* in blocks */
 int		raceLaps;		/* how many laps per race */
 bool		lockOtherTeam;		/* lock ply from other teams when dead? */
@@ -242,6 +257,21 @@ char		*password;		/* password for operator status */
 int		clientPortStart;	/* First UDP port for clients */
 int		clientPortEnd;		/* Last one (these are for firewalls) */
 
+char		*robotRealName;		/* Real name for robot */
+char		*robotHostName;		/* Host name for robot */
+
+char		*tankRealName;		/* Real name for tank */
+char		*tankHostName;		/* Host name for tank */
+int		tankScoreDecrement;	/* Amount by which the tank's score */
+					/* is decreased from the player's */
+
+bool		turnThrust;		/* Does turning use fuel and shoot sparks? */
+bool		selfImmunity;		/* Is a player immune to his own weapons? */
+
+char		*defaultShipShape;	/* What ship shape is used for players */
+					/* who do not define their own? */
+char		*tankShipShape;		/* What ship shape is used for tanks? */
+
 extern char	conf_default_map_string[];	/* from common/config.c */
 extern char	conf_robotfile_string[];	/* from common/config.c */
 
@@ -261,6 +291,12 @@ extern char	conf_robotfile_string[];	/* from common/config.c */
 */
 static void tuner_none(void)  {}
 static void tuner_dummy(void) {}
+static void tuner_names(void) {
+    Fix_real_name(robotRealName);
+    Fix_real_name(tankRealName);
+    Fix_host_name(robotHostName);
+    Fix_host_name(tankHostName);
+}
 
 static optionDesc options[] = {
     {
@@ -311,6 +347,16 @@ static optionDesc options[] = {
 	valReal,
 	tuner_none,
 	"Mass of fighters.\n",
+	MAP(NULL)
+    },
+    {
+	"ballMass",
+	"ballMass",
+	"50.0",
+	&ballMass,
+	valReal,
+	tuner_none,
+	"Mass of balls.\n",
 	MAP(NULL)
     },
     {
@@ -464,6 +510,103 @@ static optionDesc options[] = {
 	tuner_dummy,
 	"Is the robot team only for robots?\n",
 	MAP("Robots")
+    },
+    {
+	"robotRealName",
+	"robotRealName",
+	"robot",
+	&robotRealName,
+	valString,
+	tuner_names,
+	"What is the robots' apparent real name?\n",
+	MAP("Robots")
+    },
+    {
+	"robotHostName",
+	"robotHostName",
+	"xpilot.org",
+	&robotHostName,
+	valString,
+	tuner_names,
+	"What is the robots' apparent host name?\n",
+	MAP("Robots")
+    },
+    {
+	"tankRealName",
+	"tankRealName",
+	"tank",
+	&tankRealName,
+	valString,
+	tuner_names,
+	"What is the tanks' apparent real name?\n",
+	MAP(NULL)
+    },
+    {
+	"tankHostName",
+	"tankHostName",
+	"tanks.org",
+	&tankHostName,
+	valString,
+	tuner_names,
+	"What is the tanks' apparent host name?\n",
+	MAP(NULL)
+    },
+    {
+	"tankScoreDecrement",
+	"tankDecrement",
+	"500",
+	&tankScoreDecrement,
+	valInt,
+	tuner_dummy,
+	"How much lower is the tank's score than the player's?\n",
+	MAP(NULL)
+    },
+    {
+	"turnThrust",
+	"turnFuel",
+	"false",
+	&turnThrust,
+	valBool,
+	tuner_dummy,
+	"Does turning use fuel and create sparks?\n",
+	MAP(NULL)
+    },
+    {
+	"selfImmunity",
+	"selfImmunity",
+	"false",
+	&selfImmunity,
+	valBool,
+	tuner_dummy,
+	"Is a player immune to his own weapons?\n",
+	MAP(NULL)
+    },
+    {
+	"defaultShipShape",
+	"defaultShipShape",
+	"(NM:Default)(AU:Unknown)(SH: 15,0 -9,8 -9,-8)(MG: 15,0)(LG: 15,0)"
+	"(RG: 15,0)(EN: -9,0)(LR: -9,8)(RR: -9,-8)(LL: -9,8)(RL: -9,-8)"
+	"(MR: 15,0)",
+	&defaultShipShape,
+	valString,
+	tuner_none,
+	"What is the default ship shape for people who do not have a ship\n"
+	"shape defined?",
+	MAP(NULL)
+    },
+    {
+	"tankShipShape",
+	"tankShipShape",
+	"(NM:fueltank)(AU:John E. Norlin)"
+	"(SH: 15,0 14,-5 9,-8 -5,-8 -3,-8 -3,0 "
+	"2,0 2,2 -3,2 -3,6 5,6 5,8 -5,8 -5,-8 "
+	"-9,-8 -14,-5 -15,0 -14,5 -9,8 9,8 14,5)"
+	"(EN: -15,0)(MG: 15,0)",
+	&tankShipShape,
+	valString,
+	tuner_none,
+	"What is the ship shape used for tanks?",
+	MAP(NULL)
     },
     {
 	"maxPlayerShots",
@@ -994,6 +1137,16 @@ static optionDesc options[] = {
 	MAP(NULL)
     },
     {
+	"cannonDeadTime",
+	"cannonDeadTime",
+	"72",
+	&cannonDeadTime,
+	valSec,
+	tuner_dummy,
+	"How long do cannons stay dead?\n",
+	MAP(NULL)
+    },
+    {
 	"keepShots",
 	"keepShots",
 	"no",
@@ -1075,6 +1228,16 @@ static optionDesc options[] = {
 	MAP(NULL)
     },
     {
+	"targetDeadTime",
+	"targetDeadTime",
+	"60",
+	&targetDeadTime,
+	valSec,
+	tuner_dummy,
+	"How long do targets stay destroyed?\n",
+	MAP(NULL)
+    },
+    {
 	"treasureKillTeam",
 	"treasureKillTeam",
 	"no",
@@ -1085,6 +1248,17 @@ static optionDesc options[] = {
 	MAP(NULL)
     },
     {
+	"captureTheFlag",
+	"ctf",
+	"no",
+	&captureTheFlag,
+	valBool,
+	tuner_dummy,
+	"Does a team's treasure have to be safe before enemy balls can be\n"
+	"cashed?\n",
+	MAP(NULL)
+    },
+    {
 	"treasureCollisionDestroys",
 	"treasureCollisionDestroy",
 	"yes",
@@ -1092,6 +1266,46 @@ static optionDesc options[] = {
 	valBool,
 	tuner_dummy,
 	"Are balls destroyed when a player touches it?\n",
+	MAP(NULL)
+    },
+    {
+	"ballConnectorSpringConstant",
+	"ballConnectorSpringConstant",
+	"1500.0",
+	&ballConnectorSpringConstant,
+	valReal,
+	tuner_dummy,
+	"What is the spring constant for connectors?\n",
+	MAP(NULL)
+    },
+    {
+	"ballConnectorDamping",
+	"ballConnectorDamping",
+	"2.0",
+	&ballConnectorDamping,
+	valReal,
+	tuner_dummy,
+	"What is the damping force on connectors?\n",
+	MAP(NULL)
+    },
+    {
+	"maxBallConnectorRatio",
+	"maxBallConnectorRatio",
+	"0.30",
+	&maxBallConnectorRatio,
+	valReal,
+	tuner_dummy,
+	"How much longer or shorter can a connecter get before it breaks?\n",
+	MAP(NULL)
+    },
+    {
+	"ballConnectorLength",
+	"ballConnectorLength",
+	"120",
+	&ballConnectorLength,
+	valReal,
+	tuner_dummy,
+	"How long is a normal connector string?\n",
 	MAP(NULL)
     },
     {
@@ -1704,6 +1918,18 @@ static optionDesc options[] = {
 	valReal,
 	Set_misc_item_limits,
 	"Probability for an item to appear as moving.\n",
+	MAP(NULL)
+    },
+    {
+	"randomItemProb",
+	"randomItemProb",
+	"0.0",
+	&randomItemProb,
+	valReal,
+	Set_misc_item_limits,
+	"Probability for an item to appear random.\n"
+	"Random items change their appearance every frame, so a player\n"
+	"cannot tell what item he has until he gets it.\n",
 	MAP(NULL)
     },
     {
@@ -2475,6 +2701,37 @@ static optionDesc options[] = {
 	MAP(NULL)
     },
     {
+	"blockFriction",
+	"blockFriction",
+	"0.0",
+	&blockFriction,
+	valReal,
+	tuner_dummy,
+	"Fraction of velocity ship loses each frame when it is in friction blocks.\n",
+	MAP(NULL)
+    },
+    {
+	"blockFrictionVisible",
+	"blockFrictionVisible",
+	"true",
+	&blockFrictionVisible,
+	valBool,
+	tuner_none,
+	"Are friction blocks visible?\n"
+	"If true, friction blocks show up as decor; if false, they don't show up at all.\n",
+	MAP(NULL)
+    },
+    {
+	"coriolis",
+	"coriolis",
+	"0",
+	&coriolis,
+	valInt,
+	Tune_coriolis,
+	"The clockwise angle (in degrees) that a ship's velocity turns in a frame.\n",
+	MAP(NULL)
+    },
+    {
 	"checkpointRadius",
 	"checkpointRadius",
 	"6.0",
@@ -2960,6 +3217,20 @@ int Tune_option(char *opt, char *val)
 	    *(DFLOAT *)options[j].variable = fval;
 	    (*options[j].tuner)();
 	    return 1;
+	case valSec:
+	    if (sscanf(val, "%d", &ival) != 1) {
+		return 0;
+	    }
+	    *(int *)options[j].variable = ival * FPS;
+	    (*options[j].tuner)();
+	    return 1;
+	case valPerSec:
+	    if (sscanf(val, "%f", &fval) != 1) {
+		return 0;
+	    }
+	    *(DFLOAT *)options[j].variable = fval / FPS;
+	    (*options[j].tuner)();
+	    return 1;
 	case valString:
 	    /* this is dubious and results in unfreed memory: */
 	    {
@@ -2976,6 +3247,37 @@ int Tune_option(char *opt, char *val)
 	}
     }
     return -2;	/* Can't find variable */
+}
+
+int Get_option(const char *name, char *value) {
+    optionDesc *opt;
+
+    if (!(opt = findOption(name))) return -2;	/* Variable not found */
+    switch (opt->type) {
+    case valInt:
+	sprintf(value, "%d", *((int *)opt->variable));
+	break;
+    case valReal:
+	sprintf(value, "%g", *((DFLOAT *)opt->variable));
+	break;
+    case valBool:
+	sprintf(value, "%s", *((bool *)opt->variable) ? "true" : "false");
+	break;
+    case valString:
+	sprintf(value, "%s", *((char **)opt->variable));
+	break;
+    case valSec:
+	sprintf(value, "%d", *((int *)opt->variable) / FPS);
+	break;
+    case valPerSec:
+	sprintf(value, "%g", *((DFLOAT *)opt->variable) * FPS);
+	break;
+    case valIPos:
+	sprintf(value, "%d, %d", ((ipos *)opt->variable)->x, ((ipos *)opt->variable)->y);
+    default:
+	return -1;
+    }
+    return 1;
 }
 
 optionDesc* findOption(const char* name)

@@ -58,6 +58,16 @@ The new map format is as follows:
 				-itemConcentratorRadius.  An item concentrator
 				is drawn on screen as three rotating triangles.
 
+	z			Friction block.  Ships in this kind of block
+				have friction acting on them equal to blockFriction,
+				not friction.  The option blockFrictionVisible determines
+				whether or not players see the friction block as
+				decor or not at all.
+
+	^			Empty Treasure (belongs to team with closest base).
+				An empty treasure behaves like a regular treasure,
+				except that it does not own a ball.
+
 	any other char		Empty block
 
 In case you are wondering if all the characters for map symbols have any

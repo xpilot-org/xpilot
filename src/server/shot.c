@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: shot.c,v 5.1 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -51,7 +51,7 @@ char shot_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: shot.c,v 5.0 2001/04/07 20:01:00 dik Exp $";
+    "@(#)$Id: shot.c,v 5.1 2001/05/07 16:35:23 bertg Exp $";
 #endif
 
 #define MISSILE_POWER_SPEED_FACT	0.25
@@ -350,9 +350,9 @@ void Make_treasure_ball(int treasure)
 
     ball = Obj[NumObjs];
 
-    ball->length = BALL_STRING_LENGTH;
+    ball->length = ballConnectorLength;
     ball->life = LONG_MAX;
-    ball->mass = 50;
+    ball->mass = ballMass;
     ball->vel.x = 0;	  	/* make the ball stuck a little */
     ball->vel.y = 0;		/* longer to the ground */
     ball->acc.x = 0;
@@ -1477,11 +1477,11 @@ void Move_ball(int ind)
 			a = 0.01,
 			l = Wrap_length(pl->pos.x - ball->pos.x,
 					pl->pos.y - ball->pos.y),
-			c = k * (1.0 - BALL_STRING_LENGTH / l)
+			c = k * (1.0 - ballConnectorLength / l)
 			    - a * ABS(ball->length - l) * (ball->length - l);
 
-    if (l > BALL_STRING_LENGTH * 1.25
-	|| l < BALL_STRING_LENGTH * 0.75) {
+    if (l > ballConnectorLength * (1.00 + maxBallConnectorRatio)
+	|| l < ballConnectorLength * (1.00 - maxBallConnectorRatio)) {
 	Detach_ball(GetInd[ball->id], ind);
 	return;
     }
@@ -1548,8 +1548,8 @@ void Move_ball(int ind)
     player		*pl = Players[ GetInd[ball->id] ];
     vector		D;
     DFLOAT		length, force, ratio, accell, cosine, pl_damping, ball_damping;
-    const DFLOAT		k = 1500.0, b = 2.0;
-    const DFLOAT		max_spring_ratio = 0.30;
+    const DFLOAT		/* k = 1500.0, */ b = 2.0;
+    /* const DFLOAT		max_spring_ratio = 0.30; */
 
     /* compute the normalized vector between the ball and the player */
     D.x = WRAP_DX(pl->pos.x - ball->pos.x);
@@ -1563,13 +1563,13 @@ void Move_ball(int ind)
 	D.x = D.y = 0.0;
 
     /* compute the ratio for the spring action */
-    ratio = (BALL_STRING_LENGTH - length) / (DFLOAT) BALL_STRING_LENGTH;
+    ratio = (ballConnectorLength - length) / ballConnectorLength;
 
     /* compute force by spring for this length */
-    force = k * ratio;
+    force = ballConnectorSpringConstant * ratio;
 
     /* if the tether is too long or too short, release it */
-    if (ABS(ratio) > max_spring_ratio) {
+    if (ABS(ratio) > maxBallConnectorRatio) {
 	Detach_ball(GetInd[ball->id], ind);
 	return;
     }
@@ -1577,7 +1577,7 @@ void Move_ball(int ind)
 
     /* compute damping for player */
     cosine = (pl->vel.x * D.x) + (pl->vel.y * D.y);
-    pl_damping = -b * cosine;
+    pl_damping = -ballConnectorDamping * cosine;
 
     /* compute damping for ball */
     cosine = (ball->vel.x * -D.x) + (ball->vel.y * -D.y);

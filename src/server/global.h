@@ -1,4 +1,4 @@
-/* $Id: global.h,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: global.h,v 5.1 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -75,6 +75,7 @@ extern bool		restrictRobots, reserveRobotTeam;
 extern World_map	World;
 extern server_t		Server;
 extern DFLOAT		ShotsMass, ShipMass, ShotsSpeed, Gravity;
+extern DFLOAT		ballMass;
 extern int		ShotsMax, ShotsLife;
 extern bool		ShotsGravity;
 extern int		fireRepeatRate;
@@ -134,6 +135,7 @@ extern bool		teamFuel;
 extern bool		teamCannons;
 extern int		cannonSmartness;
 extern bool		cannonsUseItems;
+extern int		cannonDeadTime;
 extern bool		keepShots;
 extern bool		teamAssign;
 extern bool		teamImmunity;
@@ -189,6 +191,7 @@ extern bool		shieldedMining;
 extern bool		laserIsStunGun;
 extern bool		targetKillTeam;
 extern bool		targetSync;
+extern int		targetDeadTime;
 extern bool		reportToMetaServer;
 extern bool		searchDomainForXPilot;
 extern char		*denyHosts;
@@ -204,13 +207,20 @@ extern int		maxMissilesPerPack;
 extern int		maxMinesPerPack;
 extern bool		targetTeamCollision;
 extern bool		treasureKillTeam;
+extern bool		captureTheFlag;
 extern bool		treasureCollisionDestroys;
 extern bool		treasureCollisionMayKill;
 extern bool		wreckageCollisionMayKill;
 
+extern DFLOAT		ballConnectorSpringConstant;
+extern DFLOAT		ballConnectorDamping;
+extern DFLOAT		maxBallConnectorRatio;
+extern DFLOAT		ballConnectorLength;
+
 extern DFLOAT 		dropItemOnKillProb;
 extern DFLOAT		detonateItemOnKillProb;
 extern DFLOAT 		movingItemProb;
+extern DFLOAT		randomItemProb;
 extern DFLOAT            rogueHeatProb;
 extern DFLOAT            rogueMineProb;
 extern DFLOAT		itemProbMult;
@@ -225,6 +235,9 @@ extern int		game_lock;
 extern char	       	*scoreTableFileName;
 
 extern DFLOAT		friction;
+extern DFLOAT		blockFriction;
+extern bool		blockFrictionVisible;
+extern int		coriolis;
 extern DFLOAT		checkpointRadius;
 extern int		raceLaps;
 extern bool		lockOtherTeam;
@@ -247,6 +260,19 @@ extern int		roundsPlayed;
 extern bool		useWreckage;
 extern bool		ignore20MaxFPS;
 extern char		*password;
+
+extern char		*robotRealName;
+extern char		*robotHostName;
+
+extern char		*tankRealName;
+extern char		*tankHostName;
+extern int		tankScoreDecrement;
+
+extern bool		turnThrust;
+extern bool		selfImmunity;
+
+extern char		*defaultShipShape;
+extern char		*tankShipShape;
 
 extern int		clientPortStart;
 extern int		clientPortEnd;

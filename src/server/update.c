@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: update.c,v 5.1 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -43,13 +43,16 @@
 #include "objpos.h"
 #include "cannon.h"
 
+#define TURN_FUEL(acc)          (0.005*FUEL_SCALE_FACT*ABS(acc))
+#define TURN_SPARKS(tf)         (5+((tf)>>((FUEL_SCALE_BITS)-6)))
+
 extern unsigned SPACE_BLOCKS;
 
 char update_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 5.0 2001/04/07 20:01:00 dik Exp $";
+    "@(#)$Id: update.c,v 5.1 2001/05/07 16:35:23 bertg Exp $";
 #endif
 
 
@@ -627,9 +630,7 @@ void Update_objects(void)
      *
      */
     for (i=0; i<NumPlayers; i++) {
-#ifdef TURN_FUEL
 	long tf = 0;
-#endif
 
 	pl = Players[i];
 
@@ -769,18 +770,18 @@ void Update_objects(void)
 	    pl->turnvel *= pl->turnresistance;
 	}
 
-#ifdef TURN_FUEL
-	tf = pl->oldturnvel - pl->turnvel;
-	tf = TURN_FUEL(tf);
-	if (pl->fuel.sum <= tf) {
-	    tf = 0;
-	    pl->turnacc = 0.0;
-	    pl->turnvel = pl->oldturnvel;
-	} else {
-	    Add_fuel(&(pl->fuel),-tf);
-	    pl->oldturnvel = pl->turnvel;
+	if (turnThrust) {
+	    tf = pl->oldturnvel - pl->turnvel;
+	    tf = TURN_FUEL(tf);
+	    if (pl->fuel.sum <= tf) {
+		tf = 0;
+		pl->turnacc = 0.0;
+		pl->turnvel = pl->oldturnvel;
+	    } else {
+		Add_fuel(&(pl->fuel),-tf);
+		pl->oldturnvel = pl->turnvel;
+	    }
 	}
-#endif
 
 
 	pl->float_dir	+= pl->turnvel;
@@ -1109,10 +1110,8 @@ void Update_objects(void)
   		Thrust(i);
 	    }
 	}
-#ifdef TURN_FUEL
-	if (tf)
+	if (tf && turnThrust)
 	    Turn_thrust(i, TURN_SPARKS(tf));
-#endif
 
 	Compute_sensor_range(pl);
 

@@ -1,4 +1,4 @@
-/* $Id: map.c,v 5.1 2001/05/07 15:23:28 bertg Exp $
+/* $Id: map.c,v 5.2 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -55,7 +55,7 @@ char map_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 5.1 2001/05/07 15:23:28 bertg Exp $";
+    "@(#)$Id: map.c,v 5.2 2001/05/07 16:35:23 bertg Exp $";
 #endif
 
 
@@ -338,6 +338,7 @@ int Grok_map(void)
 	    World.NumCannons++;
 	    break;
 	case '*':
+	case '^':
 	    if (BIT(World.rules->mode, TEAM_PLAY))
 		World.NumTreasures++;
 	    else
@@ -587,12 +588,14 @@ int Grok_map(void)
 		    break;
 
 		case '*':
+		case '^':
 		    line[y] = TREASURE;
 		    itemID[y] = World.NumTreasures;
 		    World.treasures[World.NumTreasures].pos.x = x;
 		    World.treasures[World.NumTreasures].pos.y = y;
 		    World.treasures[World.NumTreasures].have = false;
 		    World.treasures[World.NumTreasures].destroyed = 0;
+		    World.treasures[World.NumTreasures].empty = (c == '^');
 		    /*
 		     * Determining which team it belongs to is done later,
 		     * in Find_closest_team().
@@ -767,6 +770,10 @@ int Grok_map(void)
 		    }
 		    break;
 
+		case 'z':
+		    line[y] = FRICTION;
+		    break;
+
 		case 'b':
 		    line[y] = DECOR_FILLED;
 		    break;
@@ -841,7 +848,11 @@ int Grok_map(void)
 		    error("Couldn't find a matching team for the treasure.");
 		} else {
 		    World.teams[team].NumTreasures++;
-		    World.teams[team].TreasuresLeft++;
+		    if (!World.treasures[i].empty) {
+			World.teams[team].TreasuresLeft++;
+		    } else {
+			World.teams[team].NumEmptyTreasures++;
+		    }
 		}
 	    }
 	    for (i=0; i<World.NumTargets; i++) {

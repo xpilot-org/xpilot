@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 5.3 2001/05/07 15:23:28 bertg Exp $
+/* $Id: xpilot.c,v 5.4 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -64,17 +64,11 @@ char xpilot_version[] = VERSION;
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 5.3 2001/05/07 15:23:28 bertg Exp $";
-#endif
-
-#define MAX_LINE	256	/* should not be smaller than MSG_LEN */
-
-#ifndef MAXHOSTNAMELEN
-#define MAXHOSTNAMELEN	64
+    "@(#)$Id: xpilot.c,v 5.4 2001/05/07 16:35:23 bertg Exp $";
 #endif
 
 
-char			hostname[MAXHOSTNAMELEN];
+char			hostname[SOCK_HOSTNAME_LENGTH];
 
 char			**Argv;
 int			Argc;
@@ -184,7 +178,7 @@ int main(int argc, char *argv[])
 		  &text, &list_servers,
 		  &auto_connect, &noLocalMotd,
 		  conpar->nick_name, conpar->disp_name,
-		  shutdown_reason);
+		  hostname, shutdown_reason);
     if (Check_nick_name(conpar->nick_name) == NAME_ERROR) {
 	xpprintf("fixing nick from \"%s\" ", conpar->nick_name);
 	Fix_nick_name(conpar->nick_name);

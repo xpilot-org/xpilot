@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: collision.c,v 5.1 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -54,7 +54,7 @@ char collision_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 5.0 2001/04/07 20:01:00 dik Exp $";
+    "@(#)$Id: collision.c,v 5.1 2001/05/07 16:35:23 bertg Exp $";
 #endif
 
 #if 0
@@ -683,7 +683,7 @@ static void PlayerCollision(void)
 	    else {
 		DFLOAT distance = Wrap_length(pl->pos.x - ball->pos.x,
 					     pl->pos.y - ball->pos.y);
-		if (distance >= BALL_STRING_LENGTH) {
+		if (distance >= ballConnectorLength) {
 		    ball->id = pl->id;
 		    /* this is only the team of the owner of the ball,
 		       not the team the ball belongs to. the latter is
@@ -707,7 +707,7 @@ static void PlayerCollision(void)
 	     * We want a separate list of balls to avoid searching
 	     * the object list for balls.
 	     */
-	    int dist, mindist = BALL_STRING_LENGTH;
+	    int dist, mindist = ballConnectorLength;
 	    for (j = 0; j < NumObjs; j++) {
 		if (BIT(Obj[j]->type, OBJ_BALL) && Obj[j]->id == -1) {
 		    dist = Wrap_length(pl->pos.x - Obj[j]->pos.x,
@@ -896,6 +896,13 @@ static void PlayerObjectCollision(int ind)
 		    && BIT(obj->status, OWNERIMMUNE)) {
 		    continue;
 		}
+		else if (selfImmunity) {
+		    continue;
+		}
+	    } else if (selfImmunity &&
+		       IS_TANK_PTR(pl) &&
+		       (pl->lock.pl_id == obj->id)) {
+		continue;
 	    } else if (BIT(World.rules->mode, TEAM_PLAY)
 		       && teamImmunity
 		       && obj->team == pl->team) {
@@ -1597,6 +1604,15 @@ static void LaserCollision(void)
 		    }
 		    if (BIT(vic->used, OBJ_PHASING_DEVICE)) {
 		    	continue;
+		    }
+		    if (vic->id == pulse->id
+			&& selfImmunity) {
+			continue;
+		    }
+		    if (selfImmunity &&
+			IS_TANK_PTR(vic) &&
+			vic->lock.pl_id == pulse->id) {
+			continue;
 		    }
 		    if (BIT(World.rules->mode, TEAM_PLAY)
 			&& teamImmunity

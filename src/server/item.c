@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: item.c,v 5.1 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -53,7 +53,7 @@ char item_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: item.c,v 5.0 2001/04/07 20:01:00 dik Exp $";
+    "@(#)$Id: item.c,v 5.1 2001/05/07 16:35:23 bertg Exp $";
 #endif
 
 
@@ -142,8 +142,8 @@ void Place_item(int item, int ind)
     int			num_lose, num_per_pack,
 			bx, by,
 			place_count,
-			dir, dist,
-			grav;
+			dir, dist;
+    long		grav, rand;
     int			px, py;
     DFLOAT		vx, vy;
     item_concentrator_t	*con;
@@ -199,6 +199,7 @@ void Place_item(int item, int ind)
 
     if (pl) {
 	grav = GRAVITY;
+	rand = 0;
 	px = pl->prevpos.x;
 	py = pl->prevpos.y;
 	if (!BIT(pl->status, KILLED)) {
@@ -234,6 +235,11 @@ void Place_item(int item, int ind)
 	    grav = GRAVITY;
 	} else {
 	    grav = 0;
+	}
+	if (rfrac() < randomItemProb) {
+	    rand = RANDOM_ITEM;
+	} else {
+	    rand = 0;
 	}
 	if (World.NumItemConcentrators > 0 && rfrac() < itemConcentratorProb) {
 	    con = &World.itemConcentrators[(int)(rfrac() * World.NumItemConcentrators)];
@@ -310,7 +316,7 @@ void Place_item(int item, int ind)
     obj->type = OBJ_ITEM;
     obj->info = item;
     obj->color = RED;
-    obj->status = grav;
+    obj->status = grav | rand;
     obj->dir = (u_byte)findDir(vx, vy);
     obj->id = -1;
     obj->team = TEAM_NOT_SET;
@@ -364,9 +370,17 @@ void Detonate_items(int ind)
     player		*pl = Players[ind];
     int			i;
     modifiers		mods;
+    int			owner_ind;
 
     if (!BIT(pl->status, KILLED))
 	return;
+
+    /* ZE: Detonated items on tanks should belong to the tank's owner. */
+    if (IS_TANK_PTR(pl)) {
+	owner_ind = GetInd[pl->lock.pl_id];
+    } else {
+	owner_ind = ind;
+    }
 
     /*
      * These are always immune to detonation.
@@ -395,7 +409,7 @@ void Detonate_items(int ind)
 		&& pl->item[ITEM_MINE] < nukeMinMines) {
 		CLR_BIT(mods.nuclear, NUCLEAR);
 	    }
-	    Place_general_mine(ind, pl->team, GRAVITY,
+	    Place_general_mine(owner_ind, pl->team, GRAVITY,
 			       pl->pos.x, pl->pos.y,
 			       pl->vel.x + vel * tcos(dir),
 			       pl->vel.y + vel * tsin(dir),
@@ -427,7 +441,7 @@ void Detonate_items(int ind)
 		&& pl->item[ITEM_MISSILE] < nukeMinSmarts) {
 		CLR_BIT(mods.nuclear, NUCLEAR);
 	    }
-	    Fire_general_shot(ind, 0, pl->team, pl->pos.x, pl->pos.y,
+	    Fire_general_shot(owner_ind, 0, pl->team, pl->pos.x, pl->pos.y,
 			      type, (int)(rfrac() * RES),
 			      pl->shot_speed, mods, -1);
 	}
@@ -527,7 +541,8 @@ void Do_deflector(int ind)
 		continue;
 
 	    if (BIT(obj->status, OWNERIMMUNE)
-		|| obj->fuselife < obj->life)
+		|| obj->fuselife < obj->life
+		|| selfImmunity)
 		continue;
 	} else {
 	    if (teamImmunity

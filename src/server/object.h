@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: object.h,v 5.1 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -314,9 +314,7 @@ struct player {
     DFLOAT	float_dir;		/* Direction, in float var */
     DFLOAT	turnresistance;		/* How much is lost in % */
     DFLOAT	turnvel;		/* Current velocity of turn (right) */
-#ifdef TURN_FUEL
     DFLOAT	oldturnvel;		/* Last velocity of turn (right) */
-#endif
     DFLOAT	turnacc;		/* Current acceleration of turn */
     long	score;			/* Current score of player */
     long	prev_score;		/* Last score that has been updated */

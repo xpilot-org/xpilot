@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 5.1 2001/05/07 15:23:28 bertg Exp $
+/* $Id: robotdef.c,v 5.2 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -58,7 +58,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: robotdef.c,v 5.1 2001/05/07 15:23:28 bertg Exp $";
+    "@(#)$Id: robotdef.c,v 5.2 2001/05/07 16:35:23 bertg Exp $";
 #endif
 
 #define WITHIN(NOW,THEN,DIFF) (NOW<=THEN && (THEN-NOW)<DIFF)
@@ -1705,7 +1705,7 @@ static bool Ball_handler(int ind)
 			((int)(World.treasures[closest_nt].pos.y + 0.5) * BLOCK_SZ),
 			RM_NAVIGATE));
 	} else if (closest_ball_dist < (my_data->robot_count / 10) * BLOCK_SZ
-		   && closest_ball_dist > BALL_STRING_LENGTH) {
+		   && closest_ball_dist > ballConnectorLength) {
 	    SET_BIT(my_data->longterm_mode, FETCH_TREASURE);
 	    return (Check_robot_target(ind, Obj[closest_ball]->pos.x,
 				       Obj[closest_ball]->pos.y,
@@ -1978,7 +1978,13 @@ static void Robot_default_play_check_objects(int ind,
 	    if (BIT(shot->type, OBJ_ITEM)) {
 		if (ABS(dx) < *item_dist
 		    && ABS(dy) < *item_dist) {
-		    int imp = Importance(ind, Obj[j]->info);
+		    int imp;
+
+		    if (BIT(shot->status, RANDOM_ITEM)) {
+			imp = ROBOT_HANDY_ITEM;		/* It doesn't know what it is, so get it if it can */
+		    } else {
+			imp = Importance(ind, Obj[j]->info);
+		    }
 		    if (imp > ROBOT_IGNORE_ITEM && imp >= *item_imp) {
 			*item_imp = imp;
 			*item_dist = (int) LENGTH(dx, dy);
@@ -1997,6 +2003,14 @@ static void Robot_default_play_check_objects(int ind,
 	    && teamImmunity
 	    && shot->team == pl->team
 	    && shot->id != pl->id) {
+	    continue;
+	}
+
+	/*
+	 * Self shots may be passive too...
+	 */
+	if (shot->id == pl->id
+	    && selfImmunity) {
 	    continue;
 	}
 
@@ -2101,6 +2115,9 @@ static void Robot_default_play_check_lasers(int ind)
 		&& teamImmunity
 		&& pl->team == pulse->team
 		&& pl->id != pulse->id)
+		continue;
+	    if (pl->id == pulse->id
+		&& selfImmunity)
 		continue;
 	    dx = (long)WRAP_DX(pl->pos.x - pulse->pos.x);
 	    dy = (long)WRAP_DY(pl->pos.y - pulse->pos.y);

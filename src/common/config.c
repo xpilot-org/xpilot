@@ -1,4 +1,4 @@
-/* $Id: config.c,v 5.1 2001/04/24 13:51:06 bertg Exp $
+/* $Id: config.c,v 5.2 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -141,7 +141,7 @@ char config_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: config.c,v 5.1 2001/04/24 13:51:06 bertg Exp $";
+    "@(#)$Id: config.c,v 5.2 2001/05/07 16:35:23 bertg Exp $";
 #endif
 
 
@@ -176,7 +176,14 @@ char *Conf_default_map(void)
 
 char *Conf_servermotdfile(void)
 {
-    static char conf[] = SERVERMOTDFILE;
+    static char *conf = NULL;
+
+#define XPILOTSERVERMOTD       "XPILOTSERVERMOTD"
+    if (!conf) {
+       conf = getenv(XPILOTSERVERMOTD) ?
+           getenv(XPILOTSERVERMOTD)
+           : SERVERMOTDFILE;
+    }
 
     return conf;
 }

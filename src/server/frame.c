@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.2 2001/05/07 15:23:28 bertg Exp $
+/* $Id: frame.c,v 5.3 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -56,7 +56,7 @@ char frame_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 5.2 2001/05/07 15:23:28 bertg Exp $";
+    "@(#)$Id: frame.c,v 5.3 2001/05/07 16:35:23 bertg Exp $";
 #endif
 
 
@@ -559,6 +559,19 @@ static void Frame_shots(int conn, int ind)
     player			*pl = Players[ind];
     int				i, color, x, y, fuzz = 0, teamshot, len;
     object			*shot;
+    static DFLOAT		sumProb[NUM_ITEMS];
+    DFLOAT			sum;
+
+    sum = 0.0;
+    for(i = 0; i < NUM_ITEMS; i++) {
+	sumProb[i] = (sum += World.items[i].prob);
+    }
+
+    if (sum > 0.0) {
+	for(i = 0; i < NUM_ITEMS; i++) {
+	    sumProb[i] /= sum;
+	}
+    }
 
     for (i = 0; i < NumObjs; i++) {
 	shot = Obj[object_shuffle[i]];
@@ -629,6 +642,10 @@ static void Frame_shots(int conn, int ind)
 		&& shot->id != pl->id) {
 		color = BLUE;
 		teamshot = DEBRIS_TYPES;
+	    } else if (shot->id == pl->id
+		&& selfImmunity) {
+		color = BLUE;
+		teamshot = DEBRIS_TYPES;
 	    } else if (shot->mods.nuclear && (frame_loops & 2)) {
 		color = RED;
 		teamshot = DEBRIS_TYPES;
@@ -687,7 +704,21 @@ static void Frame_shots(int conn, int ind)
 	    }
 	    break;
 	case OBJ_ITEM:
-	    Send_item(conn, x, y, shot->info);
+	    {
+		int itemType;
+
+		if (BIT(shot->status, RANDOM_ITEM) && sum > 0.0) {
+		    DFLOAT prob = rfrac();
+
+		    for(itemType = 0; itemType < NUM_ITEMS; itemType++) {
+			if (prob < sumProb[itemType]) break;
+		    }
+		} else {
+		    itemType = shot->info;
+		}
+
+		Send_item(conn, x, y, itemType);
+	    }
 	    break;
 	default:
 	    error("Frame_shots: Shot type %d not defined.", shot->type);
@@ -755,6 +786,9 @@ static void Frame_ships(int conn, int ind)
 	    && teamImmunity
 	    && pulse->team == pl->team
 	    && pulse->id != pl->id) {
+	    color = BLUE;
+	} else if (pulse->id == pl->id
+	    && selfImmunity) {
 	    color = BLUE;
 	} else {
 	    color = RED;

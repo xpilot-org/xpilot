@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: rules.c,v 5.1 2001/05/07 16:35:23 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -44,7 +44,7 @@ char rules_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: rules.c,v 5.0 2001/04/07 20:01:00 dik Exp $";
+    "@(#)$Id: rules.c,v 5.1 2001/05/07 16:35:23 bertg Exp $";
 #endif
 
 #define MAX_FUEL                10000
@@ -258,6 +258,7 @@ void Set_misc_item_limits(void)
     LIMIT(dropItemOnKillProb, 0.0, 1.0);
     LIMIT(detonateItemOnKillProb, 0.0, 1.0);
     LIMIT(movingItemProb, 0.0, 1.0);
+    LIMIT(randomItemProb, 0.0, 1.0);
     LIMIT(destroyItemInCollisionProb, 0.0, 1.0);
 
     LIMIT(itemConcentratorRadius, 1, World.diagonal);
