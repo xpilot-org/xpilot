@@ -28,7 +28,10 @@ Commandline now works as xp-mapedit [options] [mapfile]
   -help
     Output this help
 
-Daedlaes (jlmiller@ctitech.com) May 19, 2001
+Jarno submitted another patch to apply ".xp" when saving,
+if the user neglects to.
+
+Daedlaes (jlmiller@ctitech.com) May 23, 2001
 *********************************************************************
 Changes to xmapedit V4.2.0c to bring it up to V4.2.1a
 
@@ -135,5 +138,5 @@ Changes to xmapedit V1.00 to bring it up to V3.5.1b
 
   Robert Templeman, Jul 5, 1996.
 *********************************************************************
-$Id: README.UPDATE,v 5.1 2001/05/19 23:08:37 millerjl Exp $
+$Id: README.UPDATE,v 5.2 2001/05/23 21:43:19 millerjl Exp $
 
