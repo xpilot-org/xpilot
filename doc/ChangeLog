@@ -61,6 +61,12 @@ Guido Koopman submitted a patch which allows use of balls in race mode:
 Jarno van der Kolk submitted a patch which adds replay recording for Windows:
     This patch allows the Windowsclient to make xpr-recordings too.
 
+Paul Alexander Drees pointed out that blockFriction should not be
+applied to phased ships.
+
+Paul Alexander Drees submitted code to always announce when a server option
+is changed during play.
+
 ===============================================================================
 
 This is a summary of changes of release 4.4.2 compared to release 4.4.1.
@@ -1569,6 +1575,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.43 2001/11/21 21:54:06 gkoopman Exp $
+==== $Id: ChangeLog,v 5.44 2001/11/27 13:23:46 bertg Exp $
 ===============================================================================
 
