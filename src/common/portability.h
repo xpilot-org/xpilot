@@ -1,4 +1,4 @@
-/* $Id: portability.h,v 2.0 2001/04/04 18:51:23 bertg Exp $
+/* $Id: portability.h,v 2.1 2001/04/05 17:14:23 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -34,6 +34,8 @@
 
 #define	strncasecmp(__a, __b, __c)	strnicmp(__a, __b, __c)
 
+/* there are tons of "conversion from 'double ' to 'int '", stop warning us */
+#pragma warning (disable : 4244)
 
 #endif /* _WINDOWS */
 
