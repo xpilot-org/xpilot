@@ -1,4 +1,4 @@
-/* $Id: asteroid.h,v 1.1 2001/05/14 15:12:18 bertg Exp $
+/* $Id: asteroid.h,v 1.2 2001/05/14 15:17:07 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-98 by
  *
@@ -36,7 +36,7 @@
 #define ASTEROID_DUST_FACT	(1 / (1 + 2 / ASTEROID_DUST_MASS))
 /* mass of asteroid size n */
 #define ASTEROID_MASS(size)	(ASTEROID_BASE_MASS \
-				 * pow(2 + ASTEROID_DUST_MASS, (size) - 1))
+				 * pow(2.0 + ASTEROID_DUST_MASS, (size) - 1.0))
 /* maximum angle between asteroids produced by breaking */
 #define ASTEROID_DELTA_DIR	(RES / 8)
 /* lifetime of asteroid before breaking */
