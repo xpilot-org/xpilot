@@ -1,6 +1,6 @@
 /*
  * Name: mapmapper
- * Author: Bert Gÿsbers (bert@mc.bio.uva.nl)
+ * Author: Bert Gijsbers <bert@xpilot.org>
  * Date: 28 March 93
  * Version: 1.2
  * Description: Maps the Xpilot 1.2 maps to Xpilot 2.0 format.
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: mapmapper.c,v 3.2 1993/06/28 20:54:53 bjoerns Exp $";
+    "@(#)$Id: mapmapper.c,v 1.1 2001/04/02 16:25:54 bertg Exp $";
 static char versionid[] =
     "@(#)Version 1.2";
 #endif
