@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 2.0 2001/04/04 18:51:25 bertg Exp $
+/* $Id: collision.c,v 2.1 2001/04/05 17:31:05 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -47,13 +47,14 @@
 #include "netserver.h"
 #include "pack.h"
 #include "error.h"
+#include "portability.h"
 #include "objpos.h"
 
 char collision_version[] = VERSION;
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 2.0 2001/04/04 18:51:25 bertg Exp $";
+    "@(#)$Id: collision.c,v 2.1 2001/04/05 17:31:05 dik Exp $";
 #endif
 
 #if 0

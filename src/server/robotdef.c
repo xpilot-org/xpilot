@@ -1,4 +1,4 @@
-/* $Id: robotdef.c,v 2.0 2001/04/04 18:51:25 bertg Exp $
+/* $Id: robotdef.c,v 2.1 2001/04/05 17:31:05 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -53,10 +53,11 @@
 #include "pack.h"
 #include "robot.h"
 #include "error.h"
+#include "portability.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: robotdef.c,v 2.0 2001/04/04 18:51:25 bertg Exp $";
+    "@(#)$Id: robotdef.c,v 2.1 2001/04/05 17:31:05 dik Exp $";
 #endif
 
 #define WITHIN(NOW,THEN,DIFF) (NOW<=THEN && (THEN-NOW)<DIFF)

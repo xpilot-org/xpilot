@@ -1,4 +1,4 @@
-/* $Id: sched.c,v 2.0 2001/04/04 18:51:25 bertg Exp $
+/* $Id: sched.c,v 2.1 2001/04/05 17:31:05 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -144,7 +144,7 @@ static void catch_timer_counts(int signum)
     static unsigned int		timer_count = 0;
 
     timer_count += FPS;
-    if (timer_count >= timerResolution) {
+    if (timer_count >= (unsigned)timerResolution) {
 	timer_count -= timerResolution;
 	timer_ticks++;
     }
