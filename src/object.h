@@ -1,4 +1,4 @@
-/* $Id: object.h,v 3.5 1993/06/19 21:41:41 kenrsc Exp $
+/* $Id: object.h,v 3.6 1993/06/23 01:18:41 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,15 +17,14 @@
 #include "keys.h"
 
 
-#define OBJ_PLAYER		(1UL<<0)		/* Types of objects */
+#define OBJ_PLAYER		(1UL<<0)	/* Types of objects */
 #define OBJ_DEBRIS		(1UL<<1)
 #define OBJ_SPARK		(1UL<<2)
 #define OBJ_NUKE                (1L<<3)
-#define OBJ_BALL_PACK		(1UL<<6)
 #define OBJ_BALL		(1UL<<7)
-#define OBJ_SHOT		(1UL<<8)		/* Misc. objects */
+#define OBJ_SHOT		(1UL<<8)	/* Misc. objects */
 #define OBJ_SMART_SHOT		(1UL<<9)
-#define OBJ_SMART_SHOT_PACK	(1UL<<10)
+#define OBJ_ROCKET_PACK		(1UL<<10)
 #define OBJ_CLOAKING_DEVICE	(1UL<<11)
 #define OBJ_ENERGY_PACK		(1UL<<12)
 #define OBJ_WIDEANGLE_SHOT	(1UL<<13)
@@ -33,7 +32,7 @@
 #define OBJ_SHIELD		(1UL<<15)
 #define OBJ_REFUEL		(1UL<<16)
 #define OBJ_COMPASS		(1UL<<17)
-#define OBJ_REAR_SHOT		(1UL<<18)
+#define OBJ_BACK_SHOT		(1UL<<18)
 #define OBJ_MINE		(1UL<<19)
 #define OBJ_MINE_PACK		(1UL<<20)
 #define OBJ_SENSOR_PACK		(1UL<<21)
@@ -41,7 +40,7 @@
 #define OBJ_ECM			(1UL<<23)
 #define OBJ_TORPEDO		(1UL<<24)
 #define OBJ_HEAT_SHOT		(1UL<<25)
-#define OBJ_AFTER_BURNER	(1UL<<26)
+#define OBJ_AFTERBURNER	(1UL<<26)
 #define OBJ_CONNECTOR		(1UL<<27)
 #define OBJ_TRANSPORTER         (1UL<<28)
 #define OBJ_FIRE		(1UL<<29)
@@ -151,7 +150,7 @@ typedef struct {
 
     int		shield_time;		/* Shields if no playerShielding */
     pl_fuel_t	fuel;			/* ship tanks and the stored fuel */
-    int		after_burners;		/* number of after burners, powerfull*/
+    int		afterburners;		/* number of after burners, powerfull*/
 					/* and efficient engine		     */
     float	emptymass;		/* Mass of empty ship */
     float	float_dir;		/* Direction, in float var */
@@ -175,7 +174,7 @@ typedef struct {
     float	sensor_range;		/* Range of sensors (radar) */
     int		shots;			/* Number of active shots by player */
     int		extra_shots;		/* Number of extra shots / 2 */
-    int		rear_shots;		/* Number of rear shots */
+    int		back_shots;		/* Number of rear shots */
     int		mines;			/* Number of mines. */
     int		cloaks;			/* Number of cloaks. */
     int		sensors;		/* Number of sensors */

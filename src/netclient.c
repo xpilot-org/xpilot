@@ -1,4 +1,4 @@
-/* $Id: netclient.c,v 3.9 1993/06/20 19:38:49 bjoerns Exp $
+/* $Id: netclient.c,v 3.10 1993/06/23 01:18:34 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -130,11 +130,11 @@ static void Receive_init(void)
  */
 static int Uncompress_map(void)
 {
-    unsigned char	*cmp,		/* compressed map pointer */
-			*ump,		/* uncompressed map pointer */
-			*p;		/* temporary search pointer */
-    int			i,
-			count;
+    u_byte	*cmp,		/* compressed map pointer */
+		*ump,		/* uncompressed map pointer */
+		*p;		/* temporary search pointer */
+    int		i,
+		count;
 
     if (Setup->map_order != SETUP_MAP_ORDER_XY) {
 	errno = 0;
@@ -350,15 +350,15 @@ int Net_setup(void)
  * is from the right UDP connection, it already has 
  * this info from the ENTER_GAME_pack.
  */
-int Net_verify(char *real, char *nick, char *disp)
+int Net_verify(char *real, char *nick, char *dpy)
 {
-    int			n,
-			i,
-			rfds,
-			type,
-			result,
-			retries;
-    time_t		last;
+    int		n,
+		i,
+		rfds,
+		type,
+		result,
+		retries;
+    time_t	last;
 
     for (retries = 0;;) {
 	if (retries == 0
@@ -369,7 +369,7 @@ int Net_verify(char *real, char *nick, char *disp)
 		return -1;
 	    }
 	    Sockbuf_clear(&wbuf);
-	    n = Packet_printf(&wbuf, "%c%s%s%s", PKT_VERIFY, real, nick, disp);
+	    n = Packet_printf(&wbuf, "%c%s%s%s", PKT_VERIFY, real, nick, dpy);
 	    if (n <= 0
 		|| Sockbuf_flush(&wbuf) <= 0) {
 		error("Can't send verify packet");
@@ -535,9 +535,9 @@ int Net_init(char *server, int port)
  */
 void Net_cleanup(void)
 {
-    int			i,
-			sock = wbuf.sock;
-    unsigned char	ch;
+    int		i,
+		sock = wbuf.sock;
+    u_byte	ch;
 
     if (sock > 2) {
 	ch = PKT_QUIT;
@@ -761,10 +761,10 @@ int Net_start(void)
  */
 static int Net_packet(void)
 {
-    int			type,
-			result,
-			replyto,
-			status;
+    int		type,
+		result,
+		replyto,
+		status;
 
     while (rbuf.buf + rbuf.len > rbuf.ptr) {
 	type = (*rbuf.ptr & 0xFF);
@@ -822,8 +822,8 @@ static int Net_packet(void)
  */
 static void Net_measurement(long loop, int status)
 {
-    int			i;
-    long		delta;
+    int		i;
+    long	delta;
 
     if (packet_measure == NULL) {
 	return;
@@ -872,9 +872,9 @@ static void Net_measurement(long loop, int status)
  */
 static int Net_read(sockbuf_t *sbuf, long *sloops)
 {
-    int			n;
-    long		loop;
-    unsigned char	ch;
+    int		n;
+    long	loop;
+    u_byte	ch;
 
     *sloops = 0;
     for (;;) {
@@ -916,14 +916,14 @@ static int Net_read(sockbuf_t *sbuf, long *sloops)
  */
 int Net_input(void)
 {
-    long		oldest_time = LONG_MAX;
-    int			oldest_index = -1,
-			i,
-			j,
-			n,
-			last_pkt,
-			ufo = 0;
-    sockbuf_t		sbuf;
+    long	oldest_time = LONG_MAX;
+    int		oldest_index = -1,
+		i,
+		j,
+		n,
+		last_pkt,
+		ufo = 0;
+    sockbuf_t	sbuf;
 
     for (i = 0; i < receive_window_size; i++) {
 	if (frame_nr[i] != 0) {
@@ -1108,10 +1108,10 @@ int Net_input(void)
  */
 int Receive_start(void)
 {
-    int			n;
-    long		loops;
-    unsigned char	ch,
-			key_ack;
+    int		n;
+    long	loops;
+    u_byte	ch,
+		key_ack;
 
     if ((n = Packet_scanf(&rbuf, "%c%ld%c", &ch, &loops, &key_ack)) <= 0) {
 	return n;
@@ -1139,9 +1139,9 @@ int Receive_start(void)
  */
 int Receive_end(void)
 {
-    int			n;
-    long		loops;
-    unsigned char	ch;
+    int		n;
+    long	loops;
+    u_byte	ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%ld", &ch, &loops)) <= 0) {
 	return n;
@@ -1159,9 +1159,9 @@ int Receive_end(void)
  */
 int Receive_message(void)
 {
-    int			n;
-    unsigned char	ch;
-    char		msg[MSG_LEN];
+    int		n;
+    u_byte	ch;
+    char	msg[MSG_LEN];
 
     if ((n = Packet_scanf(&cbuf, "%c%s", &ch, msg)) <= 0) {
 	return n;
@@ -1180,35 +1180,39 @@ int Receive_message(void)
  */
 int Receive_self(void)
 {
-    int			n;
-    short		x, y, vx, vy, lock_id, lock_dist, fuel_sum, fuel_max;
-    unsigned char	ch, dir, power, turnspeed, turnresistance,
-    lock_dir, check, cloaks, sensors, mines,
-    missiles, ecms, transporters, extra_shots, rear_shots,
-    after_burners, num_tanks, current_tank;
+    int		n;
+    short	x, y, vx, vy, lock_id, lock_dir, lock_dist,
+    		fuelSum, fuelMax;
+    u_byte	ch, heading, power, turnspeed, turnresistance,
+		lockBearing, nextCheckPoint,
+    		numCloaks, numSensors, numMines, numRockets,
+    		numEcms, numTransporters, numFrontShots,
+    		numBackShots, numAfterburners, num_tanks, currentTank;
 
     n = Packet_scanf(&rbuf, "%c" "%hd%hd%hd%hd%c" "%c%c%c"
 		     "%hd%hd%c" "%c%c%c%c" "%c%c%c%c%c" "%c%c%c" "%hd%hd",
 		     &ch,
-		     &x, &y, &vx, &vy, &dir,
+		     &x, &y, &vx, &vy, &heading,
 		     &power, &turnspeed, &turnresistance,
 		     &lock_id, &lock_dist, &lock_dir,
-		     &check, &cloaks, &sensors, &mines,
-		     &missiles, &ecms, &transporters, &extra_shots, &rear_shots,
-		     &after_burners, &num_tanks, &current_tank,
-		     &fuel_sum, &fuel_max);
+		     &nextCheckPoint, &numCloaks, &numSensors, &numMines,
+		     &numRockets, &numEcms, &numTransporters,
+		     &numFrontShots, &numBackShots,
+		     &numAfterburners, &num_tanks, &currentTank,
+		     &fuelSum, &fuelMax);
     if (n <= 0) {
 	return n;
     }
-    n = Handle_self(x, y, vx, vy, dir,
+    n = Handle_self(x, y, vx, vy, heading,
 		    (float) power,
 		    (float) turnspeed,
 		    (float) turnresistance / 255.0F,
 		    lock_id, lock_dist, lock_dir,
-		    check, cloaks, sensors, mines,
-		    missiles, ecms, transporters, extra_shots, rear_shots,
-		    after_burners, num_tanks, current_tank,
-		    fuel_sum, fuel_max, rbuf.len);
+		    nextCheckPoint, numCloaks, numSensors, numMines,
+		    numRockets, numEcms, numTransporters,
+		    numFrontShots, numBackShots,
+		    numAfterburners, num_tanks, currentTank,
+		    fuelSum, fuelMax, rbuf.len);
     if (n == -1) {
 	return -1;
     }
@@ -1217,9 +1221,9 @@ int Receive_self(void)
 
 int Receive_refuel(void)
 {
-    int			n;
-    short		x0, y0, x1, y1;
-    unsigned char	ch;
+    int		n;
+    short	x0, y0, x1, y1;
+    u_byte	ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%hd%hd",
 	    &ch, &x0, &y0, &x1, &y1)) <= 0) {
@@ -1233,9 +1237,9 @@ int Receive_refuel(void)
 
 int Receive_connector(void)
 {
-    int			n;
-    short		x0, y0, x1, y1;
-    unsigned char	ch;
+    int		n;
+    short	x0, y0, x1, y1;
+    u_byte	ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%hd%hd",
 	    &ch, &x0, &y0, &x1, &y1)) <= 0) {
@@ -1249,9 +1253,9 @@ int Receive_connector(void)
 
 int Receive_smart(void)
 {
-    int			n;
-    short		x, y;
-    unsigned char	ch, dir;
+    int		n;
+    short	x, y;
+    u_byte	ch, dir;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%c", &ch, &x, &y, &dir)) <= 0) {
 	return n;
@@ -1264,9 +1268,9 @@ int Receive_smart(void)
 
 int Receive_ball(void)
 {
-    int			n;
-    short		x, y, id;
-    unsigned char	ch;
+    int		n;
+    short	x, y, id;
+    u_byte	ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%hd", &ch, &x, &y, &id)) <= 0) {
 	return n;
@@ -1279,9 +1283,9 @@ int Receive_ball(void)
 
 int Receive_ship(void)
 {
-    int			n, shield, cloak;
-    short		x, y, id;
-    unsigned char	ch, dir, flags;
+    int		n, shield, cloak;
+    short	x, y, id;
+    u_byte	ch, dir, flags;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%hd%c%c",
 	    &ch, &x, &y, &id, &dir, &flags)) <= 0) {
@@ -1297,9 +1301,9 @@ int Receive_ship(void)
 
 int Receive_mine(void)
 {
-    int			n;
-    short		x, y;
-    unsigned char	ch;
+    int		n;
+    short	x, y;
+    u_byte	ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd", &ch, &x, &y)) <= 0) {
 	return n;
@@ -1312,9 +1316,9 @@ int Receive_mine(void)
 
 int Receive_item(void)
 {
-    int			n;
-    short		x, y;
-    unsigned char	ch, type;
+    int		n;
+    short	x, y;
+    u_byte	ch, type;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%c", &ch, &x, &y, &type)) <= 0) {
 	return n;
@@ -1327,9 +1331,9 @@ int Receive_item(void)
 
 int Receive_destruct(void)
 {
-    int			n;
-    short		count;
-    unsigned char	ch;
+    int		n;
+    short	count;
+    u_byte	ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd", &ch, &count)) <= 0) {
 	return n;
@@ -1342,9 +1346,9 @@ int Receive_destruct(void)
 
 int Receive_shutdown(void)
 {
-    int			n;
-    short		count, delay;
-    unsigned char	ch;
+    int		n;
+    short	count, delay;
+    u_byte	ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd", &ch, &count, &delay)) <= 0) {
 	return n;
@@ -1376,9 +1380,9 @@ int Receive_debris(void)
 
 int Receive_shot(void)
 {
-    int			n, color;
-    short		x, y;
-    unsigned char	ch;
+    int		n, color;
+    short	x, y;
+    u_byte	ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd", &ch, &x, &y)) <= 0) {
 	return n;
@@ -1399,7 +1403,7 @@ int Receive_ecm(void)
 {
     int			n;
     short		x, y, size;
-    unsigned char	ch;
+    u_byte		ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%hd", &ch, &x, &y, &size)) <= 0) {
 	return n;
@@ -1414,7 +1418,7 @@ int Receive_trans(void)
 {
     int			n;
     short		x1, y1, x2, y2;
-    unsigned char	ch;
+    u_byte		ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%hd%hd", 
 			  &ch, &x1, &y1, &x2, &y2)) <= 0) {
@@ -1430,7 +1434,7 @@ int Receive_paused(void)
 {
     int			n;
     short		x, y, count;
-    unsigned char	ch;
+    u_byte		ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd%hd", &ch, &x, &y, &count)) <= 0) {
 	return n;
@@ -1445,7 +1449,7 @@ int Receive_radar(void)
 {
     int			n;
     short		x, y;
-    unsigned char	ch;
+    u_byte		ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%hd%hd", &ch, &x, &y)) <= 0) {
 	return n;
@@ -1459,7 +1463,7 @@ int Receive_radar(void)
 int Receive_damaged(void)
 {
     int			n;
-    unsigned char	ch, damaged;
+    u_byte		ch, damaged;
 
     if ((n = Packet_scanf(&rbuf, "%c%c", &ch, &damaged)) <= 0) {
 	return n;
@@ -1474,7 +1478,7 @@ int Receive_leave(void)
 {
     int			n;
     short		id;
-    unsigned char	ch;
+    u_byte		ch;
 
     if ((n = Packet_scanf(&cbuf, "%c%hd", &ch, &id)) <= 0) {
 	return n;
@@ -1489,7 +1493,7 @@ int Receive_war(void)
 {
     int			n;
     short		robot_id, killer_id;
-    unsigned char	ch;
+    u_byte		ch;
 
     if ((n = Packet_scanf(&cbuf, "%c%hd%hd", &ch, &robot_id, &killer_id)) <= 0) {
 	return n;
@@ -1504,7 +1508,7 @@ int Receive_player(void)
 {
     int			n;
     short		id;
-    unsigned char	ch, team, mychar;
+    u_byte		ch, team, mychar;
     char		name[MAX_CHARS];
 
     if ((n = Packet_scanf(&cbuf, "%c%hd%c%c%s", &ch,
@@ -1523,7 +1527,7 @@ int Receive_score_object(void)
     unsigned short	x, y;
     short		score;
     char		msg[MAX_CHARS];
-    unsigned char	ch;
+    u_byte		ch;
 
     if ((n = Packet_scanf(&cbuf, "%c%hd%hu%hu%s", 
 			  &ch, &score, &x, &y, msg)) <= 0) {
@@ -1540,7 +1544,7 @@ int Receive_score(void)
 {
     int			n;
     short		id, score, life;
-    unsigned char	ch;
+    u_byte		ch;
 
     if ((n = Packet_scanf(&cbuf, "%c%hd%hd%hd", &ch,
 	&id, &score, &life)) <= 0) {
@@ -1556,7 +1560,7 @@ int Receive_fuel(void)
 {
     int			n;
     unsigned short	num, fuel;
-    unsigned char	ch;
+    u_byte		ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%hu%hu", &ch, &num, &fuel)) <= 0) {
 	return n;
@@ -1572,7 +1576,7 @@ int Receive_cannon(void)
 {
     int			n;
     unsigned short	num, dead_time;
-    unsigned char	ch;
+    u_byte		ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%hu%hu", &ch, &num, &dead_time)) <= 0) {
 	return n;
@@ -1590,7 +1594,7 @@ int Receive_target(void)
     unsigned short	num,
 			dead_time,
 			damage;
-    unsigned char	ch;
+    u_byte		ch;
 
     if ((n = Packet_scanf(&rbuf, "%c%hu%hu%hu", &ch, 
 			  &num, &dead_time, &damage)) <= 0) {
@@ -1608,7 +1612,7 @@ int Receive_base(void)
     int			n;
     short		id;
     unsigned short	num;
-    unsigned char	ch;
+    u_byte		ch;
 
     if ((n = Packet_scanf(&cbuf, "%c%hd%hu", &ch, &id, &num)) <= 0) {
 	return n;
@@ -1622,7 +1626,7 @@ int Receive_base(void)
 int Receive_magic(void)
 {
     int			n;
-    unsigned char	ch;
+    u_byte		ch;
 
     if ((n = Packet_scanf(&cbuf, "%c%u", &ch, &magic)) <= 0) {
 	return n;
@@ -1633,7 +1637,7 @@ int Receive_magic(void)
 int Receive_string(void)
 {
     int			n;
-    unsigned char	ch,
+    u_byte		ch,
 			type;
     unsigned short	arg1,
 			arg2;
@@ -1663,7 +1667,7 @@ int Receive_reliable(void)
 {
     int			n;
     short		len;
-    unsigned char	ch;
+    u_byte		ch;
     long		rel,
 			rel_loops;
 
@@ -1744,8 +1748,8 @@ int Receive_reliable(void)
 
 int Receive_reply(int *replyto, int *result)
 {
-    int			n;
-    unsigned char	type, ch1, ch2;
+    int		n;
+    u_byte	type, ch1, ch2;
 
     n = Packet_scanf(&cbuf, "%c%c%c", &type, &ch1, &ch2);
     if (n <= 0) {
@@ -1760,7 +1764,7 @@ int Receive_reply(int *replyto, int *result)
     return 1;
 }
 
-int Send_keyboard(unsigned char *keyboard_vector)
+int Send_keyboard(u_byte *keyboard_vector)
 {
     if (wbuf.size - wbuf.len < KEYBOARD_SIZE + 2) {
 	errno = 0;
@@ -1836,8 +1840,8 @@ int Send_turnresistance_s(float turnresistance_s)
 
 int Receive_quit(void)
 {
-    unsigned char	ch;
-    int			n;
+    u_byte	ch;
+    int		n;
 
     if (rbuf.ptr < rbuf.buf + rbuf.len) {
 	if (*rbuf.ptr != PKT_QUIT) {
@@ -1863,5 +1867,3 @@ int Receive_quit(void)
     error("Got quit packet");
     return -1;
 }
-
-

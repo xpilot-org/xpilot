@@ -1,4 +1,4 @@
-/* $Id: player.c,v 3.5 1993/06/19 21:41:44 kenrsc Exp $
+/* $Id: player.c,v 3.6 1993/06/23 01:18:51 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: player.c,v 3.5 1993/06/19 21:41:44 kenrsc Exp $";
+    "@(#)$Id: player.c,v 3.6 1993/06/23 01:18:51 bjoerns Exp $";
 #endif
 
 
@@ -155,7 +155,7 @@ void Init_player(int ind)
     pl->fuel.tank[0]    = ( DEFAULT_PLAYER_FUEL
 			   + (((rand()%400)-200) << FUEL_SCALE_BITS) );
     pl->fuel.max        = TANK_CAP(0);
-    pl->after_burners   = 0;
+    pl->afterburners   = 0;
     pl->transporters    = 0;
     pl->transInfo.count	= 0;
 
@@ -187,7 +187,7 @@ void Init_player(int ind)
     pl->type		= OBJ_PLAYER;
     pl->shots		= 0;
     pl->extra_shots	= 0;
-    pl->rear_shots	= 0;
+    pl->back_shots	= 0;
     pl->missiles	= 0;
     pl->mines		= 0;
     pl->cloaks		= 0;
@@ -486,7 +486,7 @@ void Kill_player(int ind)
     pl->status		|= WAITING_SHOTS | DEF_BITS;
     pl->status		&= ~(KILL_BITS);
     pl->extra_shots	= 0;
-    pl->rear_shots	= 0;
+    pl->back_shots	= 0;
     pl->missiles	= 0;
     pl->mines		= 0;
     pl->cloaks		= 0;
@@ -512,7 +512,7 @@ void Kill_player(int ind)
     pl->fuel.tank[0]    =
     pl->fuel.sum        = MAX(pl->fuel.sum,
                               MIN_PLAYER_FUEL+(rand()%(int)MIN_PLAYER_FUEL)/5);
-    pl->after_burners	= 0;
+    pl->afterburners	= 0;
     pl->transporters    = 0;
     pl->transInfo.count	= 0;
 

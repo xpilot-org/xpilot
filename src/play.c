@@ -1,4 +1,4 @@
-/* $Id: play.c,v 3.4 1993/06/04 19:18:32 bjoerns Exp $
+/* $Id: play.c,v 3.5 1993/06/23 01:18:49 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,7 +20,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 3.4 1993/06/04 19:18:32 bjoerns Exp $";
+    "@(#)$Id: play.c,v 3.5 1993/06/23 01:18:49 bjoerns Exp $";
 #endif
 
 
@@ -40,8 +40,8 @@ void Thrust(int ind)
 
     sound_play_sensors(pl->pos.x, pl->pos.y, THRUST_SOUND);
     num_sparks = (pl->power*0.3) + (rand()%3) + 2;
-    alt_thrust = pl->after_burners
-	? AFTER_BURN_SPARKS(num_sparks-1, pl->after_burners) + 1
+    alt_thrust = pl->afterburners
+	? AFTER_BURN_SPARKS(num_sparks-1, pl->afterburners) + 1
 	    : -1;
     the_color = RED;
     the_mass = THRUST_MASS;
@@ -194,7 +194,7 @@ void Item_damage(int ind)
 
     pl			= Players[ind];
     pl->extra_shots	= rand() % (pl->extra_shots + 1);
-    pl->rear_shots	= rand() % (pl->rear_shots + 1);
+    pl->back_shots	= rand() % (pl->back_shots + 1);
     pl->missiles	= rand() % (pl->missiles + 1);
     pl->mines		= rand() % (pl->mines + 1);
     pl->ecms		= rand() % (pl->ecms + 1);
@@ -290,8 +290,8 @@ void Place_item(int type, player *pl)
     item->life = 1500 + (rand()&511);
 
     switch (type) {
-    case ITEM_SMART_SHOT_PACK:
-	item->type = OBJ_SMART_SHOT_PACK;
+    case ITEM_ROCKET_PACK:
+	item->type = OBJ_ROCKET_PACK;
 	break;
     case ITEM_SENSOR_PACK:
 	item->type = OBJ_SENSOR_PACK;
@@ -314,20 +314,17 @@ void Place_item(int type, player *pl)
     case ITEM_WIDEANGLE_SHOT:
 	item->type = OBJ_WIDEANGLE_SHOT;
 	break;
-    case ITEM_REAR_SHOT:
-	item->type = OBJ_REAR_SHOT;
+    case ITEM_BACK_SHOT:
+	item->type = OBJ_BACK_SHOT;
 	break;
-    case ITEM_AFTER_BURNER:
-	item->type = OBJ_AFTER_BURNER;
+    case ITEM_AFTERBURNER:
+	item->type = OBJ_AFTERBURNER;
 	break;
     case ITEM_TRANSPORTER:
 	item->type = OBJ_TRANSPORTER;
 	break;
-    case ITEM_BALL:
-	item->type = OBJ_BALL_PACK;
-	break;
     default:
-	item->type = OBJ_SMART_SHOT_PACK;
+	item->type = OBJ_ROCKET_PACK;
 	break;
     }
 
@@ -349,18 +346,18 @@ void Throw_items(player *pl)
     for (i=pl->sensors; i; i--)
         if ((rand()&127) < ThrowItemOnKillRand)
             Place_item(ITEM_SENSOR_PACK, pl);
-    for (i=pl->after_burners; i; i--)
+    for (i=pl->afterburners; i; i--)
         if ((rand()&127) < ThrowItemOnKillRand)
-            Place_item(ITEM_AFTER_BURNER, pl);
+            Place_item(ITEM_AFTERBURNER, pl);
     for (i=pl->transporters; i; i--)
         if ((rand()&127) < ThrowItemOnKillRand)
             Place_item(ITEM_TRANSPORTER, pl);
-    for (i=pl->rear_shots; i; i--)
+    for (i=pl->back_shots; i; i--)
         if ((rand()&127) < ThrowItemOnKillRand)
-            Place_item(ITEM_REAR_SHOT, pl);
+            Place_item(ITEM_BACK_SHOT, pl);
     for (i=pl->missiles; i>0; i-=4)
         if ((rand()&127) < ThrowItemOnKillRand)
-            Place_item(ITEM_SMART_SHOT_PACK, pl);
+            Place_item(ITEM_ROCKET_PACK, pl);
     for (i=pl->cloaks; i; i--)
         if ((rand()&127) < ThrowItemOnKillRand)
             Place_item(ITEM_CLOAKING_DEVICE, pl);
@@ -656,10 +653,10 @@ void Fire_normal_shots(int ind)
 	Fire_shot(ind, OBJ_SHOT, MOD2(pl->dir + (1 + i) * SHOTS_ANGLE, RES));
 	Fire_shot(ind, OBJ_SHOT, MOD2(pl->dir - (1 + i) * SHOTS_ANGLE, RES));
     }
-    for (i = 0; i < pl->rear_shots; i++) {
+    for (i = 0; i < pl->back_shots; i++) {
 	Fire_shot(ind, OBJ_SHOT,
 		  MOD2(pl->dir + RES/2
-		       + (pl->rear_shots - 1 - 2 * i) * SHOTS_ANGLE/2,
+		       + (pl->back_shots - 1 - 2 * i) * SHOTS_ANGLE/2,
 		       RES));
     }
 }
@@ -688,7 +685,7 @@ void Delete_shot(int ind)
 	    CLR_BIT(Players[GetInd[shot->id]]->have, OBJ_BALL);
 	if (shot->count < 0) {
 	    Explode_object(shot->prevpos.x, shot->prevpos.y, 0, RES, 300);
-	    Make_ball( -1 , 
+	    Make_ball(-1,
 		      World.treasures[treasure].pos.x*BLOCK_SZ+(BLOCK_SZ/2),
 		      World.treasures[treasure].pos.y*BLOCK_SZ+10, 
 		      false, treasure);
@@ -713,21 +710,21 @@ void Delete_shot(int ind)
 	break;
 
 	/* Special items. */
-    case OBJ_SMART_SHOT_PACK:
+    case OBJ_ROCKET_PACK:
 	if(shot->life == 0 && shot->color != WHITE) {
 	    shot->color = WHITE;
 	    shot->life	= FPS * WARN_TIME;
 	    return;
 	}
-	World.items[ITEM_SMART_SHOT_PACK].num--;
+	World.items[ITEM_ROCKET_PACK].num--;
 	if (shot->life == 0) {
 	    addHeat = 1;
 	    xh = shot->pos.x;
 	    yh = shot->pos.y;
 	}
 	break;
-    case OBJ_AFTER_BURNER:
-	World.items[ITEM_AFTER_BURNER].num--;
+    case OBJ_AFTERBURNER:
+	World.items[ITEM_AFTERBURNER].num--;
 	break;
     case OBJ_SENSOR_PACK:
 	World.items[ITEM_SENSOR_PACK].num--;
@@ -747,16 +744,13 @@ void Delete_shot(int ind)
     case OBJ_WIDEANGLE_SHOT:
 	World.items[ITEM_WIDEANGLE_SHOT].num--;
 	break;
-    case OBJ_REAR_SHOT:
-	World.items[ITEM_REAR_SHOT].num--;
-	break;
-    case OBJ_BALL_PACK:
-	World.items[ITEM_BALL].num--;
+    case OBJ_BACK_SHOT:
+	World.items[ITEM_BACK_SHOT].num--;
 	break;
     case OBJ_MINE_PACK:
-        if(!shot->life && shot->color!=WHITE) {
-	    shot->color=WHITE;
-	    shot->life=FPS*WARN_TIME;
+        if(!shot->life && shot->color != WHITE) {
+	    shot->color = WHITE;
+	    shot->life  = FPS * WARN_TIME;
 	    return;
 	}
 	World.items[ITEM_MINE_PACK].num--;
@@ -886,13 +880,13 @@ void do_transporter(player *pl)
     while (!done)
 	switch (1 << (rand() & 31))
 	{
-	    case OBJ_AFTER_BURNER:
-		STEAL(after_burners, "an afterburner");
-		SET_BIT(pl->have, OBJ_AFTER_BURNER);
-		if (pl->after_burners > MAX_AFTER_BURNER)
-		    pl->after_burners = MAX_AFTER_BURNER;
+	    case OBJ_AFTERBURNER:
+		STEAL(afterburners, "an afterburner");
+		SET_BIT(pl->have, OBJ_AFTERBURNER);
+		if (pl->afterburners > MAX_AFTERBURNER)
+		    pl->afterburners = MAX_AFTERBURNER;
 		break;
-	    case OBJ_SMART_SHOT_PACK:
+	    case OBJ_ROCKET_PACK:
 		STEAL(missiles, "some missiles");
 
 		if (p->missiles < 3)
@@ -916,8 +910,8 @@ void do_transporter(player *pl)
 	    case OBJ_WIDEANGLE_SHOT:
 		STEAL(extra_shots, "a wide");
 		break;
-	    case OBJ_REAR_SHOT:
-		STEAL(rear_shots, "a rear");
+	    case OBJ_BACK_SHOT:
+		STEAL(back_shots, "a rear");
 		break;
 	    case OBJ_MINE_PACK:
 		STEAL(mines, "a mine");
@@ -1155,10 +1149,10 @@ void Move_smart_shot(int ind)
 		     * After burners can be detected easier;
 		     * so scale the length:
 		     */
-                    l *= MAX_AFTER_BURNER + 1 - p->after_burners;
-                    l /= MAX_AFTER_BURNER + 1;
-                    if (BIT(p->have, OBJ_AFTER_BURNER))
-			l *= 16 - p->after_burners;
+                    l *= MAX_AFTERBURNER + 1 - p->afterburners;
+                    l /= MAX_AFTERBURNER + 1;
+                    if (BIT(p->have, OBJ_AFTERBURNER))
+			l *= 16 - p->afterburners;
                     if (l < min) {
                         shot->info = Players[i]->id;
                         min = l;
@@ -1482,7 +1476,7 @@ void Tank_handle_detach(player *pl)
     dummy->fuel.num_tanks = 0;
     
     /* No after burner */
-    dummy->after_burners = 0;
+    dummy->afterburners = 0;
 
     /* Mass is only tank + fuel */
     dummy->mass = (dummy->emptymass = ShipMass) + FUEL_MASS(dummy->fuel.sum);

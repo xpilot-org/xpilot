@@ -1,4 +1,4 @@
-/* $Id: netclient.h,v 3.4 1993/06/20 19:38:51 bjoerns Exp $
+/* $Id: netclient.h,v 3.5 1993/06/23 01:18:36 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -11,6 +11,8 @@
 #ifndef	NETCLIENT_H
 #define	NETCLIENT_H
 
+#include "types.h"
+
 #define MIN_RECEIVE_WINDOW_SIZE	1
 #define MAX_RECEIVE_WINDOW_SIZE	4
 #define DEF_RECEIVE_WINDOW_SIZE	3
@@ -18,7 +20,7 @@
 extern int			receive_window_size;
 
 int Net_setup(void);
-int Net_verify(char *real, char *nick, char *disp);
+int Net_verify(char *real, char *nick, char *dpy);
 int Net_init(char *server, int port);
 void Net_cleanup(void);
 void Net_key_change(void);
@@ -60,7 +62,7 @@ int Receive_quit(void);
 int Receive_string(void);
 int Receive_reply(int *replyto, int *result);
 int Send_ack(long rel_loops);
-int Send_keyboard(unsigned char *);
+int Send_keyboard(u_byte *);
 int Send_power(float power);
 int Send_power_s(float power_s);
 int Send_turnspeed(float turnspeed);

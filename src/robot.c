@@ -1,4 +1,4 @@
-/* $Id: robot.c,v 3.4 1993/06/13 21:20:14 bjoerns Exp $
+/* $Id: robot.c,v 3.5 1993/06/23 01:18:53 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -1074,14 +1074,14 @@ void Update_robots(void)
 
 	    switch (shot->type) {
 	    case OBJ_WIDEANGLE_SHOT:
-	    case OBJ_REAR_SHOT:
-	    case OBJ_SMART_SHOT_PACK:
+	    case OBJ_BACK_SHOT:
+	    case OBJ_ROCKET_PACK:
 	    case OBJ_CLOAKING_DEVICE:
 	    case OBJ_ENERGY_PACK:
 	    case OBJ_MINE_PACK:
 	    case OBJ_SENSOR_PACK:
 	    case OBJ_ECM:
-	    case OBJ_AFTER_BURNER:
+	    case OBJ_AFTERBURNER:
 	    case OBJ_TANK:
 		if ((dx = shot->pos.x - pl->pos.x, dx = WRAP_DX(dx),
 			ABS(dx)) < item_dist

@@ -1,4 +1,4 @@
-/* $Id: const.h,v 3.5 1993/06/16 01:26:39 bjoerns Exp $
+/* $Id: const.h,v 3.6 1993/06/23 01:18:25 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -148,15 +148,15 @@
 #define TARGET_UPDATE_DELAY	(TARGET_DAMAGE / (TARGET_REPAIR_PER_FRAME \
 				    * BLOCK_SZ))
 
-#define LG2_MAX_AFTER_BURNER    4
+#define LG2_MAX_AFTERBURNER    4
 #define ALT_SPARK_MASS_FACT     4.2
 #define ALT_FUEL_FACT           3
-#define MAX_AFTER_BURNER        ((1<<LG2_MAX_AFTER_BURNER)-1)
-#define AFTER_BURN_SPARKS(s,n)  (((s)*(n))>>LG2_MAX_AFTER_BURNER)
+#define MAX_AFTERBURNER        ((1<<LG2_MAX_AFTERBURNER)-1)
+#define AFTER_BURN_SPARKS(s,n)  (((s)*(n))>>LG2_MAX_AFTERBURNER)
 #define AFTER_BURN_POWER(p,n)   \
- ((p)*(1.0+(n)*((ALT_SPARK_MASS_FACT-1.0)/(MAX_AFTER_BURNER+1.0))))
+ ((p)*(1.0+(n)*((ALT_SPARK_MASS_FACT-1.0)/(MAX_AFTERBURNER+1.0))))
 #define AFTER_BURN_FUEL(f,n)    \
- (((f)*((1<<LG2_MAX_AFTER_BURNER)+(n)*(ALT_FUEL_FACT-1)))>>LG2_MAX_AFTER_BURNER)
+ (((f)*((1<<LG2_MAX_AFTERBURNER)+(n)*(ALT_FUEL_FACT-1)))>>LG2_MAX_AFTERBURNER)
 
 #ifdef	TURN_THRUST
 #  define TURN_FUEL(acc)          (0.005*FUEL_SCALE_FACT*ABS(acc))

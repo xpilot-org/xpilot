@@ -1,4 +1,4 @@
-/* $Id: update.c,v 3.6 1993/06/16 01:26:46 bjoerns Exp $
+/* $Id: update.c,v 3.7 1993/06/23 01:19:00 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -18,7 +18,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: update.c,v 3.6 1993/06/16 01:26:46 bjoerns Exp $";
+    "@(#)$Id: update.c,v 3.7 1993/06/23 01:19:00 bjoerns Exp $";
 #endif
 
 
@@ -408,7 +408,7 @@ void Update_objects(void)
 	if (BIT(pl->status, THRUSTING)) {
             float power = pl->power;
             float f = pl->power * 0.0006;
-            int a = pl->after_burners;
+            int a = pl->afterburners;
 
             if (a) {
                 power = AFTER_BURN_POWER(power, a);

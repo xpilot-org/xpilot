@@ -1,4 +1,4 @@
-/* $Id: xevent.c,v 3.4 1993/06/20 00:24:46 bjoerns Exp $
+/* $Id: xevent.c,v 3.5 1993/06/23 01:19:01 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -119,9 +119,9 @@ int xevent()
     XEvent		event;
     XClientMessageEvent	*cmev;
 
-    n = XEventsQueued(disp, QueuedAfterFlush);
+    n = XEventsQueued(dpy, QueuedAfterFlush);
     for (i = 0; i < n; i++) {
-	XNextEvent(disp, &event);
+	XNextEvent(dpy, &event);
 
 	switch (event.type) {
 
@@ -184,14 +184,14 @@ int xevent()
 	    /* Back in play */
 	case FocusIn:
 	    gotFocus = true;
-	    XAutoRepeatOff(disp);
+	    XAutoRepeatOff(dpy);
 	    break;
 
 	    /* Probably not playing now */
 	case FocusOut:
 	case UnmapNotify:
 	    gotFocus = false;
-	    XAutoRepeatOn(disp);
+	    XAutoRepeatOn(dpy);
 	    break;
 
 	case MappingNotify:

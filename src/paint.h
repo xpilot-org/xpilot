@@ -1,4 +1,4 @@
-/* $Id: paint.h,v 3.7 1993/06/22 18:13:28 bjoerns Exp $
+/* $Id: paint.h,v 3.8 1993/06/23 01:18:47 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -25,9 +25,9 @@ int Handle_end(long server_loops);
 int Handle_self(int x, int y, int vx, int vy, int dir,
     float power, float turnspeed, float turnresistance,
     int lock_id, int lock_dist, int lock_dir,
-    int check, int cloaks, int sensors, int mines,
-    int missiles, int ecms, int transporters, int extra_shots, int rear_shots,
-    int after_burners, int num_tanks, int current_tank,
+    int nextCheckPoint, int numCloaks, int numSensors, int numMines,
+    int numRockets, int numEcms, int numTransporters, int numFrontShots, int numBackShots,
+    int numAfterburners, int num_tanks, int currentTank,
     int fuel_sum, int fuel_max, int packet_size);
 int Handle_damaged(int damaged);
 int Handle_destruct(int count);
@@ -40,7 +40,7 @@ int Handle_ship(int x, int y, int id, int dir, int shield, int cloak);
 int Handle_mine(int x, int y);
 int Handle_item(int x, int y, int type);
 int Handle_shot(int x, int y, int color);
-int Handle_debris(int type, unsigned char *p, int n);
+int Handle_debris(int type, u_byte *p, int n);
 int Handle_ecm(int x, int y, int size);
 int Handle_trans(int x1, int y1, int x2, int y2);
 int Handle_paused(int x, int y, int count);
@@ -67,7 +67,7 @@ extern char scoreListFontName[FONT_LEN];
 extern char buttonFontName[FONT_LEN];
 extern char textFontName[FONT_LEN];
 
-extern Display	*disp;			/* Display of player (pointer) */
+extern Display	*dpy;			/* Display of player (pointer) */
 extern short	about_page;		/* Which page is the player on? */
 extern u_short	team;			/* What team is the player on? */
 
@@ -76,25 +76,23 @@ extern u_short	team;			/* What team is the player on? */
 #define	DT_HAVE_COLOR		1
 #define	DT_HAVE_PLANES		2
 #define	DT_IS_DISPLAY		4
-extern u_byte	disp_type;
+extern u_byte	dpy_type;
 
 extern GC	gc, messageGC, radarGC, buttonGC, scoreListGC, textGC;
 extern Window	top, draw, radar, players;
 extern Pixmap	p_draw, p_radar, s_radar;
+extern Pixmap	itemBitmaps[];
 extern long	dpl_1[2], dpl_2[2];	/* Used by radar hack */
-extern Window	quit_b,
-		about_b, about_w, about_close_b, about_next_b, about_prev_b,
-		help_b, help_w, help_close_b;
+extern Window	quit_b, about_b, help_b,
+		about_w, about_close_b, about_next_b, about_prev_b,
+		help_w, help_close_b;
 extern XColor	colors[4];		/* Colors */
 extern Colormap	colormap;		/* Private colormap */
 extern bool	gotFocus;
 
 extern keydefs_t	keyDefs[MAX_KEY_DEFS];
-
-extern other_t	*self;			/* Player info */
-
-extern char	*mine_draw;		/* Formula how to draw mines */
-
-extern dbuff_state_t   *dbuf_state;	/* Holds current dbuff state */
+extern other_t*		self;		/* Player info */
+extern char*		mine_draw;	/* Formula how to draw mines */
+extern dbuff_state_t*	dbuf_state;	/* Holds current dbuff state */
 
 #endif

@@ -1,4 +1,4 @@
-/* $Id: client.c,v 3.11 1993/06/20 00:58:56 bjoerns Exp $
+/* $Id: client.c,v 3.12 1993/06/23 01:18:19 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -42,23 +42,23 @@ ipos	vel;
 ipos	world;
 ipos	realWorld;
 short	wrappedWorld;
-short	playerDir;
-short	check;
-short	cloaks;
-short	sensors;
-short	mines;
-short	missiles;
-short	ecms;
-short 	transporters;
-short	extra_shots;
-short	rear_shots;
-short	after_burners;
+short	heading;
+short	nextCheckPoint;
+short	numCloaks;
+short	numSensors;
+short	numMines;
+short	numRockets;
+short	numEcms;
+short 	numTransporters;
+short	numFrontShots;
+short	numBackShots;
+short	numAfterburners;
 
 short	lock_id;		/* Id of player locked onto */
 short	lock_dir;		/* Direction of lock */
 short	lock_dist;		/* Distance to player locked onto */
 
-short	self_visible;		/* Are we alive and playing? */
+short	selfVisible;		/* Are we alive and playing? */
 short	damaged;		/* Damaged by ECM */
 short	destruct;		/* If self destructing */
 short	shutdown_delay;
@@ -307,8 +307,8 @@ int Check_index_by_pos(int x, int y)
 static void Map_optimize(void)
 {
     int			x, y, type;
-    unsigned char	*line, *n_line, *p_line;
-    unsigned char	down[256], up[256], left[256], right[256];
+    byte	*line, *n_line, *p_line;
+    byte	down[256], up[256], left[256], right[256];
 
     memset(down, 0, sizeof down);
     memset(up, 0, sizeof up);
@@ -362,7 +362,7 @@ static int Map_init(void)
     int			i,
 			max,
 			type;
-    unsigned char	types[256];
+    byte	types[256];
 
     num_fuels = 0;
     num_bases = 0;
@@ -710,7 +710,7 @@ int Client_defaults(char *display, char *real, char *nick, int *t)
     strncpy(realname, real, sizeof(realname) - 1);
     strncpy(name, nick, sizeof(name) - 1);
     team = *t;
-    if ((disp = XOpenDisplay(display)) == NULL) {
+    if ((dpy = XOpenDisplay(display)) == NULL) {
 	error("Can't open display %s", display);
 	return -1;
     }
@@ -784,7 +784,7 @@ void Client_cleanup(void)
 
 int Client_fd(void)
 {
-    return ConnectionNumber(disp);
+    return ConnectionNumber(dpy);
 }
 
 int Client_input(void)
@@ -794,10 +794,10 @@ int Client_input(void)
 
 void Client_flush(void)
 {
-    XFlush(disp);
+    XFlush(dpy);
 }
 
 void Client_sync(void)
 {
-    XSync(disp, False);
+    XSync(dpy, False);
 }

@@ -1,4 +1,4 @@
-/* $Id: event.c,v 3.5 1993/06/19 21:41:34 kenrsc Exp $
+/* $Id: event.c,v 3.6 1993/06/23 01:18:28 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -17,7 +17,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 3.5 1993/06/19 21:41:34 kenrsc Exp $";
+    "@(#)$Id: event.c,v 3.6 1993/06/23 01:18:28 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -356,7 +356,7 @@ int Handle_keyboard(int ind)
 
 	    case KEY_DECREASE_POWER:
 		pl->power *= 0.90;
-		pl->power=MAX(pl->power, MIN_PLAYER_POWER);
+		pl->power = MAX(pl->power, MIN_PLAYER_POWER);
 		break;
 
 	    case KEY_INCREASE_TURNSPEED:
@@ -376,30 +376,27 @@ int Handle_keyboard(int ind)
 		break;
 
 	    case KEY_CLOAK:
-		if (pl->cloaks > 0)
-		    {
-			sound_play_player(pl, CLOAK_SOUND);
-			pl->updateVisibility = 1;
-			TOGGLE_BIT(pl->used, OBJ_CLOAKING_DEVICE);
-		    }
+		if (pl->cloaks > 0) {
+		    sound_play_player(pl, CLOAK_SOUND);
+		    pl->updateVisibility = 1;
+		    TOGGLE_BIT(pl->used, OBJ_CLOAKING_DEVICE);
+		}
 		break;
 
 	    case KEY_ECM:
-		if (pl->ecms > 0 && pl->fuel.sum > -ED_ECM)
-		    {
-			SET_BIT(pl->used, OBJ_ECM);
-			do_ecm(pl);
-			pl->ecms--;
-			Add_fuel(&(pl->fuel), ED_ECM);
-		    }
+		if (pl->ecms > 0 && pl->fuel.sum > -ED_ECM) {
+		    SET_BIT(pl->used, OBJ_ECM);
+		    do_ecm(pl);
+		    pl->ecms--;
+		    Add_fuel(&(pl->fuel), ED_ECM);
+		}
 		break;
 
 	    case KEY_TRANSPORTER:
-		if (pl->transporters > 0 && pl->fuel.sum > -ED_TRANSPORTER)
-		    {
-			do_transporter(pl);
-			pl->transporters--;
-			Add_fuel(&(pl->fuel), ED_TRANSPORTER);
+		if (pl->transporters > 0 && pl->fuel.sum > -ED_TRANSPORTER) {
+		    do_transporter(pl);
+		    pl->transporters--;
+		    Add_fuel(&(pl->fuel), ED_TRANSPORTER);
 		    }
 		break;
 

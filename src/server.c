@@ -1,4 +1,4 @@
-/* $Id: server.c,v 3.6 1993/06/22 18:05:54 bjoerns Exp $
+/* $Id: server.c,v 3.7 1993/06/23 01:18:56 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -35,7 +35,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: server.c,v 3.6 1993/06/22 18:05:54 bjoerns Exp $";
+    "@(#)$Id: server.c,v 3.7 1993/06/23 01:18:56 bjoerns Exp $";
 #endif
 
 
@@ -95,8 +95,10 @@ int main(int argc, char *argv[])
     if (BIT(World.rules->mode, TEAM_PLAY)) {
 	int i;
 	for(i=0; i < World.NumTreasures; i++)
-	    Make_ball(-1, World.treasures[i].pos.x * BLOCK_SZ+(BLOCK_SZ/2),
-		      World.treasures[i].pos.y*BLOCK_SZ+10,false,i);
+	    Make_ball(-1,
+		      World.treasures[i].pos.x * BLOCK_SZ+(BLOCK_SZ/2),
+		      World.treasures[i].pos.y * BLOCK_SZ+10,
+		      false, i);
     }
 
     /*

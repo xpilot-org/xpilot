@@ -1,4 +1,4 @@
-/* $Id: xinit.c,v 3.12 1993/06/22 18:13:30 bjoerns Exp $
+/* $Id: xinit.c,v 3.13 1993/06/23 01:19:03 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -30,23 +30,56 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: xinit.c,v 3.12 1993/06/22 18:13:30 bjoerns Exp $";
+    "@(#)$Id: xinit.c,v 3.13 1993/06/23 01:19:03 bjoerns Exp $";
 #endif
+
+extern message_t	*Msg[];
+extern int		RadarHeight;
 
 /*
  * Globals.
  */
-static XFontStruct	*font;
-static message_t	*MsgBlock;
-extern message_t	*Msg[];
-extern int		RadarHeight;
-int			ButtonHeight;
-
+int	ButtonHeight;
 Atom	ProtocolAtom, KillAtom;
 
-static char	*keyHelpList = NULL, *keyHelpDesc = NULL;
-static int	buttonColor, windowColor;
-static int	KeyDescOffset;
+
+static XFontStruct	*font;
+static message_t	*MsgBlock;
+static char		*keyHelpList = NULL, *keyHelpDesc = NULL;
+static int		buttonColor, windowColor;
+static int		KeyDescOffset;
+
+/*
+ * Item structures
+ */
+#include "item.h"
+
+#include "items/itemRocketPack.xbm"
+#include "items/itemCloakingDevice.xbm"
+#include "items/itemEnergyPack.xbm"
+#include "items/itemWideangleShot.xbm"
+#include "items/itemRearShot.xbm"
+#include "items/itemMinePack.xbm"
+#include "items/itemSensorPack.xbm"
+#include "items/itemTank.xbm"
+#include "items/itemEcm.xbm"
+#include "items/itemAfterburner.xbm"
+#include "items/itemTransporter.xbm"
+static char* itemBitmapData[NUM_ITEMS] = {
+    itemRocketPack_bits,
+    itemCloakingDevice_bits,
+    itemEnergyPack_bits,
+    itemWideangleShot_bits,
+    itemRearShot_bits,
+    itemMinePack_bits,
+    itemSensorPack_bits,
+    itemTank_bits,
+    itemEcm_bits,
+    itemAfterburner_bits,
+    itemTransporter_bits,
+};
+Pixmap	itemBitmaps[NUM_ITEMS];		/* Bitmaps for the items */
+    
 
 #ifndef NO_ROTATING_DASHES
 char dashes[NUM_DASHES] = { 8, 4 };
@@ -99,9 +132,9 @@ int Init_window()
     /*
      * Get misc. display info.
      */
-    disp_type = DT_IS_DISPLAY;
-    if (HavePlanes(disp))
-	SET_BIT(disp_type, DT_HAVE_PLANES | DT_HAVE_COLOR);
+    dpy_type = DT_IS_DISPLAY;
+    if (HavePlanes(dpy))
+	SET_BIT(dpy_type, DT_HAVE_PLANES | DT_HAVE_COLOR);
 
 
     /*
@@ -125,12 +158,12 @@ int Init_window()
     /*
      * Initializes the double buffering routine.
      */
-    dbuf_state = start_dbuff(disp,
-			     DefaultColormap(disp,
-					     DefaultScreen(disp)),
-			     BIT(disp_type, DT_HAVE_COLOR)
+    dbuf_state = start_dbuff(dpy,
+			     DefaultColormap(dpy,
+					     DefaultScreen(dpy)),
+			     BIT(dpy_type, DT_HAVE_COLOR)
 			     ? COLOR_SWITCH : PIXMAP_COPY,
-			     BIT(disp_type, DT_HAVE_COLOR) ? 2 : 1,
+			     BIT(dpy_type, DT_HAVE_COLOR) ? 2 : 1,
 			     colors);
 
     if (dbuf_state == NULL) {
@@ -139,17 +172,17 @@ int Init_window()
 	/*
 	 * Create a private colormap if we can't allocate enough colors.
 	 */
-	colormap = XCreateColormap(disp, DefaultRootWindow(disp),
-				   DefaultVisual(disp,
-						 DefaultScreen(disp)),
+	colormap = XCreateColormap(dpy, DefaultRootWindow(dpy),
+				   DefaultVisual(dpy,
+						 DefaultScreen(dpy)),
 				   AllocNone);
 	/*
 	 * Try to initialize the double buffering again.
 	 */
-	dbuf_state = start_dbuff(disp, colormap,
-				 BIT(disp_type, DT_HAVE_COLOR)
+	dbuf_state = start_dbuff(dpy, colormap,
+				 BIT(dpy_type, DT_HAVE_COLOR)
 				 ? COLOR_SWITCH : PIXMAP_COPY,
-				 BIT(disp_type, DT_HAVE_COLOR) ? 2 : 1,
+				 BIT(dpy_type, DT_HAVE_COLOR) ? 2 : 1,
 				 colors);
     }
 
@@ -159,13 +192,26 @@ int Init_window()
     }
 
 
+
     /*
      * Create toplevel window (we need this first so that we can create GCs)
      */
-    top = XCreateSimpleWindow(disp, DefaultRootWindow(disp), 0, 0,
+    top = XCreateSimpleWindow(dpy, DefaultRootWindow(dpy), 0, 0,
 			      1026, 768, 0, 0, colors[WHITE].pixel);
     if (colormap)
-	XSetWindowColormap(disp, top, colormap);
+	XSetWindowColormap(dpy, top, colormap);
+
+
+    /*
+     * Create item bitmaps
+     */
+    for (i=0; i<NUM_ITEMS; i++)
+	itemBitmaps[i]
+	    = XCreatePixmapFromBitmapData(dpy, top,
+				  (char *)itemBitmapData[i],
+				  ITEM_SIZE, ITEM_SIZE,
+				  colors[RED].pixel, colors[BLACK].pixel,
+				  DefaultDepth(dpy, DefaultScreen(dpy)));
 
 
     /*
@@ -180,59 +226,59 @@ int Init_window()
 	= GCLineWidth|GCLineStyle|GCCapStyle|GCJoinStyle|GCGraphicsExposures;
 
     messageGC
-	= XCreateGC(disp, top, values, &xgc);
+	= XCreateGC(dpy, top, values, &xgc);
     radarGC
-	= XCreateGC(disp, top, values, &xgc);
+	= XCreateGC(dpy, top, values, &xgc);
     buttonGC
-	= XCreateGC(disp, top, values, &xgc);
+	= XCreateGC(dpy, top, values, &xgc);
     scoreListGC
-	= XCreateGC(disp, top, values, &xgc);
+	= XCreateGC(dpy, top, values, &xgc);
     textGC
-	= XCreateGC(disp, top, values, &xgc);
+	= XCreateGC(dpy, top, values, &xgc);
     gc
-	= XCreateGC(disp, top, values, &xgc);
-    XSetBackground(disp, gc, colors[BLACK].pixel);
-    XSetDashes(disp, gc, 0, dashes, NUM_DASHES);
+	= XCreateGC(dpy, top, values, &xgc);
+    XSetBackground(dpy, gc, colors[BLACK].pixel);
+    XSetDashes(dpy, gc, 0, dashes, NUM_DASHES);
 
 
     /*
      * Set fonts
      */
     gameFont
-	= Set_font(disp, gc, gameFontName);
+	= Set_font(dpy, gc, gameFontName);
     messageFont
-	= Set_font(disp, messageGC, messageFontName);
+	= Set_font(dpy, messageGC, messageFontName);
     scoreListFont
-	= Set_font(disp, scoreListGC, scoreListFontName);
+	= Set_font(dpy, scoreListGC, scoreListFontName);
     buttonFont
-	= Set_font(disp, buttonGC, buttonFontName);
+	= Set_font(dpy, buttonGC, buttonFontName);
     textFont
-	= Set_font(disp, textGC, textFontName);
+	= Set_font(dpy, textGC, textFontName);
 
-    XSetState(disp, gc,
-	      WhitePixel(disp, DefaultScreen(disp)),
-	      BlackPixel(disp, DefaultScreen(disp)),
+    XSetState(dpy, gc,
+	      WhitePixel(dpy, DefaultScreen(dpy)),
+	      BlackPixel(dpy, DefaultScreen(dpy)),
 	      GXcopy, AllPlanes);
-    XSetState(disp, radarGC,
-	      WhitePixel(disp, DefaultScreen(disp)),
-	      BlackPixel(disp, DefaultScreen(disp)),
+    XSetState(dpy, radarGC,
+	      WhitePixel(dpy, DefaultScreen(dpy)),
+	      BlackPixel(dpy, DefaultScreen(dpy)),
 	      GXcopy, AllPlanes);
-    XSetState(disp, messageGC,
-	      WhitePixel(disp, DefaultScreen(disp)),
-	      BlackPixel(disp, DefaultScreen(disp)),
+    XSetState(dpy, messageGC,
+	      WhitePixel(dpy, DefaultScreen(dpy)),
+	      BlackPixel(dpy, DefaultScreen(dpy)),
 	      GXcopy, AllPlanes);
-    XSetState(disp, buttonGC,
-	      WhitePixel(disp, DefaultScreen(disp)),
-	      BlackPixel(disp, DefaultScreen(disp)),
+    XSetState(dpy, buttonGC,
+	      WhitePixel(dpy, DefaultScreen(dpy)),
+	      BlackPixel(dpy, DefaultScreen(dpy)),
 	      GXcopy, AllPlanes);
-    XSetState(disp, scoreListGC,
-	      WhitePixel(disp, DefaultScreen(disp)),
-	      BlackPixel(disp, DefaultScreen(disp)),
+    XSetState(dpy, scoreListGC,
+	      WhitePixel(dpy, DefaultScreen(dpy)),
+	      BlackPixel(dpy, DefaultScreen(dpy)),
 	      GXcopy, AllPlanes);
 
     
-    if (BIT(disp_type, DT_HAVE_PLANES))
-	XSetPlaneMask(disp, gc, dbuf_state->drawing_planes);
+    if (BIT(dpy_type, DT_HAVE_PLANES))
+	XSetPlaneMask(dpy, gc, dbuf_state->drawing_planes);
 
 
     /*
@@ -254,7 +300,7 @@ int Init_window()
     /*
      * Creates the windows.
      */
-    if (BIT(disp_type, DT_HAVE_COLOR)) {
+    if (BIT(dpy_type, DT_HAVE_COLOR)) {
 	windowColor = BLUE;
 	buttonColor = RED;
     } else {
@@ -262,9 +308,9 @@ int Init_window()
 	windowColor = BLACK;
     }
 
-    draw = XCreateSimpleWindow(disp, top, 258, 0,
+    draw = XCreateSimpleWindow(dpy, top, 258, 0,
 			       768, 768, 0, 0, colors[BLACK].pixel);
-    radar = XCreateSimpleWindow(disp, top, 0, 0,
+    radar = XCreateSimpleWindow(dpy, top, 0, 0,
 				256, RadarHeight, 0, 0,
 				colors[BLACK].pixel);
 
@@ -274,24 +320,24 @@ int Init_window()
 	= buttonFont->ascent + buttonFont->descent + 2*BTN_BORDER;
 
     quit_b
-	= XCreateSimpleWindow(disp, top,
+	= XCreateSimpleWindow(dpy, top,
 			      1 + 0*BUTTON_WIDTH, RadarHeight+1,
 			      BUTTON_WIDTH, ButtonHeight, 0, 0,
 			      colors[buttonColor].pixel);
     about_b
-	= XCreateSimpleWindow(disp, top,
+	= XCreateSimpleWindow(dpy, top,
 			      2 + 1*BUTTON_WIDTH, RadarHeight+1,
 			      BUTTON_WIDTH, ButtonHeight, 0, 0,
 			      colors[buttonColor].pixel);
     help_b
-	= XCreateSimpleWindow(disp, top,
+	= XCreateSimpleWindow(dpy, top,
 			      3 + 2*BUTTON_WIDTH, RadarHeight+1,
 			      BUTTON_WIDTH, ButtonHeight, 0, 0,
 			      colors[buttonColor].pixel);
 
     /* Create score list window */
     players
-	= XCreateSimpleWindow(disp, top, 0, RadarHeight+ButtonHeight+2,
+	= XCreateSimpleWindow(dpy, top, 0, RadarHeight+ButtonHeight+2,
 			      256, 768 - (RadarHeight - ButtonHeight - 2),
 			      0, 0,
 			      colors[windowColor].pixel);
@@ -304,28 +350,28 @@ int Init_window()
     /*
      * Selecting events the we can handle.
      */
-    XSelectInput(disp, top,
+    XSelectInput(dpy, top,
 		 KeyPressMask | KeyReleaseMask
 		 | FocusChangeMask | StructureNotifyMask);
-    XSelectInput(disp, quit_b,
+    XSelectInput(dpy, quit_b,
 		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
-    XSelectInput(disp, about_close_b,
+    XSelectInput(dpy, about_close_b,
 		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
-    XSelectInput(disp, help_close_b,
+    XSelectInput(dpy, help_close_b,
 		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
-    XSelectInput(disp, about_next_b,
+    XSelectInput(dpy, about_next_b,
 		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
-    XSelectInput(disp, about_prev_b,
+    XSelectInput(dpy, about_prev_b,
 		 ExposureMask | ButtonPressMask | ButtonReleaseMask);
-    XSelectInput(disp, about_b,
+    XSelectInput(dpy, about_b,
 		 ButtonPressMask | ButtonReleaseMask| ExposureMask);
-    XSelectInput(disp, help_b,
+    XSelectInput(dpy, help_b,
 		 ButtonPressMask | ButtonReleaseMask | ExposureMask);
-    XSelectInput(disp, about_w, ExposureMask);
-    XSelectInput(disp, help_w, ExposureMask);
-    XSelectInput(disp, radar, ExposureMask);
-    XSelectInput(disp, players, ExposureMask);
-    XSelectInput(disp, draw, 0);
+    XSelectInput(dpy, about_w, ExposureMask);
+    XSelectInput(dpy, help_w, ExposureMask);
+    XSelectInput(dpy, radar, ExposureMask);
+    XSelectInput(dpy, players, ExposureMask);
+    XSelectInput(dpy, draw, 0);
 
 
     /*
@@ -341,17 +387,15 @@ int Init_window()
 	xwmh.flags	   = InputHint|StateHint|IconPixmapHint; 
 	xwmh.input	   = True;
 	xwmh.initial_state = NormalState;
-	xwmh.icon_pixmap   = XCreateBitmapFromData(disp, top,
+	xwmh.icon_pixmap   = XCreateBitmapFromData(dpy, top,
 						   (char *)icon_bits,
 						   icon_width, icon_height);
 
 	xsh.flags = (PPosition|PSize|PMinSize|PMaxSize|PBaseSize);
 	xsh.width = xsh.base_width = xsh.min_width = xsh.max_width = 1026;
 	xsh.height = xsh.base_height = xsh.min_height = xsh.max_height = 768;
-	xsh.x = (DisplayWidth(disp, DefaultScreen(disp))
-		 - xsh.width) /2;
-	xsh.y = (DisplayHeight(disp, DefaultScreen(disp))
-		 - xsh.height) /2;
+	xsh.x = (DisplayWidth(dpy, DefaultScreen(dpy)) - xsh.width) /2;
+	xsh.y = (DisplayHeight(dpy, DefaultScreen(dpy)) - xsh.height) /2;
 
 	xclh.res_name = NULL;	/* NULL: Automatically uses Argv[0], */
 	xclh.res_class = "XPilot"; /* stripped of directory prefixes. */
@@ -359,7 +403,7 @@ int Init_window()
 	/*
 	 * Set the above properties.
 	 */
-	XSetWMProperties(disp, top, NULL, NULL, Argv, Argc,
+	XSetWMProperties(dpy, top, NULL, NULL, Argv, Argc,
 			 &xsh, &xwmh, &xclh);
 
 	/*
@@ -367,18 +411,18 @@ int Init_window()
 	 */
 	sprintf(msg,
 		"Successful connection to server at \"%s\".", servername);
-	XStoreName(disp, top, msg);
+	XStoreName(dpy, top, msg);
 
 	sprintf(msg, "%s:%s", name, servername);
-	XSetIconName(disp, top, msg);
+	XSetIconName(dpy, top, msg);
 
 	/*
 	 * Specify IO error handler and the WM_DELETE_WINDOW atom in
 	 * an attempt to catch 'nasty' quits.
 	 */
-	ProtocolAtom = XInternAtom(disp, "WM_PROTOCOLS", False);
-	KillAtom = XInternAtom(disp, "WM_DELETE_WINDOW", False);
-	XSetWMProtocols(disp, top, &KillAtom, 1);
+	ProtocolAtom = XInternAtom(dpy, "WM_PROTOCOLS", False);
+	KillAtom = XInternAtom(dpy, "WM_DELETE_WINDOW", False);
+	XSetWMProtocols(dpy, top, &KillAtom, 1);
 	XSetIOErrorHandler(FatalError);
     }
 
@@ -386,17 +430,16 @@ int Init_window()
     /*
      * Initialize misc. pixmaps if this is monochrome.
      */
-    if (!BIT(disp_type, DT_HAVE_PLANES)) {
-	p_radar = XCreatePixmap(disp, radar, 256, RadarHeight, 1);
-	s_radar = XCreatePixmap(disp, radar, 256, RadarHeight, 1);
-	p_draw  = XCreatePixmap(disp, draw, 768, 768, 1);
+    if (!BIT(dpy_type, DT_HAVE_PLANES)) {
+	p_radar = XCreatePixmap(dpy, radar, 256, RadarHeight, 1);
+	s_radar = XCreatePixmap(dpy, radar, 256, RadarHeight, 1);
+	p_draw  = XCreatePixmap(dpy, draw, 768, 768, 1);
     }
     else {
 	if (BIT(instruments, SHOW_SLIDING_RADAR) != 0) {
-	    s_radar = XCreatePixmap(disp, radar,
+	    s_radar = XCreatePixmap(dpy, radar,
 				    256, RadarHeight,
-				    DefaultDepth(disp,
-						 DefaultScreen(disp)));
+				    DefaultDepth(dpy, DefaultScreen(dpy)));
 	} else {
 	    s_radar = radar;
 	}
@@ -404,22 +447,22 @@ int Init_window()
 	p_draw = draw;
     }
 
-    XAutoRepeatOff(disp);	/* We don't want any autofire, yet! */
+    XAutoRepeatOff(dpy);	/* We don't want any autofire, yet! */
 
 
     /*
      * Maps the windows, makes the visible. Voila!
      */
-    XMapWindow(disp, top);
-    XMapWindow(disp, draw);
-    XMapWindow(disp, radar);
-    XMapWindow(disp, quit_b);
-    XMapWindow(disp, about_b);
-    XMapWindow(disp, help_b);
-    XMapWindow(disp, players);
+    XMapWindow(dpy, top);
+    XMapWindow(dpy, draw);
+    XMapWindow(dpy, radar);
+    XMapWindow(dpy, quit_b);
+    XMapWindow(dpy, about_b);
+    XMapWindow(dpy, help_b);
+    XMapWindow(dpy, players);
 
 
-    XSync(disp, False);
+    XSync(dpy, False);
 
     return 0;
 }
@@ -529,11 +572,11 @@ void DrawShadowText(Display* dpy, Window w, GC gc,
 
 void Expose_about_window()
 {
-    XClearWindow(disp, about_w);
+    XClearWindow(dpy, about_w);
 
     switch (about_page) {
     case 0:
-	DrawShadowText(disp, about_w, textGC,
+	DrawShadowText(dpy, about_w, textGC,
 	BORDER, BORDER,
 	"ABOUT XPILOT\n"
 	"\n"
@@ -552,7 +595,7 @@ void Expose_about_window()
 	colors[WHITE].pixel, colors[BLACK].pixel);
 	break;
     case 1:
-	DrawShadowText(disp, about_w, textGC,
+	DrawShadowText(dpy, about_w, textGC,
 	BORDER, BORDER,
 	"GAME OBJECTIVE\n"
 	"\n"
@@ -566,11 +609,12 @@ void Expose_about_window()
 	"\n"
 	"Scattered around the world you will find some stationary "
 	"objects resembling red triangles.  These are bonus items "
-	"that may help you in a multitude of ways; first, the most "
-	"normal item, is the fuel-packs labeled F, then there are "
-	"smart missiles labeled S, wide angle shots labeled W, and "
-	"lastly you may by lucky enough to find a cloaking device "
-	"labeled, you guessed it, C.",
+	"that may help you in a multitude of ways.  For instance, "
+	"you may find rockets labeled R, which can be used as (smart) "
+	"missiles, heat seaking missiles or torpedos.  "
+	"You may also find cloaking devices, labeled C, and extra front "
+	"and back shots (labeled W (wideangle) and B) as well as ECMs "
+	"devices... etc. etc.",
 	colors[WHITE].pixel, colors[BLACK].pixel);
 	break;
     default:
@@ -589,7 +633,7 @@ static void createAboutWindow()
     int		textWidth;
 
     about_w
-	= XCreateSimpleWindow(disp, draw,
+	= XCreateSimpleWindow(dpy, draw,
 			      FULL/2 - windowWidth/2, FULL/2 - windowHeight/2,
 			      windowWidth, windowHeight,
 			      5, colors[WHITE].pixel, 
@@ -598,7 +642,7 @@ static void createAboutWindow()
 
     textWidth = XTextWidth(buttonFont, "CLOSE", 5);
     about_close_b
-	= XCreateSimpleWindow(disp, about_w,
+	= XCreateSimpleWindow(dpy, about_w,
 			      BORDER, (windowHeight - BORDER
 				       - buttonWindowHeight - 4),
 			      2*BTN_BORDER + textWidth,
@@ -608,7 +652,7 @@ static void createAboutWindow()
 
     textWidth = XTextWidth(buttonFont, "NEXT", 4);
     about_next_b
-	= XCreateSimpleWindow(disp, about_w,
+	= XCreateSimpleWindow(dpy, about_w,
 			      windowWidth/2 - BTN_BORDER - textWidth/2,
 			      windowHeight - BORDER - buttonWindowHeight - 4,
 			      2*BTN_BORDER + textWidth, buttonWindowHeight,
@@ -616,7 +660,7 @@ static void createAboutWindow()
 			      colors[buttonColor].pixel);
     textWidth = XTextWidth(buttonFont, "PREV", 4);
     about_prev_b
-	= XCreateSimpleWindow(disp, about_w,
+	= XCreateSimpleWindow(dpy, about_w,
 			      windowWidth - BORDER - 2*BTN_BORDER - textWidth,
 			      windowHeight - BORDER - buttonWindowHeight - 4,
 			      2*BTN_BORDER + textWidth, buttonWindowHeight,
@@ -698,37 +742,37 @@ static void createHelpWindow()
      * Create main window.
      */
     help_w
-	= XCreateSimpleWindow(disp, DefaultRootWindow(disp),
+	= XCreateSimpleWindow(dpy, DefaultRootWindow(dpy),
 			      0, 0,
 			      windowWidth, windowHeight,
 			      2, colors[WHITE].pixel,
 			      colors[BLUE].pixel);
-    XStoreName(disp, help_w, "XPilot - key reference");
-    XSetIconName(disp, help_w, "XPilot/keys");
+    XStoreName(dpy, help_w, "XPilot - key reference");
+    XSetIconName(dpy, help_w, "XPilot/keys");
 
     /*
      * Create buttons.
      */
-    help_close_b = XCreateSimpleWindow(disp, help_w,
-					   BORDER, (windowHeight - BORDER
-						    - buttonWindowHeight - 4),
-					   (XTextWidth(buttonFont,
-						       "CLOSE", 5)
-					   + 2*BTN_BORDER),
-					   buttonWindowHeight,
-					   0, 0,
-					   colors[buttonColor].pixel);
+    help_close_b
+	= XCreateSimpleWindow(dpy, help_w,
+			      BORDER,
+			      (windowHeight - BORDER - buttonWindowHeight - 4),
+			      (XTextWidth(buttonFont,
+					  "CLOSE", 5) + 2*BTN_BORDER),
+			      buttonWindowHeight,
+			      0, 0,
+			      colors[buttonColor].pixel);
 }
 
     
 void Expose_help_window()
 {
-    XClearWindow(disp, help_w);
+    XClearWindow(dpy, help_w);
 
-    DrawShadowText(disp, help_w, textGC,
+    DrawShadowText(dpy, help_w, textGC,
 		   BORDER, BORDER, keyHelpList,
 		   colors[WHITE].pixel, colors[BLACK].pixel);
-    DrawShadowText(disp, help_w, textGC,
+    DrawShadowText(dpy, help_w, textGC,
 		   KeyDescOffset, BORDER, keyHelpDesc,
 		   colors[WHITE].pixel, colors[BLACK].pixel);
 }
@@ -736,18 +780,18 @@ void Expose_help_window()
 
 void Expose_button_window(int color, Window w)
 {
-    if (BIT(disp_type, DT_HAVE_COLOR)) {
+    if (BIT(dpy_type, DT_HAVE_COLOR)) {
 	XWindowAttributes	wattr;			/* Get window height */
-	XGetWindowAttributes(disp, w, &wattr);	/* and width */
+	XGetWindowAttributes(dpy, w, &wattr);	/* and width */
 
-	XSetForeground(disp, buttonGC, colors[color].pixel);
-	XFillRectangle(disp, w, buttonGC, 0, 0, wattr.width, wattr.height);
-	XSetForeground(disp, buttonGC, colors[WHITE].pixel);
+	XSetForeground(dpy, buttonGC, colors[color].pixel);
+	XFillRectangle(dpy, w, buttonGC, 0, 0, wattr.width, wattr.height);
+	XSetForeground(dpy, buttonGC, colors[WHITE].pixel);
     } else
-	XClearWindow(disp, w);
+	XClearWindow(dpy, w);
 
     if (w == quit_b)
-	ShadowDrawString(disp, w, buttonGC,
+	ShadowDrawString(dpy, w, buttonGC,
 			 (BUTTON_WIDTH
 			  - XTextWidth(buttonFont, "QUIT", 4)) / 2,
 			 BTN_BORDER + buttonFont->ascent,
@@ -755,37 +799,37 @@ void Expose_button_window(int color, Window w)
 			 colors[WHITE].pixel, colors[BLACK].pixel);
 
     if (w == about_b)
-	ShadowDrawString(disp, w, buttonGC,
+	ShadowDrawString(dpy, w, buttonGC,
 			 (BUTTON_WIDTH
 			  - XTextWidth(buttonFont, "ABOUT", 5)) / 2,
 			 BTN_BORDER + buttonFont->ascent,
 			 "ABOUT", 
 			 colors[WHITE].pixel, colors[BLACK].pixel);
     if (w == about_close_b)
-	ShadowDrawString(disp, w, buttonGC,
+	ShadowDrawString(dpy, w, buttonGC,
 			 BTN_BORDER, buttonFont->ascent + BTN_BORDER,
 			 "CLOSE",
 			 colors[WHITE].pixel, colors[BLACK].pixel);
     if (w == about_next_b)
-	ShadowDrawString(disp, w, buttonGC,
+	ShadowDrawString(dpy, w, buttonGC,
 			 BTN_BORDER, buttonFont->ascent + BTN_BORDER,
 			 "NEXT",
 			 colors[WHITE].pixel, colors[BLACK].pixel);
     if (w == about_prev_b)
-	ShadowDrawString(disp, w, buttonGC,
+	ShadowDrawString(dpy, w, buttonGC,
 			 BTN_BORDER, buttonFont->ascent + BTN_BORDER,
 			 "PREV",
 			 colors[WHITE].pixel, colors[BLACK].pixel);
 
     if (w == help_b)
-	ShadowDrawString(disp, w, buttonGC,
+	ShadowDrawString(dpy, w, buttonGC,
 			 (BUTTON_WIDTH
 			  - XTextWidth(buttonFont, "KEYS", 4)) / 2,
 			 BTN_BORDER + buttonFont->ascent,
 			 "KEYS",
 			 colors[WHITE].pixel, colors[BLACK].pixel);
     if (w == help_close_b)
-	ShadowDrawString(disp, w, buttonGC,
+	ShadowDrawString(dpy, w, buttonGC,
 			 BTN_BORDER, buttonFont->ascent + BTN_BORDER,
 			 "CLOSE",
 			 colors[WHITE].pixel, colors[BLACK].pixel);
@@ -795,13 +839,13 @@ void Expose_button_window(int color, Window w)
 void About(Window w)
 {
     if (w == about_b) {
-	XMapWindow(disp, about_w);
-	XMapSubwindows(disp, about_w);
+	XMapWindow(dpy, about_w);
+	XMapSubwindows(dpy, about_w);
     } else if (w == about_close_b) {
 	about_page = 0;
 	Expose_button_window(RED, about_b);
-	XUnmapSubwindows(disp, about_w);
-	XUnmapWindow(disp, about_w);
+	XUnmapSubwindows(dpy, about_w);
+	XUnmapWindow(dpy, about_w);
     } else if (w == about_next_b) {
 	Expose_button_window(RED, about_next_b);
 	about_page++;
@@ -821,12 +865,12 @@ void About(Window w)
 void Help(Window w)
 {
     if (w == help_b) {
-	XMapWindow(disp,help_w);
-	XMapSubwindows(disp, help_w);
+	XMapWindow(dpy, help_w);
+	XMapSubwindows(dpy, help_w);
     } else if (w == help_close_b) {
 	Expose_button_window(RED, help_b);
-	XUnmapSubwindows(disp, help_w);
-	XUnmapWindow(disp,help_w);
+	XUnmapSubwindows(dpy, help_w);
+	XUnmapWindow(dpy, help_w);
     }
 }
 
@@ -836,8 +880,8 @@ void Help(Window w)
  */
 void Quit()
 {
-    if (disp != NULL) {
-	XAutoRepeatOn(disp);
+    if (dpy != NULL) {
+	XAutoRepeatOn(dpy);
 	if (quit_b) {
 	    Expose_button_window(RED, quit_b);
 	    quit_b = 0;
@@ -847,16 +891,16 @@ void Quit()
 	    dbuf_state = NULL;
 	}
 	if (colormap) {
-	    XFreeColormap(disp, colormap);
+	    XFreeColormap(dpy, colormap);
 	    colormap = NULL;
 	}
-	XCloseDisplay(disp);
-	disp = NULL;
+	XCloseDisplay(dpy);
+	dpy = NULL;
     }
 }
 
 
-int FatalError(Display *disp)
+int FatalError(Display *dpy)
 {
     /*
      * Quit(&client);

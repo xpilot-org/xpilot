@@ -1,4 +1,4 @@
-/* $Id: client.h,v 3.12 1993/06/20 00:58:59 bjoerns Exp $
+/* $Id: client.h,v 3.13 1993/06/23 01:18:21 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -100,23 +100,23 @@ extern ipos	vel;
 extern ipos	world;
 extern ipos	realWorld;
 extern short	wrappedWorld;
-extern short	playerDir;
-extern short	check;
-extern short	cloaks;
-extern short	sensors;
-extern short	mines;
-extern short	missiles;
-extern short	ecms;
-extern short 	transporters;
-extern short	extra_shots;
-extern short	rear_shots;
-extern short	after_burners;
+extern short	heading;
+extern short	nextCheckPoint;
+extern short	numCloaks;
+extern short	numSensors;
+extern short	numMines;
+extern short	numRockets;
+extern short	numEcms;
+extern short 	numTransporters;
+extern short	numFrontShots;
+extern short	numBackShots;
+extern short	numAfterburners;
 
 extern short	lock_id;		/* Id of player locked onto */
 extern short	lock_dir;		/* Direction of lock */
 extern short	lock_dist;		/* Distance to player locked onto */
 
-extern short	self_visible;		/* Are we alive and playing? */
+extern short	selfVisible;		/* Are we alive and playing? */
 extern short	damaged;		/* Damaged by ECM */
 extern short	destruct;		/* If self destructing */
 extern short	shutdown_delay;

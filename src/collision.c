@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 3.7 1993/06/22 18:13:20 bjoerns Exp $
+/* $Id: collision.c,v 3.8 1993/06/23 01:18:22 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -16,10 +16,11 @@
 #include "robot.h"
 #include "sound.h"
 #include "bit.h"
+#include "item.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 3.7 1993/06/22 18:13:20 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 3.8 1993/06/23 01:18:22 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	\
@@ -537,31 +538,45 @@ static void PlayerObjectCollision(int i, int max_objs)
 	if (obj->life <= 0)
 	    continue;
 
-	if (BIT(obj->type, OBJ_TORPEDO|OBJ_SMART_SHOT
-		|OBJ_HEAT_SHOT|OBJ_MINE|OBJ_NUKE))
-	    switch (obj->type) {
-	    case OBJ_TORPEDO:
-		if (pl->id == obj->id && obj->info < 8)
-		    continue;
-		else
-		    range = SHIP_SZ + TORPEDO_RANGE;
-		break;
-            case OBJ_NUKE:
-		if (pl->id==Obj[j]->id && Obj[j]->info<8)
-		  continue;
-		else 
-		  range=SHIP_SZ+NUKE_RANGE;
-		break;
-	    case OBJ_SMART_SHOT:
-	    case OBJ_HEAT_SHOT:
-		range = SHIP_SZ + MISSILE_RANGE;
-		break;
-	    case OBJ_MINE:
-		range = SHIP_SZ + MINE_RANGE;
-		break;
-	    }
-	else
+	switch (obj->type) {
+	case OBJ_TORPEDO:
+	    if (pl->id == obj->id && obj->info < 8)
+		continue;
+	    else
+		range = SHIP_SZ + TORPEDO_RANGE;
+	    break;
+	case OBJ_NUKE:
+	    if (pl->id==Obj[j]->id && Obj[j]->info<8)
+		continue;
+	    else 
+		range=SHIP_SZ + NUKE_RANGE;
+	    break;
+	case OBJ_SMART_SHOT:
+	case OBJ_HEAT_SHOT:
+	    range = SHIP_SZ + MISSILE_RANGE;
+	    break;
+	case OBJ_MINE:
+	    range = SHIP_SZ + MINE_RANGE;
+	    break;
+
+	case OBJ_ROCKET_PACK:
+	case OBJ_SENSOR_PACK:
+	case OBJ_ECM:
+	case OBJ_MINE_PACK:
+	case OBJ_TANK:
+	case OBJ_CLOAKING_DEVICE:
+	case OBJ_ENERGY_PACK:
+	case OBJ_WIDEANGLE_SHOT:
+	case OBJ_BACK_SHOT:
+	case OBJ_AFTERBURNER:
+	case OBJ_TRANSPORTER:
+	    range = SHIP_SZ + ITEM_SIZE/2;
+	    break;
+
+	default:
 	    range = SHIP_SZ;
+	    break;
+	}
 	
 
 	if (!in_range((object *)pl, obj, range))
@@ -589,13 +604,6 @@ static void PlayerObjectCollision(int i, int max_objs)
 	    pl->extra_shots++;
 	    sound_play_sensors(pl->pos.x, pl->pos.y, WIDEANGLE_SHOT_PICKUP_SOUND);
 	    break;
-	case OBJ_BALL_PACK:
-	    if (!BIT(pl->have, OBJ_BALL)) {
-		SET_BIT(pl->have, OBJ_BALL);
-		Make_ball(i, pl->pos.x, pl->pos.y-BALL_STRING_LENGTH,
-			  true, -1);
-	    }
-	    break;
 	case OBJ_ECM:
 	    pl->ecms++;
 	    sound_play_sensors(pl->pos.x, pl->pos.y, ECM_PICKUP_SOUND);
@@ -609,20 +617,20 @@ static void PlayerObjectCollision(int i, int max_objs)
 	    pl->updateVisibility = 1;
 	    sound_play_sensors(pl->pos.x, pl->pos.y, SENSOR_PACK_PICKUP_SOUND);
 	    break;
-	case OBJ_AFTER_BURNER:
-	    SET_BIT(pl->have, OBJ_AFTER_BURNER);
-	    if (++pl->after_burners > MAX_AFTER_BURNER)
-		pl->after_burners = MAX_AFTER_BURNER;
-	    sound_play_sensors(pl->pos.x, pl->pos.y, AFTER_BURNER_PICKUP_SOUND);
+	case OBJ_AFTERBURNER:
+	    SET_BIT(pl->have, OBJ_AFTERBURNER);
+	    if (++pl->afterburners > MAX_AFTERBURNER)
+		pl->afterburners = MAX_AFTERBURNER;
+	    sound_play_sensors(pl->pos.x, pl->pos.y, AFTERBURNER_PICKUP_SOUND);
 	    break;
-	case OBJ_REAR_SHOT:
-	    SET_BIT(pl->have, OBJ_REAR_SHOT);
-	    pl->rear_shots++;
-	    sound_play_sensors(pl->pos.x, pl->pos.y, REAR_SHOT_PICKUP_SOUND);
+	case OBJ_BACK_SHOT:
+	    SET_BIT(pl->have, OBJ_BACK_SHOT);
+	    pl->back_shots++;
+	    sound_play_sensors(pl->pos.x, pl->pos.y, BACK_SHOT_PICKUP_SOUND);
 	    break;
-	case OBJ_SMART_SHOT_PACK:
+	case OBJ_ROCKET_PACK:
 	    pl->missiles += 4;
-	    sound_play_sensors(pl->pos.x, pl->pos.y, SMART_SHOT_PACK_PICKUP_SOUND);
+	    sound_play_sensors(pl->pos.x, pl->pos.y, ROCKET_PACK_PICKUP_SOUND);
 	    break;
 	case OBJ_CLOAKING_DEVICE:
 	    SET_BIT(pl->have, OBJ_CLOAKING_DEVICE);
@@ -684,11 +692,11 @@ static void PlayerObjectCollision(int i, int max_objs)
 	    break;
         case OBJ_NUKE:
 	    sprintf(msg, "%s had a full on nuclear wind in the face",
-		pl->name);
+		    pl->name);
 	    if (Obj[j]->id != -1) {
 		killer = GetInd[Obj[j]->id];
 		sprintf(msg + strlen(msg), " courtesy %s",
-		    Players[killer]->name);
+			Players[killer]->name);
 	    } else {
 		killer = i;
 	    }
@@ -713,16 +721,16 @@ static void PlayerObjectCollision(int i, int max_objs)
             case OBJ_NUKE:
 	    case OBJ_HEAT_SHOT:
 		if (!type)
-		{
+		    {
 			type = "heat shot";
 	    		sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_EAT_HEAT_SHOT_SOUND);
-		}
+		    }
 	    case OBJ_SMART_SHOT:
 		if (!type)
-		{
+		    {
 			type = "smart shot";
 	    		sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_EAT_SMART_SHOT_SOUND);
-		}
+		    }
 		if (obj->id == -1)
 		    sprintf(msg, "%s ate a %s.", pl->name, type);
 		else
@@ -754,7 +762,7 @@ static void PlayerObjectCollision(int i, int max_objs)
             case OBJ_NUKE:
 		Add_fuel(&(pl->fuel),ED_SMART_SHOT_HIT);
 		if (rand()&3)
-		  break;
+		    break;
 	    case OBJ_SHOT:
 	    case OBJ_SMART_SHOT:
 	    case OBJ_HEAT_SHOT:
@@ -769,7 +777,7 @@ static void PlayerObjectCollision(int i, int max_objs)
 			    Players[killer=GetInd[obj->id]]->name);
 		    if (killer == i) {
 			sound_play_sensors(pl->pos.x, pl->pos.y,
-			    PLAYER_SHOT_THEMSELF_SOUND);
+					   PLAYER_SHOT_THEMSELF_SOUND);
 			strcat(msg, "  How strange!");
 			SCORE(i, PTS_PR_PL_SHOT,
 			      (int) pl->pos.x/BLOCK_SZ, 
@@ -789,7 +797,7 @@ static void PlayerObjectCollision(int i, int max_objs)
 		    && pl->robot_mode != RM_OBJECT
 		    && killer != i
 		    && rand()%100 < Players[killer]->score-pl->score) {
-			/* Give fuel for offensive */
+		    /* Give fuel for offensive */
 		    pl->fuel.sum = MAX_PLAYER_FUEL;
 
 		    if (pl->robot_lock != LOCK_PLAYER
@@ -1060,13 +1068,13 @@ static void WallCollide(object *obj, int x, int y,
 	    player *dr = Players[0];	/* This better not be a robot */
 #define X(co)  ((int)((co) - dr->world.x))
 #define Y(co)  ((int)(FULL - ((co) - dr->world.y)))
-	    XSetForeground(dr->disp, dr->gc, dr->colors[WHITE].pixel);
-	    XDrawLine(dr->disp, dr->p_draw, dr->gc,
+	    XSetForeground(dr->dpy, dr->gc, dr->colors[WHITE].pixel);
+	    XDrawLine(dr->dpy, dr->p_draw, dr->gc,
 		      X(ex), Y(ey), X(lx), Y(ly));
-	    XFlush(dr->disp);
+	    XFlush(dr->dpy);
 #undef X
 #undef Y
-	    XSync(dr->disp, False);
+	    XSync(dr->dpy, False);
 #endif	/* DEBUG */
 
 	    /*

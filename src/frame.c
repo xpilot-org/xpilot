@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 3.6 1993/06/18 14:10:32 bjoerns Exp $
+/* $Id: frame.c,v 3.7 1993/06/23 01:18:30 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -22,7 +22,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: frame.c,v 3.6 1993/06/18 14:10:32 bjoerns Exp $";
+    "@(#)$Id: frame.c,v 3.7 1993/06/23 01:18:30 bjoerns Exp $";
 #endif
 
 #define BLOCK_FULL	((FULL + (BLOCK_SZ - 1)) / BLOCK_SZ)
@@ -231,8 +231,8 @@ static void Frame_status(int conn, int ind)
 	pl->ecms,
 	pl->transporters,
 	pl->extra_shots,
-	pl->rear_shots,
-	pl->after_burners,
+	pl->back_shots,
+	pl->afterburners,
 	pl->fuel.num_tanks,
 	pl->fuel.current,
 	pl->fuel.sum,
@@ -360,41 +360,38 @@ static void Frame_shots(int conn, int ind)
 	case OBJ_MINE:
 	    Send_mine(conn, x, y);
 	    break;
-	case OBJ_BALL_PACK:
-	    Send_item(conn, x, y, 'B');
-	    break;
 	case OBJ_WIDEANGLE_SHOT:
-	    Send_item(conn, x, y, 'W');
+	    Send_item(conn, x, y, ITEM_WIDEANGLE_SHOT);
 	    break;
-	case OBJ_AFTER_BURNER:
-	    Send_item(conn, x, y, 'A');
+	case OBJ_AFTERBURNER:
+	    Send_item(conn, x, y, ITEM_AFTERBURNER);
 	    break;
-	case OBJ_REAR_SHOT:
-	    Send_item(conn, x, y, 'R');
+	case OBJ_BACK_SHOT:
+	    Send_item(conn, x, y, ITEM_BACK_SHOT);
 	    break;
-	case OBJ_SMART_SHOT_PACK:
-	    Send_item(conn, x, y, 'S');
+	case OBJ_ROCKET_PACK:
+	    Send_item(conn, x, y, ITEM_ROCKET_PACK);
 	    break;
 	case OBJ_ENERGY_PACK:
-	    Send_item(conn, x, y, 'F');
+	    Send_item(conn, x, y, ITEM_ENERGY_PACK);
 	    break;
 	case OBJ_MINE_PACK:
-	    Send_item(conn, x, y, 'M');
+	    Send_item(conn, x, y, ITEM_MINE_PACK);
 	    break;
 	case OBJ_SENSOR_PACK:
-	    Send_item(conn, x, y, 'I');
+	    Send_item(conn, x, y, ITEM_SENSOR_PACK);
 	    break;
 	case OBJ_ECM:
-	    Send_item(conn, x, y, 'E');
+	    Send_item(conn, x, y, ITEM_ECM);
 	    break;
 	case OBJ_TANK:
-	    Send_item(conn, x, y, 'T');
+	    Send_item(conn, x, y, ITEM_TANK);
 	    break;
 	case OBJ_CLOAKING_DEVICE:
-	    Send_item(conn, x, y, 'C');
+	    Send_item(conn, x, y, ITEM_CLOAKING_DEVICE);
 	    break;
 	case OBJ_TRANSPORTER:
-	    Send_item(conn, x, y, 't');
+	    Send_item(conn, x, y, ITEM_TRANSPORTER);
 	    break;
 	default:
 	    error("Frame_shots: Shot type %d not defined.", shot->type);

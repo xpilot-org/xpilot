@@ -1,4 +1,4 @@
-/* $Id: xpilot.c,v 3.2 1993/06/19 23:22:57 kenrsc Exp $
+/* $Id: xpilot.c,v 3.3 1993/06/23 01:19:06 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -36,7 +36,7 @@
 #ifndef	lint
 static char versionid[] = "@(#)$" TITLE " $";
 static char sourceid[] =
-    "@(#)$Id: xpilot.c,v 3.2 1993/06/19 23:22:57 kenrsc Exp $";
+    "@(#)$Id: xpilot.c,v 3.3 1993/06/23 01:19:06 bjoerns Exp $";
 #endif
 
 #define MAX_LINE	256
@@ -399,30 +399,6 @@ bool Connect_to_server(void)
 	    }
 	    break;
 
-	case E_DISPLAY:
-#ifdef	XHOST
-	    /*
-	     * Now this is something we might fix.  The server couldn't open
-	     * the display, maybe we should try "xhost +server" and then
-	     * "xhost -server" when we're finished?
-	     */
-	    if (xhost_is_done) {
-		error("Couldn't open display");
-		exit (-1);
-	    }
-
-	    sprintf(str, XHOST_OPEN, server_host);
-	    system(str);
-	    xhost_is_done = true;
-	    goto retry;
-#else
-	    error("This version does not automatically use xhost "
-		  "to allow the server to connect\n"
-		  "to your display, you will have to do it manually"
-		  "if you want to join the game.");
-#endif
-	    break;
-
 	case E_NOT_OWNER:
 	    error("Permission denied, not owner");
 	    break;
@@ -467,14 +443,6 @@ bool Connect_to_server(void)
 
 	if (auto_shutdown)	/* Do the same if we've sent a -shutdown */
 	    return (false);
-
-#ifdef	XHOST
-	if (xhost_is_done) {
-	    sprintf(str, XHOST_CLOSE, server_host);
-	    system(str);
-	    xhost_is_done = false;
-	}
-#endif
 
 	/*
 	 * If we wanted to enter the game and we were allowed to, return true

@@ -1,4 +1,4 @@
-/* $Id: default.c,v 3.11 1993/06/22 18:13:23 bjoerns Exp $
+/* $Id: default.c,v 3.12 1993/06/23 01:18:27 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -23,7 +23,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: default.c,v 3.11 1993/06/22 18:13:23 bjoerns Exp $";
+    "@(#)$Id: default.c,v 3.12 1993/06/23 01:18:27 bjoerns Exp $";
 #endif
 
 /*
@@ -175,8 +175,8 @@ void Get_defaults()
      * Name
      */
     if (name[0] == '\0') {
-	if ((disp != NULL)
-	    && (str = XGetDefault(disp, "xpilot", "name")) != NULL) {
+	if ((dpy != NULL)
+	    && (str = XGetDefault(dpy, "xpilot", "name")) != NULL) {
 	    strncpy(name, str, MAX_NAME_LEN);
 	    name[MAX_NAME_LEN-1] = '\0';
 	} else
@@ -187,7 +187,7 @@ void Get_defaults()
      * Team
      */
     if (team == TEAM_NOT_SET) {
-	str = XGetDefault(disp, "xpilot", "team");
+	str = XGetDefault(dpy, "xpilot", "team");
 	if (str)
 	    team = atoi(str);
     }
@@ -195,42 +195,42 @@ void Get_defaults()
     /*
      * Control sensitivity
      */
-    str = XGetDefault(disp, "xpilot", "power");
+    str = XGetDefault(dpy, "xpilot", "power");
     if (str)
 	power = atod(str);
-    str = XGetDefault(disp, "xpilot", "turnSpeed");
+    str = XGetDefault(dpy, "xpilot", "turnSpeed");
     if (str)
 	turnspeed = atod(str);
-    str = XGetDefault(disp, "xpilot", "turnResistance");
+    str = XGetDefault(dpy, "xpilot", "turnResistance");
     if (str)
 	turnresistance = atod(str);
 
-    str = XGetDefault(disp, "xpilot", "altPower");
+    str = XGetDefault(dpy, "xpilot", "altPower");
     if (str)
 	power_s = atod(str);
-    str = XGetDefault(disp, "xpilot", "altTurnSpeed");
+    str = XGetDefault(dpy, "xpilot", "altTurnSpeed");
     if (str)
 	turnspeed_s = atod(str);
-    str = XGetDefault(disp, "xpilot", "altTurnResistance");
+    str = XGetDefault(dpy, "xpilot", "altTurnResistance");
     if (str)
 	turnresistance_s = atod(str);
 
     /*
      * Visual appearance of objects on screen.
      */
-    str = XGetDefault(disp, "xpilot", "mineDraw");
+    str = XGetDefault(dpy, "xpilot", "mineDraw");
     if (str) {
 	mine_draw = strdup(str);
     } else {
 	mine_draw = NULL;
     }
-    str = XGetDefault(disp, "xpilot", "backgroundPointDist");
+    str = XGetDefault(dpy, "xpilot", "backgroundPointDist");
     map_point_distance = str ? atoi(str) : 8;
 
     /*
      * HUD (Head Up Display) related parameters
      */
-    str = XGetDefault(disp, "xpilot", "showHUD");
+    str = XGetDefault(dpy, "xpilot", "showHUD");
     if (str) {
 	if (ON(str)) {
 	    SET_BIT(instruments, SHOW_HUD_INSTRUMENTS);
@@ -238,7 +238,7 @@ void Get_defaults()
 	    CLR_BIT(instruments, SHOW_HUD_INSTRUMENTS);
 	}
     }
-    str = XGetDefault(disp, "xpilot", "verticalHUDLine");
+    str = XGetDefault(dpy, "xpilot", "verticalHUDLine");
     if (str) {
 	if (ON(str)) {
 	    SET_BIT(instruments, SHOW_HUD_VERTICAL);
@@ -246,7 +246,7 @@ void Get_defaults()
 	    CLR_BIT(instruments, SHOW_HUD_VERTICAL);
 	}
     }
-    str = XGetDefault(disp, "xpilot", "horizontalHUDLine");
+    str = XGetDefault(dpy, "xpilot", "horizontalHUDLine");
     if (str) {
 	if (ON(str)) {
 	    SET_BIT(instruments, SHOW_HUD_HORIZONTAL);
@@ -254,16 +254,16 @@ void Get_defaults()
 	    CLR_BIT(instruments, SHOW_HUD_HORIZONTAL);
 	}
     }
-    str = XGetDefault(disp, "xpilot", "speedFactHUD");
+    str = XGetDefault(dpy, "xpilot", "speedFactHUD");
     hud_move_fact = str?atod(str):0.0;
-    str = XGetDefault(disp, "xpilot", "speedFactPTR");
+    str = XGetDefault(dpy, "xpilot", "speedFactPTR");
     ptr_move_fact = str?atod(str):0.0;
 
 
     /*
      * Fuel related parameters
      */
-    str = XGetDefault(disp, "xpilot", "fuelMeter");
+    str = XGetDefault(dpy, "xpilot", "fuelMeter");
     if (str) {
 	if (ON(str)) {
 	    SET_BIT(instruments, SHOW_FUEL_METER);
@@ -271,7 +271,7 @@ void Get_defaults()
 	    CLR_BIT(instruments, SHOW_FUEL_METER);
 	}
     }
-    str = XGetDefault(disp, "xpilot", "fuelGauge");
+    str = XGetDefault(dpy, "xpilot", "fuelGauge");
     if (str) {
 	if (ON(str)) {
 	    SET_BIT(instruments, SHOW_FUEL_GAUGE);
@@ -279,20 +279,20 @@ void Get_defaults()
 	    CLR_BIT(instruments, SHOW_FUEL_GAUGE);
 	}
     }
-    str = XGetDefault(disp, "xpilot", "fuelNotify");
+    str = XGetDefault(dpy, "xpilot", "fuelNotify");
     if (str)
 	fuelLevel3 = atod(str);
-    str = XGetDefault(disp, "xpilot", "fuelWarning");
+    str = XGetDefault(dpy, "xpilot", "fuelWarning");
     if (str)
 	fuelLevel2 = atod(str);
-    str = XGetDefault(disp, "xpilot", "fuelCritical");
+    str = XGetDefault(dpy, "xpilot", "fuelCritical");
     if (str)
 	fuelLevel1 = atod(str);
 
     /*
      * Misc. meters
      */
-    str = XGetDefault(disp, "xpilot", "turnSpeedMeter");
+    str = XGetDefault(dpy, "xpilot", "turnSpeedMeter");
     if (str) {
 	if (ON(str)) {
 	    SET_BIT(instruments, SHOW_TURNSPEED_METER);
@@ -300,7 +300,7 @@ void Get_defaults()
 	    CLR_BIT(instruments, SHOW_TURNSPEED_METER);
 	}
     }
-    str = XGetDefault(disp, "xpilot", "powerMeter");
+    str = XGetDefault(dpy, "xpilot", "powerMeter");
     if (str) {
 	if (ON(str)) {
 	    SET_BIT(instruments, SHOW_POWER_METER);
@@ -308,7 +308,7 @@ void Get_defaults()
 	    CLR_BIT(instruments, SHOW_POWER_METER);
 	}
     }
-    str = XGetDefault(disp, "xpilot", "packetSizeMeter");
+    str = XGetDefault(dpy, "xpilot", "packetSizeMeter");
     if (str) {
 	if (ON(str)) {
 	    SET_BIT(instruments, SHOW_PACKET_SIZE_METER);
@@ -316,7 +316,7 @@ void Get_defaults()
 	    CLR_BIT(instruments, SHOW_PACKET_SIZE_METER);
 	}
     }
-    str = XGetDefault(disp, "xpilot", "packetDrawMeter");
+    str = XGetDefault(dpy, "xpilot", "packetDrawMeter");
     if (str) {
 	if (ON(str)) {
 	    SET_BIT(instruments, SHOW_PACKET_DRAW_METER);
@@ -324,7 +324,7 @@ void Get_defaults()
 	    CLR_BIT(instruments, SHOW_PACKET_DRAW_METER);
 	}
     }
-    str = XGetDefault(disp, "xpilot", "packetLossMeter");
+    str = XGetDefault(dpy, "xpilot", "packetLossMeter");
     if (str) {
 	if (ON(str)) {
 	    SET_BIT(instruments, SHOW_PACKET_LOSS_METER);
@@ -332,7 +332,7 @@ void Get_defaults()
 	    CLR_BIT(instruments, SHOW_PACKET_LOSS_METER);
 	}
     }
-    str = XGetDefault(disp, "xpilot", "packetDropMeter");
+    str = XGetDefault(dpy, "xpilot", "packetDropMeter");
     if (str) {
 	if (ON(str)) {
 	    SET_BIT(instruments, SHOW_PACKET_DROP_METER);
@@ -344,7 +344,7 @@ void Get_defaults()
     /*
      * Radar related parameters
      */
-    str = XGetDefault(disp, "xpilot", "slidingRadar");
+    str = XGetDefault(dpy, "xpilot", "slidingRadar");
     if (str) {
 	if (ON(str)) {
 	    SET_BIT(instruments, SHOW_SLIDING_RADAR);
@@ -356,27 +356,27 @@ void Get_defaults()
     /*
      * Fonts
      */
-    if (str = XGetDefault(disp, "xpilot", "gameFont"))
+    if (str = XGetDefault(dpy, "xpilot", "gameFont"))
 	strcpy(gameFontName, str);
     else
 	strcpy(gameFontName, GAME_FONT);
 
-    if (str = XGetDefault(disp, "xpilot", "messageFont"))
+    if (str = XGetDefault(dpy, "xpilot", "messageFont"))
 	strcpy(messageFontName, str);
     else
 	strcpy(messageFontName, MESSAGE_FONT);
 
-    if (str = XGetDefault(disp, "xpilot", "scoreListFont"))
+    if (str = XGetDefault(dpy, "xpilot", "scoreListFont"))
 	strcpy(scoreListFontName, str);
     else
 	strcpy(scoreListFontName, SCORE_LIST_FONT);
 
-    if (str = XGetDefault(disp, "xpilot", "buttonFont"))
+    if (str = XGetDefault(dpy, "xpilot", "buttonFont"))
 	strcpy(buttonFontName, str);
     else
 	strcpy(buttonFontName, BUTTON_FONT);
 
-    if (str = XGetDefault(disp, "xpilot", "textFont"))
+    if (str = XGetDefault(dpy, "xpilot", "textFont"))
 	strcpy(textFontName, str);
     else
 	strcpy(textFontName, TEXT_FONT);
@@ -384,7 +384,7 @@ void Get_defaults()
     /*
      * Network performance tuning.
      */
-    str = XGetDefault(disp, "xpilot", "receiveWindowSize");
+    str = XGetDefault(dpy, "xpilot", "receiveWindowSize");
     if (str) {
 	if (sscanf(str, "%d", &receive_window_size) != 1
 	    || receive_window_size < MIN_RECEIVE_WINDOW_SIZE
@@ -398,7 +398,7 @@ void Get_defaults()
      * Key bindings
      */
     for (i = 0; i < NELEM(keyResources); i++)
-	if (str = XGetDefault(disp, "xpilot", keyResources[i].resource)) {
+	if (str = XGetDefault(dpy, "xpilot", keyResources[i].resource)) {
 	    KeySym ks;
 	    int j;
 

@@ -1,4 +1,4 @@
-/* $Id: rules.c,v 3.1 1993/05/31 20:59:18 bjoerns Exp $
+/* $Id: rules.c,v 3.2 1993/06/23 01:18:54 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -15,7 +15,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: rules.c,v 3.1 1993/05/31 20:59:18 bjoerns Exp $";
+    "@(#)$Id: rules.c,v 3.2 1993/06/23 01:18:54 bjoerns Exp $";
 #endif
 
 
@@ -89,12 +89,12 @@ void Set_world_rules(void)
     Init_item(ITEM_TANK, itemTankProb);
     Init_item(ITEM_ECM, itemECMProb);
     Init_item(ITEM_MINE_PACK, itemMineProb);
-    Init_item(ITEM_SMART_SHOT_PACK, itemMissileProb);
+    Init_item(ITEM_ROCKET_PACK, itemMissileProb);
     Init_item(ITEM_CLOAKING_DEVICE, itemCloakProb);
     Init_item(ITEM_SENSOR_PACK, itemSensorProb);
     Init_item(ITEM_WIDEANGLE_SHOT, itemWideangleProb);
-    Init_item(ITEM_REAR_SHOT, itemRearshotProb);
-    Init_item(ITEM_AFTER_BURNER, itemAfterburnerProb);
+    Init_item(ITEM_BACK_SHOT, itemRearshotProb);
+    Init_item(ITEM_AFTERBURNER, itemAfterburnerProb);
     Init_item(ITEM_TRANSPORTER, itemTransporterProb);
     DEF_USED &= DEF_HAVE;
 

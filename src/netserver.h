@@ -1,4 +1,4 @@
-/* $Id: netserver.h,v 3.6 1993/06/19 21:41:40 kenrsc Exp $
+/* $Id: netserver.h,v 3.7 1993/06/23 01:18:40 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -77,7 +77,7 @@ typedef struct {
     int			last_key_change;	/* last keyboard change */
     char		*real;			/* real login name of player */
     char		*nick;			/* nickname of player */
-    char		*disp;			/* display of player */
+    char		*dpy;			/* display of player */
     char		host[MAXHOSTNAMELEN];	/* hostname of players host */
 } connection_t;
 
@@ -107,7 +107,7 @@ static int Receive_undefined(int ind);
 void Init_receive(void);
 int Setup_net_server(int maxconn);
 void Destroy_connection(int ind, char *file, int line);
-int Setup_connection(char *real, char *nick, char *disp, int team, char *host);
+int Setup_connection(char *real, char *nick, char *dpy, int team, char *host);
 int Check_client_input(void);
 int Check_new_connections(void);
 int Send_reply(int ind, int replyto, int result);
@@ -116,8 +116,8 @@ int Send_self(int ind,
     float power, float turnspeed, float turnresistance,
     int lock_id, int lock_dist, int lock_dir,
     int check, int cloaks, int sensors, int mines,
-    int missiles, int ecms, int transporters, int extra_shots, int rear_shots,
-    int after_burners, int num_tanks, int current_tank,
+    int missiles, int ecms, int transporters, int extra_shots, int back_shots,
+    int afterburners, int num_tanks, int current_tank,
     int fuel_sum, int fuel_max);
 int Send_leave(int ind, int id);
 int Send_war(int ind, int robot_id, int killer_id);

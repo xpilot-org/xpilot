@@ -1,4 +1,4 @@
-/* $Id: pack.h,v 3.3 1993/06/12 20:35:24 bjoerns Exp $
+/* $Id: pack.h,v 3.4 1993/06/23 01:18:43 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -20,7 +20,7 @@
 #define SERVER_PORT	15345		/* Port which server listens to. */
 #define META_PORT	5500
 #define META_HOST	"xpilot.cs.uit.no"
-#define	MAGIC		0x1BA4FDE	/* - Unique magic number - */
+#define	MAGIC		0xEBA4FDE	/* - Unique magic number - */
 
 #define	MAX_STR_LEN	4096
 #define	MAX_ARG_LEN	256
@@ -155,12 +155,11 @@ typedef union {
 #define	E_TEAM_FULL	0x03		/* Team is full, entry denied */
 #define	E_TEAM_NOT_SET	0x04		/* Team is full, entry denied */
 #define	E_GAME_LOCKED	0x05		/* Game is locked, entry denied */
-#define	E_DISPLAY	0x06		/* Couldn't open display */
-#define	E_DBUFF		0x07		/* Couldn't init. double buffering */
-#define	E_NOT_FOUND	0x08		/* Player was not found */
-#define	E_IN_USE	0x09		/* Name is already in use */
-#define	E_SOCKET	0x0A		/* Can't setup socket */
-#define	E_INVAL		0x0B		/* Invalid input parameters */
+#define	E_DBUFF		0x06		/* Couldn't init. double buffering */
+#define	E_NOT_FOUND	0x07		/* Player was not found */
+#define	E_IN_USE	0x08		/* Name is already in use */
+#define	E_SOCKET	0x09		/* Can't setup socket */
+#define	E_INVAL		0x0A		/* Invalid input parameters */
 #define	E_VERSION	0x0C		/* Incompatible version */
 
 #endif

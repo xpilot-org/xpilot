@@ -1,4 +1,4 @@
-/* $Id: sound.c,v 3.2 1993/06/14 08:41:13 bjoerns Exp $ */
+/* $Id: sound.c,v 3.3 1993/06/23 01:18:57 bjoerns Exp $ */
 
 #include <sys/types.h>
 #include <sys/param.h>
@@ -44,7 +44,7 @@ static char	*sound_events[MAX_SOUNDS] =
 	"worm_hole",
 	"wideangle_shot_pickup",
 	"sensor_pack_pickup",
-	"rear_shot_pickup",
+	"back_shot_pickup",
 	"smart_shot_pickup",
 	"cloaking_device_pickup",
 	"energy_pack_pickup",
@@ -54,7 +54,7 @@ static char	*sound_events[MAX_SOUNDS] =
 	"cloak",
 	"change_home",
 	"ecm_pickup",
-	"after_burner_pickup",
+	"afterburner_pickup",
 	"tank_pickup",
 	"drop_moving_mine",
 	"mine_explosion",

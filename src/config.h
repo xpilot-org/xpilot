@@ -1,4 +1,4 @@
-/* $Id: config.h,v 3.2 1993/05/28 18:26:33 bjoerns Exp $
+/* $Id: config.h,v 3.3 1993/06/23 01:18:24 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -77,19 +77,6 @@
 #ifndef ZCAT_FORMAT
 #    define ZCAT_FORMAT "gzip -d -c < %s"
 #endif
-
-/*
- * If XHOST is defined, the hand-shake program will open a connection to the
- * specified host by executing XHOST_OPEN (%s will be substituted with the
- * server host) and closing it again with XHOST_CLOSE.  Note however that this
- * will only be done if the server complains that it couldn't open the display.
- *
- * All in all, a not perfect, but adequate solution, highly recommended for
- * X environments where Xauthority is used.
- */
-#define	XHOST
-#define XHOST_OPEN	"/usr/local/X11/bin/xhost +%s >/dev/null"
-#define XHOST_CLOSE	"/usr/local/X11/bin/xhost -%s >/dev/null"
 
 /*
  * Leave these alone.

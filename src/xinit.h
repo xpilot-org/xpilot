@@ -1,4 +1,4 @@
-/* $Id: xinit.h,v 3.3 1993/06/20 00:24:49 bjoerns Exp $
+/* $Id: xinit.h,v 3.4 1993/06/23 01:19:04 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -34,7 +34,7 @@ extern void Expose_button_window(int color, Window w);
 extern void Info(Window w);
 extern void Help(Window w);
 extern void Quit();
-extern int FatalError(Display *disp);
+extern int FatalError(Display *dpy);
 extern void Draw_score_table(void);
 
 extern void DrawShadowText(Display*, Window w, GC gc,

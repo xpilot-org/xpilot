@@ -1,4 +1,4 @@
-/* $Id: map.h,v 3.1 1993/06/12 20:35:11 bjoerns Exp $
+/* $Id: map.h,v 3.2 1993/06/23 01:18:32 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,6 +14,7 @@
 #include "types.h"
 #include "rules.h"
 #include "const.h"
+#include "item.h"
 
 #define SPACE			0
 #define BASE			1
@@ -39,21 +40,6 @@
 #define DIR_UP			(RES/4)
 #define DIR_LEFT		(RES/2)
 #define DIR_DOWN		(3*RES/4)
-
-#define ITEM_SMART_SHOT_PACK	0
-#define ITEM_CLOAKING_DEVICE	1
-#define ITEM_ENERGY_PACK	2
-#define ITEM_WIDEANGLE_SHOT	3
-#define ITEM_REAR_SHOT		4
-#define ITEM_MINE_PACK		5
-#define ITEM_SENSOR_PACK	6
-#define ITEM_TANK		7
-#define ITEM_ECM		8
-#define ITEM_AFTER_BURNER	9
-#define ITEM_BALL		10
-#define ITEM_TREASURE		11
-#define ITEM_TRANSPORTER	12
-#define NUM_ITEMS		13
 
 /* Do NOT change these! */
 #define MAX_CHECKS		26

@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 3.12 1993/06/19 21:41:38 kenrsc Exp $
+/* $Id: netserver.c,v 3.13 1993/06/23 01:18:38 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -481,7 +481,7 @@ void Destroy_connection(int ind, char *file, int line)
     write(sock, &ch, 1);
 #ifndef SILENT
     printf("Destroying connection (%s,%d) for %s=%s@%s|%s\n",
-	    file, line, connp->nick, connp->real, connp->host, connp->disp);
+	    file, line, connp->nick, connp->real, connp->host, connp->dpy);
 #endif
     connp->state = CONN_FREE;
     if (connp->id != -1) {
@@ -496,8 +496,8 @@ void Destroy_connection(int ind, char *file, int line)
     if (connp->nick != NULL) {
 	free(connp->nick);
     }
-    if (connp->disp != NULL) {
-	free(connp->disp);
+    if (connp->dpy != NULL) {
+	free(connp->dpy);
     }
     if (connp->r.buf != NULL) {
 	free(connp->r.buf);
@@ -542,7 +542,7 @@ static int Make_port(void)
  * may get lost we are willing to send it another time if the
  * client connection is still in the CONN_LISTENING state.
  */
-int Setup_connection(char *real, char *nick, char *disp, int team, char *host)
+int Setup_connection(char *real, char *nick, char *dpy, int team, char *host)
 {
     int			i,
 			free_conn_index = max_connections,
@@ -563,7 +563,7 @@ int Setup_connection(char *real, char *nick, char *disp, int team, char *host)
 	    if (connp->state == CONN_LISTENING
 		&& team == connp->team
 		&& strcmp(real, connp->real) == 0
-		&& strcmp(disp, connp->disp) == 0) {
+		&& strcmp(dpy, connp->dpy) == 0) {
 		/*
 		 * May happen for multi-homed hosts
 		 * and if previous packet got lost.
@@ -581,7 +581,7 @@ int Setup_connection(char *real, char *nick, char *disp, int team, char *host)
 
     if (free_conn_index >= max_connections) {
 #ifndef SILENT
-	printf("Full house for %s(%s)@%s(%s)\n", real, nick, host, disp);
+	printf("Full house for %s(%s)@%s(%s)\n", real, nick, host, dpy);
 #endif
 	return -1;
     }
@@ -669,7 +669,7 @@ int Setup_connection(char *real, char *nick, char *disp, int team, char *host)
 
     connp->real = strdup(real);
     connp->nick = strdup(nick);
-    connp->disp = strdup(disp);
+    connp->dpy = strdup(dpy);
     connp->team = team;
     connp->state = CONN_LISTENING;
     connp->start = loops;
@@ -691,7 +691,7 @@ int Setup_connection(char *real, char *nick, char *disp, int team, char *host)
 	|| connp->r.buf == NULL
 	|| connp->real == NULL
 	|| connp->nick == NULL
-	|| connp->disp == NULL) {
+	|| connp->dpy == NULL) {
 	error("Not enough memory for connection");
 	Destroy_connection(i, __FILE__, __LINE__);
 	return -1;
@@ -712,7 +712,7 @@ static int Handle_listening(int ind)
     int			n;
     char		nick[MAX_NAME_LEN],
 			real[MAX_NAME_LEN],
-			disp[MAX_DISP_LEN];
+			dpy[MAX_DISP_LEN];
 
     if (connp->state != CONN_LISTENING) {
 	errno = 0;
@@ -755,7 +755,7 @@ static int Handle_listening(int ind)
 	return -1;
     }
     if ((n = Packet_scanf(&connp->r, "%c%s%s%s",
-			  &type, real, nick, disp)) <= 0) {
+			  &type, real, nick, dpy)) <= 0) {
 	error("Can't read complete connecting stuff");
 	Send_reply(ind, PKT_VERIFY, PKT_FAILURE);
 	Send_reliable(ind);
@@ -764,10 +764,10 @@ static int Handle_listening(int ind)
     }
     if (strcmp(real, connp->real) != 0
 	|| strcmp(nick, connp->nick) != 0
-	|| strcmp(disp, connp->disp) != 0) {
+	|| strcmp(dpy, connp->dpy) != 0) {
 	errno = 0;
 	error("Client verified incorrectly (%s,%s,%s)(%s,%s,%s)",
-	    real, nick, disp, connp->real, connp->nick, connp->disp);
+	    real, nick, dpy, connp->real, connp->nick, connp->dpy);
 	Send_reply(ind, PKT_VERIFY, PKT_FAILURE);
 	Send_reliable(ind);
 	Destroy_connection(ind, __FILE__, __LINE__);
@@ -927,7 +927,7 @@ static int Handle_login(int ind)
 
 #ifndef	SILENT
     printf("%s (%d, %s@%s|%s) starts at startpos %d.\n", pl->name,
-	NumPlayers, pl->realname, connp->host, connp->disp, pl->home_base);
+	NumPlayers, pl->realname, connp->host, connp->dpy, pl->home_base);
 #endif
 
     /* Tell him about all the others. */
@@ -1262,7 +1262,7 @@ int Check_new_connections(void)
 	if (loops - connp->start > CONNECTION_TIMEOUT) {
 	    errno = 0;
 	    error("Connection timed out (%02x) for %s=%s@%s|%s", connp->state,
-		connp->nick, connp->real, connp->host, connp->disp);
+		connp->nick, connp->real, connp->host, connp->dpy);
 	    Destroy_connection(i, __FILE__, __LINE__);
 	    continue;
 	}
@@ -1324,7 +1324,7 @@ int Check_new_connections(void)
 	    errno = 0;
 	    error("Unknown connection state (%02x) for %s=%s@%s|%s",
 		connp->state,
-		connp->nick, connp->real, connp->host, connp->disp);
+		connp->nick, connp->real, connp->host, connp->dpy);
 	    Destroy_connection(i, __FILE__, __LINE__);
 	    continue;
 	}
@@ -1375,8 +1375,8 @@ int Send_self(int ind,
     float power, float turnspeed, float turnresistance,
     int lock_id, int lock_dist, int lock_dir,
     int check, int cloaks, int sensors, int mines,
-    int missiles, int ecms, int transporters, int extra_shots, int rear_shots,
-    int after_burners, int num_tanks, int current_tank,
+    int missiles, int ecms, int transporters, int extra_shots, int back_shots,
+    int afterburners, int num_tanks, int current_tank,
     int fuel_sum, int fuel_max)
 {
     int			pw, ts, tr;
@@ -1391,8 +1391,8 @@ int Send_self(int ind,
 	pw, ts, tr,
 	lock_id, lock_dist, lock_dir,
 	check, cloaks, sensors, mines,
-	missiles, ecms, transporters, extra_shots, rear_shots,
-	after_burners, num_tanks, current_tank,
+	missiles, ecms, transporters, extra_shots, back_shots,
+	afterburners, num_tanks, current_tank,
 	fuel_sum >> FUEL_SCALE_BITS, fuel_max >> FUEL_SCALE_BITS);
 }
 
@@ -1805,7 +1805,7 @@ static int Receive_quit(int ind)
 
     errno = 0;
     error("Got quit packet from %s=%s@%s|%s",
-	connp->nick, connp->real, connp->host, connp->disp);
+	connp->nick, connp->real, connp->host, connp->dpy);
     Destroy_connection(ind, __FILE__, __LINE__);
     return -1;
 }
