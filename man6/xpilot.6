@@ -11,177 +11,278 @@
 .\" (c) Copyright 1991, UiT, all rights reserved.
 .\"
 .\";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-.TH XPILOT 6 "Version 1.2" "BS & "
-.ad b
+.TH XPILOT 6 "Requires UDP/IP and The X Window System"
+.ds )H GNU Public License applies
+.ds ]W Release 3.0, June 1993
+.if n .ad l	\" If nroff formatter, adjust left margin only
+.if t .ad b	\" If troff formatter, adjust both margins
+
 .SH NAME
-xpilot \- XPilot/UX  Multiplayer gravity war game hand-shake program
+
+xpilot \- XPilot/UX  Multiplayer gravity war game client
+
 
 .SH SYNOPSIS
 
-.BR xpilot
-[\fB-join\fR]
-[\fB-list\fR]
-[\fB-name \fInickname\fR]
-[\fB-team \fIteam-number\fR]
-[\fB-help\fR]
-[\fB-version\fR]
-[\fIserver-host\fR]
+.C xpilot
+.C [-join]
+.C [-list]
+.C [-name \fInickname\fC]
+.C [-team \fIteam-number\fC]
+.C [-help]
+.C [-version]
+.C [\fIserver-host\fC]
 
-.SH DESCRIPTION
 
-XPilot is a multiplayer game which looks a bit like \fBThrust\fP, the good
-old action game for the \fBCommodore 64\fP.  Thrust have some similarities
-with \fBAtari\fP's coin-up games \fBGravitar\fP and \fBAsteriods\fP (not a
-misspelling) - they were the originals.  Several clones have appeared for
-various computers, among others \fBGravity Force\fP for the \fBCommodore
-Amiga\fP.
+.SH OVERVIEW
 
-The main objective of the game varies as you can choose different game
-modes, although the only modes supported as of today are \fIcombat\fR and
-\fIrace\fR.  The former mode focuses more strongly on shooting each other
-down, while the latter is more a piloting test than anything else.
+XPilot is a multiplayer game which looks a bit like Thrust for
+the Commodore 64.  Thrust have some similarities with Atari's
+coin-up games Gravitar and Asteriods (not a misspelling) - they
+were the originals.  Several clones have appeared for various
+computers, among others Gravity Force for the Commodore Amiga.
 
-To start playing, you need only to connect to a \fBserver\fP by using a
-small \fBhand-shake\fP program called \fIxpilot\fR.  If there are no
-servers running, you will have to start one on your own (see man-page
-\fIxpilots(6)\fP).
+The main objective of the game varies as you can choose different
+game modes, although the only modes supported as of today are
+\fBcombat\fP (optionally with teams and/or limited lives) and
+\fBrace\fP.  The former mode focuses more strongly on shooting
+each other down, while the latter is more a piloting test than
+anything else.
+
+To start playing, you need only to connect to a \fBserver\fP by
+using a \fBclient\fP program called \fIxpilot\fP.  If there are
+no servers running, you will have to start one on your own (see
+man-page \fIxpilots(6)\fP).
+
 
 .SS Options
 
 .TP 15
-.B -help
+.C -help
 Prints some help, including commandline options.
-
 .TP 15
-.B -version
+.C -version
 Prints the current version.
-
 .TP 15
-.B -name \fIplayer-name\fP
+.C -name \fIplayer-name\fP
 Lets you use an alternative name during the play (may be handy :).  If this
 option isn't specified, and you haven't set the X resource \fPname\fP, you
 will be known by your \fIlogin name\fR.
-
 .TP 15
-.B -team \fIteam-number\fP
-Joins team number \fBteam-number\fR.  This has various effects - you cannot
+.C -team \fIteam-number\fP
+Joins team number \fBteam-number\fR.  See below for notes about team play.
+
+REMOTE THIS:This has various effects - you cannot
 harm another team member (and they cannot harm you), and you can see
 (though not on radar) cloaked team-mates.  Note however, that you can
 still harm yourself.  This option will probably be much more enhanced
 in the future.  You may also specify a team number using X resources, see
 below for details.  Team 0 is equivalent to no team.
-
 .TP 15
-.B -join
-Automatically joins the first and best server.
-
+.C -join
+Automatically joins the first server you get response from.
 .TP 15
-.B -list
+.C -list
 Queries status information from all servers found.
-
 .TP 15
-.B -shutdown [\fImessage\fP]
+.C -shutdown [\fImessage\fP]
 Sends a shutdown to the server, the message part is optional.
-
 .TP 15
-.B server-host
-Tries to connect to server at host \fIserver-host\fR.  The default is to
-search through the \fIsub-domain\fR your machine is connected to.  Note
-that you must use this option if your net isn't class C.
+.C \fIserver-host\fP
+Tries to connect to server at host \fIserver-host\fP.  The default is to
+search through the \fBsub-domains\fP your machine is connected to.
+
 
 .SH PROMPT COMMANDS
-When you startup \fBxpilot\fP without the \fB-join\fP option, you will get
-a prompt asking you for directions.  You may type 'h' or '?' to list the
-available commands.  These are quite obvious and deal with communication to
-the current server only.  You may enter the game by pressing CR (Return/Enter).
 
-If you are the owner of the server you will have a few extra options.  See
-\fIxpilots(6)\fP.
+When you startup \fBxpilot\fP without the \fB-join\fP option, you
+will get a prompt asking you for directions.  You may type
+.C h
+or
+.C ?
+to list the available commands.  These are quite obvious and
+deal with communication to the current server only.  You may
+enter the game by pressing CR (Return/Enter).
 
-.SH THE WINDOW
-When you enter a game you will hopefully be presented a window.  This
-window is divided into three major areas:
-.RS 6
+If you are the owner of the server you will have a few extra
+options.  See \fIxpilots(6)\fP.
+
+
+.SH THE WINDOW LAYOUT
+
+When you enter a game you will hopefully be presented a window.
+This window is divided into three major areas:
+.RS 5
 .TP 12
-.B The radar
-This area shows the map the server you are playing on is using as well as
-the position of your fellow players (if they aren't cloaked).  In race mode
-the radar also outputs the position of the control posts.
+.B Radar
+(Top left) This area shows the map the server you are playing on
+is using as well as the position of your fellow players (if they
+aren't cloaked).  In race mode the radar also outputs the
+position of the control posts.
 .TP 12
-.B The player list
-This area shows the list of players (sorted with respect to rating)
-currently logged on the server.  A sample field looks like this:
-.IP
-.B 	*9	Selac			003		64
-.IP
-The asterisk (*) means that the player Selac (me) has the best
-<rating>/<deaths> ratio.  You can also see that I am a member of team no.
-9, that I have died 003 times and have a rating of 64.
+.B Rating list
+(Bottom left) This area shows the list of players (sorted with
+respect to their \fBrating\fP, or `score') currently logged on
+the server.  The player with the largest <rating>/<num of times
+died> ratio - that is, the most `deadly' player - is underlined
+with a stipled line.
+
+First on each line, you might find a letter which gives you some
+information about the status of the player:
+.C R
+means the player is a robot,
+.C D
+means player is dead (only possible in limited lives mode) and
+.C P
+means the player is paused.
+
+Depending on the current game mode, you will also find
+information about which teams each player belong to and how many
+lives each player has left.
+
 .TP 12
-.B The game area
-This is where the action is.  Most notably you will see your fighter in the
-middle of the screen, hopefully you won't see any shots or explosions yet!
+.B Game area
+(Right) This is where the action is.  Most notably you will see
+your fighter in the middle of the screen, hopefully you won't see
+any shots or explosions yet!
 
 You may also see some strange blue drawings surrounding your fighter - this
 is the \fBHUD\fP (Head Up Display) which greatly simplifies and compresses
 the information you need to know.  Currently, the HUD displays the
 following information:
-.RS 6
+.RS 5
 .TP 12
 .B Special items
 You may notice some characters and numbers on the left side of the HUD,
 these indicate which, and how many, special items you have picked up.
 .TP 12
 .B Fuel
-A fuel meter will appear on the right side of the HUD when you are getting
-low on fuel, it will start flashing when your fuel level gets dangerously
-low.  The fuel is numerically displayed on the bottom right corner of the
-HUD.
+A fuel meter will appear on the right side of the HUD when you
+are getting low on fuel, it will start flashing when your fuel
+level gets dangerously low.  The fuel is numerically displayed on
+the bottom right corner of the HUD.
 .TP 12
 .B Lock
-The name of the player you have currently locked on is shown on the top of
-the HUD.  Also, the distance and bearing to the player is visualized by a
-dot where placement of the dot gives the direction, and the size of the dot
-gives the distance.  The dot will be filled if the player is not on the
-same team as you.  The distance to the player also numerically displayed on
-the top right corner of the HUD, it is measured in 'blocks'.
+The name of the player you have currently locked on is shown on
+the top of the HUD.  The distance and bearing to that same player
+is visualized by a dot where placement of the dot gives the
+direction, and the size of the dot gives the distance.  The dot
+will be filled if the player is not on the same team as you.  The
+distance to the player also numerically displayed on the top
+right corner of the HUD, it is measured in `blocks'.
 .TP 12
 .B Velocity
-The position of the HUD changes with the current velocity. The distance from
-the center of your scrren is proportional to your velocity. Moving to the top
-moves the HUD to the bottom.
-.br
-In addition to the moving HUD, you can display a line from the center of the
-HUD to the center of your ship.
-.br
-Both indicators can be combined or used exclusivly.
-.RS -6
+(Optional) The position of the HUD changes with the current
+velocity.  The distance from the center of your screen is
+proportional to your velocity.  Moving to the top moves the HUD
+to the bottom.
 
-.SH GAME PLAY
-This section will only describe the \fIcombat mode\fR of the game as the
-\fIrace version\fR is quite straightforward.
+In addition to the moving HUD, you can display a line from the
+center of the HUD to the center of your ship.
 
-The game has really no main purpose but to have fun.  This is achievable in
-many ways, but mainly by \fBblasting away\fP on human or robot players as
-well as cannons.  All will naturally fire back at you, so you will also
-need some nifty \fBpiloting skills\fP and/or some heavy equipment to really
-enjoy living.  Another vital part of your machinery is your
-\fBenergy/fuel\fP - without it, you will surely die a horrible death.
+Both indicators can be combined or used exclusivly (see
+discussion about \fBXresources\fP below).
+.RS -5
 
-You may notice some red circles - either containing a plus (+), minus
-(+), clockwise or anti-clockwise arrow.  These are \fBgravs\fP which
-affect the gravity.  You may also notice some rotating circles, this
-is a \fBwormhole\fP, a shortcut through the space-time continuum
-(works like \fBteleporting\fP).  Generally, when you go through a
-wormhole, you'll come out at the nearest wormhole in the direction you
-were travelling.  Some wormholes are enter-only and some are exit-only.
-The exit-only ones are invisible.  Passing through a wormhole will
-make you visible for a while if you were cloaked.
 
-During the game you might encounter red triangles - these are special items
-which will make your life easier.  As of today, these are:
+.SH GAME CONCEPTS
 
-.RS 6
+The game objective varies as the server (\fIxpilots(6)\fP) is
+very configurable.  However, below you will find short
+descriptions of some of the main concepts of the game.
+
+
+.SS Gravity
+
+All objects in the game are affected by gravity - that is, they
+will accelerate in the direction the gravity is strongest.  The
+strength of the gravity is use configurable (see
+\fIxpilots(6)\fP), and can even be set to 0.
+
+Some objects affect the gravity in a limited area, these are
+called \fBgravs\fP and they exist in miscellaneous types
+(attractive, repulsive, clockwise, anti-clockwise).  Gravs are
+shown as red circles with some symbol inside which is different
+for each type of grav.  (For more information on how the affect
+the gravity, see \fIxpilots(6)\fP.)
+
+.SS Wormholes
+
+Wormholes are shown as red rotating circles.  They will
+`teleport' you to another place in the world.  Generally, when
+you go through a wormhole, you'll come out at the nearest
+wormhole in the direction you were travelling.  Some wormholes
+are enter-only and some are exit-only.  The exit-only ones are
+invisible.  Passing through a wormhole will make you visible for
+a while if you were cloaked.
+
+
+.SS Fuel
+
+You will also have to worry about your \fBfuel level\fP as most
+equipment use fuel/energy and some even work better the more fuel
+you have.
+
+You may gain fuel by picking up special `fuel cans' (see
+\fBspecial items\fP section) or refueling at a refuel station.
+Refuel stations may be found in blocks in the world, they differ
+from standard background blocks in that they have a red/black
+\fBF\fP in them, and they are partly or completely filled with
+red.  The amount of red determines how much fuel the station has
+at available for you.  To refuel, you must hit the
+\fIkeyRefuel\fP key (see \fBcontrols\fP section).
+
+Fuel takes up mass and will also determine how big the explosion
+will be when (sorry, `if' :) you meet your destiny.
+
+
+.SS Combat
+
+These are two different mutually exclusive modes which have
+greatly different objectives.  The most extensive is the
+\fBcombat mode\fP, which also happen to be the default.
+
+Here your main objective is to get as high a rating as possible
+by `blasting away' on enemy human or robot players as well as
+cannons.  All will naturally fire back at you, so you will also
+need some nifty piloting skills and/or some heavy equipment to
+really enjoy living.  Extra weapons are explained in the
+\fBspecial items\fP section.
+
+
+.SS Race
+
+In \fBrace mode\fP, your objective is to fly as fast as you can
+through a specified route.  This is done by passing checkpoints
+in a specified order.  The finish is reached after three laps.
+
+The next checkpoint is always visible on the radar.
+
+
+.SS Team play
+
+\fBTeam play\fP is useful in conjunction with the \fBcombat
+mode\fP. ... bla bla ...
+
+
+.SS Shields
+
+You may or may not have shields at your disposal, depending on
+the server options specified.  If you have, they are activacted
+with the \fIkeyShield\fP key, see \fBcontrols\fP section.
+Generally collisions with other objects are lethal, but when you
+are hit by something with your shields up, fuel/energy is
+drained, and you will survive (provided you have enough
+fuel/energy).
+
+
+.SS Special items
+
+During the game you might encounter red triangles - these are
+special items which will make your life easier.  As of today,
+these are:
+
+.RS 5
 .TP 12
 .B F
 More fuel.
@@ -216,40 +317,45 @@ You can collect up to a maximum of eight extra fuel tanks.  Every tank weighs
 weaker.  Tanks, when collected, already contain a small amount of fuel.
 The extra tanks have one third of the size of your main tank.  Once you
 have collected at least one extra tank, you can change the active tank.
-.BR
+
 Fuel is always being consumed from (and refueled into) your active tank, unless
 it is empty, in which case fuel is drained equally from all the other tanks.
 The tanks are numbered from 0 to 8 (0 is your main tank).  By default 0 is
 your active tank.  Radar-reach is determined by the sum of the contents of all
 your tanks.
-.BR
-Refueling at fuel stations speeds up, if you have one or more additional tanks.
-.BR
-To ease filling several tanks in parallel, all the tanks drain into their
-left neighbours (0<-1<-\|.\|.\|.<-8); except your active tank, which is
-watertight (it seems a bit complicated at first, but trust me, you'll
-get it eventually :-).  Tanks don't drain if they reach a certain minimum
-level (unless of course, you use it as the active tank).
-.BR
-When you are detaching a tank, always the active one is detached, unless
-the active tank happens to be your main tank, in which the tank with the
-highest number is used.  The detached tank will have the shape of a ship
-and will carry your name, it will immediately start thrusting (as long as
-fuel permits) and subsequently will cause all heat-seekers targeted for you
-to follow it.
-.TP 12
+
+Refueling at fuel stations speeds up, if you have one or more
+additional tanks.
+
+To ease filling several tanks in parallel, all the tanks drain
+into their left neighbours (0<-1<-\|.\|.\|.<-8); except your
+active tank, which is watertight (it seems a bit complicated at
+first, but trust me, you'll get it eventually :-).  Tanks don't
+drain if they reach a certain minimum level (unless of course,
+you use it as the active tank).
+
+When you are detaching a tank, always the active one is detached,
+unless the active tank happens to be your main tank, in which the
+tank with the highest number is used.  The detached tank will
+have the shape of a ship and will carry your name, it will
+immediately start thrusting (as long as fuel permits) and
+subsequently will cause all heat-seekers targeted for you to
+follow it.
 .TP 12
 .B E
 ECM pack - Electronic Counter Measures.
-ECM allows you to confuse and re-target smart missiles within a
-certain range of your ship.  When missiles are zapped by ECM, they
-will become confused for a while and then have a high probability of
-going after the player who you were locked onto when you used the ECM.
+ECM allows you to
+confuse and re-target smart missiles within a certain range of
+your ship.  When missiles are zapped by ECM, they will become
+confused for a while and then have a high probability of going
+after the player who you were locked onto when you used the ECM.
 If another ship is within range of the ECM, all it's sensors will
-freeze for a while and if the ship was cloaked, it will become visible
-for a while.
+freeze for a while and if the ship was cloaked, it will become
+visible for a while.
+
 
 .SH CONTROLS
+
 The game understands quite some keys, but not all of them are equally
 important.  The following keys are in prioritized order, and note that a |
 is used to separate equivalent keys.  The words inside the curly braces {}
@@ -257,9 +363,9 @@ are the name of the resources that corresponds to the actions, see
 Xresources below.
 .RS 2
 .TP 4
-\fIPrimary keys\fR
+\fIPrimary keys\fP
 The primary keys are:
-.RS 6
+.RS 5
 .TP 12
 .B a {keyTurnLeft}
 Turn left (anti-clockwise).
@@ -278,12 +384,12 @@ Activate shield.  Must be held down for continuous use.
 .TP 12
 .B ctrl | f {keyRefuel}
 Try to connect to nearest fuel station.  Must be held down during refueling.
-.RS -6
+.RS -5
 .TP 4
-\fISecondary keys\fR
+\fISecondary keys\fP
 The following commands are not always available, some require special items
 to have any functionality at all.
-.RS 6
+.RS 5
 .TP 12
 .B q {keySelfDestruct}
 Self destruct.  At last we managed to include a timer, got rid of all those
@@ -370,17 +476,19 @@ Will, if possible, lock onto the next player in the game.
 .B Prior (Prev) | Left {keyLockPrev}
 Will, if possible, lock onto the previous player in the game.
 
-.RS -6
+.RS -5
 .TP 0
 There is even a cheat mode, and a possibility to join the 'twilight-
 zone boys' if you should be so lucky to hit the right key while the option
 isn't disabled.  But don't lose any sleep over it, it's not that easy.
 Usually, this option is disabled.
 
+
 .SH X RESOURCES
+
 XPilot understands the following X resources in addition to the key
 resources described above:
-.RS 6
+.RS 5
 .TP 12
 .B name
 Nick name of your player.
@@ -454,90 +562,105 @@ Should the turnspeed meter be visible at all times. (Default false)
 .B powerMeter
 Should the power meter be visible at all times. (Default false)
 .TP 12
-.B BackgroundPointDist
+.B backgroundPointDist
 Specifies the block distance between points, used in empty map regions. 
 8 is default, 0 means no points.
-.RS -6
+.RS -5
 
-.SH EXAMPLES
+
+.SH INVOCATION EXAMPLES
+
 The simplest invocation of the hand-shake program is to just type:
 .IP
 .B xpilot
 .PP
-This will force the program to search after a server on all the machines
-on your sub-domain (i.e. all the machines with the all but the last part of
-the IP address in common).
 
-Say this don't work (it often doesn't unfortunately), and you know where
-the server is, and you don't want to be prompted (handy in scripts etc.),
-you may type for example:
+This will force the program to search after a server on all the
+machines on your \fBsub-domain\fP.
+
+Say you know where the server is, and you don't want to be
+prompted (handy in scripts etc.), you may type for example:
 .IP
-.B xpilot -join lglab08
+.C xpilot -join lglab08
 .PP
-
-In the examples above your name would be your login name.  Let's say you
-want to be really cool and your login name is \fBgudmari\fR, well - you're
-in loads of trouble if you don't know about the \fB-name\fR option;
+In the examples above your name would be your \fBlogin name\fP.
+Let's say you want to be really cool and your login name is
+.C gudmari,
+well - you're in loads of trouble if you don't know about the
+.C -name
+option;
 .IP
-.B xpilot -name FireEater
+.C xpilot -name FireEater
 .PP
 will fix the problem for you.
 
+
 .SH WARNINGS
-If the server should go down, you will be without autorepeat on your
-keyboard.  To re-enable autorepeat, use the \fIxset\fR command with the
-\fIr\fR switch, i.e.:
+
+If the client crashes, you will be without autorepeat on your
+keyboard.  To re-enable autorepeat, issue this command:
 .IP
-.B xset r
+.C xset r
 .PP
-Also note that the game speed cannot be controlled, so that the only way to
-slow down a game is to have several dummies join it.  Use the following
-command:
+Please also note that xpilot can be addictive, and strenous
+for both you and your keyboard.  We take no responsibility. :)
+
 
 .SH AUTHORS
-The \fIxpilot\fP product was developed by Bjoern Stabell and Ken Ronny
-Schouten at the University of Tromsoe, Norway.
 
-.SH BUGS
-The product is seemingly stable, so bug reports are highly appreciated.
-Send email to \fBxpilot-request@cs.uit.no\fP and we will see what we can
-do.  We merely ask that you remember to include the following information:
+The \fIXPilot\fP product was developed by Bjoern Stabell
+(bjoerns@staff.cs.uit.no), Ken Ronny Schouten
+(kenrsc@stud.cs.uit.no) and Bert Gisjbers (bert@mc.bio.uva.nl).
+
+
+.SH BUG REPORTS
+
+The product is seemingly stable, so bug reports are highly
+appreciated.  Send email to \fBxpilot@cs.uit.no\fP and we will
+see what we can do.  We merely ask that you remember to include
+the following information:
 .IP
 .PD 0
 .RS 4
-\- The platform(s) the bug(s) occurs on and what kind of display (depth,
-color, type) you use.
+\(bu The platforms the bug occurs on
 .TP
-\- The version, revision and patchlevel of XPilot.
+\(bu What kind of display you have (depth, color, type)
 .TP
-\- What the bug(s) looks like.
+\(bu The full version of XPilot (e.g. 3.0.0)
 .TP
-\- When the bug(s) usually occurs.
+\(bu What the bug looks like (symptoms)
+.TP
+\(bu When the bug usually occurs
 .PP
 .PD
 .IP
 .RS -4
-We would also like to receive changes you do to make the code compile on
-your machine (we would NOT like to receive the whole program translated to
-K&R C, keep it ANSI :) If you don't have an ANSI compiler, there are
-several utilities which may help you de-ANSI-fy the code (unproto,
-unprotoize etc).
+We would also like to receive changes you do to make the code
+compile on your machine (we would NOT like to receive the whole
+program translated to K&R C, keep it ANSI :) If you don't have an
+ANSI compiler, there are several utilities which may help you
+de-ANSI-fy the code (unproto, unprotoize etc).
+
 
 .SH NOTES
+If you experience any problems with `jerkiness', you should try
+the \fBreceiveWindowSize\fP Xresource.
+
 For credit list, see \fIxpilots(6)\fP.
+
 
 .SH FILES
 .PD 0
 .TP 40
-\fB/usr/local/games/lib/xpilot/motd\fP
+.C /usr/local/games/lib/xpilot/motd
 Message of the day.
 .TP
-\fB/usr/local/games/lib/xpilot/maps/\fP
+.C /usr/local/games/lib/xpilot/maps/
 Directory containing maps.
 .PD
 
 .SH SEE ALSO
 xpilots(6)
 .\"
-.\" index		\fIxpilot\fR - multiplayer war game
-.\" index		\fIxpilots\fR \- server module for xpilot
+.\" index		\fIxpilot\fP - multiplayer war game
+.\" index		\fIxpilots\fP \- server module for xpilot
