@@ -1,12 +1,12 @@
 #
 # XPilot RPM spec file.
 #
-# $Id: xpilot.spec,v 5.15 2002/06/16 14:23:25 bertg Exp $
+# $Id: xpilot.spec,v 5.16 2002/06/16 14:33:14 bertg Exp $
 #
 
 Summary:      A multiplayer Internet client/server 2D space game
 Name:         xpilot
-Version:      4.5.4
+Version:      4.5.4beta
 Release:      14
 Group:        X11/Games/Video
 Copyright:    GPL
