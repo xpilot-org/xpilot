@@ -1,4 +1,4 @@
-/* $Id: play.c,v 1.20 1993/04/14 16:50:02 bjoerns Exp $
+/* $Id: play.c,v 1.21 1993/04/16 12:22:51 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -15,10 +15,11 @@
 #include "draw.h"
 #include "score.h"
 #include "robot.h"
+#include "sound.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: play.c,v 1.20 1993/04/14 16:50:02 bjoerns Exp $";
+    "@(#)$Id: play.c,v 1.21 1993/04/16 12:22:51 bjoerns Exp $";
 #endif
 
 
@@ -36,9 +37,8 @@ void Thrust(int ind)
     const int spreadoffset = spread/2;
     float x, y;
 
-
     pl = Players[ind];
-
+    sound_play_sensors(pl->pos.x, pl->pos.y, THRUST_SOUND);
     num_sparks = (pl->power*0.3) + (rand()%3) + 2;
     alt_thrust = pl->after_burners
 	? AFTER_BURN_SPARKS(num_sparks-1, pl->after_burners) + 1
@@ -357,10 +357,9 @@ void Place_mine(int ind)
     object *mine;
     player *pl = Players[ind];
 
-
     if (NumObjs >= MAX_TOTAL_SHOTS)
 	return;
-
+    sound_play_sensors(pl->pos.x, pl->pos.y, DROP_MINE_SOUND);
     mine = Obj[NumObjs++];
     mine->type = OBJ_MINE;
     mine->color = BLUE;
@@ -385,7 +384,7 @@ void Place_moving_mine(int ind, float vx, float vy)
 
     if (NumObjs >= MAX_TOTAL_SHOTS)
 	return;
-
+    sound_play_sensors(pl->pos.x, pl->pos.y, DROP_MOVING_MINE_SOUND);
     mine = Obj[NumObjs++];
     mine->type = OBJ_MINE;
     mine->color = BLUE;
@@ -411,10 +410,8 @@ void Cannon_fire(int ind)
     const int spread = (RES*0.3);
     const int spreadoffset = (spread/2);
 
-
     if (NumObjs >= MAX_TOTAL_SHOTS)
 	return;
-
     shot = Obj[NumObjs++];
     dir = (rand()%(1+spread)) - spreadoffset - 1;	/* Tmp direction */
     speed = 9+(rand()%4);
@@ -429,6 +426,8 @@ void Cannon_fire(int ind)
     shot->mass = 0.4;
     shot->type = OBJ_CANNON_SHOT;
     shot->life = 25 + (rand()%20);
+
+    sound_play_sensors(shot->pos.x, shot->pos.y, CANNON_FIRE_SOUND);
 
     switch (World.cannon[ind].dir) {
     case DIR_UP:
@@ -519,7 +518,7 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
     case OBJ_SHOT:
 	if (pl->fuel.sum < -ED_SHOT)
 	    return;
-
+	sound_play_sensors(pl->pos.x, pl->pos.y, FIRE_SHOT_SOUND);
 	shot->life = pl->shot_life;
 	shot->mass = pl->shot_mass;
 	shot->max_speed = SPEED_LIMIT;
@@ -532,7 +531,7 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
          
 	if (pl->fuel.sum < -ED_SMART_SHOT || (pl->missiles <= 0))
 	    return;
-         
+	sound_play_sensors(pl->pos.x, pl->pos.y, FIRE_TORPEDO_SOUND);
 	shot->mass = MISSILE_MASS;
 	shot->life = MISSILE_LIFETIME;
 	Add_fuel(&(pl->fuel), ED_SMART_SHOT);
@@ -561,12 +560,14 @@ void Fire_shot(int ind, int type, int dir) /* Initializes a new shot */
 		else
 		    lock = pl->lock.pl_id;
 #endif /* HEAT_LOCK */
+		sound_play_sensors(pl->pos.x, pl->pos.y, FIRE_HEAT_SHOT_SOUND);
 	    } else {
 		if (pl->lock.tagged == LOCK_NONE
 		    || ((pl->lock.distance > pl->sensor_range)
 			&& BIT(World.rules->mode, LIMITED_VISIBILITY))
 		    || !pl->visibility[GetInd[pl->lock.pl_id]].canSee)
 		    return;
+		sound_play_sensors(pl->pos.x, pl->pos.y, FIRE_SMART_SHOT_SOUND);
 		lock = pl->lock.pl_id;
 	    }
 	    shot->mass = MISSILE_MASS;
@@ -620,6 +621,7 @@ void Delete_shot(int ind)
     switch (shot->type) {
     case OBJ_MINE:
 	Explode_object(shot->prevpos.x, shot->prevpos.y, 0, RES, 500);
+	sound_play_sensors(shot->pos.x, shot->pos.y, MINE_EXPLOSION_SOUND);
     case OBJ_SPARK:
     case OBJ_CANNON_SHOT:
     case OBJ_CANNON_DEBRIS:
@@ -781,6 +783,7 @@ void do_ecm(player *pl)
     int i;
     player *p;
 
+    sound_play_sensors(pl->pos.x, pl->pos.y, ECM_SOUND);
     for (i = 0; i < NumObjs; i++) {
 	shot = Obj[i];
 
@@ -1224,6 +1227,8 @@ void Tank_handle_detach(player *pl)
     if (pl->fuel.num_tanks == 0 || NumPseudoPlayers == MAX_PSEUDO_PLAYERS)
 	return;
 
+    sound_play_sensors(pl->pos.x, pl->pos.y, TANK_DETACH_SOUND);
+
     /* If current tank is main, use another one */
     if ((ct=pl->fuel.current) == 0)
 	ct = pl->fuel.num_tanks;
@@ -1306,6 +1311,7 @@ void Explode_object(float x, float y,
     register int i;
     const int spreadoffset = (spread/2);
 
+    sound_play_sensors(x, y, OBJECT_EXPLOSION_SOUND);
     num_debris = (intensity/2) + (rand()%(1+intensity/2));
     for (i=0; i<num_debris && NumObjs<MAX_TOTAL_SHOTS; i++, NumObjs++) {
 	debris = Obj[NumObjs];
@@ -1336,8 +1342,8 @@ void Explode(int ind)
     object *debris;
     int i, dir, num_debris, speed;
 
-
     pl = Players[ind];
+    sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_EXPLOSION_SOUND);
     num_debris = 1+(pl->fuel.sum/(8.0*FUEL_SCALE_FACT))
                  +(rand()%((int)(1+pl->mass*4.0)));
     /*  shot_mass = pl->mass / num_debris;	Not used! */

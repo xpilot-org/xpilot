@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 1.20 1993/04/14 16:49:53 bjoerns Exp $
+/* $Id: collision.c,v 1.21 1993/04/16 12:22:40 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -14,10 +14,11 @@
 #include "map.h"
 #include "score.h"
 #include "robot.h"
+#include "sound.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: collision.c,v 1.20 1993/04/14 16:49:53 bjoerns Exp $";
+    "@(#)$Id: collision.c,v 1.21 1993/04/16 12:22:40 bjoerns Exp $";
 #endif
 
 #define in_range(o1, o2, r)	\
@@ -171,6 +172,7 @@ static void PlayerCollision(void)
 		    && !BIT(Players[j]->status, GAME_OVER)
 		    && in_range((object *)pl, (object *)Players[j],
 				2*SHIP_SZ-6)) {
+		    sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_PLAYER_SOUND);
 		    if (!TEAM(i, j) && !PSEUDO_TEAM(i,j)) {
 			Add_fuel(&(pl->fuel), ED_PL_CRASH);
 			Add_fuel(&(Players[j]->fuel), ED_PL_CRASH);
@@ -397,6 +399,7 @@ static void PlayerCollision(void)
 				&& xd%BLOCK_SZ > 2*BLOCK_SZ/3)) {
 
 			    SET_BIT(pl->status, KILLED);
+			    sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_CANNON_SOUND);
 			    sprintf(msg, "%s crashed with a cannon.",
 				    pl->name);
 			    SCORE(i, -Rate(WALL_RATING, pl->score));
@@ -417,7 +420,7 @@ static void PlayerCollision(void)
 		    case WORMHOLE:
 			{
 			    int hole = wormXY(x, y);
-
+			    sound_play_sensors(pl->pos.x, pl->pos.y, WORM_HOLE_SOUND);
 			    if (World.wormHoles[hole].type != WORM_OUT) {
 				SET_BIT(pl->status, WARPING);
 				pl->wormHoleHit = hole;
@@ -516,6 +519,7 @@ static void PlayerObjectCollision(int i)
 	switch (obj->type) {
 	case OBJ_WIDEANGLE_SHOT:
 	    pl->extra_shots++;
+	    sound_play_sensors(pl->pos.x, pl->pos.y, WIDEANGLE_SHOT_PICKUP_SOUND);
 	    break;
 	case OBJ_BALL_PACK:
 	    if (!BIT(pl->have, OBJ_BALL)) {
@@ -526,34 +530,42 @@ static void PlayerObjectCollision(int i)
 	    break;
 	case OBJ_ECM:
 	    pl->ecms++;
+	    sound_play_sensors(pl->pos.x, pl->pos.y, ECM_PICKUP_SOUND);
 	    break;
 	case OBJ_SENSOR_PACK:
 	    pl->sensors++;
 	    pl->updateVisibility = 1;
+	    sound_play_sensors(pl->pos.x, pl->pos.y, SENSOR_PACK_PICKUP_SOUND);
 	    break;
 	case OBJ_AFTER_BURNER:
 	    SET_BIT(pl->have, OBJ_AFTER_BURNER);
 	    if (++pl->after_burners > MAX_AFTER_BURNER)
 		pl->after_burners = MAX_AFTER_BURNER;
+	    sound_play_sensors(pl->pos.x, pl->pos.y, AFTER_BURNER_PICKUP_SOUND);
 	    break;
 	case OBJ_REAR_SHOT:
 	    SET_BIT(pl->have, OBJ_REAR_SHOT);
 	    pl->rear_shots++;
+	    sound_play_sensors(pl->pos.x, pl->pos.y, REAR_SHOT_PICKUP_SOUND);
 	    break;
 	case OBJ_SMART_SHOT_PACK:
 	    pl->missiles += 4;
+	    sound_play_sensors(pl->pos.x, pl->pos.y, SMART_SHOT_PACK_PICKUP_SOUND);
 	    break;
 	case OBJ_CLOAKING_DEVICE:
 	    SET_BIT(pl->have, OBJ_CLOAKING_DEVICE);
 	    pl->cloaks++;
 	    pl->updateVisibility = 1;
+	    sound_play_sensors(pl->pos.x, pl->pos.y, CLOAKING_DEVICE_PICKUP_SOUND);
 	    break;
 	case OBJ_ENERGY_PACK:
 	    Add_fuel(&(pl->fuel), ENERGY_PACK_FUEL);
 	    pl->fuel.count = FUEL_NOTIFY;
+	    sound_play_sensors(pl->pos.x, pl->pos.y, ENERGY_PACK_PICKUP_SOUND);
 	    break;
 	case OBJ_MINE_PACK:
 	    pl->mines += 1 + (rand()&1);
+	    sound_play_sensors(pl->pos.x, pl->pos.y, MINE_PACK_PICKUP_SOUND);
 	    break;
 	case OBJ_TANK: {
 	    int c = pl->fuel.current;
@@ -574,9 +586,11 @@ static void PlayerObjectCollision(int i)
 	    Add_fuel(&(pl->fuel), TANK_FUEL(pl->fuel.current));
 	    pl->fuel.count = FUEL_NOTIFY;
 	    pl->fuel.current = c;
+	    sound_play_sensors(pl->pos.x, pl->pos.y, TANK_PICKUP_SOUND);
 	    break;
 	}
 	case OBJ_MINE:
+	    sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_MINE_SOUND);
 	    if (obj->id == -1)
 		sprintf(msg, "%s hit a %smine.",
 			pl->name, obj->status ? "moving " : "");
@@ -604,11 +618,19 @@ static void PlayerObjectCollision(int i)
 
 	    case OBJ_TORPEDO:
 		type = "torpedo";
+	    	sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_EAT_TORPEDO_SHOT_SOUND);
 	    case OBJ_HEAT_SHOT:
-		if (!type) type = "heat shot";
+		if (!type)
+		{
+			type = "heat shot";
+	    		sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_EAT_HEAT_SHOT_SOUND);
+		}
 	    case OBJ_SMART_SHOT:
-		if (!type) type = "smart shot";
-
+		if (!type)
+		{
+			type = "smart shot";
+	    		sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_EAT_SMART_SHOT_SOUND);
+		}
 		if (obj->id == -1)
 		    sprintf(msg, "%s ate a %s.", pl->name, type);
 		else
@@ -622,6 +644,7 @@ static void PlayerObjectCollision(int i)
 
 	    case OBJ_SHOT:
 	    case OBJ_CANNON_SHOT:
+		sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_EAT_SHOT_SOUND);
 		Add_fuel(&(pl->fuel), ED_SHOT_HIT);
 		pl->forceVisible += 1;
 		break;
@@ -645,6 +668,7 @@ static void PlayerObjectCollision(int i)
 		SET_BIT(pl->status, KILLED);
 
 		if (killer == i) {
+		    sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_SHOT_THEMSELF_SOUND);
 		    strcat(msg, " How strange!");
 		    SCORE(i, PTS_PR_PL_SHOT);
 		} else {
@@ -662,6 +686,7 @@ static void PlayerObjectCollision(int i)
 
 		    if (pl->robot_lock != LOCK_PLAYER
 			|| pl->robot_lock_id != Players[killer]->id) {
+			sound_play_all(DECLARE_WAR_SOUND);
 			sprintf(msg, "%s declares war on %s.",
 				pl->name, Players[killer]->name);
 			pl->robot_lock_id = Players[killer]->id;
@@ -672,7 +697,7 @@ static void PlayerObjectCollision(int i)
 		break;
 	    case OBJ_CANNON_SHOT:
 		SET_BIT(pl->status, KILLED);
-
+		sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_CANNONFIRE_SOUND);
 		sprintf(msg, "%s was hit by cannonfire.", pl->name);
 		Set_message(msg);
 		SCORE(i, -Rate(CANNON_RATING, pl->score)/4);
@@ -953,6 +978,7 @@ static bool Landing(int ind, int point, int blockdir)
 
     /* Head first? */
     if (point == 0) {
+	sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_WALL_SOUND);
 	sprintf(msg, "%s smashed head first into a wall.", Players[ind]->name);
 	Set_message(msg);
 	return False;
@@ -960,6 +986,7 @@ static bool Landing(int ind, int point, int blockdir)
     
     /* Way too fast? */
     if (LENGTH(pl->vel.y, pl->vel.x) > 12.0) {
+	sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_WALL_SOUND);
 	sprintf(msg, "%s smashed into a wall.", Players[ind]->name);
 	Set_message(msg);
 	return False;
@@ -972,6 +999,7 @@ static bool Landing(int ind, int point, int blockdir)
     diagonal = (landdir % (RES/4) != 0);
  
     if (diagonal && blockdir != landdir) { /* Wrong angle? */
+	sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_WALL_SOUND);
 	sprintf(msg, "%s crashed into a wall.", Players[ind]->name);
 	Set_message(msg);
         return False;
@@ -980,7 +1008,7 @@ static bool Landing(int ind, int point, int blockdir)
     /* Wrong angle? */
     if (!diagonal && blockdir != 0
 	&& (landdir+(RES-blockdir)+RES/4) % RES <= RES/2) {
-
+	sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_WALL_SOUND);
 	sprintf(msg, "%s crashed into a wall.", Players[ind]->name);
 	Set_message(msg);
         return False;
@@ -1000,6 +1028,7 @@ static bool Landing(int ind, int point, int blockdir)
 
     if (depth > 20) {
 	sprintf(msg, "%s crashed into a wall.", Players[ind]->name);
+	sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_WALL_SOUND);
 	Set_message(msg);
 	return False;
     }

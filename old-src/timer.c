@@ -1,4 +1,4 @@
-/* $Id: timer.c,v 1.4 1993/04/14 16:50:09 bjoerns Exp $
+/* $Id: timer.c,v 1.5 1993/04/16 12:22:56 bjoerns Exp $
  *
  *	This file is part of the XPilot project.
  *	Copylefts are explained in the LICENSE file.
@@ -6,10 +6,12 @@
  *	Thanks to Bert Gijsbers for this piece of code.
  */
 
+#include <stdio.h>
 #include <unistd.h>
 #include <sys/time.h>
 #include <signal.h>
 #include <stdlib.h>
+
 
 extern int  framesPerSecond;
 int         error(const char *, ...);

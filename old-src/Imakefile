@@ -1,4 +1,4 @@
-/* $Id: Imakefile,v 1.4 1993/03/25 22:07:59 bjoerns Exp $
+/* $Id: Imakefile,v 1.5 1993/04/16 12:22:38 bjoerns Exp $
  *
  *      This file is part of the XPilot project, written by
  *
@@ -10,29 +10,22 @@
 
 #
 # Imakefile - XPilot
-# $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/old-src/Imakefile,v 1.4 1993/03/25 22:07:59 bjoerns Exp $
+# $Header: /workspace/xpilot/upstream/cvs-90s/xpilot/old-src/Imakefile,v 1.5 1993/04/16 12:22:38 bjoerns Exp $
 #
-
-
-############################################################################
-#
-# Miscellaneous flags.
-#
-MATHLIB = -lm
-SOCKLIB = lib/libsocklib.a
 
 /*
  * Specify an ANSI compiler.
  */
 CC = cc -Aa -D_HPUX_SOURCE		# HPUX
 #CC = gcc -nostdin -ansi		# Sun's with gcc
+#CC = acc -fast
 #CC = cc -xansi -D__STDC__		# SGI Indigo?
 #CC = cc -std1				# DEC/OSF1
 #CC = gcc
 #CC = c89				# DEC/ULTRIX 4.2 with c89 compiler kit
 
 /*
- * DEFINES should be used for program specific defines.
+ * DEFS should be used for program specific defines.
  * Currently supported flags are:
  *
  *  LIMIT_ACCESS    - extremely local, cannot be used without modification.
@@ -54,52 +47,57 @@ CC = cc -Aa -D_HPUX_SOURCE		# HPUX
  *                        the server couldn't open your display. (see config.h)
  *  UPDATES_PR_FRAME=1  - number of 'ticks' per drawing (1 is default).
  */
-DEFINES =
+DEFS =
 
 /*
  * CDEBUGFLAGS should specify optimalization or debug information (or both).
  */
-#CDEBUGFLAGS = +O3 +OS +ESlit	# HPUX cc optimize flags
-CDEBUGFLAGS = -g -z +w1		# General debug flag
-#CDEBUGFLAGS = -O		# gcc optimize flags
-#HPUX: CDEBUGFLAGS = +O3 +OS +ESlit ... LDFLAGS: -Wl,-I first, then -Wl,-P
+#CDEBUGFLAGS = +O3 +OS +ESlit		/* HPUX cc optimize flags */
+CDEBUGFLAGS = -g -z +w1			/* HPUX cc debug flags */
+#CDEBUGFLAGS = -O			/* General optimize flag */
 
 /*
- * Uncomment this line if your system doesn't have usleep().
+ * Miscellaneous...
  */
-USLEEP_OBJ = usleep.o
-
-/*
- * Uncomment this line if you don't have strcasecmp() (case insensitive compare)
- */
-/* STRCASECMP_OBJ = strcasecmp.o */
+/* #define USE_SOUND			/* Uncomment for rplay sound support */
+USLEEP_OBJ = usleep.o			/* Uncomment if you lack usleep() */
+/* STRCASECMP_OBJ = strcasecmp.o	/* Uncomment if you lack strcasecmp()*/
+/* CCOPTIONS = -I/usr/local/include	/* You might need this one */
 
 
 
-############################################################################
+
+############### DO NOT TOUCH ANYTHING BELOW THIS LINE #####################
+
+#if defined(USE_SOUND)
+  RPLAYLIB = -L/usr/local/lib -lrplay
+  RPLAYOBJS = sound.o
+  DEFINES = $(DEFS) -DSOUND
+#else
+  RPLAYLIB =
+  RPLAYOBJS =
+  DEFINES = $(DEFS)
+#endif
+
+MATHLIB = -lm
+SOCKLIB = lib/libsocklib.a
+
 #
-# Source and object files.
+# 'Server' program, xpilots, object and source files
 #
-/*
- * 'Server' program, xpilots...
- */
 OBJS1 = server.o xinit.o dbuff.o draw.o event.o map.o math.o cmdline.o \
         play.o player.o rules.o update.o collision.o default.o error.o \
-        robot.o option.o timer.o $(USLEEP_OBJ) $(STRCASECMP_OBJ)
+        robot.o option.o timer.o $(RPLAY_OBJS) $(USLEEP_OBJ) $(STRCASECMP_OBJ)
 SRCS1 = server.c xinit.c dbuff.c draw.c event.c map.c math.c cmdline.c \
         play.c player.c rules.c update.c collision.c default.c error.c \
         robot.c option.c timer.c
-
-
-/*
- * Hand-shake program, xpilot...
- */
+#
+# Hand-shake program, xpilot, object and source files
+#
 OBJS2 = xpilot.o syslimit.o error.o $(USLEEP_OBJ)
 SRCS2 = xpilot.c syslimit.c error.c
 
-
-
-############################################################################
+#
 #
 # Make subdirectories, socklib...
 #
@@ -111,31 +109,18 @@ SUBDIRS = lib
 MakeSubdirs($(SUBDIRS))
 DependSubdirs($(SUBDIRS))
 
-
-
-############################################################################
+#
 #
 # Make handshake and server program
 #
 AllTarget(xpilot xpilots)
 
-ComplexProgramTarget_1(xpilots, $(SOCKLIB), $(MATHLIB) $(XLIB))
+ComplexProgramTarget_1(xpilots, $(SOCKLIB), $(RPLAYLIB) $(MATHLIB) $(XLIB))
 ComplexProgramTarget_2(xpilot, $(SOCKLIB), )
 
-
-
-############################################################################
+#
 #
 # Special rules
 #
-locked::
-	rlog -L -R RCS/?*,v
-
-rcslog::
-	rlog RCS/?*,v >RCS.log
-
-clean::
-	rm -f RCS.log
-
 etags::
 	etags -t *.[chips]

@@ -1,4 +1,4 @@
-/* $Id: config.h,v 1.2 1993/03/24 23:34:10 bjoerns Exp $
+/* $Id: config.h,v 1.3 1993/04/16 12:22:41 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,13 +19,21 @@
  * Configure these, that's what they're here for.
  */
 #ifndef LOCALGURU
-#    define LOCALGURU		"bjoerns@staff.cs.uit.no"
+#    define LOCALGURU		"xpilot@cs.uit.no"
+#endif
+
+/* This file must be located in MAPDIR */
+#ifndef	DEFAULT_MAP
+#  define DEFAULT_MAP		"continent.map"
 #endif
 
 #ifndef LIBDIR
-#    define LIBDIR		"/usr/local/games/lib/xpilot/"
+#    define LIBDIR		"/usr/local/lib/xpilot/"
 #endif
 
+#ifndef DEFAULTS_FILE_NAME
+#    define DEFAULTS_FILE_NAME	LIBDIR "server-defaults"
+#endif
 #ifndef MOTDFILE
 #    define MOTDFILE		LIBDIR "motd"
 #endif
@@ -34,6 +42,9 @@
 #endif
 #ifndef MAPDIR
 #    define MAPDIR		LIBDIR "maps/"
+#endif
+#ifndef SOUNDFILE
+#    define SOUNDFILE		LIBDIR "sounds"
 #endif
 
 /*
@@ -66,10 +77,6 @@
 
 #ifndef ZCAT_FORMAT
 #    define ZCAT_FORMAT "zcat < %s"
-#endif
-
-#ifndef DEFAULTS_FILE_NAME
-#    define DEFAULTS_FILE_NAME	LIBDIR "server-defaults"
 #endif
 
 /*

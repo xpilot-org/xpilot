@@ -1,4 +1,4 @@
-/* $Id: event.c,v 1.12 1993/04/14 16:49:58 bjoerns Exp $
+/* $Id: event.c,v 1.13 1993/04/16 12:22:43 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,10 +19,11 @@
 #include "global.h"
 #include "score.h"
 #include "map.h"
+#include "sound.h"
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: event.c,v 1.12 1993/04/14 16:49:58 bjoerns Exp $";
+    "@(#)$Id: event.c,v 1.13 1993/04/16 12:22:43 bjoerns Exp $";
 #endif
 
 #define SWAP(_a, _b)	    {float _tmp = _a; _a = _b; _b = _tmp;}
@@ -57,6 +58,7 @@ void Refuel(int ind)
     }
 
     if (min >= 0) {
+	sound_play_player(pl, REFUEL_SOUND);
 	SET_BIT(pl->used, OBJ_REFUEL);
 	pl->fs = min;
     }
@@ -202,7 +204,10 @@ void Key_event(int ind, XEvent *event)
 				    pl->name, Players[i]->name);
 			}
 		    if (msg[0])
+		    {
+			sound_play_all(CHANGE_HOME_SOUND);
 			Set_message(msg);
+		    }
 		}
 		break;
 
@@ -380,6 +385,7 @@ void Key_event(int ind, XEvent *event)
 	    case KEY_CLOAK:
 		if (pl->cloaks > 0)
 		    {
+			sound_play_player(pl, CLOAK_SOUND);
 			pl->updateVisibility = 1;
 			TOGGLE_BIT(pl->used, OBJ_CLOAKING_DEVICE);
 		    }

@@ -1,4 +1,4 @@
-/* $Id: map.c,v 1.13 1993/04/01 18:17:37 bjoerns Exp $
+/* $Id: map.c,v 1.14 1993/04/16 12:22:46 bjoerns Exp $
  *
  *	This file is part of the XPilot project, written by
  *
@@ -19,7 +19,7 @@
 
 #ifndef	lint
 static char sourceid[] =
-    "@(#)$Id: map.c,v 1.13 1993/04/01 18:17:37 bjoerns Exp $";
+    "@(#)$Id: map.c,v 1.14 1993/04/16 12:22:46 bjoerns Exp $";
 #endif
 
 
@@ -96,8 +96,8 @@ void Print_map(void)			/* Debugging only. */
 
 void Init_map(void)
 {
-    World.x		= 300;
-    World.y		= 300;
+    World.x		= 256;
+    World.y		= 256;
     World.NumFuels	= 0;
     World.NumBases	= 0;
     World.NumGravs	= 0;
@@ -199,11 +199,13 @@ void Grok_map()
 	    done_line = false;
 
 	    if (x >= World.x || c == '\n') {
-		x=-1; y--;
+		y--; x = -1;
 		done_line = true;
-		if (c != '\n')				/* Get rest of line */
+		if (c != '\n') {			/* Get rest of line */
+		    error("Map file contains extranous characters");
 		    while (c != '\n' && c != EOF)	/* from file. */
-			putchar(c = *s++);
+			fputc(c = *s++, stderr);
+		}
 	    }
 	    if (done_line)
 		continue;
@@ -561,7 +563,7 @@ void Grok_map()
 	   BIT(World.rules->mode, TEAM_PLAY) ? "on" : "off");
 #endif
 
-    D( Print_map(); )
+    D( Print_map() );
 }
 
 
