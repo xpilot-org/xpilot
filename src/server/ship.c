@@ -1,4 +1,4 @@
-/* $Id: ship.c,v 5.5 2001/05/15 14:19:31 bertg Exp $
+/* $Id: ship.c,v 5.6 2001/05/17 12:33:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -71,7 +71,7 @@ void Thrust(int ind)
 
     sound_play_sensors(pl->pos.x, pl->pos.y, THRUST_SOUND);
 
-    afterburners = (BIT(pl->used, OBJ_EMERGENCY_THRUST)
+    afterburners = (BIT(pl->used, HAS_EMERGENCY_THRUST)
 		    ? MAX_AFTERBURNER
 		    : pl->item[ITEM_AFTERBURNER]);
     alt_sparks = afterburners
@@ -393,7 +393,7 @@ void Tank_handle_detach(player *pl)
 			    "-9,-8 -14,-5 -15,0 -14,5 -9,8 9,8 14,5)"
 			    "(EN: -15,0)(MG: 15,0)"; */
 
-    if (BIT(pl->used, OBJ_PHASING_DEVICE))
+    if (BIT(pl->used, HAS_PHASING_DEVICE))
 	return;
 
     /* Return, if no more players or no tanks */
@@ -499,10 +499,10 @@ void Tank_handle_detach(player *pl)
     /* The tank uses shield and thrust */
     dummy->status = (DEF_BITS & ~KILL_BITS) | PLAYING | GRAVITY | THRUSTING;
     dummy->have = DEF_HAVE;
-    dummy->used = (DEF_USED & ~USED_KILL & pl->have) | OBJ_SHIELD;
+    dummy->used = (DEF_USED & ~USED_KILL & pl->have) | HAS_SHIELD;
     if (playerShielding == 0) {
 	dummy->shield_time = 30 * FPS;
-	dummy->have |= OBJ_SHIELD;
+	dummy->have |= HAS_SHIELD;
     }
 
     /* Maybe heat-seekers to retarget? */

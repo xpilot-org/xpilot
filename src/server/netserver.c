@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.7 2001/05/15 12:00:03 bertg Exp $
+/* $Id: netserver.c,v 5.8 2001/05/17 12:33:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2147,7 +2147,7 @@ static int Receive_power(int ind)
     }
     power = (DFLOAT) tmp / 256.0F;
     pl = Players[GetInd[connp->id]];
-    autopilot = BIT(pl->used, OBJ_AUTOPILOT);
+    autopilot = BIT(pl->used, HAS_AUTOPILOT);
     /* old client are going to send autopilot-mangled data, ignore it */
     if (autopilot && pl->version < 0x4200)
 	return 1;
@@ -3021,7 +3021,7 @@ static int Receive_pointer_move(int ind)
     if (BIT(pl->status, HOVERPAUSE))
 	return 1;
 
-    if (BIT(pl->used, OBJ_AUTOPILOT))
+    if (BIT(pl->used, HAS_AUTOPILOT))
 	Autopilot(GetInd[connp->id], 0);
     turnspeed = movement * pl->turnspeed / MAX_PLAYER_TURNSPEED;
     if (turnspeed < 0) {

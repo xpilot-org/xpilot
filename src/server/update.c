@@ -1,4 +1,4 @@
-/* $Id: update.c,v 5.7 2001/05/15 10:24:41 bertg Exp $
+/* $Id: update.c,v 5.8 2001/05/17 12:33:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -125,19 +125,19 @@ void Phasing (int ind, int on)
 	    pl->phasing_max = phasing_time;
 	    pl->item[ITEM_PHASING]--;
 	}
-	SET_BIT(pl->used, OBJ_PHASING_DEVICE);
-	CLR_BIT(pl->used, OBJ_REFUEL);
-	CLR_BIT(pl->used, OBJ_REPAIR);
-	if (BIT(pl->used, OBJ_CONNECTOR))
+	SET_BIT(pl->used, HAS_PHASING_DEVICE);
+	CLR_BIT(pl->used, HAS_REFUEL);
+	CLR_BIT(pl->used, HAS_REPAIR);
+	if (BIT(pl->used, HAS_CONNECTOR))
 	    pl->ball = NULL;
-	CLR_BIT(pl->used, OBJ_TRACTOR_BEAM);
+	CLR_BIT(pl->used, HAS_TRACTOR_BEAM);
 	CLR_BIT(pl->status, GRAVITY);
 	sound_play_sensors(pl->pos.x, pl->pos.y, PHASING_ON_SOUND);
     } else {
-	CLR_BIT(pl->used, OBJ_PHASING_DEVICE);
+	CLR_BIT(pl->used, HAS_PHASING_DEVICE);
 	if (pl->phasing_left <= 0) {
 	    if (pl->item[ITEM_PHASING] <= 0)
-		CLR_BIT(pl->have, OBJ_PHASING_DEVICE);
+		CLR_BIT(pl->have, HAS_PHASING_DEVICE);
 	}
 	SET_BIT(pl->status, GRAVITY);
 	sound_play_sensors(pl->pos.x, pl->pos.y, PHASING_OFF_SOUND);
@@ -158,18 +158,18 @@ void Emergency_thrust (int ind, int on)
 	    pl->emergency_thrust_max = emergency_thrust_time;
 	    pl->item[ITEM_EMERGENCY_THRUST]--;
 	}
-	if (!BIT(pl->used, OBJ_EMERGENCY_THRUST)) {
-	    SET_BIT(pl->used, OBJ_EMERGENCY_THRUST);
+	if (!BIT(pl->used, HAS_EMERGENCY_THRUST)) {
+	    SET_BIT(pl->used, HAS_EMERGENCY_THRUST);
 	    sound_play_sensors(pl->pos.x, pl->pos.y, EMERGENCY_THRUST_ON_SOUND);
 	}
     } else {
-	if (BIT(pl->used, OBJ_EMERGENCY_THRUST)) {
-	    CLR_BIT(pl->used, OBJ_EMERGENCY_THRUST);
+	if (BIT(pl->used, HAS_EMERGENCY_THRUST)) {
+	    CLR_BIT(pl->used, HAS_EMERGENCY_THRUST);
 	    sound_play_sensors(pl->pos.x, pl->pos.y, EMERGENCY_THRUST_OFF_SOUND);
 	}
 	if (pl->emergency_thrust_left <= 0) {
 	    if (pl->item[ITEM_EMERGENCY_THRUST] <= 0)
-		CLR_BIT(pl->have, OBJ_EMERGENCY_THRUST);
+		CLR_BIT(pl->have, HAS_EMERGENCY_THRUST);
 	}
     }
 }
@@ -188,22 +188,22 @@ void Emergency_shield (int ind, int on)
 	    pl->emergency_shield_max = emergency_shield_time;
 	    pl->item[ITEM_EMERGENCY_SHIELD]--;
 	}
-	SET_BIT(pl->have, OBJ_SHIELD);
-	if (!BIT(pl->used, OBJ_EMERGENCY_SHIELD)) {
-	    SET_BIT(pl->used, OBJ_EMERGENCY_SHIELD);
+	SET_BIT(pl->have, HAS_SHIELD);
+	if (!BIT(pl->used, HAS_EMERGENCY_SHIELD)) {
+	    SET_BIT(pl->used, HAS_EMERGENCY_SHIELD);
 	    sound_play_sensors(pl->pos.x, pl->pos.y, EMERGENCY_SHIELD_ON_SOUND);
 	}
     } else {
 	if (pl->emergency_shield_left <= 0) {
 	    if (pl->item[ITEM_EMERGENCY_SHIELD] <= 0)
-		CLR_BIT(pl->have, OBJ_EMERGENCY_SHIELD);
+		CLR_BIT(pl->have, HAS_EMERGENCY_SHIELD);
 	}
-	if (!BIT(DEF_HAVE, OBJ_SHIELD)) {
-	    CLR_BIT(pl->have, OBJ_SHIELD);
-	    CLR_BIT(pl->used, OBJ_SHIELD);
+	if (!BIT(DEF_HAVE, HAS_SHIELD)) {
+	    CLR_BIT(pl->have, HAS_SHIELD);
+	    CLR_BIT(pl->used, HAS_SHIELD);
 	}
-	if (BIT(pl->used, OBJ_EMERGENCY_SHIELD)) {
-	    CLR_BIT(pl->used, OBJ_EMERGENCY_SHIELD);
+	if (BIT(pl->used, HAS_EMERGENCY_SHIELD)) {
+	    CLR_BIT(pl->used, HAS_EMERGENCY_SHIELD);
 	    sound_play_sensors(pl->pos.x, pl->pos.y, EMERGENCY_SHIELD_OFF_SOUND);
 	}
     }
@@ -223,7 +223,7 @@ void Autopilot (int ind, int on)
 	pl->auto_power_s = pl->power;
 	pl->auto_turnspeed_s = pl->turnspeed;
 	pl->auto_turnresistance_s = pl->turnresistance;
-	SET_BIT(pl->used, OBJ_AUTOPILOT);
+	SET_BIT(pl->used, HAS_AUTOPILOT);
 	pl->power = (MIN_PLAYER_POWER+MAX_PLAYER_POWER)/2.0;
 	pl->turnspeed = (MIN_PLAYER_TURNSPEED+MAX_PLAYER_TURNSPEED)/2.0;
 	pl->turnresistance = 0.2;
@@ -233,7 +233,7 @@ void Autopilot (int ind, int on)
 	pl->turnacc = 0.0;
 	pl->turnspeed = pl->auto_turnspeed_s;
 	pl->turnresistance = pl->auto_turnresistance_s;
-	CLR_BIT(pl->used, OBJ_AUTOPILOT);
+	CLR_BIT(pl->used, HAS_AUTOPILOT);
 	sound_play_sensors(pl->pos.x, pl->pos.y, AUTOPILOT_OFF_SOUND);
     }
 }
@@ -277,7 +277,7 @@ static void do_Autopilot (player *pl)
     if (pl->item[ITEM_AUTOPILOT])
 	delta *= pl->item[ITEM_AUTOPILOT];
 
-    if (BIT(pl->used, OBJ_EMERGENCY_THRUST)) {
+    if (BIT(pl->used, HAS_EMERGENCY_THRUST)) {
 	afterburners = MAX_AFTERBURNER;
 	if (delta < emergency_thrust_settings_delta)
 	    delta = emergency_thrust_settings_delta;
@@ -426,7 +426,7 @@ void Update_objects(void)
     if (fireRepeatRate > 0) {
 	for (i = 0; i < NumPlayers; i++) {
 	    pl = Players[i];
-	    if (BIT(pl->used, OBJ_SHOT)) {
+	    if (BIT(pl->used, HAS_SHOT)) {
 		Fire_normal_shots(i);
 	    }
 	}
@@ -678,32 +678,32 @@ void Update_objects(void)
 	if (round_delay > 0)
 	    continue;
 
-	if (!cloakedShield && BIT(pl->used, OBJ_CLOAKING_DEVICE)) {
-	    CLR_BIT(pl->used, OBJ_SHIELD | OBJ_EMERGENCY_SHIELD | OBJ_DEFLECTOR);
+	if (!cloakedShield && BIT(pl->used, HAS_CLOAKING_DEVICE)) {
+	    CLR_BIT(pl->used, HAS_SHIELD | HAS_EMERGENCY_SHIELD | HAS_DEFLECTOR);
 	}
 
 	if (pl->stunned > 0) {
 	    pl->stunned--;
-	    CLR_BIT(pl->used, OBJ_SHIELD|OBJ_LASER|OBJ_SHOT);
+	    CLR_BIT(pl->used, HAS_SHIELD|HAS_LASER|HAS_SHOT);
 	    CLR_BIT(pl->status, THRUSTING);
 	}
 
 	if (pl->shield_time > 0) {
 	    if (--pl->shield_time == 0) {
-		if (!BIT(pl->used, OBJ_EMERGENCY_SHIELD)) {
-		    CLR_BIT(pl->used, OBJ_SHIELD);
+		if (!BIT(pl->used, HAS_EMERGENCY_SHIELD)) {
+		    CLR_BIT(pl->used, HAS_SHIELD);
 		}
 	    }
-	    if (BIT(pl->used, OBJ_SHIELD) == 0) {
+	    if (BIT(pl->used, HAS_SHIELD) == 0) {
 		/* BG 95/06/03: change test on "have" to "used". */
-		if (!BIT(pl->used, OBJ_EMERGENCY_SHIELD)) {
-		    CLR_BIT(pl->have, OBJ_SHIELD);
+		if (!BIT(pl->used, HAS_EMERGENCY_SHIELD)) {
+		    CLR_BIT(pl->have, HAS_SHIELD);
 		}
 		pl->shield_time = 0;
 	    }
 	}
 
-	if (BIT(pl->used, OBJ_PHASING_DEVICE)) {
+	if (BIT(pl->used, HAS_PHASING_DEVICE)) {
 	    if (--pl->phasing_left <= 0) {
 		if (pl->item[ITEM_PHASING]) {
 		    Phasing(i, 1);
@@ -713,7 +713,7 @@ void Update_objects(void)
 	    }
 	}
 
-	if (BIT(pl->used, OBJ_EMERGENCY_THRUST)) {
+	if (BIT(pl->used, HAS_EMERGENCY_THRUST)) {
 	    if (pl->fuel.sum > 0
 		&& BIT(pl->status, THRUSTING)
 		&& --pl->emergency_thrust_left <= 0) {
@@ -725,9 +725,9 @@ void Update_objects(void)
 	    }
 	}
 
-	if (BIT(pl->used, OBJ_EMERGENCY_SHIELD)) {
+	if (BIT(pl->used, HAS_EMERGENCY_SHIELD)) {
 	    if (pl->fuel.sum > 0
-		&& BIT(pl->used, OBJ_SHIELD)
+		&& BIT(pl->used, HAS_SHIELD)
 		&& --pl->emergency_shield_left <= 0) {
 		if (pl->item[ITEM_EMERGENCY_SHIELD]) {
 		    Emergency_shield(i, 1);
@@ -737,16 +737,16 @@ void Update_objects(void)
 	    }
 	}
 
-	if (BIT(pl->used, OBJ_LASER)) {
+	if (BIT(pl->used, HAS_LASER)) {
 	    if (pl->item[ITEM_LASER] <= 0
-		|| BIT(pl->used, OBJ_PHASING_DEVICE)) {
-		CLR_BIT(pl->used, OBJ_LASER);
+		|| BIT(pl->used, HAS_PHASING_DEVICE)) {
+		CLR_BIT(pl->used, HAS_LASER);
 	    } else {
 		Fire_laser(i);
 	    }
 	}
 
-	if (BIT(pl->used, OBJ_DEFLECTOR)) {
+	if (BIT(pl->used, HAS_DEFLECTOR)) {
 	    Do_deflector(i);
 	}
 
@@ -754,7 +754,7 @@ void Update_objects(void)
 	 * Only do autopilot code if switched on and player is not
 	 * damaged (ie. can see).
 	 */
-	if (   (BIT(pl->used, OBJ_AUTOPILOT))
+	if (   (BIT(pl->used, HAS_AUTOPILOT))
 	    || (BIT(pl->status, HOVERPAUSE) && !pl->damaged)) {
 		do_Autopilot(pl);
 	}
@@ -807,10 +807,10 @@ void Update_objects(void)
 	/*
 	 * Compute energy drainage
 	 */
-	if (BIT(pl->used, OBJ_SHIELD))
+	if (BIT(pl->used, HAS_SHIELD))
 	    Add_fuel(&(pl->fuel), (long)ED_SHIELD);
 
-	if (BIT(pl->used, OBJ_CLOAKING_DEVICE))
+	if (BIT(pl->used, HAS_CLOAKING_DEVICE))
 	    Add_fuel(&(pl->fuel), (long)ED_CLOAKING_DEVICE);
 
 #define UPDATE_RATE 100
@@ -819,7 +819,7 @@ void Update_objects(void)
 	    if (pl->forceVisible)
 		Players[j]->visibility[i].canSee = 1;
 
-	    if (i == j || !BIT(Players[j]->used, OBJ_CLOAKING_DEVICE))
+	    if (i == j || !BIT(Players[j]->used, HAS_CLOAKING_DEVICE))
 		pl->visibility[j].canSee = 1;
 	    else if (pl->updateVisibility
 		     || Players[j]->updateVisibility
@@ -833,17 +833,17 @@ void Update_objects(void)
 	    }
 	}
 
-	if (BIT(pl->used, OBJ_REFUEL)) {
+	if (BIT(pl->used, HAS_REFUEL)) {
 	    if ((Wrap_length(pl->pos.x - World.fuel[pl->fs].pix_pos.x,
 			     pl->pos.y - World.fuel[pl->fs].pix_pos.y) > 90.0)
 		|| (pl->fuel.sum >= pl->fuel.max)
 		|| (World.block[World.fuel[pl->fs].blk_pos.x]
 			       [World.fuel[pl->fs].blk_pos.y] != FUEL)
-		|| BIT(pl->used, OBJ_PHASING_DEVICE)
+		|| BIT(pl->used, HAS_PHASING_DEVICE)
 		|| (BIT(World.rules->mode, TEAM_PLAY)
 		    && teamFuel
 		    && World.fuel[pl->fs].team != pl->team)) {
-		CLR_BIT(pl->used, OBJ_REFUEL);
+		CLR_BIT(pl->used, HAS_REFUEL);
 	    } else {
 		int i = pl->fuel.num_tanks;
 		int ct = pl->fuel.current;
@@ -859,7 +859,7 @@ void Update_objects(void)
 			World.fuel[pl->fs].fuel = 0;
 			World.fuel[pl->fs].conn_mask = 0;
 			World.fuel[pl->fs].last_change = frame_loops;
-			CLR_BIT(pl->used, OBJ_REFUEL);
+			CLR_BIT(pl->used, HAS_REFUEL);
 			break;
 		    }
 		    if (pl->fuel.current == pl->fuel.num_tanks)
@@ -872,15 +872,15 @@ void Update_objects(void)
 	}
 
 	/* target repair */
-	if (BIT(pl->used, OBJ_REPAIR)) {
+	if (BIT(pl->used, HAS_REPAIR)) {
 	    target_t *targ = &World.targets[pl->repair_target];
 	    DFLOAT x = (targ->pos.x + 0.5) * BLOCK_SZ;
 	    DFLOAT y = (targ->pos.y + 0.5) * BLOCK_SZ;
 	    if (Wrap_length(pl->pos.x - x, pl->pos.y - y) > 90.0
 		|| targ->damage >= TARGET_DAMAGE
 		|| targ->dead_time > 0
-		|| BIT(pl->used, OBJ_PHASING_DEVICE)) {
-		CLR_BIT(pl->used, OBJ_REPAIR);
+		|| BIT(pl->used, HAS_PHASING_DEVICE)) {
+		CLR_BIT(pl->used, HAS_REPAIR);
 	    } else {
 		int i = pl->fuel.num_tanks;
 		int ct = pl->fuel.current;
@@ -896,7 +896,7 @@ void Update_objects(void)
 			    break;
 			}
 		    } else {
-			CLR_BIT(pl->used, OBJ_REPAIR);
+			CLR_BIT(pl->used, HAS_REPAIR);
 		    }
 		    if (pl->fuel.current == pl->fuel.num_tanks)
 			pl->fuel.current = 0;
@@ -908,11 +908,11 @@ void Update_objects(void)
 	}
 
 	if (pl->fuel.sum <= 0) {
-	    CLR_BIT(pl->used, OBJ_SHIELD|OBJ_CLOAKING_DEVICE|OBJ_DEFLECTOR);
+	    CLR_BIT(pl->used, HAS_SHIELD|HAS_CLOAKING_DEVICE|HAS_DEFLECTOR);
 	    CLR_BIT(pl->status, THRUSTING);
 	}
 	if (pl->fuel.sum > (pl->fuel.max-REFUEL_RATE))
-	    CLR_BIT(pl->used, OBJ_REFUEL);
+	    CLR_BIT(pl->used, HAS_REFUEL);
 
 	/*
 	 * Update acceleration vector etc.
@@ -920,7 +920,7 @@ void Update_objects(void)
 	if (BIT(pl->status, THRUSTING)) {
 	    DFLOAT power = pl->power;
 	    DFLOAT f = pl->power * 0.0008;	/* 1/(FUEL_SCALE*MIN_POWER) */
-	    int a = (BIT(pl->used, OBJ_EMERGENCY_THRUST)
+	    int a = (BIT(pl->used, HAS_EMERGENCY_THRUST)
 		     ? MAX_AFTERBURNER
 		     : pl->item[ITEM_AFTERBURNER]);
 	    DFLOAT inert = pl->mass;
@@ -1049,10 +1049,10 @@ void Update_objects(void)
 	    /*
 	     * Don't connect to balls while warping.
 	     */
-	    if (BIT(pl->used, OBJ_CONNECTOR))
+	    if (BIT(pl->used, HAS_CONNECTOR))
 		pl->ball = NULL;
 
-	    if (BIT(pl->have, OBJ_BALL)) {
+	    if (BIT(pl->have, HAS_BALL)) {
 		/*
 		 * Take every ball associated with player through worm hole.
 		 * NB. the connector can cross a wall boundary this is
@@ -1107,8 +1107,8 @@ void Update_objects(void)
 	}
 
 	if (BIT(pl->status, THRUSTING)) {
-	    if ((!BIT(pl->used, OBJ_CLOAKING_DEVICE) || cloakedExhaust)
-		&& !BIT(pl->used, OBJ_PHASING_DEVICE)) {
+	    if ((!BIT(pl->used, HAS_CLOAKING_DEVICE) || cloakedExhaust)
+		&& !BIT(pl->used, HAS_PHASING_DEVICE)) {
   		Thrust(i);
 	    }
 	}
@@ -1144,7 +1144,7 @@ void Update_objects(void)
 		pl->updateVisibility = 1;
 	}
 
-	if (BIT(pl->used, OBJ_TRACTOR_BEAM))
+	if (BIT(pl->used, HAS_TRACTOR_BEAM))
 	    Tractor_beam(i);
 
 	if (BIT(pl->lock.tagged, LOCK_PLAYER)) {

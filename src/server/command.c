@@ -1,4 +1,4 @@
-/* $Id: command.c,v 5.3 2001/05/08 11:35:29 bertg Exp $
+/* $Id: command.c,v 5.4 2001/05/17 12:33:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -395,7 +395,7 @@ static int Cmd_team(char *arg, player *pl, int oper, char *msg)
 
     sprintf(msg, "%s has swapped to team %d.", pl->name, team);
     Set_message(msg);
-    if (BIT(pl->have, OBJ_BALL)) {
+    if (BIT(pl->have, HAS_BALL)) {
 	Detach_ball(GetInd[pl->id], -1);
     }
     World.teams[pl->team].NumMembers--;

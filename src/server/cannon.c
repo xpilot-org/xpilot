@@ -1,4 +1,4 @@
-/* $Id: cannon.c,v 5.1 2001/05/08 11:35:29 bertg Exp $
+/* $Id: cannon.c,v 5.2 2001/05/17 12:33:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -290,11 +290,11 @@ void Cannon_aim(int ind, int weapon, int *target, int *dir)
 	    || (BIT(World.rules->mode, TEAM_PLAY)
 		&& pl->team == c->team)
 	    || (!pl->forceVisible
-		&& BIT(pl->used, OBJ_CLOAKING_DEVICE)
+		&& BIT(pl->used, HAS_CLOAKING_DEVICE)
 		&& (int)(rfrac() * (pl->item[ITEM_CLOAK] + 1))
 		   > (int)(rfrac() * (c->item[ITEM_SENSOR] + 1)))
 	    || (cannonSmartness > 2
-		&& BIT(pl->used, OBJ_PHASING_DEVICE)))
+		&& BIT(pl->used, HAS_PHASING_DEVICE)))
 	    continue;
 
 	switch (cannonSmartness) {

@@ -1,4 +1,4 @@
-/* $Id: collision.c,v 5.14 2001/05/15 19:01:15 bertg Exp $
+/* $Id: collision.c,v 5.15 2001/05/17 12:33:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -496,7 +496,7 @@ static void PlayerCollision(void)
 	    continue;
 	}
 
-	if (BIT(pl->used, OBJ_PHASING_DEVICE))
+	if (BIT(pl->used, HAS_PHASING_DEVICE))
 	    continue;
 
 	/* Player - player */
@@ -506,7 +506,7 @@ static void PlayerCollision(void)
 		    != PLAYING) {
 		    continue;
 		}
-		if (BIT(Players[j]->used, OBJ_PHASING_DEVICE))
+		if (BIT(Players[j]->used, HAS_PHASING_DEVICE))
 		    continue;
 		if (!anaColDet) {
 		    if (!in_range_old((object *)pl, (object *)Players[j],
@@ -545,14 +545,14 @@ static void PlayerCollision(void)
 		}
 		sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_PLAYER_SOUND);
 		if (BIT(World.rules->mode, BOUNCE_WITH_PLAYER)) {
-		    if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) !=
-			(OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
+		    if (BIT(pl->used, (HAS_SHIELD|HAS_EMERGENCY_SHIELD)) !=
+			(HAS_SHIELD|HAS_EMERGENCY_SHIELD)) {
 			Add_fuel(&(pl->fuel), (long)ED_PL_CRASH);
 			Item_damage(i, destroyItemInCollisionProb);
 		    }
-		    if (BIT(Players[j]->used, (OBJ_SHIELD|
-					       OBJ_EMERGENCY_SHIELD)) !=
-			(OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
+		    if (BIT(Players[j]->used, (HAS_SHIELD|
+					       HAS_EMERGENCY_SHIELD)) !=
+			(HAS_SHIELD|HAS_EMERGENCY_SHIELD)) {
 			Add_fuel(&(Players[j]->fuel), (long)ED_PL_CRASH);
 			Item_damage(j, destroyItemInCollisionProb);
 		    }
@@ -566,22 +566,22 @@ static void PlayerCollision(void)
 		}
 
 		if (pl->fuel.sum <= 0
-		    || (!BIT(pl->used, OBJ_SHIELD)
-			&& !BIT(pl->have, OBJ_ARMOR))) {
+		    || (!BIT(pl->used, HAS_SHIELD)
+			&& !BIT(pl->have, HAS_ARMOR))) {
 		    SET_BIT(pl->status, KILLED);
 		}
 		if (Players[j]->fuel.sum <= 0
-		    || (!BIT(Players[j]->used, OBJ_SHIELD)
-			&& !BIT(Players[j]->have, OBJ_ARMOR))) {
+		    || (!BIT(Players[j]->used, HAS_SHIELD)
+			&& !BIT(Players[j]->have, HAS_ARMOR))) {
 		    SET_BIT(Players[j]->status, KILLED);
 		}
 
-		if (!BIT(pl->used, OBJ_SHIELD)
-		    && BIT(pl->have, OBJ_ARMOR)) {
+		if (!BIT(pl->used, HAS_SHIELD)
+		    && BIT(pl->have, HAS_ARMOR)) {
 		    Player_hit_armor(i);
 		}
-		if (!BIT(Players[j]->used, OBJ_SHIELD)
-		    && BIT(Players[j]->have, OBJ_ARMOR)) {
+		if (!BIT(Players[j]->used, HAS_SHIELD)
+		    && BIT(Players[j]->have, HAS_ARMOR)) {
 		    Player_hit_armor(j);
 		}
 
@@ -681,7 +681,7 @@ static void PlayerCollision(void)
 	}
 
 	/* Player picking up ball/treasure */
-	if (!BIT(pl->used, OBJ_CONNECTOR) || BIT(pl->used, OBJ_PHASING_DEVICE)) {
+	if (!BIT(pl->used, HAS_CONNECTOR) || BIT(pl->used, HAS_PHASING_DEVICE)) {
 	    pl->ball = NULL;
 	}
 	else if (pl->ball != NULL) {
@@ -704,7 +704,7 @@ static void PlayerCollision(void)
 		    SET_BIT(ball->status, GRAVITY);
 		    if (ball->treasure != -1)
 			World.treasures[ball->treasure].have = false;
-		    SET_BIT(pl->have, OBJ_BALL);
+		    SET_BIT(pl->have, HAS_BALL);
 		    pl->ball = NULL;
 		    sound_play_sensors(pl->pos.x, pl->pos.y,
 				       CONNECT_BALL_SOUND);
@@ -920,7 +920,7 @@ static void PlayerObjectCollision(int ind)
 	}
 
 	if (obj->type == OBJ_ITEM) {
-	    if (BIT(pl->used, OBJ_SHIELD) && !shieldedItemPickup) {
+	    if (BIT(pl->used, HAS_SHIELD) && !shieldedItemPickup) {
 		SET_BIT(obj->status, GRAVITY);
 		Delta_mv((object *)pl, obj);
 		continue;
@@ -1031,17 +1031,17 @@ static void Player_collides_with_ball(int ind, object *obj, int radius)
      * be destroyed.
      */
     Obj_repel((object *)pl, obj, radius);
-    if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
-	!= (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
+    if (BIT(pl->used, (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
+	!= (HAS_SHIELD|HAS_EMERGENCY_SHIELD)) {
 	Add_fuel(&(pl->fuel), (long)ED_BALL_HIT);
 	if (treasureCollisionDestroys) {
 	    obj->life = 0;
 	}
     }
     if (pl->fuel.sum > 0) {
-	if (!treasureCollisionMayKill || BIT(pl->used, OBJ_SHIELD))
+	if (!treasureCollisionMayKill || BIT(pl->used, HAS_SHIELD))
 	    return;
-	if (!BIT(pl->used, OBJ_SHIELD) && BIT(pl->have, OBJ_ARMOR)) {
+	if (!BIT(pl->used, HAS_SHIELD) && BIT(pl->have, HAS_ARMOR)) {
 	    Player_hit_armor(ind);
 	    return;
 	}
@@ -1127,7 +1127,7 @@ static void Player_collides_with_item(int ind, object *obj)
 	pl->item[item_index]++;
 	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
 	if (pl->item[item_index] > 0)
-	    SET_BIT(pl->have, OBJ_ARMOR);
+	    SET_BIT(pl->have, HAS_ARMOR);
 	sound_play_sensors(pl->pos.x, pl->pos.y,
 			   ARMOR_PICKUP_SOUND);
 	break;
@@ -1140,14 +1140,14 @@ static void Player_collides_with_item(int ind, object *obj)
 	pl->item[ITEM_MIRROR] += obj->count;
 	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
 	if (pl->item[item_index] > 0)
-	    SET_BIT(pl->have, OBJ_MIRROR);
+	    SET_BIT(pl->have, HAS_MIRROR);
 	sound_play_sensors(pl->pos.x, pl->pos.y, MIRROR_PICKUP_SOUND);
 	break;
     case ITEM_DEFLECTOR:
 	pl->item[ITEM_DEFLECTOR] += obj->count;
 	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
 	if (pl->item[item_index] > 0)
-	    SET_BIT(pl->have, OBJ_DEFLECTOR);
+	    SET_BIT(pl->have, HAS_DEFLECTOR);
 	sound_play_sensors(pl->pos.x, pl->pos.y, DEFLECTOR_PICKUP_SOUND);
 	break;
     case ITEM_HYPERJUMP:
@@ -1159,7 +1159,7 @@ static void Player_collides_with_item(int ind, object *obj)
 	pl->item[item_index] += obj->count;
 	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
 	if (pl->item[item_index] > 0)
-	    SET_BIT(pl->have, OBJ_PHASING_DEVICE);
+	    SET_BIT(pl->have, HAS_PHASING_DEVICE);
 	sound_play_sensors(pl->pos.x, pl->pos.y, PHASING_DEVICE_PICKUP_SOUND);
 	break;
     case ITEM_SENSOR:
@@ -1172,7 +1172,7 @@ static void Player_collides_with_item(int ind, object *obj)
 	pl->item[item_index] += obj->count;
 	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
 	if (pl->item[item_index] > 0)
-	    SET_BIT(pl->have, OBJ_AFTERBURNER);
+	    SET_BIT(pl->have, HAS_AFTERBURNER);
 	sound_play_sensors(pl->pos.x, pl->pos.y, AFTERBURNER_PICKUP_SOUND);
 	break;
     case ITEM_REARSHOT:
@@ -1189,7 +1189,7 @@ static void Player_collides_with_item(int ind, object *obj)
 	pl->item[item_index] += obj->count;
 	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
 	if (pl->item[item_index] > 0)
-	    SET_BIT(pl->have, OBJ_CLOAKING_DEVICE);
+	    SET_BIT(pl->have, HAS_CLOAKING_DEVICE);
 	pl->updateVisibility = 1;
 	sound_play_sensors(pl->pos.x, pl->pos.y, CLOAKING_DEVICE_PICKUP_SOUND);
 	break;
@@ -1211,7 +1211,7 @@ static void Player_collides_with_item(int ind, object *obj)
 	pl->item[item_index] += obj->count;
 	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
 	if (pl->item[item_index] > 0)
-	    SET_BIT(pl->have, OBJ_EMERGENCY_THRUST);
+	    SET_BIT(pl->have, HAS_EMERGENCY_THRUST);
 	sound_play_sensors(pl->pos.x, pl->pos.y,
 			   EMERGENCY_THRUST_PICKUP_SOUND);
 	break;
@@ -1220,7 +1220,7 @@ static void Player_collides_with_item(int ind, object *obj)
 	pl->item[item_index] += obj->count;
 	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
 	if (pl->item[item_index] > 0)
-	    SET_BIT(pl->have, OBJ_EMERGENCY_SHIELD);
+	    SET_BIT(pl->have, HAS_EMERGENCY_SHIELD);
 	sound_play_sensors(pl->pos.x, pl->pos.y,
 			   EMERGENCY_SHIELD_PICKUP_SOUND);
 	/*
@@ -1229,7 +1229,7 @@ static void Player_collides_with_item(int ind, object *obj)
 	 * and a player picks up her first emergency shield item
 	 * then we'll immediately turn on emergency shield.
 	 */
-	if (!BIT(old_have, OBJ_SHIELD | OBJ_EMERGENCY_SHIELD)
+	if (!BIT(old_have, HAS_SHIELD | HAS_EMERGENCY_SHIELD)
 	    && pl->item[ITEM_EMERGENCY_SHIELD] == 1) {
 	    Emergency_shield(ind, 1);
 	}
@@ -1238,7 +1238,7 @@ static void Player_collides_with_item(int ind, object *obj)
 	pl->item[item_index] += obj->count;
 	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
 	if (pl->item[item_index] > 0)
-	    SET_BIT(pl->have, OBJ_TRACTOR_BEAM);
+	    SET_BIT(pl->have, HAS_TRACTOR_BEAM);
 	sound_play_sensors(pl->pos.x, pl->pos.y,
 			   TRACTOR_BEAM_PICKUP_SOUND);
 	break;
@@ -1246,7 +1246,7 @@ static void Player_collides_with_item(int ind, object *obj)
 	pl->item[item_index] += obj->count;
 	LIMIT(pl->item[item_index], 0, World.items[item_index].limit);
 	if (pl->item[item_index] > 0)
-	    SET_BIT(pl->have, OBJ_AUTOPILOT);
+	    SET_BIT(pl->have, HAS_AUTOPILOT);
 	sound_play_sensors(pl->pos.x, pl->pos.y,
 			   AUTOPILOT_PICKUP_SOUND);
 	break;
@@ -1337,14 +1337,14 @@ static void Player_collides_with_debris(int ind, object *obj)
     int			killer;
     int			sc;
 
-    if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
-	!= (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
+    if (BIT(pl->used, (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
+	!= (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
 	Add_fuel(&pl->fuel, - cost);
     if (pl->fuel.sum == 0
 	|| (obj->type == OBJ_WRECKAGE
 	    && wreckageCollisionMayKill
-	    && !BIT(pl->used, OBJ_SHIELD)
-	    && !BIT(pl->have, OBJ_ARMOR))) {
+	    && !BIT(pl->used, HAS_SHIELD)
+	    && !BIT(pl->have, HAS_ARMOR))) {
 	SET_BIT(pl->status, KILLED);
 	sprintf(msg, "%s succumbed to an explosion.", pl->name);
 	killer = -1;
@@ -1374,8 +1374,8 @@ static void Player_collides_with_debris(int ind, object *obj)
     }
     if (obj->type == OBJ_WRECKAGE
 	&& wreckageCollisionMayKill
-	&& !BIT(pl->used, OBJ_SHIELD)
-	&& BIT(pl->have, OBJ_ARMOR)) {
+	&& !BIT(pl->used, HAS_SHIELD)
+	&& BIT(pl->have, HAS_ARMOR)) {
 	Player_hit_armor(ind);
     }
 }
@@ -1394,14 +1394,14 @@ static void Player_collides_with_asteroid(int ind, object *obj)
 	SCORE(ind, sc, OBJ_X_IN_BLOCKS(obj),
 	      OBJ_Y_IN_BLOCKS(obj), "");
     }
-    if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
-	!= (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
+    if (BIT(pl->used, (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
+	!= (HAS_SHIELD|HAS_EMERGENCY_SHIELD)) {
 	Add_fuel(&pl->fuel, -cost);
     }
     if (asteroidCollisionMayKill
 	&& (pl->fuel.sum == 0
-	    || (!BIT(pl->used, OBJ_SHIELD)
-		&& !BIT(pl->have, OBJ_ARMOR)))) {
+	    || (!BIT(pl->used, HAS_SHIELD)
+		&& !BIT(pl->have, HAS_ARMOR)))) {
 	SET_BIT(pl->status, KILLED);
 	if (pl->velocity > v) {
 	    /* player moves faster than asteroid */
@@ -1425,8 +1425,8 @@ static void Player_collides_with_asteroid(int ind, object *obj)
 	return;
     }
     if (asteroidCollisionMayKill
-	&& !BIT(pl->used, OBJ_SHIELD)
-	&& BIT(pl->have, OBJ_ARMOR)) {
+	&& !BIT(pl->used, HAS_SHIELD)
+	&& BIT(pl->have, HAS_ARMOR)) {
 	Player_hit_armor(ind);
     }
 }
@@ -1451,8 +1451,8 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
      * Sound effects are missing when shot is deadly.
      */
 
-    if (BIT(pl->used, OBJ_SHIELD)
-	|| BIT(pl->have, OBJ_ARMOR)
+    if (BIT(pl->used, HAS_SHIELD)
+	|| BIT(pl->have, HAS_ARMOR)
 	|| (obj->type == OBJ_TORPEDO
 	    && BIT(obj->mods.nuclear, NUCLEAR)
 	    && (int)(rfrac() >= 0.25f))) {
@@ -1486,8 +1486,8 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
 			Players[ killer=GetInd[obj->id] ]->name);
 	    drain = (long)(ED_SMART_SHOT_HIT /
 		((obj->mods.mini + 1) * (obj->mods.power + 1)));
-	    if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
-		!= (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
+	    if (BIT(pl->used, (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
+		!= (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
 		Add_fuel(&(pl->fuel), drain);
 	    pl->forceVisible += 2;
 	    Set_message(msg);
@@ -1496,8 +1496,8 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
 	case OBJ_SHOT:
 	    sound_play_sensors(pl->pos.x, pl->pos.y,
 			       PLAYER_EAT_SHOT_SOUND);
-	    if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
-		!= (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
+	    if (BIT(pl->used, (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
+		!= (HAS_SHIELD|HAS_EMERGENCY_SHIELD)) {
 #ifdef DRAINFACTOR
 /* BG: this is bad: one shot causes way too much damage at higher speeds. */
 		DFLOAT rel_velocity = LENGTH(pl->vel.x - obj->vel.x,
@@ -1518,9 +1518,9 @@ static void Player_collides_with_killing_shot(int ind, object *obj)
 	    break;
 	}
 	if (pl->fuel.sum <= 0) {
-	    CLR_BIT(pl->used, OBJ_SHIELD);
+	    CLR_BIT(pl->used, HAS_SHIELD);
 	}
-	if (!BIT(pl->used, OBJ_SHIELD) && BIT(pl->have, OBJ_ARMOR)) {
+	if (!BIT(pl->used, HAS_SHIELD) && BIT(pl->have, HAS_ARMOR)) {
 	    Player_hit_armor(ind);
 	}
     } else {
@@ -1816,7 +1816,7 @@ static void LaserCollision(void)
 		    != PLAYING) {
 		    continue;
 		}
-		if (BIT(vic->used, OBJ_PHASING_DEVICE)) {
+		if (BIT(vic->used, HAS_PHASING_DEVICE)) {
 		    continue;
 		}
 		if (vic->id == pulse->id
@@ -1933,7 +1933,7 @@ static void LaserCollision(void)
 		if (dist <= SHIP_SZ) {
 		    vic = Players[victims[j].ind];
 		    vic->forceVisible++;
-		    if (BIT(vic->have, OBJ_MIRROR)
+		    if (BIT(vic->have, HAS_MIRROR)
 			&& (rfrac() * (2 * vic->item[ITEM_MIRROR])) >= 1) {
 			pulse->pos.x = x - tcos(pulse->dir) * 0.5
 					    * PULSE_SAMPLE_DISTANCE;
@@ -1951,15 +1951,15 @@ static void LaserCollision(void)
 		    hits++;
 		    sound_play_sensors(vic->pos.x, vic->pos.y,
 				       PLAYER_EAT_LASER_SOUND);
-		    if (BIT(vic->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
-			== (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
+		    if (BIT(vic->used, (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
+			== (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
 			continue;
 		    if (!BIT(obj->type, KILLING_SHOTS))
 			continue;
 		    if (BIT(pulse->mods.laser, STUN)
 			|| (laserIsStunGun == true
 			    && allowLaserModifiers == false)) {
-			if (BIT(vic->used, OBJ_SHIELD|OBJ_LASER|OBJ_SHOT)
+			if (BIT(vic->used, HAS_SHIELD|HAS_LASER|HAS_SHOT)
 			    || BIT(vic->status, THRUSTING)) {
 			    if (pl) {
 				sprintf(msg,
@@ -1974,7 +1974,7 @@ static void LaserCollision(void)
 			    }
 			    Set_message(msg);
 			    CLR_BIT(vic->used,
-				    OBJ_SHIELD|OBJ_LASER|OBJ_SHOT);
+				    HAS_SHIELD|HAS_LASER|OBJ_SHOT);
 			    CLR_BIT(vic->status, THRUSTING);
 			    vic->stunned += 5;
 			}
@@ -1985,8 +1985,8 @@ static void LaserCollision(void)
 			    Record_shove(vic, pl, frame_loops + FPS + 6);
 		    } else {
 			Add_fuel(&(vic->fuel), (long)ED_LASER_HIT);
-			if (!BIT(vic->used, OBJ_SHIELD)
-			    && !BIT(vic->have, OBJ_ARMOR)) {
+			if (!BIT(vic->used, HAS_SHIELD)
+			    && !BIT(vic->have, HAS_ARMOR)) {
 			    SET_BIT(vic->status, KILLED);
 			    if (pl) {
 				sprintf(msg,
@@ -2024,8 +2024,8 @@ static void LaserCollision(void)
 				Robot_war(victims[j].ind, ind);
 			    }
 			}
-			if (!BIT(vic->used, OBJ_SHIELD)
-			    && BIT(vic->have, OBJ_ARMOR)) {
+			if (!BIT(vic->used, HAS_SHIELD)
+			    && BIT(vic->have, HAS_ARMOR)) {
 			    Player_hit_armor(victims[j].ind);
 			}
 

@@ -1,4 +1,4 @@
-/* $Id: frame.c,v 5.9 2001/05/14 17:46:03 bertg Exp $
+/* $Id: frame.c,v 5.10 2001/05/17 12:33:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -350,7 +350,7 @@ static int Frame_status(int conn, int ind)
      */
 
     CLR_BIT(pl->lock.tagged, LOCK_VISIBLE);
-    if (BIT(pl->lock.tagged, LOCK_PLAYER) && BIT(pl->used, OBJ_COMPASS)) {
+    if (BIT(pl->lock.tagged, LOCK_PLAYER) && BIT(pl->used, HAS_COMPASS)) {
 	lock_id = pl->lock.pl_id;
 	lock_ind = GetInd[lock_id];
 
@@ -372,7 +372,7 @@ static int Frame_status(int conn, int ind)
 
     if (BIT(pl->status, HOVERPAUSE))
 	showautopilot = (pl->count <= 0 || (frame_loops % 8) < 4);
-    else if (BIT(pl->used, OBJ_AUTOPILOT))
+    else if (BIT(pl->used, HAS_AUTOPILOT))
 	showautopilot = (frame_loops % 8) < 4;
     else
 	showautopilot = 0;
@@ -427,18 +427,18 @@ static int Frame_status(int conn, int ind)
 	return 0;
     }
 
-    if (BIT(pl->used, OBJ_EMERGENCY_THRUST))
+    if (BIT(pl->used, HAS_EMERGENCY_THRUST))
 	Send_thrusttime(conn,
 			pl->emergency_thrust_left,
 			pl->emergency_thrust_max);
-    if (BIT(pl->used, OBJ_EMERGENCY_SHIELD))
+    if (BIT(pl->used, HAS_EMERGENCY_SHIELD))
 	Send_shieldtime(conn,
 			pl->emergency_shield_left,
 			pl->emergency_shield_max);
     if (BIT(pl->status, SELF_DESTRUCT) && pl->count > 0) {
 	Send_destruct(conn, pl->count);
     }
-    if (BIT(pl->used, OBJ_PHASING_DEVICE))
+    if (BIT(pl->used, HAS_PHASING_DEVICE))
 	Send_phasingtime(conn,
 			 pl->phasing_left,
 			 pl->phasing_max);
@@ -858,14 +858,14 @@ static void Frame_ships(int conn, int ind)
 		      pl_i->pos.y,
 		      pl_i->id,
 		      pl_i->dir,
-		      BIT(pl_i->used, OBJ_SHIELD) != 0,
-		      BIT(pl_i->used, OBJ_CLOAKING_DEVICE) != 0,
-		      BIT(pl_i->used, OBJ_EMERGENCY_SHIELD) != 0,
-		      BIT(pl_i->used, OBJ_PHASING_DEVICE) != 0,
-		      BIT(pl_i->used, OBJ_DEFLECTOR) != 0
+		      BIT(pl_i->used, HAS_SHIELD) != 0,
+		      BIT(pl_i->used, HAS_CLOAKING_DEVICE) != 0,
+		      BIT(pl_i->used, HAS_EMERGENCY_SHIELD) != 0,
+		      BIT(pl_i->used, HAS_PHASING_DEVICE) != 0,
+		      BIT(pl_i->used, HAS_DEFLECTOR) != 0
 	    );
 	}
-	if (BIT(pl_i->used, OBJ_REFUEL)) {
+	if (BIT(pl_i->used, HAS_REFUEL)) {
 	    if (inview(World.fuel[pl_i->fs].pix_pos.x,
 		       World.fuel[pl_i->fs].pix_pos.y)) {
 		Send_refuel(conn,
@@ -875,7 +875,7 @@ static void Frame_ships(int conn, int ind)
 			    pl_i->pos.y);
 	    }
 	}
-	if (BIT(pl_i->used, OBJ_REPAIR)) {
+	if (BIT(pl_i->used, HAS_REPAIR)) {
 	    DFLOAT x = (DFLOAT)(World.targets[pl_i->repair_target].pos.x + 0.5) * BLOCK_SZ;
 	    DFLOAT y = (DFLOAT)(World.targets[pl_i->repair_target].pos.y + 0.5) * BLOCK_SZ;
 	    if (inview(x, y)) {
@@ -883,7 +883,7 @@ static void Frame_ships(int conn, int ind)
 		Send_refuel(conn, pl_i->pos.x, pl_i->pos.y, (int) x, (int) y);
 	    }
 	}
-	if (BIT(pl_i->used, OBJ_TRACTOR_BEAM)) {
+	if (BIT(pl_i->used, HAS_TRACTOR_BEAM)) {
 	    player *t = Players[GetInd[pl_i->lock.pl_id]];
 	    if (inview(t->pos.x, t->pos.y)) {
 		int j;
@@ -991,7 +991,7 @@ static void Frame_radar(int conn, int ind)
 			       pl->pos.y - y) > pl->sensor_range) {
 		continue;
 	    }
-	    if (BIT(pl->used, OBJ_COMPASS)
+	    if (BIT(pl->used, HAS_COMPASS)
 		&& BIT(pl->lock.tagged, LOCK_PLAYER)
 		&& GetInd[pl->lock.pl_id] == i
 		&& frame_loops % 5 >= 3) {

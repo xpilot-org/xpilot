@@ -1,4 +1,4 @@
-/* $Id: shot.c,v 5.9 2001/05/14 20:21:59 bertg Exp $
+/* $Id: shot.c,v 5.10 2001/05/17 12:33:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -108,7 +108,7 @@ void Place_mine(int ind)
     player *pl = Players[ind];
 
     if (pl->item[ITEM_MINE] <= 0
-	|| (BIT(pl->used, OBJ_SHIELD|OBJ_PHASING_DEVICE) && !shieldedMining)) {
+	|| (BIT(pl->used, HAS_SHIELD|HAS_PHASING_DEVICE) && !shieldedMining)) {
 	return;
     }
 
@@ -129,7 +129,7 @@ void Place_moving_mine(int ind)
     DFLOAT	vy = pl->vel.y;
 
     if (pl->item[ITEM_MINE] <= 0
-	|| (BIT(pl->used, OBJ_SHIELD|OBJ_PHASING_DEVICE) && !shieldedMining)) {
+	|| (BIT(pl->used, HAS_SHIELD|HAS_PHASING_DEVICE) && !shieldedMining)) {
 	return;
     }
 
@@ -325,7 +325,7 @@ void Detonate_mines(int ind)
     DFLOAT		dist;
     DFLOAT		min_dist = World.hypotenuse + 1;
 
-    if (BIT(pl->used, OBJ_PHASING_DEVICE))
+    if (BIT(pl->used, HAS_PHASING_DEVICE))
 	return;
 
     for (i = 0; i < NumObjs; i++) {
@@ -457,7 +457,7 @@ void Fire_main_shot(int ind, int type, int dir)
     DFLOAT x,
 	  y;
 
-    if (pl->shots >= pl->shot_max || BIT(pl->used, OBJ_SHIELD|OBJ_PHASING_DEVICE))
+    if (pl->shots >= pl->shot_max || BIT(pl->used, HAS_SHIELD|HAS_PHASING_DEVICE))
 	return;
 
     x = pl->pos.x + pl->ship->m_gun[pl->dir].x;
@@ -471,7 +471,7 @@ void Fire_shot(int ind, int type, int dir)
 {
     player *pl = Players[ind];
 
-    if (pl->shots >= pl->shot_max || BIT(pl->used, OBJ_SHIELD|OBJ_PHASING_DEVICE))
+    if (pl->shots >= pl->shot_max || BIT(pl->used, HAS_SHIELD|HAS_PHASING_DEVICE))
 	return;
 
     Fire_general_shot(ind, pl->team, 0, pl->pos.x, pl->pos.y,
@@ -484,7 +484,7 @@ void Fire_left_shot(int ind, int type, int dir, int gun)
     DFLOAT x,
 	  y;
 
-    if (pl->shots >= pl->shot_max || BIT(pl->used, OBJ_SHIELD|OBJ_PHASING_DEVICE))
+    if (pl->shots >= pl->shot_max || BIT(pl->used, HAS_SHIELD|HAS_PHASING_DEVICE))
 	return;
 
     x = pl->pos.x + pl->ship->l_gun[gun][pl->dir].x;
@@ -501,7 +501,7 @@ void Fire_right_shot(int ind, int type, int dir, int gun)
     DFLOAT x,
 	  y;
 
-    if (pl->shots >= pl->shot_max || BIT(pl->used, OBJ_SHIELD|OBJ_PHASING_DEVICE))
+    if (pl->shots >= pl->shot_max || BIT(pl->used, HAS_SHIELD|HAS_PHASING_DEVICE))
 	return;
 
     x = pl->pos.x + pl->ship->r_gun[gun][pl->dir].x;
@@ -518,7 +518,7 @@ void Fire_left_rshot(int ind, int type, int dir, int gun)
     DFLOAT x,
 	  y;
 
-    if (pl->shots >= pl->shot_max || BIT(pl->used, OBJ_SHIELD|OBJ_PHASING_DEVICE))
+    if (pl->shots >= pl->shot_max || BIT(pl->used, HAS_SHIELD|HAS_PHASING_DEVICE))
 	return;
 
     x = pl->pos.x + pl->ship->l_rgun[gun][pl->dir].x;
@@ -535,7 +535,7 @@ void Fire_right_rshot(int ind, int type, int dir, int gun)
     DFLOAT x,
 	  y;
 
-    if (pl->shots >= pl->shot_max || BIT(pl->used, OBJ_SHIELD|OBJ_PHASING_DEVICE))
+    if (pl->shots >= pl->shot_max || BIT(pl->used, HAS_SHIELD|HAS_PHASING_DEVICE))
 	return;
 
     x = pl->pos.x + pl->ship->r_rgun[gun][pl->dir].x;
@@ -1432,7 +1432,7 @@ void Fire_laser(int ind)
     if (pl->item[ITEM_LASER] > pl->num_pulses
 	&& pl->velocity < PULSE_SPEED - PULSE_SAMPLE_DISTANCE) {
 	if (pl->fuel.sum <= -ED_LASER) {
-	    CLR_BIT(pl->used, OBJ_LASER);
+	    CLR_BIT(pl->used, HAS_LASER);
 	} else {
 	    x = pl->pos.x + pl->ship->m_gun[pl->dir].x + pl->vel.x;
 	    y = pl->pos.y + pl->ship->m_gun[pl->dir].y + pl->vel.y;
@@ -1708,7 +1708,7 @@ void Move_smart_shot(int ind)
 		     */
 		    l *= MAX_AFTERBURNER + 1 - p->item[ITEM_AFTERBURNER];
 		    l /= MAX_AFTERBURNER + 1;
-		    if (BIT(p->have, OBJ_AFTERBURNER))
+		    if (BIT(p->have, HAS_AFTERBURNER))
 			l *= 16 - p->item[ITEM_AFTERBURNER];
 		    if (l < range) {
 			shot->info = Players[i]->id;

@@ -1,4 +1,4 @@
-/* $Id: object.h,v 5.2 2001/05/14 13:07:03 bertg Exp $
+/* $Id: object.h,v 5.3 2001/05/17 12:33:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -52,54 +52,65 @@
 
 /*
  * Different types of objects, including player.
- * Robots and tanks are players but have an additional bit.
+ * Robots and tanks are players but have an additional type_ext field.
  * Smart missile, heatseeker and torpedoe can be merged into missile.
  * ECM doesn't really need an object type.
- * Lasers and pulses can be merged.
  */
 #define OBJ_PLAYER		(1U<<0)
 #define OBJ_DEBRIS		(1U<<1)
 #define OBJ_SPARK		(1U<<2)
-#define OBJ_EMERGENCY_THRUST	(1U<<3)
-#define OBJ_AUTOPILOT		(1U<<4)
-#define OBJ_TRACTOR_BEAM	(1U<<5)
-#define OBJ_LASER		(1U<<6)
-#define OBJ_BALL		(1U<<7)
-#define OBJ_SHOT		(1U<<8)
-#define OBJ_SMART_SHOT		(1U<<9)
-#define OBJ_CLOAKING_DEVICE	(1U<<10)
-#define OBJ_SHIELD		(1U<<11)
-#define OBJ_REFUEL		(1U<<12)
-#define OBJ_REPAIR		(1U<<13)
-#define OBJ_COMPASS		(1U<<14)
-#define OBJ_MINE		(1U<<15)
-#define OBJ_ECM			(1U<<16)
-#define OBJ_TORPEDO		(1U<<17)
-#define OBJ_HEAT_SHOT		(1U<<18)
-#define OBJ_AFTERBURNER		(1U<<19)
-#define OBJ_CONNECTOR		(1U<<20)
-#define OBJ_PULSE		(1U<<21)
-#define OBJ_EMERGENCY_SHIELD	(1U<<22)
-#define OBJ_DEFLECTOR		(1U<<23)
-#define OBJ_PHASING_DEVICE	(1U<<24)
-#define OBJ_ITEM		(1U<<25)
-#define OBJ_WRECKAGE		(1U<<26)
-#define OBJ_MIRROR		(1U<<27)
-#define OBJ_ARMOR		(1U<<28)
-#define OBJ_ASTEROID		(1U<<29)
+#define OBJ_BALL		(1U<<3)
+#define OBJ_SHOT		(1U<<4)
+#define OBJ_SMART_SHOT		(1U<<5)
+#define OBJ_MINE		(1U<<6)
+#define OBJ_ECM			(1U<<7)
+#define OBJ_TORPEDO		(1U<<8)
+#define OBJ_HEAT_SHOT		(1U<<9)
+#define OBJ_PULSE		(1U<<10)
+#define OBJ_ITEM		(1U<<11)
+#define OBJ_WRECKAGE		(1U<<12)
+#define OBJ_ASTEROID		(1U<<13)
+
 
 /*
  * Some object types are overloaded.
+ * These bits are set in the player->type_ext field.
  */
 #define OBJ_EXT_TANK		(1U<<1)
 #define OBJ_EXT_ROBOT		(1U<<2)
 
+/* macro's to query the type of player. */
 #define IS_TANK_IND(ind)	IS_TANK_PTR(Players[ind])
 #define IS_ROBOT_IND(ind)	IS_ROBOT_PTR(Players[ind])
 #define IS_HUMAN_IND(ind)	IS_HUMAN_PTR(Players[ind])
 #define IS_TANK_PTR(pl)		(BIT((pl)->type_ext,OBJ_EXT_TANK)==OBJ_EXT_TANK)
 #define IS_ROBOT_PTR(pl)	(BIT((pl)->type_ext,OBJ_EXT_ROBOT)==OBJ_EXT_ROBOT)
 #define IS_HUMAN_PTR(pl)	(!BIT((pl)->type_ext,OBJ_EXT_TANK|OBJ_EXT_ROBOT))
+
+
+/*
+ * Different types of attributes a player can have.
+ * These are the bits of the player->have and player->used fields.
+ */
+#define HAS_EMERGENCY_THRUST	(1U<<30)
+#define HAS_AUTOPILOT		(1U<<29)
+#define HAS_TRACTOR_BEAM	(1U<<28)
+#define HAS_LASER		(1U<<27)
+#define HAS_CLOAKING_DEVICE	(1U<<26)
+#define HAS_SHIELD		(1U<<25)
+#define HAS_REFUEL		(1U<<24)
+#define HAS_REPAIR		(1U<<23)
+#define HAS_COMPASS		(1U<<22)
+#define HAS_AFTERBURNER		(1U<<21)
+#define HAS_CONNECTOR		(1U<<20)
+#define HAS_EMERGENCY_SHIELD	(1U<<19)
+#define HAS_DEFLECTOR		(1U<<18)
+#define HAS_PHASING_DEVICE	(1U<<17)
+#define HAS_MIRROR		(1U<<16)
+#define HAS_ARMOR		(1U<<15)
+#define HAS_SHOT		(1U<<4)
+#define HAS_BALL		(1U<<3)
+
 
 /*
  * Weapons modifiers.

@@ -1,4 +1,4 @@
-/* $Id: item.c,v 5.2 2001/05/08 11:35:29 bertg Exp $
+/* $Id: item.c,v 5.3 2001/05/17 12:33:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -61,44 +61,44 @@ extern unsigned SPACE_BLOCKS;
 static void Item_update_flags(player *pl)
 {
     if (pl->item[ITEM_CLOAK] <= 0
-	&& BIT(pl->have, OBJ_CLOAKING_DEVICE)) {
-	CLR_BIT(pl->have, OBJ_CLOAKING_DEVICE);
+	&& BIT(pl->have, HAS_CLOAKING_DEVICE)) {
+	CLR_BIT(pl->have, HAS_CLOAKING_DEVICE);
 	pl->updateVisibility = 1;
     }
     if (pl->item[ITEM_MIRROR] <= 0)
-	CLR_BIT(pl->have, OBJ_MIRROR);
+	CLR_BIT(pl->have, HAS_MIRROR);
     if (pl->item[ITEM_DEFLECTOR] <= 0)
-	CLR_BIT(pl->have, OBJ_DEFLECTOR);
+	CLR_BIT(pl->have, HAS_DEFLECTOR);
     if (pl->item[ITEM_AFTERBURNER] <= 0)
-	CLR_BIT(pl->have, OBJ_AFTERBURNER);
+	CLR_BIT(pl->have, HAS_AFTERBURNER);
     if (pl->item[ITEM_PHASING] <=0
-	&& !BIT(pl->used, OBJ_PHASING_DEVICE)
+	&& !BIT(pl->used, HAS_PHASING_DEVICE)
 	&& pl->phasing_left == 0)
-	CLR_BIT(pl->have, OBJ_PHASING_DEVICE);
+	CLR_BIT(pl->have, HAS_PHASING_DEVICE);
     if (pl->item[ITEM_EMERGENCY_THRUST] <= 0
-	&& !BIT(pl->used, OBJ_EMERGENCY_THRUST)
+	&& !BIT(pl->used, HAS_EMERGENCY_THRUST)
 	&& pl->emergency_thrust_left == 0)
-	CLR_BIT(pl->have, OBJ_EMERGENCY_THRUST);
+	CLR_BIT(pl->have, HAS_EMERGENCY_THRUST);
     if (pl->item[ITEM_EMERGENCY_SHIELD] <= 0
-	&& !BIT(pl->used, OBJ_EMERGENCY_SHIELD)
+	&& !BIT(pl->used, HAS_EMERGENCY_SHIELD)
 	&& pl->emergency_shield_left == 0) {
-	if (BIT(pl->have, OBJ_EMERGENCY_SHIELD)) {
-	    CLR_BIT(pl->have, OBJ_EMERGENCY_SHIELD);
-	    if (!BIT(DEF_HAVE, OBJ_SHIELD) && pl->shield_time <= 0) {
-		CLR_BIT(pl->have, OBJ_SHIELD);
-		CLR_BIT(pl->used, OBJ_SHIELD);
+	if (BIT(pl->have, HAS_EMERGENCY_SHIELD)) {
+	    CLR_BIT(pl->have, HAS_EMERGENCY_SHIELD);
+	    if (!BIT(DEF_HAVE, HAS_SHIELD) && pl->shield_time <= 0) {
+		CLR_BIT(pl->have, HAS_SHIELD);
+		CLR_BIT(pl->used, HAS_SHIELD);
 	    }
 	}
     }
     if (pl->item[ITEM_TRACTOR_BEAM] <= 0)
-	CLR_BIT(pl->have, OBJ_TRACTOR_BEAM);
+	CLR_BIT(pl->have, HAS_TRACTOR_BEAM);
     if (pl->item[ITEM_AUTOPILOT] <= 0) {
-	if (BIT(pl->used, OBJ_AUTOPILOT))
+	if (BIT(pl->used, HAS_AUTOPILOT))
 	    Autopilot (GetInd[pl->id], 0);
-	CLR_BIT(pl->have, OBJ_AUTOPILOT);
+	CLR_BIT(pl->have, HAS_AUTOPILOT);
     }
     if (pl->item[ITEM_ARMOR] <= 0)
-	CLR_BIT(pl->have, OBJ_ARMOR);
+	CLR_BIT(pl->have, HAS_ARMOR);
 }
 
 /*
@@ -389,7 +389,7 @@ void Detonate_items(int ind)
     /*
      * Drop shields in order to launch mines and missiles.
      */
-    CLR_BIT(pl->used, OBJ_SHIELD);
+    CLR_BIT(pl->used, HAS_SHIELD);
 
     /*
      * Mines are always affected by gravity and are sent in random directions
@@ -456,15 +456,15 @@ void Tractor_beam(int ind)
 	|| BIT(Players[GetInd[pl->lock.pl_id]]->status,
 	       PLAYING|PAUSE|KILLED|GAME_OVER) != PLAYING
 	|| pl->lock.distance >= maxdist
-	|| BIT(pl->used, OBJ_PHASING_DEVICE)
-	|| BIT(Players[GetInd[pl->lock.pl_id]]->used, OBJ_PHASING_DEVICE)) {
-	CLR_BIT(pl->used, OBJ_TRACTOR_BEAM);
+	|| BIT(pl->used, HAS_PHASING_DEVICE)
+	|| BIT(Players[GetInd[pl->lock.pl_id]]->used, HAS_PHASING_DEVICE)) {
+	CLR_BIT(pl->used, HAS_TRACTOR_BEAM);
 	return;
     }
     percent = TRACTOR_PERCENT(pl->lock.distance, maxdist);
     cost = (long)TRACTOR_COST(percent);
     if (pl->fuel.sum < -cost) {
-	CLR_BIT(pl->used, OBJ_TRACTOR_BEAM);
+	CLR_BIT(pl->used, HAS_TRACTOR_BEAM);
 	return;
     }
     General_tractor_beam(ind, pl->pos.x, pl->pos.y,
@@ -519,7 +519,7 @@ void Do_deflector(int ind)
     long	dist, dx, dy;
 
     if (pl->fuel.sum < -ED_DEFLECTOR) {
-	CLR_BIT(pl->used, OBJ_DEFLECTOR);
+	CLR_BIT(pl->used, HAS_DEFLECTOR);
 	return;
     }
     Add_fuel(&(pl->fuel), (long)ED_DEFLECTOR);
@@ -590,7 +590,7 @@ void Do_transporter(int ind)
     /* if not available, fail silently */
     if (!pl->item[ITEM_TRANSPORTER]
 	|| pl->fuel.sum < -ED_TRANSPORTER
-	|| BIT(pl->used, OBJ_PHASING_DEVICE))
+	|| BIT(pl->used, HAS_PHASING_DEVICE))
 	return;
 
     /* find victim */
@@ -600,7 +600,7 @@ void Do_transporter(int ind)
 	    || BIT(p->status, PLAYING|PAUSE|GAME_OVER) != PLAYING
 	    || TEAM_IMMUNE(ind, i)
 	    || IS_TANK_PTR(p)
-	    || BIT(p->used, OBJ_PHASING_DEVICE))
+	    || BIT(p->used, HAS_PHASING_DEVICE))
 	    continue;
 	dist = Wrap_length(pl->pos.x - p->pos.x, pl->pos.y - p->pos.y);
 	if (dist < closest) {
@@ -677,7 +677,7 @@ void Do_general_transporter(int ind, DFLOAT x, DFLOAT y, int target,
     case ITEM_AFTERBURNER:
 	what = "an afterburner";
 	if (victim->item[item] == 0)
-	    CLR_BIT(victim->have, OBJ_AFTERBURNER);
+	    CLR_BIT(victim->have, HAS_AFTERBURNER);
 	break;
     case ITEM_MISSILE:
 	amount = MIN(victim->item[item], 3);
@@ -693,8 +693,8 @@ void Do_general_transporter(int ind, DFLOAT x, DFLOAT y, int target,
 	what = "a cloaking device";
 	victim->updateVisibility = 1;
 	if (!victim->item[item]) {
-	    CLR_BIT(victim->used, OBJ_CLOAKING_DEVICE);
-	    CLR_BIT(victim->have, OBJ_CLOAKING_DEVICE);
+	    CLR_BIT(victim->used, HAS_CLOAKING_DEVICE);
+	    CLR_BIT(victim->have, HAS_CLOAKING_DEVICE);
 	}
         break;
     case ITEM_WIDEANGLE:
@@ -716,7 +716,7 @@ void Do_general_transporter(int ind, DFLOAT x, DFLOAT y, int target,
     case ITEM_ARMOR:
 	what = "an armor";
 	if (!victim->item[item])
-	    CLR_BIT(victim->have, OBJ_ARMOR);
+	    CLR_BIT(victim->have, HAS_ARMOR);
 	break;
     case ITEM_TRANSPORTER:
 	what = "a transporter";
@@ -724,13 +724,13 @@ void Do_general_transporter(int ind, DFLOAT x, DFLOAT y, int target,
     case ITEM_MIRROR:
 	what = "a mirror";
 	if (!victim->item[item])
-	    CLR_BIT(victim->have, OBJ_MIRROR);
+	    CLR_BIT(victim->have, HAS_MIRROR);
 	break;
     case ITEM_DEFLECTOR:
 	what = "a deflector";
 	if (!victim->item[item]) {
-	    CLR_BIT(victim->used, OBJ_DEFLECTOR);
-	    CLR_BIT(victim->have, OBJ_DEFLECTOR);
+	    CLR_BIT(victim->used, HAS_DEFLECTOR);
+	    CLR_BIT(victim->have, HAS_DEFLECTOR);
 	}
         break;
     case ITEM_HYPERJUMP:
@@ -739,9 +739,9 @@ void Do_general_transporter(int ind, DFLOAT x, DFLOAT y, int target,
     case ITEM_PHASING:
 	what = "a phasing device";
 	if (!victim->item[item]) {
-	    if (BIT(victim->used, OBJ_PHASING_DEVICE))
+	    if (BIT(victim->used, HAS_PHASING_DEVICE))
 		Phasing(target, 0);
-	    CLR_BIT(victim->have, OBJ_PHASING_DEVICE);
+	    CLR_BIT(victim->have, HAS_PHASING_DEVICE);
 	}
         break;
     case ITEM_LASER:
@@ -750,34 +750,34 @@ void Do_general_transporter(int ind, DFLOAT x, DFLOAT y, int target,
     case ITEM_EMERGENCY_THRUST:
 	what = "an emergency thrust";
 	if (!victim->item[item]) {
-	    if (BIT(victim->used, OBJ_EMERGENCY_THRUST))
+	    if (BIT(victim->used, HAS_EMERGENCY_THRUST))
 		Emergency_thrust(target, 0);
-	    CLR_BIT(victim->have, OBJ_EMERGENCY_THRUST);
+	    CLR_BIT(victim->have, HAS_EMERGENCY_THRUST);
 	}
         break;
     case ITEM_EMERGENCY_SHIELD:
 	what = "an emergency shield";
 	if (!victim->item[item]) {
-	    if (BIT(victim->used, OBJ_EMERGENCY_SHIELD))
+	    if (BIT(victim->used, HAS_EMERGENCY_SHIELD))
 		Emergency_shield(target, 0);
-	    CLR_BIT(victim->have, OBJ_EMERGENCY_SHIELD);
-	    if (!BIT(DEF_HAVE, OBJ_SHIELD)) {
-		CLR_BIT(victim->have, OBJ_SHIELD);
-		CLR_BIT(victim->used, OBJ_SHIELD);
+	    CLR_BIT(victim->have, HAS_EMERGENCY_SHIELD);
+	    if (!BIT(DEF_HAVE, HAS_SHIELD)) {
+		CLR_BIT(victim->have, HAS_SHIELD);
+		CLR_BIT(victim->used, HAS_SHIELD);
 	    }
 	}
         break;
     case ITEM_TRACTOR_BEAM:
 	what = "a tractor beam";
 	if (!victim->item[item])
-	    CLR_BIT(victim->have, OBJ_TRACTOR_BEAM);
+	    CLR_BIT(victim->have, HAS_TRACTOR_BEAM);
         break;
     case ITEM_AUTOPILOT:
 	what = "an autopilot";
 	if (!victim->item[item]) {
-	    if (BIT(victim->used, OBJ_AUTOPILOT))
+	    if (BIT(victim->used, HAS_AUTOPILOT))
 		Autopilot(target, 0);
-	    CLR_BIT(victim->have, OBJ_AUTOPILOT);
+	    CLR_BIT(victim->have, HAS_AUTOPILOT);
 	}
         break;
     case ITEM_TANK:
@@ -828,39 +828,39 @@ void Do_general_transporter(int ind, DFLOAT x, DFLOAT y, int target,
 	pl->item[item] += amount;
     switch(item) {
     case ITEM_AFTERBURNER:
-	SET_BIT(pl->have, OBJ_AFTERBURNER);
+	SET_BIT(pl->have, HAS_AFTERBURNER);
 	LIMIT(pl->item[item], 0, MAX_AFTERBURNER);
 	break;
     case ITEM_CLOAK:
-	SET_BIT(pl->have, OBJ_CLOAKING_DEVICE);
+	SET_BIT(pl->have, HAS_CLOAKING_DEVICE);
 	pl->updateVisibility = 1;
 	break;
     case ITEM_SENSOR:
 	pl->updateVisibility = 1;
 	break;
     case ITEM_MIRROR:
-	SET_BIT(pl->have, OBJ_MIRROR);
+	SET_BIT(pl->have, HAS_MIRROR);
 	break;
     case ITEM_ARMOR:
-	SET_BIT(pl->have, OBJ_ARMOR);
+	SET_BIT(pl->have, HAS_ARMOR);
 	break;
     case ITEM_DEFLECTOR:
-	SET_BIT(pl->have, OBJ_DEFLECTOR);
+	SET_BIT(pl->have, HAS_DEFLECTOR);
 	break;
     case ITEM_PHASING:
-	SET_BIT(pl->have, OBJ_PHASING_DEVICE);
+	SET_BIT(pl->have, HAS_PHASING_DEVICE);
 	break;
     case ITEM_EMERGENCY_THRUST:
-	SET_BIT(pl->have, OBJ_EMERGENCY_THRUST);
+	SET_BIT(pl->have, HAS_EMERGENCY_THRUST);
 	break;
     case ITEM_EMERGENCY_SHIELD:
-	SET_BIT(pl->have, OBJ_EMERGENCY_SHIELD);
+	SET_BIT(pl->have, HAS_EMERGENCY_SHIELD);
 	break;
     case ITEM_TRACTOR_BEAM:
-	SET_BIT(pl->have, OBJ_TRACTOR_BEAM);
+	SET_BIT(pl->have, HAS_TRACTOR_BEAM);
 	break;
     case ITEM_AUTOPILOT:
-	SET_BIT(pl->have, OBJ_AUTOPILOT);
+	SET_BIT(pl->have, HAS_AUTOPILOT);
 	break;
     case ITEM_TANK:
 	/* for tanks, amount is the amount of fuel in the stolen tank */
@@ -902,7 +902,7 @@ void do_lose_item(int ind)
 	return;
     }
 
-    if (loseItemDestroys == false && !BIT(pl->used, OBJ_PHASING_DEVICE)) {
+    if (loseItemDestroys == false && !BIT(pl->used, HAS_PHASING_DEVICE)) {
 	Place_item(item, ind);
     }
     else {
@@ -1088,7 +1088,7 @@ void Fire_general_ecm(int ind, unsigned short team, DFLOAT x, DFLOAT y)
 	if (BIT(World.rules->mode, TEAM_PLAY) && p->team == team)
 	    continue;
 
-	if (BIT(p->used, OBJ_PHASING_DEVICE))
+	if (BIT(p->used, HAS_PHASING_DEVICE))
 	    continue;
 
 	if (BIT(p->status, PLAYING|GAME_OVER|PAUSE) == PLAYING) {
@@ -1121,7 +1121,7 @@ void Fire_general_ecm(int ind, unsigned short team, DFLOAT x, DFLOAT y)
 	    }
 
 	    /* ECM may cause balls to detach. */
-	    if (BIT(p->have, OBJ_BALL)) {
+	    if (BIT(p->have, HAS_BALL)) {
 		for (j = 0; j < NumObjs; j++) {
 		    shot = Obj[j];
 		    if (BIT(shot->type, OBJ_BALL) && shot->owner == p->id) {
@@ -1173,7 +1173,7 @@ void Fire_ecm(int ind)
     if (pl->item[ITEM_ECM] == 0
 	|| pl->fuel.sum <= -ED_ECM
 	|| pl->ecmcount >= MAX_PLAYER_ECMS
-	|| BIT(pl->used, OBJ_PHASING_DEVICE))
+	|| BIT(pl->used, HAS_PHASING_DEVICE))
 	return;
 
     Fire_general_ecm(ind, pl->team, pl->pos.x, pl->pos.y);

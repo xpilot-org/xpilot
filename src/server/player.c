@@ -1,4 +1,4 @@
-/* $Id: player.c,v 5.6 2001/05/14 17:46:03 bertg Exp $
+/* $Id: player.c,v 5.7 2001/05/17 12:33:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -198,13 +198,13 @@ void Go_home(int ind)
     pl->used &= ~USED_KILL;
 
     if (playerStartsShielded != 0) {
-	SET_BIT(pl->used, OBJ_SHIELD);
+	SET_BIT(pl->used, HAS_SHIELD);
 	if (playerShielding == 0) {
 	    pl->shield_time = 2 * FPS;
-	    SET_BIT(pl->have, OBJ_SHIELD);
+	    SET_BIT(pl->have, HAS_SHIELD);
 	}
-	if (BIT(pl->have, OBJ_DEFLECTOR))
-	    SET_BIT(pl->used, OBJ_DEFLECTOR);
+	if (BIT(pl->have, HAS_DEFLECTOR))
+	    SET_BIT(pl->used, HAS_DEFLECTOR);
     }
     CLR_BIT(pl->status, THRUSTING);
     pl->updateVisibility = 1;
@@ -312,7 +312,7 @@ void Player_hit_armor(int ind)
     player		*pl = Players[ind];
 
     if (--pl->item[ITEM_ARMOR] <= 0)
-	CLR_BIT(pl->have, OBJ_ARMOR);
+	CLR_BIT(pl->have, HAS_ARMOR);
 }
 
 /*
@@ -434,7 +434,7 @@ int Init_player(int ind, wireobj *ship)
     pl->used		= DEF_USED;
 
     if (pl->item[ITEM_CLOAK] > 0) {
-	SET_BIT(pl->have, OBJ_CLOAKING_DEVICE);
+	SET_BIT(pl->have, HAS_CLOAKING_DEVICE);
     }
 
     CLEAR_MODS(pl->mods);
@@ -630,7 +630,7 @@ void Reset_all_players(void)
 	    }
 	}
 	CLR_BIT(pl->status, GAME_OVER);
-	CLR_BIT(pl->have, OBJ_BALL);
+	CLR_BIT(pl->have, HAS_BALL);
 	pl->kills = 0;
 	pl->deaths = 0;
 	pl->round = 0;
@@ -1740,7 +1740,7 @@ void Delete_player(int ind)
 	if (BIT(Players[i]->lock.tagged, LOCK_PLAYER|LOCK_VISIBLE)
 	    && (Players[i]->lock.pl_id == id || NumPlayers <= 1)) {
 	    CLR_BIT(Players[i]->lock.tagged, LOCK_PLAYER|LOCK_VISIBLE);
-	    CLR_BIT(Players[i]->used, OBJ_TRACTOR_BEAM);
+	    CLR_BIT(Players[i]->used, HAS_TRACTOR_BEAM);
 	}
 	if (IS_ROBOT_IND(i)
 	    && Robot_war_on_player(i) == id) {
@@ -1777,10 +1777,10 @@ void Detach_ball(int ind, int obj)
 
     if (obj == -1 || Obj[obj] == Players[ind]->ball) {
 	Players[ind]->ball = NULL;
-	CLR_BIT(Players[ind]->used, OBJ_CONNECTOR);
+	CLR_BIT(Players[ind]->used, HAS_CONNECTOR);
     }
 
-    if (BIT(Players[ind]->have, OBJ_BALL)) {
+    if (BIT(Players[ind]->have, HAS_BALL)) {
 	for (cnt = i = 0; i < NumObjs; i++) {
 	    if (Obj[i]->type == OBJ_BALL && Obj[i]->id == Players[ind]->id) {
 		if (obj == -1 || obj == i) {
@@ -1792,7 +1792,7 @@ void Detach_ball(int ind, int obj)
 	    }
 	}
 	if (cnt == 0)
-	    CLR_BIT(Players[ind]->have, OBJ_BALL);
+	    CLR_BIT(Players[ind]->have, HAS_BALL);
 	else {
 	    sound_play_sensors(Players[ind]->pos.x, Players[ind]->pos.y, DROP_BALL_SOUND);
 	}
@@ -1818,7 +1818,7 @@ void Player_death_reset(int ind)
     }
 
     Detach_ball(ind, -1);
-    if (BIT(pl->used, OBJ_AUTOPILOT) || BIT(pl->status, HOVERPAUSE)) {
+    if (BIT(pl->used, HAS_AUTOPILOT) || BIT(pl->status, HOVERPAUSE)) {
 	CLR_BIT(pl->status, HOVERPAUSE);
 	Autopilot (ind, 0);
     }

@@ -1,4 +1,4 @@
-/* $Id: walls.c,v 5.3 2001/05/14 13:07:03 bertg Exp $
+/* $Id: walls.c,v 5.4 2001/05/17 12:33:56 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1603,8 +1603,8 @@ static void Cannon_dies(move_state_t *ms)
 	    killer = GetInd[ms->mip->obj->id];
 	    pl = Players[killer];
 	}
-    } else if (BIT(ms->mip->pl->used, OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)
-	       == (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
+    } else if (BIT(ms->mip->pl->used, HAS_SHIELD|HAS_EMERGENCY_SHIELD)
+	       == (HAS_SHIELD|HAS_EMERGENCY_SHIELD)) {
 	pl = ms->mip->pl;
 	killer = GetInd[pl->id];
     }
@@ -1930,7 +1930,7 @@ void Move_object(int ind)
     mi.treasure_crashes = BIT(mp.obj_treasure_mask, obj->type);
     mi.wormhole_warps = true;
     if (BIT(obj->type, OBJ_BALL) && obj->id != -1) {
-	mi.phased = BIT(Players[GetInd[obj->id]]->used, OBJ_PHASING_DEVICE);
+	mi.phased = BIT(Players[GetInd[obj->id]]->used, HAS_PHASING_DEVICE);
     } else {
 	mi.phased = 0;
     }
@@ -2075,8 +2075,8 @@ static void Player_crash(move_state_t *ms, int pt, bool turning)
 	break;
 
     case CrashCannon:
-	if (BIT(pl->used, OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)
-	    != (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
+	if (BIT(pl->used, HAS_SHIELD|HAS_EMERGENCY_SHIELD)
+	    != (HAS_SHIELD|HAS_EMERGENCY_SHIELD)) {
 	    howfmt = "%s smashed%s against a cannon";
 	    hudmsg = "[Cannon]";
 	    sound_play_sensors(pl->pos.x, pl->pos.y, PLAYER_HIT_CANNON_SOUND);
@@ -2276,7 +2276,7 @@ void Move_player(int ind)
     mi.treasure_crashes = true;
     mi.target_crashes = true;
     mi.wormhole_warps = true;
-    mi.phased = BIT(pl->used, OBJ_PHASING_DEVICE);
+    mi.phased = BIT(pl->used, HAS_PHASING_DEVICE);
 
     vel = pl->vel;
     todo.x = FLOAT_TO_CLICK(vel.x);
@@ -2396,15 +2396,15 @@ void Move_player(int ind)
 		int	delta_dir,
 			abs_delta_dir,
 			wall_dir;
-		DFLOAT	max_speed = BIT(pl->used, OBJ_SHIELD)
+		DFLOAT	max_speed = BIT(pl->used, HAS_SHIELD)
 				    ? maxShieldedWallBounceSpeed
 				    : maxUnshieldedWallBounceSpeed;
-		int	max_angle = BIT(pl->used, OBJ_SHIELD)
+		int	max_angle = BIT(pl->used, HAS_SHIELD)
 				    ? mp.max_shielded_angle
 				    : mp.max_unshielded_angle;
 
-		if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
-		    == (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
+		if (BIT(pl->used, (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
+		    == (HAS_SHIELD|HAS_EMERGENCY_SHIELD)) {
 		    if (max_speed < 100) {
 			max_speed = 100;
 		    }
@@ -2467,8 +2467,8 @@ void Move_player(int ind)
 		 * Clumsy touches (head first) with wall are more costly.
 		 */
 		cost = (cost * (RES/2 + abs_delta_dir)) / RES;
-		if (BIT(pl->used, (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD))
-		    != (OBJ_SHIELD|OBJ_EMERGENCY_SHIELD)) {
+		if (BIT(pl->used, (HAS_SHIELD|HAS_EMERGENCY_SHIELD))
+		    != (HAS_SHIELD|HAS_EMERGENCY_SHIELD)) {
 		    Add_fuel(&pl->fuel, (long)(-((cost << FUEL_SCALE_BITS)
 					  * wallBounceFuelDrainMult)));
 		    Item_damage(ind, wallBounceDestroyItemProb);
@@ -2601,7 +2601,7 @@ void Turn_player(int ind)
     mi.treasure_crashes = true;
     mi.target_crashes = true;
     mi.wormhole_warps = false;
-    mi.phased = BIT(pl->used, OBJ_PHASING_DEVICE);
+    mi.phased = BIT(pl->used, HAS_PHASING_DEVICE);
 
     if (new_dir > pl->dir) {
 	sign = (new_dir - pl->dir <= RES + pl->dir - new_dir) ? 1 : -1;
