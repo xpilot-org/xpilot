@@ -1,4 +1,4 @@
-/* $Id: cmdline.c,v 5.46 2002/01/21 22:03:54 kimiko Exp $
+/* $Id: cmdline.c,v 5.47 2002/01/26 13:03:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -156,6 +156,8 @@ char		*defaultsFileName;	/* Name of defaults file... */
 char		*passwordFileName;	/* Name of password file... */
 char		*motdFileName;		/* Name of motd file */
 char		*scoreTableFileName;	/* Name of score table file */
+char		*adminMessageFileName;	/* Name of admin message file */
+int		adminMessageFileSizeLimit;/* Limit on admin message file size */
 
 int		nukeMinSmarts;		/* minimum smarts for a nuke */
 int		nukeMinMines;		/* minimum number of mines for nuke */
@@ -299,6 +301,8 @@ char		*defaultShipShape;	/* What ship shape is used for players */
 char		*tankShipShape;		/* What ship shape is used for tanks? */
 int		maxPauseTime;		/* Max. time you can stay paused for */
 
+
+extern char	conf_logfile_string[];	/* Default name of log file */
 
 /*
 ** Two functions which can be used if an option
@@ -1724,14 +1728,27 @@ static option_desc options[] = {
 	OPT_COMMAND | OPT_DEFAULTS
     },
     {
-	"framesPerSecond",
-	"FPS",
-	"14",
-	&framesPerSecond,
+	"adminMessageFileName",
+	"adminMessage",
+	conf_logfile_string,
+	&adminMessageFileName,
+	valString,
+	tuner_none,
+	"The name of the file where player messages for the\n"
+	"server administrator will be saved.  For the messages\n"
+	"to be saved the file must already exist.  Players can\n"
+	"send these messages by writing to god.",
+	OPT_COMMAND | OPT_DEFAULTS
+    },
+    {
+	"adminMessageFileSizeLimit",
+	"adminMessageLimit",
+	"20202",
+	&adminMessageFileSizeLimit,
 	valInt,
 	tuner_none,
-	"The number of frames per second the server should strive for.\n",
-	OPT_ORIGIN_ANY | OPT_VISIBLE
+	"The maximum size in bytes of the admin message file.\n",
+	OPT_COMMAND | OPT_DEFAULTS
     },
     {
 	"allowSmartMissiles",

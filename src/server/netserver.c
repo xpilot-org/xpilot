@@ -1,4 +1,4 @@
-/* $Id: netserver.c,v 5.29 2002/01/18 22:34:26 kimiko Exp $
+/* $Id: netserver.c,v 5.30 2002/01/26 13:03:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -2725,34 +2725,7 @@ static void Handle_talk(int ind, char *str)
 	}
     }
     else if (strcasecmp(str, "god") == 0) {
-	/*
-	 * Only log the message if logfile already exists,
-	 * is writable and less than some KBs in size.
-	 */
-	char		*logfilename = Conf_logfile();
-	const int	logfile_size_limit = 100*1024;
-	FILE		*fp;
-	struct stat	st;
-
-	if (access(logfilename, 2) == 0 &&
-	    stat(logfilename, &st) == 0 &&
-	    (st.st_size < logfile_size_limit) &&
-	    (fp = fopen(logfilename, "a")) != NULL)
-	{
-	    fprintf(fp,
-		    "%s[%s]{%s@%s(%s)|%s}:\n"
-		    "\t%s\n",
-		    showtime(),
-		    pl->name,
-		    pl->realname, connp->host, connp->addr, connp->dpy,
-		    cp);
-	    fclose(fp);
-	    sprintf(msg + strlen(msg), ":[%s]", "GOD");
-	    Set_player_message(pl, msg);
-	}
-	else {
-	    Set_player_message(pl, "Can't log to GOD.");
-	}
+	Server_log_admin_message(GetInd[connp->id], cp);
     }
     else {						/* Player message */
 	sent = -1;
@@ -2961,6 +2934,20 @@ int Get_conn_version(int ind)
     connection_t	*connp = &Conn[ind];
 
     return connp->version;
+}
+
+const char *Get_player_addr(int ind)
+{
+    connection_t	*connp = &Conn[ind];
+
+    return connp->addr;
+}
+
+const char *Get_player_dpy(int ind)
+{
+    connection_t	*connp = &Conn[ind];
+
+    return connp->dpy;
 }
 
 static int Receive_shape(int ind)

@@ -1,4 +1,4 @@
-/* $Id: server.c,v 5.19 2001/12/11 12:45:13 bertg Exp $
+/* $Id: server.c,v 5.20 2002/01/26 13:03:58 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -31,6 +31,7 @@
 #include <time.h>
 #include <limits.h>
 #include <sys/types.h>
+#include <sys/stat.h>
 
 #ifndef _WINDOWS
 # include <unistd.h>
@@ -719,6 +720,47 @@ void Game_Over(void)
 	sprintf(msg,"Worst human player: %s", Players[loose]->name);
 	Set_message(msg);
 	xpprintf("%s\n", msg);
+    }
+}
+
+
+void Server_log_admin_message(int ind, const char *str)
+{
+    /*
+     * Only log the message if logfile already exists,
+     * is writable and less than some KBs in size.
+     */
+    const char		*logfilename = adminMessageFileName;
+    const int		logfile_size_limit = adminMessageFileSizeLimit;
+    FILE		*fp;
+    struct stat		st;
+    player		*pl = Players[ind];
+    char		msg[MSG_LEN * 2];
+
+    if ((logfilename != NULL) &&
+	(logfilename[0] != '\0') &&
+	(logfile_size_limit > 0) &&
+	(access(logfilename, 2) == 0) &&
+	(stat(logfilename, &st) == 0) &&
+	(st.st_size + 80 < logfile_size_limit) &&
+	(logfile_size_limit - st.st_size - 80 > strlen(str)) &&
+	((fp = fopen(logfilename, "a")) != NULL))
+    {
+	fprintf(fp,
+		"%s[%s]{%s@%s(%s)|%s}:\n"
+		"\t%s\n",
+		showtime(),
+		pl->name,
+		pl->realname, pl->hostname,
+		Get_player_addr(ind),
+		Get_player_dpy(ind),
+		str);
+	fclose(fp);
+	sprintf(msg, "%s [%s]:[%s]", str, pl->name, "GOD");
+	Set_player_message(pl, msg);
+    }
+    else {
+	Set_player_message(pl, " < GOD doesn't seem to be listening>");
     }
 }
 
