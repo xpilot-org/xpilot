@@ -1,4 +1,4 @@
-/* $Id: configure.c,v 5.3 2001/04/24 20:40:18 bertg Exp $
+/* $Id: configure.c,v 5.4 2001/05/07 11:32:32 dik Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -1507,15 +1507,15 @@ static int Config_save(int widget_desc, void *button_str, const char **strptr)
 {
     int			i;
     FILE		*fp = NULL;
-    char		buf[512],
-			oldfile[PATH_MAX + 1],
+    char		buf[512];
+#ifndef _WINDOWS	/* Windows does no file handling on its own. */
+	char	oldfile[PATH_MAX + 1],
 			newfile[PATH_MAX + 1];
 
     *strptr = "Saving...";
     Widget_draw(widget_desc);
     Client_flush();
 
-#ifndef _WINDOWS	/* Windows does no file handling on its own. */
     Get_xpilotrc_file(oldfile, sizeof(oldfile));
     if (oldfile[0] == '\0') {
 	Config_save_failed("Can't find .xpilotrc file", strptr);
