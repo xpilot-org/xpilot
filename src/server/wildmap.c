@@ -1,4 +1,4 @@
-/* $Id: wildmap.c,v 5.0 2001/04/07 20:01:00 dik Exp $
+/* $Id: wildmap.c,v 5.1 2001/05/19 20:53:05 bertg Exp $
  *
  * Wildmap, a random map generator for XPilot.  Copyright (C) 1993-2001 by
  *
@@ -129,12 +129,12 @@ static void Default_map(void)
     map.seed = (unsigned)Get_process_id() ^ (unsigned)time(NULL);
     map.seed_ratio = 0.16;
     map.fill_ratio = 0.20;
-    map.num_bases = 16;
+    map.num_bases = 26;
     map.num_teams = 3;
     map.cannon_ratio = 0.0020;
     map.fuel_ratio   = 0.0006;
     map.grav_ratio   = 0.0006;
-    map.worm_ratio   = 0.0002;
+    map.worm_ratio   = 0.0006;
 }
 
 static void Option_map(int argc, char **argv)
