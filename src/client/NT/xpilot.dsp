@@ -370,6 +370,10 @@ SOURCE=..\..\common\socklib.c
 
 SOURCE=..\..\common\strdup.c
 # End Source File
+# Begin Source File
+
+SOURCE=..\..\common\strlcpy.c
+# End Source File
 # End Group
 # Begin Group "commonNT"
 
