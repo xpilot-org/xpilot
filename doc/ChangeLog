@@ -68,6 +68,8 @@ to launch XPwho (for Internet games) and/or XPilotServer (for local games).
 Hopefully, this will help with newbie installations who start XPilot.exe
 and can't figure out why nothing happens.
 
+Winni submitted a patch to fix the hardcoded IP address of both meta servers.
+
 
 ===============================================================================
 
@@ -1824,6 +1826,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.89 2004/04/21 06:34:09 dik Exp $
+==== $Id: ChangeLog,v 5.90 2010/01/18 09:15:20 bertg Exp $
 ===============================================================================
 
