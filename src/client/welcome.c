@@ -1,4 +1,4 @@
-/* $Id: welcome.c,v 5.8 2004/02/11 18:58:52 dik Exp $
+/* $Id: welcome.c,v 5.9 2010/01/18 09:13:11 bertg Exp $
  *
  * XPilot, a multiplayer gravity war game.  Copyright (C) 1991-2001 by
  *
@@ -81,8 +81,8 @@ char welcome_version[] = VERSION;
 #define NUM_METAS		2
 #define META_HOST		"meta.xpilot.org"
 #define META_HOST_TWO		"meta2.xpilot.org"
-#define META_IP			"129.242.13.151"
-#define META_IP_TWO		"132.235.197.27"
+#define META_IP			"64.235.48.198"
+#define META_IP_TWO		"64.235.48.198"
 #define META_PROG_PORT		4401
 #define NUM_META_DATA_FIELDS	18
 
