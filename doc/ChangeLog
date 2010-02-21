@@ -5,6 +5,9 @@
 
 This is a summary of changes of release 4.5.5 compared to release 4.5.4.
 
+Both meta servers' IP adresses changed and in the client this is hardcoded.
+Both IP addresses have been changed to the new meta server.
+
 When more than one instance of a sound was generated in a frame, all those
 instances would be sent to the client, causing unnecessary network load and
 deafening playback. This has been fixed by eliminating duplicate sounds in
@@ -1826,6 +1829,6 @@ Guido Koopman contributed more bug fixes:
     - man pages are outdated
 
 ===============================================================================
-==== $Id: ChangeLog,v 5.90 2010/01/18 09:15:20 bertg Exp $
+==== $Id: ChangeLog,v 5.91 2010/02/21 15:55:17 bertg Exp $
 ===============================================================================
 
