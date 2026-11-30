@@ -8,7 +8,8 @@ client builds against modern glibc).
 It was developed by Bjørn Stabell and Ken Ronny Schouten at the University of
 Tromsø, Bert Gijsbers at the University of Amsterdam, and Dick Balaska at
 BuckoSoft.COM. Copyright 1991–2002 by the authors; see [License](#license)
-and [Authors](#authors).
+and [Authors](#authors). For background and history, see
+[XPilot on Wikipedia](https://en.wikipedia.org/wiki/XPilot).
 
 ## Play
 
