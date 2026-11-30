@@ -3,15 +3,27 @@ the people who have been involved in XPilot, especially since we have no such
 list at hand. :)  If you find someone (yourself!?) missing from this list
 then please don't hesitate to complain to the authors at xpilot@xpilot.org.
 
-xpilot.org is:
+xpilot.org was:
 
     Bert Gijsbers           xpilot@xpilot.org
     Dick Balaska
     Kimiko Koopman
-    Mark Boyns              DNS services
-    Scott Adkins            www, ftp, and meta2 services
-    Dick Balaska            mail services
-    uni-Tromso, Norway      meta services
+    Mark Boyns              provided DNS services
+    Scott Adkins            provided www, ftp, and meta2 services
+    Dick Balaska            provided mail services
+    uni-Tromso, Norway      provided meta services
+
+Current:
+
+    DNS for xpilot.org has been at Cloudflare since November 2022.
+    The website, meta servers, a hosted game server, and browser play
+    are hosted on DigitalOcean and run by Bjørn Stabell under the
+    xpilot-org project (https://github.com/xpilot-org):
+
+    www.xpilot.org          website
+    meta.xpilot.org         meta server (and meta2.xpilot.org)
+    play.xpilot.org         browser play
+    game1.xpilot.org        Tournament game server
 
 Release 4.5 credits:
 
