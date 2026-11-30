@@ -39,9 +39,8 @@ Public game servers announce themselves to the meta server at
 - To keep a private server off the public list, start it with `+reportMeta`.
 - To set the hostname the server advertises, use `-serverHost example.org`.
 
-This 4.5.5 client still has built-in fallback addresses for the meta server.
-If the welcome window cannot reach it, join a server by hostname, or use
-[play.xpilot.org](https://play.xpilot.org).
+If the welcome window cannot reach the meta server, join a server by hostname,
+or use [play.xpilot.org](https://play.xpilot.org).
 
 ## Building
 

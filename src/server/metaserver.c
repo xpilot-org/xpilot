@@ -73,13 +73,17 @@ struct MetaServer {
 struct MetaServer	meta_servers[2] = {
     {
 	META_HOST,
-	META_IP
+	""
     },
     {
 	META_HOST_TWO,
-	META_IP_TWO
+	""
     },
 };
+
+#define META_RESOLVE_INTERVAL	(24 * 60 * 60)
+
+static time_t	lastMetaResolveTime = 0;
 
 extern sock_t	contactSocket;
 static char	msg[MSG_LEN];
@@ -88,18 +92,70 @@ extern int	NumPlayers, NumRobots, NumPseudoPlayers, NumQueuedPlayers;
 extern int	login_in_progress;
 extern time_t	serverTime;
 
+static void Meta_resolve(int noisy)
+{
+    int			i;
+    char		*addr;
+
+#ifndef SILENT
+    if (noisy) {
+	xpprintf("%s Locating Internet Meta server... ", showtime());
+	fflush(stdout);
+    }
+#endif
+    for (i = 0; i < NELEM(meta_servers); i++) {
+	addr = sock_get_addr_by_name(meta_servers[i].name);
+	if (addr) {
+	    strlcpy(meta_servers[i].addr, addr,
+		    sizeof(meta_servers[i].addr));
+	}
+#ifndef SILENT
+	if (noisy) {
+	    if (addr) {
+		xpprintf("found %d", i + 1);
+	    } else {
+		xpprintf("%d not found", i + 1);
+	    }
+	    if (i + 1 == NELEM(meta_servers)) {
+		xpprintf("\n");
+	    } else {
+		xpprintf("... ");
+	    }
+	    fflush(stdout);
+	}
+#endif
+    }
+    lastMetaResolveTime = time(NULL);
+}
+
 void Meta_send(char *mesg, int len)
 {
     int			i;
+    int			resolved = 0;
 
     if (!reportToMetaServer) {
 	return;
     }
 
+    if (lastMetaResolveTime == 0
+	|| time(NULL) - lastMetaResolveTime >= META_RESOLVE_INTERVAL) {
+	Meta_resolve(0);
+	resolved = 1;
+    }
+
     for (i = 0; i < NELEM(meta_servers); i++) {
+	if (meta_servers[i].addr[0] == '\0') {
+	    continue;
+	}
 	if (sock_send_dest(&contactSocket, meta_servers[i].addr, META_PORT, mesg, len) != len) {
 	    sock_get_error(&contactSocket);
-	    sock_send_dest(&contactSocket, meta_servers[i].addr, META_PORT, mesg, len);
+	    if (!resolved) {
+		Meta_resolve(0);
+		resolved = 1;
+	    }
+	    if (meta_servers[i].addr[0] != '\0') {
+		sock_send_dest(&contactSocket, meta_servers[i].addr, META_PORT, mesg, len);
+	    }
 	}
     }
 }
@@ -126,36 +182,11 @@ void Meta_gone(void)
 
 void Meta_init(void)
 {
-    int			i;
-    char		*addr;
-
     if (!reportToMetaServer) {
 	return;
     }
 
-#ifndef SILENT
-    xpprintf("%s Locating Internet Meta server... ", showtime()); fflush(stdout);
-#endif
-    for (i = 0; i < NELEM(meta_servers); i++) {
-	addr = sock_get_addr_by_name(meta_servers[i].name);
-	if (addr) {
-	    strlcpy(meta_servers[i].addr, addr,
-		    sizeof(meta_servers[i].addr));
-	}
-#ifndef SILENT
-	if (addr) {
-	    xpprintf("found %d", i + 1);
-	} else {
-	    xpprintf("%d not found", i + 1);
-	}
-	if (i + 1 == NELEM(meta_servers)) {
-	    xpprintf("\n");
-	} else {
-	    xpprintf("... ");
-	}
-	fflush(stdout);
-#endif
-    }
+    Meta_resolve(1);
 }
 
 void Meta_update(int change)

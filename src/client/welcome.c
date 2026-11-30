@@ -81,8 +81,6 @@ char welcome_version[] = VERSION;
 #define NUM_METAS		2
 #define META_HOST		"meta.xpilot.org"
 #define META_HOST_TWO		"meta2.xpilot.org"
-#define META_IP			"64.235.48.198"
-#define META_IP_TWO		"64.235.48.198"
 #define META_PROG_PORT		4401
 #define NUM_META_DATA_FIELDS	18
 
@@ -186,8 +184,8 @@ struct Meta {
     enum MetaState	state;	/* connecting, readable, receiving */
 };
 static struct Meta	metas[NUM_METAS] = {
-			{ META_HOST,     META_IP,     { 0 }, MetaConnecting },
-			{ META_HOST_TWO, META_IP_TWO, { 0 }, MetaConnecting }
+			{ META_HOST,     "", { SOCK_FD_INVALID }, MetaConnecting },
+			{ META_HOST_TWO, "", { SOCK_FD_INVALID }, MetaConnecting }
 		    };
 
 /*
@@ -814,6 +812,13 @@ static void Meta_connect(int *connections_ptr, int *maxfd_ptr)
 	if (metas[i].sock.fd != SOCK_FD_INVALID) {
 	    sock_close(&metas[i].sock);
 	}
+	if (metas[i].addr[0] == '\0') {
+	    sprintf(buf, "Could not establish connection with %s",
+		    metas[i].name);
+	    error(buf);
+	    Welcome_create_label(1, buf);
+	    continue;
+	}
 	status = sock_open_tcp_connected_non_blocking(&metas[i].sock,
 						      metas[i].addr,
 						      META_PROG_PORT);
@@ -847,14 +852,13 @@ static void Meta_dns_lookup(void)
     char		buf[MSG_LEN];
 
     for (i = 0; i < NUM_METAS; i++) {
-	if (metas[i].sock.fd == -2) {
-	    metas[i].sock.fd = SOCK_FD_INVALID;
-	    sprintf(buf, "Doing a DNS lookup on %s ... ", metas[i].name);
-	    Welcome_create_label(1, buf);
-	    addr = sock_get_addr_by_name(metas[i].name);
-	    if (addr) {
-		strlcpy(metas[i].addr, addr, sizeof(metas[i].addr));
-	    }
+	sprintf(buf, "Doing a DNS lookup on %s ... ", metas[i].name);
+	Welcome_create_label(1, buf);
+	addr = sock_get_addr_by_name(metas[i].name);
+	if (addr) {
+	    strlcpy(metas[i].addr, addr, sizeof(metas[i].addr));
+	} else {
+	    metas[i].addr[0] = '\0';
 	}
     }
 }
