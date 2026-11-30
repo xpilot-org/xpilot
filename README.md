@@ -113,9 +113,9 @@ around this tree, plus the two main later families of the game:
   images and configuration for running game servers
 - [xpilot-meta](https://github.com/xpilot-org/xpilot-meta) — a Rust meta
   server compatible with the classic protocol
-- [xpilot-ng](https://github.com/xpilot-org/xpilot-ng) — XPilot NG 4.7.3
+- [xpilot-ng](https://github.com/ksoderbl/xpilot-ng) — XPilot NG 4.7.3
   (client and server)
-- [bloodspilot-clients](https://github.com/xpilot-org/bloodspilot-clients) —
+- [bloodspilot-clients](https://github.com/ksoderbl/bloodspilot-clients) —
   BloodsPilot X11 clients
 
 Classic, NG, and BloodsPilot clients can join many of the same servers.
