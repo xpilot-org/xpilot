@@ -18,7 +18,7 @@ The easiest way to play is in the browser:
 - **Play now:** [https://play.xpilot.org](https://play.xpilot.org)
 - **Website:** [https://www.xpilot.org](https://www.xpilot.org)
 
-play.xpilot.org plays in the browser with XPilot Web (a native TypeScript
+play.xpilot.org plays in the browser with XPilot JS (a native TypeScript
 client) and can also run the original X11 clients (classic, XPilot NG, and
 BloodsPilot) in the page. It joins the same servers the native clients use.
 See [www.xpilot.org/modern/](https://www.xpilot.org/modern/) for how.
@@ -106,14 +106,16 @@ See `xpilot(6)` and `xpilots(6)` in `doc/man/` for the full option lists.
 These are the public [xpilot-org](https://github.com/xpilot-org) repositories
 around this tree, plus the two main later families of the game:
 
+- [xpilot-web](https://github.com/xpilot-org/xpilot-web) — the umbrella for
+  bringing XPilot to the web era: protocol specs, the `xpilot-edge`
+  WebTransport/WebSocket sidecar for unmodified game servers, and HTTPS meta
+  patches (including one for this tree)
 - [xpilot-play](https://github.com/xpilot-org/xpilot-play) — the lobby and
-  Linux/WASM client host behind [play.xpilot.org](https://play.xpilot.org)
-- [xpilot-web](https://github.com/xpilot-org/xpilot-web) — XPilot Web, the
+  web portal behind [play.xpilot.org](https://play.xpilot.org)
+- [xpilot-js](https://github.com/xpilot-org/xpilot-js) — XPilot JS, the
   native TypeScript/Canvas browser client
-- [xpilot-edge](https://github.com/xpilot-org/xpilot-edge) — WebTransport and
-  WebSocket gateway plus HTTPS meta sidecar for unmodified game servers
 - [xpilot-meta](https://github.com/xpilot-org/xpilot-meta) — open-source
-  HTTPS meta server (`meta2.xpilot.org`) and protocol spec
+  HTTPS meta server (`meta2.xpilot.org`)
 - [xpilot.org](https://github.com/xpilot-org/xpilot.org) — sources for
   [www.xpilot.org](https://www.xpilot.org)
 - [xpilot-ng](https://github.com/ksoderbl/xpilot-ng) — XPilot NG 4.7.3
