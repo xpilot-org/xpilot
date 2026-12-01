@@ -1,9 +1,11 @@
 # XPilot
 
+> Part of [XPilot Web](https://github.com/xpilot-org/xpilot-web), bringing XPilot to the web era. See that repo for the architecture, protocols, and roadmap.
+
 XPilot is a classic multiplayer 2D space game: fly a ship through a shared
 world, fight, race, or steal treasures, depending on the map. This repository
-is **classic XPilot 4.5.5** (released 2010, with a small 2026 fix so the
-client builds against modern glibc).
+is **classic XPilot 4.5.5**, the last classic release, with small fixes so
+it builds on a modern Linux toolchain.
 
 It was developed by Bjørn Stabell and Ken Ronny Schouten at the University of
 Tromsø, Bert Gijsbers at the University of Amsterdam, and Dick Balaska at
