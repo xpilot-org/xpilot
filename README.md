@@ -18,8 +18,10 @@ The easiest way to play is in the browser:
 - **Play now:** [https://play.xpilot.org](https://play.xpilot.org)
 - **Website:** [https://www.xpilot.org](https://www.xpilot.org)
 
-play.xpilot.org runs the X11 clients (classic, XPilot NG, and BloodsPilot)
-in the browser and can join the same servers the native clients use.
+play.xpilot.org plays in the browser with XPilot Web (a native TypeScript
+client) and can also run the original X11 clients (classic, XPilot NG, and
+BloodsPilot) in the page. It joins the same servers the native clients use.
+See [www.xpilot.org/modern/](https://www.xpilot.org/modern/) for how.
 
 To play natively, build the client below and run `xpilot`. With no extra
 arguments it opens the welcome window and lists servers from the meta server.
@@ -104,14 +106,16 @@ See `xpilot(6)` and `xpilots(6)` in `doc/man/` for the full option lists.
 These are the public [xpilot-org](https://github.com/xpilot-org) repositories
 around this tree, plus the two main later families of the game:
 
-- [xpilot-play](https://github.com/xpilot-org/xpilot-play) — the browser
-  clients behind [play.xpilot.org](https://play.xpilot.org)
-- [xpilot-web](https://github.com/xpilot-org/xpilot-web) — sources for
+- [xpilot-play](https://github.com/xpilot-org/xpilot-play) — the lobby and
+  Linux/WASM client host behind [play.xpilot.org](https://play.xpilot.org)
+- [xpilot-web](https://github.com/xpilot-org/xpilot-web) — XPilot Web, the
+  native TypeScript/Canvas browser client
+- [xpilot-edge](https://github.com/xpilot-org/xpilot-edge) — WebTransport and
+  WebSocket gateway plus HTTPS meta sidecar for unmodified game servers
+- [xpilot-meta](https://github.com/xpilot-org/xpilot-meta) — open-source
+  HTTPS meta server (`meta2.xpilot.org`) and protocol spec
+- [xpilot.org](https://github.com/xpilot-org/xpilot.org) — sources for
   [www.xpilot.org](https://www.xpilot.org)
-- [xpilot-servers](https://github.com/xpilot-org/xpilot-servers) — Docker
-  images and configuration for running game servers
-- [xpilot-meta](https://github.com/xpilot-org/xpilot-meta) — a Rust meta
-  server compatible with the classic protocol
 - [xpilot-ng](https://github.com/ksoderbl/xpilot-ng) — XPilot NG 4.7.3
   (client and server)
 - [bloodspilot-clients](https://github.com/ksoderbl/bloodspilot-clients) —
